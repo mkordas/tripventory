@@ -43,6 +43,11 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         // Counting options back to their defaults too (manual country marking off, transit limit 6 h).
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        // Country Profile account-scoped state (shared fx_reference_rates_cache stays intact).
+        jdbc.update("DELETE FROM user_saved_itineraries WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_saved_countries WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_checklist_state WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_traveller_settings WHERE user_id = ?", userId)
     }
 
     /** Test shortcut for the profile setting that lets a country be marked on the map without a flight or trip. */

@@ -1,0 +1,25 @@
+map_key	phrase_key	native_text	transliteration	lang_code	is_rtl
+EGY	greeting	أهلاً	AH-lan	ar	true
+EGY	thanks	شكراً	SHUK-ran	ar	true
+EGY	price	بكام ده؟	bi-KAAM dah	ar	true
+EGY	help	ساعدني!	saa-ID-nee	ar	true
+GBR	greeting	Hello	he-LOH	en	false
+GBR	thanks	Thank you	thank you	en	false
+GBR	price	How much is it?	how much is it	en	false
+GBR	help	Help!	help	en	false
+ISL	greeting	Góðan daginn	GOH-than DAH-yin	is	false
+ISL	thanks	Takk fyrir	tahk FI-rir	is	false
+ISL	price	Hvað kostar þetta?	kvath KOS-tar THEH-ta	is	false
+ISL	help	Hjálp!	hyowlp	is	false
+JPN	greeting	こんにちは	ko-n-ni-chi-wa	ja	false
+JPN	thanks	ありがとうございます	a-ri-ga-tou go-za-i-ma-su	ja	false
+JPN	price	いくらですか？	i-ku-ra de-su ka	ja	false
+JPN	help	助けてください	ta-su-ke-te ku-da-sa-i	ja	false
+NAM	greeting	Good day	good day	en	false
+NAM	thanks	Thank you	thank you	en	false
+NAM	price	How much is this?	how much is this	en	false
+NAM	help	Help!	help	en	false
+POL	greeting	Dzień dobry	jen DOH-bri	pl	false
+POL	thanks	Dziękuję	jen-KOO-yeh	pl	false
+POL	price	Ile to kosztuje?	EE-leh toh kosh-TOO-yeh	pl	false
+POL	help	Pomocy!	poh-MOH-tsi	pl	false

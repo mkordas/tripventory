@@ -1,0 +1,424 @@
+package io.tripventory.compose.countryprofile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextCountryProfile
+import io.tripventory.shared.countryprofile.*
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
+/**
+ * Renders the 8 owner sign-off essentials strip, searchable practical guide,
+ * pocket-reference FX converter, deadline-sorted checklist, and 1-tap offline landing view.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CountryEssentialsSection(
+    profile: CountryProfileDto,
+    travellerSettings: TravellerSettingsDto,
+    fxHint: MentalFxHint?,
+    onToggleChecklist: (String, Boolean) -> Unit,
+    onOpenLandingView: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val strings = LocalUiStrings.current
+    val ess = profile.essentials
+    val todayIso = remember {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+    }
+    val waterVerdict = remember(ess.tapWater, todayIso) {
+        CountryEssentialsEvaluators.evaluateTapWater(ess.tapWater, todayIso)
+    }
+    val powerEval = remember(ess.power, travellerSettings.plugProfile) {
+        CountryEssentialsEvaluators.evaluatePower(ess.power, travellerSettings.plugProfile)
+    }
+    val activePassport = travellerSettings.passportNationalities.firstOrNull() ?: "PL"
+    val entryRule = remember(ess.entryRules, activePassport) {
+        CountryEssentialsEvaluators.evaluateEntryRule(ess.entryRules, activePassport)
+    }
+    var showConverter by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // 8-essential owner sign-off summary grid
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            maxItemsInEachRow = 2,
+        ) {
+            // 1. Tap water
+            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = ess.tapWater.scope, modifier = Modifier.weight(1f)) {
+                TapWaterGraphic(waterVerdict, waterLabel(waterVerdict, strings))
+            }
+            // 2. Power sockets + voltage
+            EssentialTile(
+                title = powerLabel(powerEval.status, strings),
+                subtitle = if (ess.power.socketTypes.isNotEmpty()) {
+                    "${ess.power.socketTypes.joinToString("/")} · ${ess.power.voltageMin ?: "?"}V · ${ess.power.frequencyHz ?: "?"}Hz"
+                } else null,
+                modifier = Modifier.weight(1f),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val types = ess.power.socketTypes.take(2).ifEmpty { listOf("?") }
+                    types.forEach { st ->
+                        PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes)
+                    }
+                }
+            }
+            // 3. Card vs cash
+            EssentialTile(title = cardCashLabel(ess.cardCash.band, strings), subtitle = ess.cardCash.ruralNote, modifier = Modifier.weight(1f)) {
+                CardCashGraphic(ess.cardCash.band, cardCashLabel(ess.cardCash.band, strings))
+            }
+            // 4. Driving side (graphic ONLY on summary; localized semantics attached)
+            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
+                DrivingSideGraphic(
+                    side = ess.driving.side,
+                    a11yLabel = when (ess.driving.side) {
+                        DrivingSide.LEFT -> strings.text(UiTextCountryProfile.DRIVE_LEFT)
+                        DrivingSide.RIGHT -> strings.text(UiTextCountryProfile.DRIVE_RIGHT)
+                        DrivingSide.UNKNOWN -> strings.text(UiTextCountryProfile.DRIVE_UNKNOWN)
+                    },
+                )
+            }
+            // 5. Local clock vs device TZ
+            val clockText = remember(ess.primaryTimeZoneId) { computeLocalClockPair(ess.primaryTimeZoneId) }
+            EssentialTile(title = strings.text(UiTextCountryProfile.TIME_NOW), subtitle = clockText.second, modifier = Modifier.weight(1f)) {
+                Text(
+                    text = clockText.first,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF879CF3),
+                )
+            }
+            // 6. Entry documents (Polish citizens only in v1)
+            EssentialTile(
+                title = entryLabel(entryRule.outcome, strings),
+                subtitle = if (activePassport == "PL") "PL · ${entryRule.stayLimitDays?.let { "${it}d" } ?: "—"}" else "$activePassport",
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    text = if (activePassport == "PL") "PL" else activePassport,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = when (entryRule.outcome) {
+                        EntryOutcome.ID_ONLY_OR_PASSPORT, EntryOutcome.PASSPORT_VISA_FREE -> Color(0xFF48B591)
+                        EntryOutcome.UNSUPPORTED_CITIZENSHIP, EntryOutcome.UNKNOWN -> Color(0xFFFFB96D)
+                        else -> Color(0xFF879CF3)
+                    },
+                )
+            }
+            // 7. Languages, English practicality 1-5 & script specimen
+            EssentialTile(
+                title = ess.languages.englishPracticalityBand?.let { "${strings.text(UiTextCountryProfile.ENGLISH_BAND_LABEL)}: $it/5" }
+                    ?: strings.text(UiTextCountryProfile.UNKNOWN),
+                subtitle = ess.languages.scriptSpecimen,
+                modifier = Modifier.weight(1f),
+            ) {
+                EnglishPracticalityBars(
+                    band = ess.languages.englishPracticalityBand,
+                    a11yLabel = "${strings.text(UiTextCountryProfile.ENGLISH_BAND_LABEL)} ${ess.languages.englishPracticalityBand ?: "unknown"} / 5",
+                )
+            }
+            // 8. Measurement systems (graphic-only unit symbols)
+            EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
+                MeasurementUnitsStrip(ess.measurements)
+            }
+        }
+
+        // Pocket-reference FX card
+        val localCurr = ess.currencies.firstOrNull()
+        if (localCurr != null) {
+            FxPocketCard(
+                localCode = localCurr.code,
+                homeCode = travellerSettings.referenceCurrency,
+                fxHint = fxHint,
+                expanded = showConverter,
+                onToggleExpand = { showConverter = !showConverter },
+            )
+        }
+
+        // Personal checklist
+        if (profile.checklist.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = strings.text(UiTextCountryProfile.CHECKLIST_TITLE),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        TextButton(
+                            onClick = onOpenLandingView,
+                            modifier = Modifier.testTag("cp-open-landing"),
+                        ) {
+                            Text(strings.text(UiTextCountryProfile.LANDING_PACK))
+                        }
+                    }
+                    profile.checklist.forEachIndexed { idx, item ->
+                        if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(
+                                checked = item.completed,
+                                onCheckedChange = { onToggleChecklist(item.key, it) },
+                                modifier = Modifier.testTag("cp-check-${item.key}"),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (item.critical) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (item.critical && !item.completed) Color(0xFFFFB96D) else MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = "${item.actionHint}${item.sourceName?.let { " · $it" } ?: ""}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Key phrases + emergency numbers
+        if (ess.phrases.isNotEmpty() || ess.emergency.general != null || ess.emergency.police != null) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = strings.text(UiTextCountryProfile.EMERGENCY_TITLE),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    val nums = listOfNotNull(
+                        ess.emergency.general?.let { "General: $it" },
+                        ess.emergency.police?.let { "Police: $it" },
+                        ess.emergency.ambulance?.let { "Ambulance: $it" },
+                        ess.emergency.fire?.let { "Fire: $it" },
+                    )
+                    Text(
+                        text = if (nums.isNotEmpty()) nums.joinToString("  ·  ") else strings.text(UiTextCountryProfile.UNKNOWN),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (nums.isNotEmpty()) Color(0xFFFFB96D) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (ess.phrases.isNotEmpty()) {
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                        Text(
+                            text = strings.text(UiTextCountryProfile.PHRASES_TITLE),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        ess.phrases.forEach { ph ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(ph.nativeText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(ph.transliteration ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EssentialTile(
+    title: String?,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    graphic: @Composable () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            graphic()
+            if (title != null) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                )
+            }
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun FxPocketCard(
+    localCode: String,
+    homeCode: String,
+    fxHint: MentalFxHint?,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    var inputText by remember(localCode) { mutableStateOf("100") }
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth().clickable { onToggleExpand() }.testTag("cp-fx-card"),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text(
+                        text = "$localCode → $homeCode",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF879CF3),
+                    )
+                    val cue = when {
+                        fxHint == null || fxHint.freshness == FxFreshness.UNAVAILABLE -> strings.text(UiTextCountryProfile.FX_UNAVAILABLE)
+                        fxHint.freshness == FxFreshness.SAME_CURRENCY -> strings.text(UiTextCountryProfile.FX_SAME)
+                        fxHint.freshness == FxFreshness.EXPIRED_SUPPRESSED -> "${strings.text(UiTextCountryProfile.FX_DATED)} · ${fxHint.publicationDate ?: ""}"
+                        else -> listOfNotNull(
+                            fxHint.publicationDate,
+                            if (fxHint.nearParityCue && fxHint.op != FxShortcutOp.ONE_TO_ONE) strings.text(UiTextCountryProfile.FX_NEAR_PARITY) else null,
+                        ).joinToString(" · ")
+                    }
+                    Text(cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    text = fxHint?.symbolLabel?.takeIf { it.isNotEmpty() } ?: "—",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            if (expanded && fxHint?.rate != null && fxHint.freshness != FxFreshness.SAME_CURRENCY) {
+                OutlinedTextField(
+                    value = inputText,
+                    onValueChange = { inputText = it },
+                    label = { Text(localCode) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("cp-fx-input"),
+                )
+                val parsed = MentalFxEngine.parseLocalizedAmount(inputText)
+                val converted = parsed?.let { MentalFxEngine.convert(it, fxHint.rate!!, homeCode) }
+                Text(
+                    text = if (converted != null) "≈ $converted $homeCode" else "—",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF48B591),
+                )
+            }
+        }
+    }
+}
+
+private fun computeLocalClockPair(zoneId: String?): Pair<String, String> {
+    if (zoneId.isNullOrBlank()) return "—" to "Time zone unknown"
+    val local = io.tripventory.compose.airportLocalTime(Clock.System.now(), zoneId)
+    return if (local != null) {
+        local.time to local.utcOffset
+    } else {
+        "—" to zoneId
+    }
+}
+
+private fun waterLabel(v: TapWaterVerdict, strings: io.tripventory.compose.UiStrings) = when (v) {
+    TapWaterVerdict.SAFE_TO_DRINK -> strings.text(UiTextCountryProfile.WATER_SAFE)
+    TapWaterVerdict.BOIL_FIRST -> strings.text(UiTextCountryProfile.WATER_BOIL)
+    TapWaterVerdict.BOTTLED_ONLY, TapWaterVerdict.DO_NOT_USE -> strings.text(UiTextCountryProfile.WATER_BOTTLED)
+    TapWaterVerdict.DEPENDS_ON_REGION -> strings.text(UiTextCountryProfile.WATER_REGION)
+    TapWaterVerdict.CHECK_LOCAL_NOTICE -> strings.text(UiTextCountryProfile.WATER_NOTICE)
+    TapWaterVerdict.UNKNOWN -> strings.text(UiTextCountryProfile.WATER_UNKNOWN)
+}
+
+private fun powerLabel(s: PowerCompatibilityStatus, strings: io.tripventory.compose.UiStrings) = when (s) {
+    PowerCompatibilityStatus.DIRECT_FIT -> strings.text(UiTextCountryProfile.POWER_DIRECT)
+    PowerCompatibilityStatus.ADAPTER_SUFFICIENT -> strings.text(UiTextCountryProfile.POWER_ADAPTER)
+    PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED -> strings.text(UiTextCountryProfile.POWER_CONVERTER)
+    PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK, PowerCompatibilityStatus.CHECK_DEVICE_LABEL -> strings.text(UiTextCountryProfile.POWER_CHECK_LABEL)
+    PowerCompatibilityStatus.UNKNOWN -> strings.text(UiTextCountryProfile.POWER_UNKNOWN)
+}
+
+private fun cardCashLabel(b: CardCashBand, strings: io.tripventory.compose.UiStrings) = when (b) {
+    CardCashBand.CARD_USUALLY_ENOUGH -> strings.text(UiTextCountryProfile.PAY_CARD)
+    CardCashBand.CARD_PLUS_CASH_BACKUP -> strings.text(UiTextCountryProfile.PAY_CARD_CASH)
+    CardCashBand.ALWAYS_CARRY_CASH -> strings.text(UiTextCountryProfile.PAY_CASH)
+    CardCashBand.MEASURED -> strings.text(UiTextCountryProfile.PAY_CARD_CASH)
+    CardCashBand.UNKNOWN -> strings.text(UiTextCountryProfile.PAY_UNKNOWN)
+}
+
+private fun entryLabel(o: EntryOutcome, strings: io.tripventory.compose.UiStrings) = when (o) {
+    EntryOutcome.ID_ONLY_OR_PASSPORT -> strings.text(UiTextCountryProfile.ENTRY_ID_OR_PASS)
+    EntryOutcome.PASSPORT_VISA_FREE -> strings.text(UiTextCountryProfile.ENTRY_VISA_FREE)
+    EntryOutcome.PASSPORT_ETA -> strings.text(UiTextCountryProfile.ENTRY_ETA)
+    EntryOutcome.PASSPORT_E_VISA -> strings.text(UiTextCountryProfile.ENTRY_EVISA)
+    EntryOutcome.VISA_ON_ARRIVAL -> strings.text(UiTextCountryProfile.ENTRY_VOA)
+    EntryOutcome.EMBASSY_VISA_REQUIRED -> strings.text(UiTextCountryProfile.ENTRY_EMBASSY)
+    EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT -> strings.text(UiTextCountryProfile.ENTRY_PERMIT)
+    EntryOutcome.UNSUPPORTED_CITIZENSHIP -> strings.text(UiTextCountryProfile.ENTRY_UNSUPPORTED)
+    EntryOutcome.UNKNOWN -> strings.text(UiTextCountryProfile.ENTRY_UNKNOWN)
+}

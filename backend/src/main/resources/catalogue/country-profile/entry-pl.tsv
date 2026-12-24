@@ -1,0 +1,271 @@
+map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	state	reviewed_at
+ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ABW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+AFG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+AGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+AIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ALA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ALB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ALDERNEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+AND	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen border return	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ARE	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ARG	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ARM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ASCENSION_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ASM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ATA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true	false	6	departure (Antarctic Treaty permit)	2			true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ATF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ATG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+AUS	PL	PASSPORT_ETA	false	true	false	0	valid for duration (eVisitor 651)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+AUT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+AZE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BDI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BEL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+BEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BES	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BFA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BGD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BGR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+BHR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BHS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BIH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BLM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BLR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BLZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BMU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BOL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BONAIRE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BRA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+BRB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BTN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BVT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+BWA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CAN	PL	PASSPORT_ETA	false	true	false	0	duration of stay (eTA for air)	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+CCK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CHE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+CHL	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+CHN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (check current waiver)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+CIV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+COD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+COG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+COK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+COL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+COM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CPV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CUB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CUW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CXR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CYM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+CYP	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+CZE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+DEU	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+DJI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+DMA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+DNK	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+DOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+DZA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ECU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+EGY	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ENGLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ERI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ESH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ESP	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+EST	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ETH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+FIN	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+FJI	PL	PASSPORT_VISA_FREE	false	true	true	6	end of stay	1	120		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+FLK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+FRA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+FRO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+FSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GAB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GBR	PL	PASSPORT_ETA	false	true	true	0	end of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+GEO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	valid for duration of stay	0	365		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+GGY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GIB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GIN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GLP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GNB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GNQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GRC	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+GRD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GRL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GTM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GUERNSEY_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GUF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GUM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+GUY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+HKG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+HMD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+HND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+HRV	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+HTI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+HUN	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+IDN	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (e-VoA / VoA)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+IMN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+IND	PL	PASSPORT_E_VISA	false	true	false	6	arrival (e-Visa)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+IOT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+IRL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+IRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+IRQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ISL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ISR	PL	PASSPORT_ETA	false	true	false	3	entry (ETA-IL)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ITA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+JAM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+JAN_MAYEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+JEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+JOR	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (Jordan Pass waives fee)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+JPN	PL	PASSPORT_VISA_FREE	false	true	true	0	end of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+KAZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KGZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KHM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KIR	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+KNA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KOR	PL	PASSPORT_VISA_FREE	false	true	false	0	end of stay (check K-ETA waiver)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+KOSOVO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+KWT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LAO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LBN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LBR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LBY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LIE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+LKA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LSO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+LTU	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+LUX	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+LVA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MAC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MAR	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MCO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MDA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MDG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MDV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MEX	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MKD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MLI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MLT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MMR	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	28		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+MNE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MNP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MOZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MRT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MSR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MTQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MWI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MYS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+MYT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NAM	PL	PASSPORT_E_VISA	false	true	false	6	planned entry	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+NCL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NER	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NFK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NGA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NIC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NIU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NLD	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+NOR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+NORTHERN_CYPRUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NORTHERN_IRELAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NPL	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival	1	90		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+NRU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+NZL	PL	PASSPORT_ETA	false	true	false	3	planned departure (NZeTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+OMN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (≤14 days visa-free)	1	14		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+PAK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PAN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PCN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PER	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+PHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PLW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+POL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	home country	0			false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+PRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PRK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PRT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+PRY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PSE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+PYF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+QAT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+REU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ROU	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+RUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+RWA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SABA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SAINT_HELENA_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SARK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SAU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SCOTLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SDN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SGP	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (SG Arrival Card)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+SGS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SHN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SINT_EUSTATIUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SJM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SLB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SLE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SLV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SMR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+SOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SOMALILAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SOUTH_OSSETIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SPM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SRB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SSD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+STP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SUR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SVALBARD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SVK	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+SVN	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+SWE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+SWZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SXM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SYC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+SYR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TCD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+THA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	60		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+TJK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TKL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TKM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TLS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TON	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TRANSNISTRIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TRISTAN_DA_CUNHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TTO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TUN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TUR	PL	ID_ONLY_OR_PASSPORT	true	true	false	5	arrival (passport) / valid ID	1	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+TUV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TWN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+TZA	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+UGA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+UKR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+UMI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+URY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+USA	PL	PASSPORT_ETA	false	true	false	0	planned departure (ESTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+UZB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+VAT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+VCT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+VEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+VGB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+VIR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+VNM	PL	PASSPORT_E_VISA	false	true	false	6	arrival (check unilateral waiver)	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+VUT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+WALES	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+WLF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+WSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+YEM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ZAF	PL	PASSPORT_VISA_FREE	false	true	false	1	departure	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+ZMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
+ZWE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24

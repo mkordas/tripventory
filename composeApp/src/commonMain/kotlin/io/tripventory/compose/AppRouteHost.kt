@@ -187,6 +187,9 @@ internal fun AppRouteHost(
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
+        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides { key ->
+            navigate(AppRoute.CountryProfile(key))
+        },
     ) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -773,7 +776,7 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) {
                     val exploreSection = when (val currentRoute = route) {
                         is AppRoute.Explore -> currentRoute.section
                         is AppRoute.StampAlbum -> "album"
@@ -821,7 +824,20 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations() }
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard) {
+                if (route is AppRoute.CountryProfile) {
+                    val cpRoute = route as AppRoute.CountryProfile
+                    item {
+                        io.tripventory.compose.countryprofile.CountryProfileScreen(
+                            api = activeTravelDataApi,
+                            countryKey = cpRoute.countryKey,
+                            initialSection = cpRoute.section,
+                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },
+                            onSectionChanged = { sec -> navigate(AppRoute.CountryProfile(cpRoute.countryKey, sec)) },
+                        )
+                    }
+                }
+                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) {
                     item {
                         Spacer(Modifier.height(8.dp))
                         TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {

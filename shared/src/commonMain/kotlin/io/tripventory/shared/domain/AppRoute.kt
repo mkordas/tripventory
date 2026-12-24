@@ -33,10 +33,12 @@ sealed interface AppRoute {
     data class Settings(val group: String? = null) : AppRoute
     /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
     data class SharedSnapshot(val token: String) : AppRoute
+    /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
+    data class CountryProfile(val countryKey: String, val section: String? = null) : AppRoute
 }
 
 /**
- * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/achievements`, `#/trash`, `#/settings`, `#/settings/<group>`).
+ * Maps routes to URL fragments (`#/overview`, `#/flights`, `#/flights/import`, `#/flights/<id>`, `#/trips`, `#/trips/<id>`, `#/explore`, `#/explore/<entity id>`, `#/country/<key>`, `#/achievements`, `#/trash`, `#/settings`, `#/settings/<group>`).
  * Legacy `#/places/...` fragments redirect to `#/explore/...` (and `#/places/import` to `#/flights/import`).
  * Fragments work on any static host without a server-side fallback. Unknown or empty input opens the Overview, the default screen.
  */
@@ -44,6 +46,7 @@ object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
     val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
     val ALBUM_KINDS = setOf("country", "continent", "set")
+    val COUNTRY_SECTIONS = listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
 
     fun toHash(route: AppRoute): String = when (route) {
@@ -80,11 +83,34 @@ object AppRoutes {
         AppRoute.Trash -> "#/trash"
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
+        is AppRoute.CountryProfile -> buildString {
+            append("#/country/")
+            val normalizedKey = normalizeCountryRouteKey(route.countryKey) ?: route.countryKey
+            append(normalizedKey)
+            val sec = route.section?.lowercase()?.takeIf { it in COUNTRY_SECTIONS }
+            if (sec != null && sec != "overview") {
+                append('/').append(sec)
+            }
+        }
     }
 
     /** Builds a Flights return link only for canonical IDs carried by a record's resolved source. */
     fun flightRecordSource(entityId: String?): AppRoute.EntityCard? =
         entityId?.takeIf(::isUuid)?.let { AppRoute.EntityCard(it.lowercase(), fromFlightRecords = true) }
+
+    /**
+     * Normalizes a canonical country destination key for routing (UUID stays lowercase;
+     * curated map keys / ISO-2 / ISO-3 stay uppercase ASCII). Rejects emoji, spaces, or unsafe characters.
+     */
+    fun normalizeCountryRouteKey(raw: String): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        if (isUuid(trimmed)) return trimmed.lowercase()
+        if (trimmed.length in 2..40 && trimmed.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '_' || it == '-' }) {
+            return trimmed.uppercase()
+        }
+        return null
+    }
 
     fun parse(hash: String): AppRoute {
         val path = hash.removePrefix("#").substringBefore('?')
@@ -129,6 +155,16 @@ object AppRoutes {
             "places" -> when (val second = segments.getOrNull(1)?.lowercase()) {
                 "import" -> AppRoute.FlightImport
                 else -> AppRoute.Explore(second?.takeIf { it in EXPLORE_SECTIONS })
+            }
+            "country", "countries" -> {
+                val rawKey = segments.getOrNull(1)
+                val normalized = rawKey?.let(::normalizeCountryRouteKey)
+                if (normalized == null) {
+                    AppRoute.Explore("countries")
+                } else {
+                    val section = segments.getOrNull(2)?.lowercase()?.takeIf { it in COUNTRY_SECTIONS }
+                    AppRoute.CountryProfile(normalized, section)
+                }
             }
             "achievements" -> if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
             else query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")

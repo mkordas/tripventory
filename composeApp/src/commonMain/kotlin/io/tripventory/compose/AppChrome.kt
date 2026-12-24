@@ -48,7 +48,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
-    is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard -> AppDestination.EXPLORE
+    is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard, is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
     AppRoute.Trash, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
@@ -89,10 +89,11 @@ internal fun resolveAppChromeLayout(
         (route as? AppRoute.Explore)?.let {
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
-    val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard)
+    val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
         route is AppRoute.FlightDetail ||
+        route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
     val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney
     val showCaptureDock = !isSettings && (
@@ -102,7 +103,7 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = !isLogbook && !inFlightJourney && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = !isLogbook && !inFlightJourney && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,

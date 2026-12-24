@@ -170,6 +170,18 @@ internal fun CountryInfoCard(
                 )
             }
             if (actions is CountryCardActions.Record && !country.visited && notVisitedInYear == null) MarkVisitedRow(actions)
+            val openProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
+            if (openProfile != null) {
+                TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        openProfile(country.mapKey)
+                    },
+                    modifier = Modifier.testTag("overview-country-open-profile"),
+                ) {
+                    Text(strings.text(UiTextCountryProfile.OPEN_PROFILE))
+                }
+            }
             definition?.let { ui ->
                 androidx.compose.runtime.key(country.geoEntityId) { CountryDefinitionSection(ui) }
             }

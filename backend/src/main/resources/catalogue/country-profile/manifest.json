@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-24",
+  "canonicalDestinations": 270,
+  "curatedFullProfiles": 54,
+  "files": [
+    "essentials-core.tsv",
+    "entry-pl.tsv",
+    "atlas-indicators.tsv",
+    "scores-v1.tsv",
+    "seasonality.tsv",
+    "phrases.tsv"
+  ],
+  "coverage": {
+    "total": 270,
+    "water_verified": 54,
+    "power_verified": 54,
+    "card_cash_verified": 54,
+    "driving_verified": 54,
+    "tz_verified": 54,
+    "entry_pl_verified": 68,
+    "language_verified": 54,
+    "units_verified": 54,
+    "score_verified": 54,
+    "atlas_area_verified": 54,
+    "population_present": 270,
+    "safety_present": 173,
+    "seasonality_present": 2,
+    "phrases_present": 6
+  },
+  "scoreVersion": "v1.0",
+  "fxProvider": "https://api.frankfurter.dev/v2/rates",
+  "mfaReference": "https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych"
+}

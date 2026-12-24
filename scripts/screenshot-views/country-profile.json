@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["country-profile-isl-phone", "mobile"],
+    ["country-profile-isl-wide", "desktop"],
+    ["country-profile-jpn-phone", "mobile"],
+    ["country-profile-landing-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/countryprofile/*.kt",
+    "composeApp/src/**/TravellerSettingsSection.kt",
+    "e2eTest/src/**/CountryProfileWebE2ETest.kt"
+  ]
+}

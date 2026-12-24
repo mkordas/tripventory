@@ -1,0 +1,211 @@
+package io.tripventory.shared.countryprofile
+
+import kotlin.math.abs
+import kotlin.math.round
+
+enum class PowerCompatibilityStatus {
+    DIRECT_FIT,
+    ADAPTER_SUFFICIENT,
+    VOLTAGE_CONVERTER_REQUIRED,
+    FREQUENCY_OR_GROUNDING_RISK,
+    CHECK_DEVICE_LABEL,
+    UNKNOWN,
+}
+
+data class PowerCompatibilityResult(
+    val status: PowerCompatibilityStatus,
+    val directSocketMatch: Boolean,
+    val needsAdapter: Boolean,
+    val needsVoltageConverter: Boolean,
+    val groundingMismatch: Boolean,
+    val frequencyMismatch: Boolean,
+    val mixedWarning: Boolean,
+    val compatibleSocketTypes: List<String>,
+)
+
+/**
+ * Pure-KMP evaluators for the eight owner sign-off essentials:
+ * tap water, power/voltage, card/cash, driving side, local time, entry docs, languages/scripts, measurements.
+ */
+object CountryEssentialsEvaluators {
+
+    /**
+     * Physical socket pin compatibility matrix (simplified practical traveller fit).
+     * Never equates physical fit with voltage safety.
+     */
+    private val DIRECT_FIT_MAP: Map<String, Set<String>> = mapOf(
+        "C" to setOf("C", "E", "F", "J", "K", "L", "N"),
+        "E" to setOf("E", "F"),
+        "F" to setOf("E", "F"),
+        "A" to setOf("A", "B"),
+        "B" to setOf("B"),
+        "G" to setOf("G"),
+        "I" to setOf("I"),
+        "D" to setOf("D"),
+        "M" to setOf("M"),
+        "J" to setOf("J"),
+        "K" to setOf("K"),
+        "L" to setOf("L"),
+        "N" to setOf("N"),
+        "O" to setOf("O"),
+        "H" to setOf("H"),
+    )
+
+    /**
+     * Evaluates destination power against traveller's saved plug/device profile.
+     * Physical fit, grounding, voltage range, and frequency are evaluated independently.
+     */
+    fun evaluatePower(power: PowerInfoDto, profile: PlugProfileDto): PowerCompatibilityResult {
+        if (power.socketTypes.isEmpty()) {
+            return PowerCompatibilityResult(
+                status = PowerCompatibilityStatus.UNKNOWN,
+                directSocketMatch = false,
+                needsAdapter = false,
+                needsVoltageConverter = false,
+                groundingMismatch = false,
+                frequencyMismatch = false,
+                mixedWarning = power.mixedInstallations,
+                compatibleSocketTypes = emptyList(),
+            )
+        }
+
+        val userPlugs = profile.plugTypes.map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        val destSockets = power.socketTypes.map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        val compatible = destSockets.filter { dest ->
+            userPlugs.any { plug -> dest in (DIRECT_FIT_MAP[plug] ?: emptySet()) }
+        }
+        val directMatch = compatible.isNotEmpty()
+        val needsAdapter = !directMatch
+
+        val vMin = power.voltageMin
+        val vMax = power.voltageMax
+        val isHighVoltDest = vMin != null && vMin >= 200
+        val isLowVoltDest = vMax != null && vMax <= 135
+
+        val needsConverter = when (profile.voltageCapability) {
+            DeviceVoltageCapability.DUAL_VOLTAGE_100_240 -> false
+            DeviceVoltageCapability.FIXED_220_240 -> isLowVoltDest
+            DeviceVoltageCapability.FIXED_100_127 -> isHighVoltDest
+            DeviceVoltageCapability.UNKNOWN -> false
+        }
+
+        val groundingMismatch = profile.groundingRequired && directMatch && userPlugs.all { it == "C" }
+        val destHz = power.frequencyHz
+        val frequencyMismatch = (destHz == 50 && !profile.supports50Hz) || (destHz == 60 && !profile.supports60Hz)
+
+        val status = when {
+            profile.voltageCapability == DeviceVoltageCapability.UNKNOWN -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
+            needsConverter -> PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED
+            frequencyMismatch || groundingMismatch -> PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK
+            needsAdapter -> PowerCompatibilityStatus.ADAPTER_SUFFICIENT
+            else -> PowerCompatibilityStatus.DIRECT_FIT
+        }
+
+        return PowerCompatibilityResult(
+            status = status,
+            directSocketMatch = directMatch,
+            needsAdapter = needsAdapter,
+            needsVoltageConverter = needsConverter,
+            groundingMismatch = groundingMismatch,
+            frequencyMismatch = frequencyMismatch,
+            mixedWarning = power.mixedInstallations || (directMatch && compatible.size < destSockets.size),
+            compatibleSocketTypes = compatible,
+        )
+    }
+
+    /**
+     * Resolves tap water verdict taking active warnings and expiry dates into account.
+     * Active warnings override affirmative verdicts; expired affirmative verdicts become CHECK_LOCAL_NOTICE.
+     */
+    fun evaluateTapWater(info: TapWaterInfoDto, todayIso: String): TapWaterVerdict {
+        if (info.advisoryActive) {
+            return if (info.verdict == TapWaterVerdict.DO_NOT_USE) TapWaterVerdict.DO_NOT_USE else TapWaterVerdict.CHECK_LOCAL_NOTICE
+        }
+        if (info.verdict == TapWaterVerdict.SAFE_TO_DRINK && info.validUntil != null && info.validUntil < todayIso) {
+            return TapWaterVerdict.CHECK_LOCAL_NOTICE
+        }
+        return info.verdict
+    }
+
+    /**
+     * Resolves entry rules strictly keyed by citizenship.
+     * Polish citizen rules are returned ONLY when `citizenshipIso2 == "PL"`.
+     * Switching to any other passport clears Polish verdicts and returns `UNSUPPORTED_CITIZENSHIP`.
+     */
+    fun evaluateEntryRule(rules: List<EntryRuleDto>, citizenshipIso2: String?): EntryRuleDto {
+        val code = citizenshipIso2?.trim()?.uppercase()
+        if (code.isNullOrEmpty()) {
+            return EntryRuleDto(
+                citizenshipIso2 = "",
+                outcome = EntryOutcome.UNKNOWN,
+                summaryNote = "Select passport citizenship to evaluate entry requirements.",
+            )
+        }
+        val exact = rules.firstOrNull { it.citizenshipIso2.equals(code, ignoreCase = true) }
+        if (exact != null) return exact
+        return EntryRuleDto(
+            citizenshipIso2 = code,
+            outcome = EntryOutcome.UNSUPPORTED_CITIZENSHIP,
+            officialPortalUrl = rules.firstNotNullOfOrNull { it.officialPortalUrl },
+            summaryNote = "Verified automated rules cover ordinary Polish (PL) passports for tourism only in this release.",
+        )
+    }
+
+    /** Affine temperature conversion: °C -> °F. */
+    fun celsiusToFahrenheit(c: Double): Double = c * 9.0 / 5.0 + 32.0
+
+    /** Affine temperature conversion: °F -> °C. */
+    fun fahrenheitToCelsius(f: Double): Double = (f - 32.0) * 5.0 / 9.0
+
+    /** Converts mph -> km/h. */
+    fun mphToKmh(mph: Double): Double = mph * 1.609344
+
+    /** Converts km/h -> mph. */
+    fun kmhToMph(kmh: Double): Double = kmh / 1.609344
+
+    /** Converts mass ounce (avoirdupois oz) -> grams. Distinct from fluid ounce. */
+    fun massOzToGrams(oz: Double): Double = oz * 28.349523125
+
+    /** Converts US liquid gallon -> liters. */
+    fun usGallonToLiters(gal: Double): Double = gal * 3.785411784
+
+    /** Converts Imperial gallon -> liters. */
+    fun imperialGallonToLiters(gal: Double): Double = gal * 4.54609
+
+    /** Formats a measurement equivalent line for the compact equivalents sheet. */
+    fun formatMeasurementEquivalents(info: MeasurementInfoDto): List<String> = buildList {
+        if (info.speedUnit.equals("mph", ignoreCase = true)) {
+            add("60 mph ≈ ${round(mphToKmh(60.0)).toInt()} km/h")
+        }
+        if (info.distanceUnit.equals("mi", ignoreCase = true)) {
+            add("10 mi ≈ ${(round(mphToKmh(10.0) * 10.0) / 10.0)} km")
+        }
+        if (info.temperatureUnit.contains("F", ignoreCase = true)) {
+            add("68 °F = ${round(fahrenheitToCelsius(68.0)).toInt()} °C")
+        }
+        if (info.weightUnit.contains("oz", ignoreCase = true) || info.weightUnit.contains("lb", ignoreCase = true)) {
+            add("1 oz ≈ ${round(massOzToGrams(1.0)).toInt()} g")
+        }
+        when {
+            info.fuelUnit.equals("US gal", ignoreCase = true) -> add("1 US gal ≈ ${formatOneDecimal(usGallonToLiters(1.0))} L")
+            info.fuelUnit.equals("imp gal", ignoreCase = true) -> add("1 imp gal ≈ ${formatOneDecimal(imperialGallonToLiters(1.0))} L")
+        }
+    }
+
+    /** Formats signed hour offset like "+02:00", "-05:30", or "0". */
+    fun formatSignedOffset(diffMinutes: Int): String {
+        if (diffMinutes == 0) return "0h"
+        val sign = if (diffMinutes > 0) "+" else "−"
+        val absMin = abs(diffMinutes)
+        val hours = absMin / 60
+        val mins = absMin % 60
+        return if (mins == 0) "${sign}${hours}h" else "${sign}${hours}h ${mins}m"
+    }
+
+    private fun formatOneDecimal(value: Double): String {
+        val r = round(value * 10.0) / 10.0
+        val whole = r.toInt()
+        val frac = abs(round((r - whole) * 10.0).toInt())
+        return "$whole.$frac"
+    }
+}

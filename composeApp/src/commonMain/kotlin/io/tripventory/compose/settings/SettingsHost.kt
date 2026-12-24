@@ -854,6 +854,8 @@ private fun SettingsGroupDetail(
                     onToggleInterest = onTogglePersonalInterest,
                     onUpdateConstraints = onUpdatePersonalConstraints,
                 )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                TravellerSettingsSection(api = api)
             }
 
             SettingsGroup.PRIVACY -> {
