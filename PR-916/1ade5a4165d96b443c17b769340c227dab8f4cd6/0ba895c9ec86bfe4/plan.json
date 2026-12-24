@@ -1,7 +1,7 @@
 {
   "pr": 916,
-  "head": "44d145240fc7bcf1d1cde0d008734c0d68544992",
-  "revision": "44d145240fc7bcf1d1cde0d008734c0d68544992",
+  "head": "1ade5a4165d96b443c17b769340c227dab8f4cd6",
+  "revision": "1ade5a4165d96b443c17b769340c227dab8f4cd6",
   "spec": "account-cleanup-unverified-phone, account-cleanup-unverified-wide",
   "views": [
     "account-cleanup-unverified-phone",
@@ -12,5 +12,5 @@
     "account-cleanup-unverified-phone": "mobile",
     "account-cleanup-unverified-wide": "desktop"
   },
-  "key": "9181479ba7374804"
+  "key": "0ba895c9ec86bfe4"
 }
