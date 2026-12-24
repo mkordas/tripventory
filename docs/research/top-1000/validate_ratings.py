@@ -24,6 +24,9 @@ KEY_PATTERNS = {
     "airport": re.compile(r"^airport:[A-Z0-9]{3}$"),
 }
 SEED_KEY = re.compile(r"\bseed:(?:sight|unesco|candidate|curated):[a-z0-9]+(?:[-_][a-z0-9]+)*")
+NOMINATIONS_FILE = "airport-nominations.tsv"
+NOMINATIONS_HEADER = ["iata", "reason_kind", "reason", "source"]
+NOMINATION_REASON_KINDS = {"APPROACH", "SETTING", "ARCHITECTURE", "HISTORY"}
 
 
 class RatingError(ValueError):
@@ -195,8 +198,8 @@ JUDGEMENT_FORBIDDEN = re.compile(r"https?://|\bv0\.\d+\s+seed\b|\brecalibrated\s
 
 
 def batch_files(ratings_dir):
-    # TV-1045 supplies screening candidates, not a scored batch; judgement files are optional user copy.
-    excluded = {"manifest.tsv", "airport-pool.tsv", *JUDGEMENT_FILES.values()}
+    # TV-1045 supplies screening candidates and TV-1046 supplies nominations, not scored batches; judgement files are optional user copy.
+    excluded = {"manifest.tsv", "airport-pool.tsv", NOMINATIONS_FILE, *JUDGEMENT_FILES.values()}
     return sorted(path for path in ratings_dir.glob("*.tsv") if path.name not in excluded)
 
 
@@ -279,6 +282,47 @@ def ranking(rows, owner, subject):
     return result
 
 
+def load_airport_nominations(ratings_dir, owner):
+    """Validate optional TV-1046 Crown Jewels airport nominations against pool and manifest."""
+    path = ratings_dir / NOMINATIONS_FILE
+    if not path.exists():
+        return []
+    pool_path = ratings_dir / "airport-pool.tsv"
+    pool = set()
+    if pool_path.exists():
+        for line in pool_path.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            code = line.split("\t", 1)[0]
+            if code != "iata":
+                pool.add(code)
+    seen = set()
+    entries = []
+    for row in read_tsv(path, NOMINATIONS_HEADER):
+        iata = row["iata"].strip()
+        kind = row["reason_kind"].strip()
+        reason = row["reason"].strip()
+        source = row["source"].strip()
+        if not re.match(r"^[A-Z0-9]{3}$", iata):
+            raise RatingError(f"{NOMINATIONS_FILE}: invalid iata {iata!r}")
+        if iata in seen:
+            raise RatingError(f"{NOMINATIONS_FILE}: duplicate iata {iata}")
+        seen.add(iata)
+        if pool and iata not in pool:
+            raise RatingError(f"{NOMINATIONS_FILE}: {iata} is not in airport-pool.tsv")
+        if kind not in NOMINATION_REASON_KINDS:
+            raise RatingError(f"{NOMINATIONS_FILE}: {iata} has invalid reason_kind {kind!r}")
+        if not reason:
+            raise RatingError(f"{NOMINATIONS_FILE}: {iata} has empty reason")
+        if not source.startswith("https://"):
+            raise RatingError(f"{NOMINATIONS_FILE}: {iata} source must use https://")
+        key = f"airport:{iata}"
+        if owner.get(key) != "airports-02":
+            raise RatingError(f"{NOMINATIONS_FILE}: {key} must be assigned to airports-02 in manifest.tsv")
+        entries.append(row)
+    return entries
+
+
 def validate(root=ROOT, seed_catalogue=None):
     anchor_ids, anchors = load_anchors(root / "rating-anchors-v04.tsv")
     owner = load_manifest(root / "ratings" / "manifest.tsv")
@@ -290,6 +334,7 @@ def validate(root=ROOT, seed_catalogue=None):
         for row in rows:
             check_known_seed_alias(row, aliases)
     load_judgements(root / "ratings", owner)
+    load_airport_nominations(root / "ratings", owner)
     return owner, rows
 
 
