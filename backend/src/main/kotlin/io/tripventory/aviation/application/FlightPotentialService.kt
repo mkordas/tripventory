@@ -10,6 +10,8 @@ import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.UserFootprintRepository
+import io.tripventory.geography.application.AirportSnapshotService
+import io.tripventory.geography.domain.Airport
 import io.tripventory.shared.domain.achievements.AchievementEvaluator
 import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.footprint.AirportState
@@ -21,7 +23,14 @@ import io.tripventory.shared.domain.footprint.LandingOverride
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 enum class FlightPotentialAssumption { CALCULATED, TRANSIT_ASSUMED, STAY_ASSUMED, RECORDED_OVERRIDE }
 
@@ -29,6 +38,27 @@ data class FlightPotential(
     val flightId: UUID,
     val version: Long,
     val variants: List<FlightPotentialVariant>,
+    val briefing: FlightPotentialBriefing,
+)
+
+enum class FlightPotentialBriefingState { KNOWN, UNKNOWN, NOT_APPLICABLE, CONDITIONAL }
+
+data class FlightPotentialBriefingValue<T>(val state: FlightPotentialBriefingState, val value: T? = null)
+
+data class FlightPotentialBriefing(
+    val loadedAt: Instant,
+    val distanceKilometers: FlightPotentialBriefingValue<Double>,
+    val distanceEarthSharePercent: FlightPotentialBriefingValue<Double>,
+    val scheduledDurationMinutes: FlightPotentialBriefingValue<Long>,
+    val clockChangeMinutes: FlightPotentialBriefingValue<Long>,
+    val crossesEquator: FlightPotentialBriefingValue<Boolean>,
+    val crossesDateLine: FlightPotentialBriefingValue<Boolean>,
+    val destinationRarityTier: FlightPotentialBriefingValue<String>,
+    val destinationAnnualPassengers: FlightPotentialBriefingValue<Long>,
+    val destinationSpecialApproach: FlightPotentialBriefingValue<String>,
+    val firstAircraftType: FlightPotentialBriefingValue<Boolean>,
+    val firstCountry: FlightPotentialBriefingValue<Boolean>,
+    val firstAirport: FlightPotentialBriefingValue<Boolean>,
 )
 
 data class FlightPotentialVariant(
@@ -73,6 +103,7 @@ class FlightPotentialService(
     private val achievementManifest: AchievementManifest,
     private val achievementMembership: AchievementMembershipSource,
     private val flightAchievementFacts: FlightAchievementFacts,
+    private val airportSnapshot: AirportSnapshotService,
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun evaluate(userId: UUID, flightId: UUID): FlightPotential {
@@ -125,7 +156,7 @@ class FlightPotentialService(
             facts.transitThresholdMinutes, facts.achievements,
         )
 
-        val variants = scenarioChoices.map { (assumption, forcedOverride) ->
+        val evaluated = scenarioChoices.map { (assumption, forcedOverride) ->
             val afterFacts = scenarioFacts(facts, setOf(selected.id), forcedOverride)
             val afterFootprint = FootprintPolicy.evaluate(
                 afterFacts.flights, afterFacts.stops, afterFacts.visits, nodes,
@@ -142,8 +173,9 @@ class FlightPotentialService(
             )
             val truncated = countries.size > MAX_CHANGES || airports.size > MAX_CHANGES ||
                 sets.size > MAX_CHANGES || trophies.size > MAX_CHANGES
-            FlightPotentialVariant(
+            EvaluatedScenario(
                 assumption = assumption,
+                afterFootprint = afterFootprint,
                 countries = countries.take(MAX_CHANGES),
                 airports = airports.take(MAX_CHANGES),
                 setProgress = sets.take(MAX_CHANGES),
@@ -151,7 +183,90 @@ class FlightPotentialService(
                 truncated = truncated,
             )
         }
-        return FlightPotential(flightId, version, variants)
+        val variants = evaluated.map { scenario ->
+            FlightPotentialVariant(
+                assumption = scenario.assumption,
+                countries = scenario.countries,
+                airports = scenario.airports,
+                setProgress = scenario.setProgress,
+                trophyTiers = scenario.trophyTiers,
+                truncated = scenario.truncated,
+            )
+        }
+        return FlightPotential(
+            flightId = flightId,
+            version = version,
+            variants = variants,
+            briefing = buildBriefing(
+                selected = selected,
+                beforeFootprint = beforeFootprint,
+                afterFootprints = evaluated.map { it.afterFootprint },
+                actualAircraftTypeIds = actualAircraftTypeIds,
+                selectedAircraftTypeId = selectedAircraftTypeId,
+            ),
+        )
+    }
+
+    private data class EvaluatedScenario(
+        val assumption: FlightPotentialAssumption,
+        val afterFootprint: FootprintResult,
+        val countries: List<FlightPotentialCountry>,
+        val airports: List<FlightPotentialAirport>,
+        val setProgress: List<FlightPotentialSetProgress>,
+        val trophyTiers: List<FlightPotentialTrophyTier>,
+        val truncated: Boolean,
+    )
+
+    private fun buildBriefing(
+        selected: FlightSegmentFact,
+        beforeFootprint: FootprintResult,
+        afterFootprints: List<FootprintResult>,
+        actualAircraftTypeIds: Set<String>,
+        selectedAircraftTypeId: String?,
+    ): FlightPotentialBriefing {
+        val endpointIds = setOf(selected.departureAirportId, selected.arrivalAirportId)
+            .map(UUID::fromString)
+            .toSet()
+        val endpoints = airportSnapshot.airportsByIds(endpointIds)
+            .associateBy { it.geoEntityId.toString() }
+        val origin = endpoints[selected.departureAirportId]
+        val destination = endpoints[selected.arrivalAirportId]
+        val distance = greatCircleKilometers(origin, destination)
+
+        return FlightPotentialBriefing(
+            loadedAt = Instant.now(),
+            distanceKilometers = distance?.let(::knownValue) ?: unknownValue(),
+            distanceEarthSharePercent = distance
+                ?.let { knownValue(it / EARTH_CIRCUMFERENCE_KILOMETERS * 100.0) }
+                ?: unknownValue(),
+            scheduledDurationMinutes = scheduledDurationMinutes(selected),
+            clockChangeMinutes = clockChangeMinutes(selected, origin, destination),
+            crossesEquator = if (distance == null) unknownValue() else knownValue(crossesEquator(origin!!, destination!!)),
+            crossesDateLine = if (distance == null) unknownValue() else knownValue(crossesDateLine(origin!!, destination!!)),
+            destinationRarityTier = if (destination == null) {
+                unknownValue()
+            } else {
+                knownValue(AirportSnapshotService.assess(destination).tier?.name)
+            },
+            destinationAnnualPassengers = when (destination?.annualPassengers) {
+                null -> unknownValue()
+                else -> if (destination.annualPassengers < SMALL_AIRPORT_PASSENGERS) {
+                    knownValue(destination.annualPassengers)
+                } else {
+                    notApplicableValue()
+                }
+            },
+            destinationSpecialApproach = if (destination == null) unknownValue() else knownValue(destination.specialApproachCode),
+            firstAircraftType = if (selectedAircraftTypeId == null) {
+                unknownValue()
+            } else {
+                knownValue(selectedAircraftTypeId !in actualAircraftTypeIds)
+            },
+            firstCountry = firstCountryValue(destination, beforeFootprint, afterFootprints),
+            firstAirport = knownValue(
+                beforeFootprint.airports[selected.arrivalAirportId]?.states?.isNotEmpty() != true,
+            ),
+        )
     }
 
     internal fun scenarioFacts(
@@ -170,6 +285,79 @@ class FlightPotentialService(
             }
         )
     }
+
+    private fun greatCircleKilometers(origin: Airport?, destination: Airport?): Double? {
+        val originLatitude = origin?.latitude ?: return null
+        val originLongitude = origin?.longitude ?: return null
+        val destinationLatitude = destination?.latitude ?: return null
+        val destinationLongitude = destination?.longitude ?: return null
+        val latitudeDelta = Math.toRadians(destinationLatitude - originLatitude)
+        val longitudeDelta = Math.toRadians(destinationLongitude - originLongitude)
+        val originLatitudeRadians = Math.toRadians(originLatitude)
+        val destinationLatitudeRadians = Math.toRadians(destinationLatitude)
+        val haversine = sin(latitudeDelta / 2).let { it * it } +
+            cos(originLatitudeRadians) * cos(destinationLatitudeRadians) *
+            sin(longitudeDelta / 2).let { it * it }
+        val centralAngle = 2 * atan2(sqrt(haversine), sqrt(1 - haversine))
+        return EARTH_RADIUS_KILOMETERS * centralAngle
+    }
+
+    private fun crossesEquator(origin: Airport, destination: Airport): Boolean {
+        val originLatitude = origin.latitude ?: return false
+        val destinationLatitude = destination.latitude ?: return false
+        return originLatitude <= 0.0 && destinationLatitude >= 0.0 ||
+            originLatitude >= 0.0 && destinationLatitude <= 0.0
+    }
+
+    private fun crossesDateLine(origin: Airport, destination: Airport): Boolean {
+        val originLongitude = origin.longitude ?: return false
+        val destinationLongitude = destination.longitude ?: return false
+        return kotlin.math.abs(destinationLongitude - originLongitude) > 180.0
+    }
+
+    private fun scheduledDurationMinutes(selected: FlightSegmentFact): FlightPotentialBriefingValue<Long> {
+        val departUtcMs = selected.departUtcMs ?: return unknownValue()
+        val arriveUtcMs = selected.arriveUtcMs ?: return unknownValue()
+        if (arriveUtcMs <= departUtcMs) return unknownValue()
+        return knownValue((arriveUtcMs - departUtcMs) / MINUTES_PER_HOUR_MS)
+    }
+
+    private fun clockChangeMinutes(
+        selected: FlightSegmentFact,
+        origin: Airport?,
+        destination: Airport?,
+    ): FlightPotentialBriefingValue<Long> {
+        if (selected.precision != FlightPrecision.TIMED) return notApplicableValue()
+        val departUtcMs = selected.departUtcMs ?: return unknownValue()
+        val arriveUtcMs = selected.arriveUtcMs ?: return unknownValue()
+        val originZone = origin?.timeZoneId?.let(::zoneById) ?: return unknownValue()
+        val destinationZone = destination?.timeZoneId?.let(::zoneById) ?: return unknownValue()
+        val originOffset = originZone.rules.getOffset(Instant.ofEpochMilli(departUtcMs)).totalSeconds / SECONDS_PER_MINUTE
+        val destinationOffset = destinationZone.rules.getOffset(Instant.ofEpochMilli(arriveUtcMs)).totalSeconds / SECONDS_PER_MINUTE
+        return knownValue((destinationOffset - originOffset).toLong())
+    }
+
+    private fun zoneById(zoneId: String): ZoneId? = runCatching { ZoneId.of(zoneId) }.getOrNull()
+
+    private fun firstCountryValue(
+        destination: Airport?,
+        beforeFootprint: FootprintResult,
+        afterFootprints: List<FootprintResult>,
+    ): FlightPotentialBriefingValue<Boolean> {
+        val countryId = destination?.countryFlag?.geoEntityId?.toString() ?: return unknownValue()
+        val before = countryId in beforeFootprint.countedCountries
+        if (before) return knownValue(false)
+        val after = afterFootprints.map { countryId in it.countedCountries }
+        return when {
+            after.all { it } -> knownValue(true)
+            after.none { it } -> knownValue(false)
+            else -> FlightPotentialBriefingValue(FlightPotentialBriefingState.CONDITIONAL, true)
+        }
+    }
+
+    private fun <T> knownValue(value: T) = FlightPotentialBriefingValue(FlightPotentialBriefingState.KNOWN, value)
+    private fun <T> unknownValue() = FlightPotentialBriefingValue<T>(FlightPotentialBriefingState.UNKNOWN)
+    private fun <T> notApplicableValue() = FlightPotentialBriefingValue<T>(FlightPotentialBriefingState.NOT_APPLICABLE)
 
     private fun isLandingKnown(selected: FlightSegmentFact, candidates: List<FlightSegmentFact>): Boolean {
         val selectedArriveUtcMs = selected.arriveUtcMs
@@ -302,5 +490,10 @@ class FlightPotentialService(
     companion object {
         const val MAX_SELECTED_PLANS = 8
         const val MAX_CHANGES = 100
+        private const val EARTH_RADIUS_KILOMETERS = 6_371.0
+        private const val EARTH_CIRCUMFERENCE_KILOMETERS = 2 * PI * EARTH_RADIUS_KILOMETERS
+        private const val SMALL_AIRPORT_PASSENGERS = 1_000_000L
+        private const val MINUTES_PER_HOUR_MS = 60_000L
+        private const val SECONDS_PER_MINUTE = 60
     }
 }

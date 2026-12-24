@@ -28,14 +28,35 @@ import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateNotice
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.FlightPotentialBriefingDto
+import io.tripventory.shared.api.FlightPotentialBriefingValueDto
 import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightPotentialSetProgressDto
 import io.tripventory.shared.api.FlightPotentialVariantDto
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal enum class FlightPotentialRowKind { COUNTRY, AIRPORT, SET_PROGRESS }
+
+internal enum class FlightPotentialBriefingRowKind {
+    DISTANCE,
+    DURATION,
+    CLOCK_CHANGE,
+    CROSSING,
+    DESTINATION_RARITY,
+    DESTINATION_PASSENGERS,
+    DESTINATION_SPECIAL_APPROACH,
+    FIRST_AIRCRAFT_TYPE,
+    FIRST_COUNTRY,
+    FIRST_AIRPORT,
+}
+
+internal data class FlightPotentialBriefingRow(
+    val kind: FlightPotentialBriefingRowKind,
+    val text: String,
+)
 
 internal data class FlightPotentialAirportChange(
     val airportId: String,
@@ -101,6 +122,143 @@ private fun setOutline(progress: FlightPotentialSetProgressDto) = FlightPotentia
     state = progress.state,
 )
 
+internal fun flightPotentialBriefingRows(
+    briefing: FlightPotentialBriefingDto,
+    strings: UiStrings,
+    selectedAircraftTypeCode: String?,
+): List<FlightPotentialBriefingRow> = buildList {
+    add(briefingRow(FlightPotentialBriefingRowKind.DISTANCE, briefingText(briefing.distanceKilometers, strings) {
+        strings.text(
+            UiTextAviation.FLIGHTD_BRIEFING_DISTANCE,
+            strings.decimal(briefing.distanceKilometers.value ?: 0.0, decimals = 0),
+            strings.decimal(briefing.distanceEarthSharePercent.value ?: 0.0),
+        )
+    }))
+    add(briefingRow(FlightPotentialBriefingRowKind.DURATION, briefingText(briefing.scheduledDurationMinutes, strings) {
+        strings.text(UiTextAviation.FLIGHTD_BRIEFING_DURATION, durationLabel(briefing.scheduledDurationMinutes.value ?: 0, strings))
+    }))
+    add(briefingRow(FlightPotentialBriefingRowKind.CLOCK_CHANGE, clockChangeText(briefing.clockChangeMinutes, strings)))
+    add(briefingRow(FlightPotentialBriefingRowKind.CROSSING, crossingText(briefing, strings)))
+    add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_RARITY, briefingText(briefing.destinationRarityTier, strings) {
+        briefing.destinationRarityTier.value
+            ?.let { code -> RarityTier.entries.firstOrNull { entry -> entry.name == code } }
+            ?.let { tier -> strings.text(tier.labelKey()) }
+            ?: strings.text(UiTextAviation.FLIGHTD_BRIEFING_NO_RARITY)
+    }))
+    if (briefing.destinationAnnualPassengers.state == "KNOWN") {
+        add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS, strings.text(
+            UiTextAviation.FLIGHTD_BRIEFING_PASSENGERS,
+            strings.integer(briefing.destinationAnnualPassengers.value ?: 0),
+        )))
+    }
+    if (briefing.destinationSpecialApproach.state == "KNOWN" && !briefing.destinationSpecialApproach.value.isNullOrBlank()) {
+        add(briefingRow(FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH, specialApproachText(
+            briefing.destinationSpecialApproach.value.orEmpty(),
+            strings,
+        )))
+    }
+    val selectedAircraft = selectedAircraftTypeCode?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+    add(briefingRow(FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE, if (selectedAircraft == null) {
+        strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT_UNKNOWN)
+    } else {
+        booleanBriefingText(
+            briefing.firstAircraftType,
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT, selectedAircraft),
+            strings,
+        )
+    }))
+    add(briefingRow(FlightPotentialBriefingRowKind.FIRST_COUNTRY, booleanBriefingText(
+        briefing.firstCountry,
+        strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_COUNTRY),
+        strings,
+    )))
+    add(briefingRow(FlightPotentialBriefingRowKind.FIRST_AIRPORT, booleanBriefingText(
+        briefing.firstAirport,
+        strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRPORT),
+        strings,
+    )))
+}
+
+private fun briefingRow(kind: FlightPotentialBriefingRowKind, text: String) =
+    FlightPotentialBriefingRow(kind, text)
+
+private fun <T> briefingText(
+    value: FlightPotentialBriefingValueDto<T>,
+    strings: UiStrings,
+    knownText: () -> String,
+): String = when (value.state) {
+    "KNOWN" -> knownText()
+    else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
+}
+
+private fun clockChangeText(value: FlightPotentialBriefingValueDto<Long>, strings: UiStrings): String = when (value.state) {
+    "KNOWN" -> when {
+        value.value == 0L -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
+        value.value > 0 -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_AHEAD, durationLabel(value.value, strings))
+        else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_BEHIND, durationLabel(kotlin.math.abs(value.value), strings))
+    }
+    "NOT_APPLICABLE" -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
+    else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
+}
+
+private fun crossingText(briefing: FlightPotentialBriefingDto, strings: UiStrings): String {
+    if (briefing.crossesEquator.state != "KNOWN" || briefing.crossesDateLine.state != "KNOWN") {
+        return strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
+    }
+    val crossings = buildList {
+        if (briefing.crossesEquator.value == true) add(strings.text(UiTextAviation.FLIGHTD_BRIEFING_EQUATOR))
+        if (briefing.crossesDateLine.value == true) add(strings.text(UiTextAviation.FLIGHTD_BRIEFING_DATE_LINE))
+    }
+    return if (crossings.isEmpty()) {
+        strings.text(UiTextAviation.FLIGHTD_BRIEFING_NO_CROSSING)
+    } else {
+        crossings.joinToString(" · ")
+    }
+}
+
+private fun specialApproachText(code: String, strings: UiStrings): String {
+    val key = when (code) {
+        "RUNWAY_CROSSES_ROAD" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_RUNWAY_CROSSES_ROAD
+        "BEACH_APPROACH" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_BEACH
+        "SHORTEST_COMMERCIAL_RUNWAY" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_SHORTEST_RUNWAY
+        "STEEP_MOUNTAIN_STRIP" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_STEEP_MOUNTAIN_STRIP
+        "NARROW_VALLEY_APPROACH" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_NARROW_VALLEY
+        "ALTIPORT" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_ALTIPORT
+        "TIDAL_BEACH_RUNWAY" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_TIDAL_BEACH
+        "ELEVATED_RUNWAY_ON_PILLARS" -> UiTextAviation.FLIGHTD_BRIEFING_APPROACH_ELEVATED_RUNWAY
+        else -> return code
+    }
+    return strings.text(key)
+}
+
+private fun booleanBriefingText(
+    value: FlightPotentialBriefingValueDto<Boolean>,
+    label: String,
+    strings: UiStrings,
+): String = when (value.state) {
+    "KNOWN" -> strings.text(
+        if (value.value == true) UiTextAviation.FLIGHTD_BRIEFING_FIRST_YES else UiTextAviation.FLIGHTD_BRIEFING_FIRST_NO,
+        label,
+    )
+    "CONDITIONAL" -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_CONDITIONAL, label)
+    else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_UNKNOWN, label)
+}
+
+private fun durationLabel(minutes: Long, strings: UiStrings): String = when {
+    minutes < 60 -> strings.text(UiTextWorld.OVERVIEW_STATS_DURATION_M, strings.integer(minutes))
+    else -> strings.text(
+        UiTextWorld.OVERVIEW_STATS_DURATION_HM,
+        strings.integer(minutes / 60),
+        strings.integer(minutes % 60),
+    )
+}
+
+internal fun flightBriefingLoadedAtText(briefing: FlightPotentialBriefingDto, strings: UiStrings): String =
+    strings.text(
+        UiTextAviation.FLIGHTD_BRIEFING_LOADED_AT,
+        strings.dateTime(briefing.loadedAt.substringBefore('Z')),
+    )
+
 @Composable
 internal fun FlightPotentialCard(
     flight: SavedFlightOption,
@@ -125,7 +283,6 @@ internal fun FlightPotentialCard(
         if (response != null && isCurrentFlightPotential(response, flight.id, flight.rowVersion)) {
             potential = response
         } else {
-            potential = null
             unavailable = result.getOrNull() == null
             stale = response != null
         }
@@ -165,6 +322,21 @@ internal fun FlightPotentialCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            potential?.briefing?.let { briefing ->
+                flightPotentialBriefingRows(briefing, strings, flight.aircraftTypeCode).forEach { row ->
+                    Text(
+                        row.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("flight-briefing-${row.kind.name.lowercase()}")
+                    )
+                }
+                Text(
+                    flightBriefingLoadedAtText(briefing, strings),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("flight-briefing-loaded-at")
+                )
+            }
             when {
                 loading -> LoadingState(tag = "flight-potential-loading")
                 unavailable -> RetryState(

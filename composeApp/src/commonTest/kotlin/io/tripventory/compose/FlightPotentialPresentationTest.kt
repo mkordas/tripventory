@@ -2,6 +2,8 @@ package io.tripventory.compose
 
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightPotentialAirportDto
+import io.tripventory.shared.api.FlightPotentialBriefingDto
+import io.tripventory.shared.api.FlightPotentialBriefingValueDto
 import io.tripventory.shared.api.FlightPotentialCountryDto
 import io.tripventory.shared.api.FlightPotentialDto
 import io.tripventory.shared.api.FlightPotentialSetProgressDto
@@ -105,6 +107,61 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `briefing rows keep the pinned order and explicit provenance`() {
+        val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
+        val briefing = briefing(
+            clockChange = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
+            destinationRarity = FlightPotentialBriefingValueDto("KNOWN", "EPIC"),
+            passengers = FlightPotentialBriefingValueDto("KNOWN", 300_000L),
+            specialApproach = FlightPotentialBriefingValueDto("KNOWN", "STEEP_MOUNTAIN_STRIP"),
+            firstAircraft = FlightPotentialBriefingValueDto("KNOWN", true),
+            firstCountry = FlightPotentialBriefingValueDto("CONDITIONAL", true),
+            firstAirport = FlightPotentialBriefingValueDto("KNOWN", true),
+        )
+
+        val rows = flightPotentialBriefingRows(briefing, strings, "a388")
+
+        assertEquals(
+            listOf(
+                FlightPotentialBriefingRowKind.DISTANCE,
+                FlightPotentialBriefingRowKind.DURATION,
+                FlightPotentialBriefingRowKind.CLOCK_CHANGE,
+                FlightPotentialBriefingRowKind.CROSSING,
+                FlightPotentialBriefingRowKind.DESTINATION_RARITY,
+                FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS,
+                FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH,
+                FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE,
+                FlightPotentialBriefingRowKind.FIRST_COUNTRY,
+                FlightPotentialBriefingRowKind.FIRST_AIRPORT,
+            ),
+            rows.map { it.kind },
+        )
+        assertEquals("No clock change", rows.single { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE }.text)
+        assertEquals("Epic", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_RARITY }.text)
+        assertEquals("Annual passengers: 300,000", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS }.text)
+        assertEquals("Steep mountain strip", rows.single { it.kind == FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH }.text)
+        assertEquals("First flight on A388: Yes", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
+        assertEquals("First visit to this country: If you stay", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_COUNTRY }.text)
+        assertEquals("Last briefing loaded Dec 24, 2026 · 12:00 UTC", flightBriefingLoadedAtText(briefing, strings))
+    }
+
+    @Test
+    fun `date-only clock changes are absent and unknown facts stay explicit`() {
+        val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
+        val briefing = briefing(
+            clockChange = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
+            distance = FlightPotentialBriefingValueDto("UNKNOWN"),
+            firstAircraft = FlightPotentialBriefingValueDto("UNKNOWN"),
+        )
+
+        val rows = flightPotentialBriefingRows(briefing, strings, null)
+
+        assertEquals("Unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.DISTANCE }.text)
+        assertEquals("No clock change", rows.single { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE }.text)
+        assertEquals("Aircraft type unknown", rows.single { it.kind == FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE }.text)
+    }
+
+    @Test
     fun `airport labels use exact identities never raw ids and empty state is explicit`() {
         val strings = UiStrings(UiLanguages.supported.first { it.code == "en" })
         val change = FlightPotentialAirportChange("uuid-a", "KRK", "Krakow Airport", emptyList(), listOf("FLOWN_GATEWAY"))
@@ -147,6 +204,34 @@ class FlightPotentialPresentationTest {
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_LINE_UNKNOWN_TOTAL,
             UiTextAviation.FLIGHTD_POTENTIAL_SET_UNAVAILABLE,
+            UiTextAviation.FLIGHTD_BRIEFING_DISTANCE,
+            UiTextAviation.FLIGHTD_BRIEFING_DURATION,
+            UiTextAviation.FLIGHTD_BRIEFING_CLOCK_AHEAD,
+            UiTextAviation.FLIGHTD_BRIEFING_CLOCK_BEHIND,
+            UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE,
+            UiTextAviation.FLIGHTD_BRIEFING_EQUATOR,
+            UiTextAviation.FLIGHTD_BRIEFING_DATE_LINE,
+            UiTextAviation.FLIGHTD_BRIEFING_NO_CROSSING,
+            UiTextAviation.FLIGHTD_BRIEFING_NO_RARITY,
+            UiTextAviation.FLIGHTD_BRIEFING_PASSENGERS,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_RUNWAY_CROSSES_ROAD,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_BEACH,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_SHORTEST_RUNWAY,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_STEEP_MOUNTAIN_STRIP,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_NARROW_VALLEY,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_ALTIPORT,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_TIDAL_BEACH,
+            UiTextAviation.FLIGHTD_BRIEFING_APPROACH_ELEVATED_RUNWAY,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT_UNKNOWN,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_COUNTRY,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRPORT,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_YES,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_NO,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_CONDITIONAL,
+            UiTextAviation.FLIGHTD_BRIEFING_FIRST_UNKNOWN,
+            UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN,
+            UiTextAviation.FLIGHTD_BRIEFING_LOADED_AT,
             UiTextAviation.AIRPORT_COLLECTOR_GATEWAY,
             UiTextAviation.AIRPORT_COLLECTOR_TRANSIT,
             UiTextAviation.AIRPORT_COLLECTOR_GROUND,
@@ -160,4 +245,29 @@ class FlightPotentialPresentationTest {
             }
         }
     }
+
+    private fun briefing(
+        clockChange: FlightPotentialBriefingValueDto<Long> = FlightPotentialBriefingValueDto("KNOWN", 0L),
+        distance: FlightPotentialBriefingValueDto<Double> = FlightPotentialBriefingValueDto("KNOWN", 10_000.0),
+        destinationRarity: FlightPotentialBriefingValueDto<String> = FlightPotentialBriefingValueDto("KNOWN", "EPIC"),
+        passengers: FlightPotentialBriefingValueDto<Long> = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
+        specialApproach: FlightPotentialBriefingValueDto<String> = FlightPotentialBriefingValueDto("KNOWN", null),
+        firstAircraft: FlightPotentialBriefingValueDto<Boolean> = FlightPotentialBriefingValueDto("KNOWN", true),
+        firstCountry: FlightPotentialBriefingValueDto<Boolean> = FlightPotentialBriefingValueDto("KNOWN", true),
+        firstAirport: FlightPotentialBriefingValueDto<Boolean> = FlightPotentialBriefingValueDto("KNOWN", true),
+    ) = FlightPotentialBriefingDto(
+        loadedAt = "2026-12-24T12:00:00Z",
+        distanceKilometers = distance,
+        distanceEarthSharePercent = FlightPotentialBriefingValueDto("KNOWN", 25.0),
+        scheduledDurationMinutes = FlightPotentialBriefingValueDto("KNOWN", 720L),
+        clockChangeMinutes = clockChange,
+        crossesEquator = FlightPotentialBriefingValueDto("KNOWN", true),
+        crossesDateLine = FlightPotentialBriefingValueDto("KNOWN", false),
+        destinationRarityTier = destinationRarity,
+        destinationAnnualPassengers = passengers,
+        destinationSpecialApproach = specialApproach,
+        firstAircraftType = firstAircraft,
+        firstCountry = firstCountry,
+        firstAirport = firstAirport,
+    )
 }
