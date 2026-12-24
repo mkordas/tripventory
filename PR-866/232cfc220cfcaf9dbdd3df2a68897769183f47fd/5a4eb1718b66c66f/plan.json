@@ -1,8 +1,8 @@
 {
   "pr": 866,
-  "head": "da938eb7590b4afb877fe65c6c1dd8c0db16b750",
-  "revision": "da938eb7590b4afb877fe65c6c1dd8c0db16b750",
-  "spec": "achievements-patterns-phone, achievements-patterns-wide, achievements-cabin-50-phone, achievements-cabin-50-wide, achievements-cabin-5-phone, achievements-cabin-5-wide, achievements-cabin-detail-50-phone, achievements-cabin-detail-50-wide, wrapped-studio-closest-phone, wrapped-studio-closest-wide",
+  "head": "232cfc220cfcaf9dbdd3df2a68897769183f47fd",
+  "revision": "232cfc220cfcaf9dbdd3df2a68897769183f47fd",
+  "spec": "achievements-patterns-phone, achievements-patterns-wide, achievements-cabin-50-phone, achievements-cabin-50-wide, achievements-cabin-5-phone, achievements-cabin-5-wide, achievements-cabin-detail-50-phone, achievements-cabin-detail-50-wide, wrapped-studio-closest-phone, wrapped-studio-closest-wide, trophy-unlocked-art-wide-dark, trophy-unlocked-art-phone-dark",
   "views": [
     "achievements-patterns-phone",
     "achievements-patterns-wide",
@@ -13,7 +13,9 @@
     "achievements-cabin-detail-50-phone",
     "achievements-cabin-detail-50-wide",
     "wrapped-studio-closest-phone",
-    "wrapped-studio-closest-wide"
+    "wrapped-studio-closest-wide",
+    "trophy-unlocked-art-wide-dark",
+    "trophy-unlocked-art-phone-dark"
   ],
   "unmapped": [],
   "viewports": {
@@ -25,8 +27,10 @@
     "achievements-cabin-5-wide": "desktop",
     "achievements-cabin-detail-50-phone": "mobile",
     "achievements-cabin-detail-50-wide": "desktop",
+    "trophy-unlocked-art-wide-dark": "desktop",
+    "trophy-unlocked-art-phone-dark": "mobile",
     "wrapped-studio-closest-wide": "desktop",
     "wrapped-studio-closest-phone": "mobile"
   },
-  "key": "947ffa73495c5067"
+  "key": "5a4eb1718b66c66f"
 }
