@@ -7,6 +7,10 @@ on:
     branches: [main]
 permissions:
   contents: read
+# Only the latest head/title/body needs validation. Never supersede a main push.
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   checks:
     name: PR title, body and backlog
