@@ -1,7 +1,7 @@
 {
   "pr": 912,
-  "head": "31c5a25c3117638b3b9de39baa7a5952038dd83b",
-  "revision": "31c5a25c3117638b3b9de39baa7a5952038dd83b",
+  "head": "7b1415bc66b5a0fa62920c5b6b06598573c73987",
+  "revision": "7b1415bc66b5a0fa62920c5b6b06598573c73987",
   "spec": "auto",
   "views": [
     "wrapped-studio-cards-wide",
@@ -17,7 +17,9 @@
     "wrapped-studio-editorial-score-wide",
     "wrapped-studio-editorial-score-phone"
   ],
-  "unmapped": [],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
   "viewports": {
     "wrapped-studio-cards-wide": "desktop",
     "wrapped-studio-share-only-me-wide": "desktop",
@@ -32,5 +34,5 @@
     "wrapped-studio-editorial-score-wide": "desktop",
     "wrapped-studio-editorial-score-phone": "mobile"
   },
-  "key": "351bbf88f9201451"
+  "key": "8aa5fb51721755a5"
 }
