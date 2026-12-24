@@ -42,7 +42,10 @@ class CountryProfileCatalogueTest {
     fun `emergency contacts require their own official service evidence`() {
         val verified = catalogue.byMapKey.values.map { it.essentials.emergency }
             .filter { it.provenance?.state == FactState.VERIFIED }
-        assertEquals(257, verified.size)
+        assertEquals(263, verified.size)
+        val notApplicable = catalogue.byMapKey.values.map { it.essentials.emergency }
+            .filter { it.provenance?.state == FactState.NOT_APPLICABLE }
+        assertEquals(7, notApplicable.size)
         assertTrue(verified.all { it.provenance?.sourceUrl?.startsWith("https://") == true && it.reviewDue != null })
         assertEquals("112", catalogue.byMapKey["POL"]!!.essentials.emergency.general)
         assertEquals("999", catalogue.byMapKey["BGD"]!!.essentials.emergency.general)
@@ -66,9 +69,9 @@ class CountryProfileCatalogueTest {
         assertEquals("917", fiji.police)
         assertEquals("911", fiji.ambulance)
         assertEquals("910", fiji.fire)
-        val unknown = catalogue.byMapKey["PRK"]!!.essentials.emergency
-        assertEquals(FactState.UNKNOWN, unknown.provenance?.state)
-        assertTrue(listOf(unknown.general, unknown.police, unknown.fire, unknown.ambulance).all { it == null })
+        val prk = catalogue.byMapKey["PRK"]!!.essentials.emergency
+        assertEquals(FactState.VERIFIED, prk.provenance?.state)
+        assertEquals("8119", prk.fire)
         val comoros = catalogue.byMapKey["COM"]!!.essentials.emergency
         assertEquals(FactState.VERIFIED, comoros.provenance?.state)
         assertEquals("17", comoros.police)
@@ -177,7 +180,8 @@ class CountryProfileCatalogueTest {
         assertEquals(FactState.VERIFIED, southAfrica.essentials.power.provenance!!.state)
         assertEquals("10111", southAfrica.essentials.emergency.police)
         assertEquals(EntryOutcome.PASSPORT_VISA_FREE, catalogue.byMapKey["MNG"]!!.essentials.entryRules.first().outcome)
-        assertEquals(FactState.ESTIMATED, abw.essentials.power.provenance!!.state)
+        assertEquals(FactState.VERIFIED, abw.essentials.power.provenance!!.state)
+        assertEquals(FactState.ESTIMATED, catalogue.byMapKey["IOT"]!!.essentials.power.provenance!!.state)
         // Disputed territories keep PL entry honestly UNKNOWN
         for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {
             val e = catalogue.byMapKey[key]!!

@@ -12,7 +12,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | IANA time zones (`zone1970.tab` + curated) | 270 | 0 | 0 | 100.0% |
 | Currency (ISO 4217) | 270 | 0 | 0 | 100.0% |
 | Calling prefix (ITU E.164) | 266 | 4 | 0 | 100.0% |
-| Emergency numbers (direct official service evidence) | 257 | 7 | 6 | 97.8% |
+| Emergency numbers (direct official service evidence) | 263 | 7 | 0 | 100.0% |
 | Atlas total area (km²) | 270 | 0 | 0 | 100.0% |
 | Atlas highest point (m) | 270 | 0 | 0 | 100.0% |
 | Editorial headline & sourced fact | 270 | 0 | 0 | 100.0% |
@@ -20,11 +20,11 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | Travel safety (existing repo) | 173 | 0 | 97 | 64.1% |
 | Driving side | 261 | 9 | 0 | 100.0% |
 | Power socket reference values (not all independently verified) | 264 | 6 | 0 | 100.0% |
-| Power nominal values with direct authority | 173 | 0 | 97 | 64.1% |
+| Power nominal values with direct authority | 263 | 0 | 7 | 97.4% |
 | Measurement systems | 270 | 0 | 0 | 100.0% |
 | Official languages & script | 267 | 3 | 0 | 100.0% |
 | Entry rules — PL citizens (direct official evidence) | 257 | 0 | 13 | 95.2% |
-| Tap water guidance (direct official evidence) | 240 | 7 | 23 | 91.5% |
+| Tap water guidance (direct official evidence) | 263 | 7 | 0 | 100.0% |
 | Card vs cash (ordinal, no fake %) | 263 | 7 | 0 | 100.0% |
 | English practicality (1–5 band) | 264 | 6 | 0 | 100.0% |
 | Destination Score v1.0 (calibrated) | 266 | 4 | 0 | 100.0% |

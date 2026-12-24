@@ -19,9 +19,9 @@
       "unknown": 0
     },
     "power_verified": {
-      "verified": 173,
+      "verified": 263,
       "notApplicable": 0,
-      "unknown": 97
+      "unknown": 7
     },
     "seasonality": {
       "verified": 270,
@@ -49,9 +49,9 @@
       "unknown": 0
     },
     "emergency_numbers": {
-      "verified": 257,
+      "verified": 263,
       "notApplicable": 7,
-      "unknown": 6
+      "unknown": 0
     },
     "atlas_area": {
       "verified": 270,
@@ -79,9 +79,9 @@
       "unknown": 97
     },
     "tap_water": {
-      "verified": 240,
+      "verified": 263,
       "notApplicable": 7,
-      "unknown": 23
+      "unknown": 0
     },
     "power_sockets": {
       "verified": 264,
