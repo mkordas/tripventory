@@ -51,10 +51,14 @@ def main() -> int:
             if fname == "essentials-core.tsv":
                 all_keys = set(keys)
 
+    from build_country_profile_data import authoritative_entry_row, authoritative_water
+
     # Verify essentials-core.tsv completeness & anti-fabrication rules
     with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             key = r["map_key"]
+            if tuple(r[name] for name in ("tap_water_verdict", "tap_water_scope", "tap_water_source_url", "tap_water_review_due")) != authoritative_water(key):
+                errors.append(f"{key} water guidance does not match the reviewed authority registry")
             if not r["primary_tz"]:
                 errors.append(f"{key} missing primary_tz")
             if not r["currency_code"]:
@@ -71,18 +75,19 @@ def main() -> int:
                 errors.append(f"{key} invalid english_band: {r['english_band']}")
             if key not in UNINHABITED and r["english_band"] not in {"1", "2", "3", "4", "5"}:
                 errors.append(f"{key} (inhabited) missing english_band")
-            if r["tap_water_verdict"] == "UNKNOWN":
-                errors.append(f"{key} tap_water_verdict is UNKNOWN")
             if r["card_cash_band"] == "UNKNOWN":
                 errors.append(f"{key} card_cash_band is UNKNOWN")
             if r["driving_side"] == "UNKNOWN":
                 errors.append(f"{key} driving_side is UNKNOWN")
 
-    # Verify entry-pl.tsv has zero UNKNOWN outcomes
+    # Entry rules are high-stakes: a non-empty legacy estimate or a
+    # directory URL is not equivalent to reviewed destination evidence.
     with (DATA / "entry-pl.tsv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            if r["outcome"] == "UNKNOWN" or r["state"] == "UNKNOWN":
-                errors.append(f"{r['map_key']} entry-pl.tsv outcome is UNKNOWN")
+        rows = list(csv.reader(f, delimiter="\t"))
+    for row in rows[1:]:
+        expected = ["" if x is None else str(x) for x in authoritative_entry_row(row[0])]
+        if row != expected:
+            errors.append(f"{row[0]} entry rule does not match the reviewed authority registry")
 
     # Verify atlas-indicators.tsv area, memorable facts, and neighbour key validity
     with (DATA / "atlas-indicators.tsv").open("r", encoding="utf-8") as f:

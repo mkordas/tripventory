@@ -50,6 +50,12 @@ class DestinationScoreAndEnginesTest {
         val warnedWater = TapWaterInfoDto(TapWaterVerdict.SAFE_TO_DRINK, advisoryActive = true)
         assertEquals(TapWaterVerdict.CHECK_LOCAL_NOTICE, CountryEssentialsEvaluators.evaluateTapWater(warnedWater, "2026-12-24"))
 
+        val unverifiedWater = TapWaterInfoDto(TapWaterVerdict.SAFE_TO_DRINK)
+        assertEquals(TapWaterVerdict.CHECK_LOCAL_NOTICE, CountryEssentialsEvaluators.evaluateTapWater(unverifiedWater, "2026-12-24"))
+        val verifiedWater = TapWaterInfoDto(TapWaterVerdict.SAFE_TO_DRINK, validUntil = "2027-01-23",
+            provenance = FactProvenance("Official", sourceUrl = "https://example.org/source"))
+        assertEquals(TapWaterVerdict.SAFE_TO_DRINK, CountryEssentialsEvaluators.evaluateTapWater(verifiedWater, "2026-12-24"))
+
         // Power compatibility: dual voltage vs fixed voltage vs unknown label
         val jpPower = PowerInfoDto(socketTypes = listOf("A", "B"), voltageMin = 100, voltageMax = 100, frequencyHz = 50)
         val dualRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240))
@@ -64,10 +70,23 @@ class DestinationScoreAndEnginesTest {
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, unknownRes.status)
 
         // Entry docs: non-Polish passport clears PL verdict
-        val rules = listOf(EntryRuleDto(citizenshipIso2 = "PL", outcome = EntryOutcome.PASSPORT_VISA_FREE, stayLimitDays = 90))
-        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, CountryEssentialsEvaluators.evaluateEntryRule(rules, "PL").outcome)
-        assertEquals(EntryOutcome.UNSUPPORTED_CITIZENSHIP, CountryEssentialsEvaluators.evaluateEntryRule(rules, "US").outcome)
+        val rule = EntryRuleDto(citizenshipIso2 = "PL", outcome = EntryOutcome.PASSPORT_VISA_FREE, stayLimitDays = 90,
+            reviewDue = "2027-01-23", provenance = FactProvenance("Official", sourceUrl = "https://example.org/entry",
+            reviewedAt = "2026-12-24"))
+        val rules = listOf(rule)
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, CountryEssentialsEvaluators.evaluateEntryRule(rules, "PL", "2026-12-24").outcome)
+        assertEquals(EntryOutcome.UNSUPPORTED_CITIZENSHIP, CountryEssentialsEvaluators.evaluateEntryRule(rules, "US", "2026-12-24").outcome)
 
+        for (invalid in listOf(
+            rule.copy(provenance = null), rule.copy(reviewDue = null), rule.copy(reviewDue = "2026-12-23"),
+            rule.copy(provenance = rule.provenance!!.copy(state = FactState.ESTIMATED)),
+            rule.copy(provenance = rule.provenance!!.copy(reviewedAt = "2027-01-01")),
+        )) {
+            val result = CountryEssentialsEvaluators.evaluateEntryRule(listOf(invalid), "PL", "2026-12-24")
+            assertEquals(EntryOutcome.UNKNOWN, result.outcome)
+            assertNull(result.stayLimitDays)
+            assertNull(result.passportAccepted)
+        }
         // Affine temperature & gallon distinctions
         assertTrue(abs(CountryEssentialsEvaluators.fahrenheitToCelsius(68.0) - 20.0) < 0.01)
         assertTrue(CountryEssentialsEvaluators.imperialGallonToLiters(1.0) > CountryEssentialsEvaluators.usGallonToLiters(1.0))

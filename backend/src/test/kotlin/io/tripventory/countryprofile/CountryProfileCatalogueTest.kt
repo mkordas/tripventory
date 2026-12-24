@@ -26,11 +26,6 @@ class CountryProfileCatalogueTest {
             assertTrue(!entry.headline.isNullOrBlank(), "Missing headline for $key")
             assertTrue(!entry.atlas.memorableFact.isNullOrBlank(), "Missing memorableFact for $key")
             assertEquals(12, entry.seasonality.size, "Expected 12 seasonality months for $key")
-            assertNotEquals(
-                EntryOutcome.UNKNOWN,
-                entry.essentials.entryRules.first().outcome,
-                "PL entry outcome must not be UNKNOWN for $key",
-            )
             if (key !in uninhabited) {
                 assertTrue(entry.essentials.phrases.size >= 4, "Missing phrases for inhabited $key")
                 val em = entry.essentials.emergency
@@ -63,7 +58,7 @@ class CountryProfileCatalogueTest {
     }
 
     @Test
-    fun `keeps closed reserves honest and populates all 266 accessible destination scores`() {
+    fun `keeps closed reserves honest and enforces official-evidence entry and water rules`() {
         val vat = catalogue.byMapKey["VAT"]!!
         assertEquals(FactState.VERIFIED, vat.score.state)
         assertTrue(vat.score.singleIconFloorApplied)
@@ -78,42 +73,47 @@ class CountryProfileCatalogueTest {
         assertEquals(FactState.VERIFIED, abw.score.state)
         assertNotNull(abw.score.total)
 
-        // Closed uninhabited reserves have NOT_APPLICABLE scores and never claim SAFE_TO_DRINK
+        // Closed uninhabited reserves have NOT_APPLICABLE scores
         for (key in closedReserves) {
             val e = catalogue.byMapKey[key]!!
             assertEquals(FactState.NOT_APPLICABLE, e.score.state, "$key score must be NOT_APPLICABLE")
             assertNull(e.score.total)
         }
+
+        // Uninhabited territories never claim SAFE_TO_DRINK; unverified legal rules stay unknown
         for (key in uninhabited) {
             val e = catalogue.byMapKey[key]!!
             assertNotEquals(TapWaterVerdict.SAFE_TO_DRINK, e.essentials.tapWater.verdict, "$key must not claim SAFE_TO_DRINK")
-            assertEquals(EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT, e.essentials.entryRules.first().outcome, "$key entry rule")
+            assertEquals(EntryOutcome.UNKNOWN, e.essentials.entryRules.first().outcome, "$key entry rule needs direct authority evidence")
         }
 
-        // Disputed / sanctioned territories carry verified outcomes WITH explicit caveats
-        val nc = catalogue.byMapKey["NORTHERN_CYPRUS"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.ID_ONLY_OR_PASSPORT, nc.outcome)
-        assertTrue(!nc.conflictWarning.isNullOrBlank())
+        // EU citizens do not have a Schengen third-country 90/180 visa limit.
+        val france = catalogue.byMapKey["FRA"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.ID_ONLY_OR_PASSPORT, france.outcome)
+        assertNull(france.rollingWindowDays)
+        assertNull(france.stayLimitDays)
+        assertTrue(france.officialPortalUrl!!.contains("europa.eu"))
+        val japan = catalogue.byMapKey["JPN"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, japan.outcome)
+        assertEquals(90, japan.stayLimitDays)
 
-        val blr = catalogue.byMapKey["BLR"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, blr.outcome)
-        assertTrue(!blr.conflictWarning.isNullOrBlank())
+        val uk = catalogue.byMapKey["GBR"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.PASSPORT_ETA, uk.outcome)
+        assertEquals(6, uk.stayLimitMonths)
+        assertNull(uk.stayLimitDays)
+        val montenegro = catalogue.byMapKey["MNE"]!!.essentials.entryRules.first()
+        assertEquals(30, montenegro.nationalIdStayLimitDays)
+        assertEquals(90, montenegro.stayLimitDays)
+        assertEquals("MONTENEGRO_ID", montenegro.caveatKey)
+        val canada = catalogue.byMapKey["CAN"]!!.essentials.entryRules.first()
+        assertEquals("CANADA_TRANSPORT", canada.caveatKey)
+        assertEquals("2027-01-23", canada.reviewDue)
 
-        val pse = catalogue.byMapKey["PSE"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.PASSPORT_ETA, pse.outcome)
-        assertTrue(!pse.conflictWarning.isNullOrBlank())
-
-        val asm = catalogue.byMapKey["ASM"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.PASSPORT_ETA, asm.outcome)
-        assertTrue(!asm.summaryNote.isNullOrBlank())
-
-        val sl = catalogue.byMapKey["SOMALILAND"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.VISA_ON_ARRIVAL, sl.outcome)
-        assertTrue(!sl.summaryNote.isNullOrBlank())
-
-        val abk = catalogue.byMapKey["ABKHAZIA"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT, abk.outcome)
-        assertTrue(!abk.conflictWarning.isNullOrBlank())
+        // Disputed territories keep PL entry honestly UNKNOWN
+        for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {
+            val e = catalogue.byMapKey[key]!!
+            assertEquals(EntryOutcome.UNKNOWN, e.essentials.entryRules.first().outcome, "$key disputed entry must be UNKNOWN")
+        }
 
         // Svalbard astronomical daylight produces genuine midnight sun and polar night
         val svalbard = catalogue.byMapKey["SVALBARD"]!!

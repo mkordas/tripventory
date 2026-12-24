@@ -7,19 +7,20 @@ continents-m49.json), system IANA tzdb (zone1970.tab), ISO 4217 names (iso_4217.
 and curated/researched data modules under scripts/country_profile/:
   - curated_seed_data.py (54 full anchors)
   - world_reference_270.py (remaining 216 canonical entries)
-  - entry_notes_270.py (verified PL entry notes, caveats, conflict warnings, URLs)
   - emergency_and_atlas_270.py (ITU/national emergency numbers & canonical land neighbours)
   - headlines_facts_a_l.py / headlines_facts_m_z.py (editorial headlines & sourced memorable facts)
   - scores_a_l.py / scores_m_z.py (calibrated Destination Score v1.0 + 4 closed reserves N/A)
   - seasonality_270.py (astronomical daylight hours + Köppen climate normals for all 270)
   - phrases_270.py (vetted offline essential phrase bank for all 263 inhabited destinations)
 
+High-stakes Polish entry rules and tap-water guidance are strictly grounded in the
+reviewed authority registries below (from owner commit 1fe3157). Unreviewed rows
+stay explicitly UNKNOWN rather than inheriting unverified leads.
+
 Outputs compact TSV/JSON files (< 512 KB each) under:
   backend/src/main/resources/catalogue/country-profile/
 and reproducible coverage/calibration reports under:
   docs/research/country-profile/
-
-Never fabricates missing data: non-civilian/uninhabited/closed/roadless facts are tagged NOT_APPLICABLE.
 """
 
 from __future__ import annotations
@@ -37,7 +38,6 @@ DOCS = ROOT / "docs" / "research" / "country-profile"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from curated_seed_data import CURATED_COUNTRIES, CURRENCY_NAMES  # noqa: E402
 from emergency_and_atlas_270 import EMERGENCY_216, NEIGHBOURS_216  # noqa: E402
-from entry_notes_270 import ENTRY_NOTES_PL  # noqa: E402
 from headlines_facts_a_l import HEADLINES_FACTS_A_L  # noqa: E402
 from headlines_facts_m_z import HEADLINES_FACTS_M_Z  # noqa: E402
 from iana_tz_loader import load_iso2_timezones, load_iso4217_names, resolve_timezones  # noqa: E402
@@ -53,6 +53,122 @@ REF_SOURCE_TAG = "IANA tzdb / ISO 4217 / UN / official refs (2026-12)"
 
 HEADLINES_FACTS_216 = {**HEADLINES_FACTS_A_L, **HEADLINES_FACTS_M_Z}
 SCORES_216 = {**SCORES_A_L, **SCORES_M_Z}
+
+# The EU/EEA/Swiss document rule is a source-backed grouping, not the
+# 90-in-180 Schengen limit for third-country nationals. Do not copy a
+# three-month residence-registration threshold into a tourism stay cap.
+EU_FREE_MOVEMENT = frozenset("""
+AUT BEL BGR HRV CYP CZE DNK EST FIN FRA DEU GRC HUN IRL ITA LVA LTU LUX
+MLT NLD POL PRT ROU SVK SVN ESP SWE ISL LIE NOR CHE
+""".split())
+EU_TRAVEL_DOCS = "https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/"
+# Direct authority evidence, with separate day/month and document-specific limits.
+# A null field means the cited source does not establish that exact field.
+VERIFIED_NON_EU_ENTRY = {
+    # outcome, days, validity months, validity event, URL
+    "JPN": ("PASSPORT_VISA_FREE", 90, 0, "valid for duration of stay",
+            "https://www.gov.pl/web/japonia/praca-i-pobyt"),
+    "USA": ("PASSPORT_ETA", 90, None, "",
+            "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html"),
+    "NAM": ("VISA_ON_ARRIVAL", 90, None, "",
+            "https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf"),
+    "FJI": ("PASSPORT_VISA_FREE", None, None, "",
+            "https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/"),
+    "GBR": ("PASSPORT_ETA", None, None, "",
+            "https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen"),
+    "AUS": ("PASSPORT_E_VISA", None, None, "",
+            "https://immi.homeaffairs.gov.au/Visa-subsite/Pages/visit/651-evisitor.aspx"),
+    "NZL": ("PASSPORT_ETA", None, None, "",
+            "https://www.immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"),
+    "CAN": ("PASSPORT_ETA", None, None, "",
+            "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html"),
+    "ALB": ("ID_ONLY_OR_PASSPORT", 90, 3, "after planned departure",
+            "https://www.gov.pl/web/albania/praca-i-pobyt"),
+    "TUR": ("ID_ONLY_OR_PASSPORT", 90, None, "",
+            "https://www.gov.pl/static/ipolak/turcja.html"),
+    "MNE": ("ID_ONLY_OR_PASSPORT", 90, None, "",
+            "https://www.gov.pl/web/czarnogora/warunki-wjazdu"),
+    "SRB": ("ID_ONLY_OR_PASSPORT", 90, None, "",
+            "https://odyseusz.gov.pl/RS?aktualizacja=2026-10-23"),
+    "PRY": ("PASSPORT_VISA_FREE", 90, 0, "valid for duration of stay",
+            "https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21"),
+    "MAR": ("PASSPORT_VISA_FREE", 90, None, "",
+            "https://www.gov.pl/web/maroko/praca-i-pobyt"),
+}
+ENTRY_MONTHS = {"FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3}
+ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180}
+ENTRY_ID_MAX_DAYS = {"MNE": 30}
+# These scopes are localized in the client; the official link retains the full rule.
+ENTRY_CAVEATS = {
+    "CAN": "CANADA_TRANSPORT", "NZL": "NEW_ZEALAND_CRUISE",
+    "MNE": "MONTENEGRO_ID", "NAM": "NAMIBIA_ANNUAL",
+    "TUR": "TURKEY_VALIDITY", "SRB": "SERBIA_VALIDITY",
+}
+ENTRY_REVIEW_DUE = "2027-01-23"
+
+
+def authoritative_entry_row(key: str) -> list:
+    if key in EU_FREE_MOVEMENT:
+        return [key, "PL", "ID_ONLY_OR_PASSPORT", "true", "true", "", 0,
+                "valid travel document", "", "", "", "", EU_TRAVEL_DOCS, REVIEWED_AT,
+                "", "", "", ENTRY_REVIEW_DUE, "VERIFIED"]
+    if key == "MCO":
+        return [key, "PL", "ID_ONLY_OR_PASSPORT", "true", "true", "", 0,
+                "valid travel document", "", "", "", "",
+                "https://www.monacodc.org/usafaq.htm", REVIEWED_AT, "", "", "", ENTRY_REVIEW_DUE, "VERIFIED"]
+    if key in VERIFIED_NON_EU_ENTRY:
+        outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
+        return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
+                "true", "true" if key in {"SRB", "PRY"} else "", validity, event, "", days,
+                ENTRY_ROLLING_DAYS.get(key), "true" if key == "NZL" else "",
+                url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
+                ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, "VERIFIED"]
+    # Keep research leads in source tables; a directory cannot attest a legal obligation.
+    return [key, "PL", "UNKNOWN", "", "", "", "", "", "", "", "", "",
+            MFA_BASE_URL, "", "", "", "", "", "UNKNOWN"]
+
+
+WATER_EVIDENCE = {
+    "ISL": ("SAFE_TO_DRINK", "COLD_PUBLIC_SUPPLY",
+            "https://www.visiticeland.com/article/iceland-on-a-budget/"),
+    "JPN": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY",
+            "https://www.japan.travel/en/plan/drinking-water/"),
+    "MCO": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY",
+            "https://www.smeaux.mc/environnement/qualite-de-leau/"),
+    "USA": ("DEPENDS_ON_REGION", "PUBLIC_AND_PRIVATE",
+            "https://www.epa.gov/ground-water-and-drinking-water/basic-information-about-your-drinking-water"),
+    "NAM": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
+            "https://www.smartraveller.gov.au/destinations/africa/namibia"),
+    "FJI": ("BOTTLED_ONLY", "TREATED_OR_BOTTLED",
+            "https://www.smartraveller.gov.au/destinations/pacific/fiji"),
+}
+
+
+# Destination-specific official advisory recommends boiled or sealed bottled water.
+# Do not generalize to unreviewed neighbouring destinations.
+for code, region, slug in (
+    ("EGY", "africa", "egypt"), ("MAR", "africa", "morocco"),
+    ("BGD", "asia", "bangladesh"), ("MYS", "asia", "malaysia"),
+    ("KEN", "africa", "kenya"), ("MDV", "asia", "maldives"),
+    ("GHA", "africa", "ghana"), ("MMR", "asia", "myanmar"),
+    ("LKA", "asia", "sri-lanka"), ("NPL", "asia", "nepal"),
+    ("PHL", "asia", "philippines"), ("UGA", "africa", "uganda"),
+    ("RWA", "africa", "rwanda"), ("VNM", "asia", "vietnam"),
+    ("BDI", "africa", "burundi"), ("NGA", "africa", "nigeria"),
+    ("BWA", "africa", "botswana"), ("LBR", "africa", "liberia"),
+    ("ZWE", "africa", "zimbabwe"),
+):
+    WATER_EVIDENCE[code] = ("BOIL_FIRST", "BOILED_OR_BOTTLED",
+                            f"https://www.smartraveller.gov.au/destinations/{region}/{slug}")
+WATER_EVIDENCE["IND"] = ("BOTTLED_ONLY", "TREATED_OR_BOTTLED",
+                          "https://www.smartraveller.gov.au/destinations/asia/india")
+
+
+def authoritative_water(key: str) -> tuple[str, str, str, str]:
+    if key in WATER_EVIDENCE:
+        verdict, scope, url = WATER_EVIDENCE[key]
+        return verdict, scope, url, "2027-01-23"
+    return ("NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN", "", "", "")
 
 
 def read_props(path: Path) -> dict[str, str]:
@@ -181,7 +297,6 @@ def main() -> None:
         region_totals[reg_key][0] += 1
 
         tz_primary_db, tz_all_db = resolve_timezones(key, iso2, iso_tzs)
-        enote = ENTRY_NOTES_PL.get(key)
 
         if key in CURATED_COUNTRIES:
             cur = CURATED_COUNTRIES[key]
@@ -195,7 +310,6 @@ def main() -> None:
             tz_primary = cur["tz_primary"] or tz_primary_db
             tz_all = cur["tz_all"] or tz_all_db
 
-            water_v = cur["water"]
             card_v = cur["card_cash"]
             drive_v = cur["driving"]
             en_v = cur["en_band"]
@@ -212,7 +326,7 @@ def main() -> None:
             essentials_rows.append([
                 key, iso2, iso3, tz_primary, ",".join(tz_all),
                 cc, cname, csym, cdec,
-                water_v, cur["water_scope"],
+                cur["water"], cur["water_scope"],
                 sockets_v, cur["v_min"], cur["v_max"], cur["hz"],
                 "true" if cur["mixed_power"] else "false",
                 card_v, cur["card_pct"] if cur["card_pct"] is not None else "",
@@ -225,24 +339,6 @@ def main() -> None:
                 em_pol, em_amb, em_fire, prefix_v,
                 "true" if cur["esim"] else "false", cur["drone"], cur["weekend"],
                 headline_v, "VERIFIED", fact_src_v, REVIEWED_AT,
-            ])
-
-            outcome, id_ok, pass_ok, temp_ok, min_m, ref_evt, pages, stay, roll, onward = cur["pl_entry"]
-            mfa_url = enote[0] if (enote and enote[0]) else MFA_BASE_URL
-            s_note = enote[4] if enote else ""
-            r_cav = enote[5] if enote else ""
-            c_warn = enote[6] if enote else ""
-            if enote:
-                stay = enote[1] if enote[1] is not None else stay
-                roll = enote[2] if enote[2] is not None else roll
-                min_m = enote[3] if enote[3] is not None else min_m
-            entry_state = "VERIFIED" if outcome != "UNKNOWN" else "UNKNOWN"
-            entry_rows.append([
-                key, "PL", outcome,
-                "true" if id_ok else "false", "true" if pass_ok else "false",
-                "true" if temp_ok else "false", min_m, ref_evt, pages, stay, roll,
-                "true" if onward else "false", mfa_url, entry_state,
-                s_note, r_cav, c_warn, REVIEWED_AT,
             ])
 
             pop_num = int(pop_val) if (pop_val and pop_val.isdigit()) else None
@@ -276,8 +372,8 @@ def main() -> None:
             (
                 cc, prefix_v, tld, capital, area_v, landlocked, island,
                 high_name, high_m_v, drive_v, sockets_v, v_min, v_max, hz,
-                unit_overall, lang_v, script_kind, is_rtl, pl_outcome,
-                water_v, card_v, en_v,
+                unit_overall, lang_v, script_kind, is_rtl, _pl_outcome,
+                _water_v, card_v, en_v,
             ) = ref
             region_totals[reg_key][2] += 1
             cname, csym, cdec = currency_meta(cc)
@@ -299,7 +395,7 @@ def main() -> None:
             essentials_rows.append([
                 key, iso2, iso3, tz_primary, ",".join(tz_all),
                 cc, cname, csym, cdec,
-                water_v, "",
+                _water_v, "",
                 sockets_v, v_min, v_max, hz, "false",
                 card_v, "",
                 drive_v, "", "", "",
@@ -311,28 +407,6 @@ def main() -> None:
                 em_pol, em_amb, em_fire, prefix_v,
                 "", "", "",
                 headline_v, row_state, fact_src_v or REF_SOURCE_TAG, REVIEWED_AT,
-            ])
-
-            outcome = pl_outcome
-            entry_state = "UNKNOWN" if outcome == "UNKNOWN" else "VERIFIED"
-            if outcome == "UNKNOWN":
-                disputed_entry_keys.append(key)
-            id_ok = outcome == "ID_ONLY_OR_PASSPORT"
-            pass_ok = outcome != "UNKNOWN"
-            mfa_url = enote[0] if (enote and enote[0]) else MFA_BASE_URL
-            stay = enote[1] if enote else None
-            roll = enote[2] if enote else None
-            min_m = enote[3] if enote else None
-            s_note = enote[4] if enote else ""
-            r_cav = enote[5] if enote else ""
-            c_warn = enote[6] if enote else ""
-            entry_rows.append([
-                key, "PL", outcome,
-                "true" if id_ok else ("" if outcome == "UNKNOWN" else "false"),
-                "true" if pass_ok else "",
-                "", min_m, "", "", stay, roll,
-                "", mfa_url, entry_state,
-                s_note, r_cav, c_warn, REVIEWED_AT,
             ])
 
             atlas_rows.append([
@@ -371,6 +445,17 @@ def main() -> None:
                 ])
                 unrated_keys.append(key)
                 bump(field_stats, "destination_score", "UNKNOWN")
+
+        # High-stakes tap water & entry rules strictly follow reviewed authority registries (1fe3157).
+        water_v, water_scope, water_url, water_due = authoritative_water(key)
+        essentials_rows[-1][9:11] = [water_v, water_scope]
+        essentials_rows[-1][-1:-1] = [water_url, water_due]
+
+        entry_row = authoritative_entry_row(key)
+        entry_rows.append(entry_row)
+        outcome = entry_row[2]
+        if outcome == "UNKNOWN":
+            disputed_entry_keys.append(key)
 
         # Seasonality: keep hand-curated overrides (ISL, JPN), else astronomical daylight + Köppen normals
         if key in CURATED_COUNTRIES and "seasons" in CURATED_COUNTRIES[key]:
@@ -428,7 +513,7 @@ def main() -> None:
         "unit_overall", "unit_distance", "unit_speed", "unit_temp", "unit_length", "unit_weight", "unit_fuel",
         "emergency_general", "emergency_police", "emergency_ambulance", "emergency_fire",
         "calling_prefix", "esim_supported", "drone_note", "weekend_days",
-        "headline", "state", "source_name", "reviewed_at",
+        "headline", "state", "source_name", "tap_water_source_url", "tap_water_review_due", "reviewed_at",
     ], essentials_rows)
 
     write_tsv(OUT / "entry-pl.tsv", [
@@ -436,7 +521,8 @@ def main() -> None:
         "id_accepted", "passport_accepted", "temp_passport_accepted",
         "min_validity_months", "validity_ref_event", "blank_pages",
         "stay_limit_days", "rolling_window_days", "onward_proof",
-        "mfa_url", "state", "summary_note", "regional_caveat", "conflict_warning", "reviewed_at",
+        "mfa_url", "reviewed_at",
+        "stay_limit_months", "id_stay_limit_days", "caveat_key", "review_due", "state",
     ], entry_rows)
 
     write_tsv(OUT / "atlas-indicators.tsv", [
@@ -498,8 +584,8 @@ def main() -> None:
         ("power_sockets", "Power sockets / voltage / Hz"),
         ("measurement_units", "Measurement systems"),
         ("languages", "Official languages & script"),
-        ("entry_pl", "Entry rules — PL citizens (`gov.pl` / official)"),
-        ("tap_water", "Tap water guidance"),
+        ("entry_pl", "Entry rules — PL citizens (direct official evidence)"),
+        ("tap_water", "Tap water guidance (direct official evidence)"),
         ("card_cash", "Card vs cash (ordinal, no fake %)"),
         ("english_band", "English practicality (1–5 band)"),
         ("destination_score", "Destination Score v1.0 (calibrated)"),
@@ -514,7 +600,8 @@ def main() -> None:
         f"Total canonical destinations: **{len(all_keys)}** (249 ISO 3166-1 + 21 curated units).",
         "Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tracked separately. "
         "No values are fabricated, inferred from GDP/continent, or replaced with blanket defaults. "
-        "Disputed/restricted/uninhabited destinations carry explicit caveats or `NOT_APPLICABLE` statuses.",
+        "High-stakes entry rules and drinking-water guidance strictly require reviewed direct official evidence "
+        "with expiration dates; unreviewed destinations stay explicitly `UNKNOWN`.",
         "",
         "## Field Coverage Matrix (All 270 Canonical Destinations)",
         "",
@@ -548,13 +635,18 @@ def main() -> None:
         cov_lines.append(f"- `{k}` ({en_names[k]}): {reason}")
     cov_lines += [
         "",
-        f"## Disputed / Uncertain PL Entry Rules (`UNKNOWN`, {len(disputed_entry_keys)})",
+        f"## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, {len(disputed_entry_keys)})",
         "",
-        ", ".join(f"`{k}`" for k in disputed_entry_keys) if disputed_entry_keys else "None — all 270 canonical destinations carry a verified entry outcome with explicit regional/conflict caveats where applicable.",
+        ", ".join(f"`{k}`" for k in disputed_entry_keys) if disputed_entry_keys else "None.",
         "",
         f"## Unrated Destination Scores (`UNKNOWN`, {len(unrated_keys)} / {len(all_keys)})",
         "",
         "None — all 266 accessible destinations carry calibrated v1.0 scores and 4 closed uninhabited reserves are explicitly `NOT_APPLICABLE`." if not unrated_keys else ", ".join(f"`{k}`" for k in unrated_keys),
+        "",
+        "## Entry and drinking-water evidence limits",
+        "",
+        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority.",
+        "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",
     ]
     (DOCS / "COVERAGE_REPORT.md").write_text("\n".join(cov_lines) + "\n", encoding="utf-8")
 

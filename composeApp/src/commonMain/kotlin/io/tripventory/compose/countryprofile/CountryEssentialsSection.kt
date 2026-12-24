@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,9 +55,7 @@ internal fun CountryEssentialsSection(
 ) {
     val strings = LocalUiStrings.current
     val ess = profile.essentials
-    val todayIso = remember {
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
-    }
+    val todayIso = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
     val waterVerdict = remember(ess.tapWater, todayIso) {
         CountryEssentialsEvaluators.evaluateTapWater(ess.tapWater, todayIso)
     }
@@ -64,9 +63,10 @@ internal fun CountryEssentialsSection(
         CountryEssentialsEvaluators.evaluatePower(ess.power, travellerSettings.plugProfile)
     }
     val activePassport = travellerSettings.passportNationalities.firstOrNull() ?: "PL"
-    val entryRule = remember(ess.entryRules, activePassport) {
-        CountryEssentialsEvaluators.evaluateEntryRule(ess.entryRules, activePassport)
+    val entryRule = remember(ess.entryRules, activePassport, todayIso) {
+        CountryEssentialsEvaluators.evaluateEntryRule(ess.entryRules, activePassport, todayIso)
     }
+    val uriHandler = LocalUriHandler.current
     var showConverter by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -78,7 +78,7 @@ internal fun CountryEssentialsSection(
             maxItemsInEachRow = 2,
         ) {
             // 1. Tap water
-            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = ess.tapWater.scope, modifier = Modifier.weight(1f)) {
+            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = if (waterVerdict == ess.tapWater.verdict) waterScope(ess.tapWater.scope, strings) else null, modifier = Modifier.weight(1f)) {
                 TapWaterGraphic(waterVerdict, waterLabel(waterVerdict, strings))
             }
             // 2. Power sockets + voltage
@@ -124,7 +124,11 @@ internal fun CountryEssentialsSection(
             // 6. Entry documents (Polish citizens only in v1)
             EssentialTile(
                 title = entryLabel(entryRule.outcome, strings),
-                subtitle = if (activePassport == "PL") "PL · ${entryRule.stayLimitDays?.let { "${it}d" } ?: "—"}" else "$activePassport",
+                subtitle = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
+                    entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
+                    entryRule.stayLimitMonths?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_MONTHS)}" },
+                    entryRule.rollingWindowDays?.let { "/ $it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
+                ).joinToString(" ").ifBlank { null },
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
@@ -153,6 +157,12 @@ internal fun CountryEssentialsSection(
             // 8. Measurement systems (graphic-only unit symbols)
             EssentialTile(title = null, subtitle = null, modifier = Modifier.weight(1f)) {
                 MeasurementUnitsStrip(ess.measurements)
+            }
+        }
+
+        entryRule.officialPortalUrl?.takeIf { it.startsWith("https://") }?.let { url ->
+            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, modifier = Modifier.testTag("country-entry-official-source")) {
+                Text(strings.text(UiTextCountryProfile.ENTRY_SOURCE))
             }
         }
 
@@ -449,6 +459,28 @@ private fun cardCashLabel(b: CardCashBand, strings: io.tripventory.compose.UiStr
     CardCashBand.MEASURED -> strings.text(UiTextCountryProfile.PAY_CARD_CASH)
     CardCashBand.UNKNOWN -> strings.text(UiTextCountryProfile.PAY_UNKNOWN)
 }
+
+private fun waterScope(scope: String?, strings: io.tripventory.compose.UiStrings): String? =
+    when (scope) {
+        "COLD_PUBLIC_SUPPLY" -> strings.text("cp.water.scope.cold")
+        "PUBLIC_SUPPLY" -> strings.text("cp.water.scope.public")
+        "PUBLIC_AND_PRIVATE" -> strings.text("cp.water.scope.private")
+        "URBAN_AND_REMOTE" -> strings.text("cp.water.scope.remote")
+        "BOILED_OR_BOTTLED" -> strings.text("cp.water.scope.boiled")
+        "TREATED_OR_BOTTLED" -> strings.text("cp.water.scope.treated")
+        else -> null
+    }
+
+private fun entryCaveat(key: String, strings: io.tripventory.compose.UiStrings): String? =
+    when (key) {
+        "CANADA_TRANSPORT" -> strings.text("cp.entry.caveat.canada")
+        "NEW_ZEALAND_CRUISE" -> strings.text("cp.entry.caveat.nz")
+        "MONTENEGRO_ID" -> strings.text("cp.entry.caveat.montenegro")
+        "NAMIBIA_ANNUAL" -> strings.text("cp.entry.caveat.namibia")
+        "TURKEY_VALIDITY" -> strings.text("cp.entry.caveat.turkey")
+        "SERBIA_VALIDITY" -> strings.text("cp.entry.caveat.serbia")
+        else -> null
+    }
 
 private fun entryLabel(o: EntryOutcome, strings: io.tripventory.compose.UiStrings) = when (o) {
     EntryOutcome.ID_ONLY_OR_PASSPORT -> strings.text(UiTextCountryProfile.ENTRY_ID_OR_PASS)
