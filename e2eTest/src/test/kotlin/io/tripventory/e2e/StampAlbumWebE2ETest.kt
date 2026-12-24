@@ -134,6 +134,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-marker-preview-$inkedId")).isVisible()
         assertThat(page.locator("#stamp-album-preview-loaded-$inkedId")).isVisible()
         assertThat(page.locator("#explore-preview-retry-$inkedId")).hasCount(0)
+        assertThat(page.locator("#explore-preview-impact-$inkedId")).hasCount(0)
         capturePage()
 
         // Switch to List mode and verify Group by country works

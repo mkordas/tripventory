@@ -206,6 +206,10 @@ internal fun StampAlbumPage(
                 ExplorePlacePreview(
                     place = place,
                     detail = selectedDetail,
+                    // Album cards are not the map-marker what-if surface. No fabricated prediction.
+                    impact = null,
+                    impactEligible = false,
+                    selectedCountrySideIds = emptySet(),
                     snapshot = snapshot,
                     countryNamesByIso3 = countryNames,
                     distanceKm = null,
@@ -214,6 +218,8 @@ internal fun StampAlbumPage(
                         onOpenAlbumSet(code)
                     },
                     onRetryDetail = if (detailFailed) { { detailFailed = false; detailRetryTick++ } } else null,
+                    onToggleCountrySide = {},
+                    onRetryImpact = null,
                     onOpen = { onOpenEntity(place.id) },
                     onClose = { selectedPlaceId = null },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
