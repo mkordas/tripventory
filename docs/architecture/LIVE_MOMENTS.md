@@ -137,7 +137,7 @@ Each ticket owns its Flyway migration and tables:
 
 - Circles are named recipient groups. A link belongs to exactly one circle.
 - Consent is per circle and per consent kind: `PLACES`, `FLIGHTS`, `COLLECTIBLES`, `UPCOMING` and `NOTIFICATION_DETAIL`. `UPCOMING` and `NOTIFICATION_DETAIL` are off by default even when the others are on. `NOTIFICATION_DETAIL` lets that circle's push notifications name the traveller and the moment (see Delivery); it never changes what the page shows.
-- Expiry is mandatory. It defaults to 14 days and can be at most 30 days.
+- Expiry is mandatory. It defaults to 14 days and can be at most 30 days. A repeated grant without an expiry leaves an active consent as it is. The 30 days count from the latest confirmation: extending an active consent keeps its `granted_at`, so its window may grow longer than 30 days. After an expiry or a revoke a new grant starts a new window, and moments from the gap are never shared.
 - Revoke-all is one action. It revokes every consent and every link.
 - The default is ONLY_ME and fails closed: a user with no circle has no live moments delivered, though suppression counts still record `NO_CONSENT`.
 - Circles are soft-deleted and restorable. A deleted circle's links stop working immediately.

@@ -77,10 +77,12 @@ internal fun FlightJourneyTopBar(
     journey: FlightJourneyDto,
     sourcePresentation: JourneySourcePresentation,
     phase: FlightJourneyPhase,
+    isReplaying: Boolean,
     strings: UiStrings,
     onBack: () -> Unit,
     offlineActions: @Composable () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    replayTime: String? = null
 ) {
     val origin = journey.origin?.iataCode ?: "—"
     val dest = effectiveDestination(journey)?.iataCode ?: "—"
@@ -124,11 +126,13 @@ internal fun FlightJourneyTopBar(
                         modifier = Modifier.testTag("flight-journey-title")
                     )
                     Text(
-                        text = strings.text(phaseLabelKey(phase)),
+                        text = listOfNotNull(strings.text(journeyHeaderLabelKey(phase, isReplaying)), replayTime.takeIf { isReplaying })
+                            .joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("flight-journey-phase")
                     )
                 }
                 Surface(
@@ -166,13 +170,15 @@ internal fun FlightJourneyTopBar(
 }
 
 /** Compact floating telemetry pill displaying observed speed and altitude when actually available. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FlightTelemetryPill(
     speedKmh: Int?,
     altitudeMeters: Int?,
     unit: DistanceUnit,
     strings: UiStrings,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     if (speedKmh == null && altitudeMeters == null) return
     val speedLabel = speedKmh?.let { formatJourneySpeed(it, unit, strings) }
@@ -184,16 +190,16 @@ internal fun FlightTelemetryPill(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)),
         shadowElevation = 4.dp
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        FlowRow(
+            modifier = Modifier.padding(horizontal = if (compact) 10.dp else 16.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             if (speedLabel != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.semantics(mergeDescendants = true) {
+                    modifier = Modifier.testTag("flight-journey-telemetry-speed").semantics(mergeDescendants = true) {
                         contentDescription = "${strings.text(UiTextFlightJourney.SPEED)}: $speedLabel"
                     }
                 ) {
@@ -202,7 +208,6 @@ internal fun FlightTelemetryPill(
                         text = speedLabel,
                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
                     )
                 }
             }
@@ -210,7 +215,7 @@ internal fun FlightTelemetryPill(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.semantics(mergeDescendants = true) {
+                    modifier = Modifier.testTag("flight-journey-telemetry-altitude").semantics(mergeDescendants = true) {
                         contentDescription = "${strings.text(UiTextFlightJourney.ALTITUDE)}: $altLabel"
                     }
                 ) {
@@ -219,7 +224,6 @@ internal fun FlightTelemetryPill(
                         text = altLabel,
                         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
                     )
                 }
             }
