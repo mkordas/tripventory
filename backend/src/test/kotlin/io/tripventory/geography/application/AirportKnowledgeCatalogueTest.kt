@@ -14,6 +14,12 @@ class AirportKnowledgeCatalogueTest {
     private val header = AirportKnowledgeCatalogue.HEADER
     private val activeIata = setOf("SIN", "CDG")
     private val AS_OF: LocalDate = LocalDate.of(2026, 12, 24)
+    private val changiCodes = setOf(
+        AirportFactCode.PAY_PER_USE_LOUNGE, AirportFactCode.CITY_RAIL_LINK,
+        AirportFactCode.AIRSIDE_SLEEP_AREA, AirportFactCode.AIRSIDE_TRANSIT_HOTEL,
+        AirportFactCode.AIRSIDE_SHOWERS, AirportFactCode.FREE_WIFI, AirportFactCode.WATER_REFILL,
+    )
+
 
     private fun shipped(read: (String) -> String?, isActiveIata: (String) -> Boolean) =
         AirportKnowledgeCatalogue.loadShipped(read, isActiveIata, AS_OF)
@@ -68,7 +74,7 @@ class AirportKnowledgeCatalogueTest {
     @Test
     fun `the shipped catalogue loads from the classpath with the verified Changi rows`() {
         val catalogue = shipped(::classpath, isActiveIata = { it in shippedBindings })
-        assertEquals(2, catalogue.factsOf("SIN").size)
+        assertEquals(changiCodes, catalogue.factsOf("SIN").map { it.code }.toSet())
         assertEquals(shippedBindings.keys, catalogue.recordedIataCodes)
     }
 
@@ -115,7 +121,7 @@ class AirportKnowledgeCatalogueTest {
                 else -> classpath(path)
             }
         }
-        val record = shipped(read, { true }).factsOf("SIN").single()
+        val record = shipped(read, { true }).factsOf("SIN").single { it.code == AirportFactCode.SIGNATURE_AMENITY }
         assertEquals("changi.jewel", record.toDto(AS_OF, "pl-PL").value)
         assertEquals("Wodospad w terminalu", record.toDto(AS_OF, "pl-PL").localizedText)
         assertEquals("Terminal waterfall", record.toDto(AS_OF, "ja").localizedText)
@@ -390,7 +396,7 @@ class AirportKnowledgeCatalogueTest {
             shipped(::classpath, { it in shippedBindings })
         }
         assertFailsWith<RuntimeException> { cache.get(AS_OF) }
-        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
+        assertEquals(changiCodes, cache.get(AS_OF).factsOf("SIN").map { it.code }.toSet())
         assertEquals(2, loads)
     }
 
@@ -403,7 +409,7 @@ class AirportKnowledgeCatalogueTest {
         }
         val first = assertFailsWith<IllegalArgumentException> { cache.get(AS_OF) }
         assertEquals(IllegalArgumentException::class.java, first.javaClass)
-        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
+        assertEquals(changiCodes, cache.get(AS_OF).factsOf("SIN").map { it.code }.toSet())
         assertEquals(2, loads)
     }
 
@@ -432,7 +438,7 @@ class AirportKnowledgeCatalogueTest {
         assertFailsWith<AirportKnowledgeContentException> { cache.get(dayBefore) }
         assertEquals(1, loads)
 
-        assertEquals(2, cache.get(AS_OF).factsOf("SIN").size)
+        assertEquals(changiCodes, cache.get(AS_OF).factsOf("SIN").map { it.code }.toSet())
         assertEquals(2, loads)
     }
 }

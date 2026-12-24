@@ -121,7 +121,11 @@ class AirportKnowledgeIntegrationTest {
     @Test
     fun `verified Changi rows load against the database and are not stale`() {
         val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 24)).facts
-        assertEquals(setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK"), facts.map { it.code }.toSet())
+        assertEquals(
+            setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK", "AIRSIDE_SLEEP_AREA", "AIRSIDE_TRANSIT_HOTEL",
+                "AIRSIDE_SHOWERS", "FREE_WIFI", "WATER_REFILL"),
+            facts.map { it.code }.toSet(),
+        )
         assertTrue(facts.all { !it.stale && it.value == "YES" && it.sourceUrls.single().startsWith("https://www.changiairport.com/") })
     }
 
