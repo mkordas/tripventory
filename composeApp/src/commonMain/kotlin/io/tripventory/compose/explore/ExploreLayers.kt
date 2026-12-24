@@ -3,9 +3,9 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -24,7 +24,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
@@ -75,6 +76,8 @@ internal fun ExploreLayers(
     onToggleDensity: (Boolean) -> Unit,
     airportCount: Int?,
     airportLayerVisible: Boolean,
+    airportLoading: Boolean = false,
+    airportUnavailable: Boolean = false,
     onToggleAirports: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -97,7 +100,13 @@ internal fun ExploreLayers(
         selected = airportLayerVisible,
         onClick = { onToggleAirports(!airportLayerVisible) },
         label = {
-            Text(if (airportLayerVisible && airportCount != null) "$airportLabel · $airportCount" else airportLabel)
+            Text(when {
+                !airportLayerVisible -> airportLabel
+                airportCount != null -> "$airportLabel · $airportCount"
+                airportLoading -> "$airportLabel · ${strings.text(io.tripventory.compose.UiText.STATE_LOADING)}"
+                airportUnavailable -> strings.text(UiTextWorld.EXPLORE_LAYER_AIRPORTS_UNAVAILABLE)
+                else -> airportLabel
+            })
         },
         modifier = modifier.heightIn(min = 48.dp).testTag("explore-layer-airports"),
     )
@@ -153,10 +162,42 @@ internal fun ExploreAirportLayer(
             val position = camera.project(airport.point)
             if (position.x < -12f || position.x > size.width + 12f) return@forEach
             if (position.y < -12f || position.y > size.height + 12f) return@forEach
-            drawCircle(outline, radius = 7f, center = position, style = Stroke(width = 3f))
-            drawCircle(dot, radius = 4.5f, center = position, style = Fill)
+            // At overview zoom thousands of airports are context, not primary markers.
+            val radius = when {
+                camera.integerZoom <= 2 -> 1.5f
+                camera.integerZoom <= 4 -> 3f
+                else -> 4.5f
+            }
+            if (camera.integerZoom > 2) {
+                drawCircle(outline, radius = radius + 1.5f, center = position, style = Stroke(width = 2f))
+            }
+            drawCircle(dot.copy(alpha = if (camera.integerZoom <= 2) 0.65f else 0.9f), radius = radius, center = position, style = Fill)
         }
     }
+}
+
+/** Positive densities smaller than the display precision must not be shown as zero. */
+internal fun densityDisplayRate(rate: Double, strings: io.tripventory.compose.UiStrings): String =
+    if (rate > 0.0 && rate < 0.01) "<${strings.decimal(0.01, 2)}" else strings.decimal(rate, 2)
+
+/** Clamp complete labels to the viewport, then suppress collisions without altering density counts. */
+internal fun densityLabelBounds(
+    x: Int,
+    y: Int,
+    label: IntSize,
+    viewport: IntSize,
+    occupied: List<IntRect>,
+    gap: Int,
+): IntRect? {
+    if (label.width > viewport.width || label.height > viewport.height) return null
+    val left = (x - label.width / 2).coerceIn(0, viewport.width - label.width)
+    val top = (y - label.height / 2).coerceIn(0, viewport.height - label.height)
+    val bounds = IntRect(left, top, left + label.width, top + label.height)
+    if (occupied.any {
+        bounds.left < it.right + gap && bounds.right + gap > it.left &&
+            bounds.top < it.bottom + gap && bounds.bottom + gap > it.top
+    }) return null
+    return bounds
 }
 
 /** Labels each exact count with the same fixed cell's area-normalized density. */
@@ -175,13 +216,16 @@ internal fun ExploreDensityLayer(
                 contentDescription = strings.text(UiTextWorld.EXPLORE_LAYER_DENSITY, camera.integerZoom)
             },
     ) {
-        cells.forEach { cell ->
-            val position = camera.project(cell.anchor)
-            if (position.x < -80f || position.x > constraints.maxWidth.toFloat() + 80f) return@forEach
-            if (position.y < -40f || position.y > constraints.maxHeight.toFloat() + 40f) return@forEach
-            val density = strings.decimal(cell.placesPerThousandSquareKm, 2)
-            Layout(
-                content = {
+        // Keep the most populated cells first when edge clamping or increased
+        // text scale would otherwise make adjacent labels overlap.
+        val visible = cells.sortedWith(compareByDescending<WonderDensityCell> { it.count }.thenBy { it.key })
+            .map { it to camera.project(it.anchor) }
+            .filter { (_, p) ->
+                p.x in 0f..constraints.maxWidth.toFloat() && p.y in 0f..constraints.maxHeight.toFloat()
+            }
+        Layout(
+            content = {
+                visible.forEach { (cell, _) ->
                     Surface(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -189,22 +233,33 @@ internal fun ExploreDensityLayer(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     ) {
                         Text(
-                            text = strings.text(UiTextWorld.EXPLORE_LAYER_DENSITY_CELL, cell.count, density),
+                            text = strings.text(
+                                UiTextWorld.EXPLORE_LAYER_DENSITY_CELL,
+                                cell.count,
+                                densityDisplayRate(cell.placesPerThousandSquareKm, strings),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                            modifier = Modifier.widthIn(max = 108.dp).padding(horizontal = 6.dp, vertical = 3.dp),
                         )
                     }
-                },
-                modifier = Modifier.offset {
-                    IntOffset(position.x.roundToInt(), position.y.roundToInt())
-                },
-            ) { measurables, constraints ->
-                val placeable = measurables.single().measure(
-                    constraints.copy(minWidth = 0, minHeight = 0)
-                )
-                layout(0, 0) {
-                    placeable.placeRelative(-placeable.width / 2, -placeable.height / 2)
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) { measurables, constraints ->
+            val viewport = IntSize(constraints.maxWidth, constraints.maxHeight)
+            val gap = 4.dp.roundToPx()
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+            layout(viewport.width, viewport.height) {
+                val occupied = mutableListOf<IntRect>()
+                placeables.forEachIndexed { index, placeable ->
+                    val (_, position) = visible[index]
+                    val bounds = densityLabelBounds(
+                        position.x.roundToInt(), position.y.roundToInt(),
+                        IntSize(placeable.width, placeable.height), viewport, occupied, gap,
+                    ) ?: return@forEachIndexed
+                    occupied += bounds
+                    placeable.place(bounds.left, bounds.top)
                 }
             }
         }

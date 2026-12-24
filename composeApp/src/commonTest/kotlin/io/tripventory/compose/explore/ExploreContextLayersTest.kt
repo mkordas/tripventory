@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextWorld
@@ -49,6 +51,28 @@ class ExploreContextLayersTest {
 
         assertEquals(listOf("AAA", "ZZZ"), points.map { it.iataCode })
         assertTrue(points.all { it.id != "closed" && it.id != "vaulted" })
+    }
+
+    @Test
+    fun `nonzero low density is not rounded to zero in any locale`() {
+        for (tag in listOf("de", "en", "es", "fr", "it", "pl", "pt")) {
+            val strings = UiStrings(UiLanguages.fromTag(tag))
+            assertEquals("<${strings.decimal(0.01, 2)}", densityDisplayRate(0.001, strings))
+            assertEquals(strings.decimal(0.0, 2), densityDisplayRate(0.0, strings))
+            assertEquals(strings.decimal(2.42, 2), densityDisplayRate(2.42, strings))
+            assertTrue(strings.text(UiTextWorld.EXPLORE_LAYER_AIRPORTS_UNAVAILABLE).isNotBlank())
+        }
+    }
+
+    @Test
+    fun `density labels stay inside the viewport without overlapping even at edges`() {
+        val viewport = IntSize(320, 400)
+        val label = IntSize(108, 48)
+        val first = requireNotNull(densityLabelBounds(4, 5, label, viewport, emptyList(), 4))
+        assertEquals(IntRect(0, 0, 108, 48), first)
+        assertEquals(null, densityLabelBounds(125, 5, label, viewport, listOf(first), 4))
+        assertEquals(IntRect(212, 352, 320, 400), densityLabelBounds(319, 399, label, viewport, listOf(first), 4))
+        assertEquals(null, densityLabelBounds(160, 200, IntSize(321, 48), viewport, emptyList(), 4))
     }
 
     @Test

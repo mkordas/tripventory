@@ -37,6 +37,17 @@ class WonderDensityTest {
         assertEquals(1, cells.size)
         assertEquals(2, cells.single().count)
         assertEquals(listOf("east", "west"), cells.single().memberIds)
+        assertEquals(-180.0, cells.single().anchor.lon)
+    }
+
+    @Test
+    fun `grid anchor is stable for distinct filtered members of a cell`() {
+        val west = WonderDensity.aggregate(listOf(WonderDensityPoint("a", GeoPoint(0.0, -0.02))), 10).single()
+        val east = WonderDensity.aggregate(listOf(WonderDensityPoint("b", GeoPoint(0.0, 0.02))), 10).single()
+        assertEquals(west.key, east.key)
+        assertEquals(west.anchor, east.anchor)
+        assertEquals(GeoPoint(0.0, 0.0), west.anchor)
+        assertEquals(west.areaSquareKm, east.areaSquareKm)
     }
 
     @Test
@@ -94,6 +105,8 @@ class WonderDensityTest {
             it.areaSquareKm.isFinite() && it.areaSquareKm > 0.0 && it.placesPerThousandSquareKm.isFinite()
         })
         assertTrue(abs(north.areaSquareKm - south.areaSquareKm) <= north.areaSquareKm * 1e-8)
+        assertTrue(north.anchor.lat < Geodesic.MAX_MERCATOR_LAT)
+        assertTrue(south.anchor.lat > -Geodesic.MAX_MERCATOR_LAT)
     }
 
     private fun place(id: String, lat: Double, lon: Double) = ExplorePlace(

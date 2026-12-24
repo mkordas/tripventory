@@ -252,7 +252,8 @@ internal fun ExploreInteractiveMapPane(
                         if (uiState.cityLayerVisible || windowMode != null) {
                             ExploreCityLayer(viewModel.camera, uiState.cityLayerPoints, layerModifier)
                         }
-                        if (uiState.airportLayerVisible) {
+                        if (uiState.airportLayerVisible && uiState.airportLayerVersion != null &&
+                            !uiState.airportLayerLoading && !uiState.airportLayerUnavailable) {
                             ExploreAirportLayer(viewModel.camera, uiState.airportLayerPoints, layerModifier)
                         }
                         if (uiState.densityVisible) {

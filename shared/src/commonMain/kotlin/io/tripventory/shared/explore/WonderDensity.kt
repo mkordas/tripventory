@@ -68,9 +68,12 @@ object WonderDensity {
         }
 
         return cells.map { (key, members) ->
+            val cellX = key.substringBefore(':').toInt()
             val cellY = key.substringAfter(':').toInt()
-            val north = mercatorYToLatitude(((cellY - 0.5) / cellCount).coerceIn(0.0, 1.0))
-            val south = mercatorYToLatitude(((cellY + 0.5) / cellCount).coerceIn(0.0, 1.0))
+            val northY = ((cellY - 0.5) / cellCount).coerceIn(0.0, 1.0)
+            val southY = ((cellY + 0.5) / cellCount).coerceIn(0.0, 1.0)
+            val north = mercatorYToLatitude(northY)
+            val south = mercatorYToLatitude(southY)
             val longitudeSpanRadians = 2.0 * PI / cellCount
             val areaSquareKm = Geodesic.EARTH_RADIUS_M * Geodesic.EARTH_RADIUS_M *
                 (sin(north * PI / 180.0) - sin(south * PI / 180.0)) *
@@ -80,7 +83,11 @@ object WonderDensity {
                 zoom = safeZoom,
                 cellSizeDp = CELL_SIZE_DP,
                 memberIds = members.map { it.id },
-                anchor = Geodesic.centroid(members.map { it.point }),
+                // Fixed projected grid center, not a moving centroid near another cell's label.
+                anchor = GeoPoint(
+                    mercatorYToLatitude((northY + southY) / 2.0),
+                    Geodesic.normalizeLonHalfOpen(cellX.toDouble() / cellCount * 360.0 - 180.0),
+                ),
                 count = members.size,
                 areaSquareKm = areaSquareKm,
                 placesPerThousandSquareKm = members.size * 1_000.0 / areaSquareKm,

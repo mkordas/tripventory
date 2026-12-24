@@ -748,9 +748,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val airports = page.locator("#explore-layer-airports")
         airports.clickComposeInMainList()
         page.locator("#explore-airport-layer").waitFor()
-        page.waitForCondition { airports.textContent().orEmpty().contains("·") }
+        page.waitForCondition { Regex("·\\s*[1-9][0-9,]*").containsMatchIn(airports.textContent().orEmpty()) }
         assertThat(page.locator("#explore-airport-layer"))
-            .hasAccessibleName(Pattern.compile("Commercial airport context \\(\\d+\\)", Pattern.CASE_INSENSITIVE))
+            .hasAccessibleName(Pattern.compile("Commercial airport context \\([1-9][0-9,]*\\)", Pattern.CASE_INSENSITIVE))
         assertEquals(before, counter.textContent())
         assertEquals(rowsBefore, resultIdentities())
         captureEvidence("explore-density-airports-wide")

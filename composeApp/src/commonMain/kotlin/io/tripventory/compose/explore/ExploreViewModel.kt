@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
+import kotlinx.coroutines.withTimeoutOrNull
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
@@ -97,6 +98,8 @@ internal data class ExploreUiState(
     val airportLayerVisible: Boolean = false,
     val airportLayerPoints: List<ExploreAirportPoint> = emptyList(),
     val airportLayerVersion: Long? = null,
+    val airportLayerLoading: Boolean = false,
+    val airportLayerUnavailable: Boolean = false,
     val systemSetScope: String? = null,
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
@@ -767,23 +770,43 @@ internal class ExploreViewModel(val accountNamespace: String) {
     /** Loads only active IATA airports from the existing public catalogue; the layer never counts attractions. */
     suspend fun loadAirportLayer(catalogue: AirportOfflineCatalogue?) {
         val current = _uiState.value
-        val revision = catalogue?.revision?.value ?: return
-        if (!current.airportLayerVisible || (current.airportLayerVersion != null && current.airportLayerVersion >= revision)) return
-        val rows = cancellableRunCatching { catalogue.all() }.getOrNull() ?: return
-        val airports = commercialAirportPoints(rows)
+        if (!current.airportLayerVisible) return
+        if (catalogue == null) {
+            _uiState.value = current.copy(airportLayerLoading = false, airportLayerUnavailable = true)
+            return
+        }
+        val revision = catalogue.revision.value
+        if (current.airportLayerVersion != null && current.airportLayerVersion >= revision) return
+        _uiState.value = current.copy(airportLayerLoading = true, airportLayerUnavailable = false)
+        // The global refresh deliberately starts in the background. An explicit
+        // airport-layer request is a reason to refresh immediately if no copy
+        // exists, rather than treating an unhydrated index as zero airports.
+        if (cancellableRunCatching { catalogue.all() }.getOrNull().isNullOrEmpty()) {
+            withTimeoutOrNull(90_000L) { cancellableRunCatching { catalogue.refresh() } }
+        }
+        val loadedRevision = catalogue.revision.value
+        val rows = cancellableRunCatching { catalogue.all() }.getOrNull()
         val latest = _uiState.value
-        if (latest.airportLayerVisible &&
-            (latest.airportLayerVersion == null || latest.airportLayerVersion < revision)
-        ) {
+        if (!latest.airportLayerVisible || catalogue.revision.value != loadedRevision) return
+        if (rows.isNullOrEmpty()) {
+            _uiState.value = latest.copy(airportLayerLoading = false, airportLayerUnavailable = true)
+        } else {
             _uiState.value = latest.copy(
-                airportLayerPoints = airports,
-                airportLayerVersion = revision,
+                airportLayerPoints = commercialAirportPoints(rows),
+                airportLayerVersion = loadedRevision,
+                airportLayerLoading = false,
+                airportLayerUnavailable = false,
             )
         }
     }
 
     fun setAirportLayerVisible(visible: Boolean) {
-        _uiState.value = _uiState.value.copy(airportLayerVisible = visible)
+        val current = _uiState.value
+        _uiState.value = current.copy(
+            airportLayerVisible = visible,
+            airportLayerLoading = visible && current.airportLayerVersion == null,
+            airportLayerUnavailable = false,
+        )
     }
 
     private fun <T> toggleFacet(

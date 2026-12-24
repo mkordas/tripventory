@@ -428,6 +428,8 @@ internal fun ExploreMapScreen(
             zoom = viewModel.camera.integerZoom,
             onToggleDensity = viewModel::setDensityVisible,
             airportCount = uiState.airportLayerPoints.size.takeIf { uiState.airportLayerVersion == airportRevision },
+            airportLoading = uiState.airportLayerLoading,
+            airportUnavailable = uiState.airportLayerUnavailable,
             airportLayerVisible = uiState.airportLayerVisible,
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
