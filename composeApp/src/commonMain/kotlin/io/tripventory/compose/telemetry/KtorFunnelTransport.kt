@@ -1,6 +1,7 @@
 package io.tripventory.compose.telemetry
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.post
@@ -48,7 +49,7 @@ class KtorFunnelTransport(
     companion object {
         const val INGEST_PATH: String = "/api/v1/telemetry/funnels"
 
-        fun defaultClient(): HttpClient = HttpClient {
+        fun defaultClient(): HttpClient = createFunnelHttpClient {
             followRedirects = false
             expectSuccess = false
             install(HttpTimeout) {
@@ -59,6 +60,9 @@ class KtorFunnelTransport(
         }
     }
 }
+
+/** Platform-specific HTTP client factory enforcing cookie and cache isolation where engine defaults share state. */
+internal expect fun createFunnelHttpClient(configure: HttpClientConfig<*>.() -> Unit): HttpClient
 
 /** Browser-specific privacy policies must be applied to every actual Fetch request. */
 internal expect fun HttpRequestBuilder.applyFunnelPrivacy()

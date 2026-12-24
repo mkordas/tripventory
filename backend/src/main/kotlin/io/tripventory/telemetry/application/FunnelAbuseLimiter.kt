@@ -32,25 +32,35 @@ class FunnelAbuseLimiter(
     )
 
     fun tryAcquireRateLimit(sourceIdentity: String?): Boolean {
-        val now = nanoClock()
-        if (!consumeFromBucket(serviceBucket, properties.servicePerMinute, now)) {
-            return false
+        if (sourceIdentity.isNullOrBlank()) {
+            return consumeFromBucket(serviceBucket, properties.servicePerMinute, nanoClock())
         }
-        if (sourceIdentity.isNullOrBlank()) return true
 
         val key = ephemeralHash(sourceIdentity)
-        return synchronized(sourceBuckets) {
+        val sourceBucket = synchronized(sourceBuckets) {
             // Take the clock inside the lock so last-access order and timestamps agree.
             val sourceNow = nanoClock()
             evictExpiredLocked(sourceNow)
             val bucket = sourceBuckets[key] ?: run {
                 // Capacity test and insertion are one critical section.
-                if (sourceBuckets.size >= properties.maxSourceKeys) return@synchronized false
+                if (sourceBuckets.size >= properties.maxSourceKeys) return false
                 Bucket(properties.perSourcePerMinute.toDouble(), sourceNow, sourceNow).also { sourceBuckets[key] = it }
             }
             bucket.lastSeenNanos = sourceNow
-            consumeFromBucket(bucket, properties.perSourcePerMinute, sourceNow)
+            if (!consumeFromBucket(bucket, properties.perSourcePerMinute, sourceNow)) {
+                return false
+            }
+            bucket
         }
+
+        val acquiredService = consumeFromBucket(serviceBucket, properties.servicePerMinute, nanoClock())
+        if (!acquiredService) {
+            // Refund the per-source token when the global service budget rejects the request.
+            synchronized(sourceBucket) {
+                sourceBucket.tokens = min(properties.perSourcePerMinute.toDouble(), sourceBucket.tokens + 1.0)
+            }
+        }
+        return acquiredService
     }
 
     fun tryAcquireConcurrencyPermit(): Boolean = concurrencyPermits.tryAcquire()

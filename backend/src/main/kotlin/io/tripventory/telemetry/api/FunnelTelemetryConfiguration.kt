@@ -37,11 +37,23 @@ class FunnelMaintenanceLifecycle(
 ) {
     @EventListener(ApplicationReadyEvent::class)
     fun onApplicationReady() {
-        runCatching { if (service.maintenanceNeeded()) service.runDailyMaintenance() }
+        runMaintenanceSafely()
     }
 
     @Scheduled(cron = "0 5 0 * * *", zone = "UTC")
     fun scheduledDailyMaintenance() {
-        runCatching { if (service.maintenanceNeeded()) service.runDailyMaintenance() }
+        runMaintenanceSafely()
+    }
+
+    private fun runMaintenanceSafely() {
+        val needed = try {
+            service.maintenanceNeeded()
+        } catch (_: Throwable) {
+            service.recordMaintenanceFailureMetric()
+            return
+        }
+        if (!needed) return
+        // runDailyMaintenance() records its own failure metrics before rethrowing.
+        runCatching { service.runDailyMaintenance() }
     }
 }

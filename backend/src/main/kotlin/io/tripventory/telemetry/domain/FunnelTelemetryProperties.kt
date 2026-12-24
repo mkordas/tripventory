@@ -21,6 +21,10 @@ data class FunnelTelemetryProperties(
     val dailyRetentionDays: Int = 35,
     val weeklyRetentionMonths: Long = 13L,
     val maintenanceStaleThreshold: Duration = Duration.ofHours(36),
+    /**
+     * Reserved/unused until TV-718 verifies forwarding-chain sanitization at the actual ingress.
+     * Forwarding headers are never trusted by anonymous funnel ingestion regardless of this value.
+     */
     val trustedProxies: List<String> = emptyList(),
     val operatorAccessEnabled: Boolean = false,
 ) {

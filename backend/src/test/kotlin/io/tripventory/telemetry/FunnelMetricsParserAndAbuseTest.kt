@@ -43,6 +43,8 @@ class FunnelMetricsParserAndAbuseTest {
             """{"event":"import_failed"}""", // unapproved candidate extension
             """{"event":"onboarding_world_reveal_shown"}""", // unapproved candidate extension
             """{"event":"onboarding_shown\u0000"}""", // control char
+            """{"event":"\u+06fnboarding_shown"}""", // signed unicode escape
+            """{"event":"\u-06fnboarding_shown"}""", // signed unicode escape
             """{"event":"onboarding_shown""", // unterminated
         )
         for (payload in invalidPayloads) {
@@ -98,6 +100,32 @@ class FunnelMetricsParserAndAbuseTest {
         limiter.releaseConcurrencyPermit()
         limiter.releaseConcurrencyPermit()
     }
+
+    @Test
+    fun `spamming source IP cannot exhaust global service budget for another source IP`() {
+        val nowNanos = 1_000_000_000L
+        val props = FunnelTelemetryProperties(
+            enabled = true,
+            perSourcePerMinute = 2,
+            servicePerMinute = 3,
+            maxSourceKeys = 10,
+            sourceKeyTtl = Duration.ofSeconds(60),
+        )
+        val limiter = FunnelAbuseLimiter(props) { nowNanos }
+
+        // Source A uses its 2 allowed tokens, then spams 10 more rejected requests.
+        assertTrue(limiter.tryAcquireRateLimit("198.51.100.10"))
+        assertTrue(limiter.tryAcquireRateLimit("198.51.100.10"))
+        repeat(10) {
+            assertFalse(limiter.tryAcquireRateLimit("198.51.100.10"))
+        }
+
+        // Source B must still be allowed because Source A's rejected spam never consumed serviceBucket.
+        assertTrue(limiter.tryAcquireRateLimit("198.51.100.20"))
+        // Global service budget (3) is now exhausted.
+        assertFalse(limiter.tryAcquireRateLimit("198.51.100.20"))
+    }
+
     @Test
     fun `expired source keys are removed by scheduled purge even without new traffic`() {
         var now = 0L
@@ -128,6 +156,42 @@ class FunnelMetricsParserAndAbuseTest {
         )
         assertFalse(service.isRetentionSlaHealthy())
         assertEquals(io.tripventory.telemetry.application.FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.IMPORT_STARTED))
+    }
+
+    @Test
+    fun `maintenance lifecycle records failure metric without double-counting`() {
+        val props = FunnelTelemetryProperties(enabled = true)
+        val repository = org.mockito.Mockito.mock(io.tripventory.telemetry.application.FunnelCounterRepository::class.java)
+        val registry = io.micrometer.core.instrument.simple.SimpleMeterRegistry()
+        val service = io.tripventory.telemetry.application.FunnelTelemetryService(
+            props, repository, registry, java.time.Clock.systemUTC(),
+        )
+        val lifecycle = io.tripventory.telemetry.api.FunnelMaintenanceLifecycle(props, service)
+
+        org.mockito.Mockito.`when`(
+            repository.runDailyMaintenance(
+                org.mockito.ArgumentMatchers.any() ?: java.time.Instant.EPOCH,
+                org.mockito.ArgumentMatchers.any() ?: java.time.LocalDate.EPOCH,
+                org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyLong(),
+            ),
+        ).thenThrow(IllegalStateException("synthetic db failure"))
+
+        lifecycle.scheduledDailyMaintenance()
+        assertEquals(1.0, registry.counter(io.tripventory.telemetry.application.FunnelTelemetryService.METRIC_MAINTENANCE_FAILURES).count())
+        assertEquals(
+            1.0,
+            registry.counter(io.tripventory.telemetry.application.FunnelTelemetryService.METRIC_MAINTENANCE_RUN, "status", "failed").count(),
+        )
+
+        // Failure in maintenanceNeeded() is also counted once.
+        org.mockito.Mockito.`when`(repository.hasRetainedData()).thenThrow(IllegalStateException("synthetic check failure"))
+        val disabledProps = FunnelTelemetryProperties(enabled = false)
+        val disabledService = io.tripventory.telemetry.application.FunnelTelemetryService(
+            disabledProps, repository, registry, java.time.Clock.systemUTC(),
+        )
+        io.tripventory.telemetry.api.FunnelMaintenanceLifecycle(disabledProps, disabledService).scheduledDailyMaintenance()
+        assertEquals(2.0, registry.counter(io.tripventory.telemetry.application.FunnelTelemetryService.METRIC_MAINTENANCE_FAILURES).count())
     }
 
 }

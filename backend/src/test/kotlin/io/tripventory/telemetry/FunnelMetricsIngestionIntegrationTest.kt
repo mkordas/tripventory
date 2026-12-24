@@ -141,6 +141,18 @@ class FunnelMetricsIngestionIntegrationTest {
         )
         assertEquals(400, cookieResp.statusCode())
 
+        // 400 for unsolicited Proxy-Authorization with no-store
+        val proxyAuthResp = http.send(
+            HttpRequest.newBuilder(ingestUri())
+                .header("Content-Type", "application/json")
+                .header("Proxy-Authorization", "Basic synth-proxy-token")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"event":"onboarding_shown"}"""))
+                .build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(400, proxyAuthResp.statusCode())
+        assertTrue(proxyAuthResp.headers().firstValue("Cache-Control").orElse("").contains("no-store"))
+
         // 415 for compressed body
         val gzipResp = http.send(
             HttpRequest.newBuilder(ingestUri())

@@ -105,7 +105,8 @@ object StrictFunnelPayloadParser {
                             'u' -> {
                                 if (pos + 4 > s.length) return null
                                 val hex = s.substring(pos, pos + 4)
-                                val code = hex.toIntOrNull(16) ?: return null
+                                if (!hex.all(::isAsciiHexDigit)) return null
+                                val code = hex.toInt(16)
                                 out.append(code.toChar())
                                 pos += 4
                             }
@@ -118,5 +119,8 @@ object StrictFunnelPayloadParser {
             }
             return null
         }
+
+        private fun isAsciiHexDigit(c: Char): Boolean =
+            c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
     }
 }

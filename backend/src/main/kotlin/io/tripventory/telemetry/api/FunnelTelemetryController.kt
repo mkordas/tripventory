@@ -117,6 +117,7 @@ class FunnelTelemetryController(
 
     private fun hasUnsolicitedCredentials(request: HttpServletRequest): Boolean {
         if (!request.getHeader(HttpHeaders.AUTHORIZATION).isNullOrBlank()) return true
+        if (!request.getHeader(HttpHeaders.PROXY_AUTHORIZATION).isNullOrBlank()) return true
         if (!request.getHeader(HttpHeaders.COOKIE).isNullOrBlank()) return true
         if (!request.cookies.isNullOrEmpty()) return true
         if (!request.getHeader(SessionTokenRules.SESSION_CSRF_HEADER).isNullOrBlank()) return true

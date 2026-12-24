@@ -1,5 +1,6 @@
 package io.tripventory.backend.observability
 
+import io.tripventory.telemetry.api.FunnelTelemetryController
 import jakarta.servlet.AsyncEvent
 import jakarta.servlet.AsyncListener
 import jakarta.servlet.DispatcherType
@@ -25,7 +26,7 @@ import java.util.UUID
 class RequestCorrelationFilter : OncePerRequestFilter() {
     /** Anonymous funnel telemetry must never receive correlation IDs or per-request access log lines (TV-716/TV-717). */
     override fun shouldNotFilter(request: HttpServletRequest): Boolean =
-        request.servletPath == "/api/v1/telemetry/funnels"
+        request.servletPath == FunnelTelemetryController.INGEST_PATH
 
     override fun doFilterInternal(
         request: HttpServletRequest,

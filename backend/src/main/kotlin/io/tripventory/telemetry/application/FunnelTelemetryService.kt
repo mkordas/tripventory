@@ -99,6 +99,10 @@ class FunnelTelemetryService(
         }
     }
 
+    fun recordMaintenanceFailureMetric() {
+        metrics.counter(METRIC_MAINTENANCE_FAILURES).increment()
+    }
+
     /** A collection kill switch must not prevent purge of previously retained counters. */
     fun maintenanceNeeded(): Boolean = properties.enabled || repository.hasRetainedData()
 
@@ -106,12 +110,18 @@ class FunnelTelemetryService(
     fun runDailyMaintenance(): FunnelMaintenanceStatus {
         val now = clock.instant()
         val today = LocalDate.now(clock)
-        val status = repository.runDailyMaintenance(
-            nowUtc = now,
-            todayUtc = today,
-            dailyRetentionDays = properties.dailyRetentionDays,
-            weeklyRetentionMonths = properties.weeklyRetentionMonths,
-        )
+        val status = try {
+            repository.runDailyMaintenance(
+                nowUtc = now,
+                todayUtc = today,
+                dailyRetentionDays = properties.dailyRetentionDays,
+                weeklyRetentionMonths = properties.weeklyRetentionMonths,
+            )
+        } catch (ex: Throwable) {
+            metrics.counter(METRIC_MAINTENANCE_RUN, "status", "failed").increment()
+            recordMaintenanceFailureMetric()
+            throw ex
+        }
         metrics.counter(METRIC_MAINTENANCE_RUN, "status", status.lastStatus.lowercase()).increment()
         return status
     }
@@ -181,6 +191,7 @@ class FunnelTelemetryService(
     companion object {
         const val METRIC_INGEST_OUTCOME = "tripventory.telemetry.funnels.ingest"
         const val METRIC_MAINTENANCE_RUN = "tripventory.telemetry.funnels.maintenance"
+        const val METRIC_MAINTENANCE_FAILURES = "tripventory.telemetry.funnels.maintenance.failures"
 
         private val STANDARD_WEEKLY_RATIOS: List<Pair<FunnelEvent, FunnelEvent>> = listOf(
             FunnelEvent.ONBOARDING_COMPLETED to FunnelEvent.ONBOARDING_SHOWN,
