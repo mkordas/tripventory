@@ -374,7 +374,7 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
         if any(
             s.get("category") == "WATER_REFILL"
             and s.get("placeId") in place_ids
-            and any(p["id"] == s["placeId"] and p.get("terminal") != "unspecified" for p in rec["places"])
+            and any(p["id"] == s["placeId"] and p.get("terminal") not in (None, "", "unspecified") and bool(p.get("gateOrLandmark")) for p in rec["places"])
             for s in svc_by_id.values()
         ):
             has_water_loc += 1
@@ -386,7 +386,7 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
             has_shower_price += 1
         if any(
             s.get("category") == "LOUNGE"
-            and any(p["id"] == s.get("placeId") and p.get("terminal") != "unspecified" for p in rec["places"])
+            and any(p["id"] == s.get("placeId") and p.get("terminal") not in (None, "", "unspecified") and bool(p.get("gateOrLandmark")) for p in rec["places"])
             for s in svc_by_id.values()
         ):
             has_lounges += 1
