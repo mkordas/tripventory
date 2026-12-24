@@ -188,11 +188,18 @@ fun App(
     // The blocker survives the Settings screen, sign-out and a restart, until the local cleanup has finished.
     val cleanupGuard = remember(preferences) { AccountCleanupGuard(preferences) }
     var accountCleanupWarning by remember(cleanupGuard) { mutableStateOf(cleanupGuard.blocked()) }
-    var accountCleanupRunning by remember(cleanupGuard) { mutableStateOf(accountCleanupWarning && cleanupGuard.erasedAccount() != null) }
-    val accountCleanupText = if (accountCleanupRunning) UiTextAccount.DELETING else UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED
+    var accountCleanupKnownErasure by remember(cleanupGuard) { mutableStateOf(cleanupGuard.erasedAccount() != null) }
+    var accountCleanupRunning by remember(cleanupGuard) { mutableStateOf(accountCleanupWarning && accountCleanupKnownErasure) }
+    val accountCleanupText = when {
+        accountCleanupRunning -> UiTextAccount.DELETING
+        accountCleanupKnownErasure -> UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED
+        else -> UiTextAccount.LOCAL_CLEANUP_UNVERIFIED
+    }
     fun reportAccountCleanup(account: String, state: AccountCleanup) {
         accountCleanupWarning = cleanupGuard.setBlocked(state != AccountCleanup.NONE, account)
         accountCleanupRunning = state == AccountCleanup.RUNNING
+        // Only a known interrupted/confirmed remote erasure may claim an account was deleted.
+        accountCleanupKnownErasure = accountCleanupWarning
     }
     LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
         val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
