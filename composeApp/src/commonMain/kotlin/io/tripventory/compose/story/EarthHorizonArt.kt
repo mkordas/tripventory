@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import kotlinx.coroutines.CancellationException
@@ -59,6 +58,7 @@ internal fun EarthHorizonArt(
     height: Dp,
     modifier: Modifier = Modifier,
     shallow: Boolean = false,
+    fadeEdges: Boolean = false,
     centerLonDeg: Float = 14f,
     centerLatDeg: Float = -6f,
     backgroundColor: Color = MaterialTheme.colorScheme.background,
@@ -190,10 +190,10 @@ internal fun EarthHorizonArt(
 
             // 5. Seamless eased dissolve into the app canvas (zero abrupt top, bottom, or side edge).
             drawRect(brush = scene.bottomFadeBrush, topLeft = Offset.Zero, size = size)
-            if (shallow || w > h * 1.8f) {
+            if (fadeEdges || shallow || w > h * 1.8f) {
                 drawRect(brush = scene.topEdgeFade, topLeft = Offset.Zero, size = size)
             }
-            if (w > h * 2.2f) {
+            if (fadeEdges || w > h * 2.2f) {
                 drawRect(brush = scene.leftEdgeFade, topLeft = Offset.Zero, size = size)
                 drawRect(brush = scene.rightEdgeFade, topLeft = Offset.Zero, size = size)
             }

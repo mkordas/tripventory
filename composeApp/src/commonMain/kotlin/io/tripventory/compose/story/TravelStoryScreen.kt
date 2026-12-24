@@ -2,6 +2,7 @@ package io.tripventory.compose.story
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -93,14 +95,18 @@ internal fun TravelStoryScreen(
     var showExample by remember { mutableStateOf(false) }
     val busy = processingStageKey != null
 
+    Box(
+        modifier = modifier.fillMaxSize().testTag("travel-story-screen"),
+        contentAlignment = Alignment.TopCenter
+    ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
+        modifier = Modifier
+            .widthIn(max = 680.dp)
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .imePadding()
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp)
-            .testTag("travel-story-screen"),
+            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
@@ -383,6 +389,7 @@ internal fun TravelStoryScreen(
                 ) { Text(strings.text(UiTextStory.INPUT_DISCARD_DRAFT), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
+    }
     }
 
     if (showInfo) {

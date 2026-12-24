@@ -137,8 +137,9 @@ internal fun FirstAtlasEntry(
         val effectiveHeight = viewportHeight.value / fontScale.coerceAtMost(1.35f)
 
         val landscapeSplit = maxWidth >= 600.dp && viewportHeight < 520.dp && effectiveWidth >= 500f
-        val wide = landscapeSplit || (maxWidth >= 840.dp && effectiveWidth >= 700f)
+        val wide = landscapeSplit || (maxWidth >= 960.dp && maxWidth >= viewportHeight * 0.95f && effectiveWidth >= 700f)
         val compact = effectiveWidth < 360f
+        val tightHeadline = effectiveWidth < 385f
         val shortScreen = viewportHeight < 700.dp || effectiveHeight < 640f
         val stackTiles = effectiveWidth < 340f || fontScale >= 1.3f
 
@@ -151,6 +152,8 @@ internal fun FirstAtlasEntry(
             fontScale >= 1.8f -> 100.dp
             shortScreen -> 134.dp
             compact -> 148.dp
+            maxWidth >= 700.dp -> 290.dp
+            maxWidth >= 560.dp -> 248.dp
             effectiveWidth < 390f -> 166.dp
             effectiveWidth < 413f -> 186.dp
             else -> 210.dp
@@ -174,8 +177,8 @@ internal fun FirstAtlasEntry(
                     style = when {
                         landscapeSplit -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
                         wide -> MaterialTheme.typography.displaySmall.copy(fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-0.5).sp)
-                        compact || viewportHeight <= 650.dp -> MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp)
-                        shortScreen -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
+                        viewportHeight <= 650.dp -> MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 32.sp, letterSpacing = (-0.3).sp)
+                        compact || tightHeadline || shortScreen -> MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp, lineHeight = 36.sp, letterSpacing = (-0.3).sp)
                         else -> MaterialTheme.typography.displaySmall.copy(fontSize = 35.sp, lineHeight = 41.sp, letterSpacing = (-0.45).sp)
                     },
                     fontWeight = FontWeight.Bold,
@@ -324,7 +327,7 @@ internal fun FirstAtlasEntry(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (landscapeSplit) 8.dp else 14.dp)
                 ) {
-                    EarthHorizonArt(height = heroHeight, modifier = Modifier.fillMaxWidth())
+                    EarthHorizonArt(height = heroHeight, fadeEdges = true, modifier = Modifier.fillMaxWidth())
                     headlineBlock()
                 }
                 actionsBlock(Modifier.widthIn(min = 320.dp, max = 420.dp))

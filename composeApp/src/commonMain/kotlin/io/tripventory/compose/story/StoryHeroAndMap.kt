@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
@@ -49,7 +48,6 @@ import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.map.InteractiveWorldMapBox
-import io.tripventory.compose.map.UnwrappedPoint
 import io.tripventory.compose.map.unwrapLongitudes
 import io.tripventory.shared.api.StoryLegDraftDto
 import io.tripventory.shared.api.StoryTimeDto

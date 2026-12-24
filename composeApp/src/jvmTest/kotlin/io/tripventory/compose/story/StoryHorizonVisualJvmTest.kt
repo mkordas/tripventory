@@ -205,6 +205,54 @@ class StoryHorizonVisualJvmTest {
                 onReconstruct = {}, onCancelProcessing = {}, onResumeDraft = {}, onDiscardDraft = {}, onBack = {}
             )
         }.close()
+        renderAndVerify("entry-no-voice-wide-1280x800", 1280, 800, fontScale = 1f, strings = enStrings) {
+            FirstAtlasEntry(
+                onImportFlights = {},
+                onAddFlight = {},
+                onMarkPlace = {},
+                onSkip = {},
+                onStartVoiceStory = null,
+                onStartTextStory = {},
+                viewportHeight = 800.dp
+            )
+        }.close()
+        renderAndVerify("recording-wide-1280x800", 1280, 800, fontScale = 1f, strings = enStrings) {
+            StoryRecordingScreen(
+                recordingState = StoryRecordingState.RECORDING,
+                elapsedSeconds = 125,
+                amplitude = 0.6f,
+                transcriptPreview = "",
+                recorderError = null,
+                backgroundNotice = null,
+                onPause = {}, onResume = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+            )
+        }.close()
+        renderAndVerify("story-write-wide-1280x800", 1280, 800, fontScale = 1f, strings = enStrings) {
+            TravelStoryScreen(
+                transcript = "In 1994 I visited Siena and Assisi. Later, when I was 18, I cycled to Venice and returned by coach.",
+                booking = false,
+                aiAvailable = true,
+                voiceSupported = true,
+                hasActiveDraft = false,
+                processingStageKey = null,
+                errorMessage = null,
+                onTranscriptChanged = {}, onBookingChanged = {}, onStartVoice = {},
+                onReconstruct = {}, onCancelProcessing = {}, onResumeDraft = {}, onDiscardDraft = {}, onBack = {}
+            )
+        }.close()
+        renderAndVerify("story-processing-390x844", 390, 844, fontScale = 1f, strings = enStrings) {
+            TravelStoryScreen(
+                transcript = "In 1994 I visited Siena and Assisi.",
+                booking = false,
+                aiAvailable = true,
+                voiceSupported = true,
+                hasActiveDraft = false,
+                processingStageKey = UiTextStory.STAGE_MATCHING,
+                errorMessage = null,
+                onTranscriptChanged = {}, onBookingChanged = {}, onStartVoice = {},
+                onReconstruct = {}, onCancelProcessing = {}, onResumeDraft = {}, onDiscardDraft = {}, onBack = {}
+            )
+        }.close()
     }
 
     private class RenderContext(
