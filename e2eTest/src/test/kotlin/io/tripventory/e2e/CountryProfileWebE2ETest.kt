@@ -38,7 +38,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
-        page.locator("#cp-detail-close").clickCompose()
+        val close = page.locator("#cp-detail-close")
+        assertThat(close).isVisible()
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-detail")).hasCount(0)
         val checklist = page.locator("#cp-checklist-toggle")
         checklist.scrollComposeIntoView(bottomInset = 32.0)
         checklist.clickCompose()
@@ -58,7 +61,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
 
         page.locator("#cp-open-landing").scrollComposeIntoView(bottomInset = 32.0)
-        page.locator("#cp-open-landing").clickCompose()
+        page.locator("#cp-open-landing").clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
         page.waitForCondition { page.url().endsWith("#/country/ISL/landing") }
         assertThat(page.locator("#cp-landing-view")).isVisible()
         assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
@@ -68,10 +71,16 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-emergency-numbers").clickCompose()
         assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
 
-        // Navigate to non-Latin / left-driving Japan profile
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Japan shows the local electrical supply and separate emergency services`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/country/JPN")
         assertThat(page.locator("#country-profile-screen")).containsText("Japan")
         assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(page.locator("#cp-tile-power")).containsText("100 V")
         captureEvidence("country-profile-jpn-phone")
         val emergency = page.locator("#cp-emergency-numbers")
         emergency.scrollComposeIntoView(bottomInset = 32.0)
@@ -79,10 +88,16 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(emergency).containsText("Ambulance: 119")
         assertThat(emergency).containsText("Fire: 119")
 
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `citizenship enables conditional Dhaka advice only after saving`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/settings/personal-fit")
         val traveller = page.locator("#traveller-settings-section")
         val home = page.locator("#ts-field-home")
-        home.clickCompose(requireWholeBounds = true)
+        home.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
         page.locator("#ts-home-POL").clickCompose(requireWholeBounds = true)
         assertThat(home).containsText("Poland")
         val citizenship = page.locator("#ts-field-passport")
@@ -123,7 +138,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         }
         entry.scrollComposeIntoView(bottomInset = 32.0)
         captureEvidence("country-profile-bgd-entry-phone")
-        entry.clickCompose()
+        entry.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
         assertThat(page.locator("#country-entry-caveat")).containsText("Dhaka")
         assertThat(page.locator("#country-entry-official-source")).isVisible()
     }
@@ -134,6 +149,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/country/ISL")
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
     }
 }
