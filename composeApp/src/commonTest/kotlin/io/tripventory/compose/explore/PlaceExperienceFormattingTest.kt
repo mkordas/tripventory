@@ -3,8 +3,10 @@ package io.tripventory.compose.explore
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextExperience
+import io.tripventory.shared.api.AlternativeReason
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceAlternativeDto
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceGuideDto
@@ -128,6 +130,8 @@ class PlaceExperienceFormattingTest {
             FactorPolarity.entries.forEach { add(UiTextExperience.polarityKey(it)) }
             FactorSeverity.entries.forEach { add(UiTextExperience.severityKey(it)) }
             ExperienceFactorCode.entries.forEach { add(UiTextExperience.factorKey(it)) }
+            add(UiTextExperience.SMART_ALTERNATIVES)
+            AlternativeReason.entries.forEach { add(UiTextExperience.alternativeReasonKey(it)) }
         }
         UiLanguages.supported.forEach { locale ->
             val raw = UiStrings(locale).ownTranslations()
@@ -165,6 +169,31 @@ class PlaceExperienceFormattingTest {
             assertEquals(6, spectrumColumns(inner / 2f))
         }
         assertEquals(12, spectrumColumns(840f / 2f))
+    }
+
+    @Test
+    fun `freshExperienceAlternatives excludes stale entries and resolves display title`() {
+        val fresh = ExperienceAlternativeDto(
+            targetAttractionId = "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
+            targetName = "Eiffel Tower",
+            reason = AlternativeReason.EASIER_BOOKING,
+            note = "Same-day tickets available",
+            verifiedOn = "2026-12-01",
+            stale = false,
+        )
+        val stale = ExperienceAlternativeDto(
+            targetAttractionId = "stale-id",
+            targetName = null,
+            reason = AlternativeReason.LOWER_CROWDS,
+            verifiedOn = "2020-01-01",
+            stale = true,
+        )
+        val guide = ExperienceGuideDto(attractionId = "a1", alternatives = listOf(fresh, stale))
+        val visible = freshExperienceAlternatives(guide)
+        assertEquals(listOf(fresh), visible)
+        assertEquals("Eiffel Tower", alternativeChipTitle(fresh))
+        assertEquals("stale-id", alternativeChipTitle(stale))
+        assertTrue(freshExperienceAlternatives(ExperienceGuideDto(attractionId = "a2")).isEmpty())
     }
 
     @Test

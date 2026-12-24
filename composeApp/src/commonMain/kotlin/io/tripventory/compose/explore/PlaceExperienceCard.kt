@@ -1,7 +1,9 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.Offset
@@ -33,9 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
@@ -44,6 +48,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.shared.api.DetourWorthiness
 import io.tripventory.shared.api.DurationRangeDto
+import io.tripventory.shared.api.ExperienceAlternativeDto
 import io.tripventory.shared.api.ExperienceFactorDto
 import io.tripventory.shared.api.ExperienceFactorCode
 import io.tripventory.shared.api.ExperienceMeasureUnit
@@ -208,6 +213,12 @@ internal fun experienceFactorReadout(factor: ExperienceFactorDto, strings: UiStr
     return ExperienceFactorReadout(title, value, false)
 }
 
+internal fun freshExperienceAlternatives(guide: ExperienceGuideDto): List<ExperienceAlternativeDto> =
+    guide.alternatives.filterNot { it.stale }
+
+internal fun alternativeChipTitle(alternative: ExperienceAlternativeDto): String =
+    alternative.targetName?.trim()?.takeIf { it.isNotEmpty() } ?: alternative.targetAttractionId
+
 internal fun experienceVariantTitle(variant: ExperienceVariantDto, strings: UiStrings): String =
     strings.text(variant.label?.let(UiTextExperience::variantLabelKey) ?: UiTextExperience.variantKey(variant.kind))
 
@@ -220,6 +231,7 @@ internal fun PlaceExperienceCard(
     score: io.tripventory.shared.api.SightScore? = null,
     currentMonth: Int = 1,
     exploreStore: ExploreStateStore? = null,
+    onOpenEntity: ((String) -> Unit)? = null,
 ) {
     if (!guide.hasFreshContent) return
     val strings = LocalUiStrings.current
@@ -233,11 +245,13 @@ internal fun PlaceExperienceCard(
     val resolvedPrice = remember(guide, strings.language.code) { resolveAdmissionPriceTier(guide, strings) }
     val allFactors = guide.freshFactors()
     val shownFactors = visibleExperienceFactors(guide, showAllFactors)
+    val freshAlternatives = remember(guide.alternatives) { freshExperienceAlternatives(guide) }
     val sources = remember(guide) {
         buildList {
             if (freshProfile) addAll(guide.sourceUrls)
             allFactors.forEach { addAll(it.sourceUrls) }
             guide.variants.forEach { variant -> addAll(variant.sourceUrls); variant.factors.forEach { addAll(it.sourceUrls) } }
+            freshAlternatives.forEach { addAll(it.sourceUrls) }
         }.distinct()
     }
     val oldestVerified = remember(guide) {
@@ -245,6 +259,7 @@ internal fun PlaceExperienceCard(
             if (freshProfile) guide.verifiedOn?.let { add(it) }
             allFactors.forEach { add(it.verifiedOn) }
             guide.variants.forEach { variant -> add(variant.verifiedOn); variant.factors.forEach { add(it.verifiedOn) } }
+            freshAlternatives.forEach { add(it.verifiedOn) }
         }.minOrNull()
     }
 
@@ -361,6 +376,17 @@ internal fun PlaceExperienceCard(
                         )
                     }
                 }
+            }
+
+            if (freshAlternatives.isNotEmpty()) {
+                SmartAlternativesSection(
+                    alternatives = freshAlternatives,
+                    strings = strings,
+                    onOpenEntity = if (onOpenEntity != null) { targetId ->
+                        focus.clearFocus(force = true)
+                        onOpenEntity(targetId)
+                    } else null,
+                )
             }
 
             Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -489,6 +515,122 @@ internal fun PlaceExperienceCard(
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SmartAlternativesSection(
+    alternatives: List<ExperienceAlternativeDto>,
+    strings: UiStrings,
+    onOpenEntity: ((String) -> Unit)?,
+) {
+    Column(
+        Modifier.fillMaxWidth().testTag("place-experience-alternatives"),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                strings.text(UiTextExperience.SMART_ALTERNATIVES),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                Text(
+                    strings.integer(alternatives.size.toLong()),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
+        }
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            alternatives.forEach { alternative ->
+                val title = alternativeChipTitle(alternative)
+                val reasonLabel = strings.text(UiTextExperience.alternativeReasonKey(alternative.reason))
+                val note = alternative.note?.trim()?.takeIf { it.isNotEmpty() }
+                val a11yLabel = listOfNotNull(title, reasonLabel, note).joinToString(" · ")
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("place-experience-alternative-${alternative.targetAttractionId}")
+                        .let { m ->
+                            if (onOpenEntity != null) {
+                                m.clickable(role = Role.Button, onClick = { onOpenEntity(alternative.targetAttractionId) })
+                            } else m
+                        }
+                        .semantics { contentDescription = a11yLabel },
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            StatIcons.Landscape,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    title,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                ) {
+                                    Text(
+                                        reasonLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
+                            if (note != null) {
+                                Text(
+                                    note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        if (onOpenEntity != null) {
+                            Icon(
+                                ExperienceGlyphs.ChevronRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
