@@ -392,6 +392,34 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `changed historical month is not published before offline persistence drains`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistence() { gate.await() }
+        }
+        val cache = OfflineReadCache(storage, "acct-a")
+        val year = DateOnlyFlightDto(
+            id = "date", timePrecision = "YEAR", originIata = "KRK", destinationIata = "FRA",
+            departureSpanStart = "2024-01-01", departureSpanEnd = "2024-12-31",
+        )
+        val month = year.copy(
+            timePrecision = "MONTH", departureSpanStart = "2024-03-01",
+            departureSpanEnd = "2024-03-31", rowVersion = 1,
+        )
+        val serializer = ListSerializer(DateOnlyFlightDto.serializer())
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, listOf(year))
+        val s = setup(storage = storage)
+        s.api.dateOnlyFlights = listOf(month)
+        launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertEquals("YEAR", s.controller.state.value.savedFlights.single().timePrecision)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals("MONTH", s.controller.state.value.savedFlights.single().timePrecision)
+        assertEquals(listOf(month), cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer))
+    }
+
+    @Test
     fun `failed refresh keeps both cached sources and marks them cached`() = runTest {
         val storage = MapStorage()
         val cache = OfflineReadCache(storage, "acct-a")
