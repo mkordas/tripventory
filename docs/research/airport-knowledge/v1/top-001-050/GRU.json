@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+  "iata": "GRU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gru-terminal-unspecified",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-gru-wifi",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gru-wifi",
+      "placeId": "p-gru-wifi",
+      "category": "WIFI",
+      "operator": "GRU official source",
+      "instructionKey": "gru.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-gru-city-rail",
+      "origin": "p-gru-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "gru.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-gru-rail-unknown",
+      "journeyId": "jrn-gru-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-gru-1",
+      "url": "https://www.gru.com.br/en/passenger/discover-gru/services-and-facilities/wifi",
+      "publisher": "www.gru.com.br",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-gru-2",
+      "url": "https://www.gru.com.br/en/passenger/to-from-gru-airport/train",
+      "publisher": "www.gru.com.br",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-gru-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-gru-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-gru-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-gru-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gru.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "gru.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}
