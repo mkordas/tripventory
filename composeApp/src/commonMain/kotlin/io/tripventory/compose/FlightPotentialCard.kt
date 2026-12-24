@@ -201,14 +201,15 @@ private fun <T> briefingText(
     else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
 }
 
-private fun clockChangeText(value: FlightPotentialBriefingValueDto<Long>, strings: UiStrings): String = when (value.state) {
-    "KNOWN" -> when {
-        value.value == 0L -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
-        value.value > 0 -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_AHEAD, durationLabel(value.value, strings))
-        else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_BEHIND, durationLabel(kotlin.math.abs(value.value), strings))
+private fun clockChangeText(value: FlightPotentialBriefingValueDto<Long>, strings: UiStrings): String {
+    val minutes = value.value
+    return when {
+        value.state == "NOT_APPLICABLE" -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
+        value.state != "KNOWN" || minutes == null -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
+        minutes == 0L -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
+        minutes > 0 -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_AHEAD, durationLabel(minutes, strings))
+        else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_BEHIND, durationLabel(kotlin.math.abs(minutes), strings))
     }
-    "NOT_APPLICABLE" -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_CLOCK_NONE)
-    else -> strings.text(UiTextAviation.FLIGHTD_BRIEFING_UNKNOWN)
 }
 
 private fun crossingText(briefing: FlightPotentialBriefingDto, strings: UiStrings): String {

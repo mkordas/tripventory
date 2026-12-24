@@ -243,11 +243,8 @@ class FlightPotentialService(
             clockChangeMinutes = clockChangeMinutes(selected, origin, destination),
             crossesEquator = if (distance == null) unknownValue() else knownValue(crossesEquator(origin!!, destination!!)),
             crossesDateLine = if (distance == null) unknownValue() else knownValue(crossesDateLine(origin!!, destination!!)),
-            destinationRarityTier = if (destination == null) {
-                unknownValue()
-            } else {
-                knownValue(AirportSnapshotService.assess(destination).tier?.name)
-            },
+            destinationRarityTier = destination?.let { AirportSnapshotService.assess(it).tier?.name }
+                ?.let(::knownValue) ?: unknownValue(),
             destinationAnnualPassengers = when (destination?.annualPassengers) {
                 null -> unknownValue()
                 else -> if (destination.annualPassengers < SMALL_AIRPORT_PASSENGERS) {
@@ -256,7 +253,8 @@ class FlightPotentialService(
                     notApplicableValue()
                 }
             },
-            destinationSpecialApproach = if (destination == null) unknownValue() else knownValue(destination.specialApproachCode),
+            destinationSpecialApproach = if (destination == null) unknownValue() else
+                destination.specialApproachCode?.let(::knownValue) ?: notApplicableValue(),
             firstAircraftType = if (selectedAircraftTypeId == null) {
                 unknownValue()
             } else {
