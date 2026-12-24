@@ -500,11 +500,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         strip.waitFor()
         assertThat(strip).isVisible()
         assertThat(overlap).containsText("Best overlapping months")
-        all.clickComposeInMainList(minimumStableMillis = 350L)
+        // The rail was at the very bottom of the canvas during the failed capture.
+        // Frame it with clearance before sending a single physical click to each pill.
+        // The exact selected-month, result-content and keyboard assertions remain unchanged.
+        all.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
-        april.clickComposeInMainList(minimumStableMillis = 350L)
+        april.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
