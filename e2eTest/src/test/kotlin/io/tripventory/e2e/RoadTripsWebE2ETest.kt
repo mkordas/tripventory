@@ -35,7 +35,144 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
         stats.waitFor()
-        page.getByText("2 countries · 478 km").waitFor()
+        page.getByText("Countries: 2 · 478 km").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `reviewed road trip stop preserves route city and explicit credited place`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
+        page.selectDate("road-trip-dates", "2025-03-08")
+        var tripId: String? = null
+        val expected = mutableListOf<Pair<String, String>>()
+        for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+            val result = httpClient.send(backendRequest("/api/v1/places?query=$city&type=CITY").GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString())
+            assertEquals(200, result.statusCode())
+            val cityId = com.google.gson.JsonParser.parseString(result.body()).asJsonArray
+                .map { it.asJsonObject }.single { it.get("name").asString == city }.get("geoEntityId").asString
+            page.fillCompose("Search a place you visited", city)
+            val previousId = tripId
+            val persisted = page.waitForResponse({ response ->
+                response.request().method() == (if (previousId == null) "POST" else "PUT") &&
+                    URI.create(response.url()).path == (if (previousId == null) "/api/v1/road-trips/historical"
+                        else "/api/v1/road-trips/$previousId/historical")
+            }) {
+                // Capture the real city choice and allow lookup before the automatic save.
+                page.locator("#road-trip-city-option-$cityId").clickComposeAndDismiss()
+            }
+            assertTrue(persisted.ok())
+            val saved = com.google.gson.JsonParser.parseString(persisted.text()).asJsonObject
+            tripId = saved.get("id").asString
+            val banner = page.locator("[id^='city-equivalent-$cityId-']")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText("Just the town")
+            val actualStop = saved.getAsJsonArray("cityStops").last().asJsonObject
+            assertEquals(cityId, actualStop.get("geoEntityId").asString)
+            val target = actualStop.get("visitTargetId").asString
+            assertTrue(target != cityId, "A reviewed equivalent must be credited instead of the route city")
+            if (!justTown) {
+                expected += cityId to target
+                // Capture the credited place, not an expanded calendar above it. The mobile
+                // capture dock and bottom navigation occupy 152 px on the proof viewport.
+                val dateDone = page.locator("#road-trip-dates-done")
+                if (dateDone.count() > 0) {
+                    dateDone.clickComposeInMainList(minimumStableMillis = 200L)
+                    dateDone.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
+                        com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+                }
+                page.getByText("Countries: 1 · Distance unavailable", Page.GetByTextOptions().setExact(true)).waitFor()
+                page.getByText("Most used", Page.GetByTextOptions().setExact(true)).waitFor()
+                captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
+                    phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
+            } else {
+                val changed = page.waitForResponse({ response ->
+                    response.request().method() == "PUT" &&
+                        URI.create(response.url()).path == "/api/v1/road-trips/$tripId/historical"
+                }) { banner.locator("[id^='city-equivalent-toggle-$cityId-']").clickComposeInMainList() }
+                assertTrue(changed.ok())
+                expected += cityId to cityId
+            }
+        }
+        val savedId = checkNotNull(tripId)
+        val finished = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && URI.create(response.url()).path == "/api/v1/road-trips/$savedId/historical"
+        }) { page.locator("#road-trip-done").clickComposeInMainList(minimumStableMillis = 350L) }
+        assertTrue(finished.ok())
+        val persisted = com.google.gson.JsonParser.parseString(finished.text()).asJsonObject.getAsJsonArray("cityStops")
+        assertEquals(expected, persisted.map { row ->
+            val stop = row.asJsonObject
+            val cityId = stop.get("geoEntityId").asString
+            cityId to (stop.get("visitTargetId")?.takeUnless { it.isJsonNull }?.asString ?: cityId)
+        })
+    }
+
+    @Test
+    fun `GPX city choices preserve exact route and credited attraction only on explicit save`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/trips")
+        val writeRequests = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && (request.url().endsWith("/api/v1/road-trips/historical") ||
+                    request.url().endsWith("/api/v1/visits"))) writeRequests += request.postData().orEmpty()
+        }
+        // Real local GPX chooser and server catalogue lookup, no provider calls.
+        val gpx = Files.createTempFile("reviewed-route-", ".gpx")
+        try {
+            Files.writeString(gpx, """<gpx version="1.1" creator="Tripventory test" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="43.3188" lon="11.3308"/><trkpt lat="43.0707" lon="12.6196"/></trkseg></trk></gpx>""")
+            val choose = page.locator("#road-trip-gpx-pick-file")
+            val picker = page.waitForFileChooser { choose.clickComposeInMainList() }
+            val preview = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                URI.create(response.url()).path == "/api/v1/road-trips/gpx/preview" }) { picker.setFiles(gpx) }
+            assertTrue(preview.ok(), "GPX preview failed: ${preview.status()} ${preview.text()}")
+            val suggestions = com.google.gson.JsonParser.parseString(preview.text()).asJsonObject.getAsJsonArray("suggestions")
+            val expected = mutableListOf<Pair<String, String>>()
+            for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+                val index = suggestions.indexOfFirst { row ->
+                    row.asJsonObject.getAsJsonArray("candidateCities").any { it.asJsonObject.get("name").asString == city }
+                }
+                assertTrue(index >= 0, "Real GPX preview must include $city")
+                val match = suggestions[index].asJsonObject.getAsJsonArray("candidateCities").single {
+                    it.asJsonObject.get("name").asString == city
+                }.asJsonObject
+                val cityId = match.get("geoEntityId").asString
+                val equivalents = page.waitForResponse({ response -> response.url().contains("/api/v1/places/city-equivalents") &&
+                    response.url().contains(cityId) }) {
+                    page.locator("#road-trip-gpx-candidate-$index-$cityId").clickComposeInMainList()
+                }
+                assertTrue(equivalents.ok())
+                val equivalent = com.google.gson.JsonParser.parseString(equivalents.text()).asJsonArray.single().asJsonObject
+                assertEquals(if (city == "Siena") "717" else "990", equivalent.get("unescoRef").asString)
+                val attractionId = equivalent.get("attractionGeoEntityId").asString
+                val banner = page.locator("#city-equivalent-$cityId-gpx-$index")
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText(equivalent.get("attractionName").asString)
+                if (justTown) {
+                    banner.locator("#city-equivalent-toggle-$cityId-gpx-$index").clickComposeInMainList()
+                    com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText("Show attraction")
+                }
+                expected += cityId to (if (justTown) cityId else attractionId)
+            }
+            assertTrue(writeRequests.isEmpty(), "Preview and choices must not create visits or trips")
+            val saved = page.waitForResponse({ response -> response.request().method() == "POST" &&
+                URI.create(response.url()).path == "/api/v1/road-trips/historical" }) {
+                page.locator("#road-trip-gpx-create").clickComposeInMainList()
+            }
+            assertTrue(saved.ok(), "GPX save failed: ${saved.status()} ${saved.text()}")
+            val data = com.google.gson.JsonParser.parseString(saved.text()).asJsonObject
+            assertEquals(expected, data.getAsJsonArray("cityStops").map { row ->
+                val stop = row.asJsonObject
+                val cityId = stop.get("geoEntityId").asString
+                cityId to (stop.get("visitTargetId")?.takeUnless { it.isJsonNull }?.asString ?: cityId)
+            })
+            assertEquals(1, writeRequests.size, "One historical trip, no extra explicit visit")
+            val tripId = data.get("id").asString
+            page.waitForCondition { page.url().contains(tripId) }
+            page.reload()
+            page.waitForCondition { page.url().contains(tripId) }
+            page.getByText("Siena", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        } finally {
+            Files.deleteIfExists(gpx)
+        }
     }
 
     @Test
@@ -276,7 +413,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `a saved city trip retains localized route labels after refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#first-atlas-entry").waitFor()
+        if (URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#navigation-road_trips").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/trips") }
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
         editor.clickComposeInMainList()

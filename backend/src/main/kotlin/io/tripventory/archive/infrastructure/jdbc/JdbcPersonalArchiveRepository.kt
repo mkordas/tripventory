@@ -1,5 +1,6 @@
 package io.tripventory.archive.infrastructure.jdbc
 
+import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.shared.api.ArchiveActivityRelationDto
 import io.tripventory.shared.api.ArchiveAttractionAchievementDto
 import io.tripventory.shared.api.ArchiveCollectionDto
@@ -10,10 +11,13 @@ import io.tripventory.shared.api.ArchiveFlightAuditDto
 import io.tripventory.shared.api.ArchiveFlightDto
 import io.tripventory.shared.api.ArchiveFlightStayOverrideDto
 import io.tripventory.shared.api.ArchiveImportBatchDto
+import io.tripventory.shared.api.ArchiveRejectedBaseInferenceDto
 import io.tripventory.shared.api.ArchiveRoadTripDto
 import io.tripventory.shared.api.ArchiveRoadTripStopDto
 import io.tripventory.shared.api.ArchiveTrackPointDto
 import io.tripventory.shared.api.ArchiveVisitDto
+import io.tripventory.shared.api.PersonalArchiveTravelContextDto
+import io.tripventory.shared.api.TravelBaseDto
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
@@ -146,7 +150,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         jdbc.query(
             """
             SELECT s.id, s.road_trip_id, s.ordinal, s.city_geo_entity_id, g.canonical_name AS city_name,
-                   s.arrival_on, s.departure_on, s.is_transit, s.note
+                   s.arrival_on, s.departure_on, s.is_transit, s.note, s.visit_geo_entity_id
               FROM road_trip_city_stop s
               LEFT JOIN geo_entity g ON g.id = s.city_geo_entity_id
              WHERE s.user_id = ?
@@ -162,7 +166,8 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
                     arrivalOn = rs.getDate("arrival_on")?.toLocalDate()?.toString(),
                     departureOn = rs.getDate("departure_on")?.toLocalDate()?.toString(),
                     isTransit = rs.getBoolean("is_transit"),
-                    note = rs.getString("note")
+                    note = rs.getString("note"),
+                    visitTargetId = rs.getString("visit_geo_entity_id")
                 )
             },
             userId
@@ -255,7 +260,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             SELECT v.id, v.activity_id, a.status AS activity_status, a.deleted_at,
                    v.geo_entity_id, g.canonical_name AS entity_name, g.entity_type,
                    v.date_precision, v.starts_on, v.ends_on, v.stay_group_id, v.parent_episode_id,
-                   v.source, v.notes, v.created_at
+                   v.source, v.notes, v.created_at, v.date_semantics, v.journey_id
               FROM visit_episode v
               JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
               LEFT JOIN geo_entity g ON g.id = v.geo_entity_id
@@ -280,7 +285,9 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
                     source = rs.getString("source"),
                     notes = rs.getString("notes"),
                     countryScopeIds = scopesByVisit[visitId].orEmpty(),
-                    createdAt = rs.instantIso("created_at")!!
+                    createdAt = rs.instantIso("created_at")!!,
+                    dateSemantics = rs.getString("date_semantics"),
+                    journeyId = rs.getObject("journey_id", UUID::class.java)?.toString()
                 )
             },
             userId
@@ -483,6 +490,9 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["flight_country_stay_override"] = jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         counts["flight_booking_detail"] = jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
         counts["flight_change_audit"] = jdbc.update("DELETE FROM flight_change_audit WHERE user_id = ?", userId)
+        counts["flight_personal_track"] = jdbc.update("DELETE FROM flight_personal_track WHERE owner_id = ?", userId)
+        counts["flight_wingbits_binding"] = jdbc.update("DELETE FROM flight_wingbits_binding WHERE owner_id = ?", userId)
+        counts["flight_wingbits_request"] = jdbc.update("DELETE FROM flight_wingbits_request WHERE owner_id = ?", userId)
         counts["flight_activity"] = jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
 
         counts["road_trip_track_point"] = jdbc.update("DELETE FROM road_trip_track_point WHERE user_id = ?", userId)
@@ -521,6 +531,19 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             userId
         )
         counts["csv_import_batch"] = jdbc.update("DELETE FROM csv_import_batch WHERE user_id = ?", userId)
+        counts["story_draft_chunk"] = jdbc.update("DELETE FROM story_draft_chunk WHERE user_id = ?", userId)
+        counts["story_draft"] = jdbc.update("DELETE FROM story_draft WHERE user_id = ?", userId)
+        counts["story_audio_quota_user_daily"] = jdbc.update("DELETE FROM story_audio_quota_user_daily WHERE user_id = ?", userId)
+        counts["story_commit_operation"] = jdbc.update("DELETE FROM story_commit_operation WHERE user_id = ?", userId)
+        counts["user_rejected_base_inference"] = jdbc.update("DELETE FROM user_rejected_base_inference WHERE user_id = ?", userId)
+        counts["user_travel_base"] = jdbc.update("DELETE FROM user_travel_base WHERE user_id = ?", userId)
+        counts["user_travel_context"] = jdbc.update("DELETE FROM user_travel_context WHERE user_id = ?", userId)
+        counts["travel_journey_order_edge"] = jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)
+        counts["travel_journey_leg"] = jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ?", userId)
+        counts["travel_journey_member"] = jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ?", userId)
+        jdbc.update("UPDATE visit_episode SET journey_id = NULL WHERE user_id = ?", userId)
+        jdbc.update("UPDATE road_trip_entry SET journey_id = NULL WHERE user_id = ?", userId)
+        counts["travel_journey"] = jdbc.update("DELETE FROM travel_journey WHERE user_id = ?", userId)
         counts["sync_mutation"] = jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", userId)
         counts["activity_relation"] = jdbc.update("DELETE FROM activity_relation WHERE user_id = ?", userId)
         counts["activity"] = jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
@@ -551,6 +574,62 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["oidc_identity"] = jdbc.update("DELETE FROM oidc_identity WHERE user_id = ?", userId)
         counts["app_user"] = jdbc.update("DELETE FROM app_user WHERE id = ?", userId)
         return counts
+    }
+
+    fun loadTravelContext(userId: UUID): PersonalArchiveTravelContextDto? {
+        val birth = jdbc.query(
+            "SELECT birth_year, birth_date FROM user_travel_context WHERE user_id = ?",
+            { rs, _ ->
+                val yr = rs.getObject("birth_year")?.let { (it as Number).toInt() }
+                val dt = rs.getDate("birth_date")?.toLocalDate()?.toString()
+                yr to dt
+            },
+            userId
+        ).firstOrNull()
+        val bases = jdbc.query(
+            """SELECT id, geo_entity_id, label, entity_type, country_code, is_current, starts_on, ends_on, start_precision, end_precision
+                 FROM user_travel_base WHERE user_id = ?
+                ORDER BY is_current DESC, starts_on DESC NULLS LAST, created_at DESC, id ASC""".trimIndent(),
+            { rs, _ ->
+                val code = rs.getString("country_code")
+                TravelBaseDto(
+                    id = rs.getObject("id", UUID::class.java).toString(),
+                    geoEntityId = rs.getObject("geo_entity_id", UUID::class.java).toString(),
+                    label = rs.getString("label"),
+                    entityType = rs.getString("entity_type"),
+                    countryCode = code,
+                    flagEmoji = regionalFlagEmoji(code),
+                    isCurrent = rs.getBoolean("is_current"),
+                    startsOn = rs.getDate("starts_on")?.toLocalDate()?.toString(),
+                    endsOn = rs.getDate("ends_on")?.toLocalDate()?.toString(),
+                    startPrecision = rs.getString("start_precision"),
+                    endPrecision = rs.getString("end_precision")
+                )
+            },
+            userId
+        )
+        val rejected = jdbc.query(
+            """SELECT geo_entity_id, period_start_year, period_end_year, trip_count_at_rejection, dismissed_at
+                 FROM user_rejected_base_inference WHERE user_id = ?
+                ORDER BY dismissed_at ASC, geo_entity_id ASC""".trimIndent(),
+            { rs, _ ->
+                ArchiveRejectedBaseInferenceDto(
+                    geoEntityId = rs.getObject("geo_entity_id", UUID::class.java).toString(),
+                    periodStartYear = rs.getObject("period_start_year")?.let { (it as Number).toInt() },
+                    periodEndYear = rs.getObject("period_end_year")?.let { (it as Number).toInt() },
+                    tripCountAtRejection = rs.getInt("trip_count_at_rejection"),
+                    dismissedAt = rs.instantIso("dismissed_at")
+                )
+            },
+            userId
+        )
+        if (birth == null && bases.isEmpty() && rejected.isEmpty()) return null
+        return PersonalArchiveTravelContextDto(
+            birthYear = birth?.first,
+            birthDate = birth?.second,
+            bases = bases,
+            rejectedInferences = rejected
+        )
     }
 
     private fun ResultSet.instantIso(column: String): String? = getTimestamp(column)?.toInstant()?.toString()

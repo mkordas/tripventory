@@ -148,4 +148,26 @@ class GeminiTravelParserAdapterTravelParserTest {
         val failed = assertFailsWith<TravelTextExtractionException> { adapter.extract("passenger Jane Doe") }
         assertTrue("Jane" !in failed.message.orEmpty())
     }
+
+    @Test
+    fun `rejects truncated malformed JSON instead of returning empty travel`() {
+        val truncated = mapper.writeValueAsString(
+            mapOf(
+                "candidates" to listOf(
+                    mapOf(
+                        "finishReason" to "MAX_TOKENS",
+                        "content" to mapOf("parts" to listOf(mapOf("text" to """{"flights":[{"originIata":"WA""")))
+                    )
+                )
+            )
+        )
+        assertFailsWith<TravelTextExtractionException> {
+            GeminiTravelParserAdapter.parse(truncated, mapper)
+        }
+
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andRespond(withSuccess(truncated, MediaType.APPLICATION_JSON))
+        assertFailsWith<TravelTextExtractionException> { adapter.extract("synthetic note") }
+        server.verify()
+    }
 }

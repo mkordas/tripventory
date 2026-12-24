@@ -248,6 +248,17 @@ class OfflineExploreOverlayTest {
     }
 
     @Test
+    fun `pending unverified mapped trip stop cannot ink a city or attraction`() {
+        val mapped = mutation("TRIP_HISTORICAL_UPSERT",
+            """{"tripHistoricalUpsert":{"cityStops":[{"geoEntityId":"town","visitTargetId":"attraction"},{"geoEntityId":"town-only","visitTargetId":"town-only"}]}}""")
+        val result = OfflineExploreOverlay.project(null, listOf(mapped))
+        assertEquals(InkState.GHOST, result.state.inkStateOf("town"))
+        assertEquals(InkState.GHOST, result.state.inkStateOf("attraction"))
+        assertEquals(InkState.INKED, result.state.inkStateOf("town-only"))
+        assertEquals(setOf("town", "attraction"), result.uncertainPlaces)
+    }
+
+    @Test
     fun `conflicted want stream is held back while other places continue projecting`() {
         val conflicted = wantMutation("place-a", WantAction.CLEAR, expectedRev = "0", state = MutationState.CONFLICT)
         val healthy = wantMutation("place-b", WantAction.SET, expectedRev = "0", state = MutationState.PENDING)

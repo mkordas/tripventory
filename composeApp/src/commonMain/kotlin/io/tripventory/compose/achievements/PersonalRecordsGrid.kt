@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -80,7 +87,9 @@ internal fun PersonalRecordsCard(
     refreshKey: Any? = null,
     travelDataApi: TravelDataApi? = null,
     roadTripApi: RoadTripApi? = null,
-    onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null
+    onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
+    entryFocusRequester: FocusRequester? = null,
+    onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
 ) {
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
     var loadedOnce by remember { mutableStateOf(false) }
@@ -145,7 +154,7 @@ internal fun PersonalRecordsCard(
             if (r.isEmpty) {
                 Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
             } else {
-                PersonalRecordsGrid(r, strings, onOpenEntity)
+                PersonalRecordsGrid(r, strings, onOpenEntity, entryFocusRequester, onFirstRecordFocusChanged)
             }
         }
     }
@@ -275,17 +284,47 @@ private fun String?.toRarityTier(): RarityTier? =
 
 /** The records as label/value tiles, two per row. */
 @Composable
-internal fun PersonalRecordsGrid(records: PersonalRecords, strings: UiStrings, onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null) {
+internal fun PersonalRecordsGrid(
+    records: PersonalRecords,
+    strings: UiStrings,
+    onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
+    entryFocusRequester: FocusRequester? = null,
+    onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
+) {
     val tiles = recordTiles(records, strings)
+    val actionTags = actionableRecordTags(tiles, onOpenEntity != null)
+    val requesters = remember(actionTags) { actionTags.associateWith { FocusRequester() } }
+    val first = actionTags.firstOrNull()?.let(requesters::get)
+    val notifyFirst by rememberUpdatedState(onFirstRecordFocusChanged)
+    // Publish only attached, real actions. When the lazy card is disposed the
+    // disclosure falls back to normal traversal; a missing target is never forced.
+    DisposableEffect(first) {
+        notifyFirst(first)
+        onDispose { notifyFirst(null) }
+    }
     Column(Modifier.focusGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         recordTileRows(tiles).forEach { pair ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEach { RecordTile(it, Modifier.weight(1f).fillMaxHeight(), onOpenEntity) }
-                if (pair.size == 1 && !pair.single().wide) Column(Modifier.weight(1f)) {}
+            key(pair.map { it.tag }) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { tile ->
+                        key(tile.tag) {
+                            val index = actionTags.indexOf(tile.tag)
+                            val previous = if (index == 0) entryFocusRequester else actionTags.getOrNull(index - 1)?.let(requesters::get)
+                            val next = actionTags.getOrNull(index + 1)?.let(requesters::get)
+                            RecordTile(tile, Modifier.weight(1f).fillMaxHeight(), onOpenEntity,
+                                requesters[tile.tag], previous, next)
+                        }
+                    }
+                    if (pair.size == 1 && !pair.single().wide) Column(Modifier.weight(1f)) {}
+                }
             }
         }
     }
 }
+
+/** Tab order follows the displayed row order and never includes a non-link or unknown source. */
+internal fun actionableRecordTags(tiles: List<RecordTileData>, navigationAvailable: Boolean): List<String> =
+    if (!navigationAvailable) emptyList() else tiles.filter { AppRoutes.flightRecordSource(it.sourceId) != null }.map { it.tag }
 
 internal data class RecordTileData(
     val tag: String, val label: String, val value: String, val note: String? = null,
@@ -311,7 +350,14 @@ internal fun recordTileRows(tiles: List<RecordTileData>): List<List<RecordTileDa
 }
 
 @Composable
-private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: ((AppRoute.EntityCard) -> Unit)?) {
+private fun RecordTile(
+    tile: RecordTileData,
+    modifier: Modifier,
+    onOpenEntity: ((AppRoute.EntityCard) -> Unit)?,
+    requester: FocusRequester?,
+    previousRequester: FocusRequester?,
+    nextRequester: FocusRequester?,
+) {
     // The source link exists only where an entity page can show the evidence; otherwise the tile stays plain.
     val open = AppRoutes.flightRecordSource(tile.sourceId)?.let { route -> onOpenEntity?.let { { it(route) } } }
     var focused by remember(tile.tag) { mutableStateOf(false) }
@@ -320,11 +366,17 @@ private fun RecordTile(tile: RecordTileData, modifier: Modifier, onOpenEntity: (
     val row = Modifier.fillMaxWidth()
     val action = if (open != null) {
         (if (focused) row.testTag("record-${tile.tag}-focused") else row)
+            .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
+            .focusProperties {
+                if (previousRequester != null) previous = previousRequester
+                if (nextRequester != null) next = nextRequester
+            }
             .onFocusChanged { focused = it.isFocused }
             .clickable(role = Role.Button, onClick = open)
     } else row
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
+        border = if (focused && open != null) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
         modifier = modifier.testTag("record-${tile.tag}")
     ) {
         Row(

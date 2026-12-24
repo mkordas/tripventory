@@ -48,9 +48,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.rememberOpenMapPoint
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.PlaceImpactDto
@@ -133,6 +135,8 @@ internal fun ExplorePlacePreview(
 ) {
     val strings = LocalUiStrings.current
     val session = LocalExploreActions.current
+    val openMap = rememberOpenMapPoint()
+    val mapPoint = remember(place) { place.primaryPoint ?: place.componentPoints.firstOrNull { it.isValid } }
     val utcMonth = remember { currentUtcMonth() }
     val stateKnown = snapshot.serverRevision != null
     val inkState = snapshot.state.inkStateOf(place.id)
@@ -313,6 +317,31 @@ internal fun ExplorePlacePreview(
                                 modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
                             ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
+                        mapPoint?.let { point ->
+                            TextButton(
+                                onClick = { openMap(point.lat, point.lon, place.name) },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
+                            ) {
+                                Icon(
+                                    imageVector = StatIcons.Place,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp).padding(end = 2.dp),
+                                )
+                                Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                } else if (mapPoint != null) {
+                    TextButton(
+                        onClick = { openMap(mapPoint.lat, mapPoint.lon, place.name) },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
+                    ) {
+                        Icon(
+                            imageVector = StatIcons.Place,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp).padding(end = 2.dp),
+                        )
+                        Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 ExploreExperiencePillRow(

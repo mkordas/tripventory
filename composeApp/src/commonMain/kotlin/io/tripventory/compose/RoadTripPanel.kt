@@ -1,5 +1,9 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.explore.ManualCityEquivalent
+import io.tripventory.compose.explore.resolveManualCityEquivalent
+import io.tripventory.compose.story.CityEquivalentBanner
+import io.tripventory.compose.story.UiTextStory
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
@@ -90,7 +94,42 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
 /** The server id of the trip an editing session writes to; null until its first save creates it. */
+internal data class RoadTripDraftStop(
+    val key: Long,
+    val place: PlaceDto,
+    val transit: Boolean = false,
+    val arrivalOn: String? = null,
+    val departureOn: String? = null,
+    val note: String? = null,
+    val visitTargetId: String? = null,
+    val equivalent: ManualCityEquivalent = ManualCityEquivalent.None,
+    val defaultEquivalent: Boolean = false,
+) {
+    val ready: Boolean get() = transit || !defaultEquivalent ||
+        equivalent is ManualCityEquivalent.None || equivalent is ManualCityEquivalent.Mapped
+
+    fun selectedTarget(tripStartsOn: String?): String {
+        if (transit) return place.geoEntityId
+        val mapping = (equivalent as? ManualCityEquivalent.Mapped)?.equivalent
+        val year = (arrivalOn ?: departureOn ?: tripStartsOn)?.take(4)?.toIntOrNull()
+        val fromYear = mapping?.historicalFromYear
+        if (mapping != null && year != null && fromYear != null && year < fromYear &&
+            (defaultEquivalent || visitTargetId == mapping.attractionGeoEntityId)) return place.geoEntityId
+        return if (defaultEquivalent) mapping?.attractionGeoEntityId ?: place.geoEntityId
+        else visitTargetId ?: place.geoEntityId
+    }
+    fun request(persistedId: String?, tripStartsOn: String?): HistoricalCityStopRequestDto =
+        HistoricalCityStopRequestDto(place.geoEntityId, arrivalOn, departureOn, note, transit,
+            persistedId, selectedTarget(tripStartsOn))
+}
+
 private class DraftRef(id: String? = null) {
+    private var nextKey = 0L
+    val stopIds = mutableMapOf<Long, String>()
+    var notes: String? = null
+    var zoneId: String? = null
+    fun newKey(): Long = nextKey++
+
     var tripId by mutableStateOf(id)
     /** Mutation id of this form's offline copy, reused so autosave replaces it instead of queueing a second trip. */
     var queuedId: String? = null
@@ -142,6 +181,7 @@ internal fun isDraftSavable(from: String, to: String, startTime: String, endTime
 @Composable
 fun RoadTripPanel(
     api: RoadTripApi,
+    travelDataApi: TravelDataApi,
     locationRecorder: DeviceLocationRecorder?,
     offlineOutbox: OfflineOutbox,
     languageTag: String = "en",
@@ -175,14 +215,11 @@ fun RoadTripPanel(
     var startTime by remember { mutableStateOf("") }
     var endTime by remember { mutableStateOf("") }
     // The zone stored with a loaded trip is kept, so editing from another device never moves its UTC interval.
-    var tripZoneId by remember { mutableStateOf<String?>(null) }
     var queuedTrips by remember(accountNamespace) { mutableStateOf(emptyList<QueuedPastTrip>()) }
     var timeSaveJob by remember { mutableStateOf<Job?>(null) }
     var cityQuery by remember { mutableStateOf("") }
     var cityOptions by remember { mutableStateOf(emptyList<PlaceDto>()) }
-    val selectedCities = remember { mutableStateListOf<PlaceDto>() }
-    // Cities that are only passed through; their country is not counted as visited.
-    val transitCityIds = remember { mutableStateListOf<String>() }
+    val selectedCities = remember(accountNamespace) { mutableStateListOf<RoadTripDraftStop>() }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     // Server refusal shown with its support code (TV-281); only used while errorMessage is still that message.
@@ -190,7 +227,7 @@ fun RoadTripPanel(
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
     var busy by remember { mutableStateOf(false) }
     // One DraftRef per editing session: a save that is still queued when the user opens another trip keeps writing to its own draft.
-    var draft by remember { mutableStateOf(DraftRef()) }
+    var draft by remember(accountNamespace) { mutableStateOf(DraftRef()) }
     val autosaveMutex = remember { Mutex() }
     var activeRecordingId by remember { mutableStateOf<String?>(null) }
     var sampleSequence by remember { mutableStateOf(0L) }
@@ -369,17 +406,15 @@ fun RoadTripPanel(
         endsOn = ""
         startTime = ""
         endTime = ""
-        tripZoneId = null
         cityQuery = ""
         cityOptions = emptyList()
         selectedCities.clear()
-        transitCityIds.clear()
     }
 
     /** Saves the draft (create or update) under the autosave lock. Returns false when the server refused it. */
     suspend fun persistDraft(
-        cities: List<PlaceDto>, mode: TravelMode, from: String, to: String, startRaw: String, endRaw: String,
-        transit: Set<String>, name: String, ref: DraftRef
+        cities: List<RoadTripDraftStop>, mode: TravelMode, from: String, to: String, startRaw: String, endRaw: String,
+        name: String, ref: DraftRef
     ): Boolean = autosaveMutex.withLock {
         val tripIdToUpdate = ref.tripId
         if (cities.isEmpty()) {
@@ -390,6 +425,7 @@ fun RoadTripPanel(
             ref.queuedId?.let { id -> if (runCatching { offlineOutbox.discard(id) }.isSuccess) ref.queuedId = null; refresh() }
             return@withLock true
         }
+        if (cities.any { !it.ready }) return@withLock false
         val hasTimes = startRaw.isNotEmpty() || endRaw.isNotEmpty()
         busy = true
         val request = HistoricalRoadTripRequestDto(
@@ -398,8 +434,9 @@ fun RoadTripPanel(
             endsOn = to.takeIf { it.isNotEmpty() },
             startTime = startRaw.takeIf { it.isNotEmpty() },
             endTime = endRaw.takeIf { it.isNotEmpty() },
-            timeZoneId = (tripZoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
-            cityStops = cities.map { HistoricalCityStopRequestDto(geoEntityId = it.geoEntityId, transit = it.geoEntityId in transit) },
+            timeZoneId = (ref.zoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
+            cityStops = cities.map { it.request(ref.stopIds[it.key], from.takeIf(String::isNotEmpty)) },
+            notes = ref.notes,
             travelMode = mode.name
         )
         val result = runCatching {
@@ -412,7 +449,7 @@ fun RoadTripPanel(
             val queued = runCatching {
                 val payload = QueuedPastTrips.payload(
                     request.title, request.startsOn, request.endsOn, request.startTime, request.endTime, request.timeZoneId, request.travelMode,
-                    request.cityStops.map { TripCityStopPayload(it.geoEntityId, transit = it.transit) }
+                    request.cityStops.map { TripCityStopPayload(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId) }
                 )
                 ref.queuedId = queuePastTripOffline(offlineOutbox, ref.queuedId, payload)
             }
@@ -429,6 +466,12 @@ fun RoadTripPanel(
             ref.queuedId?.let { id -> if (runCatching { offlineOutbox.discard(id) }.isSuccess) ref.queuedId = null }
             ref.savedOffline = false
             ref.tripId = saved.id
+            // Bind returned IDs to the immutable request snapshot, not the live edited list.
+            val returned = saved.cityStops.sortedBy { it.ordinal }
+            if (returned.size == cities.size && returned.zip(cities).all { (stop, sent) -> stop.geoEntityId == sent.place.geoEntityId }) {
+                ref.stopIds.clear()
+                returned.zip(cities).forEach { (stop, sent) -> ref.stopIds[sent.key] = stop.id }
+            }
             errorMessage = null
             statusMessage = strings.text(UiTextWorld.TRIP_SAVED)
             refresh()
@@ -443,20 +486,37 @@ fun RoadTripPanel(
     }
 
     fun autosavePastTrip(
-        citiesSnapshot: List<PlaceDto> = selectedCities.toList(),
+        citiesSnapshot: List<RoadTripDraftStop> = selectedCities.toList(),
         modeSnapshot: TravelMode = travelMode,
         fromSnapshot: String = startsOn.trim(),
         toSnapshot: String = endsOn.trim(),
         startTimeRaw: String = startTime,
         endTimeRaw: String = endTime,
-        transitSnapshot: Set<String> = transitCityIds.toSet(),
         nameSnapshot: String = title
     ) {
         val startTimeSnapshot = normalizeClockTime(startTimeRaw)
         val endTimeSnapshot = normalizeClockTime(endTimeRaw)
-        if (!isDraftSavable(fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot)) return
+        if (citiesSnapshot.any { !it.ready } || !isDraftSavable(fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot)) return
         val ref = draft
-        scope.launch { persistDraft(citiesSnapshot, modeSnapshot, fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot, transitSnapshot, nameSnapshot, ref) }
+        scope.launch { persistDraft(citiesSnapshot, modeSnapshot, fromSnapshot, toSnapshot, startTimeSnapshot, endTimeSnapshot, nameSnapshot, ref) }
+    }
+
+    fun resolveStop(ref: DraftRef, stop: RoadTripDraftStop, autosave: Boolean) {
+        scope.launch {
+            val result = resolveManualCityEquivalent(travelDataApi, stop.place.geoEntityId, stop.place.entityType)
+            if (draft !== ref) return@launch
+            val index = selectedCities.indexOfFirst { it.key == stop.key }
+            if (index < 0) return@launch
+            val latest = selectedCities[index]
+            selectedCities[index] = latest.copy(equivalent = result)
+            if (autosave && latest.defaultEquivalent && selectedCities.all { it.ready }) autosavePastTrip()
+        }
+    }
+
+    fun addDraftStop(place: PlaceDto, autosave: Boolean) {
+        val stop = RoadTripDraftStop(draft.newKey(), place, equivalent = ManualCityEquivalent.Loading, defaultEquivalent = true)
+        selectedCities += stop
+        resolveStop(draft, stop, autosave)
     }
 
     fun saveSoon() {
@@ -477,18 +537,17 @@ fun RoadTripPanel(
         val startRaw = normalizeClockTime(startTime)
         val endRaw = normalizeClockTime(endTime)
         if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { bestEffort { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
-        if (!isDraftSavable(from, to, startRaw, endRaw)) {
+        if (cities.any { !it.ready } || !isDraftSavable(from, to, startRaw, endRaw)) {
             serverError = null // a local refusal: no support code from an earlier request
             errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
             return
         }
         val mode = travelMode
-        val transit = transitCityIds.toSet()
         val name = title
         val ref = draft
         scope.launch {
-            if (persistDraft(cities, mode, from, to, startRaw, endRaw, transit, name, ref)) {
-                resetEditor()
+            if (persistDraft(cities, mode, from, to, startRaw, endRaw, name, ref)) {
+                if (draft === ref) resetEditor()
                 statusMessage = strings.text(if (ref.savedOffline) UiTextWorld.ROAD_SAVED_OFFLINE else UiTextWorld.TRIP_SAVED)
             }
         }
@@ -503,25 +562,27 @@ fun RoadTripPanel(
         // Anything typed a moment ago is still waiting for its debounce; send it to the draft being left.
         if (selectedCities.isNotEmpty() && timeSaveJob?.isActive == true) autosavePastTrip()
         timeSaveJob?.cancel()
-        draft = DraftRef(trip.id)
+        draft = DraftRef(trip.id).also { it.notes = trip.notes; it.zoneId = trip.timeZoneId }
         title = if (trip.customTitle) trip.title else ""
         travelMode = TravelMode.fromApi(trip.travelMode)
         startsOn = trip.startsOn.orEmpty()
         endsOn = trip.endsOn.orEmpty()
         startTime = trip.startTime?.take(5).orEmpty()
         endTime = trip.endTime?.take(5).orEmpty()
-        tripZoneId = trip.timeZoneId
         cityQuery = ""
         cityOptions = emptyList()
         selectedCities.clear()
-        transitCityIds.clear()
-        transitCityIds.addAll(trip.cityStops.filter { it.transit }.map { it.geoEntityId })
         selectedCities.addAll(trip.cityStops.map { stop ->
-            PlaceDto(
-                geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = "CITY",
-                lifecycleStatus = "ACTIVE", latitude = stop.latitude, longitude = stop.longitude, countryName = stop.countryNames.firstOrNull()
+            val key = draft.newKey()
+            draft.stopIds[key] = stop.id
+            RoadTripDraftStop(
+                key, PlaceDto(
+                    geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = "CITY",
+                    lifecycleStatus = "ACTIVE", latitude = stop.latitude, longitude = stop.longitude, countryName = stop.countryNames.firstOrNull()
+                ), stop.transit, stop.arrivalOn, stop.departureOn, stop.note, stop.visitTargetId, ManualCityEquivalent.Loading
             )
         })
+        selectedCities.toList().forEach { resolveStop(draft, it, false) }
         statusMessage = null
         errorMessage = null
         editRequests++
@@ -574,7 +635,7 @@ fun RoadTripPanel(
         errorMessage = null
         serverError = null
         editorExpanded = true
-        selectedCities.addAll(stops)
+        stops.forEach { addDraftStop(it, false) }
         editRequests++
         onPrefillHandled()
     }
@@ -739,7 +800,7 @@ fun RoadTripPanel(
                     )
                     if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                         IconButton(onClick = {
-                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; tripZoneId = null
+                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; draft.zoneId = null
                             if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
                         }, modifier = Modifier.size(48.dp).testTag("road-trip-clear-dates")) {
                             Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL), modifier = Modifier.size(16.dp))
@@ -799,10 +860,9 @@ fun RoadTripPanel(
                 }
                 fun addCity(place: PlaceDto) {
                     if (quickModeRequired || quickFinishRequired) return
-                    selectedCities += place
+                    addDraftStop(place, true)
                     cityQuery = ""
                     cityOptions = emptyList()
-                    autosavePastTrip()
                     bestEffort { cityFocus.requestFocus() }
                 }
                 Box(Modifier.fillMaxWidth().then(
@@ -824,7 +884,7 @@ fun RoadTripPanel(
                 }
                 cityOptions.forEachIndexed { optionIndex, place ->
                     // Live preview: how far this place is from the last one on the route.
-                    val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it, place)).legsKm.firstOrNull() }
+                    val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it.place, place)).legsKm.firstOrNull() }
                     OutlinedButton(
                         onClick = { addCity(place) },
                         enabled = !quickModeRequired && !quickFinishRequired,
@@ -833,9 +893,10 @@ fun RoadTripPanel(
                 }
                 if (selectedCities.isNotEmpty()) {
                     Text(strings.text(UiTextWorld.STOP_ORDER), fontWeight = FontWeight.SemiBold)
-                    val route = routeDistance(selectedCities.toList())
+                    val route = routeDistance(selectedCities.map { it.place })
                     if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiTextWorld.DISTANCE_STRAIGHT))
-                    selectedCities.forEachIndexed { index, place ->
+                    selectedCities.forEachIndexed { index, stop ->
+                        val place = stop.place
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Column(Modifier.weight(1f)) {
                                 Text("${index + 1}. ${place.name}")
@@ -844,9 +905,9 @@ fun RoadTripPanel(
                                 if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             FilterChip(
-                                selected = place.geoEntityId in transitCityIds,
+                                selected = stop.transit,
                                 onClick = {
-                                    if (place.geoEntityId in transitCityIds) transitCityIds.remove(place.geoEntityId) else transitCityIds.add(place.geoEntityId)
+                                    selectedCities[index] = stop.copy(transit = !stop.transit, visitTargetId = place.geoEntityId, defaultEquivalent = false)
                                     autosavePastTrip()
                                 },
                                 label = { Text(strings.text(UiTextWorld.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
@@ -855,7 +916,7 @@ fun RoadTripPanel(
                             TextButton(onClick = {
                                 if (index > 0) {
                                     val previous = selectedCities[index - 1]
-                                    selectedCities[index - 1] = place
+                                    selectedCities[index - 1] = stop
                                     selectedCities[index] = previous
                                     autosavePastTrip()
                                 }
@@ -863,7 +924,7 @@ fun RoadTripPanel(
                             TextButton(onClick = {
                                 if (index < selectedCities.lastIndex) {
                                     val next = selectedCities[index + 1]
-                                    selectedCities[index + 1] = place
+                                    selectedCities[index + 1] = stop
                                     selectedCities[index] = next
                                     autosavePastTrip()
                                 }
@@ -872,13 +933,58 @@ fun RoadTripPanel(
                                 Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.REMOVE))
                             }
                         }
+                        if (!stop.transit) {
+                            when (val resolution = stop.equivalent) {
+                                is ManualCityEquivalent.Mapped -> {
+                                    val selectedTarget = stop.selectedTarget(startsOn)
+                                    val year = (stop.arrivalOn ?: stop.departureOn ?: startsOn).take(4).toIntOrNull()
+                                    val fromYear = resolution.equivalent.historicalFromYear
+                                    if (year != null && fromYear != null && year < fromYear) {
+                                        Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_HISTORICAL, place.name),
+                                            style = MaterialTheme.typography.bodySmall)
+                                    } else if (selectedTarget == place.geoEntityId || selectedTarget == resolution.equivalent.attractionGeoEntityId) {
+                                        CityEquivalentBanner(place.name, resolution.equivalent,
+                                            selectedTarget == place.geoEntityId, {
+                                                selectedCities[index] = stop.copy(
+                                                    visitTargetId = if (selectedTarget == place.geoEntityId)
+                                                        resolution.equivalent.attractionGeoEntityId else place.geoEntityId,
+                                                    defaultEquivalent = false)
+                                                autosavePastTrip()
+                                            }, occurrenceSuffix = "-${stop.key}")
+                                    } else {
+                                        Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall)
+                                        TextButton(onClick = {
+                                            selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
+                                            autosavePastTrip()
+                                        }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
+                                    }
+                                }
+                                ManualCityEquivalent.Loading, ManualCityEquivalent.Unavailable -> {
+                                    if (!stop.ready) {
+                                        Text(strings.text(if (resolution == ManualCityEquivalent.Loading)
+                                            UiTextStory.MANUAL_EQUIVALENT_LOADING else UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE),
+                                            style = MaterialTheme.typography.bodySmall)
+                                        Row {
+                                            TextButton(onClick = {
+                                                selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
+                                                autosavePastTrip()
+                                            }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
+                                            if (resolution == ManualCityEquivalent.Unavailable) {
+                                                TextButton(onClick = { resolveStop(draft, stop, true) }) { Text(strings.text(UiText.STATE_RETRY)) }
+                                            }
+                                        }
+                                    }
+                                }
+                                ManualCityEquivalent.None -> Unit
+                            }
+                        }
                     }
                     // The name is optional: left empty, it is calculated from the stops and follows them when they change.
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it; saveSoon() },
                         label = { Text(strings.text(UiTextWorld.TRIP_NAME_OPTIONAL)) },
-                        placeholder = { Text(selectedCities.joinToString(" → ") { it.name }) },
+                        placeholder = { Text(selectedCities.joinToString(" → ") { it.place.name }) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
                     )

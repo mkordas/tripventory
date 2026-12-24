@@ -183,4 +183,20 @@ class AppChromeLayoutTest {
         assertFalse(entityDetail.showCaptureDock)
         assertFalse(entityDetail.compactTopPadding)
     }
+    @Test
+    fun storyFocusedRoutesPreserveOnlyConflictDock() {
+        for (route in listOf(AppRoute.TravelStory(), AppRoute.JourneyDetail("journey-1"))) {
+            for (expanded in listOf(false, true)) {
+                for (conflicts in listOf(false, true)) {
+                    val layout = resolveAppChromeLayout(route, expanded, conflicts, false,
+                        if (expanded) 1500f else 390f, 1040f)
+                    assertFalse(layout.showGlobalHeader)
+                    assertFalse(layout.showBottomNavigation)
+                    assertFalse(layout.showFloatingCapture)
+                    assertFalse(layout.showCaptureInDock)
+                    if (conflicts) assertTrue(layout.showCaptureDock) else assertFalse(layout.showCaptureDock)
+                }
+            }
+        }
+    }
 }

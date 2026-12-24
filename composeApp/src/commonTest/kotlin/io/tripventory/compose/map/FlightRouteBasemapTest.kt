@@ -12,6 +12,26 @@ import kotlin.test.assertTrue
 
 class FlightRouteBasemapTest {
     @Test
+    fun `transiently missing world map asset is retried once without caching failure`() = runTest {
+        val bytes = byteArrayOf(1, 2, 3)
+        var calls = 0
+        assertSame(bytes, readWorldMapAsset {
+            if (++calls == 1) throw MissingResourceException("files/map/world_territories.bin")
+            bytes
+        })
+        kotlin.test.assertEquals(2, calls)
+        calls = 0
+        assertFailsWith<MissingResourceException> {
+            readWorldMapAsset { calls++; throw MissingResourceException("files/map/world_territories.bin") }
+        }
+        kotlin.test.assertEquals(2, calls)
+        calls = 0
+        assertFailsWith<CancellationException> { readWorldMapAsset { calls++; throw CancellationException() } }
+        kotlin.test.assertEquals(1, calls)
+        assertFailsWith<IllegalStateException> { readWorldMapAsset { error("invalid shape") } }
+    }
+
+    @Test
     fun `endpoint labels fit without basemap geometry and avoid collisions`() = runTest {
         assertTrue(loadFlightRouteBasemap { throw MissingResourceException("files/map/world_territories.bin") }.isEmpty())
         val endpoints = listOf(Offset(20f, 20f), Offset(150f, 20f))

@@ -22,7 +22,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -31,6 +33,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -93,8 +96,16 @@ internal fun FlightHistoryHeader(
     onRetry: () -> Unit,
     onAddOrClose: () -> Unit,
     onImport: () -> Unit,
-    onTools: () -> Unit
+    onTools: () -> Unit,
+    toolsFocusRequester: FocusRequester,
+    firstRecordFocusRequester: FocusRequester?,
+    onToolsFocusAttached: (Boolean) -> Unit,
 ) {
+    val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
+    DisposableEffect(toolsFocusRequester) {
+        notifyToolsFocus(true)
+        onDispose { notifyToolsFocus(false) }
+    }
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val total: @Composable (Modifier) -> Unit = { modifier ->
@@ -151,7 +162,11 @@ internal fun FlightHistoryHeader(
             Box(Modifier.testTag("flight-airport-tools")) {
                 TextButton(
                     onClick = onTools,
-                    modifier = Modifier.onFocusChanged { toolsFocused = it.isFocused }
+                    modifier = Modifier.focusRequester(toolsFocusRequester)
+                        .focusProperties {
+                            if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
+                        }
+                        .onFocusChanged { toolsFocused = it.isFocused }
                         .then(if (toolsFocused) Modifier.testTag("flight-airport-tools-focused") else Modifier)
                 ) {
                     Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))

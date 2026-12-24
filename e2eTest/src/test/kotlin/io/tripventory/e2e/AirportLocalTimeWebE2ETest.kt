@@ -33,11 +33,7 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setContentType("application/json")
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*")).setBody("""{"current":{}}"""))
         }
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
-        page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        openKrakowAirportPassport()
         assertThat(page.locator("#airport-passport-header")).isVisible()
         page.waitForCondition { weatherRequested }
         val header = page.locator("#airport-passport-header")
@@ -67,11 +63,7 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"current":{"temperature_2m":12.0,"wind_speed_10m":8.0,"weather_code":1}}"""))
         }
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
-        page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        openKrakowAirportPassport()
         val weather = page.locator("#airport-passport-weather")
         assertThat(weather).containsText("12")
         assertThat(page.locator("#airport-passport-strip")).isVisible()
@@ -92,13 +84,29 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openAirportAndCheckClock() {
+    private fun openKrakowAirportPassport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-airport-tools").clickComposeInMainList()
         page.locator("#flight-history-header").waitFor()
-        page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        val search = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=EPKK") },
+            { page.fillCompose("Search airports", "EPKK", inMainList = true) },
+        )
+        check(search.ok()) { "Airport directory search must succeed for EPKK" }
+        val result = page.locator("#airport-result-KRK")
+        assertThat(result).isVisible()
+        // Wait for the settled row and real profile request, not just a transient accessibility node.
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
+            { result.clickComposeInMainList(minimumStableMillis = 350L) },
+        )
+        check(profile.ok()) { "Kraków passport must load successfully" }
+        assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
+    }
+
+    private fun openAirportAndCheckClock() {
+        openKrakowAirportPassport()
 
         val clock = page.locator("#airport-local-time")
         clock.scrollComposeInMainList()

@@ -291,6 +291,7 @@ class FirstPartySessionService(
             val targetUserId = authenticatedUserId ?: refreshSession?.second
                 ?: throw UnauthorizedException("Authentication is required to revoke all sessions")
             revokeAllUserSessions(targetUserId, "USER_LOGOUT_ALL", now)
+            jdbc.update("DELETE FROM story_draft WHERE user_id = ?", targetUserId)
             recordEvent("logout_all")
             return
         }
@@ -300,6 +301,9 @@ class FirstPartySessionService(
         refreshSession?.first?.let(sessionIds::add)
         sessionIds.forEach { sessionId ->
             revokeSessionFamilyInCurrentTx(sessionId, "USER_LOGOUT", now)
+        }
+        (authenticatedUserId ?: refreshSession?.second)?.let { uid ->
+            jdbc.update("DELETE FROM story_draft WHERE user_id = ?", uid)
         }
         recordEvent("logout")
     }

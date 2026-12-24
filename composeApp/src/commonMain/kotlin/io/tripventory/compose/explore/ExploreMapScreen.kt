@@ -71,6 +71,7 @@ import io.tripventory.compose.OneShotLocationResult
 import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.explore.lens.DreamMapLens
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -100,6 +101,7 @@ internal fun ExploreMapScreen(
     active: Boolean,
     onOpenEntity: (String) -> Unit,
     onCheckIn: (String) -> Unit,
+    initialAreaLink: ExploreAreaLink? = null,
     searchEditorObscured: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
@@ -110,6 +112,10 @@ internal fun ExploreMapScreen(
     val scope = rememberCoroutineScope()
     val uiState by viewModel.uiState.collectAsState()
     val editorial by viewModel.editorial.collectAsState()
+    // The basic catalogue is useful immediately, but the count is final only after the
+    // validated edition, editorial additions and personal progress have all arrived.
+    val countSourcesReady = uiState.catalogueFresh && editorial.loaded && !editorial.loading &&
+        !editorial.failed && uiState.stateKnown && !uiState.statusFilterPending && !uiState.stateSnapshot.editionMismatch
     LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
@@ -181,10 +187,10 @@ internal fun ExploreMapScreen(
         if (uiState.timeMachineActive) actionSession.stopSelecting()
     }
 
-    var aroundMeSession by remember { mutableStateOf<AroundMeSession?>(null) }
-    var aroundMeSessionCounter by remember { mutableIntStateOf(0) }
+    var aroundMeSession by remember(accountNamespace) { mutableStateOf<AroundMeSession?>(null) }
+    var aroundMeSessionCounter by remember(accountNamespace) { mutableIntStateOf(0) }
     val oneShotLocation = rememberOneShotLocation()
-    LaunchedEffect(active, aroundMeSession?.id) {
+    LaunchedEffect(accountNamespace, active, aroundMeSession?.id) {
         val session = aroundMeSession ?: return@LaunchedEffect
         if (!active || session.origin != null) return@LaunchedEffect
         val pending = CompletableDeferred<OneShotLocationResult>()
@@ -204,6 +210,7 @@ internal fun ExploreMapScreen(
             radiusIndex = currentRadiusIndex,
         )
         if (origin != null) {
+            viewModel.markLocationDerivedCenter()
             viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
@@ -227,6 +234,7 @@ internal fun ExploreMapScreen(
         aroundMeSession = updated
         val origin = updated.origin
         if (origin != null && !uiState.mapHidden) {
+            if (updated.locationResolved) viewModel.markLocationDerivedCenter()
             viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
@@ -242,10 +250,23 @@ internal fun ExploreMapScreen(
 
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
+    var shareDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var lastAppliedAreaLink by remember(accountNamespace) { mutableStateOf<ExploreAreaLink?>(null) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
     val queryState = remember(viewModel) {
         TextFieldState(initialText = viewModel.uiState.value.query.filter.queryText.orEmpty())
+    }
+    LaunchedEffect(initialAreaLink, viewModel, accountNamespace) {
+        if (initialAreaLink != null && initialAreaLink != lastAppliedAreaLink) {
+            lastAppliedAreaLink = initialAreaLink
+            aroundMeSession = null
+            viewModel.applyAreaLink(initialAreaLink)
+            val targetText = initialAreaLink.filter.queryText.orEmpty()
+            if (queryState.text.toString() != targetText) {
+                queryState.edit { replace(0, length, targetText) }
+            }
+        }
     }
     LaunchedEffect(queryState, viewModel) {
         snapshotFlow { queryState.text.toString() }.collect { emitted ->
@@ -305,7 +326,7 @@ internal fun ExploreMapScreen(
                         state = queryState,
                         label = mapSearchLabel,
                         testTag = "explore-omni-search",
-                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -449,6 +470,9 @@ internal fun ExploreMapScreen(
                 },
             )
         }
+        ExploreShareButton(
+            onClick = { shareDialogOpen = true },
+        )
         onOpenCandidatePreview?.let { openPreview ->
             TextButton(
                 onClick = openPreview,
@@ -482,6 +506,7 @@ internal fun ExploreMapScreen(
         val window = flightWindow
         if (window != null && active) {
             WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
+                viewModel.markLocationDerivedCenter()
                 viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
             }, openEntity, { flightWindow = null })
@@ -656,7 +681,7 @@ internal fun ExploreMapScreen(
                         if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
-                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded,
+                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
                                 onMinimum = viewModel::setMinimumScore,
                                 onTop = viewModel::setTopScoreCount,
                                 onShortcut = viewModel::applyScoreShortcut,
@@ -711,6 +736,7 @@ internal fun ExploreMapScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             ExploreCounterLine(
+                                countSourcesReady = countSourcesReady,
                                 nearbyScope = aroundMeSession != null,
                                 counts = uiState.viewportResult.counts,
                                 unmappedCount = uiState.viewportResult.unmappedCounts.total,
@@ -777,6 +803,7 @@ internal fun ExploreMapScreen(
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 ExploreCounterLine(
+                                    countSourcesReady = countSourcesReady,
                                     nearbyScope = aroundMeSession != null,
                                     counts = when {
                                         uiState.huntLensActive -> huntLensCounts(uiState.viewportResult)
@@ -822,6 +849,7 @@ internal fun ExploreMapScreen(
                 PhoneExploreSheetLayout(
                     viewModel = viewModel,
                     uiState = uiState,
+                    countSourcesReady = countSourcesReady,
                     api = api,
                     active = active,
                     onOpenEntity = openEntity,
@@ -835,6 +863,22 @@ internal fun ExploreMapScreen(
             }
         }
         }
+        if (shareDialogOpen && viewModel.accountNamespace == accountNamespace) {
+            val exportState = uiState.stateSnapshot.exportStateFor(accountNamespace, uiState.stateKnown)
+            ExploreShareDialog(
+                accountNamespace = accountNamespace,
+                center = viewModel.camera.center,
+                zoom = viewModel.camera.zoom,
+                filter = uiState.query.filter,
+                sort = uiState.query.sort,
+                isLocationDerivedCenter = uiState.locationDerivedCenter || aroundMeSession?.locationResolved == true,
+                places = uiState.catalogue?.places.orEmpty(),
+                exploreState = exportState ?: io.tripventory.shared.explore.ExploreState.EMPTY,
+                stateKnown = exportState != null,
+                defaultTab = if (uiState.dreamMapActive) ExploreShareTab.EXPORT else ExploreShareTab.AREA,
+                onDismiss = { shareDialogOpen = false },
+            )
+        }
     }
     }
 }
@@ -843,6 +887,7 @@ internal fun ExploreMapScreen(
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
+    countSourcesReady: Boolean,
     api: TravelDataApi,
     active: Boolean,
     onOpenEntity: (String) -> Unit,
@@ -953,6 +998,7 @@ private fun PhoneExploreSheetLayout(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ExploreCounterLine(
+                            countSourcesReady = countSourcesReady,
                             nearbyScope = aroundMeSession != null,
                             counts = when {
                                 uiState.isGlobalListScope -> uiState.viewportResult.counts

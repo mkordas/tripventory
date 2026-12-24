@@ -52,6 +52,9 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import io.tripventory.compose.explore.WhenPick
+import io.tripventory.compose.explore.CountrySideTicks
+import io.tripventory.compose.explore.ManualCityEquivalentControl
+import io.tripventory.compose.explore.rememberManualCityEquivalentChoice
 import io.tripventory.compose.explore.fromVisit
 import io.tripventory.compose.explore.pickSummary
 import io.tripventory.compose.overview.UiTextFirstAtlas
@@ -82,6 +85,13 @@ internal fun VisitHistoryCard(
     var whenPick by remember { mutableStateOf(WhenPick()) }
     val today = rememberToday()
     val visitDates = CheckInDates.resolve(whenPick.toCheckInWhen(), today)
+    val equivalentChoice = rememberManualCityEquivalentChoice(
+        api, accountNamespace, selected?.geoEntityId, selected?.entityType, visitDates,
+    )
+    val mappedTarget = equivalentChoice.attraction
+    val needsCountrySide = (mappedTarget?.countrySides?.size ?: 0) > 1
+    var selectedSides by remember(accountNamespace, selected?.geoEntityId, mappedTarget?.id) { mutableStateOf(emptySet<String>()) }
+
     var stayGroupId by remember { mutableStateOf(newUuid()) }
     var showAdvanced by remember { mutableStateOf(false) }
     val initialTimeline = remember(accountNamespace) {
@@ -201,6 +211,15 @@ internal fun VisitHistoryCard(
                     }
                 }
                 if (selected != null) {
+                    selected?.takeIf { it.entityType == "CITY" }?.let {
+                        ManualCityEquivalentControl(it.name, equivalentChoice, enabled = !busy)
+                    }
+                    if (needsCountrySide && !busy) {
+                        Text(strings.text(UiTextEntity.CHECKIN_SIDE_TITLE), style = MaterialTheme.typography.titleSmall)
+                        CountrySideTicks(mappedTarget!!.countrySides, selectedSides) { id ->
+                            selectedSides = if (id in selectedSides) selectedSides - id else selectedSides + id
+                        }
+                    }
                     if (!busy) StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
                     TextButton(onClick = {
                         focusManager.clearFocus(force = true)
@@ -231,7 +250,13 @@ internal fun VisitHistoryCard(
                             val place = selected ?: return@Button
                             val dates = visitDates ?: return@Button
                             focusManager.clearFocus(force = true)
-                            val request = CreateVisitRequestDto(place.geoEntityId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank))
+                            if (!equivalentChoice.ready || (needsCountrySide && selectedSides.isEmpty())) return@Button
+                            val targetId = mappedTarget?.id ?: place.geoEntityId
+                            val countryIds = mappedTarget?.countrySides?.map { it.id }?.filter { it in selectedSides }.orEmpty()
+                            val request = CreateVisitRequestDto(
+                                targetId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank),
+                                countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() },
+                            )
                             busy = true; message = null; messageError = false
                             scope.launch {
                                 runCatching { api.createVisit(request) }
@@ -258,7 +283,7 @@ internal fun VisitHistoryCard(
                                 busy = false
                             }
                         },
-                        enabled = !busy && selected != null && visitDates != null,
+                        enabled = !busy && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
                         modifier = Modifier.fillMaxWidth().testTag("visit-save")
                     ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
                 }

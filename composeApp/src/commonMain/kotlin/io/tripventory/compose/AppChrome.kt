@@ -47,10 +47,10 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
-    AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail -> AppDestination.ROAD_TRIPS
+    AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
-    AppRoute.Trash, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
+    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
 
 internal data class AppChromeLayout(
@@ -83,6 +83,7 @@ internal fun resolveAppChromeLayout(
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
     val inFlightJourney = route is AppRoute.FlightJourney
+    val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&
         selectedDestination == AppDestination.EXPLORE &&
@@ -94,7 +95,7 @@ internal fun resolveAppChromeLayout(
         route == AppRoute.Flights ||
         route is AppRoute.FlightDetail ||
         selectedDestination == AppDestination.EXPLORE
-    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney
+    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
     val showCaptureDock = !isSettings && (
         hasSyncConflicts || (!suppressCapture && !captureInHeader && bodyWidthDp < mainContentMaxWidthDp + 128f)
     )
@@ -102,8 +103,8 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = !isLogbook && !inFlightJourney && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
-        showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney,
+        showGlobalHeader = !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && !isExploreMapPhone && !focusedNarrowDetail,
+        showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
         showCaptureInDock = showCaptureInDock,

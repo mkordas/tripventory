@@ -66,6 +66,18 @@ class RoadTripGpxImportTest {
     }
 
     @Test
+    fun `mapped stop and explicit town are separate occurrences and landmark is credited once`() {
+        val selection = buildGpxImportSelection(
+            chosenCities = listOf("city-siena", "city-siena", null, "city-siena", "city-rome"),
+            chosenLandmarks = listOf("sight-siena", "sight-other"),
+            confirmedTargets = mapOf(0 to "sight-siena", 1 to "sight-siena", 3 to "city-siena", 4 to "city-rome"),
+        )
+        assertEquals(listOf("city-siena", "city-siena", "city-rome"), selection.cityStopIds)
+        assertEquals(listOf("sight-siena", "city-siena", "city-rome"), selection.cityVisitTargets)
+        assertEquals(listOf("sight-other"), selection.landmarkEntityIds)
+    }
+
+    @Test
     fun `saveGpxImportSelection creates road trip for cities and explicit attraction visits for landmarks`() = runBlocking {
         val requests = mutableListOf<Pair<String, String>>()
         val http = client { request ->
@@ -92,9 +104,10 @@ class RoadTripGpxImportTest {
         val result = saveGpxImportSelection(
             roadTripApi,
             travelDataApi,
-            GpxImportSelection(cityStopIds = listOf("city-paris"), landmarkEntityIds = listOf("sight-eiffel", "sight-louvre"))
+            GpxImportSelection(cityStopIds = listOf("city-paris"), landmarkEntityIds = listOf("sight-eiffel", "sight-louvre"), cityVisitTargets = listOf("sight-paris-reviewed"))
         )
 
+        assertTrue(requests.first().second.contains("\"visitTargetId\":\"sight-paris-reviewed\""))
         assertEquals("trip-42", result.createdTripId)
         assertEquals(2, result.savedLandmarkCount)
         assertEquals(3, requests.size)

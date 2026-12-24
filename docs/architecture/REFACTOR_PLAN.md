@@ -162,6 +162,7 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   Preserve existing check names and the full nightly matrix.
 - Push to `main`: JVM + web smoke only; Android device and iOS run nightly (owner decision
   2026-12-07). Pull requests still run Android and iOS whenever the rules above select them.
+- Exact `e2eTest/build.gradle.kts` is Web-only; its test dependency graph is isolated from product JVM and native builds. Exact pinned OpenCode research configuration and trace validator are verified in the required PR context checks, including the actual provider and read-only permission contract. Unknown adjacent tooling and mixed product changes retain their original routes. No change to main/nightly verification.
 - Tests FIRST: `scripts/test-ci-changes.sh`, a table of file lists → expected flags (empty diff,
   docs-only, mixed, rename, isolated workflow step edits, global/unknown workflow edits = all).
 - Acceptance: test script green; this PR's own run shows the expected jobs; a docs-only PR shows

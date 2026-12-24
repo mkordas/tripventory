@@ -92,6 +92,8 @@ data class TripCityStopPayload(
     val departureOn: String? = null,
     val note: String? = null,
     val transit: Boolean = false,
+    val stopId: String? = null,
+    val visitTargetId: String? = null,
 )
 
 /** [geoEntityId] only orders the mutation inside its `ENTITY` stream; the server edits [visitId]. */

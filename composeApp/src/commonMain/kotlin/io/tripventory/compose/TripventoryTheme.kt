@@ -22,6 +22,8 @@ internal object TripventorySemanticColors {
     val achievementContainer = Color(0xFF443521)
     val onAchievementContainer = Color(0xFFF9E1B9)
     val warning = Color(0xFFFFB96D)
+    val warningContainer = Color(0xFF3A2E20)
+    val onWarningContainer = Color(0xFFFFD9AD)
 }
 
 /**

@@ -296,6 +296,17 @@ private fun ProposalReviewCard(
     onConfirm: (ConfirmProposalRequestDto) -> Unit
 ) {
     val isFlight = proposal.type == "FLIGHT_PROPOSAL"
+    var townOnly by remember(proposal.id) { mutableStateOf(emptySet<Int>()) }
+    val historicalYear = proposal.startsOn?.take(4)?.toIntOrNull()
+    val eligibleEquivalents = proposal.cityEquivalents.filter { (index, equivalent) ->
+        val fromYear = equivalent.historicalFromYear
+        proposal.placeIds.getOrNull(index) == equivalent.cityGeoEntityId &&
+            equivalent.attractionGeoEntityId != equivalent.cityGeoEntityId &&
+            (historicalYear == null || fromYear == null || historicalYear >= fromYear)
+    }
+    fun chosenTarget(index: Int): String? = eligibleEquivalents[index]?.let {
+        if (index in townOnly) it.cityGeoEntityId else it.attractionGeoEntityId
+    }
     var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id) }
     var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id) }
     var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
@@ -340,6 +351,15 @@ private fun ProposalReviewCard(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(dates, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            eligibleEquivalents.entries.sortedBy { it.key }.forEach { (index, equivalent) ->
+                io.tripventory.compose.story.CityEquivalentBanner(
+                    cityName = proposal.placeLabels.getOrElse(index) { equivalent.cityName },
+                    equivalent = equivalent,
+                    justTheTown = index in townOnly,
+                    onToggleJustTheTown = { townOnly = if (index in townOnly) townOnly - index else townOnly + index },
+                    occurrenceSuffix = "-${proposal.id}-$index",
+                )
+            }
             if (proposal.overlappingActivityIds.isNotEmpty()) {
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
@@ -429,7 +449,11 @@ private fun ProposalReviewCard(
                         flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
                         year = picked.take(4).toIntOrNull().takeIf { proposal.yearUnknown },
                         date = picked.takeIf { proposal.dayUnknown || proposal.dateUnknown },
-                        arrivalDate = arrivalDate.takeIf { isFlight && arrivalTime.isNotBlank() }
+                        arrivalDate = arrivalDate.takeIf { isFlight && arrivalTime.isNotBlank() },
+                        visitTargetId = chosenTarget(0).takeIf { proposal.type == "VISIT_PROPOSAL" },
+                        tripStopVisitTargets = if (proposal.type == "TRIP_PROPOSAL")
+                            eligibleEquivalents.keys.mapNotNull { index -> chosenTarget(index)?.let { index to it } }.toMap()
+                        else emptyMap()
                     )
                 )
                 if (proposal.needsPassengerNameConfirmation) {
