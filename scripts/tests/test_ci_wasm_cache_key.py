@@ -49,6 +49,8 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "scripts/test-check-changed.sh", "scripts/test-check-help.sh",
                      "scripts/test-run-local-demo-options.sh", "scripts/e2e-run-metrics.py",
                      "scripts/place-art.sh",
+                     "scripts/data/coordinate-provenance.json", "scripts/test-store-readiness.py",
+                     ".github/workflows/release-check.yml",
                      ".github/workflows/pr-title.yml",
                      ".github/workflows/pr-body.yml", ".github/workflows/backlog-doctor.yml",
                      ".github/workflows/wasm-build-comparison.yml"):
@@ -65,6 +67,8 @@ class WasmCacheKeyTest(unittest.TestCase):
                      "composeApp/src/newMain/Future.kt", "androidApp/build.gradle.kts",
                      ".github/workflows/ci.yml", ".github/workflows/new.yml",
                      "scripts/new-build-helper.sh", "scripts/ci-wasm-cache-key.py",
+                     "scripts/data/coordinate-provenance-bundled.json",
+                     "composeApp/src/commonMain/composeResources/files/coordinate-provenance.json",
                      "scripts/check.sh", "scripts/run-local-demo.sh", "e2eTest/ci-shards.tsv"):
             before = self.key()
             self.write(path, "changed")

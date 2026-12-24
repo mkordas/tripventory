@@ -4,8 +4,30 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 
-enum class VisitDatePrecision { EXACT_DAY, DATE_RANGE, MONTH, YEAR, UNKNOWN }
-enum class VisitSource { MANUAL_USER, CSV_IMPORT, ROAD_TRIP_CONFIRMATION, DERIVED_PROPAGATION, GPS_AUTOMATIC }
+enum class VisitDatePrecision {
+    EXACT_DAY,
+    DATE_RANGE,
+    MONTH,
+    MONTH_RANGE,
+    YEAR,
+    YEAR_RANGE,
+    SEASON,
+    DECADE,
+    APPROXIMATE,
+    OPEN_ENDED,
+    UNKNOWN
+}
+
+enum class VisitDateSemantics { POINT, DURATION, WINDOW, UNSPECIFIED }
+
+enum class VisitSource {
+    MANUAL_USER,
+    CSV_IMPORT,
+    ROAD_TRIP_CONFIRMATION,
+    DERIVED_PROPAGATION,
+    GPS_AUTOMATIC,
+    TRAVEL_STORY
+}
 
 enum class GpsAutoVisitTrigger { FOREGROUND, GEOFENCE, TRIP_RECORDING }
 
@@ -36,14 +58,35 @@ data class VisitEpisode(
     val parentEpisodeId: UUID?,
     val source: VisitSource,
     val notes: String?,
-    val rowVersion: Long
-)
+    val rowVersion: Long,
+    val dateSemantics: VisitDateSemantics = defaultSemantics(precision),
+    val timeMetaJson: String? = null,
+    val provenanceKind: String = "MANUAL",
+    val provenanceDetailJson: String? = null,
+    val journeyId: UUID? = null,
+    val orderRank: Int? = null,
+) {
+    companion object {
+        fun defaultSemantics(precision: VisitDatePrecision): VisitDateSemantics = when (precision) {
+            VisitDatePrecision.EXACT_DAY -> VisitDateSemantics.POINT
+            VisitDatePrecision.DATE_RANGE -> VisitDateSemantics.DURATION
+            VisitDatePrecision.UNKNOWN -> VisitDateSemantics.UNSPECIFIED
+            else -> VisitDateSemantics.WINDOW
+        }
+    }
+}
 
 object VisitDateRange {
     fun normalize(precision: VisitDatePrecision, start: LocalDate?, end: LocalDate?): Pair<LocalDate?, LocalDate?> {
         if (precision == VisitDatePrecision.UNKNOWN) {
             require(start == null && end == null) { "UNKNOWN precision must not specify start or end dates" }
             return null to null
+        }
+        if (precision == VisitDatePrecision.OPEN_ENDED || precision == VisitDatePrecision.APPROXIMATE) {
+            if (start != null && end != null) {
+                require(!start.isAfter(end)) { "Visit start date must not be after end date" }
+            }
+            return start to end
         }
         val requiredStart = requireNotNull(start) { "$precision precision requires a start date" }
         val requiredEnd = requireNotNull(end) { "$precision precision requires an end date" }
@@ -53,7 +96,11 @@ object VisitDateRange {
                 require(requiredStart == requiredEnd) { "EXACT_DAY requires identical start and end dates" }
                 requiredStart to requiredEnd
             }
-            VisitDatePrecision.DATE_RANGE -> requiredStart to requiredEnd
+            VisitDatePrecision.DATE_RANGE,
+            VisitDatePrecision.MONTH_RANGE,
+            VisitDatePrecision.YEAR_RANGE,
+            VisitDatePrecision.SEASON,
+            VisitDatePrecision.DECADE -> requiredStart to requiredEnd
             VisitDatePrecision.MONTH -> {
                 require(requiredStart.year == requiredEnd.year && requiredStart.month == requiredEnd.month) { "MONTH precision must stay within one calendar month" }
                 val month = YearMonth.from(requiredStart)
@@ -69,7 +116,9 @@ object VisitDateRange {
                 }
                 requiredStart to requiredEnd
             }
-            VisitDatePrecision.UNKNOWN -> null to null
+            VisitDatePrecision.OPEN_ENDED,
+            VisitDatePrecision.APPROXIMATE,
+            VisitDatePrecision.UNKNOWN -> start to end
         }
     }
 }

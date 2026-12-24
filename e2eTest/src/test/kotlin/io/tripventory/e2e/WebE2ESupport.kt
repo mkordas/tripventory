@@ -118,6 +118,8 @@ abstract class WebE2ESupport {
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
+    /** Server 5xx fragments a test deliberately provokes (e.g. a one-shot 503 save-retry test). */
+    protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
@@ -136,6 +138,7 @@ abstract class WebE2ESupport {
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
         allowedConsoleErrorFragments.clear()
+        allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
@@ -188,9 +191,13 @@ abstract class WebE2ESupport {
             allowedConsoleErrorFragments.any { fragment -> it.contains(fragment) }
     }
 
+    private fun unexpectedServerErrors(): List<String> = serverErrorResponses.filterNot {
+        allowedServerErrorFragments.any { fragment -> it.contains(fragment) }
+    }
+
     private fun hasBrowserErrors(): Boolean =
         pageErrors.isNotEmpty() || unexpectedConsoleErrors().isNotEmpty() ||
-            failedApiRequests.isNotEmpty() || serverErrorResponses.isNotEmpty()
+            failedApiRequests.isNotEmpty() || unexpectedServerErrors().isNotEmpty()
 
     @AfterEach
     fun closeBrowserContext() {
@@ -223,7 +230,8 @@ abstract class WebE2ESupport {
                 "Browser console errors: ${unexpected.joinToString(" | ")}${apiConflicts.suffix()}",
             )
             assertTrue(failedApiRequests.isEmpty(), "Failed API requests: ${failedApiRequests.joinToString(" | ")}")
-            assertTrue(serverErrorResponses.isEmpty(), "API 5xx responses: ${serverErrorResponses.joinToString(" | ")}")
+            val unexpected5xx = unexpectedServerErrors()
+            assertTrue(unexpected5xx.isEmpty(), "API 5xx responses: ${unexpected5xx.joinToString(" | ")}")
             if (!evidence.retain(failed)) {
                 bestEffortCapture { Files.deleteIfExists(tracePath) }
             }
@@ -241,15 +249,26 @@ abstract class WebE2ESupport {
      * forced clicks to miss on slower runners. Wheel-scrolling the canvas instead updates Compose
      * first and flushes the overlay coordinates afterward, keeping canvas and overlay aligned.
      */
-    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0) {
-        settleComposeTarget(bottomInset, requireWholeBounds = true)
+    protected fun Locator.scrollComposeIntoView(bottomInset: Double = 10.0, minimumStableMillis: Long = 0L) {
+        settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
-    private fun Locator.settleComposeTarget(bottomInset: Double, requireWholeBounds: Boolean): com.microsoft.playwright.options.BoundingBox {
+    private fun Locator.settleComposeTarget(
+        bottomInset: Double,
+        requireWholeBounds: Boolean,
+        minimumStableMillis: Long = 0L,
+    ): com.microsoft.playwright.options.BoundingBox {
+        require(minimumStableMillis >= 0L)
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
         var lastBounds = "unavailable"
         var attempts = 0
+        var stableAnchor: com.microsoft.playwright.options.BoundingBox? = null
+        var stableSinceNs = 0L
+        fun unchanged(before: com.microsoft.playwright.options.BoundingBox, after: com.microsoft.playwright.options.BoundingBox) =
+            kotlin.math.abs(after.y - before.y) < 1.0 && kotlin.math.abs(after.x - before.x) < 1.0 &&
+                kotlin.math.abs(after.width - before.width) < 1.0 && kotlin.math.abs(after.height - before.height) < 1.0
+
         fun fits(box: com.microsoft.playwright.options.BoundingBox): Boolean {
             val viewport = requireNotNull(page().viewportSize())
             val bottom = viewport.height - bottomInset
@@ -264,16 +283,29 @@ abstract class WebE2ESupport {
             page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             val viewport = requireNotNull(page().viewportSize())
             val bottom = viewport.height - bottomInset
-            val box = boundingBox() ?: continue
+            val box = boundingBox()
+            if (box == null) {
+                stableAnchor = null
+                continue
+            }
             lastBounds = "x=${box.x}, y=${box.y}, w=${box.width}, h=${box.height}, viewport=${viewport.width}x${viewport.height}"
             if (fits(box)) {
                 page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 val settled = boundingBox()
-                if (settled != null && fits(settled) &&
-                    kotlin.math.abs(settled.y - box.y) < 1.0 && kotlin.math.abs(settled.x - box.x) < 1.0 &&
-                    kotlin.math.abs(settled.width - box.width) < 1.0 && kotlin.math.abs(settled.height - box.height) < 1.0) return settled
+                if (settled != null && fits(settled) && unchanged(box, settled)) {
+                    // Comparing consecutive frames alone can accept an overlay before wheel
+                    // inertia finishes. Keep a fixed anchor throughout the requested interval.
+                    if (stableAnchor?.let { unchanged(it, settled) } != true) {
+                        stableAnchor = settled
+                        stableSinceNs = System.nanoTime()
+                    }
+                    if (System.nanoTime() - stableSinceNs >= minimumStableMillis * 1_000_000L) return settled
+                } else {
+                    stableAnchor = null
+                }
                 continue
             }
+            stableAnchor = null
             val targetY = box.y + minOf(box.height / 2.0, bottom / 2.0)
             val delta = (targetY - bottom / 2.0).coerceIn(-viewport.height.toDouble(), viewport.height.toDouble())
             // The center of a page may be a zoomable map or a nested scroller. Start near the
@@ -323,9 +355,14 @@ abstract class WebE2ESupport {
     }
 
     /** Touch the stable canvas coordinate without substituting a desktop mouse click. */
-    protected fun Locator.tapComposeInMainList(horizontalFraction: Double = 0.5) {
+    protected fun Locator.tapComposeInMainList(
+        horizontalFraction: Double = 0.5,
+        browserBottomInset: Double = 0.0,
+        minimumStableMillis: Long = 0L,
+    ) {
         require(horizontalFraction in 0.0..1.0) { "Invalid horizontal tap fraction: $horizontalFraction" }
-        val target = settleInMainList(horizontalFraction)
+        require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
+        val target = settleInMainList(horizontalFraction, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         page().touchscreen().tap(target.x + target.width * horizontalFraction, target.y + target.height / 2.0)
     }
@@ -457,16 +494,31 @@ abstract class WebE2ESupport {
         error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
     }
 
-    protected fun Locator.tapCompose(bottomInset: Double) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds = true)
+    protected fun Locator.tapCompose(bottomInset: Double, minimumStableMillis: Long = 0L) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
         page().touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
-    protected fun Locator.clickCompose(bottomInset: Double = 10.0, requireWholeBounds: Boolean = false) {
-        val box = settleComposeTarget(bottomInset, requireWholeBounds)
+    protected fun Locator.clickCompose(
+        bottomInset: Double = 10.0,
+        requireWholeBounds: Boolean = false,
+        minimumStableMillis: Long = 0L,
+    ) {
+        val box = settleComposeTarget(bottomInset, requireWholeBounds, minimumStableMillis)
         check(isEnabled()) { "Compose target is disabled: $this" }
         // The semantic DOM mirrors the canvas; send pointer input to the validated canvas location.
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+    }
+
+    /** A reset account lands on the real first-atlas entry. Skip using its actual control,
+     * then wait for the standard Overview; never inject preferences or hidden navigation.
+     */
+    protected fun dismissFirstAtlasForEmptyAccount() {
+        val entry = page.locator("#first-atlas-entry")
+        entry.waitFor()
+        page.locator("#first-atlas-skip").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        entry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-stats").waitFor()
     }
 
     /**
@@ -801,6 +853,7 @@ abstract class WebE2ESupport {
         ready: Locator,
         phoneBottomInset: Double = 10.0,
         restoreListGeometry: Boolean = true,
+        phoneFrame: Locator = ready,
     ) {
         if (evidenceRequested(wide)) {
             ready.scrollComposeIntoView()
@@ -821,7 +874,16 @@ abstract class WebE2ESupport {
                     bounds != null && bounds.width <= 391.0
                 }
             }
-            ready.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            phoneFrame.scrollComposeIntoView(bottomInset = phoneBottomInset)
+            if (phoneFrame != ready) {
+                val visibleBottom = requireNotNull(page.viewportSize()).height.toDouble() - phoneBottomInset
+                for (target in listOf(ready, phoneFrame)) {
+                    val frame = requireNotNull(target.boundingBox())
+                    check(frame.y >= 0.0 && frame.y + frame.height <= visibleBottom + 1.0) {
+                        "Both the selected place and final action must be fully visible above the phone dock: $frame"
+                    }
+                }
+            }
             captureEvidence(phone)
             page.setViewportSize(viewport.width, viewport.height)
             ready.waitFor()

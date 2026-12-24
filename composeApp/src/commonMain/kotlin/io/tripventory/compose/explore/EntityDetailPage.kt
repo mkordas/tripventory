@@ -103,6 +103,7 @@ private fun entityTypeKey(type: String) = when (type) {
 @Composable
 internal fun EntityDetailPage(
     api: TravelDataApi,
+    accountNamespace: String,
     entityId: String,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
@@ -518,25 +519,25 @@ internal fun EntityDetailPage(
                                         }
                                     }
                                     HumanCheckInSheet(
-                                        entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                                        api = api, accountNamespace = accountNamespace, entity = card, today = today, busy = saving, failedMessage = saveFailed,
                                         modifier = Modifier.bringIntoViewRequester(checkInPosition),
                                         onDismiss = { focus.clearFocus(force = true); sheetOpen = false; if (openCheckIn) onCheckInOpened() },
-                                        onConfirm = { dates, countryIds ->
+                                        onConfirm = { target, dates, countryIds ->
                                             focus.clearFocus(force = true)
                                             scope.launch {
                                                 saving = true; saveFailed = null
-                                                val wasVisited = card.visited
-                                                val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(card.id)
+                                                val wasVisited = target.visited
+                                                val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(target.id)
                                                 try {
-                                                    val visit = api.createVisit(CreateVisitRequestDto(card.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                    val visit = api.createVisit(CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
                                                         countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
                                                     enqueueInkInMoment(
                                                         controller = inkInMoment,
-                                                        entityType = card.entityType,
-                                                        placeId = card.id,
-                                                        placeName = card.name,
-                                                        artKey = card.artKey,
-                                                        categoryCode = card.categoryCode,
+                                                        entityType = target.entityType,
+                                                        placeId = target.id,
+                                                        placeName = target.name,
+                                                        artKey = target.artKey,
+                                                        categoryCode = target.categoryCode,
                                                         visit = visit,
                                                         dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
                                                         priorInk = priorInk,
@@ -573,10 +574,11 @@ internal fun EntityDetailPage(
                         score = card.publishedScore?.score,
                         currentMonth = today.monthNumber,
                         exploreStore = exploreStore,
+                        onOpenEntity = onOpenEntity,
                     )
                 }
                 if (card.memoryHunt) MemoryHuntSection(
-                    api, card.id, card.name, today, setBrowseMemory, onOpenEntity,
+                    api, accountNamespace, card.id, card.name, today, setBrowseMemory, onOpenEntity,
                     onChanged = { reload++; onChanged() },
                     onShowOnMap = onShowHuntOnMap,
                 )

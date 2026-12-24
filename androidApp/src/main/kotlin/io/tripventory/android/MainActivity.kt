@@ -7,6 +7,7 @@ import io.tripventory.android.BuildConfig
 import io.tripventory.compose.App
 import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
+import io.tripventory.compose.platform.AndroidStoryAudioHost
 import io.tripventory.compose.platformGoogleAuthProvider
 
 class MainActivity : ComponentActivity() {
@@ -16,6 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AndroidTravelMode.install(this) // also opens the offline store
         AndroidVoiceInput.install(this)
+        AndroidStoryAudioHost.install(this)
         locationRecorder = AndroidGpsLocationRecorder(this)
         val googleAuthProvider = platformGoogleAuthProvider(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
         initializePlatformWebBaseUrl(BuildConfig.TRIPVENTORY_WEB_BASE_URL.takeIf { it.isNotBlank() })

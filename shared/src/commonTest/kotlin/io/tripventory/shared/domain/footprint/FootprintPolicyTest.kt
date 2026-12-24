@@ -54,6 +54,25 @@ class FootprintPolicyTest {
     }
 
     @Test
+    fun reviewedAttractionCreditsOnePlaceAndKeepsCanonicalTrainArrival() {
+        val paris = GeoNode("PARIS", GeoType.CITY, territorialUnitIds = listOf("FR"))
+        val from = TripStopFact("from", "PARIS", travelMode = TravelMode.TRAIN)
+        val to = TripStopFact("to", "ROME", travelMode = TravelMode.TRAIN, previousStopId = "from", occurredOn = d2, visitEntityId = "COLO")
+        val allNodes = nodes + (paris.id to paris)
+        val result = FootprintPolicy.evaluate(emptyList(), listOf(from, to), emptyList(), allNodes)
+        assertEquals(listOf(TransportArrivalFact("from", "to", "PARIS", "ROME", TravelMode.TRAIN)), result.transportArrivals)
+        assertEquals(1, result.places.getValue("COLO").size)
+        assertEquals(1, result.cities.getValue("ROME").size)
+        assertTrue("IT" in result.countedCountries)
+        val missing = FootprintPolicy.evaluate(emptyList(), listOf(from, to), emptyList(), allNodes - "COLO")
+        assertTrue(missing.places.isEmpty())
+        assertTrue("ROME" in missing.cities)
+        val forged = FootprintPolicy.evaluate(emptyList(), listOf(from, to.copy(visitEntityId = "MP")), emptyList(), allNodes)
+        assertTrue(forged.places.isEmpty())
+        assertTrue("ROME" in forged.cities)
+    }
+
+    @Test
     fun takeoffNeverCountsACountryAndUnlinkedLandingIsFlownTransit() {
         val r = eval(listOf(timed("a", "LIS", "LHR", 0, 100 * min), timed("b", "LHR", "FR", 120 * min, 200 * min)))
         assertEquals(setOf(AirportState.FLOWN_TRANSIT), r.airports.getValue("LIS").states)

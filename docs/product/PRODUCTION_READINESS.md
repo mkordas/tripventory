@@ -41,6 +41,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 `P0` marks the first Next Horizon slice, not the release scope. These open P0 tickets are not release blockers, and the release-graph test requires every other open P0 ticket to be in TV-1070's closure:
 
 - TV-410, TV-408: Explorer Rank calibration and the owner's approval of names and thresholds (the TV-407 proposal is implemented). The rank is derived at read time, so a later calibration rewrites no stored data.
+- TV-1200–TV-1211, TV-1255, TV-1262: Best window card, interactive flight preview, window comparison and device checks. The upstream globe and these first Earth features can ship independently of R0.
 - TV-540, TV-547: desktop 4K video qualification and codec licence clearance (motion and video are optional).
 - TV-820–TV-825, TV-889, TV-1199: automatic visits, encryption of their stored data and their production approval. R9 allows them to ship switched off, but on Android only under the background-location rule in [store readiness](../ops/STORE_READINESS.md#unresolved-blockers): for Google Play, switched off is not enough.
 

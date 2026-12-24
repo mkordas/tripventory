@@ -83,6 +83,7 @@ import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionPreviewClock
 import io.tripventory.compose.motion.motionPreviewLayers
+import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.motion.scenes.MotionRevealMeta
 import io.tripventory.compose.motion.scenes.MotionRevealMetaSource
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
@@ -184,25 +185,36 @@ internal fun WrappedVideoPanel(
     val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone)
     val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
     val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
+    val lifecycle = rememberMotionAppLifecycle()
+    val foreground = lifecycle.current
+    var handledGeneration by remember(lifecycle, story) { mutableStateOf(foreground.pauseGeneration) }
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
             MotionSceneRegistry.preflight(script.scenes, story.renderSnapshot, script.format, motion, registry)
         }
     }
-    LaunchedEffect(playing, story, playbackEpoch, unsupported) {
-        if (!playing || total <= 1 || unsupported != null) return@LaunchedEffect
+    LaunchedEffect(lifecycle, foreground, story) {
+        if ((!foreground.inForeground || handledGeneration != foreground.pauseGeneration) && playing) {
+            playing = false
+            playbackEpoch++
+        }
+        handledGeneration = foreground.pauseGeneration
+    }
+    LaunchedEffect(playing, story, playbackEpoch, unsupported, lifecycle, foreground, handledGeneration) {
+        if (!playing || !lifecycle.canAdvance(handledGeneration) || total <= 1 || unsupported != null) return@LaunchedEffect
         var last = 0L
         var leftover = 0L
         var at = frame
         val epoch = playbackEpoch
-        while (playing && epoch == playbackEpoch) {
+        val generation = handledGeneration
+        while (playing && epoch == playbackEpoch && lifecycle.canAdvance(generation)) {
             val now = withFrameNanos { it }
-            if (!playing || epoch != playbackEpoch) break
+            if (!playing || epoch != playbackEpoch || !lifecycle.canAdvance(generation)) break
             if (last == 0L) {
                 last = now
                 continue
             }
-            val (next, rest) = MotionPreviewClock.advance(at, total, now - last, leftover)
+            val (next, rest) = MotionPreviewClock.advanceAdaptive(at, total, now - last, leftover, MotionPreviewClock.FPS)
             leftover = rest
             last = now
             if (next != at) {
@@ -471,10 +483,8 @@ internal fun WrappedVideoPanel(
     }
 }
 
-private fun playbackTime(frame: Int, total: Int): String {
-    val seconds = (if (frame >= MotionPreviewClock.lastIndex(total)) total else frame) / MotionPreviewClock.FPS
-    return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
-}
+private fun playbackTime(frame: Int, total: Int): String =
+    MotionPreviewClock.playbackTime(frame, total, MotionPreviewClock.FPS)
 
 @Composable
 private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>, safeZone: Boolean): MotionFrameRegistry {

@@ -104,6 +104,7 @@ class RunWebE2ETest(unittest.TestCase):
                              Path(str(calls) + ".install").read_text().strip())
             self.assertTrue((evidence / "first-attempt.png").exists())
             backend_args = Path(str(calls) + ".backend").read_text()
+            self.assertIn("--tripventory.local.story-fixture=true", backend_args)
             self.assertEqual(workers == "2", "--tripventory.local.e2e-parallel=true" in backend_args)
             self.assertIn("--tripventory.local.e2e-knowledge-fixture=true", backend_args)
             self.assertEqual(workers == "2", "--server.address=127.0.0.1" in backend_args)

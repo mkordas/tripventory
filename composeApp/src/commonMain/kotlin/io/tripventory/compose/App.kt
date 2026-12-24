@@ -191,6 +191,10 @@ fun App(
     val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
+    val activeStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+        io.tripventory.compose.story.KtorStoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    }
+    DisposableEffect(activeStoryApi) { onDispose { activeStoryApi.close() } }
     val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
@@ -391,7 +395,9 @@ fun App(
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
-    val firstAtlasDismissedState = remember(accountNamespace) { mutableStateOf(false) }
+    val firstAtlasDismissedState = remember(accountNamespace) {
+        mutableStateOf(preferences.getBoolean("tripventory.first_atlas.dismissed.$accountNamespace", false))
+    }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
@@ -459,7 +465,8 @@ fun App(
         }
         if (route.destination() == target.destination() && route != target &&
             (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
-                (route is AppRoute.Explore && target is AppRoute.Explore))
+                ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
+                    (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
             mainListState.requestScrollToItem(0)
         }
@@ -573,6 +580,7 @@ fun App(
         activeLanguageTag = activeLanguageTag,
         activeLogbookApi = activeLogbookApi,
         activeRoadTripApi = activeRoadTripApi,
+        activeStoryApi = activeStoryApi,
         activeTravelDataApi = activeTravelDataApi,
         entityDetailApi = entityDetailApi,
         overviewPrefsStore = overviewPrefsStore,

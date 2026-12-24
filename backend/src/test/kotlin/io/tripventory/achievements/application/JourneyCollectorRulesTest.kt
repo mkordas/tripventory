@@ -48,6 +48,10 @@ class JourneyCollectorRulesTest {
         assertTrue(resolve(footprint, listOf(flight.copy(actualEndpointKnown = false))).isEmpty())
         assertTrue(resolve(footprint.copy(landings = mapOf("flight" to LandingClass.TRANSIT)), listOf(flight)).isEmpty())
         assertTrue(resolve(footprint.copy(transportArrivals = arrivals.dropLast(1)), listOf(flight)).isEmpty())
+        // An unknown transport must not create a third credited entry mode.
+        assertTrue(resolve(footprint.copy(transportArrivals = arrivals.map {
+            if (it.mode == TravelMode.TRAIN) it.copy(mode = TravelMode.UNKNOWN) else it
+        }), listOf(flight)).isEmpty())
         assertTrue(resolve(footprint.copy(territorialUnits = footprint.territorialUnits +
             (origin.toString() to footprint.territorialUnits.getValue(origin.toString()) + proof("to3"))),
             listOf(flight)).isEmpty())

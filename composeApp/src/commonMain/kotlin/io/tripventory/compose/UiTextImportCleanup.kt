@@ -63,6 +63,7 @@ object UiTextImportCleanup {
     const val WORLD_REVEAL_SETS_TITLE = "world_reveal.sets_title"
     const val WORLD_REVEAL_SETS_PROGRESS = "world_reveal.sets_progress"
     const val WORLD_REVEAL_TROPHIES_TITLE = "world_reveal.trophies_title"
+    const val WORLD_REVEAL_TROPHY_PROGRESS = "world_reveal.trophy_progress"
     const val WORLD_REVEAL_TROPHY_BONUS = "world_reveal.trophy_bonus"
     const val WORLD_REVEAL_EMPTY = "world_reveal.empty"
     const val WORLD_REVEAL_CLOSE = "world_reveal.close"

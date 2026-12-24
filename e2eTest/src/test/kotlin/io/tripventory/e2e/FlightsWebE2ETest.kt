@@ -68,11 +68,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
         // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
+        // A genuine forward/reverse step must follow the record order, even after
+        // the asynchronously populated grid changes its size.
+        page.keyboard().press("Tab")
+        assertThat(page.locator("#record-observed-lowest-focused")).isVisible()
+        page.keyboard().press("Shift+Tab")
+        assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
-        page.keyboard().press("Enter")
-        assertRecordSource(sight)
+        openRecordSource(sight) { page.keyboard().press("Enter") }
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
@@ -86,8 +91,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
         val sight = openPersonalElevationRecords(bottomInset = 88.0)
         captureEvidence("personal-records-elevation-phone")
-        page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0)
-        assertRecordSource(sight)
+        openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
         assertReturnedToFlights()
     }
@@ -120,6 +124,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val targetMounted = page.locator("#$tag").count() > 0
         error("Tab did not reach $tag on ${page.url()}; flightEditorOpen=$flightEditorOpen, " +
             "offlineOriginMounted=$offlineOriginMounted, recordsMounted=$recordsMounted, targetMounted=$targetMounted")
+    }
+
+    private fun openRecordSource(sight: String, open: () -> Unit) {
+        val progress = page.waitForResponse({
+            it.request().method() == "POST" && it.url().endsWith("/api/v1/collections/progress")
+        }) {
+            open()
+            assertRecordSource(sight)
+        }
+        assertTrue(progress.ok(), "The real collections progress read must finish before leaving the entity")
     }
 
     private fun assertRecordSource(sight: String) {
@@ -912,8 +926,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
-        edit.clickComposeInMainList(browserBottomInset = 88.0)
-        page.locator("#historical-edit-precision-month").clickComposeInMainList(browserBottomInset = 88.0)
+        // The narrow flight detail keeps laying out after the scroll reveals the
+        // editor action (including asynchronously loaded cards). Wait for the
+        // actual button and viewport to settle before the one physical click.
+        edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        val precisionMonth = page.locator("#historical-edit-precision-month")
+        assertThat(precisionMonth).isVisible()
+        precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
         val month = page.locator("#historical-edit-dep-month")
         assertThat(month).containsText("–")
         assertThat(month).not().containsText("January")
@@ -1642,13 +1661,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals("Kraków John Paul II International Airport", requireNotNull(krk).asJsonObject.get("name").asString,
             "The live catalogue must return the name displayed by the editor")
         assertThat(origin).hasText("KRK")
-        // Entering an origin also reveals Destination. On a compact viewport the
-        // result below the date can move outside the mounted accessibility tree.
-        // Discover it by scrolling the real Compose canvas, not the document.
+        // The successful HTTP response precedes Compose's asynchronous option
+        // dispatch and the Destination reveal. Keep the actual date immediately
+        // above the suggestion framed instead of sending downward wheel events
+        // before the option exists (which can unmount the entire editor card).
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val suggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
-        revealBelow(suggestion, frame = false)
-        suggestion.clickComposeInMainList()
+        // Same named real option, same physical click and selected-value assertion.
+        suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        suggestion.clickComposeInMainList(browserBottomInset = 112.0)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
@@ -2163,9 +2185,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             captureEvidence("airport-weather-phone", stable = true)
         }
         revealBelow(detailsToggle, frame = false)
-        // The mobile canvas can still be settling after the detail rows mount.
-        // Require stable visible geometry before the one real collapse click.
-        detailsToggle.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        // The mobile canvas can still be settling after detail rows mount.
+        // Frame the actual collapse chevron, not the selectable middle label.
+        detailsToggle.clickComposeInMainList(horizontalFraction = 0.92, browserBottomInset = 88.0, minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(weatherPrivacy).hasCount(0)
         assertEquals(0, page.locator("#airport-passenger-statistics").count())
 

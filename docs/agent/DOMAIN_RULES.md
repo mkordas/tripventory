@@ -13,7 +13,7 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 ### Evidence authority
 
-**Epistemic Tiers (`A–E`):** Primary facts (`A`, incl. qualified opt-in `GPS_AUTOMATIC` attraction visits per `OD-37`; uncertain GPS stays `C`) · Read-time derived projections (`B`, never write synthetic `DERIVED_PROPAGATION` rows into `visit_episode`, `RV-01`; always expose `because` provenance) · Zero-authority staging/Discovery Inbox proposals (`C`, zero AI dedup/merge/mutation of core records; always confirm passenger identity on bookings) · User confirmations/overrides (`D`, beat imports, retain provenance) · Honest unknowns (`E`, never fabricate `12:00` times, `"XX000"` flight numbers, or unvetted visitor counts).
+**Epistemic Tiers (`A–E`):** Primary facts (`A`, incl. qualified opt-in `GPS_AUTOMATIC` attraction visits per `OD-37`; uncertain GPS stays `C`) · Read-time derived projections (`B`, never write synthetic `DERIVED_PROPAGATION` rows into `visit_episode`, `RV-01`; always expose `because` provenance) · Zero-authority staging/Discovery Inbox proposals (`C`, zero AI dedup/merge/mutation of core records; always confirm passenger identity on bookings; curated strong Signature Places may be preselected in Travel Story review per `OD-62` and destination-equivalent cities default to their attraction in trip forms per `OD-64`, never written before save) · User confirmations/overrides (`D`, beat imports, retain provenance) · Honest unknowns (`E`, never fabricate `12:00` times, `"XX000"` flight numbers, or unvetted visitor counts).
 
 ### Geographic propagation
 
@@ -21,7 +21,7 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 ### Flight and airport policy
 
-**Airports & flights (`TV-100, OD-02, FP-02, RV-02`):** Airport arrival never counts a `CITY`. Track `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` -> `FLOWN_GATEWAY`, `FLOWN_TRANSIT`, `GROUND_VISITED`. Only `qualifyingStayLandings` (`stay >= transitThresholdMinutes` default 6h, or `COUNT` override; `DATE_ONLY` same-day onward same-airport departure defaults to `TRANSIT`) derive countries; take-off never counts a country by itself. Manual country marking is opt-in (off by default). Manual/historical flights allow optional flight numbers and `DATE_ONLY` (`occupied_* = NULL`).
+**Airports & flights (`TV-100, OD-02, FP-02, RV-02`):** Airport arrival never counts a `CITY`. Track `(flownTakeoffs, qualifyingStayLandings, transitLandings, groundVisits)` -> `FLOWN_GATEWAY`, `FLOWN_TRANSIT`, `GROUND_VISITED`. Only `qualifyingStayLandings` (`stay >= transitThresholdMinutes` default 6h, or `COUNT` override; `DATE_ONLY` same-day onward same-airport departure defaults to `TRANSIT`) derive countries; take-off never counts a country by itself. Manual country marking is opt-in (off by default). Manual/historical flights allow optional flight numbers and `DATE_ONLY` (`occupied_* = NULL`), plus `MONTH`/`YEAR` precision for Travel Story historical segments (`OD-63`).
 
 ### Rarity and TP
 
@@ -29,11 +29,11 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 ### Timeline, deletion, privacy and scope
 
-**Timeline, delete, privacy & boundaries:** Compare timed intervals in UTC under `UserTimelineLock` + `TimelineValidator` (preserve local time + IANA zone + offset + UTC instant; overlaps require typed `ActivityRelation`). Deletions set `activity.status = 'SOFT_DELETED', deleted_at = now()` (preserve child trip/stop/GPS rows except on `DELETE /api/v1/account`, `OD-08`). Fail-closed `ONLY_ME` privacy & Google `(issuer, sub)` OIDC in non-local profiles. Out of scope: route planning/navigation/POI routing, default-on passive GPS (OD-37 permits opt-in qualified live automatic visits), home/base/days-away, expenses/payments, user photo gallery, booking marketplace. Stop and ask before altering identity, propagation, overlap, achievement, privacy, or deletion rules.
+**Timeline, delete, privacy & boundaries:** Compare timed intervals in UTC under `UserTimelineLock` + `TimelineValidator` (preserve local time + IANA zone + offset + UTC instant; overlaps require typed `ActivityRelation`; uncertain `WINDOW` intervals from Travel Story never trigger false conflicts per `OD-63`). Deletions set `activity.status = 'SOFT_DELETED', deleted_at = now()` (preserve child trip/stop/GPS rows except on `DELETE /api/v1/account`, `OD-08`). Fail-closed `ONLY_ME` privacy & Google `(issuer, sub)` OIDC in non-local profiles. Out of scope: route planning/navigation/POI routing, default-on passive GPS (OD-37 permits opt-in qualified live automatic visits), days-away analytics, expenses/payments, user photo gallery, booking marketplace. Travel Story narrowly permits private editable/inferred travel bases and birth date/year solely for story interpretation (`OD-60`) and encrypted temporary story drafts expiring within 7 days (`OD-61`). Stop and ask before altering identity, propagation, overlap, achievement, privacy, or deletion rules.
 
 ### City visibility
 
-**City visibility (`OD-11`):** visible city stats/sets/rarity exist only for national capitals + the curated World Top Cities 250; other cities are derived internally, never shown as progress. Visiting an attraction still propagates to its city/capital and country at read time. Road-trip stop entry is optional; city suggestions are dismissible opt-in Tier C prompts, never required or backfilled.
+**City visibility (`OD-11`):** visible city stats/sets/rarity exist only for national capitals + the curated World Top Cities 250; other cities are derived internally, never shown as progress. Visiting an attraction still propagates to its city/capital and country at read time. Road-trip stop entry is optional; city suggestions are dismissible opt-in Tier C prompts, never required or backfilled. Per `OD-64`, reviewed destination-equivalent cities default to their attraction in trip forms with a one-tap "Just the town" toggle.
 
 
 ## Engineering and testing

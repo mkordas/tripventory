@@ -10,9 +10,11 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
+import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExploreFilter
 import io.tripventory.shared.explore.ExploreIndex
+import io.tripventory.shared.explore.ExploreLinkCodec
 import io.tripventory.shared.explore.ExploreQuery
 import io.tripventory.shared.explore.ExploreResult
 import io.tripventory.shared.explore.ExploreStatusFilter
@@ -81,6 +83,7 @@ internal data class ExploreUiState(
     val dreamMapPreviousStatus: ExploreStatusFilter? = null,
     val query: ExploreQuery = ExploreQuery(),
     val zoom: Int = 1,
+    val locationDerivedCenter: Boolean = false,
     val viewportResult: ExploreResult = ExploreResult(emptyList(), Counts(0, 0, 0)),
     val displayedIds: List<String> = emptyList(),
     val nodes: List<MapNode> = emptyList(),
@@ -389,6 +392,8 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     /** Updates the private Explore state snapshot (Been/Want/Go again/freshness) and recomputes counts. */
     fun updateExploreSnapshot(snapshot: ExploreStoreSnapshot) {
+        // A ViewModel is immutable-account scoped; a delayed previous account's response cannot hydrate it.
+        if (snapshot.accountNamespace != accountNamespace) return
         val current = _uiState.value.stateSnapshot
         val emptyProjection = snapshot.state.footprintBeenIds.isEmpty() &&
             snapshot.state.evidencesByPlace.isEmpty() &&
@@ -639,6 +644,72 @@ internal class ExploreViewModel(val accountNamespace: String) {
             copy(systemSetScope = code, systemSetMemberFilter = memberFilter, unescoBarVisible = false, mapHidden = false)
         }
         return true
+    }
+
+    /** Sticky within this account's camera session, including private camera bookmarks and lens changes. */
+    fun markLocationDerivedCenter() {
+        _uiState.value = _uiState.value.copy(locationDerivedCenter = true)
+    }
+
+    /** Applies a validated public area link (`#/explore?lat=...&lon=...&z=...`), stripping any private state. */
+    fun applyAreaLink(link: ExploreAreaLink) {
+        val cleanFilter = ExploreLinkCodec.sanitizeFilter(link.filter)
+        val cleanSort = ExploreLinkCodec.sanitizeSort(link.sort)
+        huntLensReturn = null
+        clearedFilters = null
+        preFilterCamera = null
+        preSearchCamera = null
+        pendingFilterFit = false
+        hasUserCameraPosition = true
+        camera.moveTo(link.center, link.zoom)
+        updateState {
+            copy(
+                query = ExploreQuery(
+                    bounds = camera.visibleBounds,
+                    filter = cleanFilter,
+                    sort = cleanSort,
+                ),
+                zoom = camera.integerZoom,
+                locationDerivedCenter = false,
+                dreamMapPreviousStatus = null,
+                systemSetScope = null,
+                systemSetMemberFilter = SetMemberFilter.ALL,
+                unescoBarVisible = cleanFilter.unescoKinds.isNotEmpty(),
+                mapHidden = false,
+                showUnmapped = false,
+                selectedPlaceId = null,
+                overlapCluster = null,
+                canUndoFilterClear = false,
+            )
+        }
+    }
+
+    /** Applies a Stamp Album country scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumCountryScope(iso3: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = iso3.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(countryIso3 = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
+    }
+
+    /** Applies a Stamp Album continent scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumContinentScope(continentCode: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = continentCode.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(continentCodes = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
     }
 
     /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */

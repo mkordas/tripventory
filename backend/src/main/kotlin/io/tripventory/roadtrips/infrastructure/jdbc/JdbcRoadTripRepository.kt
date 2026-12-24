@@ -29,7 +29,7 @@ import java.util.UUID
 /** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
 private const val TRIP_ACTIVITY_IS_ACTIVE = "EXISTS (SELECT 1 FROM activity a WHERE a.id = road_trip_entry.activity_id AND a.user_id = road_trip_entry.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')"
 
-private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom"
+private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom, date_precision, date_semantics, time_meta::text AS time_meta, order_mode, journey_id"
 
 @Repository
 class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepository {
@@ -85,9 +85,9 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     override fun insertCityStops(tripId: UUID, userId: UUID, cityStops: List<HistoricalCityStopInput>) {
         cityStops.forEachIndexed { index, stop ->
             jdbc.update(
-                """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on, note, is_transit)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                UUID.randomUUID(), tripId, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note, stop.transit
+                """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on, note, is_transit, visit_geo_entity_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
+                stop.stopId ?: UUID.randomUUID(), tripId, userId, index, stop.geoEntityId, stop.arrivalOn, stop.departureOn, stop.note, stop.transit, stop.visitTargetId
             )
         }
     }
@@ -218,14 +218,19 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
             rs.getDate("starts_on")?.toLocalDate(), rs.getDate("ends_on")?.toLocalDate(),
             rs.getTime("start_time")?.toLocalTime(), rs.getTime("end_time")?.toLocalTime(), rs.getString("time_zone_id"),
             rs.getTimestamp("started_at")?.toInstant(), rs.getTimestamp("ended_at")?.toInstant(), rs.getString("notes"),
-            rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant(), rs.getBoolean("title_is_custom")
+            rs.getLong("row_version"), rs.getTimestamp("created_at").toInstant(), rs.getBoolean("title_is_custom"),
+            rs.getString("date_precision") ?: "EXACT_DAY",
+            rs.getString("date_semantics") ?: "DURATION",
+            rs.getString("time_meta"),
+            rs.getString("order_mode") ?: "ORDERED",
+            rs.getObject("journey_id", UUID::class.java)
         ) }, tripId, userId
     ).firstOrNull()
 
     override fun findCityStops(userId: UUID, tripId: UUID, languageExactTag: String, languageBaseTag: String): List<RoadTripCityStop> = jdbc.query(
         """SELECT s.id, s.ordinal, s.city_geo_entity_id,
                       COALESCE(city_label.name, e.canonical_name) AS city_name,
-                      s.arrival_on, s.departure_on, s.note, s.is_transit,
+                      s.arrival_on, s.departure_on, s.note, s.is_transit, s.visit_geo_entity_id,
                       COALESCE((SELECT array_agg(DISTINCT country_labels.name ORDER BY country_labels.name)
                                   FROM (
                                     SELECT COALESCE(country_label.name, country.canonical_name) AS name
@@ -272,7 +277,8 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
             (rs.getArray("country_names")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty(),
             rs.getBoolean("is_transit"),
             rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
-            (rs.getArray("country_codes")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty()
+            (rs.getArray("country_codes")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty(),
+            rs.getObject("visit_geo_entity_id", UUID::class.java)
         ) },
         languageExactTag, languageBaseTag, languageExactTag, languageBaseTag,
         languageExactTag, languageBaseTag, languageExactTag, languageBaseTag,

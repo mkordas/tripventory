@@ -23,6 +23,21 @@ import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
     @Test
+    fun `record keyboard order includes only real canonical links in displayed order`() {
+        val place = "11111111-2222-4333-8444-555555555555"
+        val tiles = listOf(
+            RecordTileData("airport", "Airport", "KRK", sourceId = place),
+            RecordTileData("plain", "A count", "5"),
+            RecordTileData("unknown", "Unknown", "Somewhere", sourceId = "not-a-canonical-id"),
+            RecordTileData("observed-highest", "Highest", "0 m", sourceId = place),
+            RecordTileData("observed-lowest", "Lowest", "-430 m", sourceId = place),
+        )
+        assertEquals(listOf("airport", "observed-highest", "observed-lowest"), actionableRecordTags(tiles, true))
+        assertEquals(emptyList(), actionableRecordTags(tiles, false))
+    }
+
+
+    @Test
     fun `airport elevation feeds Highest airport while unknown elevation is omitted`() {
         val airports = listOf(
             AirportSnapshotEntryDto("a1", "LPB", name = "El Alto", latitude = -16.51, longitude = -68.19, lifecycleStatus = "ACTIVE", elevationMeters = 4061),

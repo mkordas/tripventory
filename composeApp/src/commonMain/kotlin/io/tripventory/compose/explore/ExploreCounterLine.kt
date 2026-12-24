@@ -40,6 +40,7 @@ internal fun ExploreCounterLine(
     showBulkSelect: Boolean = false,
     compactBulkSelect: Boolean = false,
     nearbyScope: Boolean = false,
+    countSourcesReady: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
@@ -78,7 +79,9 @@ internal fun ExploreCounterLine(
     }
 
     FlowRow(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().then(
+            if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
+        ),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {

@@ -72,7 +72,9 @@ data class SyncTripCityStop(
     val arrivalOn: LocalDate? = null,
     val departureOn: LocalDate? = null,
     val note: String? = null,
-    val transit: Boolean = false
+    val transit: Boolean = false,
+    val stopId: UUID? = null,
+    val visitTargetId: UUID? = null
 )
 data class SyncVisitUpdatePayload(
     val visitId: UUID,
@@ -280,7 +282,7 @@ class SyncMutationService(
             "TRIP_HISTORICAL_UPSERT" -> {
                 val t = command.tripHistoricalUpsert ?: throw IllegalArgumentException("tripHistoricalUpsert payload is required")
                 val mode = runCatching { TravelMode.valueOf(t.travelMode.uppercase()) }.getOrElse { throw IllegalArgumentException("Unknown travel mode") }
-                val stops = t.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit) }
+                val stops = t.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId) }
                 val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
                 else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
                 mapOf("id" to trip.id) to null

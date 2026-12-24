@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
@@ -57,6 +59,8 @@ class FlightOverviewCopyLayoutJvmTest {
                 flights, FlightHistoryAvailability.READY, editing = false, toolsOpen = false,
                 strings = strings, onRetry = {}, onAddOrClose = { addActions += 1 },
                 onImport = {}, onTools = {},
+                toolsFocusRequester = remember { FocusRequester() },
+                firstRecordFocusRequester = null, onToolsFocusAttached = {},
             )
         }) { nodes ->
             val total = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-history-total" }
