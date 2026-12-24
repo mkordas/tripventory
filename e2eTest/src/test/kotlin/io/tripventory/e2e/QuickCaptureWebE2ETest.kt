@@ -12,6 +12,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
+        dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         page.locator("#global-quick-capture").clickCompose(minimumStableMillis = 350L)
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
@@ -192,6 +193,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
         capture("import")
         page.waitForCondition { page.url().endsWith("#/flights/import") }
         assertThat(page.locator("#flight-import-pick-file")).isVisible()
@@ -220,6 +222,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
         capture("add-trip")
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")

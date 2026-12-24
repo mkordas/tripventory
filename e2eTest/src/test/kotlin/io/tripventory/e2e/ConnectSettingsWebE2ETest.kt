@@ -29,6 +29,7 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
+        dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         page.locator("#navigation-options").clickCompose(minimumStableMillis = 350L)
         val response = page.waitForResponse(

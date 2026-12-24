@@ -29,6 +29,8 @@ class StartupWebE2ETest : WebE2ESupport() {
         checkNotNull(pending).resume()
         page.unroute("**/composeApp.js")
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#first-atlas-entry").waitFor()
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()

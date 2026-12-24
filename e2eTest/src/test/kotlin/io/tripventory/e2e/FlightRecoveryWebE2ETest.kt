@@ -27,6 +27,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             val empty = page.getByText("No airport sets yet", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             page.waitForCondition { pending != null }
+            dismissFirstAtlasForEmptyAccount()
             assertThat(loading).isVisible()
             assertThat(empty).hasCount(0)
 

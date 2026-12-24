@@ -477,6 +477,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
                 "io.tripventory.e2e.CountriesWebE2ETest.visits capture keeps year precision and shows a populated history",
                 "io.tripventory.e2e.CountriesWebE2ETest.manual visit uses one reviewed attraction or the explicit town",
                 "io.tripventory.e2e.OverviewWebE2ETest.quick city check in saves one explicitly reviewed attraction",
+                "io.tripventory.e2e.OverviewWebE2ETest.phone quick city check in saves one explicitly reviewed attraction",
             ],
         )
         quick = ["quick-capture-wide", "quick-capture-phone", "quick-story-wide", "quick-story-phone"]

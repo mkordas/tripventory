@@ -25,6 +25,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
+        verifyReviewedCityCheckIn { banner ->
+            banner.scrollComposeInMainList()
+            captureEvidence("manual-checkin-equivalent-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        verifyReviewedCityCheckIn { banner ->
+            banner.scrollComposeInMainList(browserBottomInset = 10.0, minimumStableMillis = 300)
+            captureEvidence("manual-checkin-equivalent-phone")
+        }
+    }
+
+    private fun verifyReviewedCityCheckIn(capture: (Locator) -> Unit) {
         val lookup = httpClient.send(backendRequest("/api/v1/places?query=Siena&type=CITY").GET().build(), HttpResponse.BodyHandlers.ofString())
         assertEquals(200, lookup.statusCode())
         val cityId = com.google.gson.JsonParser.parseString(lookup.body()).asJsonArray
@@ -50,7 +68,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         toggle.clickComposeInMainList()
         assertThat(toggle).containsText("Just the town")
         assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
-        captureResponsiveEvidence("manual-checkin-equivalent-wide", "manual-checkin-equivalent-phone", sheet.locator("#city-equivalent-$cityId"))
+        capture(sheet.locator("#city-equivalent-$cityId"))
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList()
         }
@@ -531,6 +549,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
         // WebE2ESupport deliberately starts with a light system preference.
@@ -698,6 +717,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         page.navigate(webBaseUrl)
         page.locator("#first-atlas-entry").waitFor()
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
@@ -721,6 +741,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             """.trimIndent()
         )
         page.navigate(webBaseUrl)
+        dismissFirstAtlasForEmptyAccount()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)

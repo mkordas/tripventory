@@ -505,6 +505,17 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    /** A reset account lands on the real first-atlas entry. Skip using its actual control,
+     * then wait for the standard Overview; never inject preferences or hidden navigation.
+     */
+    protected fun dismissFirstAtlasForEmptyAccount() {
+        val entry = page.locator("#first-atlas-entry")
+        entry.waitFor()
+        page.locator("#first-atlas-skip").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        entry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-stats").waitFor()
+    }
+
     /**
      * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
      * the accessibility DOM so post-collapse sibling coordinates are flushed before the next click.
