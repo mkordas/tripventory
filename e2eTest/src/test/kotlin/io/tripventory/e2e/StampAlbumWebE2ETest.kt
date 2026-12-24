@@ -95,6 +95,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/album")
         assertThat(page.locator("#stamp-album-hub")).isVisible()
         assertThat(page.locator("#stamp-album-global-totals")).containsText("Inked 1 of")
+        assertThat(page.locator("#stamp-album-global-totals")).containsText("<1%")
         val edition = page.locator("#stamp-album-hub-edition")
         assertThat(edition).hasAccessibleName("Catalogue edition")
         activate("stamp-album-hub-edition")

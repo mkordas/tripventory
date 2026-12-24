@@ -1,6 +1,9 @@
 package io.tripventory.achievements
 
 import io.tripventory.achievements.application.AchievementInputs
+import io.tripventory.achievements.application.AchievementArtworkResolver
+import io.tripventory.achievements.application.AchievementMembershipSource
+import io.tripventory.achievements.application.ResolvedMembership
 import io.tripventory.achievements.application.AchievementService
 import io.tripventory.achievements.infrastructure.CompositeAchievementMembership
 import io.tripventory.backend.TripventoryApplication
@@ -43,7 +46,23 @@ class ExplorerRankCalibrationIntegrationTest {
     @Autowired private lateinit var ourAirports: OurAirportsImportService
     @Autowired private lateinit var achievementService: AchievementService
     @Autowired private lateinit var membership: CompositeAchievementMembership
-    @Autowired private lateinit var manifest: AchievementManifest
+    @Autowired private lateinit var liveManifest: AchievementManifest
+    @Autowired private lateinit var artworkResolver: AchievementArtworkResolver
+    private val manifest by lazy {
+        AchievementManifest.parse(ClassPathResource("calibration/achievements-v1.json").inputStream.bufferedReader().use { it.readText() })
+    }
+    private val editionMembership by lazy {
+        object : AchievementMembershipSource {
+            override fun collectedBySet(userId: UUID) = membership.collectedBySet(userId).filterKeys { it in manifest.setsById }
+            override fun tpEntities(userId: UUID) = membership.tpEntities(userId)
+            override fun resolvedSets() = membership.resolvedSets().intersect(manifest.setsById.keys)
+            override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+                val live = membership.resolve(inputs)
+                return live.copy(collected = live.collected.filterKeys { it in manifest.setsById }, resolvedSets = resolvedSets())
+            }
+        }
+    }
+    private val editionService by lazy { AchievementService(manifest, editionMembership, artworkResolver) }
 
     private lateinit var calibration: JsonNode
     private lateinit var stages: List<StageSpec>
@@ -133,8 +152,11 @@ class ExplorerRankCalibrationIntegrationTest {
 
     @Test
     fun `real seeded catalogue census matches calibration artifact`() {
+        assertTrue(liveManifest.version >= manifest.version)
+        assertEquals(manifest.families, liveManifest.families.filter { family -> manifest.families.any { it.id == family.id } })
+        assertEquals(manifest.sets, liveManifest.sets.filter { it.id in manifest.setsById })
         val census = calibration["catalogueCensus"]
-        val resolvedSets = membership.resolvedSets()
+        val resolvedSets = editionMembership.resolvedSets()
         assertEquals(census["manifest"]["totalFamilies"].asInt(), manifest.families.size)
         assertEquals(census["manifest"]["resolvedSetsCount"].asInt(), resolvedSets.size)
         assertEquals(census["manifest"]["resolvedFamiliesCount"].asInt(), manifest.families.count { it.setId in resolvedSets })
@@ -152,15 +174,15 @@ class ExplorerRankCalibrationIntegrationTest {
                 WHERE c.category_code = 'UN_MEMBER_STATE' AND e.lifecycle_status = 'ACTIVE'""",
             UUID::class.java,
         ).filterNotNull().toSet()
-        val isoView = achievementService.achievements(AchievementInputs(countryIds = allIso))
-        val unView = achievementService.achievements(AchievementInputs(countryIds = allUn))
+        val isoView = editionService.achievements(AchievementInputs(countryIds = allIso))
+        val unView = editionService.achievements(AchievementInputs(countryIds = allUn))
         assertEquals(census["countries"]["iso249Count"].asInt(), allIso.size)
         assertEquals(census["countries"]["iso249TotalEntityTp"].asInt(), isoView.totalTp.entityTp)
         assertEquals(census["countries"]["un193Count"].asInt(), allUn.size)
         assertEquals(census["countries"]["un193TotalEntityTp"].asInt(), unView.totalTp.entityTp)
 
         val allAircraft = jdbc.queryForList("SELECT upper(icao_code) FROM aircraft_type", String::class.java).filterNotNull().toSet()
-        val acView = achievementService.achievements(AchievementInputs(aircraftTypeIds = allAircraft))
+        val acView = editionService.achievements(AchievementInputs(aircraftTypeIds = allAircraft))
         assertEquals(census["aircraft"]["totalScored"].asInt(), allAircraft.size)
         assertEquals(census["aircraft"]["totalEntityTp"].asInt(), acView.totalTp.entityTp)
 
@@ -197,7 +219,7 @@ class ExplorerRankCalibrationIntegrationTest {
         for (fx in fixtures) {
             val id = fx["id"].asText()
             val inputs = toInputs(fx["inputs"])
-            val view = achievementService.achievements(inputs)
+            val view = editionService.achievements(inputs)
             val expected = fx["expected"]
 
             assertEquals(expected["entityTp"].asInt(), view.totalTp.entityTp, "$id entityTp")
@@ -296,13 +318,13 @@ class ExplorerRankCalibrationIntegrationTest {
         // Dynamic revocation: removing the last UNESCO sight reduces progress within First Steps.
         val witnessNode = calibration["fixtures"].first { it["id"].asText() == "local_road_weekend" }
         val full = toInputs(witnessNode["inputs"])
-        val fullTp = achievementService.achievements(full).totalTp.total
+        val fullTp = editionService.achievements(full).totalTp.total
         val reduced = full.copy(placeIds = full.placeIds.take(1).toSet())
-        val reducedTp = achievementService.achievements(reduced).totalTp.total
+        val reducedTp = editionService.achievements(reduced).totalTp.total
         assertEquals(35, fullTp)
         assertEquals(1, rankFor(fullTp).stage)
         assertEquals(35, reducedTp, "Removing 1 of 2 UNESCO sites still keeps UNESCO tier 1 (threshold 1)")
-        val zeroSitesTp = achievementService.achievements(full.copy(placeIds = emptySet())).totalTp.total
+        val zeroSitesTp = editionService.achievements(full.copy(placeIds = emptySet())).totalTp.total
         assertEquals(10, zeroSitesTp)
         assertEquals(1, rankFor(zeroSitesTp).stage)
     }
@@ -311,7 +333,7 @@ class ExplorerRankCalibrationIntegrationTest {
     fun `first flight return and correction credit only confirmed discoveries`() {
         fun total(id: String): Int {
             val node = calibration["fixtures"].first { it["id"].asText() == id }
-            return achievementService.achievements(toInputs(node["inputs"])).totalTp.total
+            return editionService.achievements(toInputs(node["inputs"])).totalTp.total
         }
         assertEquals(0, total("empty_log"))
         assertEquals(20, total("first_flight_unknown_type"))
@@ -324,7 +346,7 @@ class ExplorerRankCalibrationIntegrationTest {
         assertEquals(80, rankFor(20).tpToNext)
         assertEquals(2, rankFor(105).stage)
         val second = toInputs(calibration["fixtures"].first { it["id"].asText() == "second_trip" }["inputs"])
-        val corrected = achievementService.achievements(second.copy(aircraftTypeIds = emptySet())).totalTp.total
+        val corrected = editionService.achievements(second.copy(aircraftTypeIds = emptySet())).totalTp.total
         assertEquals(85, corrected)
         assertEquals(1, rankFor(corrected).stage)
     }

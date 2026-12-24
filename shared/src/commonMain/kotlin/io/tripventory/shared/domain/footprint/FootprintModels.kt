@@ -46,7 +46,18 @@ data class FlightSegmentFact(
 )
 
 /** A confirmed trip stop at [entityId]; [selectedTerritorialUnitId] resolves transboundary sights. */
-data class TripStopFact(val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null)
+data class TripStopFact(
+    val id: String, val entityId: String, val selectedTerritorialUnitId: String? = null, val occurredOn: LocalDate? = null,
+    /** Explicit mode and immediate preceding confirmed city stop of the same completed trip; never guessed from dates. */
+    val travelMode: io.tripventory.shared.domain.TravelMode? = null,
+    val previousStopId: String? = null,
+)
+
+/** Directed recorded travel between two consecutive non-transit city stops. No claims about intermediate stops. */
+data class TransportArrivalFact(
+    val previousStopId: String, val stopId: String, val fromCityId: String, val toCityId: String,
+    val mode: io.tripventory.shared.domain.TravelMode,
+)
 
 /**
  * A direct (check-in/manual) visit. A transboundary sight can be one visit in several countries: [selectedTerritorialUnitId] plus
@@ -58,12 +69,18 @@ data class DirectVisitFact(
     val selectedTerritorialUnitId: String? = null,
     val occurredOn: LocalDate? = null,
     val additionalTerritorialUnitIds: List<String> = emptyList(),
+    /** A normalized year-only date or a range crossing quarters cannot prove a calendar quarter. */
+    val quarterKnown: Boolean = occurredOn != null,
 ) {
     val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
 }
 
 /** An explicit achievement confirmation that contributes a visit to its parent attraction. */
-data class AchievementVisitFact(val id: String, val parentAttractionId: String, val occurredOn: LocalDate? = null)
+data class AchievementVisitFact(
+    val id: String, val parentAttractionId: String, val occurredOn: LocalDate? = null,
+    /** The exact effective criterion version, not a label or inferred parent visit. */
+    val criterionSlug: String? = null,
+)
 
 enum class LandingClass { STAY, TRANSIT }
 
@@ -89,7 +106,8 @@ enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED, ATTR
 
 /** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
 /** [occurredOn] is the fact's local date; null when the fact is undated (never fabricated). */
-data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null)
+data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null,
+                   val quarterKnown: Boolean = occurredOn != null)
 
 data class UnresolvedFact(val factId: String, val entityId: String, val reason: String)
 
@@ -103,4 +121,6 @@ data class FootprintResult(
     val unresolved: List<UnresolvedFact>,
     /** Visited `ATTRACTION`/`TRANSPORT_HUB` entities with direct or achievement-derived provenance. */
     val places: Map<String, List<Because>> = emptyMap(),
+    val transportArrivals: List<TransportArrivalFact> = emptyList(),
+    val confirmedExperiences: List<AchievementVisitFact> = emptyList(),
 )

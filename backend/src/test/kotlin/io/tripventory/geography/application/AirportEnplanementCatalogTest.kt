@@ -136,9 +136,36 @@ class AirportEnplanementCatalogTest {
     }
 
     @Test
+    fun `T-Z shard ships exactly the reinstated FAA enplanements`() {
+        val enplanements = shipped.filter {
+            it.metric == PassengerMetric.ENPLANEMENTS && it.iataCode.first() in 'T'..'Z'
+        }
+        assertEquals(12, enplanements.size)
+        assertTrue(enplanements.all { it.year == 2025 && it.source == faa }, "every T-Z enplanement row is FAA CY2025")
+        assertEquals(
+            setOf("TKI", "TMA", "TOC", "TTD", "ULM", "UTO", "UVA", "VDI", "VKS", "WDR", "WMH", "YKN"),
+            enplanements.map { it.iataCode }.toSet(),
+        )
+        // Independently cross-checked exact FAA CY2025 figures and physical OurAirports pin.
+        // TKI is Tokeen (57A, AK), not McKinney National (KTKI, TX / IATA DTX).
+        val exact = mapOf(
+            "TKI" to (5L to "57A"), "TMA" to (3L to "KTMA"),
+            "TOC" to (33L to "KTOC"), "TTD" to (10L to "KTTD"),
+            "ULM" to (3L to "KULM"), "UTO" to (48L to "PAIM"),
+            "UVA" to (10L to "KUVA"), "VDI" to (78L to "KVDI"),
+            "VKS" to (2L to "KVKS"), "WDR" to (4L to "KWDR"),
+            "WMH" to (8L to "KBPK"), "YKN" to (4L to "KYKN"),
+        )
+        assertEquals(exact, enplanements.associate { it.iataCode to (it.passengers to it.faaSourceIdent) })
+    }
+
+    @Test
     fun `airports absent from the FAA table get no figure and no zero`() {
         // Absence from the CY2025 table means no reported enplanements, not a verified zero and not a total.
-        listOf("CEY", "DGW", "ETB", "AHD", "AUM", "AUZ", "BDE", "BMC", "BVX", "DUC", "EDE", "ENL", "FLB", "AEL", "ALE", "AXS", "CBK", "EVM", "FET", "FFM", "ACB", "AYS", "BFP", "BWD", "BYG", "CGZ", "CLG", "CNU", "COA", "CSN", "DMT", "DTL", "ECS", "FBL", "ARQ", "CCI", "COH", "BMX", "BNW", "CAD", "CIL", "CRT", "ETN", "FXY", "DAK", "EPA").forEach { code ->
+        listOf(
+            "CEY", "DGW", "ETB", "AHD", "AUM", "AUZ", "BDE", "BMC", "BVX", "DUC", "EDE", "ENL", "FLB", "AEL", "ALE", "AXS", "CBK", "EVM", "FET", "FFM", "ACB", "AYS", "BFP", "BWD", "BYG", "CGZ", "CLG", "CNU", "COA", "CSN", "DMT", "DTL", "ECS", "FBL", "ARQ", "CCI", "COH", "BMX", "BNW", "CAD", "CIL", "CRT", "ETN", "FXY", "DAK", "EPA",
+            "THA", "THM", "TKA", "TLR", "TOP", "TRX", "TTM", "UBT", "UCY", "UCZ", "UIL", "UTI", "VHN", "VLG", "WAH", "WIB", "WRL", "WWR", "WYB", "YAI", "ZPC", "ZZO", "ZZV",
+        ).forEach { code ->
             assertTrue(shipped.none { it.iataCode == code }, "$code must stay unknown")
         }
     }

@@ -304,10 +304,11 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // Confirm both the count and the live, shared preference after reopening.
         fun verifyCountAndReopen(expected: String) {
             val fitContent = page.locator("#experience-fit-content")
-            updatedToggle.clickComposeInMainList()
+            // Click the visible chevron once, away from selectable text on Web.
+            updatedToggle.clickComposeInMainList(horizontalFraction = 0.94, minimumStableMillis = 350L)
             assertThat(fitContent).hasCount(0)
             assertThat(updatedToggle).containsText(expected)
-            updatedToggle.clickComposeInMainList()
+            updatedToggle.clickComposeInMainList(horizontalFraction = 0.94, minimumStableMillis = 350L)
             assertThat(fitContent).isVisible()
         }
         verifyCountAndReopen(if (wasSelected == "true") "3" else "5")

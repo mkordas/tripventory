@@ -1,0 +1,79 @@
+package io.tripventory.achievements.application
+
+import io.tripventory.aviation.application.AircraftTypeEntry
+import io.tripventory.aviation.application.AirlineEntry
+import io.tripventory.countries.application.CountryMemberFact
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Test
+import java.util.UUID
+
+class AviationCollectorMembershipTest {
+    private val a = UUID.randomUUID()
+    private val b = UUID.randomUUID()
+    private val c = UUID.randomUUID()
+    private fun aircraft(code: String, family: String, propulsion: String = "JET", classic: Boolean = false) =
+        AircraftTypeEntry(code, "Maker", family, code, propulsion, 100, "OUT_OF_PRODUCTION", classic, "fixture")
+    private val membership = AviationCollectorMembership(
+        listOf(aircraft("A320", "A320"), aircraft("A321", "A320"), aircraft("AT72", "ATR", "TURBOPROP", true)),
+        listOf(
+            AirlineEntry("OLD", "XX", "Old", "PL", 1980, 2000, "fixture"),
+            AirlineEntry("NEW", "XX", "New", "DE", 2010, null, "fixture"),
+            AirlineEntry("OTH", "YY", "Other", "PL", 1990, null, "fixture"),
+        ),
+    )
+    private fun fact(id: String, year: Int?, op: String?, marketing: String? = null, reverse: Boolean = false, actual: Boolean = true) =
+        CompletedFlightFact(
+            if (reverse) b else a, if (reverse) a else b, null, id, op, marketing, year, 12, actual,
+        )
+
+    @Test
+    fun `known types group by lineage without counting unknown codes or variants twice`() {
+        val sets = membership.resolve(AchievementInputs(aircraftTypeIds = setOf(" a320 ", "A321", "AT72", "ZZZZ")))
+        assertEquals(3, sets.getValue("KNOWN_AIRCRAFT_TYPES").size)
+        assertEquals(2, sets.getValue("AIRCRAFT_FAMILIES").size)
+        assertEquals(1, sets.getValue("AIRCRAFT_MANUFACTURERS").size)
+        assertEquals(1, sets.getValue("PROPELLER_FAMILIES").size)
+        assertEquals(setOf("AT72"), sets.getValue("CLASSIC_AIRCRAFT"))
+        assertFalse("COMPLETED_FLIGHTS" in sets)
+    }
+
+    @Test
+    fun `events are deduplicated and routes are undirected with no invented diversion or operator`() {
+        val first = fact("1", 1998, "XX", "YY")
+        val second = fact("2", 2024, "OTH", reverse = true)
+        val third = fact("3", 2024, null, "XX")
+        val unknown = fact("4", null, "XX", actual = false).copy(destinationAirportId = c)
+        val sets = membership.resolve(AchievementInputs(
+            airportIds = setOf(a, b, c), completedFlightFacts = listOf(first, first, second, third, unknown),
+        ))
+        assertEquals(setOf("1", "2", "3", "4"), sets.getValue("COMPLETED_FLIGHTS"))
+        assertEquals(1, sets.getValue("FLOWN_ROUTES").size)
+        assertEquals(setOf(a.toString(), b.toString()), sets.getValue("FLOWN_AIRPORTS"))
+        assertEquals(setOf("OLD:1980", "OTH:1990", "NEW:2010"), sets.getValue("RECORDED_CARRIERS"))
+        assertEquals(setOf("OLD:1980"), sets.getValue("HISTORICAL_CARRIERS"))
+        assertEquals(setOf("PL", "DE"), sets.getValue("CARRIER_COUNTRIES"))
+        assertEquals(1, sets.getValue("MULTI_CARRIER_ROUTES").size)
+        assertEquals(setOf("12"), sets.getValue("FLIGHT_MONTHS"))
+        assertEquals(setOf("1998", "2024"), sets.getValue("FLIGHT_YEARS"))
+        val corrected = membership.resolve(AchievementInputs(completedFlightFacts = listOf(first, third)))
+        assertEquals(emptySet<String>(), corrected.getValue("MULTI_CARRIER_ROUTES"))
+        assertEquals(2, corrected.getValue("COMPLETED_FLIGHTS").size)
+    }
+
+    @Test
+    fun `continental membership excludes non UN territory and unmapped geography`() {
+        val poland = UUID.randomUUID()
+        val japan = UUID.randomUUID()
+        val members = listOf(
+            CountryMemberFact(poland, listOf("UN_MEMBER_STATE"), null, "POL"),
+            CountryMemberFact(japan, listOf("UN_MEMBER_STATE"), null, "JPN"),
+            CountryMemberFact(UUID.randomUUID(), listOf("TERRITORY"), null, "HKG"),
+            CountryMemberFact(UUID.randomUUID(), listOf("UN_MEMBER_STATE"), null, "ZZZ"),
+        )
+        val resolved = ContinentalAchievementMembership().resolve(members)
+        assertEquals(setOf(poland.toString()), resolved.getValue("UN_CONTINENT_EU"))
+        assertEquals(setOf(japan.toString()), resolved.getValue("UN_CONTINENT_AS"))
+        assertEquals(2, resolved.values.sumOf { it.size })
+    }
+}

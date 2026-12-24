@@ -3,6 +3,7 @@ package io.tripventory.shared.offline.airports
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -20,6 +21,7 @@ class AirportOfflineCatalogue(
 ) {
     private val lock = Mutex()
     private var index: AirportSearchIndex? = null
+    private var indexVersion: String? = null
     private val _revision = MutableStateFlow(0L)
 
     /** Changes only after a new verified snapshot invalidates the index. Active readers can reload their projections. */
@@ -37,15 +39,31 @@ class AirportOfflineCatalogue(
 
     /** Refreshes from the server; a changed copy invalidates the in-memory index so the next search reloads it. */
     suspend fun refresh(): AirportRefreshResult = withContext(dispatcher) {
-        sync.refresh().also {
-            if (it is AirportRefreshResult.Updated) lock.withLock {
-                index = null
-                _revision.value++
+        val result = sync.refresh()
+        // Persistence has completed. Publish invalidation even if the requesting
+        // screen is cancelled while waiting for the index lock. An Unchanged
+        // result can also reveal a verified newer snapshot written by another
+        // instance or before an earlier invalidation was published.
+        if (result !is AirportRefreshResult.Failed) withContext(NonCancellable) {
+            lock.withLock {
+                if (result is AirportRefreshResult.Updated ||
+                    (result is AirportRefreshResult.Unchanged && index != null && indexVersion != result.version)
+                ) {
+                    index = null
+                    indexVersion = null
+                    _revision.value++
+                }
             }
         }
+        result
     }
 
     private suspend fun index(): AirportSearchIndex = lock.withLock {
-        index ?: AirportSearchIndex(store.load()?.airports.orEmpty()).also { index = it }
+        index ?: store.load().let { snapshot ->
+            AirportSearchIndex(snapshot?.airports.orEmpty()).also {
+                index = it
+                indexVersion = snapshot?.version
+            }
+        }
     }
 }

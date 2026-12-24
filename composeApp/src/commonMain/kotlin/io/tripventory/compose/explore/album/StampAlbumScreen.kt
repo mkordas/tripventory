@@ -223,7 +223,6 @@ internal fun StampAlbumScreen(
     }
 
     val globalFraction = if (globalTotals.total <= 0) 0f else (globalTotals.been.toFloat() / globalTotals.total).coerceIn(0f, 1f)
-    val globalPercent = if (globalTotals.total <= 0) 0 else if (globalTotals.been >= globalTotals.total) 100 else ((globalTotals.been * 100) / globalTotals.total).coerceAtMost(99)
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("stamp-album-hub"),
@@ -257,7 +256,7 @@ internal fun StampAlbumScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(globalTotals.been.toLong()), strings.integer(globalTotals.total.toLong()))} · $globalPercent%",
+                    text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(globalTotals.been.toLong()), strings.integer(globalTotals.total.toLong()))} · ${albumProgressLabel(globalTotals.been, globalTotals.total)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.testTag("stamp-album-global-totals"),

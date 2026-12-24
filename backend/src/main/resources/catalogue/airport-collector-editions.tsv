@@ -1,0 +1,10 @@
+# TV-1188 immutable starter edition 2026-12-23. COUNTRY = complete named official roster; METRO = curated source-backed gateway group, any two.
+id	kind	icao_iata_pairs	source
+AIRPORT_COMPLETION_PL	COUNTRY	EPWA:WAW,EPKK:KRK,EPGD:GDN,EPKT:KTW,EPWR:WRO,EPPO:POZ,EPRZ:RZE,EPSC:SZZ,EPLL:LCJ,EPBY:BZG,EPZG:IEG,EPMO:WMI,EPLB:LUZ,EPSY:SZY,EPRA:RDO	https://www.gov.pl/web/infrastruktura/porty-lotnicze
+AIRPORT_COMPLETION_NL	COUNTRY	EHAM:AMS,EHEH:EIN,EHRD:RTM,EHBK:MST,EHGG:GRQ	https://www.cbs.nl/en-gb/news/2026/31/over-21-million-air-passengers-in-q2-2026-but-fewer-flights/major-airports-in-the-netherlands
+london	METRO	EGLL:LHR,EGKK:LGW,EGSS:STN,EGGW:LTN,EGLC:LCY,EGMC:SEN	https://www.visitlondon.com/traveller-information/travel-to-london/airport
+tokyo	METRO	RJTT:HND,RJAA:NRT	https://faq.japan-travel.jnto.go.jp/en/plan/airport-access/narita-airport/
+milan	METRO	LIMC:MXP,LIML:LIN	https://milanairports.com/en/group/technical-data
+rome	METRO	LIRF:FCO,LIRA:CIA	https://www.adr.it/documents/17615/20916850/04_04_2022%2B-%2BIntegrated%2BAnnual%2BReport%2B2021.pdf/77c168e4-f91c-f931-69a2-82f3b4d6b4ce?t=1649063445669
+new_york	METRO	KJFK:JFK,KLGA:LGA,KEWR:EWR	https://www.panynj.gov/content/dam/corporate/budgets-pdfs/2025-Budget-Book.pdf
+warsaw	METRO	EPWA:WAW,EPMO:WMI	https://www.gov.pl/web/infrastruktura/porty-lotnicze

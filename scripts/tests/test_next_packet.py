@@ -176,8 +176,7 @@ class PacketTest(unittest.TestCase):
 
             for model, effort in (("gemini-helium", "medium"), ("gpt-6.1-terra", "medium"),
                                   ("composer-2.5", "fixed"), ("muse-ember-1.1", "medium"),
-                                  ("grok-4.7", "medium"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
-                                  ("gemini-3.8-flash", "medium"), ("gpt-6.1-sol", "low")):
+                                  ("gemini-3.8-flash", "medium")):
                 with self.subTest(model=model):
                     selected = run(["--next", "low"], TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="none",
                                    TRIPVENTORY_FIXED_EFFORT=effort)
@@ -190,6 +189,20 @@ class PacketTest(unittest.TestCase):
                     self.assertEqual(0, metadata.returncode, metadata.stderr)
                     self.assertIn(f"- model: `{model}`", metadata.stdout)
                     self.assertIn("- agent: `grok-build`", metadata.stdout)
+            # Previously recommended premium/large models no longer fresh-claim LOW,
+            # even if they can run at a low or medium reasoning effort.
+            for model, effort in (("grok-4.7", "medium"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
+                                  ("gpt-6.1-sol", "low"), ("gpt-6.2-astra", "high")):
+                with self.subTest(premium_low=model):
+                    selected = run(["--next", "low"], TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="none",
+                                   TRIPVENTORY_FIXED_EFFORT=effort)
+                    self.assertEqual(1, selected.returncode, selected.stderr)
+                    self.assertEqual("", selected.stdout)
+                    self.assertIn("no compatible routed model/effort", selected.stderr)
+                    metadata = run(["--claim-metadata", "TV-98766", "--direct"],
+                                   TRIPVENTORY_MODELS=model, TRIPVENTORY_CLAIM_MODEL=model,
+                                   TRIPVENTORY_CLAIM_REASONING_EFFORT=effort, TRIPVENTORY_FIXED_EFFORT=effort)
+                    self.assertEqual(4, metadata.returncode, metadata.stderr)
             self.assertEqual(1, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
                                     TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="medium").returncode)
             self.assertEqual(0, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",

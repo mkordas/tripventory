@@ -53,7 +53,14 @@ class JdbcFlightAchievementFactsIntegrationTest : AchievementFlightFactsPostgisT
         val diverted = create("CDG", "KRK", "2020-08-01T08:00", "2020-08-01T10:00", FlightStatus.COMPLETED)
         jdbc.update("UPDATE flight_activity SET flight_status = 'DIVERTED', actual_destination_airport_id = ? WHERE activity_id = ?", airportId("FRA"), diverted)
 
-        val result = facts.completedFlights(userId).map { it.originAirportId to it.destinationAirportId }.toSet()
+        val completed = facts.completedFlights(userId)
+        val result = completed.map { it.originAirportId to it.destinationAirportId }.toSet()
+        val reroute = completed.single { it.originAirportId == airportId("CDG") }
+        assertEquals("FRA", reroute.destinationAirportId.let { id ->
+            jdbc.queryForObject("SELECT btrim(current_iata_code) FROM airport_detail WHERE geo_entity_id = ?", String::class.java, id)
+        })
+        val territory = jdbc.queryForObject("SELECT country_geo_entity_id FROM airport_detail WHERE geo_entity_id = ?", UUID::class.java, airportId("FRA"))
+        assertEquals(territory, reroute.destinationTerritoryId)
 
         assertEquals(setOf(airportId("KRK") to airportId("FRA"), airportId("CDG") to airportId("FRA")), result)
     }

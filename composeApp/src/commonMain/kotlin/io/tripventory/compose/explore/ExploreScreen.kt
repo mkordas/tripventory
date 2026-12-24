@@ -284,6 +284,7 @@ internal fun ExploreScreen(
                 viewModel = exploreViewModel,
                 api = api,
                 placeCatalogue = placeCatalogue,
+                airportCatalogue = airportCatalogue,
                 readCache = readCache,
                 offlineOutbox = offlineOutbox,
                 accountNamespace = accountNamespace,
