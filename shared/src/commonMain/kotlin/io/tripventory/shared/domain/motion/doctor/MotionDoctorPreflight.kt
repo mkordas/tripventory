@@ -96,7 +96,7 @@ class MotionDoctorPreflight private constructor(
 ) {
     companion object {
         const val REPORT_VERSION = 2
-        const val RULESET_VERSION = "motion-doctor-frame-1"
+        const val RULESET_VERSION = "motion-doctor-frame-2"
         const val MAX_FINDINGS = 100
         const val MIN_CONTRAST_PERMILLE = 4500
         const val MAX_ACTIVE_NODES = MotionCompositionLimits.MAX_NODES
@@ -442,10 +442,10 @@ class MotionDoctorPreflight private constructor(
     ): List<FlatNode> {
         val active = mutableListOf<FlatNode>()
         var nextOrder = order
-        fun visit(nodes: List<MotionFrameNode>, parent: Matrix, clips: List<Bounds>) {
+        fun visit(nodes: List<MotionFrameNode>, parent: Matrix, parentBox: Bounds, clips: List<Bounds>) {
             for (head in nodes) {
                 val box0 = bounds(head.bounds)
-                val local = transform(head, box0)
+                val local = transform(head, box0, parentBox)
                 val matrix = if (local == null) parent else parent.compose(local)
                 val box = transformedBounds(box0, matrix)
                 val nextClips = clips + if (clipBoxes[scene.sceneId to head.id] == true) listOf(box) else emptyList()
@@ -455,26 +455,29 @@ class MotionDoctorPreflight private constructor(
                         nextOrder++, box, nextClips,
                     )
                 )
-                visit(head.children, matrix, nextClips)
+                visit(head.children, matrix, box0, nextClips)
             }
         }
-        visit(nodes, parent, clips)
+        visit(nodes, parent, Bounds(0f, 0f, 1000f, 1000f), clips)
         return active
     }
 
-    private fun transform(node: MotionFrameNode, box: Bounds): Matrix? {
+    private fun transform(node: MotionFrameNode, box: Bounds, parentBox: Bounds): Matrix? {
         val scale = fraction(node, MotionTrackProperty.SCALE, 1000) / 1000f
         val rotationDegrees = fraction(node, MotionTrackProperty.ROTATION, 0) / 1000f
         val translation = (node.animation[MotionTrackProperty.TRANSLATION] as? io.tripventory.shared.domain.motion.MotionSampledValue.Translation)?.offset
         if (scale == 1f && rotationDegrees == 0f && translation == null) return null
-        val dx = (translation?.x ?: 0) * box.width / 1000f
-        val dy = (translation?.y ?: 0) * box.height / 1000f
+        // Renderer translation is parent-relative, not node-relative.
+        val dx = (translation?.x ?: 0) * parentBox.width / 1000f
+        val dy = (translation?.y ?: 0) * parentBox.height / 1000f
         val radians = rotationDegrees * PI.toFloat() / 180f
         val cosine = cos(radians)
         val sine = sin(radians)
         val a = cosine * scale
-        val b = sine * scale
-        val c = -sine * scale
+        // Rotation is performed in physical pixels; convert back to normalized axes.
+        val aspect = script.format.width.toFloat() / script.format.height
+        val b = sine * scale * aspect
+        val c = -sine * scale / aspect
         val d = cosine * scale
         val centerX = (box.left + box.right) / 2f
         val centerY = (box.top + box.bottom) / 2f

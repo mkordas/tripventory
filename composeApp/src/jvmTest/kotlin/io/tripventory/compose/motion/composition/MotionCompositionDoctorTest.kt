@@ -79,8 +79,10 @@ class MotionCompositionDoctorTest {
                 it.ruleCode == "MD-LAYOUT-GLYPH_OVERFLOW" &&
                     it.severity == io.tripventory.shared.domain.motion.doctor.MotionDoctorPreflightSeverity.ERROR
             },
+            // Include the bounded, redacted findings on CI failure, not the source text.
+            report.toString(),
         )
-        assertTrue(report.status == MotionDoctorPreflightStatus.BLOCKED || report.status == MotionDoctorPreflightStatus.WARN)
+        assertEquals(MotionDoctorPreflightStatus.BLOCKED, report.status, report.toString())
         assertFalse(report.toString().contains("zlokalizowana"))
     }
 
@@ -108,7 +110,10 @@ class MotionCompositionDoctorTest {
                     MotionNode(
                         "title", MotionNodeContent.Text(listOf(MotionTextSpan.Key(key))),
                         placement = MotionPlacement(
-                            800, if (key == "motion.fixture.long") 40 else 200, x = 100, y = 300,
+                            // The renderer shrinks text to 12 px. The long-locale fixture must still
+                            // overflow at that minimum, rather than merely start too large.
+                            if (key == "motion.fixture.long") 100 else 800,
+                            if (key == "motion.fixture.long") 20 else 200, x = 100, y = 300,
                         ),
                     )
                 ),

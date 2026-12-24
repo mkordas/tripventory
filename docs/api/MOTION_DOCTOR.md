@@ -9,7 +9,7 @@ encoding, an LLM, or the network.
 
 `cacheKey` is a SHA-256 pin over, in order:
 
-1. the frame preflight ruleset (`motion-doctor-frame-1`);
+1. the frame preflight ruleset (`motion-doctor-frame-2`);
 2. the embedded TV-536 static ruleset (`motion-doctor-static-1`);
 3. the canonical document/manifest hash;
 4. the output profile pin hash;
@@ -29,7 +29,7 @@ The API models are `MotionDoctorPreflightReport`, `MotionDoctorPreflightCoverage
 ```json
 {
   "reportVersion": 2,
-  "rulesetVersion": "motion-doctor-frame-1",
+  "rulesetVersion": "motion-doctor-frame-2",
   "cacheKey": "4f4a...",
   "manifestHash": "6d5f...",
   "profileHash": "5e0c...",

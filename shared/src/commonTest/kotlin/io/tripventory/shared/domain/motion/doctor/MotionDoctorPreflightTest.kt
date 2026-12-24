@@ -193,7 +193,7 @@ class MotionDoctorPreflightTest {
             "mover", MotionTrackProperty.TRANSLATION,
             listOf(
                 MotionKeyframe(0, MotionTrackValue.Point(MotionPoint(0, 0))),
-                MotionKeyframe(300, MotionTrackValue.Point(MotionPoint(-780, 0))),
+                MotionKeyframe(300, MotionTrackValue.Point(MotionPoint(-60, 0))),
                 MotionKeyframe(599, MotionTrackValue.Point(MotionPoint(0, 0))),
             ),
         )
@@ -206,6 +206,32 @@ class MotionDoctorPreflightTest {
         val mismatch = preflight(script, profile = MotionOutputProfile.native(MotionFormat.PORTRAIT_4_5)) { _, _, _ -> glyph() }
         assertEquals(MotionDoctorPreflightStatus.BLOCKED, mismatch.status)
         assertTrue(mismatch.findings.any { it.ruleCode == "MD-CAP-PROFILE_DOCUMENT_MISMATCH" })
+    }
+
+    @Test
+    fun nestedTranslationUsesParentBoundsAndNotChildSize() {
+        val group = MotionNode("container", MotionNodeContent.Group(), placement = MotionPlacement(100, 200, x = 900, y = 300), z = 1)
+        val mover = MotionNode(
+            "nested-mover", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
+            parentId = group.id, placement = MotionPlacement(300, 1000, x = 500), z = 1,
+        )
+        val track = MotionTrack(mover.id, MotionTrackProperty.TRANSLATION, listOf(MotionKeyframe(0, MotionTrackValue.Point(MotionPoint(-600, 0)))))
+        val report = preflight(script.copy(scenes = listOf(scene(nodes = listOf(title, group, mover), tracks = listOf(track))))) { _, _, _ -> glyph() }
+        assertTrue(report.findings.any { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" && it.parameters["occluder"] == mover.id }, report.toString())
+    }
+
+    @Test
+    fun rotationUsesPixelAspectRatioOfEachFormat() {
+        val mover = MotionNode(
+            "rotated", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
+            placement = MotionPlacement(200, 40, x = 400, y = 550), z = 1,
+        )
+        val track = MotionTrack(mover.id, MotionTrackProperty.ROTATION, listOf(MotionKeyframe(0, MotionTrackValue.Scalar(90_000))))
+        val source = script.copy(scenes = listOf(scene(nodes = listOf(title, mover), tracks = listOf(track))))
+        val narrow = preflight(source) { _, _, _ -> glyph() }
+        val wider = preflight(source.copy(format = MotionFormat.PORTRAIT_4_5), profile = MotionOutputProfile.native(MotionFormat.PORTRAIT_4_5)) { _, _, _ -> glyph() }
+        assertFalse(narrow.findings.any { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" }, narrow.toString())
+        assertTrue(wider.findings.any { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" }, wider.toString())
     }
 
     @Test

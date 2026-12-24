@@ -30,7 +30,7 @@ internal class MotionCompositionDoctor(
     private val format = renderer.format
     private val safeArea = MotionSafeArea.REELS_V1.bounds(Size(format.width.toFloat(), format.height.toFloat()))
     private val staticText = mutableMapOf<Pair<String, String>, MotionCompositionText>()
-    private val dynamicText = mutableMapOf<Pair<String, String>, MotionCompositionText>()
+    private val dynamicText = mutableMapOf<Triple<String, String, Boolean>, Pair<String, MotionCompositionText>>()
 
     fun analyze(
         profile: MotionOutputProfile,
@@ -45,12 +45,12 @@ internal class MotionCompositionDoctor(
     private fun measure(
         scene: MotionCompositionFrame,
         node: MotionFrameNode,
-        @Suppress("UNUSED_PARAMETER") reducedMotion: Boolean,
+        reducedMotion: Boolean,
     ): MotionDoctorGlyphLayout? {
         val key = scene.sceneId to node.id
-        val intersection = pixelBounds(node.bounds).intersect(safeArea)
-        if (intersection.isEmpty) return MotionDoctorGlyphLayout(0, 0, false, null)
-        val box = intersection
+        val rawBox = pixelBounds(node.bounds)
+        // Match the exact rendering constraints: only plain Text clips to the resting safe area.
+        val box = if (node.content is MotionNodeContent.Text) rawBox.intersect(safeArea).takeUnless { it.isEmpty } ?: rawBox else rawBox
         val background = scene.background ?: MotionColor.SURFACE
         val layout = when (val content = node.content) {
             is MotionNodeContent.Text -> staticText.getOrPut(key) {
@@ -69,37 +69,29 @@ internal class MotionCompositionDoctor(
                     resolved.spans, textBox, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
                 )
             }
-            is MotionNodeContent.Counter -> dynamicText.getOrPut(key) {
-                val finalFrame = content.value.startFrame + content.value.durationFrames
-                val text = formatMotionCount(content.value, finalFrame, true)
-                MotionCompositionText(
-                    listOf(ResolvedMotionSpan(text, MotionTextStyle.EMPHASIS)),
-                    box, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
-                )
-            }
-            is MotionNodeContent.Comparison -> dynamicText.getOrPut(key) {
-                val finalFrame = maxOf(
-                    content.left.startFrame + content.left.durationFrames,
-                    content.right.startFrame + content.right.durationFrames,
-                )
-                val text = buildString {
-                    append(formatMotionCount(content.left, finalFrame, true))
-                    append(" / ")
-                    append(formatMotionCount(content.right, finalFrame, true))
-                    (ready.content.getValue(key) as CompositionContent.Comparison).equality?.let {
-                        append(" · ").append(it)
-                    }
-                }
-                MotionCompositionText(
-                    listOf(ResolvedMotionSpan(text, MotionTextStyle.EMPHASIS)),
-                    box, env, MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
-                )
-            }
+            is MotionNodeContent.Counter -> dynamicLayout(
+                scene, node, reducedMotion, box, formatMotionCount(content.value, scene.timing.localFrame, reducedMotion),
+            )
+            is MotionNodeContent.Comparison -> dynamicLayout(
+                scene, node, reducedMotion, box,
+                formatMotionComparison(content, scene.timing.localFrame, reducedMotion, (ready.content.getValue(key) as CompositionContent.Comparison).equality),
+            )
             else -> return null
         }
         return MotionDoctorGlyphLayout(
             layout.width, layout.height, layout.hasVisualOverflow, minContrastPermille(background),
         )
+    }
+
+    private fun dynamicLayout(scene: MotionCompositionFrame, node: MotionFrameNode, reducedMotion: Boolean, box: Rect, text: String): MotionCompositionText {
+        // Keep only the last measured text per node/mode; never cache all 18,000 frames.
+        val key = Triple(scene.sceneId, node.id, reducedMotion)
+        val cached = dynamicText[key]
+        if (cached != null && cached.first == text) return cached.second
+        return MotionCompositionText(
+            listOf(ResolvedMotionSpan(text, MotionTextStyle.EMPHASIS)), box, env,
+            MotionColor.INK.resolve(), MotionColor.ACCENT.resolve(),
+        ).also { dynamicText[key] = text to it }
     }
 
     private fun pixelBounds(bounds: MotionBounds): Rect {
@@ -139,6 +131,6 @@ internal class MotionCompositionDoctor(
     }
 
     companion object {
-        const val RENDERER_VERSION = "motion-composition-renderer-1"
+        const val RENDERER_VERSION = "motion-composition-renderer-2"
     }
 }

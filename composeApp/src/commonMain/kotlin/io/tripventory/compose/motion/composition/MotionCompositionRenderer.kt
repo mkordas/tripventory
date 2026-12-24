@@ -423,14 +423,7 @@ internal class MotionCompositionRenderer(
         value: MotionNodeContent.Comparison,
         frame: Int,
         reduced: Boolean,
-    ): String = buildString {
-        append(formatMotionCount(value.left, frame, reduced))
-        append(" / ")
-        append(formatMotionCount(value.right, frame, reduced))
-        if (counterProgress(value.left, frame, reduced) == 1f && counterProgress(value.right, frame, reduced) == 1f) {
-            (content.getValue(key) as CompositionContent.Comparison).equality?.let { append(" · ").append(it) }
-        }
-    }
+    ): String = formatMotionComparison(value, frame, reduced, (content.getValue(key) as CompositionContent.Comparison).equality)
 
     private fun DrawScope.drawAnimatedCounterText(sceneId: String, nodeId: String, box: Rect, text: String) {
         val key = sceneId to nodeId
@@ -489,6 +482,15 @@ internal fun formatMotionCount(value: MotionCounterValue, localFrame: Int, reduc
         else (localFrame - value.startFrame).coerceIn(0, value.durationFrames)
     val amount = value.amount.toLong() * progressFrames / value.durationFrames
     return value.unit?.let { "$amount $it" } ?: amount.toString()
+}
+
+internal fun formatMotionComparison(value: MotionNodeContent.Comparison, frame: Int, reduced: Boolean, equality: String?): String = buildString {
+    append(formatMotionCount(value.left, frame, reduced))
+    append(" / ")
+    append(formatMotionCount(value.right, frame, reduced))
+    if (counterProgress(value.left, frame, reduced) == 1f && counterProgress(value.right, frame, reduced) == 1f) {
+        equality?.let { append(" · ").append(it) }
+    }
 }
 
 internal fun comparisonBarFractions(value: MotionNodeContent.Comparison, frame: Int, reduced: Boolean): Pair<Float, Float> {
