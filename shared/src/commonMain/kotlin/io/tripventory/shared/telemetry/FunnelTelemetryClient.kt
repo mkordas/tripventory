@@ -77,6 +77,7 @@ class FunnelTelemetryController(
     private var onboardingFirstFlightEmitted: Boolean = false
     private var onboardingFirstCountryEmitted: Boolean = false
     private var onboardingCompletedEmitted: Boolean = false
+    private var onboardingActualFactConfirmed: Boolean = false
 
     private var nextImportAttemptId: Long = 1L
     private val activeImportAttempts: MutableMap<Long, ImportAttemptState> = mutableMapOf()
@@ -168,8 +169,9 @@ class FunnelTelemetryController(
         isDuplicateOnly: Boolean = false,
         isDemo: Boolean = false,
     ) {
-        if (!onboardingFlowActive || onboardingFirstFlightEmitted) return
-        if (isPlanned || isDuplicateOnly || isDemo) return
+        if (!onboardingFlowActive || isPlanned || isDuplicateOnly || isDemo) return
+        if (isSendingActive) onboardingActualFactConfirmed = true
+        if (onboardingFirstFlightEmitted) return
         onboardingFirstFlightEmitted = true
         dispatch(FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED)
     }
@@ -190,19 +192,17 @@ class FunnelTelemetryController(
         isDuplicate: Boolean = false,
         isDemo: Boolean = false,
     ) {
-        if (!onboardingFlowActive || onboardingFirstCountryEmitted) return
-        if (!manualMarkingOptedIn || isInferred || isDuplicate || isDemo) return
+        if (!onboardingFlowActive || !manualMarkingOptedIn || isInferred || isDuplicate || isDemo) return
+        if (isSendingActive) onboardingActualFactConfirmed = true
+        if (onboardingFirstCountryEmitted) return
         onboardingFirstCountryEmitted = true
         dispatch(FunnelEvent.ONBOARDING_FIRST_COUNTRY_MARKED)
     }
 
-    /** First transition from onboarding into personal atlas with at least one newly confirmed actual fact. */
-    fun onOnboardingCompleted(
-        hasNewlyConfirmedActualFact: Boolean,
-        isDemo: Boolean = false,
-    ) {
-        if (!onboardingFlowActive || onboardingCompletedEmitted) return
-        if (!hasNewlyConfirmedActualFact || isDemo) return
+    /** Complete only on a visible, freshly loaded personal atlas after a new actual fact in this consent epoch. */
+    fun onPersonalAtlasPresented(hasFreshActualFacts: Boolean, isDemo: Boolean = false) {
+        if (!onboardingFlowActive || onboardingCompletedEmitted || !isSendingActive) return
+        if (!hasFreshActualFacts || !onboardingActualFactConfirmed || isDemo) return
         onboardingCompletedEmitted = true
         onboardingFlowActive = false
         dispatch(FunnelEvent.ONBOARDING_COMPLETED)
@@ -335,6 +335,7 @@ class FunnelTelemetryController(
         onboardingFirstFlightEmitted = false
         onboardingFirstCountryEmitted = false
         onboardingCompletedEmitted = false
+        onboardingActualFactConfirmed = false
         activeImportAttempts.clear()
     }
 

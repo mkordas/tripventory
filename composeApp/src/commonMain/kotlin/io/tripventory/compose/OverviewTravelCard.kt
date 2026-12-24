@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -103,8 +105,10 @@ internal fun OverviewTravelCard(
     var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
     // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a period change.
     var stats by remember(accountNamespace, year, through) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())) }
+    var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
+    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
@@ -130,10 +134,12 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
     }
     LaunchedEffect(api, accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) {
+        freshAtlasStats = false
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val fresh = cancellableRunCatching { api.overviewStats(year, zone, through) }.getOrNull()
         if (fresh != null) {
             stats = fresh
+            freshAtlasStats = true
             cache(readCache, year, through, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
@@ -158,6 +164,12 @@ internal fun OverviewTravelCard(
     val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through)
     val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
+    LaunchedEffect(atlasHeroVisible, freshAtlasStats, current, year, through, funnelTelemetry) {
+        // This is the rendered all-time atlas, not a precomposed placeholder or cached summary.
+        if (atlasHeroVisible && freshAtlasStats && year == null && through == null && current != null) {
+            funnelTelemetry?.onPersonalAtlasPresented(current.visitedCountries > 0 || current.flights > 0)
+        }
+    }
     // In a single-year (or Era) view the map highlights the countries of that period, not everything ever visited.
     val mapCountries = remember(progress, current, year, through) {
         val all = progress?.countries.orEmpty()
@@ -348,7 +360,9 @@ internal fun OverviewTravelCard(
                 )
             }
             if (current != null) {
-                WorldHero(current, onOpenUnvisited = { showUnvisited = true })
+                WorldHero(current, onOpenUnvisited = { showUnvisited = true }, modifier = Modifier.onGloballyPositioned { coordinates ->
+                    atlasHeroVisible = coordinates.isAttached && !coordinates.boundsInWindow().isEmpty
+                })
                 if (year == null && through == null) {
                     io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
                 }

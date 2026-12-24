@@ -135,6 +135,9 @@ class FunnelTelemetryModelTest {
         controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
         controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
 
+        // A preloaded or unrelated non-empty atlas alone cannot finish onboarding.
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+
         // Planned, duplicate-only, and demo flights do not emit.
         controller.onOnboardingFirstFlightCommitted(isPlanned = true)
         controller.onOnboardingFirstFlightCommitted(isDuplicateOnly = true)
@@ -150,10 +153,10 @@ class FunnelTelemetryModelTest {
         controller.onOnboardingFirstCountryMarked(manualMarkingOptedIn = true)
 
         // Empty or demo completion does not emit; confirmed actual fact completes flow once.
-        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = false)
-        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true, isDemo = true)
-        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true)
-        controller.onOnboardingCompleted(hasNewlyConfirmedActualFact = true)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = false)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true, isDemo = true)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
 
         advanceUntilIdle()
         assertEquals(
@@ -165,6 +168,25 @@ class FunnelTelemetryModelTest {
             ),
             sent,
         )
+    }
+
+    @Test
+    fun `atlas completion never backfills a pre-consent confirmed fact`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        controller.onOnboardingFirstFlightCommitted()
+        controller.optIn()
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+        advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+        controller.onOnboardingFirstFlightCommitted()
+        controller.onPersonalAtlasPresented(hasFreshActualFacts = true)
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.ONBOARDING_COMPLETED), sent)
     }
 
     @Test
