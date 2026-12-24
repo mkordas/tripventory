@@ -132,21 +132,25 @@ internal class MotionPlaybackState(
 @Composable
 internal fun MotionPlaybackEffect(
     state: MotionPlaybackState,
-    inForeground: Boolean,
+    lifecycle: MotionForegroundState,
     enabled: Boolean = true,
 ) {
-    LaunchedEffect(state, inForeground) {
-        if (!inForeground) state.onForegroundChanged(false)
+    val foreground = lifecycle.current
+    var handledGeneration by remember(state, lifecycle) { mutableStateOf(foreground.pauseGeneration) }
+    LaunchedEffect(state, lifecycle, foreground) {
+        if (!foreground.inForeground || handledGeneration != foreground.pauseGeneration) state.pause()
+        handledGeneration = foreground.pauseGeneration
     }
-    LaunchedEffect(state, state.playing, state.playbackEpoch, inForeground, enabled) {
-        if (!state.playing || !inForeground || !enabled || state.totalFrames <= 1) return@LaunchedEffect
+    LaunchedEffect(state, state.playing, state.playbackEpoch, lifecycle, foreground, handledGeneration, enabled) {
+        if (!state.playing || !lifecycle.canAdvance(handledGeneration) || !enabled || state.totalFrames <= 1) return@LaunchedEffect
         var last = 0L
         var leftover = 0L
         var at = state.frame
         val epoch = state.playbackEpoch
-        while (state.playing && epoch == state.playbackEpoch && inForeground) {
+        val generation = handledGeneration
+        while (state.playing && epoch == state.playbackEpoch && lifecycle.canAdvance(generation)) {
             val now = withFrameNanos { it }
-            if (!state.playing || epoch != state.playbackEpoch) break
+            if (!state.playing || epoch != state.playbackEpoch || !lifecycle.canAdvance(generation)) break
             if (last == 0L) {
                 last = now
                 continue
@@ -177,7 +181,7 @@ internal fun MotionCompositionPlayer(
 ) {
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
-        val inForeground = rememberMotionAppInForeground()
+        val lifecycle = rememberMotionAppLifecycle()
         var systemReduced by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
             val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
@@ -188,7 +192,7 @@ internal fun MotionCompositionPlayer(
         var detailsExpanded by remember { mutableStateOf(false) }
         val reducedMotion = requestedReduced || systemReduced
         val playback = remember(renderer, fps) { MotionPlaybackState(renderer.totalFrames, fps) }
-        MotionPlaybackEffect(playback, inForeground = inForeground, enabled = renderer.totalFrames > 0)
+        MotionPlaybackEffect(playback, lifecycle = lifecycle, enabled = renderer.totalFrames > 0)
 
         val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
         val ratio = renderer.format.width.toFloat() / renderer.format.height.toFloat()

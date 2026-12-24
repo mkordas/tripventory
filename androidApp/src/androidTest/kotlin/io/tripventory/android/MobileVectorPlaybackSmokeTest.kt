@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.tripventory.compose.motion.LocalMotionAppInForeground
+import io.tripventory.compose.motion.LocalMotionForegroundState
+import io.tripventory.compose.motion.MotionForegroundState
 import io.tripventory.compose.motion.MobileVectorPlaybackMode
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import org.junit.Rule
@@ -79,6 +81,29 @@ class MobileVectorPlaybackSmokeTest {
         // No mobile export or video download button in TV-541.
         composeRule.onNodeWithText("Export MP4", ignoreCase = true).assertDoesNotExist()
         composeRule.onNodeWithText("Download video", ignoreCase = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun shortBackgroundCyclePausesV1() = verifyShortBackgroundCycle(MobileVectorPlaybackMode.V1)
+
+    @Test
+    fun shortBackgroundCyclePausesV2() = verifyShortBackgroundCycle(MobileVectorPlaybackMode.V2)
+
+    private fun verifyShortBackgroundCycle(mode: MobileVectorPlaybackMode) {
+        val lifecycle = MotionForegroundState(true)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalMotionForegroundState provides lifecycle) {
+                MobileVectorPlaybackSmokeHost(initialMode = mode)
+            }
+        }
+        composeRule.onNodeWithTag("motion-play").performScrollTo().performClick()
+        composeRule.onNodeWithTag("motion-pause").assertIsDisplayed()
+        // Both notifications arrive before the next composition/frame.
+        composeRule.runOnIdle {
+            lifecycle.update(false)
+            lifecycle.update(true)
+        }
+        composeRule.onNodeWithTag("motion-play").assertIsDisplayed()
     }
 
     @Test

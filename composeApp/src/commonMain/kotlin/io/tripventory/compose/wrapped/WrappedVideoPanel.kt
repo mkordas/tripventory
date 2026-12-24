@@ -83,7 +83,7 @@ import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionPreviewClock
 import io.tripventory.compose.motion.motionPreviewLayers
-import io.tripventory.compose.motion.rememberMotionAppInForeground
+import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.motion.scenes.MotionRevealMeta
 import io.tripventory.compose.motion.scenes.MotionRevealMetaSource
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
@@ -185,27 +185,31 @@ internal fun WrappedVideoPanel(
     val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone)
     val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
     val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
-    val inForeground = rememberMotionAppInForeground()
+    val lifecycle = rememberMotionAppLifecycle()
+    val foreground = lifecycle.current
+    var handledGeneration by remember(lifecycle, story) { mutableStateOf(foreground.pauseGeneration) }
     val unsupported = remember(story, registry, motion) {
         story?.script?.let { script ->
             MotionSceneRegistry.preflight(script.scenes, story.renderSnapshot, script.format, motion, registry)
         }
     }
-    LaunchedEffect(inForeground) {
-        if (!inForeground && playing) {
+    LaunchedEffect(lifecycle, foreground, story) {
+        if ((!foreground.inForeground || handledGeneration != foreground.pauseGeneration) && playing) {
             playing = false
             playbackEpoch++
         }
+        handledGeneration = foreground.pauseGeneration
     }
-    LaunchedEffect(playing, story, playbackEpoch, unsupported, inForeground) {
-        if (!playing || !inForeground || total <= 1 || unsupported != null) return@LaunchedEffect
+    LaunchedEffect(playing, story, playbackEpoch, unsupported, lifecycle, foreground, handledGeneration) {
+        if (!playing || !lifecycle.canAdvance(handledGeneration) || total <= 1 || unsupported != null) return@LaunchedEffect
         var last = 0L
         var leftover = 0L
         var at = frame
         val epoch = playbackEpoch
-        while (playing && epoch == playbackEpoch && inForeground) {
+        val generation = handledGeneration
+        while (playing && epoch == playbackEpoch && lifecycle.canAdvance(generation)) {
             val now = withFrameNanos { it }
-            if (!playing || epoch != playbackEpoch) break
+            if (!playing || epoch != playbackEpoch || !lifecycle.canAdvance(generation)) break
             if (last == 0L) {
                 last = now
                 continue

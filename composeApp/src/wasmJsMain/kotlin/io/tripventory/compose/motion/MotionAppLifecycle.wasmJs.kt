@@ -2,10 +2,7 @@ package io.tripventory.compose.motion
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("() => typeof document === 'undefined' || document.visibilityState !== 'hidden'")
@@ -21,11 +18,11 @@ private external fun isDocumentVisible(): Boolean
 private external fun observeDocumentVisibility(onChange: (Boolean) -> Unit): () -> Unit
 
 @Composable
-internal actual fun rememberPlatformAppInForeground(): Boolean {
-    var inForeground by remember { mutableStateOf(isDocumentVisible()) }
+internal actual fun rememberPlatformAppLifecycle(): MotionForegroundState {
+    val state = remember { MotionForegroundState(isDocumentVisible()) }
     DisposableEffect(Unit) {
-        val unsubscribe = observeDocumentVisibility { visible -> inForeground = visible }
+        val unsubscribe = observeDocumentVisibility { visible -> state.update(visible) }
         onDispose { unsubscribe() }
     }
-    return inForeground
+    return state
 }
