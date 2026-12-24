@@ -6,6 +6,7 @@ import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightRanking
 import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreMethodology
 import io.tripventory.shared.api.SightScoreStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
@@ -117,6 +118,7 @@ class EditorialCandidateScores(
                             significance = row.getInt("significance"), atmosphere = row.getInt("atmosphere"),
                             experience = row.getInt("experience"), rationale = row.getString("rationale"),
                             source = row.getString("source"), status = SightScoreStatus.REVIEWED,
+                            methodology = SightScoreMethodology.DEFAULT,
                         ),
                         reviewedOn = row.getString("reviewed_on"),
                     )

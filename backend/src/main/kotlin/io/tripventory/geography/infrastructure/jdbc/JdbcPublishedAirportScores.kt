@@ -2,6 +2,7 @@ package io.tripventory.geography.infrastructure.jdbc
 
 import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreMethodology
 import io.tripventory.shared.api.SightScoreStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import java.util.UUID
@@ -20,6 +21,7 @@ internal class JdbcPublishedAirportScores(private val jdbc: JdbcTemplate) {
                         significance = rs.getInt("significance"), atmosphere = rs.getInt("atmosphere"),
                         experience = rs.getInt("experience"), rationale = rs.getString("rationale"),
                         source = rs.getString("source"), status = SightScoreStatus.REVIEWED,
+                        methodology = SightScoreMethodology.DEFAULT,
                     ),
                     rank = rs.getInt("score_rank"), ordinal = rs.getInt("score_ordinal"),
                     rankedCount = rs.getInt("ranked_count"), reviewedOn = rs.getString("reviewed_on"),

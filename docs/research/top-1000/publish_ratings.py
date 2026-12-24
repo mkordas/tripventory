@@ -3,7 +3,6 @@
 
 import argparse
 import csv
-import re
 import sys
 from pathlib import Path
 
@@ -15,10 +14,6 @@ SEED_HEADER = [
     "place_key", "preview_id_override", "decision", "wow", "uniqueness", "significance",
     "atmosphere", "experience", "source", "rationale",
 ]
-V03_PREFIX = re.compile(r"^v0\.3 (?:1000|[0-9]{1,3})(?:/(?:1000|[0-9]{1,3})){4}\. ")
-APPROVED_PREFIX = re.compile(r"^Approved intrinsic values retained; ")
-SCALE_SUFFIX = re.compile(r" Scale: .+$")
-EXCLUDE_SENTENCE = re.compile(r"(?:^|(?<=[.!?]) )Exclude [^.]*\.")
 
 
 class PublishError(ValueError):
@@ -40,32 +35,10 @@ def read_seed(path):
     return rows
 
 
-def anchor_notes(path):
-    with path.open(encoding="utf-8", newline="") as file:
-        return {
-            row["place_key"]: row["note"]
-            for row in csv.DictReader((line for line in file if not line.startswith("#")), delimiter="\t")
-        }
-
-
-def public_rationale(note, seed_key, anchors):
-    if note.startswith("Anchor parity"):
-        try:
-            return anchors[seed_key]
-        except KeyError as error:
-            raise PublishError(f"seed:{seed_key}: anchor parity has no matching anchor note") from error
-    rationale = V03_PREFIX.sub("", note)
-    rationale = SCALE_SUFFIX.sub("", rationale)
-    rationale = APPROVED_PREFIX.sub("", rationale)
-    rationale = EXCLUDE_SENTENCE.sub("", rationale).strip()
-    if not rationale:
-        raise PublishError(f"seed:{seed_key}: rating note has no public rationale")
-    return rationale
-
-
 def publish_seed(seed_path, root=ROOT):
     try:
         owner, rows = ratings.validate(root=root, seed_catalogue=seed_path)
+        judgements = ratings.load_judgements(root / "ratings", owner).get("en", {})
         for batch in SEED_BATCHES:
             ratings.check_batch_coverage(owner, rows, batch)
     except ratings.RatingError as error:
@@ -92,13 +65,17 @@ def publish_seed(seed_path, root=ROOT):
         missing = sorted(set(seed_by_key) - set(by_seed_key))
         raise PublishError(f"seed re-score incomplete: {len(missing)} seed rows lack a re-score ({missing[0]})")
 
-    anchors = anchor_notes(root / "rating-anchors-v04.tsv")
     published = []
     removed = [f"seed:{key}" for key in sorted(unknown_seed_keys)]
     for row in seed_rows:
         if row["place_key"] in unknown_seed_keys:
             continue
         rating = by_seed_key[row["place_key"]]
+        key = rating["place_key"]
+        if key not in judgements:
+            raise PublishError(f"{key}: missing public English judgement")
+        if len(judgements[key].encode("utf-16-le")) > 2 * 800:
+            raise PublishError(f"{key}: public judgement exceeds the 800-unit Kotlin seed limit")
         row.update({
             "wow": rating["wow"],
             "uniqueness": rating["uniqueness"],
@@ -106,12 +83,12 @@ def publish_seed(seed_path, root=ROOT):
             "atmosphere": rating["atmosphere"],
             "experience": rating["experience"],
             "source": rating["source"].split("|", 1)[0],
-            "rationale": public_rationale(rating["note"], row["place_key"], anchors),
+            "rationale": judgements[key],
         })
         published.append(row)
 
     with seed_path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=SEED_HEADER, delimiter="\t", lineterminator="\n")
+        writer = csv.DictWriter(file, fieldnames=SEED_HEADER, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE, quotechar=None)
         writer.writeheader()
         writer.writerows(published)
     return published, removed

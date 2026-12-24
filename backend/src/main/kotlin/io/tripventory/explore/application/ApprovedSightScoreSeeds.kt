@@ -3,6 +3,7 @@ package io.tripventory.explore.application
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.geography.unesco.UnescoCuratedLink
 import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreMethodology
 import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import org.springframework.core.io.ClassPathResource
@@ -132,6 +133,7 @@ internal object ApprovedSightScoreSeeds {
                 SightScore(
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
                     rationale = cells[9], source = cells[8], status = SightScoreStatus.REVIEWED,
+                    methodology = SightScoreMethodology.DEFAULT,
                 ),
             )
         }

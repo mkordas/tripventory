@@ -193,7 +193,11 @@ _JUDGEMENT_SCORE = r"(?:1000|[0-9]{1,3}(?:[.,][0-9]{1,2})?)"
 JUDGEMENT_RAW_VECTOR = re.compile(
     rf"(?<![\w.,/]){_JUDGEMENT_SCORE}(?:\s*/\s*{_JUDGEMENT_SCORE}){{4,}}(?![\w/]|[.,]\d)"
 )
-JUDGEMENT_FORBIDDEN = re.compile(r"https?://|\bv0\.\d+\s+seed\b|\brecalibrated\s+from\b", re.IGNORECASE)
+JUDGEMENT_FORBIDDEN = re.compile(
+    r"https?://|\bv0\.\d+\b|\brecalibrated\s+from\b|\b(?:fixed\s+(?:station\s+)?anchor|anchor\s+parity|"
+    r"intrinsic\s+(?:unchanged|values|scores)|anti-inflation|scale\s*:|(?:vibe|visit|wow)\s+\d{3,4}\b)",
+    re.IGNORECASE,
+)
 
 
 def batch_files(ratings_dir):

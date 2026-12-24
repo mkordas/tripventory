@@ -46,7 +46,7 @@ class ApprovedSightScoreSeedsTest {
                 item.reviewReference == "TV-1034 rating guide v0.4 re-score" &&
                 item.score.methodology == "0.4" &&
                 item.score.rationale.isNotBlank() &&
-                listOf("http", "v0.3", "Scale:", "Exclude ").none { it in item.score.rationale }
+                listOf("http", "v0.3", "Scale:", "Exclude ", "Fixed anchor:", "Intrinsic unchanged").none { it in item.score.rationale }
         })
         val acropolis = byResearchId.getValue("acropolis")
         assertEquals("unesco:404", acropolis.subjectId)

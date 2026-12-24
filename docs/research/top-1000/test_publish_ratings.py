@@ -55,6 +55,10 @@ class PublishRatingsTest(unittest.TestCase):
                 seed_row("candidate:unknown", "unknown-preview", "keep unknown decision"),
                 seed_row("unesco:404", "", "keep anchor decision"),
             ]) + "\n", encoding="utf-8")
+        self.copy_path = ratings_dir / "judgements-en.tsv"
+        self.copy_path.write_text(
+            "place_key\tjudgement\nseed:candidate:rated\tA public description.\n"
+            "seed:unesco:404\tA hilltop temple.\n", encoding="utf-8")
         self.write_batches()
 
     def write_batches(self, anchor_rubric="v0.4"):
@@ -79,7 +83,7 @@ class PublishRatingsTest(unittest.TestCase):
         self.assertEqual(("900", "800", "700", "600", "500"), tuple(
             rows[0][dimension] for dimension in ratings.DIMENSIONS))
         self.assertEqual("https://example.org/first", rows[0]["source"])
-        self.assertEqual("Public copy remains.", rows[0]["rationale"])
+        self.assertEqual("A public description.", rows[0]["rationale"])
         self.assertEqual("keep rated decision", rows[0]["decision"])
         self.assertEqual("rated-preview", rows[0]["preview_id_override"])
 
@@ -88,6 +92,27 @@ class PublishRatingsTest(unittest.TestCase):
         self.assertEqual(seed_contents, self.seed_path.read_text(encoding="utf-8"))
         self.assertEqual(2, len(published_again))
         self.assertEqual(["seed:candidate:unknown"], removed_again)
+
+    def test_research_notes_never_substitute_for_public_copy(self):
+        before = self.seed_path.read_bytes()
+        self.copy_path.unlink()
+        with self.assertRaisesRegex(publish_ratings.PublishError, "missing public English judgement"):
+            publish_ratings.publish_seed(self.seed_path, self.root)
+        self.assertEqual(before, self.seed_path.read_bytes())
+
+    def test_internal_calibration_copy_is_rejected_before_publication(self):
+        before = self.seed_path.read_bytes()
+        for note in ("Fixed anchor: test", "Intrinsic unchanged.", "Scale: test", "Vibe 700, Visit 640"):
+            with self.subTest(note=note):
+                self.copy_path.write_text(f"place_key\tjudgement\nseed:candidate:rated\t{note}\n", encoding="utf-8")
+                with self.assertRaisesRegex(publish_ratings.PublishError, "calibration"):
+                    publish_ratings.publish_seed(self.seed_path, self.root)
+                self.assertEqual(before, self.seed_path.read_bytes())
+
+    def test_public_copy_must_fit_the_backend_seed(self):
+        self.copy_path.write_text("place_key\tjudgement\nseed:candidate:rated\t" + "a" * 801 + "\n", encoding="utf-8")
+        with self.assertRaisesRegex(publish_ratings.PublishError, "800-unit"):
+            publish_ratings.publish_seed(self.seed_path, self.root)
 
     def test_seed_generator_refuses_a_mixed_rubric(self):
         self.write_batches(anchor_rubric="v0.3")
