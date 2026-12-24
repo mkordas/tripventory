@@ -194,6 +194,8 @@ class PreviewInputTest {
         )
     }
 
+    private fun readyInput(journey: FlightJourneyDto): PreviewInput = readyInput(PreviewInput.from(journey))
+
     private fun readyInput(result: PreviewInputResult): PreviewInput = assertIs<PreviewInputResult.Ready>(result).input
 
     private fun journey(
