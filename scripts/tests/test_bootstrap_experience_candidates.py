@@ -105,13 +105,15 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
         self.assertEqual(5, len(lines), "header plus four unseeded canonical candidates")
         rows = {row["place_key"]: row for row in csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)}
         self.assertEqual(
-            ["unesco:501", "unesco:502", "curated:south-america-unseeded", "curated:europe-unseeded"],
+            ["curated:south-america-unseeded", "unesco:501", "unesco:502", "curated:europe-unseeded"],
             list(rows),
         )
         q501 = rows["unesco:501"]
         self.assertEqual("UNESCO", q501["source"])
         self.assertEqual("Q501", q501["wikidata_id"])
-        self.assertEqual("NATURAL", q501["category"])
+        self.assertEqual("LANDMARK", q501["category"])
+        self.assertEqual("NATURAL", q501["unesco_kind"])
+        self.assertEqual("0.800", q501["category_gap"])
         self.assertEqual("SA", q501["continent"])
         self.assertEqual("-22.95", q501["latitude"])
         self.assertEqual("-43.21", q501["longitude"])
@@ -166,6 +168,33 @@ class BootstrapExperienceCandidatesTest(unittest.TestCase):
         self.assertEqual(("41.9", "12.5"), (mapped.latitude, mapped.longitude))
         self.assertEqual("", mapped.wikidata_id)
         self.assertEqual("500", mapped.unesco_ref)
+
+    def test_mapped_unseeded_property_is_context_not_primary_source(self):
+        root, wikidata = self._fixture()
+        identities = root / "experience-identities.tsv"
+        identities.write_text("place_key\tgeo_entity_id\n", encoding="utf-8")
+        candidates, _ = mod.build_candidates(root, mod.load_wikidata([wikidata]))
+        rows = {candidate.place_key: candidate for candidate in candidates}
+        mapped = rows["curated:mapped"]
+        self.assertEqual("YES", mapped.primary_source_missing)
+        self.assertEqual("", mapped.primary_source_url)
+        self.assertEqual("https://whc.unesco.org/en/list/500/", mapped.unesco_property_url)
+        self.assertEqual("NO", rows["unesco:501"].primary_source_missing)
+
+    def test_unknown_geography_and_invalid_mapping(self):
+        root, wikidata = self._fixture()
+        path = root / "sets/unesco-sites.tsv"
+        path.write_text(path.read_text().replace("2.0\tBRA", "2.0\tKOSOVO"), encoding="utf-8")
+        candidates, _ = mod.build_candidates(root, mod.load_wikidata([wikidata]))
+        unknown = next(c for c in candidates if c.place_key == "unesco:502")
+        self.assertEqual(("UNKNOWN",), unknown.continents)
+        self.assertEqual(1, unknown.continent_gap)
+        path = root / "sets/unesco-curated-map.tsv"
+        original = path.read_text()
+        for invalid in ("mapped\t501\tduplicate slug\n", "missing\t501\tdangling slug\n", "other\t999\tdangling reference\n"):
+            path.write_text(original + invalid, encoding="utf-8")
+            with self.assertRaises(mod.BootstrapError):
+                mod.build_candidates(root, {})
 
     def test_output_inside_catalogue_is_rejected_without_mutation(self):
         root, _ = self._fixture()

@@ -32,7 +32,7 @@ IDENTITIES_HEADER = ["place_key", "geo_entity_id"]
 WORKSHEET_HEADER = [
     "place_key", "source", "unesco_ref", "wikidata_id", "category", "unesco_kind", "continent",
     "country_codes", "latitude", "longitude", "official_website", "primary_source_url",
-    "primary_source_missing", "continent_gap", "category_gap", "priority", "rank",
+    "primary_source_missing", "unesco_property_url", "continent_gap", "category_gap", "priority", "rank",
 ]
 
 
@@ -56,6 +56,7 @@ class Candidate:
     official_website: str = ""
     primary_source_url: str = ""
     primary_source_missing: str = "YES"
+    unesco_property_url: str = ""
     continent_gap: Fraction = Fraction(0)
     category_gap: Fraction = Fraction(0)
     priority: Fraction = Fraction(0)
@@ -253,10 +254,12 @@ def build_candidates(
         row["unesco_ref"]: row["unesco_kind"]
         for row in read_tsv(sets_root / "unesco-kinds.tsv", UNESCO_KINDS_HEADER)
     }
-    curated_by_ref = {
-        row["unesco_ref"]: row["slug"]
-        for row in read_tsv(sets_root / "unesco-curated-map.tsv", UNESCO_MAP_HEADER)
-    }
+    mapping_rows = read_tsv(sets_root / "unesco-curated-map.tsv", UNESCO_MAP_HEADER)
+    curated_by_ref = {row["unesco_ref"]: row["slug"] for row in mapping_rows}
+    if len(curated_by_ref) != len(mapping_rows) or len(set(curated_by_ref.values())) != len(mapping_rows):
+        raise BootstrapError("unesco-curated-map.tsv contains duplicate property or curated identities")
+    if not set(curated_by_ref) <= set(unesco_by_ref):
+        raise BootstrapError("unesco-curated-map.tsv references an unknown property")
     continents_by_country = load_continents(catalogue_root)
 
     population: dict[str, Candidate] = {}
@@ -294,6 +297,9 @@ def build_candidates(
                 rank=rank,
             )
 
+    if any(f"curated:{slug}" not in population for slug in curated_by_ref.values()):
+        raise BootstrapError("unesco-curated-map.tsv references an unknown curated attraction")
+
     for ref, row in unesco_by_ref.items():
         slug = curated_by_ref.get(ref)
         place_key = f"curated:{slug}" if slug else f"unesco:{ref}"
@@ -323,7 +329,7 @@ def build_candidates(
                 source="UNESCO",
                 unesco_ref=ref,
                 wikidata_id=row.get("wikidata_id") or "",
-                category=unesco_kinds.get(ref, "UNKNOWN"),
+                category="LANDMARK",
                 unesco_kind=unesco_kinds.get(ref, ""),
                 continents=tuple(sorted({continents_by_country[code] for code in countries if code in continents_by_country})),
                 countries=countries,
@@ -339,11 +345,11 @@ def build_candidates(
         if row["place_key"] in population
     }
     continent_totals = Counter(
-        continent for candidate in population.values() for continent in candidate.continents
+        continent for candidate in population.values() for continent in candidate.continents or ("UNKNOWN",)
     )
     continent_seeded = Counter(
         continent for key, candidate in population.items() if key in seeded_keys
-        for continent in candidate.continents
+        for continent in candidate.continents or ("UNKNOWN",)
     )
     category_totals = Counter(candidate.category for candidate in population.values())
     category_seeded = Counter(
@@ -357,7 +363,7 @@ def build_candidates(
         entity = wikidata.get(candidate.wikidata_id, {})
         continent_gaps = [
             Fraction(continent_totals[continent] - continent_seeded[continent], continent_totals[continent])
-            for continent in candidate.continents
+            for continent in candidate.continents or ("UNKNOWN",)
         ]
         category_total = category_totals[candidate.category]
         category_gap = Fraction(
@@ -375,14 +381,15 @@ def build_candidates(
             wikidata_id=candidate.wikidata_id,
             category=candidate.category,
             unesco_kind=candidate.unesco_kind,
-            continents=candidate.continents,
+            continents=candidate.continents or ("UNKNOWN",),
             countries=candidate.countries,
             latitude=latitude,
             longitude=longitude,
             rank=candidate.rank,
             official_website=entity.get("official_website", ""),
-            primary_source_url=_unesco_url(candidate.unesco_ref),
-            primary_source_missing="NO" if candidate.unesco_ref else "YES",
+            primary_source_url=_unesco_url(candidate.unesco_ref) if candidate.source == "UNESCO" else "",
+            primary_source_missing="NO" if candidate.source == "UNESCO" else "YES",
+            unesco_property_url=_unesco_url(candidate.unesco_ref),
             continent_gap=continent_gap,
             category_gap=category_gap,
             priority=priority,
@@ -398,7 +405,7 @@ def write_worksheet(path: Path, candidates: list[Candidate]) -> None:
             candidate.place_key, candidate.source, candidate.unesco_ref, candidate.wikidata_id,
             candidate.category, candidate.unesco_kind, "|".join(candidate.continents),
             "|".join(candidate.countries), candidate.latitude, candidate.longitude,
-            candidate.official_website, candidate.primary_source_url, candidate.primary_source_missing,
+            candidate.official_website, candidate.primary_source_url, candidate.primary_source_missing, candidate.unesco_property_url,
             _format_gap(candidate.continent_gap), _format_gap(candidate.category_gap),
             _format_gap(candidate.priority), str(candidate.rank),
         ]
