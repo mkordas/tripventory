@@ -143,6 +143,11 @@ internal object TripventoryIcons {
         fromPath("Other", "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z")
     }
 
+    /** Question mark: the transport mode was not recorded, rather than a known other mode. */
+    val UnknownTransport: ImageVector by lazy {
+        fromPath("UnknownTransport", "M11 18h2v2h-2zM12 4c-3.31 0-5.5 2.1-5.5 5h2.2c0-1.7 1.3-2.8 3.3-2.8 1.8 0 3 1 3 2.5 0 1.2-.7 1.9-2 2.8-1.5 1-2 2.3-2 4.5h2c0-1.6.4-2.3 1.7-3.2 1.7-1.2 2.5-2.4 2.5-4.1C17.2 6 15.1 4 12 4z")
+    }
+
     val DirectionsCar: ImageVector by lazy { fromPath("DirectionsCar", "M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z") }
 
     val DirectionsBus: ImageVector by lazy { fromPath("DirectionsBus", "M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z") }
@@ -176,5 +181,29 @@ internal object TripventoryIcons {
 
     val Tune: ImageVector by lazy {
         fromPath("Tune", "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z")
+    }
+
+    val Speed: ImageVector by lazy {
+        fromPath("Speed", "M12 4C6.48 4 2 8.48 2 14v2h2v-2c0-4.42 3.58-8 8-8s8 3.58 8 8v2h2v-2c0-5.52-4.48-10-10-10zm3.5 5.5L11 13.5l1.4 1.4 4.5-4z")
+    }
+
+    val Altitude: ImageVector by lazy {
+        fromPath("Altitude", "M4 18h16v2H4zM12 4L7 10h3.5v6h3v-6H17z")
+    }
+
+    val DayNight: ImageVector by lazy {
+        fromPath("DayNight", "M12 3C7.03 3 3 7.03 3 12s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7v14z")
+    }
+
+    val Download: ImageVector by lazy {
+        fromPath("Download", "M11 3h2v9l4-4 1.5 1.5L12 16 5.5 9.5 7 8l4 4zM4 19h16v2H4z")
+    }
+
+    val Downloaded: ImageVector by lazy {
+        fromPath("Downloaded", "M9 14l-4-4-1.4 1.4L9 17 20.4 5.6 19 4.2zM4 19h16v2H4z")
+    }
+
+    val Pause: ImageVector by lazy {
+        fromPath("Pause", "M6 5h4v14H6zM14 5h4v14h-4z")
     }
 }

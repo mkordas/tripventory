@@ -10,6 +10,15 @@ Tripventory applies durable AI parse quotas in PostgreSQL and process-local per-
 
 Environment overrides: `TRIPVENTORY_AI_PARSE_USER_DAILY`, `TRIPVENTORY_AI_PARSE_GLOBAL_DAILY`.
 
+## Travel Story audio & reconstruction quotas (TV-1187)
+
+Chunked long voice recordings consume dedicated **audio-minute** quotas, never the AI parse quota per internal chunk. One logical story reconstruction consumes one story-parse call when explicitly requested by the user.
+
+- **Audio seconds per user per UTC day:** `tripventory.abuse-limits.story-audio.per-user-daily-seconds` (default `3600`, i.e., 60 min/day), stored in `story_audio_quota_user_daily`.
+- **Audio seconds global per UTC day:** `tripventory.abuse-limits.story-audio.global-daily-seconds` (default `360000`, `0` disables the cap), stored in `story_audio_quota_global_daily`.
+- When either limit is reached, uploading a chunk returns `429` (user) or `503` (global) with `Retry-After` and preserves the existing draft and transcript without losing any previously transcribed audio.
+- Environment overrides: `TRIPVENTORY_STORY_AUDIO_USER_DAILY_SECONDS`, `TRIPVENTORY_STORY_AUDIO_GLOBAL_DAILY_SECONDS`.
+
 ## Sign-in sessions
 
 Token bucket per client identity (hashed; addresses are not logged) on:

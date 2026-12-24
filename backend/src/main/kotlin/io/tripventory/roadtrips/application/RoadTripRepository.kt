@@ -93,5 +93,10 @@ data class RoadTripRow(
     val notes: String?,
     val rowVersion: Long,
     val createdAt: Instant,
-    val titleIsCustom: Boolean
+    val titleIsCustom: Boolean,
+    val datePrecision: String = "EXACT_DAY",
+    val dateSemantics: String = "DURATION",
+    val timeMetaJson: String? = null,
+    val orderMode: String = "ORDERED",
+    val journeyId: UUID? = null
 )

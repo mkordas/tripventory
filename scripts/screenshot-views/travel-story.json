@@ -1,0 +1,72 @@
+{
+  "checkpoints": [
+    [
+      "travel-story-entry-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-recording-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-recording-unavailable-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-transcript-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-review-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-review-map-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-review-wide",
+      "desktop"
+    ],
+    [
+      "travel-story-journey-unordered-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-journey-multimodal-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-suggestions-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-context-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-reveal-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-ai-unavailable-phone",
+      "mobile"
+    ],
+    [
+      "travel-story-save-retry-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 140,
+      "order": 1,
+      "patterns": [
+        "*compose/story/*",
+        "*firstatlasentry*",
+        "*travelcontext*"
+      ]
+    }
+  ]
+}

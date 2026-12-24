@@ -89,8 +89,16 @@ object LocalFootprintProjection {
                 "TRIP_HISTORICAL_UPSERT" -> {
                     val t = runCatching { json.decodeFromJsonElement(TripHistoricalUpsertPayload.serializer(), payload["tripHistoricalUpsert"]!!) }.getOrNull() ?: continue
                     val id = t.tripId ?: m.clientMutationId
+                    val previous = trips.firstOrNull { it.tripId == id }?.stops.orEmpty()
                     val stops = t.cityStops.filterNot { it.transit }.mapIndexed { i, s ->
-                        TripStopFact("$id:$i", s.geoEntityId, occurredOn = date(s.arrivalOn ?: t.startsOn))
+                        val existing = s.stopId?.let { stopId -> previous.singleOrNull { it.id == stopId && it.entityId == s.geoEntityId } }
+                            ?: previous.singleOrNull { it.entityId == s.geoEntityId }
+                                ?.takeIf { t.cityStops.count { candidate -> candidate.geoEntityId == s.geoEntityId } == 1 }
+                        val target = (s.visitTargetId ?: existing?.visitEntityId)
+                            ?.takeUnless { it == s.geoEntityId }
+                            ?.takeIf { it == existing?.visitEntityId } // Only previously server-validated targets count before sync.
+                        TripStopFact(s.stopId ?: existing?.id ?: "$id:$i", s.geoEntityId,
+                            occurredOn = date(s.arrivalOn ?: s.departureOn ?: t.startsOn), visitEntityId = target)
                     }
                     // A replaced trip keeps its activity; a new one is addressed by its mutation id until it syncs.
                     val activityId = trips.firstOrNull { it.tripId == id }?.activityId ?: id

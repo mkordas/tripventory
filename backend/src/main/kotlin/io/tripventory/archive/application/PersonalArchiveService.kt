@@ -13,6 +13,8 @@ import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.PersonalArchiveDto
 import io.tripventory.shared.domain.PersonalArchiveGpx
 import io.tripventory.shared.domain.PersonalArchiveValidator
+import io.tripventory.story.application.JourneyService
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.io.ByteArrayInputStream
@@ -29,7 +31,8 @@ class PersonalArchiveService(
     private val repository: JdbcPersonalArchiveRepository,
     private val timelineLock: UserTimelineLock,
     private val explore: JdbcExploreRepository,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val journeys: ObjectProvider<JourneyService>? = null
 ) {
     @Transactional(readOnly = true)
     fun exportArchive(userId: UUID): PersonalArchiveDto {
@@ -46,6 +49,8 @@ class PersonalArchiveService(
         val flightAudits = repository.loadFlightAuditEntries(userId)
         val activityRelations = repository.loadActivityRelations(userId)
         val importBatches = repository.loadImportBatches(userId)
+        val savedJourneys = journeys?.getIfAvailable()?.list(userId).orEmpty()
+        val travelContext = repository.loadTravelContext(userId)
 
         val counts = ArchiveCountsDto(
             flights = flights.size,
@@ -75,6 +80,8 @@ class PersonalArchiveService(
             visits = visits,
             attractionAchievements = attractionAchievements,
             wantEpisodes = wantEpisodes,
+            journeys = savedJourneys,
+            travelContext = travelContext,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,

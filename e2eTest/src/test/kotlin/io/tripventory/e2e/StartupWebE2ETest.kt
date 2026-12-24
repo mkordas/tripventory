@@ -29,8 +29,14 @@ class StartupWebE2ETest : WebE2ESupport() {
         checkNotNull(pending).resume()
         page.unroute("**/composeApp.js")
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#first-atlas-entry").waitFor()
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#navigation-flights").clickCompose()
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#overview-stats").waitFor()
+        page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.locator("#flight-history-header").waitFor()
         page.openFlightEditor()
     }
@@ -52,6 +58,8 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.unroute("**/composeApp.js")
         retry.click()
         page.locator("#tripventory-startup").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        // Recovery returns to the real empty-account chooser, not the pre-redesign dashboard.
+        dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
     }
 }

@@ -156,6 +156,9 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
     override fun findDateOnlyForUser(userId: UUID): List<DateOnlyFlight> =
         jdbc.query(selectDateOnly() + " ORDER BY COALESCE(f.scheduled_departure_date, f.departure_span_start) DESC, a.created_at DESC", dateOnlyMapper(userId), userId)
 
+    override fun findDateOnlyByIdForUser(userId: UUID, flightId: UUID): DateOnlyFlight? =
+        jdbc.query(selectDateOnly() + " AND a.id = ?", dateOnlyMapper(userId), userId, flightId).firstOrNull()
+
     private fun selectDateOnly() = """
         SELECT a.id, a.created_at, a.row_version, f.flight_status, f.time_precision,
                f.provider_candidate_id, f.flight_number, f.marketing_carrier_code,

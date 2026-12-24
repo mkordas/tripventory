@@ -29,8 +29,15 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
+        dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
-        page.locator("#navigation-options").clickCompose()
+        // The normal header is a distinct semantics/layout node from the welcome header.
+        // On wide screens Settings lives in the fixed rail at y=940..996, not in scrollable content.
+        assertThat(page.locator("#global-header")).isVisible()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
+        val settings = page.locator("#navigation-options")
+        settings.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/settings") }
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
             { page.locator("#settings-group-privacy").clickCompose() },

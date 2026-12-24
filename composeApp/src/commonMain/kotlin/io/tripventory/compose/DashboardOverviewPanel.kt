@@ -45,6 +45,9 @@ internal fun DashboardOverviewPanel(
     onOpenFlightImport: () -> Unit,
     firstAtlasDismissed: Boolean,
     onDismissFirstAtlas: () -> Unit,
+    onStartVoiceStory: (() -> Unit)? = null,
+    onStartTextStory: (() -> Unit)? = null,
+    viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -70,7 +73,10 @@ internal fun DashboardOverviewPanel(
                         onImportFlights = onOpenFlightImport,
                         onAddFlight = onOpenFlights,
                         onMarkPlace = onOpenPlaces,
-                        onSkip = onDismissFirstAtlas
+                        onSkip = onDismissFirstAtlas,
+                        onStartVoiceStory = onStartVoiceStory,
+                        onStartTextStory = onStartTextStory,
+                        viewportHeight = viewportHeight
                     )
                 } else if (firstAtlasDismissed) {
                     DashboardEmptyActions(

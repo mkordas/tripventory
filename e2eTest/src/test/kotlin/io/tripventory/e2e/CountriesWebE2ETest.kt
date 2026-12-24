@@ -21,6 +21,69 @@ class CountriesWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `manual visit uses one reviewed attraction or the explicit town`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val writes = mutableListOf<String>()
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) {
+                writes += request.postData().orEmpty()
+            }
+        }
+        fun record(city: String, unescoRef: String, justTown: Boolean) {
+            val cityResponse = httpClient.send(
+                backendRequest("/api/v1/places?query=$city&type=CITY").GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, cityResponse.statusCode())
+            val cityId = com.google.gson.JsonParser.parseString(cityResponse.body()).asJsonArray
+                .map { it.asJsonObject }.single { it.get("name").asString == city }.get("geoEntityId").asString
+            page.fillCompose("Where have you been?", city)
+            val actual = page.waitForResponse({ response ->
+                response.url().contains("/api/v1/places/city-equivalents") &&
+                    response.request().method() == "GET" && response.url().contains(cityId)
+            }) {
+                page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+                    Page.GetByRoleOptions().setName("$city · City").setExact(true)).clickComposeAndDismiss()
+            }
+            assertTrue(actual.ok())
+            val equivalent = com.google.gson.JsonParser.parseString(actual.text()).asJsonArray.single().asJsonObject
+            assertEquals(cityId, equivalent.get("cityGeoEntityId").asString)
+            assertEquals(unescoRef, equivalent.get("unescoRef").asString)
+            val attractionId = equivalent.get("attractionGeoEntityId").asString
+            val banner = page.locator("#city-equivalent-$cityId")
+            assertThat(banner).containsText(equivalent.get("attractionName").asString)
+            assertEquals(if (justTown) 1 else 0, writes.size, "Lookup must not write a visit")
+            if (justTown) {
+                banner.locator("#city-equivalent-toggle-$cityId").clickComposeInMainList()
+                assertThat(banner).containsText(city)
+                assertThat(banner).containsText("Show attraction")
+            } else {
+                captureResponsiveEvidence("manual-equivalent-wide", "manual-equivalent-phone", banner)
+            }
+            page.locator("#visit-when").clickCompose()
+            page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+            page.locator("#visit-when-done").clickComposeAndDismiss()
+            val save = page.locator("#visit-save")
+            assertThat(save).isEnabled()
+            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+                save.clickComposeInMainList()
+            }
+            assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+            assertEquals(if (justTown) cityId else attractionId, body.get("geoEntityId").asString)
+            assertEquals("YEAR", body.get("precision").asString)
+            assertEquals("2025-01-01", body.get("startsOn").asString)
+            assertEquals("2025-12-31", body.get("endsOn").asString)
+            page.getByText("Visit saved").waitFor()
+            save.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        }
+        record("Siena", "717", false)
+        record("Assisi", "990", true)
+        assertEquals(2, writes.size, "Each explicit save creates one visit; no second city/attraction write")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/visits")
         val search = page.locator("#visit-place-search")

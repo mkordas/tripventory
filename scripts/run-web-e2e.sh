@@ -73,7 +73,7 @@ export TRIPVENTORY_WEB_BASE_URL="${TRIPVENTORY_WEB_BASE_URL:-http://127.0.0.1:80
 export TRIPVENTORY_BACKEND_BASE_URL="${TRIPVENTORY_BACKEND_BASE_URL:-http://127.0.0.1:8081}"
 export TRIPVENTORY_E2E_BROWSER="${TRIPVENTORY_E2E_BROWSER:-chromium}"
 export TRIPVENTORY_E2E_WORKERS="${TRIPVENTORY_E2E_WORKERS:-1}"
-BACKEND_ARGS=(--spring.profiles.active=local --tripventory.local.e2e-knowledge-fixture=true)
+BACKEND_ARGS=(--spring.profiles.active=local --tripventory.local.e2e-knowledge-fixture=true --tripventory.local.story-fixture=true)
 case "$TRIPVENTORY_E2E_WORKERS" in
   1) ;;
   2)
@@ -238,9 +238,9 @@ printf 'Running Playwright browser tests (%s)...\n' "$TRIPVENTORY_E2E_BROWSER"
 run_e2e() {
   if [[ -z "${DISPLAY:-}" ]] && command -v xvfb-run >/dev/null 2>&1; then
     LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum --server-args="-screen 0 1440x1000x24" \
-      ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
+      ./gradlew :e2eTest:test ${E2E_GRADLE_ARGS[@]+"${E2E_GRADLE_ARGS[@]}"} "$@"
   else
-    ./gradlew :e2eTest:test "${E2E_GRADLE_ARGS[@]}" "$@"
+    ./gradlew :e2eTest:test ${E2E_GRADLE_ARGS[@]+"${E2E_GRADLE_ARGS[@]}"} "$@"
   fi
 }
 

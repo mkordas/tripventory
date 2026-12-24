@@ -336,8 +336,8 @@ internal class AppSessionController(
         if (origin && FlightNumberInput.isFlightNumber(normalized)) { searchByNumber(); return }
         if (normalized.length < 2) return
         val stillCurrent = {
-            if (origin) _state.value.originInput.equals(normalized, ignoreCase = true)
-            else _state.value.destinationInput.equals(normalized, ignoreCase = true)
+            if (origin) _state.value.originInput.trim().equals(normalized, ignoreCase = true)
+            else _state.value.destinationInput.trim().equals(normalized, ignoreCase = true)
         }
         val job = scope.launch {
             delay(220) // Debounce keystrokes; the server remains the source of truth.

@@ -43,7 +43,7 @@ internal object JourneyCollectorRules {
                 TravelMode.TRAIN -> Mode.RAIL
                 TravelMode.FERRY -> Mode.SEA
                 TravelMode.BICYCLE, TravelMode.WALKING, TravelMode.HIKING -> Mode.HUMAN
-                TravelMode.OTHER -> continue
+                TravelMode.OTHER, TravelMode.UNKNOWN -> continue
             }
             add(to, mode)
         }

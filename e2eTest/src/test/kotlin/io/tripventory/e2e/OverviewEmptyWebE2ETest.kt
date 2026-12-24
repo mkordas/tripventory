@@ -12,6 +12,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `fresh account overview renders its stats without travel`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasText(Pattern.compile("^0\\s*Flights flown$"))

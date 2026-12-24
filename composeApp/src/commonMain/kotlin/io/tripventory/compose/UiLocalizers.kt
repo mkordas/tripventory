@@ -12,6 +12,7 @@ fun localizedTravelMode(strings: UiStrings, mode: io.tripventory.shared.domain.T
         io.tripventory.shared.domain.TravelMode.WALKING -> UiText.MODE_WALKING
         io.tripventory.shared.domain.TravelMode.HIKING -> UiText.MODE_HIKING
         io.tripventory.shared.domain.TravelMode.OTHER -> UiText.MODE_OTHER
+        io.tripventory.shared.domain.TravelMode.UNKNOWN -> UiText.MODE_UNKNOWN
     })
 
 fun localizedFlightStatus(strings: UiStrings, status: String): String =

@@ -53,8 +53,10 @@ class TravelTextParsingService(
         val skippedLabels = mutableListOf<String>()
         val staged = mutableListOf<ProposalReview>()
         val profileFirstName = if (bookingText && extracted.flights.isNotEmpty()) profiles.get(userId).firstName else null
-        // The pasted text stays in the form, so pressing the button again must not stage the same suggestion twice.
-        val alreadyStaged = staging.listForReview(userId).map { it.proposal.details }.toMutableList()
+        // The pasted text stays in the form, so pressing the button again must not stage the same occurrence twice,
+        // while two distinct mentions of the same place in one story (e.g. undated Assisi twice) stay separate occurrences.
+        val existingByDetails = staging.listForReview(userId).groupingBy { it.proposal.details }.eachCount().toMutableMap()
+        val seenThisRun = mutableMapOf<ProposalDetails, Int>()
         fun stage(details: ProposalDetails?, confidence: Double?, label: String, passengerNames: List<String> = emptyList()) {
             if (details == null) {
                 // A booking extractor's free-text fields may contain traveller names.
@@ -63,13 +65,15 @@ class TravelTextParsingService(
                 skipped++
                 return
             }
-            if (details in alreadyStaged) return
+            val occurrenceIndex = seenThisRun.merge(details, 1, Int::plus)!!
+            val alreadyCount = existingByDetails.getOrDefault(details, 0)
+            if (occurrenceIndex <= alreadyCount) return
             try {
                 val verdict = if (bookingText && details is FlightProposal) {
                     NameMatchPolicy.verdict(profileFirstName, passengerNames)
                 } else null
                 staged += staging.stage(userId, details, source, confidence?.takeIf { it in 0.0..1.0 }, verdict)
-                alreadyStaged += details
+                existingByDetails[details] = occurrenceIndex
             } catch (error: IllegalArgumentException) {
                 if (bookingText) {
                     log.debug("Booking proposal skipped: verification rejected the details")

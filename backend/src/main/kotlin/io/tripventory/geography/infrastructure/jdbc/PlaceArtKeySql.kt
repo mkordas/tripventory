@@ -1,7 +1,7 @@
 package io.tripventory.geography.infrastructure.jdbc
 
 /** One artwork identity per canonical registry place. Curated keys win, including generated sight-<slug>; unmapped UNESCO retains its legacy numeric key. */
-internal fun placeArtKeySql(entityId: String, unescoRef: String): String = """
+fun placeArtKeySql(entityId: String, unescoRef: String): String = """
     COALESCE(
       (SELECT COALESCE(NULLIF(art.illustration_asset_key, ''), 'sight-' || art.slug) FROM sight_catalog_entry art
        JOIN sight_collection art_collection ON art_collection.id = art.collection_id

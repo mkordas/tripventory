@@ -1,0 +1,34 @@
+# Curated, versioned Signature Places suggestions (TV-1170, OD-62, §10).
+# A model confidence score is NEVER enough to preselect. Only reviewed rows with
+# preselect_allowed=true (DESTINATION_EQUIVALENT or strictly vetted compact SIGNATURE_LANDMARK)
+# may appear preselected in Story Review. Large multi-purpose cities (Paris, London, Rome,
+# New York, Tokyo, Berlin, etc.) NEVER preselect landmarks.
+#
+# §4.6 conflated pairs (91/colosseum, 395/leaning-tower-pisa, 174/duomo-florence, etc.)
+# have preselect_allowed=false until the owner decides on entity splits/merges (OD-53).
+city_country_iso3	city_name	city_geonames_id	attraction_unesco_ref	curated_slug	association_class	preselect_allowed	rationale	visitor_evidence	historical_from_year	exclusions	version	review_status
+ITA	Siena	6541466	717		DESTINATION_EQUIVALENT	true	Compact walled historic centre defines Siena	Nearly all leisure visitors spend their visit inside the historic centre	1300	transit;business;negation;from_afar	1	REVIEWED
+ITA	Assisi	6538612	990		DESTINATION_EQUIVALENT	true	Compact Franciscan hill town	Virtually all Assisi visits centre on the Basilica and historic core	1253	transit;business;negation;from_afar	1	REVIEWED
+ITA	Venice		394		DESTINATION_EQUIVALENT	true	Lagoon city is the UNESCO property	Visitors to Venice are inside the lagoon property by definition	1100	transit;airport_only;negation;from_afar	1	REVIEWED
+BEL	Bruges	2800931	996		DESTINATION_EQUIVALENT	true	Compact medieval city core	Pedestrian core comprises the primary sightseeing area	1300	transit;business;negation;from_afar	1	REVIEWED
+HRV	Dubrovnik		95	dubrovnik-old-town	DESTINATION_EQUIVALENT	true	Walled Old City is the core visit	Sightseeing visits overwhelmingly focus on the walled Old City	1400	transit;cruise_tender_only;negation;from_afar	1	REVIEWED
+CZE	Cesky Krumlov		617		DESTINATION_EQUIVALENT	true	Compact medieval river bend town	Virtually all visits occur inside the UNESCO town core	1300	transit;business;negation;from_afar	1	REVIEWED
+ESP	Toledo		379		DESTINATION_EQUIVALENT	true	Walled hilltop historic city	Visitors primarily enter the historic walled city	1200	transit;business;negation;from_afar	1	REVIEWED
+AUT	Salzburg	2766818	784		DESTINATION_EQUIVALENT	true	Compact Baroque historic centre	Leisure visits centre on the Altstadt	1600	transit;business;airport_only;negation;from_afar	1	REVIEWED
+VNM	Hoi An	1580541	948		DESTINATION_EQUIVALENT	true	Compact Ancient Town	Almost all leisure visits centre on the Ancient Town	1600	transit;business;negation;from_afar	1	REVIEWED
+LAO	Luang Prabang		479		DESTINATION_EQUIVALENT	true	Compact heritage peninsula	Nearly all visits occur in the peninsula historic zone	1500	transit;business;negation;from_afar	1	REVIEWED
+COL	Cartagena	3687247	285	cartagena-old-town	DESTINATION_EQUIVALENT	true	Walled Old City and fortifications	Leisure visits overwhelmingly centre on the walled city	1550	transit;airport_only;business;negation;from_afar	1	REVIEWED
+GTM	Antigua Guatemala	3599698	65		DESTINATION_EQUIVALENT	true	Colonial city grid	The town itself is the heritage destination	1543	transit;business;negation;from_afar	1	REVIEWED
+LKA	Galle	1246294	451		DESTINATION_EQUIVALENT	true	Historic fort old town	Sightseeing visits focus inside Galle Fort	1640	transit;business;negation;from_afar	1	REVIEWED
+TZA	Zanzibar City		173		DESTINATION_EQUIVALENT	true	Stone Town heritage core	Urban heritage visits centre on Stone Town	1800	transit;airport_only;business;negation;from_afar	1	REVIEWED
+IND	Agra		252	taj-mahal	SIGNATURE_LANDMARK	true	Overwhelming primary monument of leisure visits to Agra	Vast majority of non-business leisure itineraries to Agra visit the Taj Mahal	1653	transit;business;negation;from_afar;exterior_only	1	REVIEWED
+PER	Cusco		273		SIGNATURE_LANDMARK	false	Historic core often paired with Sacred Valley or Machu Picchu transit	Offered unselected because transit-only stays occur	1533	transit;airport_only;business;negation;from_afar	1	REVIEWED
+ITA	Rome	3169070	91	colosseum	LIKELY	false	Historic Centre of Rome and the Colosseum	Awaiting owner decision under OD-53	80	transit;business;negation;from_afar;conflated_entity	1	OWNER_DECISION_REQUIRED
+ITA	Pisa	6542122	395	leaning-tower-pisa	LIKELY	false	Piazza del Duomo and the Leaning Tower	Awaiting owner decision under OD-53	1372	transit;business;negation;from_afar;conflated_entity	1	OWNER_DECISION_REQUIRED
+ITA	Florence		174	duomo-florence	LIKELY	false	Historic Centre of Florence and the Cathedral	Awaiting owner decision under OD-53	1436	transit;business;negation;from_afar;conflated_entity	1	OWNER_DECISION_REQUIRED
+FRA	Paris		600		LIKELY	false	Historic banks of the Seine in central Paris	Offered unselected as a gentle memory prompt only	1991	transit;business;negation;from_afar	1	REVIEWED
+GBR	London		426	big-ben	LIKELY	false	Palace of Westminster on the Thames	Offered unselected only	1859	transit;business;negation;from_afar	1	REVIEWED
+GBR	London		488	tower-of-london	LIKELY	false	Historic royal fortress on the Thames	Offered unselected only	1078	transit;business;negation;from_afar	1	REVIEWED
+USA	New York		307	statue-of-liberty	LIKELY	false	Iconic monument in New York Harbor	Offered unselected only	1886	transit;business;negation;from_afar	1	REVIEWED
+DEU	Cologne		292	cologne-cathedral	LIKELY	false	Gothic cathedral beside the Rhine	Often passed through by rail without sightseeing	1880	transit;business;negation;from_afar	1	REVIEWED
+AUS	Sydney		166	sydney-opera-house	LIKELY	false	Harbourfront performing arts landmark	Business and family visits frequently skip interior tours	1973	transit;business;negation;from_afar	1	REVIEWED
