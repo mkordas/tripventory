@@ -42,7 +42,7 @@ class CountryProfileCatalogueTest {
     fun `emergency contacts require their own official service evidence`() {
         val verified = catalogue.byMapKey.values.map { it.essentials.emergency }
             .filter { it.provenance?.state == FactState.VERIFIED }
-        assertEquals(256, verified.size)
+        assertEquals(257, verified.size)
         assertTrue(verified.all { it.provenance?.sourceUrl?.startsWith("https://") == true && it.reviewDue != null })
         assertEquals("112", catalogue.byMapKey["POL"]!!.essentials.emergency.general)
         assertEquals("999", catalogue.byMapKey["BGD"]!!.essentials.emergency.general)
@@ -70,7 +70,10 @@ class CountryProfileCatalogueTest {
         assertEquals(FactState.UNKNOWN, unknown.provenance?.state)
         assertTrue(listOf(unknown.general, unknown.police, unknown.fire, unknown.ambulance).all { it == null })
         val comoros = catalogue.byMapKey["COM"]!!.essentials.emergency
-        assertEquals(FactState.UNKNOWN, comoros.provenance?.state)
+        assertEquals(FactState.VERIFIED, comoros.provenance?.state)
+        assertEquals("17", comoros.police)
+        assertEquals("18", comoros.fire)
+        assertNull(comoros.ambulance)
     }
 
     @Test

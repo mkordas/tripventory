@@ -12,7 +12,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | IANA time zones (`zone1970.tab` + curated) | 270 | 0 | 0 | 100.0% |
 | Currency (ISO 4217) | 270 | 0 | 0 | 100.0% |
 | Calling prefix (ITU E.164) | 266 | 4 | 0 | 100.0% |
-| Emergency numbers (direct official service evidence) | 256 | 7 | 7 | 97.4% |
+| Emergency numbers (direct official service evidence) | 257 | 7 | 6 | 97.8% |
 | Atlas total area (km²) | 270 | 0 | 0 | 100.0% |
 | Atlas highest point (m) | 270 | 0 | 0 | 100.0% |
 | Editorial headline & sourced fact | 270 | 0 | 0 | 100.0% |
@@ -20,11 +20,11 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | Travel safety (existing repo) | 173 | 0 | 97 | 64.1% |
 | Driving side | 261 | 9 | 0 | 100.0% |
 | Power socket reference values (not all independently verified) | 264 | 6 | 0 | 100.0% |
-| Power nominal values with direct authority | 123 | 0 | 147 | 45.6% |
+| Power nominal values with direct authority | 173 | 0 | 97 | 64.1% |
 | Measurement systems | 270 | 0 | 0 | 100.0% |
 | Official languages & script | 267 | 3 | 0 | 100.0% |
-| Entry rules — PL citizens (direct official evidence) | 245 | 0 | 25 | 90.7% |
-| Tap water guidance (direct official evidence) | 215 | 7 | 48 | 82.2% |
+| Entry rules — PL citizens (direct official evidence) | 257 | 0 | 13 | 95.2% |
+| Tap water guidance (direct official evidence) | 240 | 7 | 23 | 91.5% |
 | Card vs cash (ordinal, no fake %) | 263 | 7 | 0 | 100.0% |
 | English practicality (1–5 band) | 264 | 6 | 0 | 100.0% |
 | Destination Score v1.0 (calibrated) | 266 | 4 | 0 | 100.0% |
@@ -63,9 +63,9 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 - `IOT` (British Indian Ocean Territory): Restricted military atoll (Diego Garcia); no public tourist entry allowed.
 - `UMI` (U.S. Outlying Islands): Closed US wildlife refuges and military atolls; no public tourist access.
 
-## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 25)
+## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 13)
 
-`ABKHAZIA`, `ATA`, `ATF`, `BLZ`, `BVT`, `ESH`, `GNQ`, `HMD`, `IOT`, `IRN`, `IRQ`, `JAN_MAYEN`, `KHM`, `LBR`, `LBY`, `MKD`, `MOZ`, `NCL`, `NORTHERN_CYPRUS`, `SGS`, `SOMALILAND`, `SOUTH_OSSETIA`, `TRANSNISTRIA`, `UMI`, `VAT`
+`ABKHAZIA`, `ATA`, `ATF`, `BVT`, `ESH`, `HMD`, `IOT`, `NORTHERN_CYPRUS`, `SGS`, `SOMALILAND`, `SOUTH_OSSETIA`, `TRANSNISTRIA`, `UMI`
 
 ## Unrated Destination Scores (`UNKNOWN`, 0 / 270)
 
