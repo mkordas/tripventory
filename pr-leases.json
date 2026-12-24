@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:research-preclaim-diagnostics": {
+      "owner": "dot-fix-research-2239",
+      "expectedHead": "c472f476c15815ef1a46b6a607543b6d7c95a0b5",
+      "baseHead": "c472f476c15815ef1a46b6a607543b6d7c95a0b5",
+      "leaseUntil": "2026-12-24T22:43:36.960Z"
+    }
+  }
 }
