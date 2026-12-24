@@ -10,6 +10,8 @@ import kotlinx.serialization.json.Json
 internal data class AutoVisitLocalState(
     val consent: AutoVisitConsent? = null,
     val lastRevision: Long = 0,
+    /** A switch-on that is not finished. Until it is, its queued consent is never sent; otherwise it is taken back. */
+    val starting: AutoVisitConsent? = null,
     val needsRenewal: Boolean = false,
     val suppressedPlaceIds: Set<String> = emptySet(),
     val suggestions: List<AutoVisitSuggestion> = emptyList(),

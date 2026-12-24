@@ -190,6 +190,7 @@ class AutoVisitEngine(
 
     private suspend fun flushSafetyLocked() {
         if (!scope.isActive) return // Released: stored withdrawals belong to the account's next engine.
+        undoStartLocked()
         local.recoveryConsent?.let { recoverable ->
             // The damaged safety marker is not authority to restore collection. If the
             // primary still identifies an epoch, revoke it on the server as well.
@@ -234,6 +235,7 @@ class AutoVisitEngine(
     /** Check the live queue immediately before sending, not an earlier sync snapshot. */
     suspend fun maySendAutomatic(mutation: PendingMutation): Boolean = mutex.withLock {
         scope.isActive && local.pendingSafety.isEmpty() && requests.value.none { it.kind == WithdrawalKind.ALL } &&
+            !isUnfinishedStart(mutation) &&
             outbox.pendingById(mutation.clientMutationId) == mutation
     }
 
@@ -242,26 +244,37 @@ class AutoVisitEngine(
     private suspend fun changeConsentLocked(next: AutoVisitConsent) {
         val now = clockMs()
         val registered = next.copy(revision = maxOf(local.lastRevision + 1, now))
-        // Queue first: a consent that could not be stored for the server must not enable detection.
-        // The revision is kept even if the rest fails, so that a later withdrawal is never older than what was queued.
-        persistLocked(local.copy(lastRevision = registered.revision))
-        val queued = AutoVisitMutations.consent(outbox.newClientMutationId(), registered, now)
-        outbox.replaceMatching(listOf(queued)) { false }
         val foregroundStart = when {
             !registered.foreground -> 0L
             local.consent?.foreground != true -> now
             else -> local.foregroundStartedAtMs
         }
+        // Noted first, so that a failure or the end of the process at any later point takes the queued consent back.
+        persistLocked(local.copy(lastRevision = registered.revision, starting = registered))
         try {
-            persistLocked(local.copy(consent = registered, needsRenewal = false, foregroundStartedAtMs = foregroundStart, startRefused = false))
+            // Queued before it is stored: a consent the server cannot get must not enable detection.
+            outbox.replaceMatching(listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), registered, now))) { false }
+            persistLocked(local.copy(consent = registered, starting = null, needsRenewal = false,
+                foregroundStartedAtMs = foregroundStart, startRefused = false))
         } catch (failure: Exception) {
-            // Not switched on here, so the server must not hear of it. Nothing is sent while this lock is held.
-            runCatching { outbox.replaceMatching(emptyList()) { it.clientMutationId == queued.clientMutationId } }
+            runCatching { undoStartLocked() }
             throw failure
         }
         endSessionsLocked()
         burstRunsUntilMs = 0L
         queuedLocked()
+    }
+
+    private fun isUnfinishedStart(mutation: PendingMutation): Boolean {
+        val starting = local.starting ?: return false
+        return AutoVisitMutations.consentOf(mutation)
+            ?.let { it.epochId == starting.epochId && it.epochRevision == starting.revision && it.revokedAt == null } == true
+    }
+
+    private suspend fun undoStartLocked() {
+        if (local.starting == null) return
+        outbox.replaceMatching(emptyList(), ::isUnfinishedStart)
+        persistLocked(local.copy(starting = null))
     }
 
     // --- Lifecycle ----------------------------------------------------------------------------------------------
@@ -295,10 +308,19 @@ class AutoVisitEngine(
 
     /**
      * For a wakeup that starts the process: a withdrawal that waited for this start hides the whole consent until it is
-     * committed, and must not end what was not switched off.
+     * committed, and must not end what was not switched off. Returns the remaining consent when it could not be
+     * committed and is still hidden.
      */
-    suspend fun finishWithdrawals() {
-        if (local.pendingSafety.isNotEmpty()) runCatching { mutex.withLock { flushSafetyLocked() } }
+    suspend fun finishWithdrawals(): AutoVisitConsent? {
+        if (local.pendingSafety.isEmpty()) return null
+        return try {
+            mutex.withLock { flushSafetyLocked() }
+            null
+        } catch (cancelled: CancellationException) {
+            throw cancelled // Out of time: nothing is changed on the platform and the next wakeup tries again.
+        } catch (_: Exception) {
+            local.consent
+        }
     }
 
     fun requestResume() {

@@ -107,7 +107,10 @@ class AutoVisitWithdrawalTest {
         assertTrue(world.active(), "Travel Mode is a separate consent")
         val withoutExplore = AutoVisitWorld(backgroundScope, settings = MapSettings().also { it.map.putAll(settings.map) })
         assertFalse(withoutExplore.active(), "hidden until the withdrawal is committed")
-        withoutExplore.engine.finishWithdrawals()
+        withoutExplore.settings.failedStringWrites = { true }
+        assertNotNull(withoutExplore.engine.finishWithdrawals()?.backgroundEndsAtMs, "still hidden, but not switched off")
+        withoutExplore.settings.failedStringWrites = { false }
+        assertNull(withoutExplore.engine.finishWithdrawals())
         assertNotNull(withoutExplore.engine.tryStartBurst(), "the wakeup that started the process may go on")
         assertEquals(false, withoutExplore.engine.snapshot.value.consent?.foreground)
         assertTrue(withoutExplore.active())
@@ -238,6 +241,35 @@ class AutoVisitWithdrawalTest {
         val revoke = world.consents().last()
         assertNotNull(revoke.revokedAt)
         assertEquals(world.now, revoke.epochRevision)
+    }
+
+    @Test
+    fun aSwitchOnThatNeverFinishedIsNotSentAndTakenBack() = runTest {
+        val key = "tripventory.autovisit.v1.account-a"
+        // The very first switch-on, and one on top of a running Travel Mode.
+        for (running in listOf(false, true)) {
+            val world = AutoVisitWorld(backgroundScope)
+            if (running) world.engine.startTravelMode(TravelModeDuration.WEEK)
+            val before = world.outbox.pending()
+            world.now += 1_000
+            var writes = 0
+            // Neither the consent nor its removal can be stored, as when the process ends right after queueing.
+            world.settings.failedStringWrites = { if (it == key) writes++; writes > 1 }
+            assertFailsWith<IllegalStateException> { world.engine.setForegroundEnabled(true) }
+            world.settings.failedStringWrites = { false }
+            val leftover = (world.outbox.pending() - before.toSet()).single()
+            assertFalse(world.engine.maySendAutomatic(leftover))
+            before.forEach { assertTrue(world.engine.maySendAutomatic(it)) }
+            val next = AutoVisitWorld(backgroundScope, settings = world.settings)
+            assertFalse(next.engine.maySendAutomatic(leftover), "also after a restart")
+            next.engine.resume()
+            assertEquals(before, next.outbox.pending())
+            assertEquals(running, next.active())
+            if (running) {
+                next.engine.stopTravelMode()
+                assertTrue(next.consents().last().epochRevision > next.consents().first().epochRevision)
+            }
+        }
     }
 
     @Test
