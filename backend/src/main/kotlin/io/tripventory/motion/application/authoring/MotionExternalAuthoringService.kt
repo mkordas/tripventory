@@ -188,7 +188,7 @@ class MotionExternalAuthoringService(
         if (!MotionAuthoringLimits.topicRefPattern.matches(request.topicRef)) {
             return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid topicRef")
         }
-        if (request.idempotencyKey != null && !MotionAuthoringLimits.idempotencyKeyPattern.matches(request.idempotencyKey)) {
+        if (request.idempotencyKey?.let { !MotionAuthoringLimits.idempotencyKeyPattern.matches(it) } == true) {
             return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid idempotencyKey")
         }
         validateSubjects(request.factSubjects)?.let { return it }
@@ -262,7 +262,7 @@ class MotionExternalAuthoringService(
         if (request.expectedRevision < 1) {
             return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "expectedRevision must be >= 1")
         }
-        if (request.expectedScriptHash != null && !MotionAuthoringLimits.sha256HexPattern.matches(request.expectedScriptHash)) {
+        if (request.expectedScriptHash?.let { !MotionAuthoringLimits.sha256HexPattern.matches(it) } == true) {
             return denied(MotionAuthoringDenialCode.INVALID_REQUEST, "Invalid expectedScriptHash")
         }
         if (request.operations.isEmpty()) {
