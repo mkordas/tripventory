@@ -174,7 +174,8 @@ data class ArchiveRoadTripStopDto(
     val departureOn: String? = null,
     val distanceFromPreviousKm: Double? = null,
     val isTransit: Boolean = false,
-    val note: String? = null
+    val note: String? = null,
+    val visitTargetId: String? = null
 )
 
 @Serializable

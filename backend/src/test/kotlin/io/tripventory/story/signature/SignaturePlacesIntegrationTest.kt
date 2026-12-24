@@ -2,6 +2,16 @@ package io.tripventory.story.signature
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.intelligence.application.ProposalConfirmationService
+import io.tripventory.intelligence.application.ProposalVerificationService
+import io.tripventory.intelligence.application.ProposalSource
+import io.tripventory.intelligence.application.ProposalEdit
+import io.tripventory.intelligence.application.VisitProposal
+import io.tripventory.intelligence.application.TripProposal
+import kotlin.test.assertFailsWith
+import io.tripventory.roadtrips.application.HistoricalCityStopInput
+import io.tripventory.roadtrips.application.RoadTripService
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.api.StoryTimeDto
 import io.tripventory.shared.api.StoryVisitDraftDto
 import io.tripventory.testing.SharedPostgisContainer
@@ -39,6 +49,9 @@ class SignaturePlacesIntegrationTest {
     @Autowired private lateinit var engine: SignaturePlaceEngine
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var footprints: UserFootprintService
+    @Autowired private lateinit var roadTrips: RoadTripService
+    @Autowired private lateinit var proposals: ProposalVerificationService
+    @Autowired private lateinit var confirmation: ProposalConfirmationService
 
     @Autowired private lateinit var archive: io.tripventory.archive.application.PersonalArchiveService
 
@@ -106,6 +119,74 @@ class SignaturePlacesIntegrationTest {
         assertTrue(sienaUnescoId.toString() in fp.places.keys)
         assertTrue(sienaCityId.toString() in fp.cities.keys, "WITHIN_CITY_BOUNDARY must imply Siena city at read time")
         assertTrue(italyId.toString() in fp.territorialUnits.keys)
+    }
+
+    @Test
+    fun `pasted proposal confirms exact reviewed target once and forged choice rolls back`() {
+        val day = LocalDate.of(2020, 5, 1)
+        val staged = proposals.stage(userId, VisitProposal(sienaCityId, VisitDatePrecision.EXACT_DAY, day, day), ProposalSource.TRAVEL_NOTE).proposal
+        assertFailsWith<IllegalArgumentException> {
+            confirmation.confirm(userId, staged.id, null, ProposalEdit(visitTargetId = veniceUnescoId))
+        }
+        assertTrue(proposals.listForReview(userId).any { it.proposal.id == staged.id })
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM visit_episode WHERE user_id = ?", Int::class.java, userId))
+        confirmation.confirm(userId, staged.id, null, ProposalEdit(visitTargetId = sienaUnescoId))
+        assertEquals(sienaUnescoId, jdbc.queryForObject("SELECT geo_entity_id FROM visit_episode WHERE user_id = ?", UUID::class.java, userId))
+        val town = proposals.stage(userId, VisitProposal(veniceCityId, VisitDatePrecision.EXACT_DAY, day, day), ProposalSource.TRAVEL_NOTE).proposal
+        confirmation.confirm(userId, town.id, null) // legacy omission never opts into an attraction
+        assertEquals(setOf(sienaUnescoId, veniceCityId), jdbc.query("SELECT geo_entity_id FROM visit_episode WHERE user_id = ?", { rs, _ -> rs.getObject(1, UUID::class.java) }, userId).toSet())
+    }
+
+    @Test
+    fun `pasted trip choices bind by occurrence and invalid ordinal preserves proposal`() {
+        val day = LocalDate.of(2020, 5, 2)
+        val trip = proposals.stage(userId, TripProposal(listOf(sienaCityId, veniceCityId), TravelMode.TRAIN, day, day), ProposalSource.TRAVEL_NOTE).proposal
+        assertFailsWith<IllegalArgumentException> {
+            confirmation.confirm(userId, trip.id, null, ProposalEdit(tripStopVisitTargets = mapOf(2 to sienaUnescoId)))
+        }
+        assertTrue(proposals.listForReview(userId).any { it.proposal.id == trip.id })
+        val id = confirmation.confirm(userId, trip.id, null, ProposalEdit(tripStopVisitTargets = mapOf(0 to sienaUnescoId, 1 to veniceCityId)))
+        val saved = roadTrips.get(userId, id)
+        assertEquals(listOf(sienaCityId, veniceCityId), saved.cityStops.map { it.geoEntityId })
+        assertEquals(listOf(sienaUnescoId, null), saved.cityStops.map { it.visitTargetId })
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM visit_episode WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
+    fun `road trip reviewed visit is one occurrence and survives reorder, archive and scoped lookup`() {
+        val day = LocalDate.of(2020, 5, 1)
+        val trip = roadTrips.createHistorical(userId, null, day, day, listOf(
+            HistoricalCityStopInput(sienaCityId, arrivalOn = day, visitTargetId = sienaUnescoId),
+            HistoricalCityStopInput(veniceCityId, arrivalOn = day, transit = true),
+            HistoricalCityStopInput(sienaCityId, arrivalOn = day, visitTargetId = sienaCityId)
+        ), null, TravelMode.TRAIN)
+        val first = trip.cityStops[0]
+        val transit = trip.cityStops[1]
+        val last = trip.cityStops[2]
+        assertEquals(sienaCityId, first.geoEntityId)
+        assertEquals(sienaUnescoId, first.visitTargetId)
+        assertNull(last.visitTargetId)
+        val fp = footprints.footprint(userId)
+        assertEquals(1, fp.places.getValue(sienaUnescoId.toString()).size)
+        assertTrue(sienaCityId.toString() in fp.cities)
+        assertEquals(setOf(sienaUnescoId), footprints.presentAmong(userId, listOf(sienaUnescoId, veniceUnescoId)))
+        val exported = archive.exportArchive(userId)
+        assertEquals(sienaUnescoId.toString(), exported.trips.single().stops.first().visitTargetId)
+        assertTrue(exported.visits.isEmpty(), "Trip stop credit must not write a second visit episode")
+        val reordered = roadTrips.updateHistorical(userId, trip.id, null, day, day, listOf(
+            HistoricalCityStopInput(sienaCityId, stopId = last.id, arrivalOn = day),
+            HistoricalCityStopInput(veniceCityId, stopId = transit.id, arrivalOn = day, transit = true),
+            HistoricalCityStopInput(sienaCityId, stopId = first.id, arrivalOn = day)
+        ), null, TravelMode.TRAIN)
+        assertEquals(listOf(last.id, transit.id, first.id), reordered.cityStops.map { it.id })
+        assertEquals(listOf(null, null, sienaUnescoId), reordered.cityStops.map { it.visitTargetId })
+        assertEquals(trip.distanceKm, reordered.distanceKm)
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            roadTrips.updateHistorical(userId, trip.id, null, day, day, listOf(
+                HistoricalCityStopInput(sienaCityId, stopId = first.id, visitTargetId = veniceUnescoId)
+            ), null, TravelMode.TRAIN)
+        }
+        assertEquals(reordered.cityStops, roadTrips.get(userId, trip.id).cityStops)
     }
 
     @Test

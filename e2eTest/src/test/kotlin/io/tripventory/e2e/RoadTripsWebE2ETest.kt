@@ -39,6 +39,64 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `reviewed road trip stop preserves route city and explicit credited place`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
+        page.selectDate("road-trip-dates", "2025-03-08")
+        var tripId: String? = null
+        val expected = mutableListOf<Pair<String, String>>()
+        for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
+            val result = httpClient.send(backendRequest("/api/v1/places?query=$city&type=CITY").GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString())
+            assertEquals(200, result.statusCode())
+            val cityId = com.google.gson.JsonParser.parseString(result.body()).asJsonArray
+                .map { it.asJsonObject }.single { it.get("name").asString == city }.get("geoEntityId").asString
+            page.fillCompose("Search a place you visited", city)
+            val previousId = tripId
+            val persisted = page.waitForResponse({ response ->
+                response.request().method() == (if (previousId == null) "POST" else "PUT") &&
+                    URI.create(response.url()).path == (if (previousId == null) "/api/v1/road-trips/historical"
+                        else "/api/v1/road-trips/$previousId/historical")
+            }) {
+                // Capture the real city choice and allow lookup before the automatic save.
+                page.locator("#road-trip-city-option-$cityId").clickComposeAndDismiss()
+            }
+            assertTrue(persisted.ok())
+            val saved = com.google.gson.JsonParser.parseString(persisted.text()).asJsonObject
+            tripId = saved.get("id").asString
+            val banner = page.locator("[id^='city-equivalent-$cityId-']")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(banner).containsText("Just the town")
+            val actualStop = saved.getAsJsonArray("cityStops").last().asJsonObject
+            assertEquals(cityId, actualStop.get("geoEntityId").asString)
+            val target = actualStop.get("visitTargetId").asString
+            assertTrue(target != cityId, "A reviewed equivalent must be credited instead of the route city")
+            if (!justTown) {
+                expected += cityId to target
+                captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner)
+            } else {
+                val changed = page.waitForResponse({ response ->
+                    response.request().method() == "PUT" &&
+                        URI.create(response.url()).path == "/api/v1/road-trips/$tripId/historical"
+                }) { banner.locator("[id^='city-equivalent-toggle-$cityId-']").clickComposeInMainList() }
+                assertTrue(changed.ok())
+                expected += cityId to cityId
+            }
+        }
+        val savedId = checkNotNull(tripId)
+        val finished = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && URI.create(response.url()).path == "/api/v1/road-trips/$savedId/historical"
+        }) { page.locator("#road-trip-done").clickComposeInMainList(minimumStableMillis = 350L) }
+        assertTrue(finished.ok())
+        val persisted = com.google.gson.JsonParser.parseString(finished.text()).asJsonObject.getAsJsonArray("cityStops")
+        assertEquals(expected, persisted.map { row ->
+            val stop = row.asJsonObject
+            val cityId = stop.get("geoEntityId").asString
+            cityId to (stop.get("visitTargetId")?.takeUnless { it.isJsonNull }?.asString ?: cityId)
+        })
+    }
+
+    @Test
     @Tag("smoke")
     fun `a past trip added while the server is unreachable waits to sync and can be discarded`() = withFailureArtifact {
         page.route("**/api/v1/road-trips/historical") { route ->

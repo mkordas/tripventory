@@ -72,19 +72,13 @@ internal fun WrappedValue.format(strings: UiStrings): String = when (this) {
     is WrappedValue.Progress -> strings.text(UiTextWrapped.PROGRESS, strings.integer(collected.toLong()), strings.integer(total.toLong()))
 }
 
-private fun flightCountForm(strings: UiStrings, count: Long): String = when {
-    count == 1L -> ".one"
-    strings.language.code == "pl" && count % 10 in 2L..4L && count % 100 !in 12L..14L -> ".few"
-    strings.language.code == "pl" -> ".many"
-    else -> ""
-}
 
 private fun countedLabel(strings: UiStrings, key: String, count: Long): String =
-    strings.text(if (key == "wrapped.note.flights") key + flightCountForm(strings, count) else key, strings.integer(count))
+    strings.text(if (key == "wrapped.note.flights") key + io.tripventory.compose.countNounForm(strings.language.code, count) else key, strings.integer(count))
 
 private fun WrappedLine.displayLabel(strings: UiStrings): String {
     val count = value as? WrappedValue.Count
-    return strings.text(if (labelKey == "wrapped.line.flights" && count != null) labelKey + flightCountForm(strings, count.value) else labelKey)
+    return strings.text(if (labelKey == "wrapped.line.flights" && count != null) labelKey + io.tripventory.compose.countNounForm(strings.language.code, count.value) else labelKey)
 }
 
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(

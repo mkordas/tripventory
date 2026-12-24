@@ -75,7 +75,7 @@ internal fun rememberManualCityEquivalentChoice(
 }
 
 @Composable
-internal fun ManualCityEquivalentControl(cityName: String, choice: ManualCityEquivalentChoice, enabled: Boolean) {
+internal fun ManualCityEquivalentControl(cityName: String, choice: ManualCityEquivalentChoice, enabled: Boolean, occurrenceSuffix: String = "") {
     val strings = LocalUiStrings.current
     when (val resolution = choice.resolution) {
         ManualCityEquivalent.None -> Unit
@@ -88,7 +88,7 @@ internal fun ManualCityEquivalentControl(cityName: String, choice: ManualCityEqu
                     modifier = Modifier.testTag("manual-equivalent-historical"),
                 )
             } else {
-                CityEquivalentBanner(cityName, resolution.equivalent, choice.justTheTown, choice.toggleTown, enabled = enabled)
+                CityEquivalentBanner(cityName, resolution.equivalent, choice.justTheTown, choice.toggleTown, enabled = enabled, occurrenceSuffix = occurrenceSuffix)
             }
         }
         ManualCityEquivalent.Loading, ManualCityEquivalent.Unavailable -> Column(
@@ -103,10 +103,10 @@ internal fun ManualCityEquivalentControl(cityName: String, choice: ManualCityEqu
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(enabled = enabled, onClick = choice.toggleTown, modifier = Modifier.testTag("manual-equivalent-town")) {
+                TextButton(enabled = enabled, onClick = choice.toggleTown, modifier = Modifier.testTag("manual-equivalent-town$occurrenceSuffix")) {
                     Text(strings.text(if (choice.justTheTown) UiTextStory.REVIEW_SHOW_ATTRACTION else UiTextStory.REVIEW_JUST_THE_TOWN))
                 }
-                if (!loading) TextButton(enabled = enabled, onClick = choice.retry, modifier = Modifier.testTag("manual-equivalent-retry")) {
+                if (!loading) TextButton(enabled = enabled, onClick = choice.retry, modifier = Modifier.testTag("manual-equivalent-retry$occurrenceSuffix")) {
                     Text(strings.text(UiText.STATE_RETRY))
                 }
             }

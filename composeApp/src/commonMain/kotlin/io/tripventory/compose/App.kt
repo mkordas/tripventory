@@ -299,6 +299,8 @@ fun App(
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
+    val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
+    val briefingMutations by controller.briefingMutations.collectAsState()
     val dashboardState by controller.dashboard.collectAsState()
     val firstAtlasDismissedState = remember(accountNamespace) {
         mutableStateOf(preferences.getBoolean("tripventory.first_atlas.dismissed.$accountNamespace", false))
@@ -370,7 +372,8 @@ fun App(
         }
         if (route.destination() == target.destination() && route != target &&
             (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
-                (route is AppRoute.Explore && target is AppRoute.Explore))
+                ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
+                    (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
             mainListState.requestScrollToItem(0)
         }
@@ -491,6 +494,8 @@ fun App(
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
         flightHistoryAvailability = flightHistoryAvailability,
+        briefingAccessAllowed = briefingAccessAllowed,
+        briefingMutations = briefingMutations,
         googleAuthProvider = googleAuthProvider,
         locationRecorder = locationRecorder,
         logbookMemory = logbookMemory,

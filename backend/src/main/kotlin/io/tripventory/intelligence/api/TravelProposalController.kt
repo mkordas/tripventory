@@ -16,6 +16,9 @@ import io.tripventory.intelligence.application.TripProposal
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import io.tripventory.intelligence.application.VisitProposal
 import io.tripventory.shared.api.ConfirmProposalRequestDto
+import io.tripventory.shared.api.CityEquivalentDto
+import io.tripventory.roadtrips.application.RoadTripCityEquivalentLookup
+import org.springframework.beans.factory.ObjectProvider
 import io.tripventory.shared.api.ParseTravelTextRequestDto
 import io.tripventory.shared.api.ParseTravelTextResponseDto
 import io.tripventory.shared.api.ProposalConfirmedDto
@@ -44,7 +47,8 @@ class TravelProposalController(
     private val confirmation: ProposalConfirmationService,
     private val flightLookup: ProposalFlightLookupService,
     private val catalogue: JdbcStagedProposalRepository,
-    private val currentUser: CurrentUserProvider
+    private val currentUser: CurrentUserProvider,
+    private val cityEquivalents: ObjectProvider<RoadTripCityEquivalentLookup>? = null
 ) {
     @GetMapping("/travel-text/status")
     fun status() = TravelParserStatusDto(
@@ -97,7 +101,9 @@ class TravelProposalController(
             destinationAirportId = request.destinationAirportId?.let(::uuid),
             departureTime = request.departureTime, arrivalTime = request.arrivalTime, flightNumber = request.flightNumber, year = request.year,
             arrivalDate = request.arrivalDate?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } },
-            date = request.date?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } }
+            date = request.date?.let { try { LocalDate.parse(it) } catch (error: java.time.DateTimeException) { throw IllegalArgumentException("Use the date format YYYY-MM-DD") } },
+            visitTargetId = request.visitTargetId?.let(::uuid),
+            tripStopVisitTargets = request.tripStopVisitTargets.mapValues { uuid(it.value) }
         )
         return ProposalConfirmedDto(confirmation.confirm(currentUser.requireUserId(), id, passenger, edit).toString())
     }
@@ -110,7 +116,19 @@ class TravelProposalController(
 
     private fun toDtos(reviews: List<ProposalReview>): List<StagedProposalDto> {
         val labels = catalogue.placeLabels(reviews.flatMap { placeIds(it.proposal.details) })
-        return reviews.map { toDto(it, labels) }
+        val candidates = reviews.flatMap { review ->
+            when (val details = review.proposal.details) {
+                is FlightProposal -> emptyList()
+                is VisitProposal -> listOf(details.geoEntityId)
+                is TripProposal -> details.cityIds
+            }
+        }.distinct()
+        val cityTypes = catalogue.canonicalEntityTypes(candidates.toSet())
+        val cities = candidates.filter { cityTypes[it] == "CITY" }
+        val mapped = if (cities.isEmpty()) emptyMap() else
+            cityEquivalents?.getIfAvailable()?.lookupCityEquivalents(cities).orEmpty()
+                .groupBy { it.cityGeoEntityId }.mapNotNull { (id, entries) -> entries.singleOrNull()?.let { id to it } }.toMap()
+        return reviews.map { toDto(it, labels, mapped) }
     }
 
     private fun options(airportId: UUID) =
@@ -122,7 +140,7 @@ class TravelProposalController(
         is TripProposal -> d.cityIds
     }
 
-    private fun toDto(review: ProposalReview, labels: Map<UUID, String>): StagedProposalDto {
+    private fun toDto(review: ProposalReview, labels: Map<UUID, String>, mapped: Map<String, CityEquivalentDto>): StagedProposalDto {
         val proposal = review.proposal
         val (type, places) = when (val d = proposal.details) {
             is FlightProposal -> "FLIGHT_PROPOSAL" to listOf(d.originAirportId, d.destinationAirportId)
@@ -152,7 +170,10 @@ class TravelProposalController(
             } == true,
             needsPassengerNameConfirmation = proposal.needsPassengerNameConfirmation,
             passengerNameVerdict = proposal.bookingPassengerNameVerdict?.name,
-            overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString)
+            overlappingActivityIds = review.overlappingActivityIds.map(UUID::toString),
+            cityEquivalents = if (details is FlightProposal) emptyMap() else places.mapIndexedNotNull { index, id ->
+                mapped[id.toString()]?.let { index to it }
+            }.toMap()
         )
     }
 }

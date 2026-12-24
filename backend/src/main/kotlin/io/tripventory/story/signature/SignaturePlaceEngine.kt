@@ -21,9 +21,9 @@ import java.util.UUID
 class SignaturePlaceEngine(
     private val loader: SignaturePlaceCatalogLoader,
     private val jdbc: JdbcTemplate
-) : StorySignaturePlacesPort {
+) : StorySignaturePlacesPort, io.tripventory.roadtrips.application.RoadTripCityEquivalentLookup {
 
-    fun lookupCityEquivalents(cityIds: Collection<UUID>): List<CityEquivalentDto> {
+    override fun lookupCityEquivalents(cityIds: Collection<UUID>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         val idArray = cityIds.distinct().toTypedArray()
         val mappedByRef = loader.equivalentsByUnescoRef

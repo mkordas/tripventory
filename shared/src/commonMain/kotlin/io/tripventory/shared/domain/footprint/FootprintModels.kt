@@ -51,6 +51,8 @@ data class TripStopFact(
     /** Explicit mode and immediate preceding confirmed city stop of the same completed trip; never guessed from dates. */
     val travelMode: io.tripventory.shared.domain.TravelMode? = null,
     val previousStopId: String? = null,
+    /** Explicitly reviewed attraction credited by this stop; route and arrival identity remain [entityId]. */
+    val visitEntityId: String? = null,
 )
 
 /** Directed recorded travel between two consecutive non-transit city stops. No claims about intermediate stops. */

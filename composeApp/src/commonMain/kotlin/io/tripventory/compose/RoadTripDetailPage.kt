@@ -84,7 +84,8 @@ internal fun RoadTripDetailPage(
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
     var shareText by remember(tripId) { mutableStateOf<String?>(null) }
     var stayRevision by remember(tripId) { mutableStateOf(0) }
-    var stopSummaries by remember(tripId) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
+    var stopSummaries by remember(tripId, accountNamespace) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
+    var creditedPlaceNames by remember(tripId, accountNamespace) { mutableStateOf<Map<String, String>>(emptyMap()) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val saveFile = rememberSaveTextFile()
@@ -120,10 +121,13 @@ internal fun RoadTripDetailPage(
             val catalogue = placeCatalogue
             if (catalogue == null || trip.cityStops.isEmpty()) {
                 stopSummaries = emptyMap()
+                creditedPlaceNames = emptyMap()
             } else {
-                val entries = cancellableRunCatching { catalogue.findByIds(trip.cityStops.map { it.geoEntityId }.toSet()) }
+                val entries = cancellableRunCatching { catalogue.findByIds(trip.cityStops.flatMap { listOfNotNull(it.geoEntityId, it.visitTargetId) }.toSet()) }
                     .getOrDefault(emptyList())
                 stopSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
+                creditedPlaceNames = entries.filter { it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
+                    .associate { it.geoEntityId to it.name }
             }
         }
         SelectionContainer {
@@ -226,6 +230,14 @@ internal fun RoadTripDetailPage(
                                             legs.getOrNull(index - 1)?.let { "+${strings.decimal(it, 0)} km" }
                                         ).joinToString(" · ")
                                         if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    stop.visitTargetId?.takeUnless { it == stop.geoEntityId || stop.transit }?.let { targetId ->
+                                        val label = creditedPlaceNames[targetId] ?: strings.text(io.tripventory.compose.story.UiTextStory.REVIEW_SHOW_ATTRACTION)
+                                        if (onOpenPlace != null) TextButton(
+                                            onClick = { onOpenPlace(targetId) },
+                                            modifier = Modifier.testTag("road-trip-credited-place-$index")
+                                        ) { Text(label, maxLines = 2) }
+                                        else creditedPlaceNames[targetId]?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                                     }
                                 }
                             }

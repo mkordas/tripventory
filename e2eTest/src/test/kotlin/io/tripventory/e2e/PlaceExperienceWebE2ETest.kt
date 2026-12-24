@@ -560,4 +560,101 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#sightach-load-failed")).hasCount(0)
         assertThat(page.locator("#sightach-prep-hint")).hasCount(0)
     }
+
+    @Test
+    @Tag("smoke")
+    fun `smart alternatives chips navigate to canonical place and hide when empty`() = withFailureArtifact {
+        verifySmartAlternatives(phone = false) {
+            captureEvidence("place-experience-alternatives-wide")
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `smart alternatives chips wrap cleanly on phone`() = withFailureArtifact {
+        verifySmartAlternatives(phone = true) {
+            captureEvidence("place-experience-alternatives-phone")
+        }
+    }
+
+    private fun verifySmartAlternatives(phone: Boolean, capture: () -> Unit) {
+        val eiffelId = "e2a21283-f9b7-26e7-864c-b426d39a2a7e"
+        val tajId = "a494e8bb-5f78-b203-ff89-cfa334def8c9"
+        val colosseumId = "a1a0a188-efdc-6a1d-2abe-b9980c45fb1c"
+        page.route("**/api/v1/places/*/experience") { route ->
+            if (!route.request().url().contains(colosseumId)) {
+                route.fallback()
+                return@route
+            }
+            val real = route.fetch()
+            val json = JsonParser.parseString(real.text()).asJsonObject
+            val alternatives = com.google.gson.JsonArray().apply {
+                add(com.google.gson.JsonObject().apply {
+                    addProperty("targetAttractionId", eiffelId)
+                    addProperty("targetName", "Eiffel Tower")
+                    addProperty("reason", "EASIER_BOOKING")
+                    addProperty("note", "Same-day tickets available")
+                    add("sourceUrls", com.google.gson.JsonArray().apply { add("https://www.toureiffel.paris/en") })
+                    addProperty("verifiedOn", "2026-12-01")
+                    addProperty("stale", false)
+                })
+                add(com.google.gson.JsonObject().apply {
+                    addProperty("targetAttractionId", tajId)
+                    addProperty("targetName", "Taj Mahal")
+                    addProperty("reason", "LOWER_CROWDS")
+                    addProperty("note", "Quiet at sunrise")
+                    add("sourceUrls", com.google.gson.JsonArray().apply { add("https://www.tajmahal.gov.in/") })
+                    addProperty("verifiedOn", "2026-12-01")
+                    addProperty("stale", false)
+                })
+            }
+            json.add("alternatives", alternatives)
+            route.fulfill(
+                com.microsoft.playwright.Route.FulfillOptions()
+                    .setResponse(real)
+                    .setBody(json.toString()),
+            )
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore/$colosseumId")
+            val section = page.locator("#place-experience-alternatives")
+            section.waitFor()
+            frameEvidence(section, phone)
+            val eiffelChip = page.locator("#place-experience-alternative-$eiffelId")
+            val tajChip = page.locator("#place-experience-alternative-$tajId")
+            assertThat(eiffelChip).isVisible()
+            assertThat(eiffelChip).containsText("Eiffel Tower")
+            assertThat(eiffelChip).containsText("Easier booking")
+            assertThat(eiffelChip).containsText("Same-day tickets available")
+            assertThat(tajChip).isVisible()
+            val viewportWidth = requireNotNull(page.viewportSize()).width.toDouble()
+            val eiffelBox = checkNotNull(eiffelChip.boundingBox())
+            val tajBox = checkNotNull(tajChip.boundingBox())
+            assertTrue(eiffelBox.height >= 47.5, "Expected >= 48dp touch height, got ${eiffelBox.height}")
+            assertTrue(tajBox.height >= 47.5, "Expected >= 48dp touch height, got ${tajBox.height}")
+            assertTrue(eiffelBox.x + eiffelBox.width <= viewportWidth + 1.0)
+            assertTrue(tajBox.x + tajBox.width <= viewportWidth + 1.0)
+            assertTrue(kotlin.math.abs(eiffelBox.width - tajBox.width) <= 2.0, "Alternative cards use equal responsive widths")
+            if (phone) {
+                assertTrue(kotlin.math.abs(eiffelBox.x - tajBox.x) <= 2.0)
+                assertTrue(tajBox.y >= eiffelBox.y + eiffelBox.height - 1.0)
+            } else {
+                assertTrue(kotlin.math.abs(eiffelBox.y - tajBox.y) <= 2.0)
+                assertTrue(tajBox.x >= eiffelBox.x + eiffelBox.width - 1.0)
+            }
+            capture()
+            val eiffelDetailResponse = page.waitForResponse(
+                { it.url().endsWith("/api/v1/places/$eiffelId/experience") && it.request().method() == "GET" },
+                { eiffelChip.clickComposeInMainList() },
+            )
+            assertTrue(eiffelDetailResponse.ok(), "Expected 200 experience guide for $eiffelId, got ${eiffelDetailResponse.status()}")
+            page.waitForCondition { page.url().endsWith("#/explore/$eiffelId") }
+            assertThat(page.locator("#entity-name")).hasText("Eiffel Tower")
+            assertThat(page.locator("#place-experience-card")).isVisible()
+            assertThat(page.locator("#place-experience-alternatives")).hasCount(0)
+        } finally {
+            page.unroute("**/api/v1/places/*/experience")
+        }
+    }
 }

@@ -150,7 +150,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         jdbc.query(
             """
             SELECT s.id, s.road_trip_id, s.ordinal, s.city_geo_entity_id, g.canonical_name AS city_name,
-                   s.arrival_on, s.departure_on, s.is_transit, s.note
+                   s.arrival_on, s.departure_on, s.is_transit, s.note, s.visit_geo_entity_id
               FROM road_trip_city_stop s
               LEFT JOIN geo_entity g ON g.id = s.city_geo_entity_id
              WHERE s.user_id = ?
@@ -166,7 +166,8 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
                     arrivalOn = rs.getDate("arrival_on")?.toLocalDate()?.toString(),
                     departureOn = rs.getDate("departure_on")?.toLocalDate()?.toString(),
                     isTransit = rs.getBoolean("is_transit"),
-                    note = rs.getString("note")
+                    note = rs.getString("note"),
+                    visitTargetId = rs.getString("visit_geo_entity_id")
                 )
             },
             userId

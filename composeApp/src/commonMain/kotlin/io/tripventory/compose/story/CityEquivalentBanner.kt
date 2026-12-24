@@ -28,11 +28,12 @@ internal fun CityEquivalentBanner(
     justTheTown: Boolean,
     onToggleJustTheTown: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    occurrenceSuffix: String = ""
 ) {
     val strings = LocalUiStrings.current
     Row(
-        modifier = modifier.fillMaxWidth().testTag("city-equivalent-${equivalent.cityGeoEntityId}"),
+        modifier = modifier.fillMaxWidth().testTag("city-equivalent-${equivalent.cityGeoEntityId}$occurrenceSuffix"),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -46,7 +47,7 @@ internal fun CityEquivalentBanner(
             TextButton(
                 onClick = onToggleJustTheTown,
                 enabled = enabled,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("city-equivalent-toggle-${equivalent.cityGeoEntityId}")
+                modifier = Modifier.heightIn(min = 48.dp).testTag("city-equivalent-toggle-${equivalent.cityGeoEntityId}$occurrenceSuffix")
             ) {
                 Text(
                     text = if (justTheTown) strings.text(UiTextStory.REVIEW_SHOW_ATTRACTION)

@@ -353,6 +353,7 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         val trophy = page.locator("#world-reveal-trophy-card").first()
         frameRevealTarget(trophy)
         assertThat(trophy).containsText("UNESCO")
+        assertThat(trophy).containsText("Collected 3 · Goal 1")
         captureEvidence("travel-story-reveal-phone")
         frameRevealTarget(page.locator("#world-reveal-explore-map"))
         frameRevealTarget(page.locator("#world-reveal-tell-another"))

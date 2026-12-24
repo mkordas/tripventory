@@ -258,7 +258,7 @@ class TravelRevealEvaluator(
         /** Collects all entity IDs referenced by [facts] so footprint loading remains `O(U)`. */
         fun touchedIds(facts: UserFootprintFacts): Set<String> = buildSet {
             facts.flights.forEach { add(it.departureAirportId); add(it.arrivalAirportId) }
-            facts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add) }
+            facts.stops.forEach { add(it.entityId); it.selectedTerritorialUnitId?.let(::add); it.visitEntityId?.let(::add) }
             facts.visits.forEach { add(it.entityId); addAll(it.allSelectedTerritorialUnitIds) }
         }
     }

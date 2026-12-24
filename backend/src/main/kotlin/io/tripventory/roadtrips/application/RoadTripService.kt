@@ -29,7 +29,11 @@ data class HistoricalCityStopInput(
     val departureOn: LocalDate? = null,
     val note: String? = null,
     /** Just passing through: the stop is kept on the trip, but its country is not counted as visited. */
-    val transit: Boolean = false
+    val transit: Boolean = false,
+    /** Stable identifier of an existing occurrence, not a city-level key. */
+    val stopId: UUID? = null,
+    /** Explicit city means town-only; an omitted target preserves a known existing occurrence. */
+    val visitTargetId: UUID? = null
 )
 
 data class RoadTripCityStop(
@@ -44,7 +48,8 @@ data class RoadTripCityStop(
     val transit: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val countryCodes: List<String> = emptyList()
+    val countryCodes: List<String> = emptyList(),
+    val visitTargetId: UUID? = null
 )
 
 data class RoadTripTrackPoint(
@@ -110,7 +115,8 @@ private val ROAD_TRIP_STOP_TYPES = setOf("CITY", "AIRPORT")
 class RoadTripService(
     private val repository: RoadTripRepository,
     private val timelineLock: io.tripventory.common.UserTimelineLock,
-    private val countries: io.tripventory.countries.application.CountryCatalogService
+    private val countries: io.tripventory.countries.application.CountryCatalogService,
+    private val signaturePlaces: RoadTripCityEquivalentLookup? = null
 ) {
     @Transactional
     fun createHistorical(
@@ -129,6 +135,8 @@ class RoadTripService(
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
         val cityRows = loadAndRequireCities(cityStops)
+        require(cityStops.none { it.stopId != null }) { "New trip stops cannot reference existing stops" }
+        val resolvedStops = resolveVisitTargets(cityStops, startsOn)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
         val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
 
@@ -143,7 +151,7 @@ class RoadTripService(
             id, userId, activityId, resolvedTitle, isCustomTitle(title), travelMode,
             startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes
         )
-        repository.insertCityStops(id, userId, cityStops)
+        repository.insertCityStops(id, userId, resolvedStops)
         return get(userId, id, languageTag = languageTag)
     }
 
@@ -171,6 +179,9 @@ class RoadTripService(
 
         val (activityId, captureMode) = repository.lockHistoricalTrip(tripId, userId) ?: throw NotFoundException("Road trip was not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
+        val previous = repository.findCityStops(userId, tripId, "en", "en")
+        val reconciled = RoadTripVisitTargetPolicy.preserveOccurrences(cityStops, previous)
+        val resolvedStops = resolveVisitTargets(reconciled, startsOn)
 
         if (schedule?.range != null) requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         repository.updateHistoricalActivity(activityId, userId, travelMode, schedule?.range?.startEpochMillis, schedule?.range?.endEpochMillis)
@@ -179,7 +190,7 @@ class RoadTripService(
             startsOn, endsOn, schedule?.startTime, schedule?.endTime, schedule?.zone?.id, notes
         )
         repository.deleteCityStops(tripId, userId)
-        repository.insertCityStops(tripId, userId, cityStops)
+        repository.insertCityStops(tripId, userId, resolvedStops)
         return get(userId, tripId, languageTag = languageTag)
     }
 
@@ -205,6 +216,19 @@ class RoadTripService(
             require(stop.arrivalOn == null || stop.departureOn == null || !stop.departureOn.isBefore(stop.arrivalOn)) {
                 "City departure must not be before arrival"
             }
+        }
+    }
+
+    private fun resolveVisitTargets(stops: List<HistoricalCityStopInput>, startsOn: LocalDate?): List<HistoricalCityStopInput> {
+        val requestedCities = stops.filter { it.visitTargetId != null && it.visitTargetId != it.geoEntityId }
+            .map { it.geoEntityId }
+        val reviewed = if (requestedCities.isEmpty()) emptyList() else requireNotNull(signaturePlaces) {
+            "Reviewed attraction lookup is unavailable"
+        }.lookupCityEquivalents(requestedCities)
+        return stops.map { stop ->
+            stop.copy(visitTargetId = RoadTripVisitTargetPolicy.resolve(
+                stop.geoEntityId, stop.visitTargetId, stop.transit, stop.arrivalOn, stop.departureOn, startsOn, reviewed
+            ))
         }
     }
 

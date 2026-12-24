@@ -559,7 +559,11 @@ private fun TrophiesRevealSection(trophies: List<RevealTrophyDto>, strings: UiSt
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = "${trophy.collected} / ${trophy.threshold}",
+                            text = strings.text(
+                                UiTextImportCleanup.WORLD_REVEAL_TROPHY_PROGRESS,
+                                strings.integer(trophy.collected.toLong()),
+                                strings.integer(trophy.threshold.toLong()),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

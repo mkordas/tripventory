@@ -56,6 +56,9 @@ import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
 import io.tripventory.shared.api.IcsPreviewRequestDto
 import io.tripventory.shared.api.ImportRevealDto
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.PlaceImpactDto
+import io.tripventory.shared.api.PlaceImpactPlaceRequestDto
+import io.tripventory.shared.api.PlaceImpactRequestDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.EntityDetailDto
@@ -89,6 +92,8 @@ interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null
+    /** Read-only what this selected place would unlock; null when the API is not configured. */
+    suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
@@ -210,6 +215,23 @@ class KtorTravelDataApi(
 
     override suspend fun achievements(): AchievementsDto? = call { token ->
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
+    }
+
+    override suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String>): PlaceImpactDto? = call { token ->
+        http.post("$baseUrl/api/v1/achievements/place-impact") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(
+                PlaceImpactRequestDto(
+                    places = listOf(
+                        PlaceImpactPlaceRequestDto(
+                            placeId = placeId,
+                            countryGeoEntityIds = countryGeoEntityIds.toList().ifEmpty { null },
+                        )
+                    )
+                )
+            )
+        }.body()
     }
 
     override suspend fun countryReasons(): List<CountryReasonsDto> = call { token ->

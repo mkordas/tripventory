@@ -725,6 +725,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val counter = page.locator("#explore-counter-line")
+        // Catalogue rows can arrive before account-specific Want/Inked state.
+        // Compare the same authoritative counter state before and after each layer toggle.
+        assertThat(counter).containsText("Inked ")
         val before = counter.textContent()
         // The row tag gains a suffix when asynchronous artwork finishes. Compare the
         // ordered canonical identities atomically, not that presentation-only state.
