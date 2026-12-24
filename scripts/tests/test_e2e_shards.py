@@ -25,7 +25,12 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('"journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }', gradle)
         self.assertIn('val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra', gradle)
-        self.assertIn('val smokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
+        self.assertIn('val legacyJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
+        self.assertIn('val smokeJourneys = legacyJourneys - smokeDiscoveryExtra.toSet()', gradle)
+        discovery_extra = re.search(r'val smokeDiscoveryExtra = listOf\(([^)]*)\)', gradle)
+        self.assertIsNotNone(discovery_extra)
+        discovery_moved = re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', discovery_extra.group(1))
+        self.assertEqual(["QuickCaptureWebE2ETest"], discovery_moved)
         extra = re.search(r'val smokeExploreExtra = listOf\(([^)]*)\)', gradle)
         self.assertIsNotNone(extra)
         moved = re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', extra.group(1))
@@ -41,9 +46,11 @@ class E2EShardsTest(unittest.TestCase):
                                                   "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"}
         self.assertTrue(set(moved).isdisjoint(groups["explore"] | groups["flights"] | groups["wrapped"]))
         explore = groups["explore"] | set(moved)
-        journeys = groups["flights"] | groups["wrapped"]
+        self.assertTrue(set(discovery_moved) <= groups["flights"] | groups["wrapped"])
+        journeys = (groups["flights"] | groups["wrapped"]) - set(discovery_moved)
         production = [explore, journeys, universe - explore - journeys]
         self.assertEqual(universe, set.union(*production))
+        self.assertTrue(set(discovery_moved) <= production[2])
         self.assertEqual(len(universe), sum(map(len, production)))
         self.assertTrue(groups["places"] - set(moved) <= production[2])
         self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[2])

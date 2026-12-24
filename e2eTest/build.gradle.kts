@@ -80,7 +80,12 @@ tasks.test {
     val smokeExploreExtra = listOf("CandidatePreviewWebE2ETest", "ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest")
         .map { "io.tripventory.e2e.$it" }
     val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra
-    val smokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
+    // Quick Capture ran 62–66s on the Journeys worker in two hosted runs.
+    // Discovery finished earlier; move only this complete class, not its tests.
+    val smokeDiscoveryExtra = listOf("QuickCaptureWebE2ETest").map { "io.tripventory.e2e.$it" }
+    val legacyJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }
+    require(legacyJourneys.containsAll(smokeDiscoveryExtra))
+    val smokeJourneys = legacyJourneys - smokeDiscoveryExtra.toSet()
     require(smokeExplore.distinct().size == smokeExplore.size && smokeExplore.intersect(smokeJourneys.toSet()).isEmpty()) {
         "Production smoke shards must not overlap"
     }
