@@ -101,6 +101,51 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `standalone places and flights are visible and individually removable before consent`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/story")
+        page.locator("#story-transcript-input").waitFor()
+        page.fillCompose("Your travel story", "I visited Siena in 1994 and flew KRK to FRA in 2019, separately.",
+            testTagOverride = "story-transcript-input")
+        page.locator("#story-reconstruct-btn").clickFocusedStoryControl()
+        val standalone = page.locator("#story-standalone-records")
+        standalone.waitFor()
+        val visit = standalone.locator("#story-visit-row-sv-1")
+        val flight = standalone.locator("#story-flight-card-sf-1")
+        assertThat(visit).containsText("Siena")
+        assertThat(flight).containsText("KRK")
+        assertThat(flight).containsText("FRA")
+        val town = visit.locator("#story-just-town-sv-1")
+        town.clickStoryReviewControl()
+        assertThat(town).containsText("Show attraction")
+        val toggleVisit = visit.locator("#story-toggle-visit-sv-1")
+        toggleVisit.clickStoryReviewControl()
+        assertThat(toggleVisit).containsText("Restore")
+        val toggleFlight = flight.locator("#story-toggle-flight-sf-1")
+        toggleFlight.clickStoryReviewControl()
+        assertThat(toggleFlight).containsText("Restore")
+        assertThat(page.locator("#story-save-btn")).isDisabled()
+        toggleVisit.clickStoryReviewControl()
+        assertThat(toggleVisit).containsText("Remove")
+        val save = page.locator("#story-save-btn")
+        assertThat(save).isEnabled()
+        val response = page.waitForResponse({ r ->
+            r.request().method() == "POST" && r.url().endsWith("/api/v1/stories/commit")
+        }) { save.clickFocusedStoryControl() }
+        check(response.ok()) { "Standalone story commit failed: HTTP ${response.status()}" }
+        val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+        assertEquals(1, payload.getAsJsonArray("createdVisitIds").size())
+        assertEquals(0, payload.getAsJsonArray("createdFlightIds")?.size() ?: 0)
+        assertEquals(0, payload.getAsJsonArray("createdJourneyIds")?.size() ?: 0)
+        val submitted = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+        val savedVisit = submitted.getAsJsonArray("standaloneVisits").single().asJsonObject
+        assertEquals("CITY", savedVisit.get("entityType").asString)
+        check(savedVisit.get("mappedFromCityId") == null || savedVisit.get("mappedFromCityId").isJsonNull)
+        assertThat(page.locator("#world-reveal-content")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `a missing departure can be filled from the real catalogue and removed again without saving`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/story")
         page.locator("#story-transcript-input").waitFor()

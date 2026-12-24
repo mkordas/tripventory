@@ -519,7 +519,7 @@ internal fun ReviewPlacesGrid(
                                     }
                                     TextButton(
                                         onClick = { onToggleIncluded(visit.clientKey) },
-                                        modifier = Modifier.heightIn(min = 48.dp)
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("story-toggle-visit-${visit.clientKey}")
                                     ) {
                                         Text(
                                             if (visit.included) strings.text(UiTextStory.REVIEW_REMOVE)
@@ -758,7 +758,7 @@ internal fun StoryFlightCard(
                 )
             }
             if (onToggleIncluded != null) {
-                TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = onToggleIncluded, modifier = Modifier.heightIn(min = 48.dp).testTag("story-toggle-flight-${flight.clientKey}")) {
                     Text(
                         text = if (flight.included) strings.text(UiTextStory.REVIEW_REMOVE) else strings.text(UiTextStory.REVIEW_RESTORE),
                         style = MaterialTheme.typography.labelSmall

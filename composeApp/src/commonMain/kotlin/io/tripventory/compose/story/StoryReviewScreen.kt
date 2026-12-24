@@ -85,12 +85,12 @@ internal fun StoryReviewScreen(
     saveError: String?,
     passengerNameMatches: Boolean?,
     onToggleJourneyIncluded: (journeyKey: String) -> Unit,
-    onToggleVisitIncluded: (journeyKey: String, visitKey: String) -> Unit,
-    onToggleJustTheTown: (journeyKey: String, visitKey: String) -> Unit,
-    onPickCandidate: (journeyKey: String, visitKey: String, candidate: StoryCandidatePlaceDto) -> Unit,
+    onToggleVisitIncluded: (journeyKey: String?, visitKey: String) -> Unit,
+    onToggleJustTheTown: (journeyKey: String?, visitKey: String) -> Unit,
+    onPickCandidate: (journeyKey: String?, visitKey: String, candidate: StoryCandidatePlaceDto) -> Unit,
     onUpdateJourney: (journeyKey: String, payload: JourneyEditPayload) -> Unit,
-    onUpdateVisit: (journeyKey: String, updated: StoryVisitDraftDto) -> Unit,
-    onToggleFlightIncluded: (journeyKey: String, flightKey: String) -> Unit,
+    onUpdateVisit: (journeyKey: String?, updated: StoryVisitDraftDto) -> Unit,
+    onToggleFlightIncluded: (journeyKey: String?, flightKey: String) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
     travelDataApi: TravelDataApi,
@@ -106,9 +106,9 @@ internal fun StoryReviewScreen(
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
-    var candidatePickerTarget by remember { mutableStateOf<Triple<String, String, List<StoryCandidatePlaceDto>>?>(null) }
+    var candidatePickerTarget by remember { mutableStateOf<Triple<String?, String, List<StoryCandidatePlaceDto>>?>(null) }
     var editingJourneyKey by remember { mutableStateOf<String?>(null) }
-    var editingVisitTarget by remember { mutableStateOf<Pair<String, StoryVisitDraftDto>?>(null) }
+    var editingVisitTarget by remember { mutableStateOf<Pair<String?, StoryVisitDraftDto>?>(null) }
     var selectedJourneyKey by remember(reconstruction.journeys.map { it.clientKey }) {
         mutableStateOf(reconstruction.journeys.firstOrNull()?.clientKey)
     }
@@ -122,7 +122,9 @@ internal fun StoryReviewScreen(
     val totalToSave = includedVisitsCount + includedFlightsCount + selectedSuggestionsCount
     val needsPassenger = includedJourneys.any { j -> j.flights.any { it.included && it.needsPassengerConfirmation } } ||
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
-    val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 && (!needsPassenger || passengerNameMatches == true)
+    val hasUnresolvedSelected = reconstruction.hasUnresolvedSelectedVisit()
+    val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
+        !hasUnresolvedSelected && (!needsPassenger || passengerNameMatches == true)
 
     Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
         Column(
@@ -432,6 +434,43 @@ internal fun StoryReviewScreen(
             }
         }
 
+        // A standalone mention is a real record, not a synthetic journey. It must
+        // be visible and editable before the user gives consent to save it.
+        if (reconstruction.standaloneVisits.isNotEmpty() || reconstruction.standaloneFlights.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().testTag("story-standalone-records"),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = strings.text(UiTextStory.REVIEW_STANDALONE),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.semantics { heading() }
+                )
+                editingVisitTarget?.takeIf { it.first == null }?.second?.let { visit ->
+                    InlineVisitEditor(
+                        visit = visit,
+                        journeyTime = null,
+                        onApply = { updated -> onUpdateVisit(null, updated); editingVisitTarget = null },
+                        onCancel = { editingVisitTarget = null }
+                    )
+                }
+                if (reconstruction.standaloneVisits.isNotEmpty()) {
+                    ReviewPlacesGrid(
+                        visits = reconstruction.standaloneVisits,
+                        orderMode = "UNORDERED",
+                        onToggleIncluded = { onToggleVisitIncluded(null, it) },
+                        onToggleJustTheTown = { onToggleJustTheTown(null, it) },
+                        onOpenPicker = { visit -> candidatePickerTarget = Triple(null, visit.clientKey, visit.candidates) },
+                        onEditVisit = { visit -> editingVisitTarget = null to visit }
+                    )
+                }
+                reconstruction.standaloneFlights.forEach { flight ->
+                    StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(null, flight.clientKey) })
+                }
+            }
+        }
+
         // Unresolved mentions (honestly surfaced, never dropped)
         if (reconstruction.unresolvedMentions.isNotEmpty()) {
             Surface(
@@ -503,6 +542,15 @@ internal fun StoryReviewScreen(
                     }
                 }
             }
+        }
+
+        if (hasUnresolvedSelected) {
+            Text(
+                text = strings.text(UiTextStory.REVIEW_RESOLVE_BEFORE_SAVE),
+                style = MaterialTheme.typography.bodySmall,
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.fillMaxWidth().testTag("story-resolve-before-save")
+            )
         }
 
         if (saveError != null) {

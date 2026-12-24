@@ -1,5 +1,6 @@
 package io.tripventory.backend
 
+import io.tripventory.intelligence.application.ExtractedFlight
 import io.tripventory.intelligence.application.ExtractedJourney
 import io.tripventory.intelligence.application.ExtractedLeg
 import io.tripventory.intelligence.application.ExtractedStory
@@ -106,6 +107,15 @@ class LocalDeterministicStoryExtractor(
                         legs = listOf(ExtractedLeg(travelMode = "UNKNOWN", direction = "OUTBOUND"))
                     )
                 )
+            )
+        }
+        if (lower == "i visited siena in 1994 and flew krk to fra in 2019, separately.") {
+            return ExtractedStory(
+                journeys = emptyList(),
+                standaloneVisits = listOf(ExtractedStoryVisit("Siena", "Siena", "ITA",
+                    time = ExtractedTimeCue(precision = "YEAR", rawDate = "1994"))),
+                standaloneFlights = listOf(ExtractedFlight(originIata = "KRK", destinationIata = "FRA",
+                    departureDate = "2019", confidence = 1.0))
             )
         }
         val hasClassicScenario = lower.contains("siena") || lower.contains("mariacel") || lower.contains("1994") || lower.contains("assisi")

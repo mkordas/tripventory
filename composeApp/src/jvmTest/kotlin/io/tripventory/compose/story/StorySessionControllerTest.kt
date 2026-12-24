@@ -16,6 +16,7 @@ import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
+import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryParseRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryRecomputeRequestDto
@@ -131,8 +132,8 @@ class StorySessionControllerTest {
                         clientKey = "j1",
                         title = "Italy 1994",
                         visits = listOf(
-                            StoryVisitDraftDto(clientKey = "v1", rawMention = "Siena", displayName = "Siena"),
-                            StoryVisitDraftDto(clientKey = "v2", rawMention = "Assisi", displayName = "Assisi")
+                            StoryVisitDraftDto(clientKey = "v1", rawMention = "Siena", displayName = "Siena", geoEntityId = "siena"),
+                            StoryVisitDraftDto(clientKey = "v2", rawMention = "Assisi", displayName = "Assisi", geoEntityId = "assisi")
                         )
                     )
                 )
@@ -607,6 +608,65 @@ class StorySessionControllerTest {
     }
 
     @Test
+    fun `standalone records can be reviewed and excluded before commit without inventing a journey`() = runTest {
+        val api = FakeStoryApi()
+        val standalone = StoryVisitDraftDto(clientKey = "sv-1", rawMention = "Siena", displayName = "Siena")
+        val flight = StoryFlightDraftDto(clientKey = "sf-1", originIata = "KRK", destinationIata = "FRA")
+        val unrelated = StoryJourneyDraftDto(clientKey = "j1", title = "Other trip")
+        api.parseHandler = { req ->
+            StoryReconstructionDto(draftId = req.draftId, journeys = listOf(unrelated),
+                standaloneVisits = listOf(standalone), standaloneFlights = listOf(flight))
+        }
+        api.recomputeHandler = { req ->
+            StoryReconstructionDto(draftId = req.draftId, journeys = req.journeys,
+                standaloneVisits = req.standaloneVisits, standaloneFlights = req.standaloneFlights)
+        }
+        var commitRequest: StoryCommitRequestDto? = null
+        api.commitHandler = { req -> commitRequest = req; StoryCommitResponseDto(operationId = req.operationId) }
+        val controller = StorySessionController(this, api, FakeAudioSession(), audioSupported = false, debounceMs = 10L)
+        controller.onTranscriptChanged("I visited Siena and flew KRK–FRA")
+        controller.reconstruct()
+        advanceUntilIdle()
+
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals(0, api.commitCount, "Unresolved selected standalone place must not save")
+        controller.toggleVisitIncluded(null, "sv-1")
+        advanceUntilIdle()
+        assertFalse(controller.state.value.reconstruction!!.standaloneVisits.single().included)
+        controller.toggleVisitIncluded(null, "sv-1")
+        advanceUntilIdle()
+        controller.toggleJustTheTown(null, "sv-1")
+        advanceUntilIdle()
+        assertTrue(controller.state.value.reconstruction!!.standaloneVisits.single().justTheTown)
+        controller.pickCandidate(null, "sv-1", StoryCandidatePlaceDto(
+            geoEntityId = "selected-place", canonicalName = "Siena", displayName = "Siena", entityType = "CITY"))
+        advanceUntilIdle()
+        val selected = controller.state.value.reconstruction!!.standaloneVisits.single()
+        assertEquals("selected-place", selected.geoEntityId)
+        assertFalse(selected.justTheTown)
+        controller.toggleVisitIncluded(null, "sv-1")
+        advanceUntilIdle()
+        controller.updateVisit(null, selected.copy(notes = "Reviewed"))
+        advanceUntilIdle()
+        assertFalse(controller.state.value.reconstruction!!.standaloneVisits.single().included,
+            "An editor opened before exclusion must never resurrect that visit")
+        controller.toggleVisitIncluded(null, "sv-1")
+        advanceUntilIdle()
+        controller.toggleFlightIncluded(null, "sf-1")
+        advanceUntilIdle()
+        assertFalse(controller.state.value.reconstruction!!.standaloneFlights.single().included)
+        assertEquals(listOf(unrelated), controller.state.value.reconstruction!!.journeys)
+
+        controller.commit()
+        advanceUntilIdle()
+        assertEquals("Reviewed", commitRequest!!.standaloneVisits.single().notes)
+        assertFalse(commitRequest!!.standaloneFlights.single().included)
+        assertEquals(listOf(unrelated), commitRequest!!.journeys)
+        controller.dispose()
+    }
+
+    @Test
     fun `saving blocks all review mutations`() = runTest {
         val api = FakeStoryApi()
         val commitGate = CompletableDeferred<StoryCommitResponseDto>()
@@ -623,7 +683,7 @@ class StorySessionControllerTest {
                     StoryJourneyDraftDto(
                         clientKey = "j1",
                         title = "Italy 1994",
-                        visits = listOf(StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome"))
+                        visits = listOf(StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome", geoEntityId = "rome"))
                     )
                 )
             )
@@ -667,7 +727,7 @@ class StorySessionControllerTest {
                 orderedVisitIds = emptyList()
             )
         )
-        controller.updateVisit("j1", StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome"))
+        controller.updateVisit("j1", StoryVisitDraftDto(clientKey = "v1", rawMention = "Rome", displayName = "Rome", geoEntityId = "rome"))
         runCurrent()
 
         assertEquals(snapshot, controller.state.value.reconstruction)

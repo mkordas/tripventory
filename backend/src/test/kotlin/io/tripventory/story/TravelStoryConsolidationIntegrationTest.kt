@@ -43,6 +43,8 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
+import io.tripventory.common.ConflictException
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -277,9 +279,33 @@ class TravelStoryConsolidationIntegrationTest {
     }
 
     @Test
+    fun `forged city equivalent rejects whole standalone story commit atomically`() {
+        val countBefore = jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, storyUser)
+        val request = StoryCommitRequestDto(
+            operationId = UUID.randomUUID().toString(),
+            standaloneVisits = listOf(
+                StoryVisitDraftDto(clientKey = "valid", rawMention = "Siena", geoEntityId = sienaId.toString(), entityType = "CITY"),
+                StoryVisitDraftDto(clientKey = "forged", rawMention = "Siena", geoEntityId = parisAttractionId.toString(),
+                    entityType = "ATTRACTION", mappedFromCityId = sienaId.toString(), mappedFromCityName = "Siena")
+            )
+        )
+        assertFailsWith<ConflictException> { commits.commit(storyUser, request) }
+        assertEquals(countBefore, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, storyUser))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM story_commit_operation WHERE user_id = ?", Int::class.java, storyUser))
+    }
+
+    @Test
     fun `journey list batch-loads sorted countryFlags, mappedFromCityId, and real flight and road-trip metadata`() {
         val austriaId = ensureCountry("AUT", "AT", "Austria")
         val mariazellId = ensureCity(austriaId, "Mariazell")
+        val reviewedSiena = jdbc.query("SELECT geo_entity_id FROM place_detail WHERE unesco_ref = '717'",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }).singleOrNull() ?: sienaCentreId.also { id ->
+            jdbc.update("INSERT INTO place_detail(geo_entity_id, entity_type, category_code, unesco_ref) VALUES (?, 'ATTRACTION', 'LANDMARK', '717')", id)
+        }
+        jdbc.update("""INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+            VALUES (?, ?, ?, 'WITHIN_CITY_BOUNDARY', 'TRIPVENTORY_SIGNATURE_PLACES') ON CONFLICT DO NOTHING""",
+            UUID.randomUUID(), sienaId, reviewedSiena)
+
 
         val res = commits.commit(
             storyUser,
@@ -293,7 +319,7 @@ class TravelStoryConsolidationIntegrationTest {
                             StoryVisitDraftDto(
                                 clientKey = "v-it",
                                 rawMention = "Siena",
-                                geoEntityId = sienaCentreId.toString(),
+                                geoEntityId = reviewedSiena.toString(),
                                 entityType = "ATTRACTION",
                                 mappedFromCityId = sienaId.toString(),
                                 mappedFromCityName = "Siena"
@@ -329,7 +355,7 @@ class TravelStoryConsolidationIntegrationTest {
         val loaded = listed.first { it.id == journeyId.toString() }
         assertEquals(listOf("Austria", "Italy"), loaded.countryNames)
         assertEquals(listOf("🇦🇹", "🇮🇹"), loaded.countryFlags)
-        val sienaMember = loaded.members.first { it.geoEntityId == sienaCentreId.toString() }
+        val sienaMember = loaded.members.first { it.geoEntityId == reviewedSiena.toString() }
         assertEquals(sienaId.toString(), sienaMember.mappedFromCityId)
         val tripMember = loaded.members.first { it.memberKind == "ROAD_TRIP" }
         assertEquals("Alpine Pass Drive", tripMember.displayName)

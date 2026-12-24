@@ -61,7 +61,8 @@ class StoryCommitService(
     private val objectMapper: ObjectMapper,
     private val draftCleanup: ObjectProvider<StoryDraftCleanupPort>,
     private val baseAcceptance: ObjectProvider<StoryBaseAcceptancePort>,
-    private val signatureCatalog: ObjectProvider<SignaturePlaceCatalogLoader>
+    private val signatureCatalog: ObjectProvider<SignaturePlaceCatalogLoader>,
+    private val signaturePlaces: ObjectProvider<StorySignaturePlacesPort>
 ) {
     @Transactional
     fun commit(userId: UUID, request: StoryCommitRequestDto, languageTag: String = "en"): StoryCommitResponseDto {
@@ -103,15 +104,30 @@ class StoryCommitService(
         var repeatVisitsAdded = 0
         val seenInThisCommit = preVisitedEntities.toMutableSet()
 
-        fun createVisit(visit: StoryVisitDraftDto, journeyId: UUID?, keyToNodeId: MutableMap<String, UUID>): String {
-            val entityId = visit.geoEntityId?.let(UUID::fromString)
+        fun createVisit(visit: StoryVisitDraftDto, journeyId: UUID?, keyToNodeId: MutableMap<String, UUID>,
+                        tripYear: Int? = null): String {
+            require(!visit.needsResolution) { "Please resolve or remove this place before saving" }
+            val entityId = visit.geoEntityId?.let { runCatching { UUID.fromString(it) }.getOrNull() }
                 ?: throw IllegalArgumentException("Please resolve or remove \"${visit.rawMention}\" before saving")
+            val authoritativeType = jdbc.query(
+                """SELECT entity_type FROM geo_entity WHERE id = ? AND canonical_entity_id IS NULL
+                     AND lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
+                { rs, _ -> rs.getString(1) }, entityId
+            ).singleOrNull()
+            require(authoritativeType != null && (visit.entityType == null || authoritativeType == visit.entityType) &&
+                authoritativeType in setOf("CITY", "ATTRACTION", "TERRITORIAL_UNIT")) {
+                "This place is no longer a matching canonical entity. Review or remove it before saving."
+            }
             val precision = runCatching { VisitDatePrecision.valueOf(visit.time.precision.uppercase()) }
                 .getOrElse { VisitDatePrecision.UNKNOWN }
             val semantics = runCatching { VisitDateSemantics.valueOf(visit.time.semantics.uppercase()) }
                 .getOrElse { VisitEpisode_defaultSemantics(precision) }
             val startsOn = visit.time.startsOn?.let(LocalDate::parse)
             val endsOn = visit.time.endsOn?.let(LocalDate::parse)
+            if (visit.mappedFromCityId != null &&
+                signaturePlaces.getIfAvailable()?.isReviewedCityEquivalent(visit, tripYear) != true) {
+                throw ConflictException("This reviewed city and attraction relationship is no longer valid for the selected visit. Review your story before saving.")
+            }
             val timeMeta = serializeTimeMeta(visit.time)
             val provDetail = objectMapper.writeValueAsString(
                 mapOf(
@@ -124,7 +140,7 @@ class StoryCommitService(
                     "provenanceNote" to visit.provenanceNote?.take(180)
                 ).filterValues { it != null }
             )
-            if (journeyId == null && visit.entityType == "TERRITORIAL_UNIT") {
+            if (journeyId == null && authoritativeType == "TERRITORIAL_UNIT") {
                 val allowed = jdbc.query(
                     "SELECT allow_manual_country_marking FROM user_country_counting_options WHERE user_id = ?",
                     { rs, _ -> rs.getBoolean(1) }, userId
@@ -270,7 +286,7 @@ class StoryCommitService(
 
             val includedVisitsByKey = journey.visits.filter { it.included }.associateBy { it.clientKey }
             includedVisitsByKey.values.forEach { visit ->
-                createVisit(visit, journeyId, keyToNodeId)
+                createVisit(visit, journeyId, keyToNodeId, startsOn?.year)
             }
             journey.flights.filter { it.included }.forEach { flight ->
                 createFlight(flight, journeyId, keyToNodeId)

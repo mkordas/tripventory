@@ -300,7 +300,7 @@ internal fun InlineJourneyEditor(
 @Composable
 internal fun InlineVisitEditor(
     visit: StoryVisitDraftDto,
-    journeyTime: StoryTimeDto,
+    journeyTime: StoryTimeDto?,
     onApply: (StoryVisitDraftDto) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
@@ -324,7 +324,7 @@ internal fun InlineVisitEditor(
                 fontWeight = FontWeight.SemiBold,
                 color = scheme.onSurface
             )
-            if (journeyTime.precision != "UNKNOWN" && journeyTime.startsOn != null) {
+            if (journeyTime != null && journeyTime.precision != "UNKNOWN" && journeyTime.startsOn != null) {
                 val periodText = formatStoryPeriod(journeyTime, strings)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(

@@ -123,6 +123,23 @@ class SignaturePlacesIntegrationTest {
         assertEquals(sienaCityId.toString(), substituted.mappedFromCityId)
         assertFalse(substituted.justTheTown)
 
+        // A live review edit starts from an already mapped attraction, not the
+        // original raw city. The same canonical identity must round-trip.
+        assertTrue(engine.isReviewedCityEquivalent(substituted, 1994))
+        val optOut = engine.enrichVisitsWithCityEquivalents(
+            listOf(substituted.copy(justTheTown = true)), emptySet(), 1994, setOf("j1-v-1")).single()
+        assertEquals(sienaCityId.toString(), optOut.geoEntityId)
+        assertNull(optOut.mappedFromCityId)
+        assertTrue(optOut.justTheTown)
+        assertFalse(engine.isReviewedCityEquivalent(optOut, 1994))
+        val predates = substituted.copy(time = StoryTimeDto(precision = "YEAR",
+            startsOn = "1100-01-01", endsOn = "1100-12-31"))
+        assertFalse(engine.isReviewedCityEquivalent(predates, null))
+        assertEquals(sienaCityId.toString(),
+            engine.enrichVisitsWithCityEquivalents(listOf(predates), emptySet(), null, emptySet()).single().geoEntityId)
+        val changedIdentity = substituted.copy(geoEntityId = veniceUnescoId.toString())
+        assertFalse(engine.isReviewedCityEquivalent(changedIdentity, 1994))
+
         // "Just the town" toggle keeps the city as a single item, and removing the key flips back cleanly (no sticky-ON).
         val townOnly = engine.enrichVisitsWithCityEquivalents(listOf(baseVisit), emptySet(), 1994, setOf("j1-v-1")).single()
         assertEquals(sienaCityId.toString(), townOnly.geoEntityId)

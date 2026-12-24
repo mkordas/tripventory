@@ -38,9 +38,10 @@ class SignaturePlaceEngine(
                    ON r.parent_geo_entity_id = c.id AND r.relationship_type = 'WITHIN_CITY_BOUNDARY'
                   AND r.source_code = ?
                  JOIN geo_entity a ON a.id = r.child_geo_entity_id AND a.lifecycle_status = 'ACTIVE'
+                  AND a.entity_type = 'ATTRACTION' AND a.canonical_entity_id IS NULL
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = a.id
                 WHERE c.id = ANY (?::uuid[])
-                  AND c.entity_type = 'CITY' AND c.lifecycle_status = 'ACTIVE'""".trimIndent(),
+                  AND c.entity_type = 'CITY' AND c.lifecycle_status = 'ACTIVE' AND c.canonical_entity_id IS NULL""".trimIndent(),
             { rs, _ ->
                 val ref = rs.getString("unesco_ref")
                 val row = ref?.let { mappedByRef[it] } ?: return@query null
@@ -57,59 +58,98 @@ class SignaturePlaceEngine(
         ).filterNotNull()
     }
 
+    override fun isReviewedCityEquivalent(visit: StoryVisitDraftDto, tripYear: Int?): Boolean {
+        val cityId = visit.mappedFromCityId?.let { runCatching { UUID.fromString(it) }.getOrNull() } ?: return false
+        if (visit.justTheTown || visit.entityType != "ATTRACTION" || isVisitSuppressed(visit)) return false
+        val equivalent = lookupCityEquivalents(listOf(cityId)).singleOrNull() ?: return false
+        if (equivalent.attractionGeoEntityId != visit.geoEntityId) return false
+        val reviewed = equivalent.unescoRef?.let { loader.equivalentsByUnescoRef[it] } ?: return false
+        val year = visit.time.startsOn?.take(4)?.toIntOrNull() ?: tripYear
+        return reviewed.historicalFromYear == null || year == null || year >= reviewed.historicalFromYear
+    }
+
     override fun enrichVisitsWithCityEquivalents(
         visits: List<StoryVisitDraftDto>,
         suppressedContexts: Set<String>,
         tripYear: Int?,
         justTheTownKeys: Set<String>
     ): List<StoryVisitDraftDto> {
-        val cityIds = visits.filter { it.entityType == "CITY" && it.geoEntityId != null }
-            .mapNotNull { runCatching { UUID.fromString(it.geoEntityId) }.getOrNull() }
-        if (cityIds.isEmpty()) return visits
-
-        val eqByCity = lookupCityEquivalents(cityIds).associateBy { it.cityGeoEntityId }
-        if (eqByCity.isEmpty()) return visits
         val normalizedCtx = suppressedContexts.map { it.trim().uppercase() }.toSet()
         val globalSuppression = normalizedCtx.any { it in SUPPRESSING_CONTEXTS }
-
-        return visits.map { visit ->
-            val cityId = visit.geoEntityId ?: return@map visit
-            if (visit.entityType != "CITY") return@map visit
-            val eq = eqByCity[cityId] ?: return@map visit
-            val row = eq.unescoRef?.let { loader.equivalentsByUnescoRef[it] } ?: return@map visit
-
-            val visitYear = visit.time.startsOn?.take(4)?.toIntOrNull() ?: tripYear
-            val beforeExistence = row.historicalFromYear != null && visitYear != null && visitYear < row.historicalFromYear
-            val visitSuppressed = isVisitSuppressed(visit)
-            if (globalSuppression || visitSuppressed || beforeExistence) {
-                return@map visit
-            }
-            val keepTown = visit.clientKey in justTheTownKeys
-            if (keepTown) {
-                visit.copy(
-                    justTheTown = true,
-                    mappedFromCityId = null,
-                    mappedFromCityName = null
-                )
+        // Re-evaluate the original canonical city on every review edit. A previously
+        // mapped attraction cannot survive switching to town-only or predating it.
+        val normalized = visits.map { visit ->
+            val originalCity = visit.mappedFromCityId ?: return@map visit
+            val cityId = runCatching { UUID.fromString(originalCity) }.getOrNull()
+            val city = cityId?.let { reviewIdentity(it) }?.takeIf { it.type == "CITY" }
+            if (city == null) {
+                visit.copy(geoEntityId = null, displayName = visit.mappedFromCityName ?: visit.rawMention,
+                    entityType = "CITY", latitude = null, longitude = null, isVisibleCity = false,
+                    countrySideIds = emptyList(), artSlug = null, provenanceNote = null,
+                    mappedFromCityId = null, mappedFromCityName = null, needsResolution = true)
             } else {
-                val attrId = UUID.fromString(eq.attractionGeoEntityId)
-                val countrySides = loadCountrySideIds(attrId)
-                val slug = loadCuratedArtSlug(attrId)
-                visit.copy(
-                    geoEntityId = eq.attractionGeoEntityId,
-                    displayName = eq.attractionName,
-                    entityType = "ATTRACTION",
-                    mappedFromCityId = eq.cityGeoEntityId,
-                    mappedFromCityName = eq.cityName,
-                    justTheTown = false,
-                    isVisibleCity = false,
-                    countrySideIds = countrySides,
-                    provenanceNote = row.rationale,
-                    artSlug = slug
-                )
+                val canonicalCityId = requireNotNull(cityId)
+                visit.copy(geoEntityId = originalCity, displayName = city.name, entityType = "CITY",
+                    latitude = city.latitude, longitude = city.longitude, isVisibleCity = city.visibleCity,
+                    countrySideIds = loadCountrySideIds(canonicalCityId), artSlug = loadCuratedArtSlug(canonicalCityId),
+                    provenanceNote = null, mappedFromCityId = null, mappedFromCityName = null,
+                    justTheTown = visit.clientKey in justTheTownKeys)
             }
         }
+        val cityIds = normalized.filter { it.entityType == "CITY" && it.geoEntityId != null }
+            .mapNotNull { runCatching { UUID.fromString(it.geoEntityId) }.getOrNull() }
+        if (cityIds.isEmpty()) return normalized
+        val eqByCity = lookupCityEquivalents(cityIds).groupBy { it.cityGeoEntityId }
+            .mapNotNull { (id, matches) -> matches.singleOrNull()?.let { id to it } }.toMap()
+
+        return normalized.map { visit ->
+            val cityId = visit.geoEntityId ?: return@map visit
+            if (visit.entityType != "CITY") return@map visit
+            val keepTown = visit.clientKey in justTheTownKeys
+            val eq = eqByCity[cityId] ?: return@map visit.copy(justTheTown = keepTown)
+            val row = eq.unescoRef?.let { loader.equivalentsByUnescoRef[it] } ?: return@map visit
+            val visitYear = visit.time.startsOn?.take(4)?.toIntOrNull() ?: tripYear
+            val beforeExistence = row.historicalFromYear != null && visitYear != null && visitYear < row.historicalFromYear
+            if (globalSuppression || isVisitSuppressed(visit) || beforeExistence || keepTown) {
+                return@map visit.copy(justTheTown = keepTown)
+            }
+            val attrId = UUID.fromString(eq.attractionGeoEntityId)
+            val attraction = reviewIdentity(attrId)?.takeIf { it.type == "ATTRACTION" }
+                ?: return@map visit
+            visit.copy(
+                geoEntityId = eq.attractionGeoEntityId,
+                displayName = attraction.name,
+                entityType = "ATTRACTION",
+                latitude = attraction.latitude,
+                longitude = attraction.longitude,
+                mappedFromCityId = eq.cityGeoEntityId,
+                mappedFromCityName = eq.cityName,
+                justTheTown = false,
+                isVisibleCity = false,
+                countrySideIds = loadCountrySideIds(attrId),
+                provenanceNote = row.rationale,
+                artSlug = loadCuratedArtSlug(attrId)
+            )
+        }
     }
+
+    private data class ReviewIdentity(
+        val name: String, val type: String, val latitude: Double?, val longitude: Double?, val visibleCity: Boolean
+    )
+
+    private fun reviewIdentity(id: UUID): ReviewIdentity? = jdbc.query(
+        """SELECT e.canonical_name, e.entity_type,
+                  (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g
+                    WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lat,
+                  (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g
+                    WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS lon,
+                  EXISTS(SELECT 1 FROM collection_member cm JOIN collection col ON col.id = cm.collection_id
+                    WHERE cm.geo_entity_id = e.id AND col.system_code IN ('WORLD_CAPITALS','TOP_CITIES_250')) AS visible_city
+             FROM geo_entity e WHERE e.id = ? AND e.lifecycle_status = 'ACTIVE' AND e.canonical_entity_id IS NULL""".trimIndent(),
+        { rs, _ -> ReviewIdentity(rs.getString("canonical_name"), rs.getString("entity_type"),
+            (rs.getObject("lat") as? Number)?.toDouble(), (rs.getObject("lon") as? Number)?.toDouble(),
+            rs.getBoolean("visible_city")) }, id
+    ).singleOrNull()
 
     override fun suggestForJourneys(
         journeys: List<StoryJourneyDraftDto>,

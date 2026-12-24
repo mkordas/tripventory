@@ -53,6 +53,9 @@ interface StoryTravelContextPort {
 
 /** Optional port implemented by SignaturePlaceEngine (Slice 5). */
 interface StorySignaturePlacesPort {
+    /** Server-side validation of an explicitly reviewed mapping; never trust the client's provenance fields. */
+    fun isReviewedCityEquivalent(visit: StoryVisitDraftDto, tripYear: Int?): Boolean
+
     fun enrichVisitsWithCityEquivalents(
         visits: List<StoryVisitDraftDto>,
         suppressedContexts: Set<String>,
@@ -249,6 +252,8 @@ class StoryReconstructionService(
                 return@mapIndexedNotNull null
             }
             buildVisitDraft(ev, "sv-${idx + 1}", birthContext, request.hemisphereHint, occurrenceCounters, seenInStory, unresolved, null)
+        }.let { visits ->
+            sigPort?.enrichVisitsWithCityEquivalents(visits, emptySet(), null, emptySet()) ?: visits
         }
         val standaloneFlights = extracted.standaloneFlights.mapIndexedNotNull { idx, ef ->
             buildFlightDraft(ef, "sf-${idx + 1}", request.booking, profileFirstName, unresolved)
@@ -271,7 +276,7 @@ class StoryReconstructionService(
             suppressedEntities = suppressed.map { it.rawMention.lowercase() }.toSet()
         ).orEmpty()
 
-        val questions = buildFollowUpQuestions(annotatedJourneys, emptySet())
+        val questions = buildFollowUpQuestions(annotatedJourneys, annotatedStandaloneVisits, emptySet())
         val allVisits = annotatedJourneys.flatMap { it.visits } + annotatedStandaloneVisits
         val resolvedIds = allVisits.mapNotNull { it.geoEntityId }.toSet()
         val newDestinations = (resolvedIds - existingVisited.map { it.toString() }.toSet()).size
@@ -332,6 +337,28 @@ class StoryReconstructionService(
         val clearedOrigins = request.clearedOriginJourneyKeys.toSet()
         val sigPort = signaturePlaces.getIfAvailable()
 
+        val selected = request.journeys.flatMap { it.visits } + request.standaloneVisits
+        val ids = selected.mapNotNull { visit ->
+            visit.geoEntityId?.let { runCatching { UUID.fromString(it) }.getOrNull() }
+        }.distinct()
+        val canonicalTypes = if (ids.isEmpty()) emptyMap() else jdbc.query(
+            """SELECT id, entity_type FROM geo_entity
+                 WHERE id = ANY(?::uuid[]) AND canonical_entity_id IS NULL
+                   AND lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')""".trimIndent(),
+            { rs, _ -> rs.getObject("id", UUID::class.java).toString() to rs.getString("entity_type") },
+            ids.toTypedArray()
+        ).toMap()
+        fun validateIdentity(visit: StoryVisitDraftDto): StoryVisitDraftDto {
+            val id = visit.geoEntityId ?: return visit
+            val canonicalId = runCatching { UUID.fromString(id).toString() }.getOrNull()
+            val actualType = canonicalId?.let(canonicalTypes::get)
+            if (canonicalId != null && id == canonicalId && actualType in setOf("CITY", "ATTRACTION", "TERRITORIAL_UNIT") &&
+                (visit.entityType == null || actualType == visit.entityType)) return visit.copy(entityType = actualType)
+            return visit.copy(geoEntityId = null, needsResolution = true, latitude = null, longitude = null,
+                mappedFromCityId = null, mappedFromCityName = null, countrySideIds = emptyList(),
+                artSlug = null, provenanceNote = null)
+        }
+
         val reTimed = request.journeys.map { journey ->
             val updatedTime = StoryTimeResolutionSupport.reResolveAge(journey.time, birthContext)
             val tripYear = updatedTime.startsOn?.take(4)?.toIntOrNull()
@@ -339,19 +366,7 @@ class StoryReconstructionService(
             val ageResolvedVisits = journey.visits.map { v ->
                 val ageTimed = StoryTimeResolutionSupport.reResolveAge(v.time, birthContext)
                 val windowed = StoryTimeResolutionSupport.inheritJourneyWindow(ageTimed, updatedTime)
-                val timed = v.copy(time = windowed)
-                if (timed.clientKey in townKeys && timed.mappedFromCityId != null) {
-                    timed.copy(
-                        geoEntityId = timed.mappedFromCityId,
-                        displayName = timed.mappedFromCityName ?: timed.rawMention,
-                        entityType = "CITY",
-                        mappedFromCityId = null,
-                        mappedFromCityName = null,
-                        justTheTown = true
-                    )
-                } else {
-                    timed
-                }
+                validateIdentity(v.copy(time = windowed))
             }
             val updatedVisits = if (sigPort != null) {
                 sigPort.enrichVisitsWithCityEquivalents(ageResolvedVisits, emptySet(), tripYear, townKeys)
@@ -392,7 +407,9 @@ class StoryReconstructionService(
         val inferredBases = ctxPort?.inferBases(userId, storyObs) ?: BaseInferencePolicy.inferBases(storyObs)
         val (appliedJourneys, assumptions) = applyOrigins(reTimed, savedBases, inferredBases, request.overrideBaseGeoEntityId)
         val hydratedJourneys = hydrateEndpointCoordinates(appliedJourneys)
-        val reTimedStandalone = request.standaloneVisits.map { v -> v.copy(time = StoryTimeResolutionSupport.reResolveAge(v.time, birthContext)) }
+        val reTimedStandalone = request.standaloneVisits.map { v -> validateIdentity(v.copy(time = StoryTimeResolutionSupport.reResolveAge(v.time, birthContext))) }.let { visits ->
+            sigPort?.enrichVisitsWithCityEquivalents(visits, emptySet(), null, townKeys) ?: visits
+        }
         val existingVisited = loadExistingVisitedEntities(userId, hydratedJourneys, reTimedStandalone)
         val annotatedJourneys = markExistingHistory(hydratedJourneys, existingVisited)
         val annotatedStandaloneVisits = markVisitsExistingHistory(reTimedStandalone, existingVisited)
@@ -427,7 +444,7 @@ class StoryReconstructionService(
             }
         }
 
-        val questions = buildFollowUpQuestions(annotatedJourneys, skipped)
+        val questions = buildFollowUpQuestions(annotatedJourneys, annotatedStandaloneVisits, skipped)
         val allVisits = annotatedJourneys.flatMap { it.visits } + annotatedStandaloneVisits
         return StoryReconstructionDto(
             draftId = request.draftId,
@@ -703,7 +720,7 @@ class StoryReconstructionService(
         standaloneVisits: List<StoryVisitDraftDto>
     ): Set<UUID> {
         val ids = (journeys.flatMap { it.visits } + standaloneVisits)
-            .mapNotNull { it.geoEntityId?.let(UUID::fromString) }
+            .mapNotNull { visit -> visit.geoEntityId?.let { runCatching { UUID.fromString(it) }.getOrNull() } }
             .distinct()
         if (ids.isEmpty()) return emptySet()
         return jdbc.query(
@@ -726,17 +743,18 @@ class StoryReconstructionService(
     private fun countPreselectedSuggestions(suggestions: List<SignaturePlaceSuggestionDto>): Int =
         suggestions.count { it.preselected && it.selected && !it.rejected }
 
-    private fun buildFollowUpQuestions(journeys: List<StoryJourneyDraftDto>, skipped: Set<String>): List<StoryFollowUpQuestionDto> =
+    private fun buildFollowUpQuestions(journeys: List<StoryJourneyDraftDto>, standaloneVisits: List<StoryVisitDraftDto>, skipped: Set<String>): List<StoryFollowUpQuestionDto> =
         buildList {
             val ageJourneys = journeys.filter { it.time.needsBirthYear || it.visits.any { v -> v.time.needsBirthYear } }
-            if (ageJourneys.isNotEmpty() && "ask-birth-year" !in skipped) {
+            val ageStandalone = standaloneVisits.any { it.included && it.time.needsBirthYear }
+            if ((ageJourneys.isNotEmpty() || ageStandalone) && "ask-birth-year" !in skipped) {
                 val titles = ageJourneys.joinToString(", ") { it.title }
                 add(
                     StoryFollowUpQuestionDto(
                         questionKey = "ask-birth-year",
                         kind = "BIRTH_YEAR",
                         prompt = "Which year were you born?",
-                        reason = "It dates $titles.",
+                        reason = if (ageStandalone) "It dates your age-based travel memories." else "It dates $titles.",
                         affectedJourneyKeys = ageJourneys.map { it.clientKey },
                         skippable = true
                     )

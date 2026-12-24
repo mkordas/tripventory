@@ -541,59 +541,74 @@ internal class StorySessionController(
         recompute(updated)
     }
 
-    fun toggleVisitIncluded(jKey: String, vKey: String) {
+    /** Null identifies the standalone list, never a fabricated journey key. */
+    private fun reviewVisits(current: StoryReconstructionDto, jKey: String?): List<StoryVisitDraftDto> =
+        if (jKey == null) current.standaloneVisits else current.journeys.firstOrNull { it.clientKey == jKey }?.visits.orEmpty()
+
+    private fun mapReviewVisits(
+        current: StoryReconstructionDto,
+        jKey: String?,
+        transform: (StoryVisitDraftDto) -> StoryVisitDraftDto
+    ): StoryReconstructionDto = if (jKey == null) {
+        current.copy(standaloneVisits = current.standaloneVisits.map(transform))
+    } else {
+        current.copy(journeys = current.journeys.map { journey ->
+            if (journey.clientKey == jKey) journey.copy(visits = journey.visits.map(transform)) else journey
+        })
+    }
+
+    fun toggleVisitIncluded(jKey: String?, vKey: String) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        val updatedJourneys = current.journeys.map { j ->
-            if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == vKey) it.copy(included = !it.included) else it })
-            else j
-        }
-        val visitNowExcluded = updatedJourneys.firstOrNull { it.clientKey == jKey }
-            ?.visits?.firstOrNull { it.clientKey == vKey }?.included == false
-        val updated = current.copy(
-            journeys = updatedJourneys,
-            suggestions = if (visitNowExcluded) current.suggestions.filterNot { it.journeyClientKey == jKey && it.visitClientKey == vKey } else current.suggestions
-        )
+        val original = reviewVisits(current, jKey).firstOrNull { it.clientKey == vKey } ?: return
+        val updated = mapReviewVisits(current, jKey) {
+            if (it.clientKey == vKey) it.copy(included = !it.included) else it
+        }.copy(suggestions = if (original.included) {
+            current.suggestions.filterNot { it.journeyClientKey == jKey && it.visitClientKey == vKey }
+        } else current.suggestions)
         _state.update { it.copy(reconstruction = updated) }
         recompute(updated)
     }
 
-    fun toggleJustTheTown(jKey: String, vKey: String) {
+    fun toggleJustTheTown(jKey: String?, vKey: String) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        val next = if (vKey in _state.value.justTheTownKeys) _state.value.justTheTownKeys - vKey else _state.value.justTheTownKeys + vKey
-        val updated = current.copy(journeys = current.journeys.map { j ->
-            if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == vKey) it.copy(justTheTown = !it.justTheTown) else it })
-            else j
-        })
+        val original = reviewVisits(current, jKey).firstOrNull { it.clientKey == vKey } ?: return
+        val next = if (original.justTheTown) _state.value.justTheTownKeys - vKey else _state.value.justTheTownKeys + vKey
+        val updated = mapReviewVisits(current, jKey) {
+            if (it.clientKey == vKey) it.copy(justTheTown = !it.justTheTown) else it
+        }
         _state.update { it.copy(justTheTownKeys = next, reconstruction = updated) }
         recompute(updated, nextTownKeys = next)
     }
 
-    fun pickCandidate(jKey: String, vKey: String, cand: StoryCandidatePlaceDto) {
+    fun pickCandidate(jKey: String?, vKey: String, cand: StoryCandidatePlaceDto) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        val updated = current.copy(journeys = current.journeys.map { j ->
-            if (j.clientKey == jKey) j.copy(visits = j.visits.map { v ->
-                if (v.clientKey == vKey) v.copy(
-                    geoEntityId = cand.geoEntityId,
-                    displayName = cand.displayName,
-                    entityType = cand.entityType,
-                    countryName = cand.countryName,
-                    countryCode = cand.countryCode,
-                    flagEmoji = cand.flagEmoji,
-                    latitude = cand.latitude,
-                    longitude = cand.longitude,
-                    artSlug = cand.artSlug,
-                    mappedFromCityId = null,
-                    mappedFromCityName = null,
-                    justTheTown = false,
-                    needsResolution = false
-                ) else v
-            }) else j
-        })
-        _state.update { it.copy(reconstruction = updated) }
-        recompute(updated)
+        if (reviewVisits(current, jKey).none { it.clientKey == vKey }) return
+        val nextTownKeys = _state.value.justTheTownKeys - vKey
+        val updated = mapReviewVisits(current, jKey) { v ->
+            if (v.clientKey == vKey) v.copy(
+                geoEntityId = cand.geoEntityId,
+                displayName = cand.displayName,
+                entityType = cand.entityType,
+                countryName = cand.countryName,
+                countryCode = cand.countryCode,
+                flagEmoji = cand.flagEmoji,
+                isVisibleCity = cand.isVisibleCity,
+                latitude = cand.latitude,
+                longitude = cand.longitude,
+                artSlug = cand.artSlug,
+                mappedFromCityId = null,
+                mappedFromCityName = null,
+                justTheTown = false,
+                needsResolution = false,
+                countrySideIds = emptyList(),
+                provenanceNote = null
+            ) else v
+        }
+        _state.update { it.copy(reconstruction = updated, justTheTownKeys = nextTownKeys) }
+        recompute(updated, nextTownKeys = nextTownKeys)
     }
 
     fun updateJourney(jKey: String, payload: JourneyEditPayload) {
@@ -650,24 +665,28 @@ internal class StorySessionController(
         recompute(updated, nextClearedOrigins = nextCleared)
     }
 
-    fun updateVisit(jKey: String, updatedVisit: StoryVisitDraftDto) {
+    fun updateVisit(jKey: String?, updatedVisit: StoryVisitDraftDto) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        val updated = current.copy(journeys = current.journeys.map { j ->
-            if (j.clientKey == jKey) j.copy(visits = j.visits.map { if (it.clientKey == updatedVisit.clientKey) updatedVisit else it })
-            else j
-        })
+        if (reviewVisits(current, jKey).none { it.clientKey == updatedVisit.clientKey }) return
+        val updated = mapReviewVisits(current, jKey) {
+            // Inline editor owns only time and notes; do not restore an outdated
+            // inclusion, candidate, or city-equivalent decision while it was open.
+            if (it.clientKey == updatedVisit.clientKey) it.copy(time = updatedVisit.time, notes = updatedVisit.notes) else it
+        }
         _state.update { it.copy(reconstruction = updated) }
         recompute(updated)
     }
 
-    fun toggleFlightIncluded(jKey: String, fKey: String) {
+    fun toggleFlightIncluded(jKey: String?, fKey: String) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
-        val updated = current.copy(journeys = current.journeys.map { j ->
-            if (j.clientKey == jKey) j.copy(flights = j.flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it })
-            else j
-        })
+        val flights = if (jKey == null) current.standaloneFlights else current.journeys.firstOrNull { it.clientKey == jKey }?.flights.orEmpty()
+        if (flights.none { it.clientKey == fKey }) return
+        val updatedFlights = flights.map { if (it.clientKey == fKey) it.copy(included = !it.included) else it }
+        val updated = if (jKey == null) current.copy(standaloneFlights = updatedFlights) else current.copy(
+            journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(flights = updatedFlights) else it }
+        )
         _state.update { it.copy(reconstruction = updated) }
         recompute(updated)
     }
@@ -785,7 +804,7 @@ internal class StorySessionController(
     fun commit() {
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
-        if (snapshot.saving || !reviewRevision.canSave) return
+        if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit()) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration
         scope.launch {

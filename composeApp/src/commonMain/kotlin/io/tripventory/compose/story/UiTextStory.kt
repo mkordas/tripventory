@@ -70,6 +70,8 @@ internal object UiTextStory {
     const val REVIEW_SUGGESTIONS_BANNER = "story.review.suggestions_banner"
     const val REVIEW_REVIEW_ACTION = "story.review.review_action"
     const val REVIEW_UNRESOLVED = "story.review.unresolved"
+    const val REVIEW_RESOLVE_BEFORE_SAVE = "story.review.resolve_before_save"
+    const val REVIEW_STANDALONE = "story.review.standalone"
     const val REVIEW_PICK_PLACE = "story.review.pick_place"
     const val REVIEW_REPEAT_BADGE = "story.review.repeat_badge"
     const val REVIEW_EXISTING_BADGE = "story.review.existing_badge"
