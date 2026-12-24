@@ -445,8 +445,8 @@ private fun StampAlbumHeaderCard(
         modifier = Modifier.fillMaxWidth().testTag("stamp-album-header"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -463,7 +463,7 @@ private fun StampAlbumHeaderCard(
                     )
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -554,7 +554,7 @@ private fun StampAlbumHeaderCard(
                     tag = "album-${page.scope.kind.routeSegment}-${page.scope.normalizedCode.lowercase()}",
                     onBrowse = onOpenMap,
                 )
-                OutlinedButton(
+                TextButton(
                     onClick = onToggleSharePanel,
                     modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-export-toggle"),
                 ) {

@@ -9,6 +9,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.UUID
+import java.util.regex.Pattern
 
 class StampAlbumWebE2ETest : WebE2ESupport() {
 
@@ -115,8 +116,12 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
 
         // Filter to Collected so our inked stamp with postmark date is immediately visible, then tap it for preview
         activate("stamp-album-filter-been")
-        assertThat(page.locator("#stamp-album-tile-$inkedId")).isVisible()
-        assertThat(page.locator("#stamp-album-postmark-$inkedId")).containsText("2024-06-15")
+        val inkedTile = page.locator("#stamp-album-tile-$inkedId")
+        inkedTile.scrollComposeInMainList(browserBottomInset = if (useTouch) 96.0 else 0.0)
+        assertThat(inkedTile).isVisible()
+        // The clickable tile merges the rendered postmark into its accessible label;
+        // the child Text tag is not a separate DOM accessibility node.
+        assertThat(inkedTile).hasAccessibleName(Pattern.compile(".*2024-06-15.*", Pattern.DOTALL))
         activate("stamp-album-tile-$inkedId")
         assertThat(page.locator("#explore-marker-preview-$inkedId")).isVisible()
         capturePage()
