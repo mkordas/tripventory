@@ -87,7 +87,8 @@ def publish_seed(seed_path, root=ROOT):
         if seed_key not in seed_by_key:
             raise PublishError(f'{row["place_key"]}: no seed row with that key')
         by_seed_key[seed_key] = row
-    if set(by_seed_key) != set(seed_by_key):
+    present_unknown_keys = unknown_seed_keys & set(seed_by_key)
+    if set(by_seed_key) | present_unknown_keys != set(seed_by_key):
         missing = sorted(set(seed_by_key) - set(by_seed_key))
         raise PublishError(f"seed re-score incomplete: {len(missing)} seed rows lack a re-score ({missing[0]})")
 

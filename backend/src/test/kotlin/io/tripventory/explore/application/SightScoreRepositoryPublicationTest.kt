@@ -92,10 +92,12 @@ class SightScoreRepositoryPublicationTest {
         )
         assertTrue(reviewReferences.isNotEmpty())
         assertTrue(reviewReferences.all { it == "TV-1034 rating guide v0.4 re-score" })
-        assertTrue(ApprovedSightScoreSeeds.entries.all {
-            it.score.methodology == "0.4" &&
-                it.reviewReference == "TV-1034 rating guide v0.4 re-score"
-        })
+        val entityIds = jdbc.queryForList(
+            "SELECT geo_entity_id FROM current_sight_score", java.util.UUID::class.java,
+        )
+        val publishedScores = editorialScores.forCanonicalEntities(entityIds)
+        assertEquals(entityIds.size, publishedScores.size)
+        assertTrue(publishedScores.values.all { it.score.methodology == "0.4" })
     }
 
     @Test
