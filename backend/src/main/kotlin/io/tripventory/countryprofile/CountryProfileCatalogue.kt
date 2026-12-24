@@ -5,10 +5,12 @@ import org.springframework.stereotype.Component
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
+import kotlin.math.round
 
 /**
  * Loads the versioned Country Profile static datasets from classpath
- * (`catalogue/country-profile/` TSV files) and precomputes Atlas competition ranks at startup.
+ * (`catalogue/country-profile/` TSV files) plus existing repository sight and
+ * airport passenger catalogues, and precomputes Atlas competition ranks at startup.
  */
 @Component
 class CountryProfileCatalogue {
@@ -21,6 +23,7 @@ class CountryProfileCatalogue {
         val atlas: CountryAtlasDto,
         val score: DestinationScoreDto,
         val seasonality: List<CountrySeasonMonthDto>,
+        val highlights: List<CountryHighlightDto>,
         val centerLat: Double?,
         val centerLon: Double?,
         val annualVisitors: Long?,
@@ -28,10 +31,16 @@ class CountryProfileCatalogue {
         val safetyLevel: Int?,
     )
 
+    private data class SeedRating(
+        val score: Double,
+        val rationale: String?,
+    )
+
     final val byMapKey: Map<String, RawEntry>
+    final val passengersByIata: Map<String, Pair<Long, Int>>
     private val byIso3: Map<String, String>
     private val byIso2: Map<String, String>
-    final val dataVersion: String = "v1.0-2026-12-24"
+    final val dataVersion: String = "v2.0-2026-12-24"
 
     init {
         val essentialsRows = readTsv("catalogue/country-profile/essentials-core.tsv")
@@ -40,6 +49,18 @@ class CountryProfileCatalogue {
         val scoreRows = readTsv("catalogue/country-profile/scores-v1.tsv").associateBy { it["map_key"] ?: "" }
         val seasonRows = readTsv("catalogue/country-profile/seasonality.tsv").groupBy { it["map_key"] ?: "" }
         val phraseRows = readTsv("catalogue/country-profile/phrases.tsv").groupBy { it["map_key"] ?: "" }
+
+        val iso3ToKey = HashMap<String, String>()
+        val iso2ToKey = HashMap<String, String>()
+        for (er in essentialsRows) {
+            val key = er["map_key"]?.takeIf { it.isNotEmpty() } ?: continue
+            er["iso3"]?.takeIf { it.isNotEmpty() }?.let { iso3ToKey.putIfAbsent(it.uppercase(), key) }
+            er["iso2"]?.takeIf { it.isNotEmpty() }?.let { iso2ToKey.putIfAbsent(it.uppercase(), key) }
+        }
+        val validKeys = essentialsRows.mapNotNull { it["map_key"]?.takeIf { k -> k.isNotEmpty() } }.toSet()
+
+        val highlightsByKey = loadHighlightsByCountry(validKeys, iso3ToKey)
+        passengersByIata = loadAirportPassengers()
 
         // Precompute competition ranks across verified destinations (excluding UNKNOWN).
         val areaRanks = CountryAtlasRecordsEngine.rankMetric(atlasRows.mapValues { it.value["area_total_km2"]?.toDoubleOrNull() })
@@ -51,8 +72,6 @@ class CountryProfileCatalogue {
         val visitorRanks = CountryAtlasRecordsEngine.rankMetric(atlasRows.mapValues { it.value["annual_visitors"]?.toDoubleOrNull() })
 
         val map = LinkedHashMap<String, RawEntry>(essentialsRows.size)
-        val iso3Index = HashMap<String, String>()
-        val iso2Index = HashMap<String, String>()
 
         for (er in essentialsRows) {
             val key = er["map_key"]?.takeIf { it.isNotEmpty() } ?: continue
@@ -92,8 +111,11 @@ class CountryProfileCatalogue {
                     onwardProofRequired = r["onward_proof"]?.toBoolOrNull(),
                     officialPortalUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
                     mfaUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
+                    summaryNote = r["summary_note"]?.takeIf { it.isNotEmpty() },
+                    regionalCaveat = r["regional_caveat"]?.takeIf { it.isNotEmpty() },
+                    conflictWarning = r["conflict_warning"]?.takeIf { it.isNotEmpty() },
                     provenance = FactProvenance(
-                        sourceName = "MSZ gov.pl",
+                        sourceName = "MSZ gov.pl / official authority",
                         sourceUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
                         reviewedAt = r["reviewed_at"]?.takeIf { it.isNotEmpty() },
                         state = runCatching { FactState.valueOf(r["state"] ?: "UNKNOWN") }.getOrDefault(FactState.UNKNOWN),
@@ -224,6 +246,16 @@ class CountryProfileCatalogue {
                 indicators = indicators,
             )
 
+            val allCountryHighlights = highlightsByKey[key].orEmpty()
+            val rated = allCountryHighlights.filter { it.rating != null }
+            val count95 = rated.count { (it.rating ?: 0.0) >= 9.5 }
+            val count90 = rated.count { (it.rating ?: 0.0) >= 9.0 }
+            val count85 = rated.count { (it.rating ?: 0.0) >= 8.5 }
+            val unreviewed = allCountryHighlights.count { it.rating == null }
+            val topHighlights = allCountryHighlights
+                .sortedWith(compareByDescending<CountryHighlightDto> { it.rating ?: -1.0 }.thenBy { it.title })
+                .take(12)
+
             val scoreState = runCatching { FactState.valueOf(sr["state"] ?: "UNKNOWN") }.getOrDefault(FactState.UNKNOWN)
             val score = DestinationScoreDto(
                 version = sr["version"]?.ifEmpty { "v1.0" } ?: "v1.0",
@@ -238,6 +270,11 @@ class CountryProfileCatalogue {
                 signatureHighlightTitle = sr["signature_highlight"]?.takeIf { it.isNotEmpty() },
                 recommendedDaysMin = sr["rec_days_min"]?.toIntOrNull(),
                 recommendedDaysMax = sr["rec_days_max"]?.toIntOrNull(),
+                count95Plus = count95,
+                count90Plus = count90,
+                count85Plus = count85,
+                unreviewedCount = unreviewed,
+                isLowerBound = unreviewed > 0,
             )
 
             val seasons = seasonRows[key].orEmpty().mapNotNull { m ->
@@ -265,19 +302,18 @@ class CountryProfileCatalogue {
                 atlas = atlas,
                 score = score,
                 seasonality = seasons,
+                highlights = topHighlights,
                 centerLat = ar["center_lat"]?.toDoubleOrNull(),
                 centerLon = ar["center_lon"]?.toDoubleOrNull(),
                 annualVisitors = ar["annual_visitors"]?.toLongOrNull(),
                 population = ar["population"]?.toLongOrNull(),
                 safetyLevel = ar["safety_level"]?.toIntOrNull(),
             )
-            if (iso3 != null) iso3Index.putIfAbsent(iso3.uppercase(), key)
-            if (iso2 != null) iso2Index.putIfAbsent(iso2.uppercase(), key)
         }
 
         byMapKey = map
-        byIso3 = iso3Index
-        byIso2 = iso2Index
+        byIso3 = iso3ToKey
+        byIso2 = iso2ToKey
     }
 
     /** Resolves curated mapKey first, then ISO-3, then ISO-2. Never infers from emoji or name. */
@@ -287,6 +323,119 @@ class CountryProfileCatalogue {
         byIso3[norm]?.let { return it }
         byIso2[norm]?.let { return it }
         return null
+    }
+
+    private fun loadHighlightsByCountry(
+        validKeys: Set<String>,
+        iso3ToKey: Map<String, String>,
+    ): Map<String, List<CountryHighlightDto>> {
+        val seedByKey = HashMap<String, SeedRating>()
+        val seedByPreviewOverride = HashMap<String, SeedRating>()
+        for (r in readTsv("catalogue/approved-sight-score-seeds.tsv")) {
+            val wow = r["wow"]?.toDoubleOrNull() ?: continue
+            val uniq = r["uniqueness"]?.toDoubleOrNull() ?: continue
+            val sig = r["significance"]?.toDoubleOrNull() ?: continue
+            val atm = r["atmosphere"]?.toDoubleOrNull() ?: continue
+            val exp = r["experience"]?.toDoubleOrNull() ?: continue
+            val total10 = round((0.30 * wow + 0.25 * uniq + 0.20 * sig + 0.15 * atm + 0.10 * exp)) / 100.0
+            val rating = SeedRating(total10, r["rationale"]?.takeIf { it.isNotEmpty() }?.take(240))
+            val pk = r["place_key"]?.trim().orEmpty()
+            val ov = r["preview_id_override"]?.trim().orEmpty()
+            if (pk.isNotEmpty()) seedByKey[pk] = rating
+            if (ov.isNotEmpty()) seedByPreviewOverride[ov] = rating
+        }
+
+        val out = HashMap<String, MutableList<CountryHighlightDto>>()
+        val seenPerCountry = HashMap<String, MutableSet<String>>()
+
+        fun addHighlight(countryToken: String, item: CountryHighlightDto) {
+            val norm = countryToken.trim().uppercase()
+            val resolved = when {
+                norm in validKeys -> norm
+                norm in iso3ToKey -> iso3ToKey[norm]!!
+                else -> return
+            }
+            val seen = seenPerCountry.getOrPut(resolved) { HashSet() }
+            if (seen.add(item.id)) {
+                out.getOrPut(resolved) { ArrayList() }.add(item)
+            }
+        }
+
+        // 1. Official rated sight points (136 canonical `sight:...` entities)
+        for (r in readTsv("catalogue/official-sight-points.tsv")) {
+            val id = r["subject_id"]?.takeIf { it.isNotEmpty() } ?: continue
+            val title = r["name"]?.takeIf { it.isNotEmpty() } ?: continue
+            val category = r["category"]?.ifEmpty { "LANDMARK" } ?: "LANDMARK"
+            val seed = seedByKey[id]
+            val item = CountryHighlightDto(
+                id = id,
+                title = title,
+                category = category,
+                rating = seed?.score,
+                latitude = r["latitude"]?.toDoubleOrNull(),
+                longitude = r["longitude"]?.toDoubleOrNull(),
+                reason = seed?.rationale,
+                isWorldIcon = (seed?.score ?: 0.0) >= 9.0,
+                isNatural = category.contains("NATURAL", ignoreCase = true) || category.contains("PARK", ignoreCase = true),
+            )
+            r["countries"]?.split("|")?.forEach { addHighlight(it, item) }
+        }
+
+        // 2. Candidate preview attractions (3,343 rows across 223+ countries)
+        for (r in readTsv("catalogue/candidate-preview.tsv")) {
+            val id = r["id"]?.takeIf { it.isNotEmpty() } ?: continue
+            val title = r["name"]?.takeIf { it.isNotEmpty() } ?: continue
+            val category = r["category"]?.ifEmpty { "LANDMARK" } ?: "LANDMARK"
+            val canon = r["canonical_identity"]?.trim().orEmpty()
+            val seed = seedByPreviewOverride[id]
+                ?: seedByKey["candidate:$id"]
+                ?: canon.takeIf { it.isNotEmpty() }?.let { seedByKey[it] }
+            val item = CountryHighlightDto(
+                id = canon.ifEmpty { "candidate:$id" },
+                title = title,
+                category = category,
+                rating = seed?.score,
+                latitude = r["latitude"]?.toDoubleOrNull(),
+                longitude = r["longitude"]?.toDoubleOrNull(),
+                reason = seed?.rationale,
+                isWorldIcon = (seed?.score ?: 0.0) >= 9.0,
+                isNatural = category.contains("NATURAL", ignoreCase = true) || category.contains("PARK", ignoreCase = true),
+            )
+            r["countries"]?.split("|")?.forEach { addHighlight(it, item) }
+        }
+
+        return out
+    }
+
+    private fun loadAirportPassengers(): Map<String, Pair<Long, Int>> {
+        data class Candidate(val passengers: Long, val year: Int, val isTotal: Boolean)
+        val best = HashMap<String, Candidate>()
+        for (r in readTsv("catalogue/airport-passengers.tsv")) {
+            val iata = r["iata"]?.trim()?.uppercase()?.takeIf { it.length == 3 } ?: continue
+            val pax = r["passengers"]?.toLongOrNull() ?: continue
+            val year = r["year"]?.toIntOrNull() ?: continue
+            val metric = r["metric"]?.trim()?.uppercase() ?: "TOTAL_PASSENGERS"
+            val isTotal = metric == "TOTAL_PASSENGERS"
+            val normalizedPax = if (isTotal) pax else pax * 2L
+            val cur = best[iata]
+            if (cur == null) {
+                best[iata] = Candidate(normalizedPax, year, isTotal)
+                continue
+            }
+            val curPandemic = cur.year in 2020..2021
+            val newPandemic = year in 2020..2021
+            val prefer = when {
+                isTotal && !cur.isTotal -> true
+                !isTotal && cur.isTotal -> false
+                curPandemic && !newPandemic -> true
+                !curPandemic && newPandemic -> false
+                year > cur.year -> true
+                year == cur.year && normalizedPax > cur.passengers -> true
+                else -> false
+            }
+            if (prefer) best[iata] = Candidate(normalizedPax, year, isTotal)
+        }
+        return best.mapValues { it.value.passengers to it.value.year }
     }
 
     private fun toRow(key: String, r: AtlasRankResult, unit: String, source: String) = AtlasIndicatorRowDto(
@@ -311,11 +460,16 @@ class CountryProfileCatalogue {
         val stream = javaClass.classLoader.getResourceAsStream(path)
             ?: error("Missing classpath dataset: $path")
         BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { reader ->
-            val header = reader.readLine()?.split('\t') ?: return emptyList()
+            var headerLine: String?
+            while (true) {
+                headerLine = reader.readLine() ?: return emptyList()
+                if (headerLine.isNotBlank() && !headerLine.startsWith("#")) break
+            }
+            val header = headerLine.split('\t')
             val out = mutableListOf<Map<String, String>>()
             while (true) {
                 val line = reader.readLine() ?: break
-                if (line.isBlank()) continue
+                if (line.isBlank() || line.startsWith("#")) continue
                 val cols = line.split('\t')
                 val row = HashMap<String, String>(header.size)
                 for (i in header.indices) {

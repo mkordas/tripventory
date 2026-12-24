@@ -77,6 +77,19 @@ internal fun CountryPlanSection(
                         color = Color(0xFFDEB878),
                     )
                 }
+                if (sc.count95Plus > 0 || sc.count90Plus > 0 || sc.count85Plus > 0 || sc.unreviewedCount > 0) {
+                    val parts = buildList {
+                        if (sc.count95Plus > 0) add("9.5+: ${sc.count95Plus}")
+                        if (sc.count90Plus > 0) add("9+: ${sc.count90Plus}")
+                        if (sc.count85Plus > 0) add("8.5+: ${sc.count85Plus}")
+                        if (sc.unreviewedCount > 0) add("${sc.unreviewedCount} queued")
+                    }
+                    Text(
+                        text = parts.joinToString("  ·  "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFCBD6FF),
+                    )
+                }
             }
         }
 
@@ -183,6 +196,64 @@ internal fun CountryPlanSection(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         listOf("J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D").forEach { lbl ->
                             Text(lbl, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+
+        // Gateway airports (when commercial airports exist in the catalogue)
+        if (profile.gateways.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Gateway airports",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    profile.gateways.forEachIndexed { idx, gw ->
+                        if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(Color(0xFF879CF3).copy(alpha = 0.2f))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                ) {
+                                    Text(
+                                        text = gw.iata,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFCBD6FF),
+                                    )
+                                }
+                                Text(
+                                    text = gw.name,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                )
+                            }
+                            gw.annualPassengers?.let { pax ->
+                                val label = when {
+                                    pax >= 1_000_000 -> "${(kotlin.math.round(pax / 100_000.0) / 10.0)}M"
+                                    pax >= 1_000 -> "${(pax / 1_000)}k"
+                                    else -> "$pax"
+                                }
+                                Text(
+                                    text = gw.passengerYear?.let { "$label ($it)" } ?: label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

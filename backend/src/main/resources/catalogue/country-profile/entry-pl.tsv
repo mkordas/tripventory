@@ -1,271 +1,271 @@
-map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	state	reviewed_at
-ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-ABW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AFG	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AGO	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AIA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ALA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ALB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ALDERNEY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AND	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen border return	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ARE	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ARG	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ARM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ASCENSION_ISLAND	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ASM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-ATA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true	false	6	departure (Antarctic Treaty permit)	2			true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ATF	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ATG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AUS	PL	PASSPORT_ETA	false	true	false	0	valid for duration (eVisitor 651)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AUT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-AZE	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BDI	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BEL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BEN	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BES	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BFA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BGD	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BGR	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BHR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BHS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BIH	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BLM	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BLR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-BLZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BMU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BOL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BONAIRE	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BRA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BRB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BRN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BTN	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BVT	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-BWA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CAF	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CAN	PL	PASSPORT_ETA	false	true	false	0	duration of stay (eTA for air)	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CCK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CHE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CHL	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CHN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (check current waiver)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CIV	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CMR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-COD	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-COG	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-COK	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-COL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-COM	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CPV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CRI	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CUB	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CUW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CXR	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CYM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CYP	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-CZE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DEU	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DJI	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DMA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DNK	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DOM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-DZA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ECU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-EGY	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ENGLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ERI	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ESH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-ESP	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-EST	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ETH	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FIN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FJI	PL	PASSPORT_VISA_FREE	false	true	true	6	end of stay	1	120		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FLK	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FRA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FRO	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-FSM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GAB	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GBR	PL	PASSPORT_ETA	false	true	true	0	end of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GEO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	valid for duration of stay	0	365		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GGY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GHA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GIB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GIN	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GLP	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GMB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GNB	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GNQ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GRC	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GRD	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GRL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GTM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GUERNSEY_ISLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GUF	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GUM	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-GUY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HKG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HMD	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HND	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HRV	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HTI	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-HUN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IDN	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (e-VoA / VoA)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IMN	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IND	PL	PASSPORT_E_VISA	false	true	false	6	arrival (e-Visa)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IOT	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IRL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IRN	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-IRQ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ISL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ISR	PL	PASSPORT_ETA	false	true	false	3	entry (ETA-IL)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ITA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-JAM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-JAN_MAYEN	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-JEY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-JOR	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (Jordan Pass waives fee)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-JPN	PL	PASSPORT_VISA_FREE	false	true	true	0	end of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KAZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KEN	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KGZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KHM	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KIR	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KNA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KOR	PL	PASSPORT_VISA_FREE	false	true	false	0	end of stay (check K-ETA waiver)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KOSOVO	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-KWT	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LAO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LBN	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LBR	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LBY	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LCA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LIE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LKA	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LSO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LTU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LUX	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-LVA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MAC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MAF	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MAR	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MCO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MDA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MDG	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MDV	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MEX	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MHL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MKD	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MLI	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MLT	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MMR	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	28		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MNE	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MNG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MNP	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MOZ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MRT	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MSR	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MTQ	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MUS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MWI	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MYS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-MYT	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NAM	PL	PASSPORT_E_VISA	false	true	false	6	planned entry	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NCL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NER	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NFK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NGA	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NIC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NIU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NLD	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NOR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NORTHERN_CYPRUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-NORTHERN_IRELAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NPL	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival	1	90		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NRU	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-NZL	PL	PASSPORT_ETA	false	true	false	3	planned departure (NZeTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-OMN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (≤14 days visa-free)	1	14		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PAK	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PAN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PCN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-PER	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PHL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PLW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PNG	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-POL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	home country	0			false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PRI	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PRK	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PRT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PRY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-PSE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-PYF	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-QAT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-REU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ROU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-RUS	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-RWA	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SABA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SAINT_HELENA_ISLAND	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SARK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SAU	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SCOTLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SDN	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SEN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SGP	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (SG Arrival Card)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SGS	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SHN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SINT_EUSTATIUS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SJM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SLB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SLE	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SLV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SMR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SOM	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SOMALILAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-SOUTH_OSSETIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-SPM	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SRB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SSD	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-STP	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SUR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SVALBARD	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SVK	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SVN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SWE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SWZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SXM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SYC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-SYR	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TCA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TCD	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TGO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-THA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	60		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TJK	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TKL	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TKM	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TLS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TON	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TRANSNISTRIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	UNKNOWN	2026-12-24
-TRISTAN_DA_CUNHA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TTO	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TUN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TUR	PL	ID_ONLY_OR_PASSPORT	true	true	false	5	arrival (passport) / valid ID	1	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TUV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TWN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-TZA	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-UGA	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-UKR	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-UMI	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-URY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-USA	PL	PASSPORT_ETA	false	true	false	0	planned departure (ESTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-UZB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VAT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VCT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VEN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VGB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VIR	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VNM	PL	PASSPORT_E_VISA	false	true	false	6	arrival (check unilateral waiver)	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-VUT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-WALES	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-WLF	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-WSM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-YEM	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ZAF	PL	PASSPORT_VISA_FREE	false	true	false	1	departure	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ZMB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
-ZWE	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED	2026-12-24
+map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	state	summary_note	regional_caveat	conflict_warning	reviewed_at
+ABKHAZIA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/gruzja/idp	VERIFIED	Occupied territory under Georgian law; entry from Russia is illegal under Georgian Law on Occupied Territories.	No Polish diplomatic or consular mission operates in Abkhazia; Western cards do not work reliably.	Polish MFA advises against all travel; zero Polish consular assistance.	2026-12-24
+ABW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AFG	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/afganistan/idp	VERIFIED	Requires visa obtained in advance from an Afghan diplomatic mission; entry conditions change rapidly.	No Polish embassy operates inside Afghanistan.	Polish MFA advises against all travel due to severe security risks.	2026-12-24
+AGO	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AIA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ALA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ALB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ALDERNEY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AND	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen border return	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ARE	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ARG	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ARM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ASCENSION_ISLAND	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true		6			90			https://www.ascension.gov.ac/	VERIFIED	Requires an Ascension e-visa obtained online prior to travel; mandatory medical evacuation insurance.	Accessed via Airlink flight from Saint Helena or RAF Brize Norton airbridge.		2026-12-24
+ASM	PL	PASSPORT_ETA	false	true		6			30			https://legalaffairs.as.gov/visa-entry	VERIFIED	Poland is on the 45-country Entry Permit Waiver Program (EPWP) list; requires online OK To Board authorization at least 48h prior to arrival.	Separate immigration regime from mainland United States and US ESTA.		2026-12-24
+ATA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true	false	6	departure (Antarctic Treaty permit)	2			true	https://www.ats.aq/	VERIFIED	No Antarctic visa; travellers must satisfy gateway-country entry rules (Argentina, Chile, NZ, or Australia) and hold an Antarctic Treaty permit (typically via IAATO operator).	No permanent civilian government, embassies, or public hospitals.		2026-12-24
+ATF	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://taaf.fr/	VERIFIED	No routine tourism; visits require formal authorization from TAAF administration (occasional Marion Dufresne supply berths).	Sub-Antarctic and scattered Indian Ocean islands with research crews only.		2026-12-24
+ATG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AUS	PL	PASSPORT_ETA	false	true	false	0	valid for duration (eVisitor 651)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AUT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+AZE	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BDI	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BEL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BEN	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BES	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BFA	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/senegal/idp	VERIFIED	Embassy/e-visa required before arrival; yellow fever certificate mandatory.	No Polish embassy in Burkina Faso.	High security risk across border and rural provinces.	2026-12-24
+BGD	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BGR	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BHR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BHS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BIH	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BLM	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BLR	PL	PASSPORT_VISA_FREE	false	true		3			30	365		https://www.gov.pl/web/bialorus/idp	VERIFIED	Polish citizens have visa-free entry (up to 30 days/entry, 90 days/year under Belarus decree extended through 2027); mandatory EUR 10,000 medical insurance.	Most Western-issued Visa/Mastercard cards face bank sanctions; carry EUR or USD cash backup.	Polish MFA strongly advises against travel to Belarus; border crossing restrictions and detention risks apply.	2026-12-24
+BLZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BMU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BOL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BONAIRE	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BRA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BRB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BRN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BTN	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+BVT	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.npolar.no/	VERIFIED	Uninhabited Norwegian nature reserve; landing requires prior permit from the Norwegian Polar Institute.	No harbour, airstrip, or visitor facilities.		2026-12-24
+BWA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CAF	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CAN	PL	PASSPORT_ETA	false	true	false	0	duration of stay (eTA for air)	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CCK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CHE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CHL	PL	PASSPORT_VISA_FREE	false	true	false	0	valid for duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CHN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (check current waiver)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CIV	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CMR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+COD	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+COG	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+COK	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+COL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+COM	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CPV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CRI	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CUB	PL	PASSPORT_E_VISA	false	true		6			90			https://www.gov.pl/web/kuba/idp	VERIFIED	Requires Cuban electronic tourist e-visa prior to boarding and valid travel medical insurance.	US-issued cards do not work; carry EUR/CAD cash.		2026-12-24
+CUW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CXR	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CYM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CYP	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+CZE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DEU	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DJI	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DMA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DNK	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DOM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+DZA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ECU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+EGY	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ENGLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ERI	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ESH	PL	PASSPORT_VISA_FREE	false	true		6			90			https://www.gov.pl/web/maroko/idp	VERIFIED	Moroccan-administered coastal zones (Laayoune, Dakhla) follow Morocco's 90-day visa-free entry for Polish passports.	Disputed territory; frequent police checkpoints and very limited Polish consular assistance.	Do not approach the militarized Berm or Polisario-controlled buffer zones (landmine and conflict risk).	2026-12-24
+ESP	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+EST	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ETH	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FIN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FJI	PL	PASSPORT_VISA_FREE	false	true	true	6	end of stay	1	120		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FLK	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FRA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FRO	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+FSM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GAB	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GBR	PL	PASSPORT_ETA	false	true	true	0	end of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GEO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	valid for duration of stay	0	365		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GGY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GHA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GIB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GIN	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GLP	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GMB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GNB	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GNQ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GRC	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GRD	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GRL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GTM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GUERNSEY_ISLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GUF	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GUM	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+GUY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+HKG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+HMD	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.antarctica.gov.au/	VERIFIED	Uninhabited Australian World Heritage nature reserve; landing strictly restricted to permitted scientific/expedition visits.	No airstrip or permanent facilities.		2026-12-24
+HND	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+HRV	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+HTI	PL	PASSPORT_VISA_FREE	false	true		6			90			https://www.gov.pl/web/meksyk/idp	VERIFIED	Visa-free up to 90 days for Polish passports, but commercial flight availability is heavily disrupted.	No Polish embassy in Haiti.	Severe gang-related security crisis in Port-au-Prince; avoid non-essential travel.	2026-12-24
+HUN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+IDN	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (e-VoA / VoA)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+IMN	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+IND	PL	PASSPORT_E_VISA	false	true	false	6	arrival (e-Visa)	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+IOT	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.uk/world/british-indian-ocean-territory	VERIFIED	Restricted military atoll (Diego Garcia); no tourist entry allowed.	No commercial flights or civilian accommodations.		2026-12-24
+IRL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+IRN	PL	PASSPORT_E_VISA	false	true		6			30			https://www.gov.pl/web/iran/idp	VERIFIED	E-visa authorization required prior to departure; foreign Visa/Mastercard cards do NOT work.	Bring sufficient EUR/USD cash for the entire stay.	Verify current regional escalation warnings before travel.	2026-12-24
+IRQ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ISL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ISR	PL	PASSPORT_ETA	false	true	false	3	entry (ETA-IL)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ITA	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+JAM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+JAN_MAYEN	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.sysselmesteren.no/	VERIFIED	Restricted Norwegian volcanic island staffed by meteorological/military personnel; landing requires prior permission.	No commercial flights or hotels.		2026-12-24
+JEY	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+JOR	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival (Jordan Pass waives fee)	1	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+JPN	PL	PASSPORT_VISA_FREE	false	true	true	0	end of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KAZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KEN	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KGZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KHM	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KIR	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KNA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KOR	PL	PASSPORT_VISA_FREE	false	true	false	0	end of stay (check K-ETA waiver)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KOSOVO	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+KWT	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LAO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LBN	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LBR	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LBY	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/libia/idp	VERIFIED	Prior e-visa/embassy visa required; sponsor invitation mandatory for tourism.	Cash economy for foreign visitors; no Polish embassy currently active in Tripoli.	Polish MFA advises against all travel.	2026-12-24
+LCA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LIE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LKA	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LSO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LTU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LUX	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+LVA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MAC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MAF	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MAR	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MCO	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MDA	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MDG	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MDV	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MEX	PL	PASSPORT_VISA_FREE	false	true	false	0	duration of stay	1	180		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MHL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MKD	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MLI	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/senegal/idp	VERIFIED	Embassy visa required before arrival; yellow fever vaccination required.	No Polish embassy in Mali.	Polish MFA advises against travel to central and northern Mali.	2026-12-24
+MLT	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MMR	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	28		true	https://www.gov.pl/web/tajlandia/idp	VERIFIED	Requires Myanmar tourist e-visa prior to arrival; fly into Yangon/Mandalay.	Cash USD (crisp, unmarked bills) strongly preferred; card acceptance limited.	Polish MFA advises against travel to conflict-affected states outside central corridor.	2026-12-24
+MNE	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MNG	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MNP	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MOZ	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MRT	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MSR	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MTQ	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MUS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MWI	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MYS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+MYT	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NAM	PL	PASSPORT_E_VISA	false	true	false	6	planned entry	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NCL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NER	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/nigeria/idp	VERIFIED	Embassy visa required prior to arrival; yellow fever certificate mandatory.	No Polish embassy in Niger.	Polish MFA advises against travel due to security instability.	2026-12-24
+NFK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NGA	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NIC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NIU	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NLD	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NOR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NORTHERN_CYPRUS	PL	ID_ONLY_OR_PASSPORT	true	true					90	180		https://www.gov.pl/web/cypr/idp	VERIFIED	Crossings from the Republic of Cyprus accept Polish ID or passport.	Poland does not recognize TRNC; no Polish consular assistance is available in the northern part.	Entering Cyprus via Ercan Airport or northern ports is considered illegal entry by the Republic of Cyprus.	2026-12-24
+NORTHERN_IRELAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NPL	PL	VISA_ON_ARRIVAL	false	true	false	6	arrival	1	90		false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NRU	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+NZL	PL	PASSPORT_ETA	false	true	false	3	planned departure (NZeTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+OMN	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (≤14 days visa-free)	1	14		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PAK	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PAN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PCN	PL	PASSPORT_VISA_FREE	false	true		6			14			https://www.immigration.pn/	VERIFIED	Visa-free visitor permit stamped on arrival at Adamstown for stays up to 14 days; longer stays require prior entry clearance.	No airport; maritime access only via infrequent supply ship or charter vessel.		2026-12-24
+PER	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	2	90	180	true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PHL	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PLW	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PNG	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+POL	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	home country	0			false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PRI	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PRK	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true		6						https://www.gov.pl/web/korea-polnocna/idp	VERIFIED	Independent tourism is not permitted; entry requires state-approved visa via authorized tour operator and border openings vary.	No cash/ATM network for foreign cards; foreign currency cash only.	Polish MFA strongly advises against travel; strict local regulations and limited consular access.	2026-12-24
+PRT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PRY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+PSE	PL	PASSPORT_ETA	false	true		6			90			https://www.gov.pl/web/izrael/idp	VERIFIED	No independent international border control; West Bank entry is controlled by Israel and requires Polish passport + ETA-IL.	Checkpoints and crossing hours between Jerusalem, Bethlehem, Ramallah, and Jordan change frequently.	Gaza Strip is closed / active conflict zone — avoid all travel; verify live security advisories before West Bank travel.	2026-12-24
+PYF	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+QAT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+REU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ROU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+RUS	PL	PASSPORT_E_VISA	false	true		6			16			https://www.gov.pl/web/rosja/idp	VERIFIED	Polish citizens can apply for a unified single-entry Russian e-visa (up to 16 days); check eligible border checkpoints.	Foreign-issued Visa and Mastercard cards do not work in Russia due to sanctions; bring cash.	Polish MFA advises against all travel to Russia; severely restricted consular capacity.	2026-12-24
+RWA	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SABA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SAINT_HELENA_ISLAND	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SARK	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SAU	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SCOTLAND	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SDN	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/sudan/idp	VERIFIED	Prior visa required; Khartoum airport and major routes have experienced prolonged disruption.	No Polish consular presence on the ground.	Polish MFA advises against all travel due to active armed conflict.	2026-12-24
+SEN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SGP	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival (SG Arrival Card)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SGS	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true		6						https://gov.gs/	VERIFIED	Accessible mainly via permitted Antarctic expedition vessels; biosecurity inspection and passenger landing fee required.	No commercial airport or permanent residents.		2026-12-24
+SHN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SINT_EUSTATIUS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SJM	PL	PASSPORT_VISA_FREE	false	true								https://www.sysselmesteren.no/	VERIFIED	Svalbard is visa-free under the Svalbard Treaty; Jan Mayen requires prior permission. Carry passport for flights via mainland Norway.	No Schengen border exemption for non-Schengen nationals transiting Norway.		2026-12-24
+SLB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SLE	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SLV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SMR	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SOM	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/kenia/idp	VERIFIED	Visa required in advance; Somaliland uses a separate immigration regime not covered by Somalia visas.	No Polish embassy in Somalia.	Polish MFA advises against all travel to Somalia.	2026-12-24
+SOMALILAND	PL	VISA_ON_ARRIVAL	false	true		6			30			https://www.gov.pl/web/kenia/idp	VERIFIED	Operates separate immigration from Somalia (Somalia visa is NOT valid); Polish citizens obtain a visa on arrival at Hargeisa Airport (~USD 60 cash).	Unrecognized de facto state; no Polish diplomatic or consular mission on the ground.	Avoid eastern border areas toward Puntland/Sool and verify current regional travel advisories.	2026-12-24
+SOUTH_OSSETIA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.gov.pl/web/gruzja/idp	VERIFIED	Occupied territory under Georgian law; crossing from Georgian-controlled territory is closed and entry from Russia is a criminal offense in Georgia.	No Polish diplomatic or consular mission operates in South Ossetia.	Polish MFA advises against all travel; zero Polish consular assistance.	2026-12-24
+SPM	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SRB	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SSD	PL	PASSPORT_E_VISA	false	true		6						https://www.gov.pl/web/kenia/idp	VERIFIED	Electronic visa required in advance; yellow fever certificate checked on arrival.	No Polish embassy in South Sudan (covered regionally from Nairobi).	High security risk; avoid travel outside vetted corridors.	2026-12-24
+STP	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SUR	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SVALBARD	PL	PASSPORT_VISA_FREE	false	true								https://www.sysselmesteren.no/	VERIFIED	Visa-free under the Svalbard Treaty, but mainland flights transit Schengen Norway (passport/ID check required in Longyearbyen).	Polar bear safety regulations apply outside Longyearbyen settlement limits.		2026-12-24
+SVK	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SVN	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SWE	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	end of stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SWZ	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SXM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SYC	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+SYR	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/syria/idp	VERIFIED	Visa and local permissions required prior to arrival; banking cards unusable for foreign visitors.	Polish embassy in Damascus remains suspended; consular support is severely constrained.	Polish MFA advises against all travel.	2026-12-24
+TCA	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TCD	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TGO	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+THA	PL	PASSPORT_VISA_FREE	false	true	false	6	arrival	1	60		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TJK	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TKL	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true		6						https://www.tokelau.org.nz/	VERIFIED	Requires prior entry permit from Tokelau authorities in Apia (Samoa); accessed solely by multi-day ferry from Samoa.	No airport; check fortnightly boat schedules well ahead.		2026-12-24
+TKM	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TLS	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TON	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TRANSNISTRIA	PL	PASSPORT_VISA_FREE	false	true					45			https://www.gov.pl/web/moldawia/idp	VERIFIED	No visa required for EU/Polish citizens entering from Moldova; mandatory migration registration card issued at checkpoint (keep until exit).	Unrecognized breakaway territory; no Polish consular assistance available; Western bank cards do not work.	Exit through Moldova rather than closed Ukraine crossings; keep registration slip for exit control.	2026-12-24
+TRISTAN_DA_CUNHA	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true		6						https://www.tristandc.com/	VERIFIED	Requires prior landing approval from the Island Council before booking the infrequent ship from Cape Town.	No airport; weather often prevents landing for days.		2026-12-24
+TTO	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TUN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TUR	PL	ID_ONLY_OR_PASSPORT	true	true	false	5	arrival (passport) / valid ID	1	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TUV	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TWN	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+TZA	PL	PASSPORT_E_VISA	false	true	false	6	arrival	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+UGA	PL	PASSPORT_E_VISA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+UKR	PL	PASSPORT_VISA_FREE	false	true					90	180		https://www.gov.pl/web/ukraina/idp	VERIFIED	Polish citizens enter visa-free for up to 90 days in 180 days with a valid passport.	Active martial law and overnight curfews apply nationwide; verify land border wait times.	Active war zone in eastern and southern regions; Polish MFA advises against travel to Ukraine.	2026-12-24
+UMI	PL	RESTRICTED_OR_SPECIAL_PERMIT	false	true								https://www.fws.gov/	VERIFIED	Closed US wildlife refuges and military atolls; entry strictly prohibited without federal permit.	No public flights, docks, or accommodations.		2026-12-24
+URY	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+USA	PL	PASSPORT_ETA	false	true	false	0	planned departure (ESTA)	1	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+UZB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VAT	PL	ID_ONLY_OR_PASSPORT	true	true	true	0	Schengen stay	0	90	180	false	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VCT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VEN	PL	PASSPORT_VISA_FREE	false	true		6			90			https://www.gov.pl/web/wenezuela/idp	VERIFIED	Polish citizens enter visa-free for up to 90 days; retain exit tax/entry stamp documentation.	Cash USD widely used alongside local bolívar; ATMs unreliable for foreign cards.	Verify current security advisories before overland travel outside major hubs.	2026-12-24
+VGB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VIR	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VNM	PL	PASSPORT_E_VISA	false	true	false	6	arrival (check unilateral waiver)	2	90		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+VUT	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+WALES	PL	PASSPORT_ETA	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+WLF	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+WSM	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+YEM	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://www.gov.pl/web/jemen/idp	VERIFIED	Prior visa required; separate authorities control northern and southern territories.	No active Polish diplomatic mission in Yemen.	Polish MFA advises against all travel due to armed conflict.	2026-12-24
+ZAF	PL	PASSPORT_VISA_FREE	false	true	false	1	departure	2	30		true	https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ZMB	PL	PASSPORT_VISA_FREE	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24
+ZWE	PL	VISA_ON_ARRIVAL	false	true								https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych	VERIFIED				2026-12-24

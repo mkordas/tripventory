@@ -1134,7 +1134,7 @@ CURATED_COUNTRIES: dict[str, dict] = {
         "water": "CHECK_LOCAL_NOTICE", "water_scope": "Expedition vessel / station supply only",
         "sockets": [], "v_min": None, "v_max": None, "hz": None, "mixed_power": True,
         "card_cash": "CARD_PLUS_CASH_BACKUP", "card_pct": None,
-        "driving": "UNKNOWN", "idp": "No public road network", "min_age": None, "tolls": "None",
+        "driving": "NOT_APPLICABLE", "idp": "No public road network", "min_age": None, "tolls": "None",
         "lang_official": [], "lang_common": ["English"], "en_band": 5,
         "script": "LATIN", "specimen": "Antarctica", "rtl": False,
         "bi_signs": False, "bi_menus": False,

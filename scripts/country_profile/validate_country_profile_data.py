@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import collections
 import csv
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "backend" / "src" / "main" / "resources" / "catalogue" / "country-profile"
 MAX_FILE_BYTES = 512 * 1024
 UNINHABITED = {"ATA", "BVT", "HMD", "ATF", "SGS", "IOT", "UMI"}
+CLOSED_RESERVES = {"BVT", "HMD", "IOT", "UMI"}
 
 
 def main() -> int:
@@ -23,6 +25,7 @@ def main() -> int:
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected_count = manifest.get("canonicalDestinations", 270)
+    all_keys: set[str] = set()
 
     for fname in manifest["files"]:
         p = DATA / fname
@@ -32,6 +35,11 @@ def main() -> int:
         size = p.stat().st_size
         if size > MAX_FILE_BYTES:
             errors.append(f"{fname} exceeds 512 KB limit ({size} bytes)")
+        raw_lines = p.read_text(encoding="utf-8").splitlines()
+        for ln, line in enumerate(raw_lines, start=1):
+            if line.endswith("\t") or line.endswith(" "):
+                errors.append(f"{fname}:{ln} has trailing whitespace")
+                break
         with p.open("r", encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
         if fname in {"essentials-core.tsv", "entry-pl.tsv", "atlas-indicators.tsv", "scores-v1.tsv"}:
@@ -40,6 +48,8 @@ def main() -> int:
             keys = [r["map_key"] for r in rows]
             if len(set(keys)) != len(keys):
                 errors.append(f"{fname} contains duplicate map_key entries")
+            if fname == "essentials-core.tsv":
+                all_keys = set(keys)
 
     # Verify essentials-core.tsv completeness & anti-fabrication rules
     with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
@@ -49,39 +59,99 @@ def main() -> int:
                 errors.append(f"{key} missing primary_tz")
             if not r["currency_code"]:
                 errors.append(f"{key} missing currency_code")
+            if not r["headline"]:
+                errors.append(f"{key} missing headline")
+            if key not in UNINHABITED and not any((r["emergency_general"], r["emergency_police"], r["emergency_ambulance"], r["emergency_fire"])):
+                errors.append(f"{key} (inhabited) missing emergency numbers")
             if r["card_cash_band"] != "MEASURED" and r["measured_card_pct"]:
                 errors.append(f"{key} has measured_card_pct without MEASURED band")
             if key in UNINHABITED and r["tap_water_verdict"] == "SAFE_TO_DRINK":
                 errors.append(f"{key} (uninhabited) must not claim SAFE_TO_DRINK")
             if r["english_band"] and r["english_band"] not in {"1", "2", "3", "4", "5"}:
                 errors.append(f"{key} invalid english_band: {r['english_band']}")
+            if key not in UNINHABITED and r["english_band"] not in {"1", "2", "3", "4", "5"}:
+                errors.append(f"{key} (inhabited) missing english_band")
+            if r["tap_water_verdict"] == "UNKNOWN":
+                errors.append(f"{key} tap_water_verdict is UNKNOWN")
+            if r["card_cash_band"] == "UNKNOWN":
+                errors.append(f"{key} card_cash_band is UNKNOWN")
+            if r["driving_side"] == "UNKNOWN":
+                errors.append(f"{key} driving_side is UNKNOWN")
 
-    # Verify atlas-indicators.tsv area coverage
+    # Verify entry-pl.tsv has zero UNKNOWN outcomes
+    with (DATA / "entry-pl.tsv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["outcome"] == "UNKNOWN" or r["state"] == "UNKNOWN":
+                errors.append(f"{r['map_key']} entry-pl.tsv outcome is UNKNOWN")
+
+    # Verify atlas-indicators.tsv area, memorable facts, and neighbour key validity
     with (DATA / "atlas-indicators.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
+            key = r["map_key"]
             if not r["area_total_km2"]:
-                errors.append(f"{r['map_key']} missing area_total_km2")
+                errors.append(f"{key} missing area_total_km2")
+            if not r["memorable_fact"]:
+                errors.append(f"{key} missing memorable_fact")
+            if not r["fact_source"]:
+                errors.append(f"{key} missing fact_source")
+            for nb in r["neighbours"].split(","):
+                nb = nb.strip()
+                if nb and nb not in all_keys:
+                    errors.append(f"{key} has invalid neighbour key: {nb}")
+                if nb == key:
+                    errors.append(f"{key} lists itself as a neighbour")
 
-    # Verify Destination Score formula consistency
+    # Verify Destination Score formula consistency & zero UNKNOWN
     with (DATA / "scores-v1.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
+            key = r["map_key"]
+            if key in CLOSED_RESERVES:
+                if r["state"] != "NOT_APPLICABLE":
+                    errors.append(f"{key} (closed reserve) must be NOT_APPLICABLE, got {r['state']}")
+                continue
             if r["state"] != "VERIFIED":
+                errors.append(f"{key} score state is {r['state']}, expected VERIFIED")
                 continue
             s, b, d, v = float(r["signature"]), float(r["best_day"]), float(r["depth"]), float(r["diversity"])
             raw = 0.45 * s + 0.30 * b + 0.15 * d + 0.10 * v
             expected_raw = round(raw, 4)
             if abs(float(r["raw_total"]) - expected_raw) > 0.001:
-                errors.append(f"{r['map_key']} raw_total mismatch: {r['raw_total']} vs {expected_raw}")
+                errors.append(f"{key} raw_total mismatch: {r['raw_total']} vs {expected_raw}")
             expected_total = max(raw, s - 1.0) if (s >= 9.5 and b >= 9.0) else raw
             if abs(float(r["total"]) - expected_total) > 0.001:
-                errors.append(f"{r['map_key']} total mismatch: {r['total']} vs {expected_total}")
+                errors.append(f"{key} total mismatch: {r['total']} vs {expected_total}")
+
+    # Verify seasonality.tsv has 12 valid months for all 270 destinations
+    season_months = collections.defaultdict(set)
+    with (DATA / "seasonality.tsv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            key = r["map_key"]
+            mo = int(r["month"])
+            dl = float(r["daylight_h"])
+            if not (1 <= mo <= 12):
+                errors.append(f"{key} invalid season month {mo}")
+            if not (0.0 <= dl <= 24.0):
+                errors.append(f"{key} invalid daylight_h {dl}")
+            season_months[key].add(mo)
+    for key in all_keys:
+        if len(season_months[key]) != 12:
+            errors.append(f"{key} has {len(season_months[key])} seasonality months, expected 12")
+
+    # Verify phrases.tsv covers all 263 inhabited destinations
+    phrase_counts = collections.Counter()
+    with (DATA / "phrases.tsv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            phrase_counts[r["map_key"]] += 1
+    for key in all_keys:
+        if key not in UNINHABITED and phrase_counts[key] < 4:
+            errors.append(f"{key} (inhabited) has only {phrase_counts[key]} phrases, expected >= 4")
 
     if errors:
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
-    print(f"OK: validated {len(manifest['files'])} files, {expected_count} destinations, all under 512 KB, zero anti-fabrication violations.")
+    print(f"OK: validated {len(manifest['files'])} files, {expected_count} destinations, all under 512 KB, zero trailing tabs, zero anti-fabrication violations.")
     return 0
 
 

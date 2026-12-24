@@ -58,6 +58,8 @@ class CountryProfileService(
             .take(4)
             .map { it.mapKey }
 
+        val gateways = matchedItem?.geoEntityId?.let { loadGateways(it) }.orEmpty()
+
         return CountryProfileDto(
             geoEntityId = matchedItem?.geoEntityId?.toString() ?: key,
             mapKey = key,
@@ -81,6 +83,8 @@ class CountryProfileService(
             essentials = entry.essentials,
             atlas = entry.atlas,
             seasonality = entry.seasonality,
+            highlights = entry.highlights,
+            gateways = gateways,
             checklist = sortedChecklist,
             story = story,
             tripContext = context,
@@ -186,18 +190,70 @@ class CountryProfileService(
         return map
     }
 
+    private fun loadGateways(countryGeoEntityId: UUID): List<CountryGatewayAirportDto> {
+        val rows = runCatching {
+            jdbc.query(
+                """
+                SELECT DISTINCT
+                    a.current_iata_code AS iata,
+                    e.canonical_name AS name,
+                    c.canonical_name AS city,
+                    a.latitude AS lat,
+                    a.longitude AS lon
+                FROM airport_detail a
+                JOIN geo_entity e ON e.id = a.geo_entity_id
+                LEFT JOIN geo_entity c ON c.id = a.city_geo_entity_id
+                WHERE e.lifecycle_status = 'ACTIVE'
+                  AND a.current_iata_code IS NOT NULL
+                  AND (
+                      a.country_geo_entity_id = ?
+                      OR EXISTS (
+                          SELECT 1
+                          FROM geo_entity_relationship r
+                          WHERE r.child_geo_entity_id = a.geo_entity_id
+                            AND r.parent_geo_entity_id = ?
+                            AND r.relationship_type = 'LOCATED_IN'
+                            AND r.source_code = 'TRIPVENTORY_CONSTITUENT_AIRPORT'
+                      )
+                  )
+                """.trimIndent(),
+                { rs, _ ->
+                    val iata = rs.getString("iata")?.trim()?.uppercase() ?: return@query null
+                    val paxInfo = catalogue.passengersByIata[iata]
+                    CountryGatewayAirportDto(
+                        iata = iata,
+                        name = rs.getString("name") ?: iata,
+                        city = rs.getString("city"),
+                        annualPassengers = paxInfo?.first,
+                        passengerYear = paxInfo?.second,
+                        international = true,
+                        latitude = rs.getObject("lat")?.let { (it as Number).toDouble() },
+                        longitude = rs.getObject("lon")?.let { (it as Number).toDouble() },
+                    )
+                },
+                countryGeoEntityId, countryGeoEntityId,
+            ).filterNotNull()
+        }.getOrDefault(emptyList())
+        return rows
+            .sortedWith(compareByDescending<CountryGatewayAirportDto> { it.annualPassengers ?: -1L }.thenBy { it.iata })
+            .take(6)
+    }
+
     private fun buildDefaultChecklist(entry: CountryProfileCatalogue.RawEntry, done: Map<String, Boolean>): List<ChecklistItemDto> = buildList {
         val pl = entry.essentials.entryRules.firstOrNull { it.citizenshipIso2 == "PL" }
         if (pl != null && pl.outcome != EntryOutcome.UNKNOWN) {
+            val detail = listOfNotNull(pl.summaryNote, pl.conflictWarning).joinToString(" ").ifBlank {
+                "Airlines deny boarding without valid documents and required authorization."
+            }
             add(
                 ChecklistItemDto(
                     key = "entry-docs",
                     title = "Verify entry documents",
-                    whyItMatters = "Airlines deny boarding without valid documents and required authorization.",
+                    whyItMatters = detail,
                     actionHint = pl.outcome.name.replace('_', ' '),
-                    dueDaysBefore = if (pl.outcome in setOf(EntryOutcome.PASSPORT_E_VISA, EntryOutcome.EMBASSY_VISA_REQUIRED)) 21 else 7,
+                    dueDaysBefore = if (pl.outcome in setOf(EntryOutcome.PASSPORT_E_VISA, EntryOutcome.EMBASSY_VISA_REQUIRED, EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT)) 21 else 7,
                     critical = true,
-                    sourceName = "MSZ gov.pl",
+                    sourceName = "MSZ gov.pl / official authority",
                     lastVerifiedAt = pl.provenance?.reviewedAt,
                     completed = done["entry-docs"] == true,
                 )

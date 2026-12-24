@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "reviewedAt": "2026-12-24",
   "canonicalDestinations": 270,
   "curatedFullProfiles": 54,
@@ -13,20 +13,20 @@
     "phrases.tsv"
   ],
   "fieldStats": {
+    "destination_score": {
+      "verified": 266,
+      "notApplicable": 4,
+      "unknown": 0
+    },
     "seasonality": {
-      "verified": 2,
+      "verified": 270,
       "notApplicable": 0,
-      "unknown": 268
+      "unknown": 0
     },
     "phrases": {
-      "verified": 6,
-      "notApplicable": 0,
-      "unknown": 264
-    },
-    "destination_score": {
-      "verified": 54,
-      "notApplicable": 0,
-      "unknown": 216
+      "verified": 263,
+      "notApplicable": 7,
+      "unknown": 0
     },
     "time_zone_iana": {
       "verified": 270,
@@ -43,12 +43,22 @@
       "notApplicable": 4,
       "unknown": 0
     },
+    "emergency_numbers": {
+      "verified": 263,
+      "notApplicable": 7,
+      "unknown": 0
+    },
     "atlas_area": {
       "verified": 270,
       "notApplicable": 0,
       "unknown": 0
     },
     "atlas_highest_point": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "headlines_facts": {
       "verified": 270,
       "notApplicable": 0,
       "unknown": 0
@@ -64,9 +74,9 @@
       "unknown": 97
     },
     "tap_water": {
-      "verified": 260,
+      "verified": 264,
       "notApplicable": 6,
-      "unknown": 4
+      "unknown": 0
     },
     "power_sockets": {
       "verified": 264,
@@ -74,19 +84,19 @@
       "unknown": 0
     },
     "card_cash": {
-      "verified": 256,
+      "verified": 263,
       "notApplicable": 7,
-      "unknown": 7
+      "unknown": 0
     },
     "driving_side": {
       "verified": 261,
-      "notApplicable": 8,
-      "unknown": 1
+      "notApplicable": 9,
+      "unknown": 0
     },
     "entry_pl": {
-      "verified": 260,
+      "verified": 270,
       "notApplicable": 0,
-      "unknown": 10
+      "unknown": 0
     },
     "languages": {
       "verified": 267,
@@ -94,9 +104,9 @@
       "unknown": 0
     },
     "english_band": {
-      "verified": 223,
+      "verified": 264,
       "notApplicable": 6,
-      "unknown": 41
+      "unknown": 0
     },
     "measurement_units": {
       "verified": 270,

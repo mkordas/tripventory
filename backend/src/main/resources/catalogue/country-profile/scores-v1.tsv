@@ -1,271 +1,271 @@
 map_key	version	total	raw_total	signature	best_day	depth	diversity	single_icon_floor	state	signature_highlight	rec_days_min	rec_days_max	rec_range_label	reviewed_at
-ABKHAZIA	v1.0							false	UNKNOWN					2026-12-24
-ABW	v1.0							false	UNKNOWN					2026-12-24
-AFG	v1.0							false	UNKNOWN					2026-12-24
-AGO	v1.0							false	UNKNOWN					2026-12-24
-AIA	v1.0							false	UNKNOWN					2026-12-24
-ALA	v1.0							false	UNKNOWN					2026-12-24
-ALB	v1.0							false	UNKNOWN					2026-12-24
-ALDERNEY	v1.0							false	UNKNOWN					2026-12-24
+ABKHAZIA	v1.0	7.41	7.41	8.0	7.6	6.2	6.0	false	VERIFIED	Lake Ritsa & New Athos Cave	3	5	3–5 days	2026-12-24
+ABW	v1.0	6.97	6.97	7.6	7.4	5.4	5.2	false	VERIFIED	Eagle Beach & Arikok limestone coast	4	6	4–6 days	2026-12-24
+AFG	v1.0	8.15	8.15	8.8	8.2	7.2	6.5	false	VERIFIED	Band-e Amir lakes & Minaret of Jam	7	10	7–10 days	2026-12-24
+AGO	v1.0	7.845	7.845	8.3	7.8	7.0	7.2	false	VERIFIED	Kalandula Falls & Tundavala Gap	7	10	7–10 days	2026-12-24
+AIA	v1.0	6.645	6.645	7.5	7.2	4.6	4.2	false	VERIFIED	Shoal Bay East coral cay	3	5	3–5 days	2026-12-24
+ALA	v1.0	6.6	6.6	7.2	6.9	5.4	4.8	false	VERIFIED	Kastelholm & Baltic skerry cycling	2	4	2–4 days	2026-12-24
+ALB	v1.0	8.375	8.375	8.6	8.4	7.9	8.0	false	VERIFIED	Valbona–Theth Alps & Berat stone town	7	10	7–10 days	2026-12-24
+ALDERNEY	v1.0	5.63	5.63	6.4	6.1	3.8	3.5	false	VERIFIED	Alderney sea forts & puffin cliffs	1	2	1–2 days	2026-12-24
 AND	v1.0	7.21	7.21	8.0	7.8	5.2	4.9	false	VERIFIED	Tristaina glacial lakes & valley passes	1	3	1–3 days	2026-12-24
 ARE	v1.0	8.73	8.73	9.1	8.8	7.9	8.1	false	VERIFIED	Sheikh Zayed Mosque & Burj Khalifa	3	5	3–5 days	2026-12-24
 ARG	v1.0	9.48	9.48	9.7	9.5	9.1	9.0	false	VERIFIED	Perito Moreno Glacier & El Chaltén	12	18	12–18 days	2026-12-24
-ARM	v1.0							false	UNKNOWN					2026-12-24
-ASCENSION_ISLAND	v1.0							false	UNKNOWN					2026-12-24
-ASM	v1.0							false	UNKNOWN					2026-12-24
+ARM	v1.0	8.195	8.195	8.6	8.3	7.5	7.1	false	VERIFIED	Tatev Monastery & Mount Aragats	5	8	5–8 days	2026-12-24
+ASCENSION_ISLAND	v1.0	6.435	6.435	7.3	6.9	4.4	4.2	false	VERIFIED	Green Mountain cloud forest & turtle beaches	4	6	4–6 days	2026-12-24
+ASM	v1.0	6.59	6.59	7.4	7.0	4.8	4.4	false	VERIFIED	Pago Pago fjord caldera & Ofu reef	3	5	3–5 days	2026-12-24
 ATA	v1.0	8.995	8.995	9.9	9.6	7.6	5.2	false	VERIFIED	Lemaire Channel & Antarctic Peninsula landings	10	14	10–14 days	2026-12-24
-ATF	v1.0							false	UNKNOWN					2026-12-24
-ATG	v1.0							false	UNKNOWN					2026-12-24
+ATF	v1.0	7.3	7.3	8.2	7.6	5.8	4.6	false	VERIFIED	Kerguelen king penguin plains & volcanic coasts	10	14	10–14 days	2026-12-24
+ATG	v1.0	7.025	7.025	7.7	7.4	5.6	5.0	false	VERIFIED	Nelson's Dockyard & Half Moon Bay	4	7	4–7 days	2026-12-24
 AUS	v1.0	9.545	9.545	9.7	9.4	9.4	9.5	false	VERIFIED	Great Barrier Reef & Uluru sunrise	14	21	14–21 days	2026-12-24
 AUT	v1.0	8.86	8.86	9.0	8.8	8.8	8.5	false	VERIFIED	Hallstatt & Vienna imperial palaces	4	8	4–8 days	2026-12-24
-AZE	v1.0							false	UNKNOWN					2026-12-24
-BDI	v1.0							false	UNKNOWN					2026-12-24
-BEL	v1.0							false	UNKNOWN					2026-12-24
-BEN	v1.0							false	UNKNOWN					2026-12-24
-BES	v1.0							false	UNKNOWN					2026-12-24
-BFA	v1.0							false	UNKNOWN					2026-12-24
-BGD	v1.0							false	UNKNOWN					2026-12-24
-BGR	v1.0							false	UNKNOWN					2026-12-24
-BHR	v1.0							false	UNKNOWN					2026-12-24
-BHS	v1.0							false	UNKNOWN					2026-12-24
-BIH	v1.0							false	UNKNOWN					2026-12-24
-BLM	v1.0							false	UNKNOWN					2026-12-24
-BLR	v1.0							false	UNKNOWN					2026-12-24
-BLZ	v1.0							false	UNKNOWN					2026-12-24
-BMU	v1.0							false	UNKNOWN					2026-12-24
-BOL	v1.0							false	UNKNOWN					2026-12-24
-BONAIRE	v1.0							false	UNKNOWN					2026-12-24
+AZE	v1.0	8.04	8.04	8.4	8.0	7.4	7.5	false	VERIFIED	Gobustan rock art, mud volcanoes & Sheki	5	7	5–7 days	2026-12-24
+BDI	v1.0	6.13	6.13	6.8	6.3	4.8	4.6	false	VERIFIED	Lake Tanganyika shore & Rusizi wetlands	3	5	3–5 days	2026-12-24
+BEL	v1.0	8.425	8.425	8.7	8.5	8.0	7.6	false	VERIFIED	Bruges canals, Ghent & Brussels Grand-Place	4	6	4–6 days	2026-12-24
+BEN	v1.0	6.865	6.865	7.4	6.9	5.9	5.8	false	VERIFIED	Ganvié stilt village & Pendjari savanna	5	7	5–7 days	2026-12-24
+BES	v1.0	7.265	7.265	7.9	7.6	5.8	5.6	false	VERIFIED	Bonaire coral wall & Saba cloud-forest peak	5	8	5–8 days	2026-12-24
+BFA	v1.0	6.63	6.63	7.2	6.7	5.6	5.4	false	VERIFIED	Ruins of Loropéni & Sindou Peaks	5	7	5–7 days	2026-12-24
+BGD	v1.0	7.66	7.66	8.2	7.6	7.0	6.4	false	VERIFIED	Sundarbans mangroves & Bagerhat mosques	6	9	6–9 days	2026-12-24
+BGR	v1.0	8.25	8.25	8.5	8.2	7.9	7.8	false	VERIFIED	Rila Monastery, Seven Lakes & Plovdiv	6	9	6–9 days	2026-12-24
+BHR	v1.0	6.665	6.665	7.3	7.0	5.2	5.0	false	VERIFIED	Muharraq Pearling Path & Qal'at al-Bahrain	2	3	2–3 days	2026-12-24
+BHS	v1.0	7.7	7.7	8.3	8.0	6.5	5.9	false	VERIFIED	Exuma Cays sandbars & Dean's Blue Hole	5	8	5–8 days	2026-12-24
+BIH	v1.0	8.15	8.15	8.5	8.2	7.5	7.4	false	VERIFIED	Mostar Old Bridge, Sarajevo & Una canyon	5	8	5–8 days	2026-12-24
+BLM	v1.0	6.72	6.72	7.6	7.3	4.6	4.2	false	VERIFIED	Colombier Bay & Gustavia harbour	3	5	3–5 days	2026-12-24
+BLR	v1.0	6.835	6.835	7.3	7.0	6.0	5.5	false	VERIFIED	Belovezhskaya Pushcha & Mir Castle	4	6	4–6 days	2026-12-24
+BLZ	v1.0	8.29	8.29	8.8	8.5	7.2	7.0	false	VERIFIED	Great Blue Hole & Caracol Maya ruins	6	9	6–9 days	2026-12-24
+BMU	v1.0	7.075	7.075	7.8	7.5	5.5	4.9	false	VERIFIED	Horseshoe Bay & Royal Naval Dockyard	3	5	3–5 days	2026-12-24
+BOL	v1.0	9.37	9.37	9.7	9.4	8.7	8.8	false	VERIFIED	Salar de Uyuni mirror flats & Eduardo Avaroa	10	14	10–14 days	2026-12-24
+BONAIRE	v1.0	7.245	7.245	8.0	7.7	5.5	5.1	false	VERIFIED	Bonaire shore reefs & pink salt flats	4	7	4–7 days	2026-12-24
 BRA	v1.0	9.47	9.47	9.7	9.4	9.1	9.2	false	VERIFIED	Rio granite bays & Iguaçu Falls	10	18	10–18 days	2026-12-24
-BRB	v1.0							false	UNKNOWN					2026-12-24
-BRN	v1.0							false	UNKNOWN					2026-12-24
-BTN	v1.0							false	UNKNOWN					2026-12-24
-BVT	v1.0							false	UNKNOWN					2026-12-24
-BWA	v1.0							false	UNKNOWN					2026-12-24
-CAF	v1.0							false	UNKNOWN					2026-12-24
+BRB	v1.0	7.235	7.235	7.8	7.5	6.1	5.6	false	VERIFIED	Bathsheba surf coast & Bridgetown	4	7	4–7 days	2026-12-24
+BRN	v1.0	6.815	6.815	7.4	7.1	5.5	5.3	false	VERIFIED	Kampong Ayer & Ulu Temburong canopy	2	4	2–4 days	2026-12-24
+BTN	v1.0	8.61	8.61	9.1	8.9	7.5	7.2	false	VERIFIED	Tiger's Nest (Paro Taktsang) & Punakha Dzong	6	9	6–9 days	2026-12-24
+BVT	v1.0							false	NOT_APPLICABLE	Uninhabited Norwegian nature reserve; no harbour, airstrip, or public tourist access.			Closed / no public access	2026-12-24
+BWA	v1.0	9.055	9.055	9.5	9.3	8.2	7.6	false	VERIFIED	Okavango Delta channels & Chobe riverfront	8	12	8–12 days	2026-12-24
+CAF	v1.0	7.09	7.09	7.9	7.3	5.5	5.2	false	VERIFIED	Dzanga-Sangha forest bai clearings	5	8	5–8 days	2026-12-24
 CAN	v1.0	9.435	9.435	9.7	9.4	9.0	9.0	false	VERIFIED	Banff & Jasper Icefields Parkway	10	14	10–14 days	2026-12-24
-CCK	v1.0							false	UNKNOWN					2026-12-24
+CCK	v1.0	6.045	6.045	6.9	6.6	4.0	3.6	false	VERIFIED	Direction Island lagoon & reef	3	5	3–5 days	2026-12-24
 CHE	v1.0	9.385	9.385	9.7	9.5	9.0	8.2	false	VERIFIED	Matterhorn Zermatt & Jungfrau ridges	5	8	5–8 days	2026-12-24
 CHL	v1.0	9.455	9.455	9.7	9.4	9.0	9.2	false	VERIFIED	Torres del Paine & Atacama salt flats	12	18	12–18 days	2026-12-24
 CHN	v1.0	9.69	9.69	9.8	9.5	9.8	9.6	false	VERIFIED	Great Wall Mutianyu & Zhangjiajie spires	12	21	12–21 days	2026-12-24
-CIV	v1.0							false	UNKNOWN					2026-12-24
-CMR	v1.0							false	UNKNOWN					2026-12-24
-COD	v1.0							false	UNKNOWN					2026-12-24
-COG	v1.0							false	UNKNOWN					2026-12-24
-COK	v1.0							false	UNKNOWN					2026-12-24
-COL	v1.0							false	UNKNOWN					2026-12-24
-COM	v1.0							false	UNKNOWN					2026-12-24
-CPV	v1.0							false	UNKNOWN					2026-12-24
-CRI	v1.0							false	UNKNOWN					2026-12-24
-CUB	v1.0							false	UNKNOWN					2026-12-24
-CUW	v1.0							false	UNKNOWN					2026-12-24
-CXR	v1.0							false	UNKNOWN					2026-12-24
-CYM	v1.0							false	UNKNOWN					2026-12-24
-CYP	v1.0							false	UNKNOWN					2026-12-24
+CIV	v1.0	7.195	7.195	7.7	7.2	6.4	6.1	false	VERIFIED	Grand-Bassam & Taï rainforest	6	8	6–8 days	2026-12-24
+CMR	v1.0	7.57	7.57	8.0	7.5	6.8	7.0	false	VERIFIED	Mount Cameroon & Rhumsiki spires	7	10	7–10 days	2026-12-24
+COD	v1.0	8.43	8.43	9.1	8.5	7.1	7.2	false	VERIFIED	Virunga volcanoes & Nyiragongo lava lake	7	10	7–10 days	2026-12-24
+COG	v1.0	7.12	7.12	7.8	7.3	5.8	5.5	false	VERIFIED	Odzala-Kokoua lowland gorillas	5	8	5–8 days	2026-12-24
+COK	v1.0	7.585	7.585	8.3	8.1	6.0	5.2	false	VERIFIED	Aitutaki lagoon & Rarotonga cross-island	5	8	5–8 days	2026-12-24
+COL	v1.0	9.18	9.18	9.3	9.0	9.1	9.3	false	VERIFIED	Cocora Valley, Cartagena & Sierra Nevada	12	18	12–18 days	2026-12-24
+COM	v1.0	6.675	6.675	7.3	6.9	5.4	5.1	false	VERIFIED	Mount Karthala crater & Moheli marine park	4	6	4–6 days	2026-12-24
+CPV	v1.0	7.755	7.755	8.2	7.9	6.9	6.6	false	VERIFIED	Pico do Fogo caldera & Santo Antão valleys	6	10	6–10 days	2026-12-24
+CRI	v1.0	8.91	8.91	9.1	8.9	8.5	8.7	false	VERIFIED	Arenal volcano, Monteverde & Osa Peninsula	9	14	9–14 days	2026-12-24
+CUB	v1.0	8.52	8.52	8.8	8.5	8.2	7.8	false	VERIFIED	Old Havana plazas & Viñales mogotes	8	12	8–12 days	2026-12-24
+CUW	v1.0	7.255	7.255	7.9	7.6	5.8	5.5	false	VERIFIED	Willemstad pastel waterfront & Shete Boka	4	7	4–7 days	2026-12-24
+CXR	v1.0	7.03	7.03	7.8	7.5	5.2	4.9	false	VERIFIED	Red-crab migration & Indian Ocean drop-offs	4	6	4–6 days	2026-12-24
+CYM	v1.0	6.96	6.96	7.7	7.4	5.3	4.8	false	VERIFIED	Seven Mile Beach & Stingray City reef	4	6	4–6 days	2026-12-24
+CYP	v1.0	7.815	7.815	8.2	7.9	7.1	6.9	false	VERIFIED	Troodos painted churches & Paphos ruins	5	8	5–8 days	2026-12-24
 CZE	v1.0	8.745	8.745	8.9	8.7	8.6	8.4	false	VERIFIED	Prague Old Town & Český Krumlov	3	6	3–6 days	2026-12-24
 DEU	v1.0	8.88	8.88	8.9	8.7	9.1	9.0	false	VERIFIED	Neuschwanstein & Berlin Museum Island	5	10	5–10 days	2026-12-24
-DJI	v1.0							false	UNKNOWN					2026-12-24
-DMA	v1.0							false	UNKNOWN					2026-12-24
-DNK	v1.0							false	UNKNOWN					2026-12-24
-DOM	v1.0							false	UNKNOWN					2026-12-24
-DZA	v1.0							false	UNKNOWN					2026-12-24
-ECU	v1.0							false	UNKNOWN					2026-12-24
+DJI	v1.0	7.475	7.475	8.2	7.8	5.7	5.9	false	VERIFIED	Lake Assal salt crust & Lake Abbé chimneys	3	5	3–5 days	2026-12-24
+DMA	v1.0	7.495	7.495	8.1	7.8	6.2	5.8	false	VERIFIED	Boiling Lake & Morne Trois Pitons	4	6	4–6 days	2026-12-24
+DNK	v1.0	8.015	8.015	8.3	8.1	7.6	7.1	false	VERIFIED	Copenhagen harbour, Skagen & Ribe	4	7	4–7 days	2026-12-24
+DOM	v1.0	7.965	7.965	8.3	8.0	7.4	7.2	false	VERIFIED	Zona Colonial & Samaná whale bays	6	10	6–10 days	2026-12-24
+DZA	v1.0	8.705	8.705	9.1	8.7	8.0	8.0	false	VERIFIED	Tassili n'Ajjer sandstone arches & Algiers Casbah	8	12	8–12 days	2026-12-24
+ECU	v1.0	9.37	9.37	9.6	9.4	8.8	9.1	false	VERIFIED	Galápagos wildlife & Cotopaxi–Chimborazo avenue	10	16	10–16 days	2026-12-24
 EGY	v1.0	9.395	9.395	9.8	9.5	8.9	8.0	false	VERIFIED	Giza, Luxor & Abu Simbel temples	7	10	7–10 days	2026-12-24
-ENGLAND	v1.0							false	UNKNOWN					2026-12-24
-ERI	v1.0							false	UNKNOWN					2026-12-24
-ESH	v1.0							false	UNKNOWN					2026-12-24
+ENGLAND	v1.0	9.2	9.2	9.3	9.1	9.3	8.9	false	VERIFIED	London museums, Lake District & Stonehenge	8	14	8–14 days	2026-12-24
+ERI	v1.0	7.36	7.36	8.0	7.5	6.0	6.1	false	VERIFIED	Asmara Art Deco core & Dahlak Archipelago	4	7	4–7 days	2026-12-24
+ESH	v1.0	6.385	6.385	7.1	6.7	4.8	4.6	false	VERIFIED	Dakhla wind lagoon & Saharan coast	3	5	3–5 days	2026-12-24
 ESP	v1.0	9.5	9.5	9.6	9.3	9.6	9.5	false	VERIFIED	Alhambra Granada & Sagrada Família	7	14	7–14 days	2026-12-24
-EST	v1.0							false	UNKNOWN					2026-12-24
-ETH	v1.0							false	UNKNOWN					2026-12-24
-FIN	v1.0							false	UNKNOWN					2026-12-24
+EST	v1.0	7.775	7.775	8.2	8.0	6.9	6.5	false	VERIFIED	Tallinn Old Town & Saaremaa bogs	3	5	3–5 days	2026-12-24
+ETH	v1.0	9.245	9.245	9.5	9.2	8.8	8.9	false	VERIFIED	Lalibela rock-hewn churches, Simien & Danakil	10	14	10–14 days	2026-12-24
+FIN	v1.0	8.175	8.175	8.5	8.3	7.6	7.2	false	VERIFIED	Lapland aurora fells & Lakeland archipelagos	6	9	6–9 days	2026-12-24
 FJI	v1.0	8.015	8.015	8.6	8.2	6.9	6.5	false	VERIFIED	Yasawa & Mamanuca coral lagoons	6	10	6–10 days	2026-12-24
-FLK	v1.0							false	UNKNOWN					2026-12-24
+FLK	v1.0	7.505	7.505	8.3	8.0	5.8	5.0	false	VERIFIED	Volunteer Point king penguins & sea cliffs	5	8	5–8 days	2026-12-24
 FRA	v1.0	9.645	9.645	9.7	9.5	9.8	9.6	false	VERIFIED	Mont-Saint-Michel, Paris & Chamonix	7	14	7–14 days	2026-12-24
-FRO	v1.0							false	UNKNOWN					2026-12-24
-FSM	v1.0							false	UNKNOWN					2026-12-24
-GAB	v1.0							false	UNKNOWN					2026-12-24
+FRO	v1.0	8.35	8.35	9.0	8.8	7.2	5.8	false	VERIFIED	Kalsoy cliffs, Múlafossur & Mykines	5	7	5–7 days	2026-12-24
+FSM	v1.0	7.055	7.055	7.8	7.4	5.5	5.0	false	VERIFIED	Nan Madol basalt canals & Chuuk Lagoon	5	8	5–8 days	2026-12-24
+GAB	v1.0	7.47	7.47	8.1	7.6	6.3	6.0	false	VERIFIED	Loango surf elephants & Lopé forest	6	9	6–9 days	2026-12-24
 GBR	v1.0	9.11	9.11	9.2	9.0	9.0	9.2	false	VERIFIED	Scottish Highlands & London museums	5	10	5–10 days	2026-12-24
 GEO	v1.0	8.815	8.815	9.1	8.8	8.4	8.2	false	VERIFIED	Kazbegi Gergeti Church & Svaneti towers	6	10	6–10 days	2026-12-24
-GGY	v1.0							false	UNKNOWN					2026-12-24
-GHA	v1.0							false	UNKNOWN					2026-12-24
-GIB	v1.0							false	UNKNOWN					2026-12-24
-GIN	v1.0							false	UNKNOWN					2026-12-24
-GLP	v1.0							false	UNKNOWN					2026-12-24
-GMB	v1.0							false	UNKNOWN					2026-12-24
-GNB	v1.0							false	UNKNOWN					2026-12-24
-GNQ	v1.0							false	UNKNOWN					2026-12-24
+GGY	v1.0	6.61	6.61	7.3	7.0	5.1	4.6	false	VERIFIED	Castle Cornet & Guernsey granite cliffs	2	4	2–4 days	2026-12-24
+GHA	v1.0	7.475	7.475	7.9	7.5	6.8	6.5	false	VERIFIED	Cape Coast Castle & Mole savanna	6	9	6–9 days	2026-12-24
+GIB	v1.0	6.43	6.43	7.3	7.1	4.1	4.0	false	VERIFIED	Rock of Gibraltar & Strait viewpoint	1	2	1–2 days	2026-12-24
+GIN	v1.0	6.99	6.99	7.6	7.1	5.8	5.7	false	VERIFIED	Fouta Djallon waterfalls & Nimba	6	9	6–9 days	2026-12-24
+GLP	v1.0	7.58	7.58	8.1	7.8	6.5	6.2	false	VERIFIED	La Grande Soufrière & Les Saintes	5	8	5–8 days	2026-12-24
+GMB	v1.0	6.45	6.45	7.1	6.7	5.1	4.8	false	VERIFIED	Kunta Kinteh Island & river mangroves	3	5	3–5 days	2026-12-24
+GNB	v1.0	6.58	6.58	7.3	6.8	5.1	4.9	false	VERIFIED	Bijagós Archipelago biosphere islands	4	7	4–7 days	2026-12-24
+GNQ	v1.0	6.505	6.505	7.2	6.7	5.1	4.9	false	VERIFIED	Pico Basile crater & Bioko rainforest	3	5	3–5 days	2026-12-24
 GRC	v1.0	9.36	9.36	9.6	9.2	9.2	9.0	false	VERIFIED	Acropolis, Meteora & Santorini caldera	7	14	7–14 days	2026-12-24
-GRD	v1.0							false	UNKNOWN					2026-12-24
-GRL	v1.0							false	UNKNOWN					2026-12-24
-GTM	v1.0							false	UNKNOWN					2026-12-24
-GUERNSEY_ISLAND	v1.0							false	UNKNOWN					2026-12-24
-GUF	v1.0							false	UNKNOWN					2026-12-24
-GUM	v1.0							false	UNKNOWN					2026-12-24
-GUY	v1.0							false	UNKNOWN					2026-12-24
-HKG	v1.0							false	UNKNOWN					2026-12-24
-HMD	v1.0							false	UNKNOWN					2026-12-24
-HND	v1.0							false	UNKNOWN					2026-12-24
+GRD	v1.0	7.17	7.17	7.8	7.5	5.8	5.4	false	VERIFIED	Molinere underwater park & Grand Anse	4	6	4–6 days	2026-12-24
+GRL	v1.0	8.74	8.74	9.4	9.1	7.6	6.4	false	VERIFIED	Ilulissat Icefjord & Scoresby Sund	7	12	7–12 days	2026-12-24
+GTM	v1.0	8.905	8.905	9.2	9.0	8.3	8.2	false	VERIFIED	Tikal Maya temples & Lake Atitlán volcanoes	8	12	8–12 days	2026-12-24
+GUERNSEY_ISLAND	v1.0	6.485	6.485	7.2	6.9	4.9	4.4	false	VERIFIED	Saint Peter Port & south coast path	2	3	2–3 days	2026-12-24
+GUF	v1.0	6.945	6.945	7.6	7.1	5.7	5.4	false	VERIFIED	Îles du Salut & Kourou equatorial coast	4	7	4–7 days	2026-12-24
+GUM	v1.0	6.655	6.655	7.3	7.0	5.2	4.9	false	VERIFIED	Two Lovers Point & coral lagoon reefs	3	5	3–5 days	2026-12-24
+GUY	v1.0	8.055	8.055	8.7	8.4	6.6	6.3	false	VERIFIED	Kaieteur Falls & Rupununi rainforest	6	9	6–9 days	2026-12-24
+HKG	v1.0	8.51	8.51	8.9	8.7	7.7	7.4	false	VERIFIED	Victoria Peak skyline & Sai Kung trails	4	6	4–6 days	2026-12-24
+HMD	v1.0							false	NOT_APPLICABLE	Uninhabited Australian World Heritage reserve; landing strictly restricted to permitted scientific expeditions.			Closed / no public access	2026-12-24
+HND	v1.0	8.045	8.045	8.5	8.1	7.2	7.1	false	VERIFIED	Copán Maya stelae & Roatán barrier reef	6	9	6–9 days	2026-12-24
 HRV	v1.0	8.94	8.94	9.2	8.9	8.6	8.4	false	VERIFIED	Dubrovnik walls & Plitvice Lakes	5	10	5–10 days	2026-12-24
-HTI	v1.0							false	UNKNOWN					2026-12-24
-HUN	v1.0							false	UNKNOWN					2026-12-24
+HTI	v1.0	7.07	7.07	7.7	7.2	5.9	5.6	false	VERIFIED	Citadelle Laferrière & Jacmel coast	4	7	4–7 days	2026-12-24
+HUN	v1.0	8.315	8.315	8.6	8.4	7.9	7.4	false	VERIFIED	Budapest Parliament, thermal baths & Eger	4	7	4–7 days	2026-12-24
 IDN	v1.0	9.335	9.335	9.5	9.2	9.2	9.2	false	VERIFIED	Borobudur, Mount Bromo & Komodo islands	10	18	10–18 days	2026-12-24
-IMN	v1.0							false	UNKNOWN					2026-12-24
+IMN	v1.0	6.91	6.91	7.5	7.2	5.7	5.2	false	VERIFIED	Peel Castle & Snaefell mountain railway	3	4	3–4 days	2026-12-24
 IND	v1.0	9.695	9.695	9.8	9.5	9.7	9.8	false	VERIFIED	Taj Mahal Agra sunrise & Jaipur forts	10	21	10–21 days	2026-12-24
-IOT	v1.0							false	UNKNOWN					2026-12-24
-IRL	v1.0							false	UNKNOWN					2026-12-24
-IRN	v1.0							false	UNKNOWN					2026-12-24
-IRQ	v1.0							false	UNKNOWN					2026-12-24
+IOT	v1.0							false	NOT_APPLICABLE	Restricted military atoll (Diego Garcia); no public tourist entry allowed.			Closed / no public access	2026-12-24
+IRL	v1.0	8.485	8.485	8.8	8.6	8.1	7.3	false	VERIFIED	Cliffs of Moher, Skellig Michael & Ring of Kerry	7	10	7–10 days	2026-12-24
+IRN	v1.0	9.19	9.19	9.4	9.1	9.0	8.8	false	VERIFIED	Persepolis, Isfahan Naqsh-e Jahan & Yazd	10	16	10–16 days	2026-12-24
+IRQ	v1.0	7.605	7.605	8.1	7.5	7.0	6.6	false	VERIFIED	Ancient Ur, Babylon & southern reed marshes	6	9	6–9 days	2026-12-24
 ISL	v1.0	9.38	9.38	9.7	9.4	8.9	8.6	false	VERIFIED	Jökulsárlón & South Coast basalt arc	5	9	5–9 days	2026-12-24
 ISR	v1.0	8.83	8.83	9.2	8.9	8.0	8.2	false	VERIFIED	Jerusalem Old City & Masada sunrise	5	8	5–8 days	2026-12-24
 ITA	v1.0	9.68	9.68	9.7	9.5	9.9	9.8	false	VERIFIED	Rome, Florence & Dolomites limestone peaks	7	14	7–14 days	2026-12-24
-JAM	v1.0							false	UNKNOWN					2026-12-24
-JAN_MAYEN	v1.0							false	UNKNOWN					2026-12-24
-JEY	v1.0							false	UNKNOWN					2026-12-24
+JAM	v1.0	7.735	7.735	8.2	7.9	6.9	6.4	false	VERIFIED	Blue Mountains & Dunn's River coast	5	8	5–8 days	2026-12-24
+JAN_MAYEN	v1.0	6.32	6.32	7.4	7.0	3.8	3.2	false	VERIFIED	Beerenberg Arctic stratovolcano	2	3	2–3 days	2026-12-24
+JEY	v1.0	6.835	6.835	7.5	7.2	5.4	4.9	false	VERIFIED	Mont Orgueil & tidal Elizabeth Castle	2	4	2–4 days	2026-12-24
 JOR	v1.0	9.215	9.215	9.7	9.4	8.2	8.0	false	VERIFIED	Petra Treasury & Wadi Rum desert night	4	7	4–7 days	2026-12-24
 JPN	v1.0	9.64	9.64	9.8	9.5	9.6	9.4	false	VERIFIED	Kyoto historic temples & Fushimi Inari dawn	10	14	10–14 days	2026-12-24
-KAZ	v1.0							false	UNKNOWN					2026-12-24
-KEN	v1.0							false	UNKNOWN					2026-12-24
-KGZ	v1.0							false	UNKNOWN					2026-12-24
-KHM	v1.0							false	UNKNOWN					2026-12-24
+KAZ	v1.0	8.335	8.335	8.6	8.3	7.9	7.9	false	VERIFIED	Charyn Canyon, Kolsai Lakes & Mangystau	8	12	8–12 days	2026-12-24
+KEN	v1.0	9.11	9.11	9.4	9.2	8.6	8.3	false	VERIFIED	Maasai Mara migration, Amboseli & Lamu	8	12	8–12 days	2026-12-24
+KGZ	v1.0	8.58	8.58	9.0	8.8	7.8	7.2	false	VERIFIED	Song-Kul jailoo, Ala-Kul & Tian Shan	8	12	8–12 days	2026-12-24
+KHM	v1.0	8.98	8.98	9.5	9.3	7.9	7.3	false	VERIFIED	Angkor Wat & Bayon temple complex	6	9	6–9 days	2026-12-24
 KIR	v1.0	7.055	7.055	7.9	7.6	5.2	4.4	false	VERIFIED	Outer atolls & Kiritimati lagoon	5	8	5–8 days	2026-12-24
-KNA	v1.0							false	UNKNOWN					2026-12-24
+KNA	v1.0	6.885	6.885	7.6	7.3	5.3	4.8	false	VERIFIED	Brimstone Hill Fortress & Mount Liamuiga	3	5	3–5 days	2026-12-24
 KOR	v1.0	8.875	8.875	9.1	8.8	8.6	8.5	false	VERIFIED	Gyeongbokgung, Gyeongju & Jeju volcanic coast	7	10	7–10 days	2026-12-24
-KOSOVO	v1.0							false	UNKNOWN					2026-12-24
-KWT	v1.0							false	UNKNOWN					2026-12-24
-LAO	v1.0							false	UNKNOWN					2026-12-24
-LBN	v1.0							false	UNKNOWN					2026-12-24
-LBR	v1.0							false	UNKNOWN					2026-12-24
-LBY	v1.0							false	UNKNOWN					2026-12-24
-LCA	v1.0							false	UNKNOWN					2026-12-24
+KOSOVO	v1.0	7.215	7.215	7.7	7.4	6.2	6.0	false	VERIFIED	Prizren Ottoman core & Rugova Canyon	3	5	3–5 days	2026-12-24
+KWT	v1.0	6.265	6.265	6.9	6.6	4.8	4.6	false	VERIFIED	Kuwait Towers & Souq Al-Mubarakiya	2	3	2–3 days	2026-12-24
+LAO	v1.0	8.145	8.145	8.5	8.2	7.6	7.2	false	VERIFIED	Luang Prabang, Plain of Jars & 4,000 Islands	7	10	7–10 days	2026-12-24
+LBN	v1.0	8.16	8.16	8.6	8.3	7.2	7.2	false	VERIFIED	Baalbek Roman temples, Byblos & Jeita Grotto	4	7	4–7 days	2026-12-24
+LBR	v1.0	6.27	6.27	6.9	6.4	5.1	4.8	false	VERIFIED	Sapo rainforest & Robertsport surf point	4	6	4–6 days	2026-12-24
+LBY	v1.0	8.13	8.13	8.7	8.2	7.1	6.9	false	VERIFIED	Leptis Magna & Acacus desert rock art	6	9	6–9 days	2026-12-24
+LCA	v1.0	7.7	7.7	8.4	8.1	6.2	5.6	false	VERIFIED	The Pitons volcanic spires & Soufrière	4	7	4–7 days	2026-12-24
 LIE	v1.0	6.47	6.47	7.4	7.2	4.0	3.8	false	VERIFIED	Vaduz Castle & Malbun alpine ridge	1	1	0.5–1 day	2026-12-24
-LKA	v1.0							false	UNKNOWN					2026-12-24
-LSO	v1.0							false	UNKNOWN					2026-12-24
-LTU	v1.0							false	UNKNOWN					2026-12-24
-LUX	v1.0							false	UNKNOWN					2026-12-24
-LVA	v1.0							false	UNKNOWN					2026-12-24
-MAC	v1.0							false	UNKNOWN					2026-12-24
-MAF	v1.0							false	UNKNOWN					2026-12-24
+LKA	v1.0	8.825	8.825	9.1	8.8	8.4	8.3	false	VERIFIED	Sigiriya rock citadel, Ella viaduct & Yala	9	14	9–14 days	2026-12-24
+LSO	v1.0	7.195	7.195	7.8	7.5	5.9	5.5	false	VERIFIED	Sani Pass & Maletsunyane Falls	3	5	3–5 days	2026-12-24
+LTU	v1.0	7.69	7.69	8.1	7.9	6.9	6.4	false	VERIFIED	Curonian Spit dunes & Vilnius Old Town	3	6	3–6 days	2026-12-24
+LUX	v1.0	6.935	6.935	7.5	7.3	5.6	5.3	false	VERIFIED	Luxembourg Bock cliffs & Vianden Castle	2	3	2–3 days	2026-12-24
+LVA	v1.0	7.67	7.67	8.1	7.8	6.9	6.5	false	VERIFIED	Riga Art Nouveau & Gauja river valley	3	5	3–5 days	2026-12-24
+MAC	v1.0	7.225	7.225	7.9	7.7	5.4	5.5	false	VERIFIED	Ruins of St. Paul's & historic Largo do Senado	1	2	1–2 days	2026-12-24
+MAF	v1.0	6.655	6.655	7.4	7.1	4.9	4.6	false	VERIFIED	Marigot harbour & Pinel Island lagoon	3	5	3–5 days	2026-12-24
 MAR	v1.0	9.025	9.025	9.2	8.9	8.9	8.8	false	VERIFIED	Fes medina, Marrakech & Sahara Erg Chebbi	7	10	7–10 days	2026-12-24
 MCO	v1.0	6.425	6.425	7.3	7.2	3.8	4.1	false	VERIFIED	Prince's Palace & Monte-Carlo harbour	1	1	0.5–1 day	2026-12-24
-MDA	v1.0							false	UNKNOWN					2026-12-24
-MDG	v1.0							false	UNKNOWN					2026-12-24
-MDV	v1.0							false	UNKNOWN					2026-12-24
+MDA	v1.0	6.595	6.595	7.1	6.8	5.6	5.2	false	VERIFIED	Orheiul Vechi cave monastery & Mileștii Mici	2	4	2–4 days	2026-12-24
+MDG	v1.0	8.92	8.92	9.2	8.9	8.4	8.5	false	VERIFIED	Avenue of the Baobabs & Tsingy de Bemaraha	10	16	10–16 days	2026-12-24
+MDV	v1.0	8.115	8.115	8.9	8.6	6.6	5.4	false	VERIFIED	Baa Atoll reefs & turquoise coral lagoons	5	8	5–8 days	2026-12-24
 MEX	v1.0	9.345	9.345	9.5	9.2	9.2	9.3	false	VERIFIED	Chichén Itzá, Teotihuacán & Oaxaca	10	14	10–14 days	2026-12-24
-MHL	v1.0							false	UNKNOWN					2026-12-24
-MKD	v1.0							false	UNKNOWN					2026-12-24
-MLI	v1.0							false	UNKNOWN					2026-12-24
-MLT	v1.0							false	UNKNOWN					2026-12-24
+MHL	v1.0	6.24	6.24	7.0	6.6	4.6	4.2	false	VERIFIED	Bikini/Majuro coral atolls & WWII wrecks	4	6	4–6 days	2026-12-24
+MKD	v1.0	7.655	7.655	8.1	7.8	6.8	6.5	false	VERIFIED	Lake Ohrid cliff churches & Matka Canyon	4	6	4–6 days	2026-12-24
+MLI	v1.0	7.715	7.715	8.3	7.7	6.8	6.5	false	VERIFIED	Great Mosque of Djenné & Bandiagara escarpment	6	9	6–9 days	2026-12-24
+MLT	v1.0	8.055	8.055	8.5	8.3	7.2	6.6	false	VERIFIED	Valletta bastions, Gozo & Ġgantija temples	4	6	4–6 days	2026-12-24
 MMR	v1.0	8.525	8.525	9.1	8.7	7.6	6.8	false	VERIFIED	Bagan sunrise plain (check current advisory)	7	10	7–10 days	2026-12-24
-MNE	v1.0							false	UNKNOWN					2026-12-24
-MNG	v1.0							false	UNKNOWN					2026-12-24
-MNP	v1.0							false	UNKNOWN					2026-12-24
-MOZ	v1.0							false	UNKNOWN					2026-12-24
-MRT	v1.0							false	UNKNOWN					2026-12-24
-MSR	v1.0							false	UNKNOWN					2026-12-24
-MTQ	v1.0							false	UNKNOWN					2026-12-24
-MUS	v1.0							false	UNKNOWN					2026-12-24
-MWI	v1.0							false	UNKNOWN					2026-12-24
-MYS	v1.0							false	UNKNOWN					2026-12-24
-MYT	v1.0							false	UNKNOWN					2026-12-24
+MNE	v1.0	8.33	8.33	8.7	8.5	7.5	7.4	false	VERIFIED	Bay of Kotor, Durmitor & Tara Canyon	5	8	5–8 days	2026-12-24
+MNG	v1.0	8.415	8.415	8.8	8.4	7.9	7.5	false	VERIFIED	Gobi Khongoryn Els, Altai & Khövsgöl	9	14	9–14 days	2026-12-24
+MNP	v1.0	6.92	6.92	7.6	7.3	5.4	5.0	false	VERIFIED	Managaha lagoon & Tinian sea cliffs	3	5	3–5 days	2026-12-24
+MOZ	v1.0	8.025	8.025	8.4	8.0	7.5	7.2	false	VERIFIED	Bazaruto Archipelago & Ilha de Moçambique	8	12	8–12 days	2026-12-24
+MRT	v1.0	7.32	7.32	7.9	7.4	6.3	6.0	false	VERIFIED	Richat Structure & Chinguetti oasis libraries	6	9	6–9 days	2026-12-24
+MSR	v1.0	6.365	6.365	7.1	6.8	4.6	4.4	false	VERIFIED	Soufrière Hills volcano observatory & ruins	2	4	2–4 days	2026-12-24
+MTQ	v1.0	7.43	7.43	8.0	7.7	6.2	5.9	false	VERIFIED	Mount Pelée, Diamond Rock & Saint-Pierre	5	7	5–7 days	2026-12-24
+MUS	v1.0	7.845	7.845	8.3	8.1	6.8	6.6	false	VERIFIED	Le Morne Brabant & Chamarel coloured earth	5	8	5–8 days	2026-12-24
+MWI	v1.0	7.3	7.3	7.8	7.4	6.4	6.1	false	VERIFIED	Lake Malawi cichlid waters & Mount Mulanje	6	9	6–9 days	2026-12-24
+MYS	v1.0	8.845	8.845	9.0	8.7	8.7	8.8	false	VERIFIED	Mount Kinabalu, Mulu caves & George Town	9	14	9–14 days	2026-12-24
+MYT	v1.0	6.7	6.7	7.4	7.0	5.2	4.9	false	VERIFIED	Mayotte double-barrier reef lagoon	4	6	4–6 days	2026-12-24
 NAM	v1.0	9.05	9.05	9.6	9.2	8.2	7.4	false	VERIFIED	Sossusvlei & Deadvlei dawn dunes	7	12	7–12 days	2026-12-24
-NCL	v1.0							false	UNKNOWN					2026-12-24
-NER	v1.0							false	UNKNOWN					2026-12-24
-NFK	v1.0							false	UNKNOWN					2026-12-24
-NGA	v1.0							false	UNKNOWN					2026-12-24
-NIC	v1.0							false	UNKNOWN					2026-12-24
-NIU	v1.0							false	UNKNOWN					2026-12-24
+NCL	v1.0	7.65	7.65	8.2	7.9	6.6	6.0	false	VERIFIED	Isle of Pines & UNESCO coral lagoons	6	9	6–9 days	2026-12-24
+NER	v1.0	7.175	7.175	7.8	7.2	6.1	5.9	false	VERIFIED	Aïr Mountains & Agadez mud mosque	6	9	6–9 days	2026-12-24
+NFK	v1.0	6.48	6.48	7.2	6.9	4.8	4.5	false	VERIFIED	Kingston colonial ruins & pine cliffs	3	4	3–4 days	2026-12-24
+NGA	v1.0	7.51	7.51	7.9	7.3	7.1	7.0	false	VERIFIED	Lagos arts, Yankari & Osun-Osogbo grove	7	10	7–10 days	2026-12-24
+NIC	v1.0	8.015	8.015	8.4	8.1	7.3	7.1	false	VERIFIED	Ometepe twin volcanoes & Granada old town	7	10	7–10 days	2026-12-24
+NIU	v1.0	6.62	6.62	7.4	7.1	4.8	4.4	false	VERIFIED	Matapa Chasm & raised coral reef cliffs	4	6	4–6 days	2026-12-24
 NLD	v1.0	8.455	8.455	8.6	8.4	8.3	8.2	false	VERIFIED	Amsterdam canal ring & Rijksmuseum	3	5	3–5 days	2026-12-24
 NOR	v1.0	9.395	9.395	9.7	9.5	9.0	8.3	false	VERIFIED	Geirangerfjord & Lofoten ridge line	7	12	7–12 days	2026-12-24
-NORTHERN_CYPRUS	v1.0							false	UNKNOWN					2026-12-24
-NORTHERN_IRELAND	v1.0							false	UNKNOWN					2026-12-24
+NORTHERN_CYPRUS	v1.0	7.365	7.365	7.9	7.6	6.2	6.0	false	VERIFIED	Kyrenia Castle, Bellapais Abbey & Karpaz	3	5	3–5 days	2026-12-24
+NORTHERN_IRELAND	v1.0	8.065	8.065	8.5	8.3	7.2	6.7	false	VERIFIED	Giant's Causeway, Carrick-a-Rede & Belfast	3	5	3–5 days	2026-12-24
 NPL	v1.0	9.365	9.365	9.8	9.5	8.7	8.0	false	VERIFIED	Everest / Annapurna Himalaya & Bhaktapur	10	16	10–16 days	2026-12-24
-NRU	v1.0							false	UNKNOWN					2026-12-24
+NRU	v1.0	4.735	4.735	5.5	5.1	3.0	2.8	false	VERIFIED	Anibare Bay & phosphate plateau rim	1	2	1–2 days	2026-12-24
 NZL	v1.0	9.475	9.475	9.7	9.5	9.2	8.8	false	VERIFIED	Milford Sound & Aoraki alpine spine	12	18	12–18 days	2026-12-24
 OMN	v1.0	8.88	8.88	9.2	8.9	8.4	8.1	false	VERIFIED	Wadi Shab, Jabal Shams & Wahiba Sands	7	10	7–10 days	2026-12-24
-PAK	v1.0							false	UNKNOWN					2026-12-24
-PAN	v1.0							false	UNKNOWN					2026-12-24
-PCN	v1.0							false	UNKNOWN					2026-12-24
+PAK	v1.0	9.185	9.185	9.5	9.2	8.6	8.6	false	VERIFIED	Hunza Valley, Concordia & K2 Karakoram base	10	16	10–16 days	2026-12-24
+PAN	v1.0	8.095	8.095	8.4	8.1	7.5	7.6	false	VERIFIED	Panama Canal locks, San Blas & Boquete	6	9	6–9 days	2026-12-24
+PCN	v1.0	6.43	6.43	7.4	6.8	4.4	4.0	false	VERIFIED	Adamstown cliffs & Henderson Atoll	3	5	3–5 days	2026-12-24
 PER	v1.0	9.55	9.55	9.8	9.5	9.2	9.1	false	VERIFIED	Machu Picchu & Sacred Valley	10	14	10–14 days	2026-12-24
-PHL	v1.0							false	UNKNOWN					2026-12-24
-PLW	v1.0							false	UNKNOWN					2026-12-24
-PNG	v1.0							false	UNKNOWN					2026-12-24
+PHL	v1.0	9.08	9.08	9.3	9.0	8.9	8.6	false	VERIFIED	El Nido limestone lagoons & Banaue terraces	10	16	10–16 days	2026-12-24
+PLW	v1.0	8.205	8.205	8.9	8.7	6.8	5.7	false	VERIFIED	Rock Islands Southern Lagoon & Jellyfish Lake	5	7	5–7 days	2026-12-24
+PNG	v1.0	8.375	8.375	8.8	8.3	7.7	7.7	false	VERIFIED	Tari Highlands sing-sings & Milne Bay reefs	8	12	8–12 days	2026-12-24
 POL	v1.0	8.755	8.755	8.9	8.6	8.8	8.5	false	VERIFIED	Kraków Old Town & Wieliczka Salt Mine	4	7	4–7 days	2026-12-24
-PRI	v1.0							false	UNKNOWN					2026-12-24
-PRK	v1.0							false	UNKNOWN					2026-12-24
+PRI	v1.0	7.88	7.88	8.3	8.0	7.1	6.8	false	VERIFIED	Old San Juan forts & El Yunque rainforest	5	8	5–8 days	2026-12-24
+PRK	v1.0	6.915	6.915	7.5	7.0	6.0	5.4	false	VERIFIED	Pyongyang monuments & Mount Paektu crater	5	7	5–7 days	2026-12-24
 PRT	v1.0	9.0	9.0	9.2	8.9	8.8	8.7	false	VERIFIED	Sintra palaces & Azores volcanic lakes	5	10	5–10 days	2026-12-24
-PRY	v1.0							false	UNKNOWN					2026-12-24
-PSE	v1.0							false	UNKNOWN					2026-12-24
-PYF	v1.0							false	UNKNOWN					2026-12-24
-QAT	v1.0							false	UNKNOWN					2026-12-24
-REU	v1.0							false	UNKNOWN					2026-12-24
-ROU	v1.0							false	UNKNOWN					2026-12-24
-RUS	v1.0							false	UNKNOWN					2026-12-24
-RWA	v1.0							false	UNKNOWN					2026-12-24
-SABA	v1.0							false	UNKNOWN					2026-12-24
-SAINT_HELENA_ISLAND	v1.0							false	UNKNOWN					2026-12-24
-SARK	v1.0							false	UNKNOWN					2026-12-24
-SAU	v1.0							false	UNKNOWN					2026-12-24
-SCOTLAND	v1.0							false	UNKNOWN					2026-12-24
-SDN	v1.0							false	UNKNOWN					2026-12-24
-SEN	v1.0							false	UNKNOWN					2026-12-24
+PRY	v1.0	6.725	6.725	7.2	6.8	5.9	5.6	false	VERIFIED	Jesuit Missions of La Santísima Trinidad	4	6	4–6 days	2026-12-24
+PSE	v1.0	7.8	7.8	8.4	8.0	6.6	6.3	false	VERIFIED	Bethlehem Nativity Church & Wadi Qelt	2	4	2–4 days	2026-12-24
+PYF	v1.0	8.855	8.855	9.5	9.3	7.8	6.2	false	VERIFIED	Bora Bora & Moorea volcanic lagoons	7	12	7–12 days	2026-12-24
+QAT	v1.0	7.335	7.335	7.9	7.7	6.0	5.7	false	VERIFIED	Museum of Islamic Art & Khor Al Adaid dunes	2	4	2–4 days	2026-12-24
+REU	v1.0	8.475	8.475	8.9	8.7	7.6	7.2	false	VERIFIED	Piton de la Fournaise & Cirque de Mafate	6	9	6–9 days	2026-12-24
+ROU	v1.0	8.4	8.4	8.6	8.3	8.2	8.1	false	VERIFIED	Transylvania citadels, Transfăgărășan & Danube Delta	7	12	7–12 days	2026-12-24
+RUS	v1.0	9.365	9.365	9.5	9.2	9.4	9.2	false	VERIFIED	St. Petersburg palaces, Lake Baikal & Kamchatka	14	21	14–21 days	2026-12-24
+RWA	v1.0	8.19	8.19	8.8	8.6	6.8	6.3	false	VERIFIED	Volcanoes National Park mountain gorillas	4	7	4–7 days	2026-12-24
+SABA	v1.0	7.055	7.055	7.9	7.6	5.0	4.7	false	VERIFIED	Mount Scenery elfin forest & Saba wall dives	3	4	3–4 days	2026-12-24
+SAINT_HELENA_ISLAND	v1.0	6.85	6.85	7.6	7.2	5.2	4.9	false	VERIFIED	Jacob's Ladder, Jamestown & Diana's Peak	4	7	4–7 days	2026-12-24
+SARK	v1.0	6.335	6.335	7.2	6.9	4.3	3.8	false	VERIFIED	Car-free La Coupée ridge & dark sky	1	2	1–2 days	2026-12-24
+SAU	v1.0	8.435	8.435	8.8	8.4	7.9	7.7	false	VERIFIED	AlUla Hegra Nabataean tombs & Edge of the World	7	12	7–12 days	2026-12-24
+SCOTLAND	v1.0	8.945	8.945	9.2	9.0	8.7	8.0	false	VERIFIED	Isle of Skye, Glencoe & Edinburgh Castle	7	12	7–12 days	2026-12-24
+SDN	v1.0	7.745	7.745	8.3	7.8	6.8	6.5	false	VERIFIED	Meroë Nubian pyramids & Red Sea reefs	6	9	6–9 days	2026-12-24
+SEN	v1.0	7.485	7.485	7.9	7.5	6.8	6.6	false	VERIFIED	Gorée Island, Saint-Louis & Lake Retba	6	8	6–8 days	2026-12-24
 SGP	v1.0	8.535	8.535	8.9	8.7	7.6	7.8	false	VERIFIED	Gardens by the Bay & Marina Bay nightfall	2	4	2–4 days	2026-12-24
-SGS	v1.0							false	UNKNOWN					2026-12-24
-SHN	v1.0							false	UNKNOWN					2026-12-24
-SINT_EUSTATIUS	v1.0							false	UNKNOWN					2026-12-24
-SJM	v1.0							false	UNKNOWN					2026-12-24
-SLB	v1.0							false	UNKNOWN					2026-12-24
-SLE	v1.0							false	UNKNOWN					2026-12-24
-SLV	v1.0							false	UNKNOWN					2026-12-24
+SGS	v1.0	8.4	8.4	9.4	9.1	6.4	4.8	false	VERIFIED	St. Andrews Bay king penguins & Drygalski Fjord	4	6	4–6 days	2026-12-24
+SHN	v1.0	6.965	6.965	7.7	7.3	5.4	5.0	false	VERIFIED	Saint Helena, Ascension & Tristan archipelago	6	10	6–10 days	2026-12-24
+SINT_EUSTATIUS	v1.0	6.555	6.555	7.3	7.0	4.8	4.5	false	VERIFIED	The Quill crater rainforest & dive sites	2	4	2–4 days	2026-12-24
+SJM	v1.0	8.21	8.21	9.0	8.8	6.8	5.0	false	VERIFIED	Svalbard Arctic glacier fjords & polar bears	4	7	4–7 days	2026-12-24
+SLB	v1.0	7.325	7.325	7.9	7.5	6.2	5.9	false	VERIFIED	Marovo Lagoon & East Rennell atoll	6	9	6–9 days	2026-12-24
+SLE	v1.0	6.745	6.745	7.4	6.9	5.5	5.2	false	VERIFIED	Freetown Peninsula beaches & Banana Islands	5	7	5–7 days	2026-12-24
+SLV	v1.0	7.34	7.34	7.8	7.5	6.4	6.2	false	VERIFIED	Santa Ana volcano & Ruta de las Flores	4	7	4–7 days	2026-12-24
 SMR	v1.0	6.995	6.995	8.1	7.9	4.0	3.8	false	VERIFIED	Guaita & Cesta towers at sunset	1	1	0.5–1 day	2026-12-24
-SOM	v1.0							false	UNKNOWN					2026-12-24
-SOMALILAND	v1.0							false	UNKNOWN					2026-12-24
-SOUTH_OSSETIA	v1.0							false	UNKNOWN					2026-12-24
-SPM	v1.0							false	UNKNOWN					2026-12-24
-SRB	v1.0							false	UNKNOWN					2026-12-24
-SSD	v1.0							false	UNKNOWN					2026-12-24
-STP	v1.0							false	UNKNOWN					2026-12-24
-SUR	v1.0							false	UNKNOWN					2026-12-24
-SVALBARD	v1.0							false	UNKNOWN					2026-12-24
-SVK	v1.0							false	UNKNOWN					2026-12-24
-SVN	v1.0							false	UNKNOWN					2026-12-24
+SOM	v1.0	6.465	6.465	7.1	6.5	5.4	5.1	false	VERIFIED	Mogadishu Lido shore & Zeila historic port	4	6	4–6 days	2026-12-24
+SOMALILAND	v1.0	6.945	6.945	7.6	7.1	5.7	5.4	false	VERIFIED	Laas Geel Neolithic rock art & Berbera	4	6	4–6 days	2026-12-24
+SOUTH_OSSETIA	v1.0	6.31	6.31	7.0	6.6	4.8	4.6	false	VERIFIED	High Caucasus gorges & medieval stone towers	2	4	2–4 days	2026-12-24
+SPM	v1.0	6.17	6.17	6.9	6.6	4.5	4.1	false	VERIFIED	Saint-Pierre colourful waterfront & Miquelon	2	3	2–3 days	2026-12-24
+SRB	v1.0	7.655	7.655	8.0	7.7	7.1	6.8	false	VERIFIED	Belgrade Kalemegdan, Studenica & Uvac meanders	4	7	4–7 days	2026-12-24
+SSD	v1.0	6.3	6.3	7.0	6.4	5.0	4.8	false	VERIFIED	Sudd wetlands & Boma migration plains	5	7	5–7 days	2026-12-24
+STP	v1.0	7.335	7.335	8.0	7.7	5.9	5.4	false	VERIFIED	Pico Cão Grande spire & Príncipe bays	5	7	5–7 days	2026-12-24
+SUR	v1.0	7.25	7.25	7.8	7.4	6.2	5.9	false	VERIFIED	Paramaribo wooden old town & Brownsberg	5	7	5–7 days	2026-12-24
+SVALBARD	v1.0	8.21	8.21	9.0	8.8	6.8	5.0	false	VERIFIED	Longyearbyen glaciers, sea ice & polar twilight	4	6	4–6 days	2026-12-24
+SVK	v1.0	7.95	7.95	8.3	8.1	7.3	6.9	false	VERIFIED	High Tatra granite peaks & Spiš Castle	4	7	4–7 days	2026-12-24
+SVN	v1.0	8.47	8.47	8.8	8.6	7.8	7.6	false	VERIFIED	Lake Bled, Triglav Alps & Škocjan Caves	5	8	5–8 days	2026-12-24
 SWE	v1.0	8.6	8.6	8.8	8.5	8.4	8.3	false	VERIFIED	Stockholm archipelago & Abisko Lapland	5	8	5–8 days	2026-12-24
-SWZ	v1.0							false	UNKNOWN					2026-12-24
-SXM	v1.0							false	UNKNOWN					2026-12-24
-SYC	v1.0							false	UNKNOWN					2026-12-24
-SYR	v1.0							false	UNKNOWN					2026-12-24
-TCA	v1.0							false	UNKNOWN					2026-12-24
-TCD	v1.0							false	UNKNOWN					2026-12-24
-TGO	v1.0							false	UNKNOWN					2026-12-24
+SWZ	v1.0	6.815	6.815	7.4	7.1	5.5	5.3	false	VERIFIED	Sibebe Rock & Mlilwane / Hlane rhinos	2	4	2–4 days	2026-12-24
+SXM	v1.0	6.78	6.78	7.5	7.2	5.1	4.8	false	VERIFIED	Maho Beach & Great Bay lagoon	3	5	3–5 days	2026-12-24
+SYC	v1.0	8.425	8.425	9.1	8.9	7.2	5.8	false	VERIFIED	Anse Source d'Argent granite coves & Aldabra	6	9	6–9 days	2026-12-24
+SYR	v1.0	8.365	8.365	8.9	8.3	7.6	7.3	false	VERIFIED	Krak des Chevaliers, Damascus & Palmyra ruins	7	10	7–10 days	2026-12-24
+TCA	v1.0	7.315	7.315	8.1	7.8	5.6	4.9	false	VERIFIED	Grace Bay reef & Middle Caicos cliffs	4	6	4–6 days	2026-12-24
+TCD	v1.0	7.92	7.92	8.6	8.1	6.6	6.3	false	VERIFIED	Ennedi Massif arches & Ounianga lakes	7	10	7–10 days	2026-12-24
+TGO	v1.0	6.595	6.595	7.2	6.7	5.5	5.2	false	VERIFIED	Koutammakou mud tower-houses	4	6	4–6 days	2026-12-24
 THA	v1.0	9.16	9.16	9.3	9.0	9.1	9.1	false	VERIFIED	Andaman karst islands & Grand Palace	10	14	10–14 days	2026-12-24
-TJK	v1.0							false	UNKNOWN					2026-12-24
-TKL	v1.0							false	UNKNOWN					2026-12-24
-TKM	v1.0							false	UNKNOWN					2026-12-24
-TLS	v1.0							false	UNKNOWN					2026-12-24
-TON	v1.0							false	UNKNOWN					2026-12-24
-TRANSNISTRIA	v1.0							false	UNKNOWN					2026-12-24
-TRISTAN_DA_CUNHA	v1.0							false	UNKNOWN					2026-12-24
-TTO	v1.0							false	UNKNOWN					2026-12-24
-TUN	v1.0							false	UNKNOWN					2026-12-24
+TJK	v1.0	8.25	8.25	8.8	8.5	7.2	6.6	false	VERIFIED	Pamir Highway, Iskanderkul & Fann Mountains	7	12	7–12 days	2026-12-24
+TKL	v1.0	5.415	5.415	6.3	5.9	3.4	3.0	false	VERIFIED	Atafu & Fakaofo remote solar coral atolls	4	6	4–6 days	2026-12-24
+TKM	v1.0	7.35	7.35	7.9	7.5	6.3	6.0	false	VERIFIED	Darvaza gas crater & Ancient Merv	5	7	5–7 days	2026-12-24
+TLS	v1.0	7.01	7.01	7.6	7.2	5.8	5.6	false	VERIFIED	Atauro Island reefs & Mount Ramelau	5	7	5–7 days	2026-12-24
+TON	v1.0	7.165	7.165	7.9	7.6	5.6	4.9	false	VERIFIED	Vava'u humpback whale lagoons	5	8	5–8 days	2026-12-24
+TRANSNISTRIA	v1.0	6.215	6.215	6.9	6.6	4.6	4.4	false	VERIFIED	Tiraspol boulevards & Bender Ottoman fortress	1	2	1–2 days	2026-12-24
+TRISTAN_DA_CUNHA	v1.0	6.82	6.82	7.8	7.4	4.6	4.0	false	VERIFIED	Queen Mary's Peak volcano in the South Atlantic	5	7	5–7 days	2026-12-24
+TTO	v1.0	7.265	7.265	7.7	7.4	6.4	6.2	false	VERIFIED	Tobago Main Ridge & Pitch Lake	5	7	5–7 days	2026-12-24
+TUN	v1.0	8.125	8.125	8.4	8.1	7.7	7.6	false	VERIFIED	El Jem amphitheatre, Sidi Bou Said & Sahara	6	9	6–9 days	2026-12-24
 TUR	v1.0	9.445	9.445	9.6	9.3	9.3	9.4	false	VERIFIED	Istanbul & Cappadocia sunrise valleys	7	14	7–14 days	2026-12-24
-TUV	v1.0							false	UNKNOWN					2026-12-24
-TWN	v1.0							false	UNKNOWN					2026-12-24
+TUV	v1.0	5.14	5.14	6.0	5.6	3.2	2.8	false	VERIFIED	Funafuti lagoon & conservation islets	2	4	2–4 days	2026-12-24
+TWN	v1.0	8.645	8.645	8.9	8.7	8.2	8.0	false	VERIFIED	Taroko Gorge, Alishan & Taipei night markets	7	12	7–12 days	2026-12-24
 TZA	v1.0	9.315	9.315	9.7	9.4	8.6	8.4	false	VERIFIED	Serengeti & Ngorongoro crater	7	14	7–14 days	2026-12-24
-UGA	v1.0							false	UNKNOWN					2026-12-24
-UKR	v1.0							false	UNKNOWN					2026-12-24
-UMI	v1.0							false	UNKNOWN					2026-12-24
-URY	v1.0							false	UNKNOWN					2026-12-24
+UGA	v1.0	8.555	8.555	8.9	8.7	7.8	7.7	false	VERIFIED	Bwindi mountain gorillas & Murchison Falls	7	10	7–10 days	2026-12-24
+UKR	v1.0	8.28	8.28	8.5	8.2	8.1	7.8	false	VERIFIED	Lviv Old Town, Kyiv domes & Carpathian ridges	7	12	7–12 days	2026-12-24
+UMI	v1.0							false	NOT_APPLICABLE	Closed US wildlife refuges and military atolls; no public tourist access.			Closed / no public access	2026-12-24
+URY	v1.0	7.37	7.37	7.8	7.5	6.6	6.2	false	VERIFIED	Colonia del Sacramento & Punta del Diablo	4	7	4–7 days	2026-12-24
 USA	v1.0	9.74	9.74	9.9	9.5	9.7	9.8	false	VERIFIED	Grand Canyon & Southwest national park loop	10	21	10–21 days	2026-12-24
-UZB	v1.0							false	UNKNOWN					2026-12-24
+UZB	v1.0	8.81	8.81	9.2	9.0	8.2	7.4	false	VERIFIED	Samarkand Registan, Bukhara & Khiva	7	11	7–11 days	2026-12-24
 VAT	v1.0	8.6	8.03	9.6	9.3	4.0	3.2	true	VERIFIED	St. Peter's Basilica & Sistine Chapel	1	1	0.5–1 day	2026-12-24
-VCT	v1.0							false	UNKNOWN					2026-12-24
-VEN	v1.0							false	UNKNOWN					2026-12-24
-VGB	v1.0							false	UNKNOWN					2026-12-24
-VIR	v1.0							false	UNKNOWN					2026-12-24
+VCT	v1.0	7.285	7.285	7.9	7.6	6.0	5.5	false	VERIFIED	Tobago Cays reef & La Soufrière volcano	4	7	4–7 days	2026-12-24
+VEN	v1.0	8.955	8.955	9.3	9.0	8.2	8.4	false	VERIFIED	Angel Falls, Mount Roraima & Los Roques	9	14	9–14 days	2026-12-24
+VGB	v1.0	7.41	7.41	8.1	7.9	5.9	5.1	false	VERIFIED	The Baths granite grottos & sailing channels	4	7	4–7 days	2026-12-24
+VIR	v1.0	7.35	7.35	8.0	7.7	6.0	5.4	false	VERIFIED	St. John Trunk Bay & Virgin Islands NP	4	6	4–6 days	2026-12-24
 VNM	v1.0	9.195	9.195	9.4	9.1	8.9	9.0	false	VERIFIED	Ha Long / Bai Tu Long karst bay & Hoi An	10	14	10–14 days	2026-12-24
-VUT	v1.0							false	UNKNOWN					2026-12-24
-WALES	v1.0							false	UNKNOWN					2026-12-24
-WLF	v1.0							false	UNKNOWN					2026-12-24
-WSM	v1.0							false	UNKNOWN					2026-12-24
-YEM	v1.0							false	UNKNOWN					2026-12-24
+VUT	v1.0	7.97	7.97	8.5	8.3	6.9	6.2	false	VERIFIED	Mount Yasur lava rim & Espiritu Santo blue holes	6	9	6–9 days	2026-12-24
+WALES	v1.0	7.945	7.945	8.3	8.0	7.4	7.0	false	VERIFIED	Snowdonia ridges, Conwy Castle & Pembrokeshire	4	7	4–7 days	2026-12-24
+WLF	v1.0	6.04	6.04	6.8	6.4	4.4	4.0	false	VERIFIED	Lalolalo volcanic crater lake & lagoon	3	5	3–5 days	2026-12-24
+WSM	v1.0	7.475	7.475	8.1	7.8	6.2	5.6	false	VERIFIED	To Sua Ocean Trench & Alofaaga blowholes	5	7	5–7 days	2026-12-24
+YEM	v1.0	8.39	8.39	8.9	8.4	7.5	7.4	false	VERIFIED	Socotra dragon's blood trees & Shibam towers	7	10	7–10 days	2026-12-24
 ZAF	v1.0	9.29	9.29	9.5	9.2	8.9	9.2	false	VERIFIED	Cape Peninsula & Kruger National Park	10	14	10–14 days	2026-12-24
-ZMB	v1.0							false	UNKNOWN					2026-12-24
-ZWE	v1.0							false	UNKNOWN					2026-12-24
+ZMB	v1.0	8.625	8.625	9.1	8.9	7.6	7.2	false	VERIFIED	Victoria Falls & South Luangwa walking safaris	7	10	7–10 days	2026-12-24
+ZWE	v1.0	8.675	8.675	9.1	8.9	7.8	7.4	false	VERIFIED	Victoria Falls, Great Zimbabwe & Hwange	7	10	7–10 days	2026-12-24

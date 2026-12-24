@@ -156,6 +156,45 @@ internal fun CountryEssentialsSection(
             }
         }
 
+        // Entry rule caveat / conflict warning banner (when applicable)
+        val hasEntryNotes = !entryRule.summaryNote.isNullOrBlank() ||
+            !entryRule.regionalCaveat.isNullOrBlank() ||
+            !entryRule.conflictWarning.isNullOrBlank()
+        if (hasEntryNotes) {
+            val isConflict = !entryRule.conflictWarning.isNullOrBlank()
+            val accent = if (isConflict) Color(0xFFFF7A7A) else Color(0xFFFFB96D)
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = accent.copy(alpha = 0.12f),
+                modifier = Modifier.fillMaxWidth().testTag("cp-entry-caveat"),
+            ) {
+                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    entryRule.conflictWarning?.takeIf { it.isNotBlank() }?.let { warn ->
+                        Text(
+                            text = warn,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFFFF9A9A),
+                        )
+                    }
+                    entryRule.summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
+                        Text(
+                            text = note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    entryRule.regionalCaveat?.takeIf { it.isNotBlank() }?.let { cav ->
+                        Text(
+                            text = cav,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFFFD19A),
+                        )
+                    }
+                }
+            }
+        }
+
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
         if (localCurr != null) {

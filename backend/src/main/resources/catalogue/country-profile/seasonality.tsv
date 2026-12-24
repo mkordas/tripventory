@@ -1,25 +1,3241 @@
-map_key	month	temp_min_c	temp_max_c	precip_mm	daylight_h	crowd_level	price_level	recommended	caution	highlight_tag
-ISL	1	-2	2	80	5	2	2	false	true	aurora
-ISL	2	-2	3	70	8	2	2	false	true	aurora
-ISL	3	-1	4	70	12	2	2	true	false	aurora
-ISL	4	1	6	60	15	3	3	false	false	shoulder
-ISL	5	4	9	45	19	3	3	true	false	midday_light
-ISL	6	7	12	45	21	5	5	true	false	midnight_sun
-ISL	7	9	14	50	20	5	5	true	false	highlands
-ISL	8	8	13	60	16	5	5	true	false	highlands
-ISL	9	5	10	70	13	4	4	true	false	aurora
-ISL	10	2	7	80	10	3	3	true	false	aurora
-ISL	11	-1	4	80	6	2	2	false	true	aurora
-ISL	12	-2	2	85	4	3	3	false	true	aurora
-JPN	1	1	9	50	10	3	2	false	false	winter
-JPN	2	2	10	60	11	3	2	false	false	winter
-JPN	3	5	14	115	12	5	4	true	false	sakura
-JPN	4	10	19	125	13	5	5	true	false	sakura
-JPN	5	15	24	140	14	4	4	true	false	green
-JPN	6	19	26	170	14	3	3	false	true	rainy
-JPN	7	23	30	155	14	3	3	false	true	heat
-JPN	8	24	31	165	13	4	4	false	true	heat
-JPN	9	20	27	210	12	3	3	false	false	typhoon
-JPN	10	14	22	200	11	5	4	true	false	autumn
-JPN	11	9	17	95	10	5	5	true	false	koyo
-JPN	12	3	12	50	10	4	3	true	false	illumination
+map_key	month	temp_min_c	temp_max_c	precip_mm	daylight_h	crowd_level	price_level	recommended	caution	highlight_tag	source_tag
+ABKHAZIA	1	6	13	65	9.3	2	2	false	false	Mild	clim-v1
+ABKHAZIA	2	7	14	55	10.5	2	2	false	false	Quiet	clim-v1
+ABKHAZIA	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+ABKHAZIA	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+ABKHAZIA	5	15	25	30	14.6	4	4	true	false	Ideal	clim-v1
+ABKHAZIA	6	19	29	15	15.3	5	4	false	false	Warm	clim-v1
+ABKHAZIA	7	22	32	8	15.1	5	5	false	true	Hot peak	clim-v1
+ABKHAZIA	8	22	32	10	13.9	5	5	false	true	Hot peak	clim-v1
+ABKHAZIA	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+ABKHAZIA	10	15	23	65	10.9	4	3	true	false	Ideal	clim-v1
+ABKHAZIA	11	11	18	78	9.7	2	2	false	false	Autumn	clim-v1
+ABKHAZIA	12	7	14	72	9.0	2	2	false	false	Mild	clim-v1
+ABW	1	22	29	55	11.5	5	5	true	false	Dry peak	clim-v1
+ABW	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+ABW	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+ABW	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+ABW	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+ABW	6	25	31	105	12.9	3	3	false	false	Humid	clim-v1
+ABW	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+ABW	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+ABW	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+ABW	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+ABW	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+ABW	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+AFG	1	-6	3	42	10.1	1	2	false	false	Cold	clim-v1
+AFG	2	-4	6	44	10.9	1	2	false	false	Cold	clim-v1
+AFG	3	3	13	58	11.9	2	2	false	false	Early spring	clim-v1
+AFG	4	10	21	52	13.0	4	3	true	false	Ideal	clim-v1
+AFG	5	15	27	32	13.9	5	4	true	false	Ideal	clim-v1
+AFG	6	20	33	12	14.4	4	3	false	false	Hot	clim-v1
+AFG	7	22	35	6	14.2	3	3	false	true	Very hot	clim-v1
+AFG	8	20	34	4	13.4	3	3	false	true	Very hot	clim-v1
+AFG	9	14	28	8	12.3	5	4	true	false	Ideal	clim-v1
+AFG	10	7	19	22	11.3	4	3	true	false	Autumn	clim-v1
+AFG	11	1	11	36	10.3	2	2	false	false	Cool	clim-v1
+AFG	12	-4	5	42	9.9	1	2	false	false	Cold	clim-v1
+AGO	1	18	30	135	12.8	3	3	false	true	Wet/lush	clim-v1
+AGO	2	18	29	120	12.5	3	3	false	true	Wet	clim-v1
+AGO	3	16	28	85	12.2	3	3	false	false	Clearing	clim-v1
+AGO	4	13	26	32	11.8	4	3	false	false	Shoulder	clim-v1
+AGO	5	9	23	8	11.6	4	4	true	false	Dry starts	clim-v1
+AGO	6	6	21	2	11.4	5	5	true	false	Dry safari	clim-v1
+AGO	7	6	21	2	11.5	5	5	true	false	Peak game	clim-v1
+AGO	8	9	24	3	11.7	5	5	true	false	Peak game	clim-v1
+AGO	9	13	28	10	12.1	5	5	true	false	Peak game	clim-v1
+AGO	10	16	30	32	12.4	4	4	true	false	Hot dry	clim-v1
+AGO	11	18	30	78	12.7	3	3	false	false	Rains start	clim-v1
+AGO	12	18	30	125	12.8	3	4	false	false	Green	clim-v1
+AIA	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+AIA	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+AIA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+AIA	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+AIA	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+AIA	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+AIA	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+AIA	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+AIA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+AIA	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+AIA	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+AIA	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+ALA	1	-6	-1	48	6.6	2	3	false	true	Cold/snow	clim-v1
+ALA	2	-6	0	36	9.0	2	3	false	false	Winter	clim-v1
+ALA	3	-3	3	36	11.6	3	3	false	false	Late winter	clim-v1
+ALA	4	2	9	34	14.5	3	3	false	false	Thaw	clim-v1
+ALA	5	7	15	42	17.2	4	4	false	false	Spring	clim-v1
+ALA	6	11	20	60	18.9	5	5	true	false	Long light	clim-v1
+ALA	7	14	22	74	18.1	5	5	true	false	Warm peak	clim-v1
+ALA	8	13	21	72	15.6	5	5	true	false	Ideal	clim-v1
+ALA	9	9	16	60	12.7	4	4	false	false	Foliage	clim-v1
+ALA	10	4	10	62	9.9	3	3	false	false	Autumn	clim-v1
+ALA	11	0	4	58	7.3	2	3	false	false	Dark	clim-v1
+ALA	12	-4	1	52	5.8	2	3	false	true	Winter	clim-v1
+ALB	1	6	13	65	9.5	2	2	false	false	Mild	clim-v1
+ALB	2	7	14	55	10.6	2	2	false	false	Quiet	clim-v1
+ALB	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+ALB	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+ALB	5	15	25	30	14.5	4	4	true	false	Ideal	clim-v1
+ALB	6	19	29	15	15.1	5	4	false	false	Warm	clim-v1
+ALB	7	22	32	8	14.9	5	5	false	true	Hot peak	clim-v1
+ALB	8	22	32	10	13.8	5	5	false	true	Hot peak	clim-v1
+ALB	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+ALB	10	15	23	65	11.0	4	3	true	false	Ideal	clim-v1
+ALB	11	11	18	78	9.8	2	2	false	false	Autumn	clim-v1
+ALB	12	7	14	72	9.2	2	2	false	false	Mild	clim-v1
+ALDERNEY	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+ALDERNEY	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+ALDERNEY	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+ALDERNEY	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+ALDERNEY	5	9	18	56	15.4	4	4	true	false	Ideal	clim-v1
+ALDERNEY	6	12	21	58	16.3	5	5	true	false	Long days	clim-v1
+ALDERNEY	7	14	23	55	15.9	5	5	false	false	Peak	clim-v1
+ALDERNEY	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+ALDERNEY	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+ALDERNEY	10	9	15	72	10.6	3	3	false	false	Autumn	clim-v1
+ALDERNEY	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+ALDERNEY	12	3	8	72	8.1	3	3	false	false	Festive	clim-v1
+AND	1	-3	3	45	9.4	2	2	false	false	Winter	clim-v1
+AND	2	-2	5	38	10.5	2	2	false	false	Quiet	clim-v1
+AND	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+AND	4	5	16	48	13.3	4	3	false	false	Spring	clim-v1
+AND	5	10	21	68	14.6	4	4	true	false	Best weather	clim-v1
+AND	6	13	24	78	15.3	5	4	true	false	Summer	clim-v1
+AND	7	15	26	82	15.0	5	5	false	false	Peak season	clim-v1
+AND	8	15	26	72	13.9	5	5	false	false	Peak season	clim-v1
+AND	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+AND	10	6	15	50	11.0	3	3	true	false	Autumn	clim-v1
+AND	11	2	8	48	9.7	2	2	false	false	Quiet	clim-v1
+AND	12	-1	4	48	9.1	3	3	false	false	Markets	clim-v1
+ARE	1	12	22	14	10.8	5	5	true	false	Ideal	clim-v1
+ARE	2	14	25	12	11.3	5	5	true	false	Ideal	clim-v1
+ARE	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+ARE	4	22	35	8	12.7	3	3	false	false	Hot	clim-v1
+ARE	5	26	40	2	13.3	2	2	false	false	Extreme	clim-v1
+ARE	6	29	42	0	13.6	1	2	false	true	Extreme	clim-v1
+ARE	7	31	43	0	13.5	1	2	false	true	Extreme	clim-v1
+ARE	8	31	43	0	13.0	1	2	false	true	Extreme	clim-v1
+ARE	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+ARE	10	24	35	2	11.5	3	3	false	false	Warming	clim-v1
+ARE	11	19	29	8	10.9	5	5	true	false	Ideal	clim-v1
+ARE	12	14	24	14	10.6	5	5	true	false	Ideal	clim-v1
+ARG	1	19	30	95	14.4	4	4	false	false	Warm summer	clim-v1
+ARG	2	18	28	90	13.5	4	4	false	false	Summer	clim-v1
+ARG	3	16	26	105	12.4	4	3	true	false	Ideal	clim-v1
+ARG	4	13	22	95	11.2	4	3	true	false	Autumn	clim-v1
+ARG	5	10	18	85	10.2	3	3	false	false	Crisp	clim-v1
+ARG	6	7	15	70	9.6	2	2	false	false	Winter	clim-v1
+ARG	7	6	14	68	9.8	2	2	false	false	Cool	clim-v1
+ARG	8	8	16	72	10.7	2	2	false	false	Winter	clim-v1
+ARG	9	10	18	78	11.9	3	3	false	false	Spring	clim-v1
+ARG	10	13	22	105	13.1	4	4	true	false	Ideal	clim-v1
+ARG	11	15	25	100	14.2	5	4	true	false	Ideal	clim-v1
+ARG	12	18	28	95	14.7	4	4	false	false	Summer	clim-v1
+ARM	1	-6	-1	42	9.6	2	2	false	true	Snow	clim-v1
+ARM	2	-5	0	38	10.6	2	2	false	true	Cold	clim-v1
+ARM	3	-1	6	38	11.8	2	2	false	false	Thaw	clim-v1
+ARM	4	5	14	42	13.2	3	3	false	false	Spring	clim-v1
+ARM	5	11	21	58	14.4	4	3	true	false	Ideal	clim-v1
+ARM	6	15	24	72	15.0	5	4	true	false	Summer	clim-v1
+ARM	7	17	26	78	14.7	5	4	false	false	Warm	clim-v1
+ARM	8	16	25	62	13.7	5	4	false	false	Warm	clim-v1
+ARM	9	11	20	52	12.4	4	3	true	false	Golden	clim-v1
+ARM	10	6	13	46	11.1	3	2	false	false	Autumn	clim-v1
+ARM	11	1	5	48	9.9	2	2	false	false	Chilly	clim-v1
+ARM	12	-4	0	46	9.3	2	2	false	false	Winter	clim-v1
+ASCENSION_ISLAND	1	14	20	95	12.5	4	4	true	false	Mild summer	clim-v1
+ASCENSION_ISLAND	2	15	21	88	12.4	4	4	true	false	Best weather	clim-v1
+ASCENSION_ISLAND	3	14	20	105	12.2	3	3	true	false	Shoulder	clim-v1
+ASCENSION_ISLAND	4	12	18	120	11.9	2	3	false	false	Autumn	clim-v1
+ASCENSION_ISLAND	5	10	16	140	11.8	2	2	false	false	Wet	clim-v1
+ASCENSION_ISLAND	6	9	14	150	11.7	1	2	false	true	Winter gales	clim-v1
+ASCENSION_ISLAND	7	8	14	155	11.7	1	2	false	true	Winter	clim-v1
+ASCENSION_ISLAND	8	8	14	145	11.9	1	2	false	true	Winter	clim-v1
+ASCENSION_ISLAND	9	9	15	125	12.1	2	2	false	false	Spring	clim-v1
+ASCENSION_ISLAND	10	10	16	110	12.3	3	3	false	false	Improving	clim-v1
+ASCENSION_ISLAND	11	11	17	100	12.5	4	4	true	false	Summer	clim-v1
+ASCENSION_ISLAND	12	13	19	95	12.6	4	4	true	false	Mild summer	clim-v1
+ASM	1	24	30	260	12.9	3	3	false	true	Cyclone risk	clim-v1
+ASM	2	24	30	240	12.6	2	3	false	true	Cyclone risk	clim-v1
+ASM	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+ASM	4	23	30	165	11.8	3	3	false	false	Clearing	clim-v1
+ASM	5	22	29	115	11.5	4	4	true	false	Dry starts	clim-v1
+ASM	6	21	28	85	11.3	5	5	true	false	Ideal dry	clim-v1
+ASM	7	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+ASM	8	20	27	75	11.6	5	5	true	false	Whale season	clim-v1
+ASM	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+ASM	10	22	29	115	12.4	4	4	true	false	Ideal	clim-v1
+ASM	11	23	29	165	12.8	3	3	false	false	Shoulder	clim-v1
+ASM	12	24	30	225	13.0	4	4	false	false	Wet	clim-v1
+ATA	1	-2	2	50	24.0	5	5	true	false	Penguin chicks	clim-v1
+ATA	2	-2	2	58	24.0	5	5	true	false	Best whales	clim-v1
+ATA	3	-4	0	65	14.1	3	4	false	false	Late cruise	clim-v1
+ATA	4	-7	-2	58	6.8	1	3	false	false	Sea freeze	clim-v1
+ATA	5	-10	-5	48	0.0	1	3	false	true	Polar dark	clim-v1
+ATA	6	-13	-8	42	0.0	1	3	false	true	Midwinter	clim-v1
+ATA	7	-15	-9	38	0.0	1	3	false	true	Sea ice	clim-v1
+ATA	8	-15	-9	38	2.0	1	3	false	true	Sea ice	clim-v1
+ATA	9	-12	-7	42	11.2	1	3	false	true	Polar dawn	clim-v1
+ATA	10	-8	-3	46	18.8	2	4	false	false	Ice edge	clim-v1
+ATA	11	-5	0	48	24.0	4	5	true	false	Pristine snow	clim-v1
+ATA	12	-2	2	48	24.0	5	5	true	false	Midnight glow	clim-v1
+ATF	1	3	8	105	15.8	4	5	true	false	Austral summer	clim-v1
+ATF	2	3	8	110	14.3	4	5	true	false	Whales/chicks	clim-v1
+ATF	3	2	7	115	12.6	3	4	true	false	Late summer	clim-v1
+ATF	4	0	5	120	10.7	1	3	false	false	Freeze	clim-v1
+ATF	5	-2	2	115	9.1	1	3	false	false	Winter	clim-v1
+ATF	6	-3	1	110	8.2	1	3	false	true	Midwinter	clim-v1
+ATF	7	-4	0	105	8.6	1	3	false	true	Winter	clim-v1
+ATF	8	-4	0	100	10.0	1	3	false	true	Winter	clim-v1
+ATF	9	-3	1	95	11.8	1	3	false	false	Early thaw	clim-v1
+ATF	10	-1	4	95	13.7	2	4	false	false	Expedition	clim-v1
+ATF	11	0	5	95	15.4	4	5	true	false	Penguins	clim-v1
+ATF	12	2	7	100	16.2	5	5	true	false	Austral summer	clim-v1
+ATG	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+ATG	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+ATG	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+ATG	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+ATG	5	24	31	115	12.9	3	3	false	false	Warm	clim-v1
+ATG	6	25	31	105	13.1	3	3	false	false	Humid	clim-v1
+ATG	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+ATG	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+ATG	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+ATG	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+ATG	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+ATG	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+AUS	1	16	26	48	13.5	5	5	false	false	Summer	clim-v1
+AUS	2	16	26	52	13.0	4	4	false	false	Summer	clim-v1
+AUS	3	14	24	54	12.3	4	4	true	false	Ideal	clim-v1
+AUS	4	11	21	52	11.5	4	4	true	false	Autumn	clim-v1
+AUS	5	8	18	54	10.9	3	3	false	false	Crisp	clim-v1
+AUS	6	6	15	58	10.6	2	2	false	false	Winter	clim-v1
+AUS	7	5	15	55	10.7	2	2	false	false	Winter	clim-v1
+AUS	8	6	16	52	11.3	2	2	false	false	Late winter	clim-v1
+AUS	9	8	19	50	12.0	3	3	false	false	Spring	clim-v1
+AUS	10	11	21	52	12.7	4	4	true	false	Ideal	clim-v1
+AUS	11	13	23	55	13.4	4	4	true	false	Ideal	clim-v1
+AUS	12	15	25	50	13.7	5	5	false	false	Peak	clim-v1
+AUT	1	-3	3	45	8.8	2	2	false	false	Winter	clim-v1
+AUT	2	-2	5	38	10.2	2	2	false	false	Quiet	clim-v1
+AUT	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+AUT	4	5	16	48	13.6	4	3	false	false	Spring	clim-v1
+AUT	5	10	21	68	15.1	4	4	true	false	Best weather	clim-v1
+AUT	6	13	24	78	16.0	5	4	true	false	Summer	clim-v1
+AUT	7	15	26	82	15.6	5	5	false	false	Peak season	clim-v1
+AUT	8	15	26	72	14.3	5	5	false	false	Peak season	clim-v1
+AUT	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+AUT	10	6	15	50	10.7	3	3	true	false	Autumn	clim-v1
+AUT	11	2	8	48	9.2	2	2	false	false	Quiet	clim-v1
+AUT	12	-1	4	48	8.4	3	3	false	false	Markets	clim-v1
+AZE	1	-6	3	42	9.6	1	2	false	false	Cold	clim-v1
+AZE	2	-4	6	44	10.6	1	2	false	false	Cold	clim-v1
+AZE	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+AZE	4	10	21	52	13.2	4	3	true	false	Ideal	clim-v1
+AZE	5	15	27	32	14.4	5	4	true	false	Ideal	clim-v1
+AZE	6	20	33	12	15.0	4	3	false	false	Hot	clim-v1
+AZE	7	22	35	6	14.8	3	3	false	true	Very hot	clim-v1
+AZE	8	20	34	4	13.7	3	3	false	true	Very hot	clim-v1
+AZE	9	14	28	8	12.4	5	4	true	false	Ideal	clim-v1
+AZE	10	7	19	22	11.1	4	3	true	false	Autumn	clim-v1
+AZE	11	1	11	36	9.9	2	2	false	false	Cool	clim-v1
+AZE	12	-4	5	42	9.3	1	2	false	false	Cold	clim-v1
+BDI	1	14	27	55	12.3	4	4	true	false	Calving/dry	clim-v1
+BDI	2	15	28	50	12.2	4	4	true	false	Dry safari	clim-v1
+BDI	3	16	27	95	12.1	3	3	false	false	Rains start	clim-v1
+BDI	4	16	25	195	12.0	2	2	false	true	Long rains	clim-v1
+BDI	5	15	24	135	12.0	2	2	false	false	Green	clim-v1
+BDI	6	13	23	35	11.9	4	4	true	false	Dry safari	clim-v1
+BDI	7	12	22	20	11.9	5	5	true	false	Migration	clim-v1
+BDI	8	12	23	25	12.0	5	5	true	false	Migration	clim-v1
+BDI	9	13	25	30	12.1	5	5	true	false	Dry safari	clim-v1
+BDI	10	14	26	55	12.2	4	4	false	false	Shoulder	clim-v1
+BDI	11	15	25	125	12.3	3	3	false	false	Short rains	clim-v1
+BDI	12	14	26	85	12.3	4	4	false	false	Holiday	clim-v1
+BEL	1	2	7	68	8.5	2	2	false	false	Cool	clim-v1
+BEL	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+BEL	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+BEL	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+BEL	5	9	18	56	15.4	4	4	true	false	Ideal	clim-v1
+BEL	6	12	21	58	16.4	5	5	true	false	Long days	clim-v1
+BEL	7	14	23	55	16.0	5	5	false	false	Peak	clim-v1
+BEL	8	14	23	60	14.5	5	5	false	false	Peak	clim-v1
+BEL	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+BEL	10	9	15	72	10.6	3	3	false	false	Autumn	clim-v1
+BEL	11	5	11	74	8.9	2	2	false	false	Rainy	clim-v1
+BEL	12	3	8	72	8.1	3	3	false	false	Festive	clim-v1
+BEN	1	17	33	1	11.6	4	3	true	false	Dry/dusty	clim-v1
+BEN	2	20	36	1	11.8	4	3	true	false	Dry	clim-v1
+BEN	3	23	39	2	12.1	3	3	false	false	Hot	clim-v1
+BEN	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+BEN	5	27	40	42	12.5	2	2	false	true	Hot/rains	clim-v1
+BEN	6	25	36	95	12.7	1	2	false	false	Rains	clim-v1
+BEN	7	23	32	175	12.6	1	2	false	true	Peak rain	clim-v1
+BEN	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+BEN	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+BEN	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+BEN	11	19	35	2	11.7	4	3	true	false	Ideal	clim-v1
+BEN	12	17	33	1	11.6	5	4	true	false	Ideal	clim-v1
+BES	1	22	29	55	11.5	5	5	true	false	Dry peak	clim-v1
+BES	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+BES	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+BES	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+BES	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+BES	6	25	31	105	12.8	3	3	false	false	Humid	clim-v1
+BES	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+BES	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+BES	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+BES	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+BES	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+BES	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+BFA	1	17	33	1	11.5	4	3	true	false	Dry/dusty	clim-v1
+BFA	2	20	36	1	11.7	4	3	true	false	Dry	clim-v1
+BFA	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+BFA	4	26	41	12	12.4	2	2	false	true	Extreme	clim-v1
+BFA	5	27	40	42	12.7	2	2	false	true	Hot/rains	clim-v1
+BFA	6	25	36	95	12.8	1	2	false	false	Rains	clim-v1
+BFA	7	23	32	175	12.8	1	2	false	true	Peak rain	clim-v1
+BFA	8	22	30	210	12.5	1	2	false	true	Peak rain	clim-v1
+BFA	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+BFA	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+BFA	11	19	35	2	11.5	4	3	true	false	Ideal	clim-v1
+BFA	12	17	33	1	11.4	5	4	true	false	Ideal	clim-v1
+BGD	1	10	23	18	10.8	4	4	true	false	Ideal	clim-v1
+BGD	2	13	26	18	11.3	4	4	true	false	Ideal	clim-v1
+BGD	3	18	32	15	12.0	4	3	true	false	Warm	clim-v1
+BGD	4	24	37	14	12.7	3	2	false	false	Hot	clim-v1
+BGD	5	27	40	26	13.3	2	2	false	true	Extreme heat	clim-v1
+BGD	6	28	38	95	13.6	1	2	false	false	Monsoon	clim-v1
+BGD	7	26	34	220	13.5	1	2	false	true	Peak rain	clim-v1
+BGD	8	26	33	215	12.9	1	2	false	true	Peak rain	clim-v1
+BGD	9	24	33	115	12.3	2	2	false	false	Clearing	clim-v1
+BGD	10	20	32	24	11.6	4	4	true	false	Ideal	clim-v1
+BGD	11	15	28	8	11.0	5	4	true	false	Ideal	clim-v1
+BGD	12	11	24	10	10.7	5	5	true	false	Peak	clim-v1
+BGR	1	-3	3	45	9.4	2	2	false	false	Winter	clim-v1
+BGR	2	-2	5	38	10.5	2	2	false	false	Quiet	clim-v1
+BGR	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+BGR	4	5	16	48	13.3	4	3	false	false	Spring	clim-v1
+BGR	5	10	21	68	14.6	4	4	true	false	Best weather	clim-v1
+BGR	6	13	24	78	15.3	5	4	true	false	Summer	clim-v1
+BGR	7	15	26	82	15.0	5	5	false	false	Peak season	clim-v1
+BGR	8	15	26	72	13.9	5	5	false	false	Peak season	clim-v1
+BGR	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+BGR	10	6	15	50	11.0	3	3	true	false	Autumn	clim-v1
+BGR	11	2	8	48	9.7	2	2	false	false	Quiet	clim-v1
+BGR	12	-1	4	48	9.0	3	3	false	false	Markets	clim-v1
+BHR	1	12	22	14	10.7	5	5	true	false	Ideal	clim-v1
+BHR	2	14	25	12	11.2	5	5	true	false	Ideal	clim-v1
+BHR	3	17	29	14	11.9	4	4	true	false	Warm	clim-v1
+BHR	4	22	35	8	12.7	3	3	false	false	Hot	clim-v1
+BHR	5	26	40	2	13.4	2	2	false	false	Extreme	clim-v1
+BHR	6	29	42	0	13.8	1	2	false	true	Extreme	clim-v1
+BHR	7	31	43	0	13.6	1	2	false	true	Extreme	clim-v1
+BHR	8	31	43	0	13.0	1	2	false	true	Extreme	clim-v1
+BHR	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+BHR	10	24	35	2	11.5	3	3	false	false	Warming	clim-v1
+BHR	11	19	29	8	10.8	5	5	true	false	Ideal	clim-v1
+BHR	12	14	24	14	10.5	5	5	true	false	Ideal	clim-v1
+BHS	1	22	29	55	10.7	5	5	true	false	Dry peak	clim-v1
+BHS	2	22	29	42	11.2	5	5	true	false	Dry peak	clim-v1
+BHS	3	22	29	42	11.9	5	5	true	false	Ideal	clim-v1
+BHS	4	23	30	65	12.8	4	4	true	false	Shoulder	clim-v1
+BHS	5	24	31	115	13.4	3	3	false	false	Warm	clim-v1
+BHS	6	25	31	105	13.8	3	3	false	false	Humid	clim-v1
+BHS	7	25	31	95	13.6	4	3	false	false	Warm	clim-v1
+BHS	8	25	32	125	13.1	3	3	false	true	Storm risk	clim-v1
+BHS	9	25	32	155	12.3	2	2	false	true	Hurricane peak	clim-v1
+BHS	10	25	31	165	11.5	2	2	false	true	Hurricane risk	clim-v1
+BHS	11	24	30	115	10.8	3	3	false	false	Clearing	clim-v1
+BHS	12	23	29	72	10.5	5	5	true	false	Dry peak	clim-v1
+BIH	1	-3	3	45	9.2	2	2	false	false	Winter	clim-v1
+BIH	2	-2	5	38	10.4	2	2	false	false	Quiet	clim-v1
+BIH	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+BIH	4	5	16	48	13.4	4	3	false	false	Spring	clim-v1
+BIH	5	10	21	68	14.7	4	4	true	false	Best weather	clim-v1
+BIH	6	13	24	78	15.5	5	4	true	false	Summer	clim-v1
+BIH	7	15	26	82	15.2	5	5	false	false	Peak season	clim-v1
+BIH	8	15	26	72	14.0	5	5	false	false	Peak season	clim-v1
+BIH	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+BIH	10	6	15	50	10.9	3	3	true	false	Autumn	clim-v1
+BIH	11	2	8	48	9.6	2	2	false	false	Quiet	clim-v1
+BIH	12	-1	4	48	8.9	3	3	false	false	Markets	clim-v1
+BLM	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+BLM	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+BLM	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+BLM	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+BLM	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+BLM	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+BLM	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+BLM	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+BLM	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+BLM	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+BLM	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+BLM	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+BLR	1	-6	-1	42	8.0	2	2	false	true	Snow	clim-v1
+BLR	2	-5	0	38	9.7	2	2	false	true	Cold	clim-v1
+BLR	3	-1	6	38	11.7	2	2	false	false	Thaw	clim-v1
+BLR	4	5	14	42	13.9	3	3	false	false	Spring	clim-v1
+BLR	5	11	21	58	15.9	4	3	true	false	Ideal	clim-v1
+BLR	6	15	24	72	17.0	5	4	true	false	Summer	clim-v1
+BLR	7	17	26	78	16.6	5	4	false	false	Warm	clim-v1
+BLR	8	16	25	62	14.8	5	4	false	false	Warm	clim-v1
+BLR	9	11	20	52	12.6	4	3	true	false	Golden	clim-v1
+BLR	10	6	13	46	10.4	3	2	false	false	Autumn	clim-v1
+BLR	11	1	5	48	8.5	2	2	false	false	Chilly	clim-v1
+BLR	12	-4	0	46	7.5	2	2	false	false	Winter	clim-v1
+BLZ	1	18	29	18	11.2	5	5	true	false	Dry ideal	clim-v1
+BLZ	2	19	30	12	11.6	5	5	true	false	Dry ideal	clim-v1
+BLZ	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+BLZ	4	21	32	55	12.5	4	4	true	false	Shoulder	clim-v1
+BLZ	5	21	31	185	12.9	2	2	false	false	Green starts	clim-v1
+BLZ	6	20	29	225	13.1	3	3	false	false	Wet	clim-v1
+BLZ	7	20	29	165	13.1	4	3	false	false	Dry dip	clim-v1
+BLZ	8	20	29	195	12.7	3	3	false	false	Wet	clim-v1
+BLZ	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+BLZ	10	20	28	235	11.7	1	2	false	true	Heavy rain	clim-v1
+BLZ	11	19	28	95	11.3	3	3	false	false	Clearing	clim-v1
+BLZ	12	18	28	28	11.1	5	5	true	false	Dry peak	clim-v1
+BMU	1	14	20	95	10.2	4	4	true	false	Mild summer	clim-v1
+BMU	2	15	21	88	11.0	4	4	true	false	Best weather	clim-v1
+BMU	3	14	20	105	11.9	3	3	true	false	Shoulder	clim-v1
+BMU	4	12	18	120	12.9	2	3	false	false	Autumn	clim-v1
+BMU	5	10	16	140	13.8	2	2	false	false	Wet	clim-v1
+BMU	6	9	14	150	14.3	1	2	false	true	Winter gales	clim-v1
+BMU	7	8	14	155	14.1	1	2	false	true	Winter	clim-v1
+BMU	8	8	14	145	13.3	1	2	false	true	Winter	clim-v1
+BMU	9	9	15	125	12.3	2	2	false	false	Spring	clim-v1
+BMU	10	10	16	110	11.3	3	3	false	false	Improving	clim-v1
+BMU	11	11	17	100	10.5	4	4	true	false	Summer	clim-v1
+BMU	12	13	19	95	10.0	4	4	true	false	Mild summer	clim-v1
+BOL	1	7	20	145	13.0	3	3	false	true	Wet season	clim-v1
+BOL	2	7	20	130	12.6	2	2	false	true	Peak rain	clim-v1
+BOL	3	7	20	110	12.2	2	2	false	false	Clearing	clim-v1
+BOL	4	7	20	45	11.7	3	3	false	false	Shoulder	clim-v1
+BOL	5	6	20	12	11.4	4	4	true	false	Dry starts	clim-v1
+BOL	6	5	20	5	11.2	5	5	true	false	Clear skies	clim-v1
+BOL	7	4	19	4	11.2	5	5	true	false	Peak dry	clim-v1
+BOL	8	5	20	8	11.6	5	5	true	false	Peak dry	clim-v1
+BOL	9	6	20	22	12.0	4	4	true	false	Ideal	clim-v1
+BOL	10	7	21	55	12.5	3	3	false	false	Shoulder	clim-v1
+BOL	11	7	21	90	12.9	3	3	false	false	Warm	clim-v1
+BOL	12	7	20	125	13.1	3	4	false	false	Rains	clim-v1
+BONAIRE	1	22	29	55	11.5	5	5	true	false	Dry peak	clim-v1
+BONAIRE	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+BONAIRE	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+BONAIRE	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+BONAIRE	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+BONAIRE	6	25	31	105	12.8	3	3	false	false	Humid	clim-v1
+BONAIRE	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+BONAIRE	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+BONAIRE	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+BONAIRE	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+BONAIRE	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+BONAIRE	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+BRA	1	23	31	220	12.9	3	3	false	false	High water	clim-v1
+BRA	2	23	31	210	12.6	3	3	false	false	High water	clim-v1
+BRA	3	23	31	240	12.2	3	3	false	true	Peak rain	clim-v1
+BRA	4	23	31	245	11.8	3	3	false	true	Peak rain	clim-v1
+BRA	5	22	30	195	11.5	3	3	false	false	Flooded forest	clim-v1
+BRA	6	21	30	130	11.3	4	4	true	false	Drier	clim-v1
+BRA	7	21	30	95	11.4	4	4	true	false	Best trails	clim-v1
+BRA	8	21	31	75	11.6	4	4	true	false	Best trails	clim-v1
+BRA	9	22	32	85	12.0	4	3	true	false	Warm dry	clim-v1
+BRA	10	23	32	115	12.4	3	3	false	false	Shoulder	clim-v1
+BRA	11	23	31	145	12.8	3	3	false	false	Warm	clim-v1
+BRA	12	23	31	195	13.0	3	3	false	false	Wet	clim-v1
+BRB	1	22	29	55	11.4	5	5	true	false	Dry peak	clim-v1
+BRB	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+BRB	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+BRB	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+BRB	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+BRB	6	25	31	105	12.9	3	3	false	false	Humid	clim-v1
+BRB	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+BRB	8	25	32	125	12.6	3	3	false	true	Storm risk	clim-v1
+BRB	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+BRB	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+BRB	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+BRB	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+BRN	1	23	31	165	11.9	3	3	false	false	Humid	clim-v1
+BRN	2	23	32	175	12.0	3	3	false	false	Humid	clim-v1
+BRN	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+BRN	4	23	31	225	12.2	3	3	false	true	Wet	clim-v1
+BRN	5	23	31	195	12.3	3	3	false	false	Wet	clim-v1
+BRN	6	22	30	125	12.4	4	4	true	false	Drier	clim-v1
+BRN	7	22	30	95	12.4	5	4	true	false	Best	clim-v1
+BRN	8	22	30	110	12.3	5	4	true	false	Best	clim-v1
+BRN	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+BRN	10	23	31	215	12.0	3	3	false	false	Wet	clim-v1
+BRN	11	23	31	225	11.9	3	3	false	true	Wet	clim-v1
+BRN	12	23	31	190	11.9	4	4	false	false	Humid	clim-v1
+BTN	1	-2	10	18	10.6	2	2	false	false	Cold clear	clim-v1
+BTN	2	0	12	28	11.2	2	2	false	false	Crisp	clim-v1
+BTN	3	4	16	42	11.9	4	4	true	false	Spring trek	clim-v1
+BTN	4	8	20	65	12.8	5	4	true	false	Peak trek	clim-v1
+BTN	5	12	23	115	13.5	4	3	false	false	Warm	clim-v1
+BTN	6	15	24	210	13.9	2	2	false	false	Monsoon	clim-v1
+BTN	7	16	23	310	13.7	1	2	false	true	Heavy rain	clim-v1
+BTN	8	15	23	280	13.1	1	2	false	true	Heavy rain	clim-v1
+BTN	9	13	22	175	12.3	3	3	false	false	Clearing	clim-v1
+BTN	10	8	19	52	11.5	5	5	true	false	Best trek	clim-v1
+BTN	11	3	15	14	10.7	5	4	true	false	Clear trek	clim-v1
+BTN	12	-1	11	14	10.4	3	3	false	false	Cold clear	clim-v1
+BVT	1	3	8	105	16.6	4	5	true	false	Austral summer	clim-v1
+BVT	2	3	8	110	14.8	4	5	true	false	Whales/chicks	clim-v1
+BVT	3	2	7	115	12.7	3	4	true	false	Late summer	clim-v1
+BVT	4	0	5	120	10.4	1	3	false	false	Freeze	clim-v1
+BVT	5	-2	2	115	8.4	1	3	false	false	Winter	clim-v1
+BVT	6	-3	1	110	7.3	1	3	false	true	Midwinter	clim-v1
+BVT	7	-4	0	105	7.8	1	3	false	true	Winter	clim-v1
+BVT	8	-4	0	100	9.5	1	3	false	true	Winter	clim-v1
+BVT	9	-3	1	95	11.8	1	3	false	false	Early thaw	clim-v1
+BVT	10	-1	4	95	14.0	2	4	false	false	Expedition	clim-v1
+BVT	11	0	5	95	16.1	4	5	true	false	Penguins	clim-v1
+BVT	12	2	7	100	17.2	5	5	true	false	Austral summer	clim-v1
+BWA	1	18	30	135	13.4	3	3	false	true	Wet/lush	clim-v1
+BWA	2	18	29	120	12.9	3	3	false	true	Wet	clim-v1
+BWA	3	16	28	85	12.3	3	3	false	false	Clearing	clim-v1
+BWA	4	13	26	32	11.6	4	3	false	false	Shoulder	clim-v1
+BWA	5	9	23	8	11.1	4	4	true	false	Dry starts	clim-v1
+BWA	6	6	21	2	10.8	5	5	true	false	Dry safari	clim-v1
+BWA	7	6	21	2	10.9	5	5	true	false	Peak game	clim-v1
+BWA	8	9	24	3	11.4	5	5	true	false	Peak game	clim-v1
+BWA	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+BWA	10	16	30	32	12.7	4	4	true	false	Hot dry	clim-v1
+BWA	11	18	30	78	13.2	3	3	false	false	Rains start	clim-v1
+BWA	12	18	30	125	13.5	3	4	false	false	Green	clim-v1
+CAF	1	23	31	165	11.8	3	3	false	false	Humid	clim-v1
+CAF	2	23	32	175	11.9	3	3	false	false	Humid	clim-v1
+CAF	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+CAF	4	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+CAF	5	23	31	195	12.4	3	3	false	false	Wet	clim-v1
+CAF	6	22	30	125	12.5	4	4	true	false	Drier	clim-v1
+CAF	7	22	30	95	12.5	5	4	true	false	Best	clim-v1
+CAF	8	22	30	110	12.3	5	4	true	false	Best	clim-v1
+CAF	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+CAF	10	23	31	215	12.0	3	3	false	false	Wet	clim-v1
+CAF	11	23	31	225	11.8	3	3	false	true	Wet	clim-v1
+CAF	12	23	31	190	11.7	4	4	false	false	Humid	clim-v1
+CAN	1	-6	2	78	7.4	2	2	false	true	Cold	clim-v1
+CAN	2	-5	4	68	9.4	2	2	false	true	Cold	clim-v1
+CAN	3	0	9	86	11.6	3	3	false	false	Spring thaw	clim-v1
+CAN	4	6	16	88	14.2	4	4	false	false	Spring	clim-v1
+CAN	5	12	22	95	16.4	4	4	true	false	Ideal	clim-v1
+CAN	6	17	27	92	17.8	5	5	false	false	Summer	clim-v1
+CAN	7	20	30	96	17.2	5	5	false	false	Warm peak	clim-v1
+CAN	8	19	29	92	15.2	5	5	false	false	Warm peak	clim-v1
+CAN	9	14	24	86	12.7	4	4	true	false	Foliage	clim-v1
+CAN	10	8	17	80	10.2	4	4	true	false	Foliage	clim-v1
+CAN	11	3	10	82	8.0	3	3	false	false	Crisp	clim-v1
+CAN	12	-3	4	84	6.8	3	4	false	false	Holiday	clim-v1
+CCK	1	24	30	240	12.8	4	4	false	true	Cyclone risk	clim-v1
+CCK	2	24	30	225	12.5	3	3	false	true	Cyclone risk	clim-v1
+CCK	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+CCK	4	23	29	145	11.8	4	4	true	false	Shoulder	clim-v1
+CCK	5	21	27	95	11.6	4	4	true	false	Ideal	clim-v1
+CCK	6	20	26	70	11.4	4	4	false	false	Cool dry	clim-v1
+CCK	7	19	25	65	11.5	5	4	false	false	Dry	clim-v1
+CCK	8	19	25	60	11.7	5	4	false	false	Dry	clim-v1
+CCK	9	20	26	65	12.0	5	4	true	false	Ideal	clim-v1
+CCK	10	21	27	75	12.4	5	4	true	false	Ideal	clim-v1
+CCK	11	23	29	110	12.7	4	4	true	false	Warm	clim-v1
+CCK	12	24	30	195	12.8	5	5	false	false	Peak	clim-v1
+CHE	1	-3	3	45	8.9	2	2	false	false	Winter	clim-v1
+CHE	2	-2	5	38	10.2	2	2	false	false	Quiet	clim-v1
+CHE	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+CHE	4	5	16	48	13.5	4	3	false	false	Spring	clim-v1
+CHE	5	10	21	68	15.0	4	4	true	false	Best weather	clim-v1
+CHE	6	13	24	78	15.8	5	4	true	false	Summer	clim-v1
+CHE	7	15	26	82	15.5	5	5	false	false	Peak season	clim-v1
+CHE	8	15	26	72	14.2	5	5	false	false	Peak season	clim-v1
+CHE	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+CHE	10	6	15	50	10.8	3	3	true	false	Autumn	clim-v1
+CHE	11	2	8	48	9.3	2	2	false	false	Quiet	clim-v1
+CHE	12	-1	4	48	8.6	3	3	false	false	Markets	clim-v1
+CHL	1	19	30	95	14.3	4	4	false	false	Warm summer	clim-v1
+CHL	2	18	28	90	13.4	4	4	false	false	Summer	clim-v1
+CHL	3	16	26	105	12.4	4	3	true	false	Ideal	clim-v1
+CHL	4	13	22	95	11.2	4	3	true	false	Autumn	clim-v1
+CHL	5	10	18	85	10.3	3	3	false	false	Crisp	clim-v1
+CHL	6	7	15	70	9.8	2	2	false	false	Winter	clim-v1
+CHL	7	6	14	68	10.0	2	2	false	false	Cool	clim-v1
+CHL	8	8	16	72	10.8	2	2	false	false	Winter	clim-v1
+CHL	9	10	18	78	11.9	3	3	false	false	Spring	clim-v1
+CHL	10	13	22	105	13.1	4	4	true	false	Ideal	clim-v1
+CHL	11	15	25	100	14.1	5	4	true	false	Ideal	clim-v1
+CHL	12	18	28	95	14.6	4	4	false	false	Summer	clim-v1
+CHN	1	1	8	48	9.9	3	3	false	false	Crisp	clim-v1
+CHN	2	2	9	52	10.8	3	3	false	false	Winter	clim-v1
+CHN	3	6	14	78	11.9	5	4	true	false	Blossoms	clim-v1
+CHN	4	11	20	105	13.1	5	5	true	false	Ideal	clim-v1
+CHN	5	16	25	125	14.1	4	4	true	false	Ideal	clim-v1
+CHN	6	20	28	180	14.7	3	3	false	false	Rainy	clim-v1
+CHN	7	24	31	195	14.5	4	4	false	true	Hot/humid	clim-v1
+CHN	8	24	32	175	13.6	4	4	false	true	Typhoon risk	clim-v1
+CHN	9	20	28	155	12.4	4	3	false	false	Shoulder	clim-v1
+CHN	10	14	22	105	11.2	5	4	true	false	Best autumn	clim-v1
+CHN	11	8	16	68	10.1	4	4	true	false	Foliage	clim-v1
+CHN	12	3	10	48	9.6	3	3	false	false	Crisp	clim-v1
+CIV	1	23	31	165	11.7	3	3	false	false	Humid	clim-v1
+CIV	2	23	32	175	11.9	3	3	false	false	Humid	clim-v1
+CIV	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+CIV	4	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+CIV	5	23	31	195	12.5	3	3	false	false	Wet	clim-v1
+CIV	6	22	30	125	12.6	4	4	true	false	Drier	clim-v1
+CIV	7	22	30	95	12.5	5	4	true	false	Best	clim-v1
+CIV	8	22	30	110	12.4	5	4	true	false	Best	clim-v1
+CIV	9	22	31	165	12.2	4	3	false	false	Shoulder	clim-v1
+CIV	10	23	31	215	11.9	3	3	false	false	Wet	clim-v1
+CIV	11	23	31	225	11.8	3	3	false	true	Wet	clim-v1
+CIV	12	23	31	190	11.7	4	4	false	false	Humid	clim-v1
+CMR	1	23	31	165	11.7	3	3	false	false	Humid	clim-v1
+CMR	2	23	32	175	11.9	3	3	false	false	Humid	clim-v1
+CMR	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+CMR	4	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+CMR	5	23	31	195	12.5	3	3	false	false	Wet	clim-v1
+CMR	6	22	30	125	12.5	4	4	true	false	Drier	clim-v1
+CMR	7	22	30	95	12.5	5	4	true	false	Best	clim-v1
+CMR	8	22	30	110	12.4	5	4	true	false	Best	clim-v1
+CMR	9	22	31	165	12.2	4	3	false	false	Shoulder	clim-v1
+CMR	10	23	31	215	11.9	3	3	false	false	Wet	clim-v1
+CMR	11	23	31	225	11.8	3	3	false	true	Wet	clim-v1
+CMR	12	23	31	190	11.7	4	4	false	false	Humid	clim-v1
+COD	1	23	31	165	12.3	3	3	false	false	Humid	clim-v1
+COD	2	23	32	175	12.2	3	3	false	false	Humid	clim-v1
+COD	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+COD	4	23	31	225	12.0	3	3	false	true	Wet	clim-v1
+COD	5	23	31	195	11.9	3	3	false	false	Wet	clim-v1
+COD	6	22	30	125	11.9	4	4	true	false	Drier	clim-v1
+COD	7	22	30	95	11.9	5	4	true	false	Best	clim-v1
+COD	8	22	30	110	12.0	5	4	true	false	Best	clim-v1
+COD	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+COD	10	23	31	215	12.2	3	3	false	false	Wet	clim-v1
+COD	11	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+COD	12	23	31	190	12.4	4	4	false	false	Humid	clim-v1
+COG	1	23	31	165	12.2	3	3	false	false	Humid	clim-v1
+COG	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+COG	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+COG	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+COG	5	23	31	195	12.1	3	3	false	false	Wet	clim-v1
+COG	6	22	30	125	12.1	4	4	true	false	Drier	clim-v1
+COG	7	22	30	95	12.1	5	4	true	false	Best	clim-v1
+COG	8	22	30	110	12.1	5	4	true	false	Best	clim-v1
+COG	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+COG	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+COG	11	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+COG	12	23	31	190	12.2	4	4	false	false	Humid	clim-v1
+COK	1	24	30	260	13.3	3	3	false	true	Cyclone risk	clim-v1
+COK	2	24	30	240	12.8	2	3	false	true	Cyclone risk	clim-v1
+COK	3	24	30	245	12.3	2	3	false	false	Humid	clim-v1
+COK	4	23	30	165	11.6	3	3	false	false	Clearing	clim-v1
+COK	5	22	29	115	11.1	4	4	true	false	Dry starts	clim-v1
+COK	6	21	28	85	10.8	5	5	true	false	Ideal dry	clim-v1
+COK	7	20	27	75	11.0	5	5	true	false	Whale season	clim-v1
+COK	8	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+COK	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+COK	10	22	29	115	12.6	4	4	true	false	Ideal	clim-v1
+COK	11	23	29	165	13.2	3	3	false	false	Shoulder	clim-v1
+COK	12	24	30	225	13.4	4	4	false	false	Wet	clim-v1
+COL	1	7	20	145	11.9	3	3	false	true	Wet season	clim-v1
+COL	2	7	20	130	12.0	2	2	false	true	Peak rain	clim-v1
+COL	3	7	20	110	12.1	2	2	false	false	Clearing	clim-v1
+COL	4	7	20	45	12.2	3	3	false	false	Shoulder	clim-v1
+COL	5	6	20	12	12.3	4	4	true	false	Dry starts	clim-v1
+COL	6	5	20	5	12.4	5	5	true	false	Clear skies	clim-v1
+COL	7	4	19	4	12.3	5	5	true	false	Peak dry	clim-v1
+COL	8	5	20	8	12.2	5	5	true	false	Peak dry	clim-v1
+COL	9	6	20	22	12.1	4	4	true	false	Ideal	clim-v1
+COL	10	7	21	55	12.0	3	3	false	false	Shoulder	clim-v1
+COL	11	7	21	90	11.9	3	3	false	false	Warm	clim-v1
+COL	12	7	20	125	11.9	3	4	false	false	Rains	clim-v1
+COM	1	24	30	240	12.7	4	4	false	true	Cyclone risk	clim-v1
+COM	2	24	30	225	12.5	3	3	false	true	Cyclone risk	clim-v1
+COM	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+COM	4	23	29	145	11.9	4	4	true	false	Shoulder	clim-v1
+COM	5	21	27	95	11.6	4	4	true	false	Ideal	clim-v1
+COM	6	20	26	70	11.4	4	4	false	false	Cool dry	clim-v1
+COM	7	19	25	65	11.5	5	4	false	false	Dry	clim-v1
+COM	8	19	25	60	11.7	5	4	false	false	Dry	clim-v1
+COM	9	20	26	65	12.1	5	4	true	false	Ideal	clim-v1
+COM	10	21	27	75	12.4	5	4	true	false	Ideal	clim-v1
+COM	11	23	29	110	12.7	4	4	true	false	Warm	clim-v1
+COM	12	24	30	195	12.8	5	5	false	false	Peak	clim-v1
+CPV	1	8	20	12	11.3	3	3	false	false	Cool	clim-v1
+CPV	2	10	23	10	11.6	4	3	true	false	Ideal	clim-v1
+CPV	3	13	27	8	12.0	4	4	true	false	Ideal	clim-v1
+CPV	4	17	31	4	12.5	4	4	true	false	Warm	clim-v1
+CPV	5	21	36	2	12.8	3	3	false	false	Hot	clim-v1
+CPV	6	24	40	1	13.0	1	2	false	true	Extreme	clim-v1
+CPV	7	26	42	1	12.9	1	2	false	true	Extreme	clim-v1
+CPV	8	26	41	2	12.6	1	2	false	true	Extreme	clim-v1
+CPV	9	24	37	4	12.2	2	3	false	false	Hot	clim-v1
+CPV	10	19	32	8	11.8	4	4	true	false	Ideal	clim-v1
+CPV	11	13	25	10	11.4	4	4	true	false	Ideal	clim-v1
+CPV	12	9	21	12	11.2	3	3	false	false	Cool	clim-v1
+CRI	1	18	29	18	11.6	5	5	true	false	Dry ideal	clim-v1
+CRI	2	19	30	12	11.8	5	5	true	false	Dry ideal	clim-v1
+CRI	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+CRI	4	21	32	55	12.3	4	4	true	false	Shoulder	clim-v1
+CRI	5	21	31	185	12.6	2	2	false	false	Green starts	clim-v1
+CRI	6	20	29	225	12.7	3	3	false	false	Wet	clim-v1
+CRI	7	20	29	165	12.6	4	3	false	false	Dry dip	clim-v1
+CRI	8	20	29	195	12.4	3	3	false	false	Wet	clim-v1
+CRI	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+CRI	10	20	28	235	11.9	1	2	false	true	Heavy rain	clim-v1
+CRI	11	19	28	95	11.7	3	3	false	false	Clearing	clim-v1
+CRI	12	18	28	28	11.6	5	5	true	false	Dry peak	clim-v1
+CUB	1	22	29	55	11.0	5	5	true	false	Dry peak	clim-v1
+CUB	2	22	29	42	11.4	5	5	true	false	Dry peak	clim-v1
+CUB	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+CUB	4	23	30	65	12.6	4	4	true	false	Shoulder	clim-v1
+CUB	5	24	31	115	13.2	3	3	false	false	Warm	clim-v1
+CUB	6	25	31	105	13.4	3	3	false	false	Humid	clim-v1
+CUB	7	25	31	95	13.3	4	3	false	false	Warm	clim-v1
+CUB	8	25	32	125	12.9	3	3	false	true	Storm risk	clim-v1
+CUB	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+CUB	10	25	31	165	11.6	2	2	false	true	Hurricane risk	clim-v1
+CUB	11	24	30	115	11.1	3	3	false	false	Clearing	clim-v1
+CUB	12	23	29	72	10.8	5	5	true	false	Dry peak	clim-v1
+CUW	1	22	29	55	11.5	5	5	true	false	Dry peak	clim-v1
+CUW	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+CUW	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+CUW	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+CUW	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+CUW	6	25	31	105	12.8	3	3	false	false	Humid	clim-v1
+CUW	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+CUW	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+CUW	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+CUW	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+CUW	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+CUW	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+CXR	1	24	30	240	12.7	4	4	false	true	Cyclone risk	clim-v1
+CXR	2	24	30	225	12.5	3	3	false	true	Cyclone risk	clim-v1
+CXR	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+CXR	4	23	29	145	11.9	4	4	true	false	Shoulder	clim-v1
+CXR	5	21	27	95	11.6	4	4	true	false	Ideal	clim-v1
+CXR	6	20	26	70	11.5	4	4	false	false	Cool dry	clim-v1
+CXR	7	19	25	65	11.6	5	4	false	false	Dry	clim-v1
+CXR	8	19	25	60	11.8	5	4	false	false	Dry	clim-v1
+CXR	9	20	26	65	12.1	5	4	true	false	Ideal	clim-v1
+CXR	10	21	27	75	12.4	5	4	true	false	Ideal	clim-v1
+CXR	11	23	29	110	12.6	4	4	true	false	Warm	clim-v1
+CXR	12	24	30	195	12.7	5	5	false	false	Peak	clim-v1
+CYM	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+CYM	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+CYM	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+CYM	4	23	30	65	12.6	4	4	true	false	Shoulder	clim-v1
+CYM	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+CYM	6	25	31	105	13.3	3	3	false	false	Humid	clim-v1
+CYM	7	25	31	95	13.2	4	3	false	false	Warm	clim-v1
+CYM	8	25	32	125	12.8	3	3	false	true	Storm risk	clim-v1
+CYM	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+CYM	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+CYM	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+CYM	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+CYP	1	6	13	65	10.1	2	2	false	false	Mild	clim-v1
+CYP	2	7	14	55	10.9	2	2	false	false	Quiet	clim-v1
+CYP	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+CYP	4	11	20	45	13.0	4	3	true	false	Ideal	clim-v1
+CYP	5	15	25	30	14.0	4	4	true	false	Ideal	clim-v1
+CYP	6	19	29	15	14.5	5	4	false	false	Warm	clim-v1
+CYP	7	22	32	8	14.3	5	5	false	true	Hot peak	clim-v1
+CYP	8	22	32	10	13.5	5	5	false	true	Hot peak	clim-v1
+CYP	9	19	28	35	12.3	4	4	true	false	Best sea	clim-v1
+CYP	10	15	23	65	11.2	4	3	true	false	Ideal	clim-v1
+CYP	11	11	18	78	10.3	2	2	false	false	Autumn	clim-v1
+CYP	12	7	14	72	9.8	2	2	false	false	Mild	clim-v1
+CZE	1	-3	3	45	8.6	2	2	false	false	Winter	clim-v1
+CZE	2	-2	5	38	10.0	2	2	false	false	Quiet	clim-v1
+CZE	3	1	10	45	11.7	3	3	false	false	Early spring	clim-v1
+CZE	4	5	16	48	13.7	4	3	false	false	Spring	clim-v1
+CZE	5	10	21	68	15.4	4	4	true	false	Best weather	clim-v1
+CZE	6	13	24	78	16.3	5	4	true	false	Summer	clim-v1
+CZE	7	15	26	82	15.9	5	5	false	false	Peak season	clim-v1
+CZE	8	15	26	72	14.4	5	5	false	false	Peak season	clim-v1
+CZE	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+CZE	10	6	15	50	10.6	3	3	true	false	Autumn	clim-v1
+CZE	11	2	8	48	9.0	2	2	false	false	Quiet	clim-v1
+CZE	12	-1	4	48	8.1	3	3	false	false	Markets	clim-v1
+DEU	1	-3	3	45	8.4	2	2	false	false	Winter	clim-v1
+DEU	2	-2	5	38	9.9	2	2	false	false	Quiet	clim-v1
+DEU	3	1	10	45	11.7	3	3	false	false	Early spring	clim-v1
+DEU	4	5	16	48	13.8	4	3	false	false	Spring	clim-v1
+DEU	5	10	21	68	15.5	4	4	true	false	Best weather	clim-v1
+DEU	6	13	24	78	16.5	5	4	true	false	Summer	clim-v1
+DEU	7	15	26	82	16.1	5	5	false	false	Peak season	clim-v1
+DEU	8	15	26	72	14.5	5	5	false	false	Peak season	clim-v1
+DEU	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+DEU	10	6	15	50	10.6	3	3	true	false	Autumn	clim-v1
+DEU	11	2	8	48	8.8	2	2	false	false	Quiet	clim-v1
+DEU	12	-1	4	48	7.9	3	3	false	false	Markets	clim-v1
+DJI	1	12	22	14	11.5	5	5	true	false	Ideal	clim-v1
+DJI	2	14	25	12	11.7	5	5	true	false	Ideal	clim-v1
+DJI	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+DJI	4	22	35	8	12.4	3	3	false	false	Hot	clim-v1
+DJI	5	26	40	2	12.7	2	2	false	false	Extreme	clim-v1
+DJI	6	29	42	0	12.8	1	2	false	true	Extreme	clim-v1
+DJI	7	31	43	0	12.8	1	2	false	true	Extreme	clim-v1
+DJI	8	31	43	0	12.5	1	2	false	true	Extreme	clim-v1
+DJI	9	28	40	0	12.2	2	2	false	false	Very hot	clim-v1
+DJI	10	24	35	2	11.8	3	3	false	false	Warming	clim-v1
+DJI	11	19	29	8	11.6	5	5	true	false	Ideal	clim-v1
+DJI	12	14	24	14	11.4	5	5	true	false	Ideal	clim-v1
+DMA	1	22	29	55	11.3	5	5	true	false	Dry peak	clim-v1
+DMA	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+DMA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+DMA	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+DMA	5	24	31	115	12.8	3	3	false	false	Warm	clim-v1
+DMA	6	25	31	105	13.0	3	3	false	false	Humid	clim-v1
+DMA	7	25	31	95	13.0	4	3	false	false	Warm	clim-v1
+DMA	8	25	32	125	12.6	3	3	false	true	Storm risk	clim-v1
+DMA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+DMA	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+DMA	11	24	30	115	11.4	3	3	false	false	Clearing	clim-v1
+DMA	12	23	29	72	11.2	5	5	true	false	Dry peak	clim-v1
+DNK	1	-6	-1	48	7.5	2	3	false	true	Cold/snow	clim-v1
+DNK	2	-6	0	36	9.5	2	3	false	false	Winter	clim-v1
+DNK	3	-3	3	36	11.6	3	3	false	false	Late winter	clim-v1
+DNK	4	2	9	34	14.1	3	3	false	false	Thaw	clim-v1
+DNK	5	7	15	42	16.3	4	4	false	false	Spring	clim-v1
+DNK	6	11	20	60	17.6	5	5	true	false	Long light	clim-v1
+DNK	7	14	22	74	17.1	5	5	true	false	Warm peak	clim-v1
+DNK	8	13	21	72	15.1	5	5	true	false	Ideal	clim-v1
+DNK	9	9	16	60	12.6	4	4	false	false	Foliage	clim-v1
+DNK	10	4	10	62	10.3	3	3	false	false	Autumn	clim-v1
+DNK	11	0	4	58	8.1	2	3	false	false	Dark	clim-v1
+DNK	12	-4	1	52	6.9	2	3	false	true	Winter	clim-v1
+DOM	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+DOM	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+DOM	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+DOM	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+DOM	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+DOM	6	25	31	105	13.3	3	3	false	false	Humid	clim-v1
+DOM	7	25	31	95	13.2	4	3	false	false	Warm	clim-v1
+DOM	8	25	32	125	12.8	3	3	false	true	Storm risk	clim-v1
+DOM	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+DOM	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+DOM	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+DOM	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+DZA	1	8	20	12	10.5	3	3	false	false	Cool	clim-v1
+DZA	2	10	23	10	11.2	4	3	true	false	Ideal	clim-v1
+DZA	3	13	27	8	11.9	4	4	true	false	Ideal	clim-v1
+DZA	4	17	31	4	12.8	4	4	true	false	Warm	clim-v1
+DZA	5	21	36	2	13.5	3	3	false	false	Hot	clim-v1
+DZA	6	24	40	1	13.9	1	2	false	true	Extreme	clim-v1
+DZA	7	26	42	1	13.8	1	2	false	true	Extreme	clim-v1
+DZA	8	26	41	2	13.1	1	2	false	true	Extreme	clim-v1
+DZA	9	24	37	4	12.3	2	3	false	false	Hot	clim-v1
+DZA	10	19	32	8	11.4	4	4	true	false	Ideal	clim-v1
+DZA	11	13	25	10	10.7	4	4	true	false	Ideal	clim-v1
+DZA	12	9	21	12	10.4	3	3	false	false	Cool	clim-v1
+ECU	1	7	20	145	12.2	3	3	false	true	Wet season	clim-v1
+ECU	2	7	20	130	12.2	2	2	false	true	Peak rain	clim-v1
+ECU	3	7	20	110	12.1	2	2	false	false	Clearing	clim-v1
+ECU	4	7	20	45	12.1	3	3	false	false	Shoulder	clim-v1
+ECU	5	6	20	12	12.0	4	4	true	false	Dry starts	clim-v1
+ECU	6	5	20	5	12.0	5	5	true	false	Clear skies	clim-v1
+ECU	7	4	19	4	12.0	5	5	true	false	Peak dry	clim-v1
+ECU	8	5	20	8	12.1	5	5	true	false	Peak dry	clim-v1
+ECU	9	6	20	22	12.1	4	4	true	false	Ideal	clim-v1
+ECU	10	7	21	55	12.2	3	3	false	false	Shoulder	clim-v1
+ECU	11	7	21	90	12.2	3	3	false	false	Warm	clim-v1
+ECU	12	7	20	125	12.2	3	4	false	false	Rains	clim-v1
+EGY	1	8	20	12	10.6	3	3	false	false	Cool	clim-v1
+EGY	2	10	23	10	11.2	4	3	true	false	Ideal	clim-v1
+EGY	3	13	27	8	11.9	4	4	true	false	Ideal	clim-v1
+EGY	4	17	31	4	12.8	4	4	true	false	Warm	clim-v1
+EGY	5	21	36	2	13.5	3	3	false	false	Hot	clim-v1
+EGY	6	24	40	1	13.8	1	2	false	true	Extreme	clim-v1
+EGY	7	26	42	1	13.7	1	2	false	true	Extreme	clim-v1
+EGY	8	26	41	2	13.1	1	2	false	true	Extreme	clim-v1
+EGY	9	24	37	4	12.3	2	3	false	false	Hot	clim-v1
+EGY	10	19	32	8	11.5	4	4	true	false	Ideal	clim-v1
+EGY	11	13	25	10	10.8	4	4	true	false	Ideal	clim-v1
+EGY	12	9	21	12	10.5	3	3	false	false	Cool	clim-v1
+ENGLAND	1	2	7	68	8.2	2	2	false	false	Cool	clim-v1
+ENGLAND	2	2	8	52	9.8	2	2	false	false	Quiet	clim-v1
+ENGLAND	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+ENGLAND	4	6	14	48	13.8	4	4	false	false	Blooms	clim-v1
+ENGLAND	5	9	18	56	15.7	4	4	true	false	Ideal	clim-v1
+ENGLAND	6	12	21	58	16.8	5	5	true	false	Long days	clim-v1
+ENGLAND	7	14	23	55	16.3	5	5	false	false	Peak	clim-v1
+ENGLAND	8	14	23	60	14.7	5	5	false	false	Peak	clim-v1
+ENGLAND	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+ENGLAND	10	9	15	72	10.5	3	3	false	false	Autumn	clim-v1
+ENGLAND	11	5	11	74	8.6	2	2	false	false	Rainy	clim-v1
+ENGLAND	12	3	8	72	7.7	3	3	false	false	Festive	clim-v1
+ERI	1	12	22	14	11.3	5	5	true	false	Ideal	clim-v1
+ERI	2	14	25	12	11.6	5	5	true	false	Ideal	clim-v1
+ERI	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+ERI	4	22	35	8	12.5	3	3	false	false	Hot	clim-v1
+ERI	5	26	40	2	12.8	2	2	false	false	Extreme	clim-v1
+ERI	6	29	42	0	13.0	1	2	false	true	Extreme	clim-v1
+ERI	7	31	43	0	12.9	1	2	false	true	Extreme	clim-v1
+ERI	8	31	43	0	12.6	1	2	false	true	Extreme	clim-v1
+ERI	9	28	40	0	12.2	2	2	false	false	Very hot	clim-v1
+ERI	10	24	35	2	11.8	3	3	false	false	Warming	clim-v1
+ERI	11	19	29	8	11.4	5	5	true	false	Ideal	clim-v1
+ERI	12	14	24	14	11.2	5	5	true	false	Ideal	clim-v1
+ESH	1	8	20	12	10.8	3	3	false	false	Cool	clim-v1
+ESH	2	10	23	10	11.3	4	3	true	false	Ideal	clim-v1
+ESH	3	13	27	8	12.0	4	4	true	false	Ideal	clim-v1
+ESH	4	17	31	4	12.7	4	4	true	false	Warm	clim-v1
+ESH	5	21	36	2	13.3	3	3	false	false	Hot	clim-v1
+ESH	6	24	40	1	13.6	1	2	false	true	Extreme	clim-v1
+ESH	7	26	42	1	13.5	1	2	false	true	Extreme	clim-v1
+ESH	8	26	41	2	13.0	1	2	false	true	Extreme	clim-v1
+ESH	9	24	37	4	12.3	2	3	false	false	Hot	clim-v1
+ESH	10	19	32	8	11.5	4	4	true	false	Ideal	clim-v1
+ESH	11	13	25	10	10.9	4	4	true	false	Ideal	clim-v1
+ESH	12	9	21	12	10.6	3	3	false	false	Cool	clim-v1
+ESP	1	6	13	65	9.6	2	2	false	false	Mild	clim-v1
+ESP	2	7	14	55	10.6	2	2	false	false	Quiet	clim-v1
+ESP	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+ESP	4	11	20	45	13.2	4	3	true	false	Ideal	clim-v1
+ESP	5	15	25	30	14.4	4	4	true	false	Ideal	clim-v1
+ESP	6	19	29	15	15.0	5	4	false	false	Warm	clim-v1
+ESP	7	22	32	8	14.7	5	5	false	true	Hot peak	clim-v1
+ESP	8	22	32	10	13.7	5	5	false	true	Hot peak	clim-v1
+ESP	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+ESP	10	15	23	65	11.1	4	3	true	false	Ideal	clim-v1
+ESP	11	11	18	78	9.9	2	2	false	false	Autumn	clim-v1
+ESP	12	7	14	72	9.4	2	2	false	false	Mild	clim-v1
+EST	1	-6	-1	48	7.0	2	3	false	true	Cold/snow	clim-v1
+EST	2	-6	0	36	9.2	2	3	false	false	Winter	clim-v1
+EST	3	-3	3	36	11.6	3	3	false	false	Late winter	clim-v1
+EST	4	2	9	34	14.3	3	3	false	false	Thaw	clim-v1
+EST	5	7	15	42	16.8	4	4	false	false	Spring	clim-v1
+EST	6	11	20	60	18.3	5	5	true	false	Long light	clim-v1
+EST	7	14	22	74	17.7	5	5	true	false	Warm peak	clim-v1
+EST	8	13	21	72	15.4	5	5	true	false	Ideal	clim-v1
+EST	9	9	16	60	12.7	4	4	false	false	Foliage	clim-v1
+EST	10	4	10	62	10.1	3	3	false	false	Autumn	clim-v1
+EST	11	0	4	58	7.7	2	3	false	false	Dark	clim-v1
+EST	12	-4	1	52	6.3	2	3	false	true	Winter	clim-v1
+ETH	1	14	27	55	11.6	4	4	true	false	Calving/dry	clim-v1
+ETH	2	15	28	50	11.8	4	4	true	false	Dry safari	clim-v1
+ETH	3	16	27	95	12.1	3	3	false	false	Rains start	clim-v1
+ETH	4	16	25	195	12.3	2	2	false	true	Long rains	clim-v1
+ETH	5	15	24	135	12.5	2	2	false	false	Green	clim-v1
+ETH	6	13	23	35	12.7	4	4	true	false	Dry safari	clim-v1
+ETH	7	12	22	20	12.6	5	5	true	false	Migration	clim-v1
+ETH	8	12	23	25	12.4	5	5	true	false	Migration	clim-v1
+ETH	9	13	25	30	12.2	5	5	true	false	Dry safari	clim-v1
+ETH	10	14	26	55	11.9	4	4	false	false	Shoulder	clim-v1
+ETH	11	15	25	125	11.7	3	3	false	false	Short rains	clim-v1
+ETH	12	14	26	85	11.6	4	4	false	false	Holiday	clim-v1
+FIN	1	-6	-1	48	5.0	2	3	false	true	Cold/snow	clim-v1
+FIN	2	-6	0	36	8.3	2	3	false	false	Winter	clim-v1
+FIN	3	-3	3	36	11.5	3	3	false	false	Late winter	clim-v1
+FIN	4	2	9	34	15.1	3	3	false	false	Thaw	clim-v1
+FIN	5	7	15	42	18.6	4	4	false	false	Spring	clim-v1
+FIN	6	11	20	60	21.8	5	5	true	false	Long light	clim-v1
+FIN	7	14	22	74	20.2	5	5	true	false	Warm peak	clim-v1
+FIN	8	13	21	72	16.5	5	5	true	false	Ideal	clim-v1
+FIN	9	9	16	60	12.9	4	4	false	false	Foliage	clim-v1
+FIN	10	4	10	62	9.5	3	3	false	false	Autumn	clim-v1
+FIN	11	0	4	58	6.0	2	3	false	false	Dark	clim-v1
+FIN	12	-4	1	52	3.7	2	3	false	true	Winter	clim-v1
+FJI	1	24	30	260	13.1	3	3	false	true	Cyclone risk	clim-v1
+FJI	2	24	30	240	12.7	2	3	false	true	Cyclone risk	clim-v1
+FJI	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+FJI	4	23	30	165	11.7	3	3	false	false	Clearing	clim-v1
+FJI	5	22	29	115	11.3	4	4	true	false	Dry starts	clim-v1
+FJI	6	21	28	85	11.1	5	5	true	false	Ideal dry	clim-v1
+FJI	7	20	27	75	11.2	5	5	true	false	Whale season	clim-v1
+FJI	8	20	27	75	11.5	5	5	true	false	Whale season	clim-v1
+FJI	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+FJI	10	22	29	115	12.5	4	4	true	false	Ideal	clim-v1
+FJI	11	23	29	165	13.0	3	3	false	false	Shoulder	clim-v1
+FJI	12	24	30	225	13.2	4	4	false	false	Wet	clim-v1
+FLK	1	3	8	105	16.2	4	5	true	false	Austral summer	clim-v1
+FLK	2	3	8	110	14.5	4	5	true	false	Whales/chicks	clim-v1
+FLK	3	2	7	115	12.7	3	4	true	false	Late summer	clim-v1
+FLK	4	0	5	120	10.6	1	3	false	false	Freeze	clim-v1
+FLK	5	-2	2	115	8.8	1	3	false	false	Winter	clim-v1
+FLK	6	-3	1	110	7.8	1	3	false	true	Midwinter	clim-v1
+FLK	7	-4	0	105	8.2	1	3	false	true	Winter	clim-v1
+FLK	8	-4	0	100	9.8	1	3	false	true	Winter	clim-v1
+FLK	9	-3	1	95	11.8	1	3	false	false	Early thaw	clim-v1
+FLK	10	-1	4	95	13.8	2	4	false	false	Expedition	clim-v1
+FLK	11	0	5	95	15.7	4	5	true	false	Penguins	clim-v1
+FLK	12	2	7	100	16.7	5	5	true	false	Austral summer	clim-v1
+FRA	1	2	7	68	8.9	2	2	false	false	Cool	clim-v1
+FRA	2	2	8	52	10.2	2	2	false	false	Quiet	clim-v1
+FRA	3	4	11	52	11.8	3	3	false	false	Spring	clim-v1
+FRA	4	6	14	48	13.5	4	4	false	false	Blooms	clim-v1
+FRA	5	9	18	56	15.0	4	4	true	false	Ideal	clim-v1
+FRA	6	12	21	58	15.8	5	5	true	false	Long days	clim-v1
+FRA	7	14	23	55	15.5	5	5	false	false	Peak	clim-v1
+FRA	8	14	23	60	14.2	5	5	false	false	Peak	clim-v1
+FRA	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+FRA	10	9	15	72	10.8	3	3	false	false	Autumn	clim-v1
+FRA	11	5	11	74	9.3	2	2	false	false	Rainy	clim-v1
+FRA	12	3	8	72	8.6	3	3	false	false	Festive	clim-v1
+FRO	1	-1	4	150	6.1	1	2	false	true	Stormy	clim-v1
+FRO	2	-1	4	120	8.7	1	2	false	false	Stormy	clim-v1
+FRO	3	0	5	125	11.5	2	3	false	false	Windy	clim-v1
+FRO	4	2	7	95	14.7	3	3	false	false	Shoulder	clim-v1
+FRO	5	5	10	85	17.7	4	4	false	false	Puffins	clim-v1
+FRO	6	8	13	80	19.7	5	5	true	false	Bright	clim-v1
+FRO	7	10	15	88	18.8	5	5	true	false	Peak	clim-v1
+FRO	8	10	15	105	16.0	5	5	true	false	Peak	clim-v1
+FRO	9	8	12	135	12.8	4	4	false	false	Shoulder	clim-v1
+FRO	10	5	9	155	9.8	2	3	false	false	Storms	clim-v1
+FRO	11	2	6	155	6.9	1	2	false	true	Dark	clim-v1
+FRO	12	0	5	160	5.1	1	2	false	true	Gales	clim-v1
+FSM	1	24	30	260	11.8	3	3	false	true	Cyclone risk	clim-v1
+FSM	2	24	30	240	11.9	2	3	false	true	Cyclone risk	clim-v1
+FSM	3	24	30	245	12.1	2	3	false	false	Humid	clim-v1
+FSM	4	23	30	165	12.3	3	3	false	false	Clearing	clim-v1
+FSM	5	22	29	115	12.4	4	4	true	false	Dry starts	clim-v1
+FSM	6	21	28	85	12.5	5	5	true	false	Ideal dry	clim-v1
+FSM	7	20	27	75	12.5	5	5	true	false	Whale season	clim-v1
+FSM	8	20	27	75	12.3	5	5	true	false	Whale season	clim-v1
+FSM	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+FSM	10	22	29	115	12.0	4	4	true	false	Ideal	clim-v1
+FSM	11	23	29	165	11.8	3	3	false	false	Shoulder	clim-v1
+FSM	12	24	30	225	11.7	4	4	false	false	Wet	clim-v1
+GAB	1	23	31	165	12.2	3	3	false	false	Humid	clim-v1
+GAB	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+GAB	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+GAB	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+GAB	5	23	31	195	12.1	3	3	false	false	Wet	clim-v1
+GAB	6	22	30	125	12.1	4	4	true	false	Drier	clim-v1
+GAB	7	22	30	95	12.1	5	4	true	false	Best	clim-v1
+GAB	8	22	30	110	12.1	5	4	true	false	Best	clim-v1
+GAB	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+GAB	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+GAB	11	23	31	225	12.2	3	3	false	true	Wet	clim-v1
+GAB	12	23	31	190	12.2	4	4	false	false	Humid	clim-v1
+GBR	1	2	7	68	8.1	2	2	false	false	Cool	clim-v1
+GBR	2	2	8	52	9.8	2	2	false	false	Quiet	clim-v1
+GBR	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+GBR	4	6	14	48	13.9	4	4	false	false	Blooms	clim-v1
+GBR	5	9	18	56	15.8	4	4	true	false	Ideal	clim-v1
+GBR	6	12	21	58	16.9	5	5	true	false	Long days	clim-v1
+GBR	7	14	23	55	16.4	5	5	false	false	Peak	clim-v1
+GBR	8	14	23	60	14.7	5	5	false	false	Peak	clim-v1
+GBR	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+GBR	10	9	15	72	10.5	3	3	false	false	Autumn	clim-v1
+GBR	11	5	11	74	8.6	2	2	false	false	Rainy	clim-v1
+GBR	12	3	8	72	7.6	3	3	false	false	Festive	clim-v1
+GEO	1	6	13	65	9.4	2	2	false	false	Mild	clim-v1
+GEO	2	7	14	55	10.5	2	2	false	false	Quiet	clim-v1
+GEO	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+GEO	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+GEO	5	15	25	30	14.6	4	4	true	false	Ideal	clim-v1
+GEO	6	19	29	15	15.3	5	4	false	false	Warm	clim-v1
+GEO	7	22	32	8	15.0	5	5	false	true	Hot peak	clim-v1
+GEO	8	22	32	10	13.9	5	5	false	true	Hot peak	clim-v1
+GEO	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+GEO	10	15	23	65	11.0	4	3	true	false	Ideal	clim-v1
+GEO	11	11	18	78	9.7	2	2	false	false	Autumn	clim-v1
+GEO	12	7	14	72	9.1	2	2	false	false	Mild	clim-v1
+GGY	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+GGY	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+GGY	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+GGY	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+GGY	5	9	18	56	15.3	4	4	true	false	Ideal	clim-v1
+GGY	6	12	21	58	16.3	5	5	true	false	Long days	clim-v1
+GGY	7	14	23	55	15.9	5	5	false	false	Peak	clim-v1
+GGY	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+GGY	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+GGY	10	9	15	72	10.7	3	3	false	false	Autumn	clim-v1
+GGY	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+GGY	12	3	8	72	8.2	3	3	false	false	Festive	clim-v1
+GHA	1	23	31	165	11.7	3	3	false	false	Humid	clim-v1
+GHA	2	23	32	175	11.9	3	3	false	false	Humid	clim-v1
+GHA	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+GHA	4	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+GHA	5	23	31	195	12.5	3	3	false	false	Wet	clim-v1
+GHA	6	22	30	125	12.6	4	4	true	false	Drier	clim-v1
+GHA	7	22	30	95	12.5	5	4	true	false	Best	clim-v1
+GHA	8	22	30	110	12.4	5	4	true	false	Best	clim-v1
+GHA	9	22	31	165	12.2	4	3	false	false	Shoulder	clim-v1
+GHA	10	23	31	215	11.9	3	3	false	false	Wet	clim-v1
+GHA	11	23	31	225	11.7	3	3	false	true	Wet	clim-v1
+GHA	12	23	31	190	11.7	4	4	false	false	Humid	clim-v1
+GIB	1	6	13	65	10.0	2	2	false	false	Mild	clim-v1
+GIB	2	7	14	55	10.8	2	2	false	false	Quiet	clim-v1
+GIB	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+GIB	4	11	20	45	13.1	4	3	true	false	Ideal	clim-v1
+GIB	5	15	25	30	14.1	4	4	true	false	Ideal	clim-v1
+GIB	6	19	29	15	14.6	5	4	false	false	Warm	clim-v1
+GIB	7	22	32	8	14.4	5	5	false	true	Hot peak	clim-v1
+GIB	8	22	32	10	13.5	5	5	false	true	Hot peak	clim-v1
+GIB	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+GIB	10	15	23	65	11.2	4	3	true	false	Ideal	clim-v1
+GIB	11	11	18	78	10.2	2	2	false	false	Autumn	clim-v1
+GIB	12	7	14	72	9.7	2	2	false	false	Mild	clim-v1
+GIN	1	17	33	1	11.6	4	3	true	false	Dry/dusty	clim-v1
+GIN	2	20	36	1	11.8	4	3	true	false	Dry	clim-v1
+GIN	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+GIN	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+GIN	5	27	40	42	12.6	2	2	false	true	Hot/rains	clim-v1
+GIN	6	25	36	95	12.7	1	2	false	false	Rains	clim-v1
+GIN	7	23	32	175	12.6	1	2	false	true	Peak rain	clim-v1
+GIN	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+GIN	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+GIN	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+GIN	11	19	35	2	11.7	4	3	true	false	Ideal	clim-v1
+GIN	12	17	33	1	11.5	5	4	true	false	Ideal	clim-v1
+GLP	1	22	29	55	11.3	5	5	true	false	Dry peak	clim-v1
+GLP	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+GLP	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+GLP	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+GLP	5	24	31	115	12.9	3	3	false	false	Warm	clim-v1
+GLP	6	25	31	105	13.1	3	3	false	false	Humid	clim-v1
+GLP	7	25	31	95	13.0	4	3	false	false	Warm	clim-v1
+GLP	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+GLP	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+GLP	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+GLP	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+GLP	12	23	29	72	11.2	5	5	true	false	Dry peak	clim-v1
+GMB	1	17	33	1	11.4	4	3	true	false	Dry/dusty	clim-v1
+GMB	2	20	36	1	11.7	4	3	true	false	Dry	clim-v1
+GMB	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+GMB	4	26	41	12	12.4	2	2	false	true	Extreme	clim-v1
+GMB	5	27	40	42	12.7	2	2	false	true	Hot/rains	clim-v1
+GMB	6	25	36	95	12.9	1	2	false	false	Rains	clim-v1
+GMB	7	23	32	175	12.8	1	2	false	true	Peak rain	clim-v1
+GMB	8	22	30	210	12.6	1	2	false	true	Peak rain	clim-v1
+GMB	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+GMB	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+GMB	11	19	35	2	11.5	4	3	true	false	Ideal	clim-v1
+GMB	12	17	33	1	11.3	5	4	true	false	Ideal	clim-v1
+GNB	1	17	33	1	11.5	4	3	true	false	Dry/dusty	clim-v1
+GNB	2	20	36	1	11.7	4	3	true	false	Dry	clim-v1
+GNB	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+GNB	4	26	41	12	12.4	2	2	false	true	Extreme	clim-v1
+GNB	5	27	40	42	12.7	2	2	false	true	Hot/rains	clim-v1
+GNB	6	25	36	95	12.8	1	2	false	false	Rains	clim-v1
+GNB	7	23	32	175	12.8	1	2	false	true	Peak rain	clim-v1
+GNB	8	22	30	210	12.5	1	2	false	true	Peak rain	clim-v1
+GNB	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+GNB	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+GNB	11	19	35	2	11.6	4	3	true	false	Ideal	clim-v1
+GNB	12	17	33	1	11.4	5	4	true	false	Ideal	clim-v1
+GNQ	1	23	31	165	12.0	3	3	false	false	Humid	clim-v1
+GNQ	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+GNQ	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+GNQ	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+GNQ	5	23	31	195	12.2	3	3	false	false	Wet	clim-v1
+GNQ	6	22	30	125	12.2	4	4	true	false	Drier	clim-v1
+GNQ	7	22	30	95	12.2	5	4	true	false	Best	clim-v1
+GNQ	8	22	30	110	12.2	5	4	true	false	Best	clim-v1
+GNQ	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+GNQ	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+GNQ	11	23	31	225	12.0	3	3	false	true	Wet	clim-v1
+GNQ	12	23	31	190	12.0	4	4	false	false	Humid	clim-v1
+GRC	1	6	13	65	9.7	2	2	false	false	Mild	clim-v1
+GRC	2	7	14	55	10.7	2	2	false	false	Quiet	clim-v1
+GRC	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+GRC	4	11	20	45	13.2	4	3	true	false	Ideal	clim-v1
+GRC	5	15	25	30	14.3	4	4	true	false	Ideal	clim-v1
+GRC	6	19	29	15	14.9	5	4	false	false	Warm	clim-v1
+GRC	7	22	32	8	14.7	5	5	false	true	Hot peak	clim-v1
+GRC	8	22	32	10	13.7	5	5	false	true	Hot peak	clim-v1
+GRC	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+GRC	10	15	23	65	11.1	4	3	true	false	Ideal	clim-v1
+GRC	11	11	18	78	10.0	2	2	false	false	Autumn	clim-v1
+GRC	12	7	14	72	9.4	2	2	false	false	Mild	clim-v1
+GRD	1	22	29	55	11.5	5	5	true	false	Dry peak	clim-v1
+GRD	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+GRD	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+GRD	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+GRD	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+GRD	6	25	31	105	12.8	3	3	false	false	Humid	clim-v1
+GRD	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+GRD	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+GRD	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+GRD	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+GRD	11	24	30	115	11.6	3	3	false	false	Clearing	clim-v1
+GRD	12	23	29	72	11.4	5	5	true	false	Dry peak	clim-v1
+GRL	1	-18	-12	18	0.0	1	3	false	true	Polar night	clim-v1
+GRL	2	-19	-13	16	6.4	2	3	false	false	Polar night	clim-v1
+GRL	3	-18	-12	16	11.2	3	4	true	false	Blue light	clim-v1
+GRL	4	-13	-7	10	16.5	4	4	true	false	Bright snow	clim-v1
+GRL	5	-5	-1	9	24.0	3	4	false	false	Spring ice	clim-v1
+GRL	6	1	5	12	24.0	4	5	false	false	Midnight sun	clim-v1
+GRL	7	5	9	18	24.0	5	5	true	false	Fjord sail	clim-v1
+GRL	8	4	8	24	19.0	5	5	true	false	Fjord sail	clim-v1
+GRL	9	-1	2	22	13.3	3	4	false	false	Shoulder	clim-v1
+GRL	10	-7	-3	16	8.3	1	3	false	false	Freezing	clim-v1
+GRL	11	-12	-8	20	0.0	1	3	false	true	Polar night	clim-v1
+GRL	12	-16	-11	18	0.0	1	3	false	true	Polar night	clim-v1
+GTM	1	18	29	18	11.3	5	5	true	false	Dry ideal	clim-v1
+GTM	2	19	30	12	11.6	5	5	true	false	Dry ideal	clim-v1
+GTM	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+GTM	4	21	32	55	12.5	4	4	true	false	Shoulder	clim-v1
+GTM	5	21	31	185	12.9	2	2	false	false	Green starts	clim-v1
+GTM	6	20	29	225	13.1	3	3	false	false	Wet	clim-v1
+GTM	7	20	29	165	13.0	4	3	false	false	Dry dip	clim-v1
+GTM	8	20	29	195	12.6	3	3	false	false	Wet	clim-v1
+GTM	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+GTM	10	20	28	235	11.8	1	2	false	true	Heavy rain	clim-v1
+GTM	11	19	28	95	11.4	3	3	false	false	Clearing	clim-v1
+GTM	12	18	28	28	11.2	5	5	true	false	Dry peak	clim-v1
+GUERNSEY_ISLAND	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+GUERNSEY_ISLAND	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+GUERNSEY_ISLAND	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+GUERNSEY_ISLAND	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+GUERNSEY_ISLAND	5	9	18	56	15.3	4	4	true	false	Ideal	clim-v1
+GUERNSEY_ISLAND	6	12	21	58	16.2	5	5	true	false	Long days	clim-v1
+GUERNSEY_ISLAND	7	14	23	55	15.9	5	5	false	false	Peak	clim-v1
+GUERNSEY_ISLAND	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+GUERNSEY_ISLAND	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+GUERNSEY_ISLAND	10	9	15	72	10.7	3	3	false	false	Autumn	clim-v1
+GUERNSEY_ISLAND	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+GUERNSEY_ISLAND	12	3	8	72	8.2	3	3	false	false	Festive	clim-v1
+GUF	1	23	31	220	11.9	3	3	false	false	High water	clim-v1
+GUF	2	23	31	210	12.0	3	3	false	false	High water	clim-v1
+GUF	3	23	31	240	12.1	3	3	false	true	Peak rain	clim-v1
+GUF	4	23	31	245	12.2	3	3	false	true	Peak rain	clim-v1
+GUF	5	22	30	195	12.3	3	3	false	false	Flooded forest	clim-v1
+GUF	6	21	30	130	12.3	4	4	true	false	Drier	clim-v1
+GUF	7	21	30	95	12.3	4	4	true	false	Best trails	clim-v1
+GUF	8	21	31	75	12.2	4	4	true	false	Best trails	clim-v1
+GUF	9	22	32	85	12.1	4	3	true	false	Warm dry	clim-v1
+GUF	10	23	32	115	12.0	3	3	false	false	Shoulder	clim-v1
+GUF	11	23	31	145	11.9	3	3	false	false	Warm	clim-v1
+GUF	12	23	31	195	11.9	3	3	false	false	Wet	clim-v1
+GUM	1	24	30	260	11.4	3	3	false	true	Cyclone risk	clim-v1
+GUM	2	24	30	240	11.7	2	3	false	true	Cyclone risk	clim-v1
+GUM	3	24	30	245	12.0	2	3	false	false	Humid	clim-v1
+GUM	4	23	30	165	12.4	3	3	false	false	Clearing	clim-v1
+GUM	5	22	29	115	12.7	4	4	true	false	Dry starts	clim-v1
+GUM	6	21	28	85	12.9	5	5	true	false	Ideal dry	clim-v1
+GUM	7	20	27	75	12.8	5	5	true	false	Whale season	clim-v1
+GUM	8	20	27	75	12.6	5	5	true	false	Whale season	clim-v1
+GUM	9	21	28	85	12.2	5	5	true	false	Whale season	clim-v1
+GUM	10	22	29	115	11.8	4	4	true	false	Ideal	clim-v1
+GUM	11	23	29	165	11.5	3	3	false	false	Shoulder	clim-v1
+GUM	12	24	30	225	11.3	4	4	false	false	Wet	clim-v1
+GUY	1	23	31	220	11.9	3	3	false	false	High water	clim-v1
+GUY	2	23	31	210	12.0	3	3	false	false	High water	clim-v1
+GUY	3	23	31	240	12.1	3	3	false	true	Peak rain	clim-v1
+GUY	4	23	31	245	12.2	3	3	false	true	Peak rain	clim-v1
+GUY	5	22	30	195	12.3	3	3	false	false	Flooded forest	clim-v1
+GUY	6	21	30	130	12.4	4	4	true	false	Drier	clim-v1
+GUY	7	21	30	95	12.4	4	4	true	false	Best trails	clim-v1
+GUY	8	21	31	75	12.3	4	4	true	false	Best trails	clim-v1
+GUY	9	22	32	85	12.1	4	3	true	false	Warm dry	clim-v1
+GUY	10	23	32	115	12.0	3	3	false	false	Shoulder	clim-v1
+GUY	11	23	31	145	11.9	3	3	false	false	Warm	clim-v1
+GUY	12	23	31	195	11.8	3	3	false	false	Wet	clim-v1
+HKG	1	22	31	15	10.9	5	5	true	false	Dry peak	clim-v1
+HKG	2	23	32	25	11.4	5	4	true	false	Dry ideal	clim-v1
+HKG	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+HKG	4	25	35	85	12.6	3	3	false	false	Very hot	clim-v1
+HKG	5	25	34	195	13.2	2	2	false	false	Wet starts	clim-v1
+HKG	6	25	33	185	13.5	2	2	false	false	Monsoon	clim-v1
+HKG	7	24	32	205	13.4	3	3	false	false	Monsoon	clim-v1
+HKG	8	24	32	220	12.9	3	3	false	false	Monsoon	clim-v1
+HKG	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+HKG	10	24	32	230	11.6	3	3	false	true	Heavy rain	clim-v1
+HKG	11	23	31	75	11.0	4	4	true	false	Cooling	clim-v1
+HKG	12	22	31	18	10.8	5	5	true	false	Dry peak	clim-v1
+HMD	1	3	8	105	16.4	4	5	true	false	Austral summer	clim-v1
+HMD	2	3	8	110	14.6	4	5	true	false	Whales/chicks	clim-v1
+HMD	3	2	7	115	12.7	3	4	true	false	Late summer	clim-v1
+HMD	4	0	5	120	10.5	1	3	false	false	Freeze	clim-v1
+HMD	5	-2	2	115	8.6	1	3	false	false	Winter	clim-v1
+HMD	6	-3	1	110	7.6	1	3	false	true	Midwinter	clim-v1
+HMD	7	-4	0	105	8.0	1	3	false	true	Winter	clim-v1
+HMD	8	-4	0	100	9.7	1	3	false	true	Winter	clim-v1
+HMD	9	-3	1	95	11.8	1	3	false	false	Early thaw	clim-v1
+HMD	10	-1	4	95	13.9	2	4	false	false	Expedition	clim-v1
+HMD	11	0	5	95	15.9	4	5	true	false	Penguins	clim-v1
+HMD	12	2	7	100	16.9	5	5	true	false	Austral summer	clim-v1
+HND	1	18	29	18	11.4	5	5	true	false	Dry ideal	clim-v1
+HND	2	19	30	12	11.7	5	5	true	false	Dry ideal	clim-v1
+HND	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+HND	4	21	32	55	12.4	4	4	true	false	Shoulder	clim-v1
+HND	5	21	31	185	12.8	2	2	false	false	Green starts	clim-v1
+HND	6	20	29	225	13.0	3	3	false	false	Wet	clim-v1
+HND	7	20	29	165	12.9	4	3	false	false	Dry dip	clim-v1
+HND	8	20	29	195	12.6	3	3	false	false	Wet	clim-v1
+HND	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+HND	10	20	28	235	11.8	1	2	false	true	Heavy rain	clim-v1
+HND	11	19	28	95	11.4	3	3	false	false	Clearing	clim-v1
+HND	12	18	28	28	11.3	5	5	true	false	Dry peak	clim-v1
+HRV	1	6	13	65	9.2	2	2	false	false	Mild	clim-v1
+HRV	2	7	14	55	10.4	2	2	false	false	Quiet	clim-v1
+HRV	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+HRV	4	11	20	45	13.4	4	3	true	false	Ideal	clim-v1
+HRV	5	15	25	30	14.8	4	4	true	false	Ideal	clim-v1
+HRV	6	19	29	15	15.6	5	4	false	false	Warm	clim-v1
+HRV	7	22	32	8	15.2	5	5	false	true	Hot peak	clim-v1
+HRV	8	22	32	10	14.0	5	5	false	true	Hot peak	clim-v1
+HRV	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+HRV	10	15	23	65	10.9	4	3	true	false	Ideal	clim-v1
+HRV	11	11	18	78	9.5	2	2	false	false	Autumn	clim-v1
+HRV	12	7	14	72	8.8	2	2	false	false	Mild	clim-v1
+HTI	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+HTI	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+HTI	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+HTI	4	23	30	65	12.6	4	4	true	false	Shoulder	clim-v1
+HTI	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+HTI	6	25	31	105	13.3	3	3	false	false	Humid	clim-v1
+HTI	7	25	31	95	13.2	4	3	false	false	Warm	clim-v1
+HTI	8	25	32	125	12.8	3	3	false	true	Storm risk	clim-v1
+HTI	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+HTI	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+HTI	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+HTI	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+HUN	1	-3	3	45	8.9	2	2	false	false	Winter	clim-v1
+HUN	2	-2	5	38	10.2	2	2	false	false	Quiet	clim-v1
+HUN	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+HUN	4	5	16	48	13.5	4	3	false	false	Spring	clim-v1
+HUN	5	10	21	68	15.1	4	4	true	false	Best weather	clim-v1
+HUN	6	13	24	78	15.9	5	4	true	false	Summer	clim-v1
+HUN	7	15	26	82	15.5	5	5	false	false	Peak season	clim-v1
+HUN	8	15	26	72	14.2	5	5	false	false	Peak season	clim-v1
+HUN	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+HUN	10	6	15	50	10.8	3	3	true	false	Autumn	clim-v1
+HUN	11	2	8	48	9.3	2	2	false	false	Quiet	clim-v1
+HUN	12	-1	4	48	8.5	3	3	false	false	Markets	clim-v1
+IDN	1	23	31	165	12.1	3	3	false	false	Humid	clim-v1
+IDN	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+IDN	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+IDN	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+IDN	5	23	31	195	12.1	3	3	false	false	Wet	clim-v1
+IDN	6	22	30	125	12.1	4	4	true	false	Drier	clim-v1
+IDN	7	22	30	95	12.1	5	4	true	false	Best	clim-v1
+IDN	8	22	30	110	12.1	5	4	true	false	Best	clim-v1
+IDN	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+IDN	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+IDN	11	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+IDN	12	23	31	190	12.1	4	4	false	false	Humid	clim-v1
+IMN	1	2	7	68	7.9	2	2	false	false	Cool	clim-v1
+IMN	2	2	8	52	9.7	2	2	false	false	Quiet	clim-v1
+IMN	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+IMN	4	6	14	48	14.0	4	4	false	false	Blooms	clim-v1
+IMN	5	9	18	56	16.0	4	4	true	false	Ideal	clim-v1
+IMN	6	12	21	58	17.2	5	5	true	false	Long days	clim-v1
+IMN	7	14	23	55	16.7	5	5	false	false	Peak	clim-v1
+IMN	8	14	23	60	14.9	5	5	false	false	Peak	clim-v1
+IMN	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+IMN	10	9	15	72	10.4	3	3	false	false	Autumn	clim-v1
+IMN	11	5	11	74	8.4	2	2	false	false	Rainy	clim-v1
+IMN	12	3	8	72	7.4	3	3	false	false	Festive	clim-v1
+IND	1	10	23	18	10.9	4	4	true	false	Ideal	clim-v1
+IND	2	13	26	18	11.4	4	4	true	false	Ideal	clim-v1
+IND	3	18	32	15	12.0	4	3	true	false	Warm	clim-v1
+IND	4	24	37	14	12.6	3	2	false	false	Hot	clim-v1
+IND	5	27	40	26	13.2	2	2	false	true	Extreme heat	clim-v1
+IND	6	28	38	95	13.5	1	2	false	false	Monsoon	clim-v1
+IND	7	26	34	220	13.3	1	2	false	true	Peak rain	clim-v1
+IND	8	26	33	215	12.9	1	2	false	true	Peak rain	clim-v1
+IND	9	24	33	115	12.2	2	2	false	false	Clearing	clim-v1
+IND	10	20	32	24	11.6	4	4	true	false	Ideal	clim-v1
+IND	11	15	28	8	11.1	5	4	true	false	Ideal	clim-v1
+IND	12	11	24	10	10.8	5	5	true	false	Peak	clim-v1
+IOT	1	24	30	240	12.5	4	4	false	true	Cyclone risk	clim-v1
+IOT	2	24	30	225	12.3	3	3	false	true	Cyclone risk	clim-v1
+IOT	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+IOT	4	23	29	145	12.0	4	4	true	false	Shoulder	clim-v1
+IOT	5	21	27	95	11.8	4	4	true	false	Ideal	clim-v1
+IOT	6	20	26	70	11.7	4	4	false	false	Cool dry	clim-v1
+IOT	7	19	25	65	11.7	5	4	false	false	Dry	clim-v1
+IOT	8	19	25	60	11.9	5	4	false	false	Dry	clim-v1
+IOT	9	20	26	65	12.1	5	4	true	false	Ideal	clim-v1
+IOT	10	21	27	75	12.3	5	4	true	false	Ideal	clim-v1
+IOT	11	23	29	110	12.5	4	4	true	false	Warm	clim-v1
+IOT	12	24	30	195	12.5	5	5	false	false	Peak	clim-v1
+IRL	1	2	7	68	8.0	2	2	false	false	Cool	clim-v1
+IRL	2	2	8	52	9.7	2	2	false	false	Quiet	clim-v1
+IRL	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+IRL	4	6	14	48	13.9	4	4	false	false	Blooms	clim-v1
+IRL	5	9	18	56	15.9	4	4	true	false	Ideal	clim-v1
+IRL	6	12	21	58	17.0	5	5	true	false	Long days	clim-v1
+IRL	7	14	23	55	16.5	5	5	false	false	Peak	clim-v1
+IRL	8	14	23	60	14.8	5	5	false	false	Peak	clim-v1
+IRL	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+IRL	10	9	15	72	10.4	3	3	false	false	Autumn	clim-v1
+IRL	11	5	11	74	8.5	2	2	false	false	Rainy	clim-v1
+IRL	12	3	8	72	7.5	3	3	false	false	Festive	clim-v1
+IRN	1	-6	3	42	10.2	1	2	false	false	Cold	clim-v1
+IRN	2	-4	6	44	11.0	1	2	false	false	Cold	clim-v1
+IRN	3	3	13	58	11.9	2	2	false	false	Early spring	clim-v1
+IRN	4	10	21	52	12.9	4	3	true	false	Ideal	clim-v1
+IRN	5	15	27	32	13.8	5	4	true	false	Ideal	clim-v1
+IRN	6	20	33	12	14.3	4	3	false	false	Hot	clim-v1
+IRN	7	22	35	6	14.1	3	3	false	true	Very hot	clim-v1
+IRN	8	20	34	4	13.3	3	3	false	true	Very hot	clim-v1
+IRN	9	14	28	8	12.3	5	4	true	false	Ideal	clim-v1
+IRN	10	7	19	22	11.3	4	3	true	false	Autumn	clim-v1
+IRN	11	1	11	36	10.4	2	2	false	false	Cool	clim-v1
+IRN	12	-4	5	42	10.0	1	2	false	false	Cold	clim-v1
+IRQ	1	12	22	14	10.2	5	5	true	false	Ideal	clim-v1
+IRQ	2	14	25	12	11.0	5	5	true	false	Ideal	clim-v1
+IRQ	3	17	29	14	11.9	4	4	true	false	Warm	clim-v1
+IRQ	4	22	35	8	13.0	3	3	false	false	Hot	clim-v1
+IRQ	5	26	40	2	13.8	2	2	false	false	Extreme	clim-v1
+IRQ	6	29	42	0	14.3	1	2	false	true	Extreme	clim-v1
+IRQ	7	31	43	0	14.1	1	2	false	true	Extreme	clim-v1
+IRQ	8	31	43	0	13.4	1	2	false	true	Extreme	clim-v1
+IRQ	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+IRQ	10	24	35	2	11.3	3	3	false	false	Warming	clim-v1
+IRQ	11	19	29	8	10.4	5	5	true	false	Ideal	clim-v1
+IRQ	12	14	24	14	10.0	5	5	true	false	Ideal	clim-v1
+ISL	1	-2	2	80	5	2	2	false	true	aurora	curated-v1
+ISL	2	-2	3	70	8	2	2	false	true	aurora	curated-v1
+ISL	3	-1	4	70	12	2	2	true	false	aurora	curated-v1
+ISL	4	1	6	60	15	3	3	false	false	shoulder	curated-v1
+ISL	5	4	9	45	19	3	3	true	false	midday_light	curated-v1
+ISL	6	7	12	45	21	5	5	true	false	midnight_sun	curated-v1
+ISL	7	9	14	50	20	5	5	true	false	highlands	curated-v1
+ISL	8	8	13	60	16	5	5	true	false	highlands	curated-v1
+ISL	9	5	10	70	13	4	4	true	false	aurora	curated-v1
+ISL	10	2	7	80	10	3	3	true	false	aurora	curated-v1
+ISL	11	-1	4	80	6	2	2	false	true	aurora	curated-v1
+ISL	12	-2	2	85	4	3	3	false	true	aurora	curated-v1
+ISR	1	7	16	120	10.3	2	2	false	false	Rainy	clim-v1
+ISR	2	8	17	95	11.0	2	2	false	false	Cool	clim-v1
+ISR	3	10	20	65	11.9	4	3	true	false	Wildflowers	clim-v1
+ISR	4	14	25	22	12.9	5	4	true	false	Ideal	clim-v1
+ISR	5	18	29	4	13.7	5	4	true	false	Ideal	clim-v1
+ISR	6	21	32	0	14.2	4	4	false	false	Hot	clim-v1
+ISR	7	23	34	0	14.0	3	4	false	true	Very hot	clim-v1
+ISR	8	23	34	0	13.3	3	4	false	true	Very hot	clim-v1
+ISR	9	22	32	2	12.3	4	4	false	false	Warm	clim-v1
+ISR	10	18	28	25	11.3	5	4	true	false	Ideal	clim-v1
+ISR	11	13	22	65	10.5	3	3	true	false	Mild	clim-v1
+ISR	12	9	17	110	10.1	2	2	false	false	Rainy	clim-v1
+ITA	1	6	13	65	9.4	2	2	false	false	Mild	clim-v1
+ITA	2	7	14	55	10.5	2	2	false	false	Quiet	clim-v1
+ITA	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+ITA	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+ITA	5	15	25	30	14.6	4	4	true	false	Ideal	clim-v1
+ITA	6	19	29	15	15.3	5	4	false	false	Warm	clim-v1
+ITA	7	22	32	8	15.0	5	5	false	true	Hot peak	clim-v1
+ITA	8	22	32	10	13.9	5	5	false	true	Hot peak	clim-v1
+ITA	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+ITA	10	15	23	65	11.0	4	3	true	false	Ideal	clim-v1
+ITA	11	11	18	78	9.7	2	2	false	false	Autumn	clim-v1
+ITA	12	7	14	72	9.1	2	2	false	false	Mild	clim-v1
+JAM	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+JAM	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+JAM	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+JAM	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+JAM	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+JAM	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+JAM	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+JAM	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+JAM	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+JAM	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+JAM	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+JAM	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+JAN_MAYEN	1	-18	-12	18	0.0	1	3	false	true	Polar night	clim-v1
+JAN_MAYEN	2	-19	-13	16	6.7	2	3	false	false	Polar night	clim-v1
+JAN_MAYEN	3	-18	-12	16	11.2	3	4	true	false	Blue light	clim-v1
+JAN_MAYEN	4	-13	-7	10	16.2	4	4	true	false	Bright snow	clim-v1
+JAN_MAYEN	5	-5	-1	9	24.0	3	4	false	false	Spring ice	clim-v1
+JAN_MAYEN	6	1	5	12	24.0	4	5	false	false	Midnight sun	clim-v1
+JAN_MAYEN	7	5	9	18	24.0	5	5	true	false	Fjord sail	clim-v1
+JAN_MAYEN	8	4	8	24	18.6	5	5	true	false	Fjord sail	clim-v1
+JAN_MAYEN	9	-1	2	22	13.2	3	4	false	false	Shoulder	clim-v1
+JAN_MAYEN	10	-7	-3	16	8.5	1	3	false	false	Freezing	clim-v1
+JAN_MAYEN	11	-12	-8	20	2.1	1	3	false	true	Polar night	clim-v1
+JAN_MAYEN	12	-16	-11	18	0.0	1	3	false	true	Polar night	clim-v1
+JEY	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+JEY	2	2	8	52	10.1	2	2	false	false	Quiet	clim-v1
+JEY	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+JEY	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+JEY	5	9	18	56	15.3	4	4	true	false	Ideal	clim-v1
+JEY	6	12	21	58	16.2	5	5	true	false	Long days	clim-v1
+JEY	7	14	23	55	15.8	5	5	false	false	Peak	clim-v1
+JEY	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+JEY	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+JEY	10	9	15	72	10.7	3	3	false	false	Autumn	clim-v1
+JEY	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+JEY	12	3	8	72	8.2	3	3	false	false	Festive	clim-v1
+JOR	1	7	16	120	10.3	2	2	false	false	Rainy	clim-v1
+JOR	2	8	17	95	11.0	2	2	false	false	Cool	clim-v1
+JOR	3	10	20	65	11.9	4	3	true	false	Wildflowers	clim-v1
+JOR	4	14	25	22	12.9	5	4	true	false	Ideal	clim-v1
+JOR	5	18	29	4	13.7	5	4	true	false	Ideal	clim-v1
+JOR	6	21	32	0	14.2	4	4	false	false	Hot	clim-v1
+JOR	7	23	34	0	14.0	3	4	false	true	Very hot	clim-v1
+JOR	8	23	34	0	13.3	3	4	false	true	Very hot	clim-v1
+JOR	9	22	32	2	12.3	4	4	false	false	Warm	clim-v1
+JOR	10	18	28	25	11.3	5	4	true	false	Ideal	clim-v1
+JOR	11	13	22	65	10.5	3	3	true	false	Mild	clim-v1
+JOR	12	9	17	110	10.1	2	2	false	false	Rainy	clim-v1
+JPN	1	1	9	50	10	3	2	false	false	winter	curated-v1
+JPN	2	2	10	60	11	3	2	false	false	winter	curated-v1
+JPN	3	5	14	115	12	5	4	true	false	sakura	curated-v1
+JPN	4	10	19	125	13	5	5	true	false	sakura	curated-v1
+JPN	5	15	24	140	14	4	4	true	false	green	curated-v1
+JPN	6	19	26	170	14	3	3	false	true	rainy	curated-v1
+JPN	7	23	30	155	14	3	3	false	true	heat	curated-v1
+JPN	8	24	31	165	13	4	4	false	true	heat	curated-v1
+JPN	9	20	27	210	12	3	3	false	false	typhoon	curated-v1
+JPN	10	14	22	200	11	5	4	true	false	autumn	curated-v1
+JPN	11	9	17	95	10	5	5	true	false	koyo	curated-v1
+JPN	12	3	12	50	10	4	3	true	false	illumination	curated-v1
+KAZ	1	-6	3	42	8.8	1	2	false	false	Cold	clim-v1
+KAZ	2	-4	6	44	10.1	1	2	false	false	Cold	clim-v1
+KAZ	3	3	13	58	11.7	2	2	false	false	Early spring	clim-v1
+KAZ	4	10	21	52	13.6	4	3	true	false	Ideal	clim-v1
+KAZ	5	15	27	32	15.2	5	4	true	false	Ideal	clim-v1
+KAZ	6	20	33	12	16.0	4	3	false	false	Hot	clim-v1
+KAZ	7	22	35	6	15.7	3	3	false	true	Very hot	clim-v1
+KAZ	8	20	34	4	14.3	3	3	false	true	Very hot	clim-v1
+KAZ	9	14	28	8	12.5	5	4	true	false	Ideal	clim-v1
+KAZ	10	7	19	22	10.7	4	3	true	false	Autumn	clim-v1
+KAZ	11	1	11	36	9.2	2	2	false	false	Cool	clim-v1
+KAZ	12	-4	5	42	8.4	1	2	false	false	Cold	clim-v1
+KEN	1	14	27	55	12.1	4	4	true	false	Calving/dry	clim-v1
+KEN	2	15	28	50	12.1	4	4	true	false	Dry safari	clim-v1
+KEN	3	16	27	95	12.1	3	3	false	false	Rains start	clim-v1
+KEN	4	16	25	195	12.1	2	2	false	true	Long rains	clim-v1
+KEN	5	15	24	135	12.1	2	2	false	false	Green	clim-v1
+KEN	6	13	23	35	12.1	4	4	true	false	Dry safari	clim-v1
+KEN	7	12	22	20	12.1	5	5	true	false	Migration	clim-v1
+KEN	8	12	23	25	12.1	5	5	true	false	Migration	clim-v1
+KEN	9	13	25	30	12.1	5	5	true	false	Dry safari	clim-v1
+KEN	10	14	26	55	12.1	4	4	false	false	Shoulder	clim-v1
+KEN	11	15	25	125	12.1	3	3	false	false	Short rains	clim-v1
+KEN	12	14	26	85	12.1	4	4	false	false	Holiday	clim-v1
+KGZ	1	-6	3	42	9.5	1	2	false	false	Cold	clim-v1
+KGZ	2	-4	6	44	10.6	1	2	false	false	Cold	clim-v1
+KGZ	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+KGZ	4	10	21	52	13.3	4	3	true	false	Ideal	clim-v1
+KGZ	5	15	27	32	14.5	5	4	true	false	Ideal	clim-v1
+KGZ	6	20	33	12	15.1	4	3	false	false	Hot	clim-v1
+KGZ	7	22	35	6	14.9	3	3	false	true	Very hot	clim-v1
+KGZ	8	20	34	4	13.8	3	3	false	true	Very hot	clim-v1
+KGZ	9	14	28	8	12.4	5	4	true	false	Ideal	clim-v1
+KGZ	10	7	19	22	11.0	4	3	true	false	Autumn	clim-v1
+KGZ	11	1	11	36	9.8	2	2	false	false	Cool	clim-v1
+KGZ	12	-4	5	42	9.2	1	2	false	false	Cold	clim-v1
+KHM	1	22	31	15	11.5	5	5	true	false	Dry peak	clim-v1
+KHM	2	23	32	25	11.7	5	4	true	false	Dry ideal	clim-v1
+KHM	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+KHM	4	25	35	85	12.4	3	3	false	false	Very hot	clim-v1
+KHM	5	25	34	195	12.7	2	2	false	false	Wet starts	clim-v1
+KHM	6	25	33	185	12.9	2	2	false	false	Monsoon	clim-v1
+KHM	7	24	32	205	12.8	3	3	false	false	Monsoon	clim-v1
+KHM	8	24	32	220	12.5	3	3	false	false	Monsoon	clim-v1
+KHM	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+KHM	10	24	32	230	11.8	3	3	false	true	Heavy rain	clim-v1
+KHM	11	23	31	75	11.5	4	4	true	false	Cooling	clim-v1
+KHM	12	22	31	18	11.4	5	5	true	false	Dry peak	clim-v1
+KIR	1	24	30	260	12.0	3	3	false	true	Cyclone risk	clim-v1
+KIR	2	24	30	240	12.1	2	3	false	true	Cyclone risk	clim-v1
+KIR	3	24	30	245	12.1	2	3	false	false	Humid	clim-v1
+KIR	4	23	30	165	12.2	3	3	false	false	Clearing	clim-v1
+KIR	5	22	29	115	12.2	4	4	true	false	Dry starts	clim-v1
+KIR	6	21	28	85	12.2	5	5	true	false	Ideal dry	clim-v1
+KIR	7	20	27	75	12.2	5	5	true	false	Whale season	clim-v1
+KIR	8	20	27	75	12.2	5	5	true	false	Whale season	clim-v1
+KIR	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+KIR	10	22	29	115	12.1	4	4	true	false	Ideal	clim-v1
+KIR	11	23	29	165	12.0	3	3	false	false	Shoulder	clim-v1
+KIR	12	24	30	225	12.0	4	4	false	false	Wet	clim-v1
+KNA	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+KNA	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+KNA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+KNA	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+KNA	5	24	31	115	12.9	3	3	false	false	Warm	clim-v1
+KNA	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+KNA	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+KNA	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+KNA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+KNA	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+KNA	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+KNA	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+KOR	1	1	8	48	9.9	3	3	false	false	Crisp	clim-v1
+KOR	2	2	9	52	10.8	3	3	false	false	Winter	clim-v1
+KOR	3	6	14	78	11.9	5	4	true	false	Blossoms	clim-v1
+KOR	4	11	20	105	13.1	5	5	true	false	Ideal	clim-v1
+KOR	5	16	25	125	14.1	4	4	true	false	Ideal	clim-v1
+KOR	6	20	28	180	14.6	3	3	false	false	Rainy	clim-v1
+KOR	7	24	31	195	14.4	4	4	false	true	Hot/humid	clim-v1
+KOR	8	24	32	175	13.5	4	4	false	true	Typhoon risk	clim-v1
+KOR	9	20	28	155	12.4	4	3	false	false	Shoulder	clim-v1
+KOR	10	14	22	105	11.2	5	4	true	false	Best autumn	clim-v1
+KOR	11	8	16	68	10.2	4	4	true	false	Foliage	clim-v1
+KOR	12	3	10	48	9.7	3	3	false	false	Crisp	clim-v1
+KOSOVO	1	-3	3	45	9.4	2	2	false	false	Winter	clim-v1
+KOSOVO	2	-2	5	38	10.5	2	2	false	false	Quiet	clim-v1
+KOSOVO	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+KOSOVO	4	5	16	48	13.3	4	3	false	false	Spring	clim-v1
+KOSOVO	5	10	21	68	14.6	4	4	true	false	Best weather	clim-v1
+KOSOVO	6	13	24	78	15.3	5	4	true	false	Summer	clim-v1
+KOSOVO	7	15	26	82	15.0	5	5	false	false	Peak season	clim-v1
+KOSOVO	8	15	26	72	13.9	5	5	false	false	Peak season	clim-v1
+KOSOVO	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+KOSOVO	10	6	15	50	11.0	3	3	true	false	Autumn	clim-v1
+KOSOVO	11	2	8	48	9.7	2	2	false	false	Quiet	clim-v1
+KOSOVO	12	-1	4	48	9.1	3	3	false	false	Markets	clim-v1
+KWT	1	12	22	14	10.5	5	5	true	false	Ideal	clim-v1
+KWT	2	14	25	12	11.1	5	5	true	false	Ideal	clim-v1
+KWT	3	17	29	14	11.9	4	4	true	false	Warm	clim-v1
+KWT	4	22	35	8	12.8	3	3	false	false	Hot	clim-v1
+KWT	5	26	40	2	13.6	2	2	false	false	Extreme	clim-v1
+KWT	6	29	42	0	14.0	1	2	false	true	Extreme	clim-v1
+KWT	7	31	43	0	13.8	1	2	false	true	Extreme	clim-v1
+KWT	8	31	43	0	13.2	1	2	false	true	Extreme	clim-v1
+KWT	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+KWT	10	24	35	2	11.4	3	3	false	false	Warming	clim-v1
+KWT	11	19	29	8	10.6	5	5	true	false	Ideal	clim-v1
+KWT	12	14	24	14	10.3	5	5	true	false	Ideal	clim-v1
+LAO	1	22	31	15	11.1	5	5	true	false	Dry peak	clim-v1
+LAO	2	23	32	25	11.5	5	4	true	false	Dry ideal	clim-v1
+LAO	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+LAO	4	25	35	85	12.5	3	3	false	false	Very hot	clim-v1
+LAO	5	25	34	195	13.0	2	2	false	false	Wet starts	clim-v1
+LAO	6	25	33	185	13.2	2	2	false	false	Monsoon	clim-v1
+LAO	7	24	32	205	13.1	3	3	false	false	Monsoon	clim-v1
+LAO	8	24	32	220	12.7	3	3	false	false	Monsoon	clim-v1
+LAO	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+LAO	10	24	32	230	11.7	3	3	false	true	Heavy rain	clim-v1
+LAO	11	23	31	75	11.3	4	4	true	false	Cooling	clim-v1
+LAO	12	22	31	18	11.0	5	5	true	false	Dry peak	clim-v1
+LBN	1	7	16	120	10.1	2	2	false	false	Rainy	clim-v1
+LBN	2	8	17	95	10.9	2	2	false	false	Cool	clim-v1
+LBN	3	10	20	65	11.9	4	3	true	false	Wildflowers	clim-v1
+LBN	4	14	25	22	13.0	5	4	true	false	Ideal	clim-v1
+LBN	5	18	29	4	13.9	5	4	true	false	Ideal	clim-v1
+LBN	6	21	32	0	14.4	4	4	false	false	Hot	clim-v1
+LBN	7	23	34	0	14.2	3	4	false	true	Very hot	clim-v1
+LBN	8	23	34	0	13.4	3	4	false	true	Very hot	clim-v1
+LBN	9	22	32	2	12.3	4	4	false	false	Warm	clim-v1
+LBN	10	18	28	25	11.3	5	4	true	false	Ideal	clim-v1
+LBN	11	13	22	65	10.3	3	3	true	false	Mild	clim-v1
+LBN	12	9	17	110	9.9	2	2	false	false	Rainy	clim-v1
+LBR	1	23	31	165	11.8	3	3	false	false	Humid	clim-v1
+LBR	2	23	32	175	11.9	3	3	false	false	Humid	clim-v1
+LBR	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+LBR	4	23	31	225	12.3	3	3	false	true	Wet	clim-v1
+LBR	5	23	31	195	12.4	3	3	false	false	Wet	clim-v1
+LBR	6	22	30	125	12.5	4	4	true	false	Drier	clim-v1
+LBR	7	22	30	95	12.5	5	4	true	false	Best	clim-v1
+LBR	8	22	30	110	12.3	5	4	true	false	Best	clim-v1
+LBR	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+LBR	10	23	31	215	12.0	3	3	false	false	Wet	clim-v1
+LBR	11	23	31	225	11.8	3	3	false	true	Wet	clim-v1
+LBR	12	23	31	190	11.7	4	4	false	false	Humid	clim-v1
+LBY	1	8	20	12	10.7	3	3	false	false	Cool	clim-v1
+LBY	2	10	23	10	11.2	4	3	true	false	Ideal	clim-v1
+LBY	3	13	27	8	11.9	4	4	true	false	Ideal	clim-v1
+LBY	4	17	31	4	12.8	4	4	true	false	Warm	clim-v1
+LBY	5	21	36	2	13.4	3	3	false	false	Hot	clim-v1
+LBY	6	24	40	1	13.8	1	2	false	true	Extreme	clim-v1
+LBY	7	26	42	1	13.6	1	2	false	true	Extreme	clim-v1
+LBY	8	26	41	2	13.1	1	2	false	true	Extreme	clim-v1
+LBY	9	24	37	4	12.3	2	3	false	false	Hot	clim-v1
+LBY	10	19	32	8	11.5	4	4	true	false	Ideal	clim-v1
+LBY	11	13	25	10	10.8	4	4	true	false	Ideal	clim-v1
+LBY	12	9	21	12	10.5	3	3	false	false	Cool	clim-v1
+LCA	1	22	29	55	11.4	5	5	true	false	Dry peak	clim-v1
+LCA	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+LCA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+LCA	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+LCA	5	24	31	115	12.8	3	3	false	false	Warm	clim-v1
+LCA	6	25	31	105	12.9	3	3	false	false	Humid	clim-v1
+LCA	7	25	31	95	12.9	4	3	false	false	Warm	clim-v1
+LCA	8	25	32	125	12.6	3	3	false	true	Storm risk	clim-v1
+LCA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+LCA	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+LCA	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+LCA	12	23	29	72	11.3	5	5	true	false	Dry peak	clim-v1
+LIE	1	-3	3	45	8.9	2	2	false	false	Winter	clim-v1
+LIE	2	-2	5	38	10.2	2	2	false	false	Quiet	clim-v1
+LIE	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+LIE	4	5	16	48	13.5	4	3	false	false	Spring	clim-v1
+LIE	5	10	21	68	15.1	4	4	true	false	Best weather	clim-v1
+LIE	6	13	24	78	15.9	5	4	true	false	Summer	clim-v1
+LIE	7	15	26	82	15.5	5	5	false	false	Peak season	clim-v1
+LIE	8	15	26	72	14.2	5	5	false	false	Peak season	clim-v1
+LIE	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+LIE	10	6	15	50	10.8	3	3	true	false	Autumn	clim-v1
+LIE	11	2	8	48	9.3	2	2	false	false	Quiet	clim-v1
+LIE	12	-1	4	48	8.5	3	3	false	false	Markets	clim-v1
+LKA	1	22	31	15	11.7	5	5	true	false	Dry peak	clim-v1
+LKA	2	23	32	25	11.9	5	4	true	false	Dry ideal	clim-v1
+LKA	3	24	34	40	12.1	4	3	false	false	Hot	clim-v1
+LKA	4	25	35	85	12.3	3	3	false	false	Very hot	clim-v1
+LKA	5	25	34	195	12.5	2	2	false	false	Wet starts	clim-v1
+LKA	6	25	33	185	12.6	2	2	false	false	Monsoon	clim-v1
+LKA	7	24	32	205	12.5	3	3	false	false	Monsoon	clim-v1
+LKA	8	24	32	220	12.4	3	3	false	false	Monsoon	clim-v1
+LKA	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+LKA	10	24	32	230	11.9	3	3	false	true	Heavy rain	clim-v1
+LKA	11	23	31	75	11.8	4	4	true	false	Cooling	clim-v1
+LKA	12	22	31	18	11.7	5	5	true	false	Dry peak	clim-v1
+LSO	1	16	30	40	13.8	4	4	false	false	Hot/dry	clim-v1
+LSO	2	16	29	42	13.2	4	4	false	false	Warm	clim-v1
+LSO	3	15	27	38	12.3	4	4	false	false	Shoulder	clim-v1
+LSO	4	12	24	24	11.4	4	3	true	false	Ideal	clim-v1
+LSO	5	8	21	12	10.7	4	3	true	false	Crisp clear	clim-v1
+LSO	6	6	18	8	10.3	4	3	false	false	Dry winter	clim-v1
+LSO	7	5	18	6	10.4	4	3	false	false	Peak clear	clim-v1
+LSO	8	7	21	8	11.1	4	3	true	false	Ideal	clim-v1
+LSO	9	10	24	12	12.0	4	4	true	false	Ideal	clim-v1
+LSO	10	12	26	22	12.9	4	4	true	false	Warming	clim-v1
+LSO	11	14	28	32	13.7	4	4	false	false	Warm	clim-v1
+LSO	12	16	29	38	14.0	4	4	false	false	Hot	clim-v1
+LTU	1	-6	-1	48	7.7	2	3	false	true	Cold/snow	clim-v1
+LTU	2	-6	0	36	9.6	2	3	false	false	Winter	clim-v1
+LTU	3	-3	3	36	11.7	3	3	false	false	Late winter	clim-v1
+LTU	4	2	9	34	14.0	3	3	false	false	Thaw	clim-v1
+LTU	5	7	15	42	16.1	4	4	false	false	Spring	clim-v1
+LTU	6	11	20	60	17.4	5	5	true	false	Long light	clim-v1
+LTU	7	14	22	74	16.9	5	5	true	false	Warm peak	clim-v1
+LTU	8	13	21	72	15.0	5	5	true	false	Ideal	clim-v1
+LTU	9	9	16	60	12.6	4	4	false	false	Foliage	clim-v1
+LTU	10	4	10	62	10.3	3	3	false	false	Autumn	clim-v1
+LTU	11	0	4	58	8.2	2	3	false	false	Dark	clim-v1
+LTU	12	-4	1	52	7.2	2	3	false	true	Winter	clim-v1
+LUX	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+LUX	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+LUX	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+LUX	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+LUX	5	9	18	56	15.4	4	4	true	false	Ideal	clim-v1
+LUX	6	12	21	58	16.3	5	5	true	false	Long days	clim-v1
+LUX	7	14	23	55	15.9	5	5	false	false	Peak	clim-v1
+LUX	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+LUX	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+LUX	10	9	15	72	10.6	3	3	false	false	Autumn	clim-v1
+LUX	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+LUX	12	3	8	72	8.1	3	3	false	false	Festive	clim-v1
+LVA	1	-6	-1	48	7.4	2	3	false	true	Cold/snow	clim-v1
+LVA	2	-6	0	36	9.4	2	3	false	false	Winter	clim-v1
+LVA	3	-3	3	36	11.6	3	3	false	false	Late winter	clim-v1
+LVA	4	2	9	34	14.2	3	3	false	false	Thaw	clim-v1
+LVA	5	7	15	42	16.4	4	4	false	false	Spring	clim-v1
+LVA	6	11	20	60	17.8	5	5	true	false	Long light	clim-v1
+LVA	7	14	22	74	17.2	5	5	true	false	Warm peak	clim-v1
+LVA	8	13	21	72	15.2	5	5	true	false	Ideal	clim-v1
+LVA	9	9	16	60	12.7	4	4	false	false	Foliage	clim-v1
+LVA	10	4	10	62	10.2	3	3	false	false	Autumn	clim-v1
+LVA	11	0	4	58	8.0	2	3	false	false	Dark	clim-v1
+LVA	12	-4	1	52	6.8	2	3	false	true	Winter	clim-v1
+MAC	1	22	31	15	10.9	5	5	true	false	Dry peak	clim-v1
+MAC	2	23	32	25	11.4	5	4	true	false	Dry ideal	clim-v1
+MAC	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+MAC	4	25	35	85	12.6	3	3	false	false	Very hot	clim-v1
+MAC	5	25	34	195	13.2	2	2	false	false	Wet starts	clim-v1
+MAC	6	25	33	185	13.5	2	2	false	false	Monsoon	clim-v1
+MAC	7	24	32	205	13.4	3	3	false	false	Monsoon	clim-v1
+MAC	8	24	32	220	12.9	3	3	false	false	Monsoon	clim-v1
+MAC	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+MAC	10	24	32	230	11.6	3	3	false	true	Heavy rain	clim-v1
+MAC	11	23	31	75	11.0	4	4	true	false	Cooling	clim-v1
+MAC	12	22	31	18	10.8	5	5	true	false	Dry peak	clim-v1
+MAF	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+MAF	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+MAF	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+MAF	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+MAF	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+MAF	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+MAF	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+MAF	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+MAF	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+MAF	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+MAF	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+MAF	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+MAR	1	6	13	65	10.5	2	2	false	false	Mild	clim-v1
+MAR	2	7	14	55	11.1	2	2	false	false	Quiet	clim-v1
+MAR	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+MAR	4	11	20	45	12.8	4	3	true	false	Ideal	clim-v1
+MAR	5	15	25	30	13.6	4	4	true	false	Ideal	clim-v1
+MAR	6	19	29	15	14.0	5	4	false	false	Warm	clim-v1
+MAR	7	22	32	8	13.8	5	5	false	true	Hot peak	clim-v1
+MAR	8	22	32	10	13.2	5	5	false	true	Hot peak	clim-v1
+MAR	9	19	28	35	12.3	4	4	true	false	Best sea	clim-v1
+MAR	10	15	23	65	11.4	4	3	true	false	Ideal	clim-v1
+MAR	11	11	18	78	10.7	2	2	false	false	Autumn	clim-v1
+MAR	12	7	14	72	10.3	2	2	false	false	Mild	clim-v1
+MCO	1	6	13	65	9.3	2	2	false	false	Mild	clim-v1
+MCO	2	7	14	55	10.4	2	2	false	false	Quiet	clim-v1
+MCO	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+MCO	4	11	20	45	13.4	4	3	true	false	Ideal	clim-v1
+MCO	5	15	25	30	14.7	4	4	true	false	Ideal	clim-v1
+MCO	6	19	29	15	15.4	5	4	false	false	Warm	clim-v1
+MCO	7	22	32	8	15.1	5	5	false	true	Hot peak	clim-v1
+MCO	8	22	32	10	14.0	5	5	false	true	Hot peak	clim-v1
+MCO	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+MCO	10	15	23	65	10.9	4	3	true	false	Ideal	clim-v1
+MCO	11	11	18	78	9.6	2	2	false	false	Autumn	clim-v1
+MCO	12	7	14	72	8.9	2	2	false	false	Mild	clim-v1
+MDA	1	-6	-1	42	8.9	2	2	false	true	Snow	clim-v1
+MDA	2	-5	0	38	10.2	2	2	false	true	Cold	clim-v1
+MDA	3	-1	6	38	11.8	2	2	false	false	Thaw	clim-v1
+MDA	4	5	14	42	13.5	3	3	false	false	Spring	clim-v1
+MDA	5	11	21	58	15.0	4	3	true	false	Ideal	clim-v1
+MDA	6	15	24	72	15.9	5	4	true	false	Summer	clim-v1
+MDA	7	17	26	78	15.5	5	4	false	false	Warm	clim-v1
+MDA	8	16	25	62	14.2	5	4	false	false	Warm	clim-v1
+MDA	9	11	20	52	12.5	4	3	true	false	Golden	clim-v1
+MDA	10	6	13	46	10.8	3	2	false	false	Autumn	clim-v1
+MDA	11	1	5	48	9.3	2	2	false	false	Chilly	clim-v1
+MDA	12	-4	0	46	8.5	2	2	false	false	Winter	clim-v1
+MDG	1	24	30	240	13.1	4	4	false	true	Cyclone risk	clim-v1
+MDG	2	24	30	225	12.7	3	3	false	true	Cyclone risk	clim-v1
+MDG	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+MDG	4	23	29	145	11.7	4	4	true	false	Shoulder	clim-v1
+MDG	5	21	27	95	11.2	4	4	true	false	Ideal	clim-v1
+MDG	6	20	26	70	11.0	4	4	false	false	Cool dry	clim-v1
+MDG	7	19	25	65	11.1	5	4	false	false	Dry	clim-v1
+MDG	8	19	25	60	11.5	5	4	false	false	Dry	clim-v1
+MDG	9	20	26	65	12.0	5	4	true	false	Ideal	clim-v1
+MDG	10	21	27	75	12.6	5	4	true	false	Ideal	clim-v1
+MDG	11	23	29	110	13.0	4	4	true	false	Warm	clim-v1
+MDG	12	24	30	195	13.3	5	5	false	false	Peak	clim-v1
+MDV	1	24	30	240	11.9	4	4	false	true	Cyclone risk	clim-v1
+MDV	2	24	30	225	12.0	3	3	false	true	Cyclone risk	clim-v1
+MDV	3	24	30	190	12.1	3	3	false	false	Warm wet	clim-v1
+MDV	4	23	29	145	12.2	4	4	true	false	Shoulder	clim-v1
+MDV	5	21	27	95	12.3	4	4	true	false	Ideal	clim-v1
+MDV	6	20	26	70	12.4	4	4	false	false	Cool dry	clim-v1
+MDV	7	19	25	65	12.3	5	4	false	false	Dry	clim-v1
+MDV	8	19	25	60	12.3	5	4	false	false	Dry	clim-v1
+MDV	9	20	26	65	12.1	5	4	true	false	Ideal	clim-v1
+MDV	10	21	27	75	12.0	5	4	true	false	Ideal	clim-v1
+MDV	11	23	29	110	11.9	4	4	true	false	Warm	clim-v1
+MDV	12	24	30	195	11.9	5	5	false	false	Peak	clim-v1
+MEX	1	18	29	18	10.8	5	5	true	false	Dry ideal	clim-v1
+MEX	2	19	30	12	11.3	5	5	true	false	Dry ideal	clim-v1
+MEX	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+MEX	4	21	32	55	12.7	4	4	true	false	Shoulder	clim-v1
+MEX	5	21	31	185	13.3	2	2	false	false	Green starts	clim-v1
+MEX	6	20	29	225	13.6	3	3	false	false	Wet	clim-v1
+MEX	7	20	29	165	13.5	4	3	false	false	Dry dip	clim-v1
+MEX	8	20	29	195	12.9	3	3	false	false	Wet	clim-v1
+MEX	9	20	28	255	12.3	1	2	false	true	Peak rain	clim-v1
+MEX	10	20	28	235	11.6	1	2	false	true	Heavy rain	clim-v1
+MEX	11	19	28	95	11.0	3	3	false	false	Clearing	clim-v1
+MEX	12	18	28	28	10.7	5	5	true	false	Dry peak	clim-v1
+MHL	1	24	30	260	11.7	3	3	false	true	Cyclone risk	clim-v1
+MHL	2	24	30	240	11.9	2	3	false	true	Cyclone risk	clim-v1
+MHL	3	24	30	245	12.1	2	3	false	false	Humid	clim-v1
+MHL	4	23	30	165	12.3	3	3	false	false	Clearing	clim-v1
+MHL	5	22	29	115	12.4	4	4	true	false	Dry starts	clim-v1
+MHL	6	21	28	85	12.5	5	5	true	false	Ideal dry	clim-v1
+MHL	7	20	27	75	12.5	5	5	true	false	Whale season	clim-v1
+MHL	8	20	27	75	12.3	5	5	true	false	Whale season	clim-v1
+MHL	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+MHL	10	22	29	115	12.0	4	4	true	false	Ideal	clim-v1
+MHL	11	23	29	165	11.8	3	3	false	false	Shoulder	clim-v1
+MHL	12	24	30	225	11.7	4	4	false	false	Wet	clim-v1
+MKD	1	-3	3	45	9.5	2	2	false	false	Winter	clim-v1
+MKD	2	-2	5	38	10.5	2	2	false	false	Quiet	clim-v1
+MKD	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+MKD	4	5	16	48	13.3	4	3	false	false	Spring	clim-v1
+MKD	5	10	21	68	14.5	4	4	true	false	Best weather	clim-v1
+MKD	6	13	24	78	15.2	5	4	true	false	Summer	clim-v1
+MKD	7	15	26	82	14.9	5	5	false	false	Peak season	clim-v1
+MKD	8	15	26	72	13.8	5	5	false	false	Peak season	clim-v1
+MKD	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+MKD	10	6	15	50	11.0	3	3	true	false	Autumn	clim-v1
+MKD	11	2	8	48	9.8	2	2	false	false	Quiet	clim-v1
+MKD	12	-1	4	48	9.2	3	3	false	false	Markets	clim-v1
+MLI	1	17	33	1	11.2	4	3	true	false	Dry/dusty	clim-v1
+MLI	2	20	36	1	11.5	4	3	true	false	Dry	clim-v1
+MLI	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+MLI	4	26	41	12	12.5	2	2	false	true	Extreme	clim-v1
+MLI	5	27	40	42	12.9	2	2	false	true	Hot/rains	clim-v1
+MLI	6	25	36	95	13.2	1	2	false	false	Rains	clim-v1
+MLI	7	23	32	175	13.1	1	2	false	true	Peak rain	clim-v1
+MLI	8	22	30	210	12.7	1	2	false	true	Peak rain	clim-v1
+MLI	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+MLI	10	22	35	28	11.7	2	2	false	false	Warm	clim-v1
+MLI	11	19	35	2	11.3	4	3	true	false	Ideal	clim-v1
+MLI	12	17	33	1	11.1	5	4	true	false	Ideal	clim-v1
+MLT	1	6	13	65	10.0	2	2	false	false	Mild	clim-v1
+MLT	2	7	14	55	10.8	2	2	false	false	Quiet	clim-v1
+MLT	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+MLT	4	11	20	45	13.1	4	3	true	false	Ideal	clim-v1
+MLT	5	15	25	30	14.0	4	4	true	false	Ideal	clim-v1
+MLT	6	19	29	15	14.6	5	4	false	false	Warm	clim-v1
+MLT	7	22	32	8	14.4	5	5	false	true	Hot peak	clim-v1
+MLT	8	22	32	10	13.5	5	5	false	true	Hot peak	clim-v1
+MLT	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+MLT	10	15	23	65	11.2	4	3	true	false	Ideal	clim-v1
+MLT	11	11	18	78	10.2	2	2	false	false	Autumn	clim-v1
+MLT	12	7	14	72	9.7	2	2	false	false	Mild	clim-v1
+MMR	1	22	31	15	11.1	5	5	true	false	Dry peak	clim-v1
+MMR	2	23	32	25	11.5	5	4	true	false	Dry ideal	clim-v1
+MMR	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+MMR	4	25	35	85	12.6	3	3	false	false	Very hot	clim-v1
+MMR	5	25	34	195	13.0	2	2	false	false	Wet starts	clim-v1
+MMR	6	25	33	185	13.3	2	2	false	false	Monsoon	clim-v1
+MMR	7	24	32	205	13.2	3	3	false	false	Monsoon	clim-v1
+MMR	8	24	32	220	12.8	3	3	false	false	Monsoon	clim-v1
+MMR	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+MMR	10	24	32	230	11.7	3	3	false	true	Heavy rain	clim-v1
+MMR	11	23	31	75	11.2	4	4	true	false	Cooling	clim-v1
+MMR	12	22	31	18	11.0	5	5	true	false	Dry peak	clim-v1
+MNE	1	6	13	65	9.4	2	2	false	false	Mild	clim-v1
+MNE	2	7	14	55	10.5	2	2	false	false	Quiet	clim-v1
+MNE	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+MNE	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+MNE	5	15	25	30	14.6	4	4	true	false	Ideal	clim-v1
+MNE	6	19	29	15	15.3	5	4	false	false	Warm	clim-v1
+MNE	7	22	32	8	15.0	5	5	false	true	Hot peak	clim-v1
+MNE	8	22	32	10	13.9	5	5	false	true	Hot peak	clim-v1
+MNE	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+MNE	10	15	23	65	11.0	4	3	true	false	Ideal	clim-v1
+MNE	11	11	18	78	9.7	2	2	false	false	Autumn	clim-v1
+MNE	12	7	14	72	9.1	2	2	false	false	Mild	clim-v1
+MNG	1	-6	3	42	8.9	1	2	false	false	Cold	clim-v1
+MNG	2	-4	6	44	10.2	1	2	false	false	Cold	clim-v1
+MNG	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+MNG	4	10	21	52	13.5	4	3	true	false	Ideal	clim-v1
+MNG	5	15	27	32	15.0	5	4	true	false	Ideal	clim-v1
+MNG	6	20	33	12	15.8	4	3	false	false	Hot	clim-v1
+MNG	7	22	35	6	15.5	3	3	false	true	Very hot	clim-v1
+MNG	8	20	34	4	14.2	3	3	false	true	Very hot	clim-v1
+MNG	9	14	28	8	12.5	5	4	true	false	Ideal	clim-v1
+MNG	10	7	19	22	10.8	4	3	true	false	Autumn	clim-v1
+MNG	11	1	11	36	9.3	2	2	false	false	Cool	clim-v1
+MNG	12	-4	5	42	8.5	1	2	false	false	Cold	clim-v1
+MNP	1	24	30	260	11.3	3	3	false	true	Cyclone risk	clim-v1
+MNP	2	24	30	240	11.6	2	3	false	true	Cyclone risk	clim-v1
+MNP	3	24	30	245	12.0	2	3	false	false	Humid	clim-v1
+MNP	4	23	30	165	12.5	3	3	false	false	Clearing	clim-v1
+MNP	5	22	29	115	12.8	4	4	true	false	Dry starts	clim-v1
+MNP	6	21	28	85	13.0	5	5	true	false	Ideal dry	clim-v1
+MNP	7	20	27	75	12.9	5	5	true	false	Whale season	clim-v1
+MNP	8	20	27	75	12.6	5	5	true	false	Whale season	clim-v1
+MNP	9	21	28	85	12.2	5	5	true	false	Whale season	clim-v1
+MNP	10	22	29	115	11.8	4	4	true	false	Ideal	clim-v1
+MNP	11	23	29	165	11.4	3	3	false	false	Shoulder	clim-v1
+MNP	12	24	30	225	11.2	4	4	false	false	Wet	clim-v1
+MOZ	1	18	30	135	13.1	3	3	false	true	Wet/lush	clim-v1
+MOZ	2	18	29	120	12.7	3	3	false	true	Wet	clim-v1
+MOZ	3	16	28	85	12.2	3	3	false	false	Clearing	clim-v1
+MOZ	4	13	26	32	11.7	4	3	false	false	Shoulder	clim-v1
+MOZ	5	9	23	8	11.2	4	4	true	false	Dry starts	clim-v1
+MOZ	6	6	21	2	11.0	5	5	true	false	Dry safari	clim-v1
+MOZ	7	6	21	2	11.1	5	5	true	false	Peak game	clim-v1
+MOZ	8	9	24	3	11.5	5	5	true	false	Peak game	clim-v1
+MOZ	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+MOZ	10	16	30	32	12.6	4	4	true	false	Hot dry	clim-v1
+MOZ	11	18	30	78	13.0	3	3	false	false	Rains start	clim-v1
+MOZ	12	18	30	125	13.2	3	4	false	false	Green	clim-v1
+MRT	1	8	20	12	11.0	3	3	false	false	Cool	clim-v1
+MRT	2	10	23	10	11.4	4	3	true	false	Ideal	clim-v1
+MRT	3	13	27	8	12.0	4	4	true	false	Ideal	clim-v1
+MRT	4	17	31	4	12.6	4	4	true	false	Warm	clim-v1
+MRT	5	21	36	2	13.1	3	3	false	false	Hot	clim-v1
+MRT	6	24	40	1	13.4	1	2	false	true	Extreme	clim-v1
+MRT	7	26	42	1	13.3	1	2	false	true	Extreme	clim-v1
+MRT	8	26	41	2	12.8	1	2	false	true	Extreme	clim-v1
+MRT	9	24	37	4	12.2	2	3	false	false	Hot	clim-v1
+MRT	10	19	32	8	11.6	4	4	true	false	Ideal	clim-v1
+MRT	11	13	25	10	11.1	4	4	true	false	Ideal	clim-v1
+MRT	12	9	21	12	10.9	3	3	false	false	Cool	clim-v1
+MSR	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+MSR	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+MSR	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+MSR	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+MSR	5	24	31	115	12.9	3	3	false	false	Warm	clim-v1
+MSR	6	25	31	105	13.1	3	3	false	false	Humid	clim-v1
+MSR	7	25	31	95	13.0	4	3	false	false	Warm	clim-v1
+MSR	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+MSR	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+MSR	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+MSR	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+MSR	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+MTQ	1	22	29	55	11.3	5	5	true	false	Dry peak	clim-v1
+MTQ	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+MTQ	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+MTQ	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+MTQ	5	24	31	115	12.8	3	3	false	false	Warm	clim-v1
+MTQ	6	25	31	105	13.0	3	3	false	false	Humid	clim-v1
+MTQ	7	25	31	95	12.9	4	3	false	false	Warm	clim-v1
+MTQ	8	25	32	125	12.6	3	3	false	true	Storm risk	clim-v1
+MTQ	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+MTQ	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+MTQ	11	24	30	115	11.4	3	3	false	false	Clearing	clim-v1
+MTQ	12	23	29	72	11.3	5	5	true	false	Dry peak	clim-v1
+MUS	1	24	30	240	13.2	4	4	false	true	Cyclone risk	clim-v1
+MUS	2	24	30	225	12.8	3	3	false	true	Cyclone risk	clim-v1
+MUS	3	24	30	190	12.3	3	3	false	false	Warm wet	clim-v1
+MUS	4	23	29	145	11.7	4	4	true	false	Shoulder	clim-v1
+MUS	5	21	27	95	11.2	4	4	true	false	Ideal	clim-v1
+MUS	6	20	26	70	10.9	4	4	false	false	Cool dry	clim-v1
+MUS	7	19	25	65	11.0	5	4	false	false	Dry	clim-v1
+MUS	8	19	25	60	11.4	5	4	false	false	Dry	clim-v1
+MUS	9	20	26	65	12.0	5	4	true	false	Ideal	clim-v1
+MUS	10	21	27	75	12.6	5	4	true	false	Ideal	clim-v1
+MUS	11	23	29	110	13.1	4	4	true	false	Warm	clim-v1
+MUS	12	24	30	195	13.4	5	5	false	false	Peak	clim-v1
+MWI	1	18	30	135	12.8	3	3	false	true	Wet/lush	clim-v1
+MWI	2	18	29	120	12.5	3	3	false	true	Wet	clim-v1
+MWI	3	16	28	85	12.2	3	3	false	false	Clearing	clim-v1
+MWI	4	13	26	32	11.8	4	3	false	false	Shoulder	clim-v1
+MWI	5	9	23	8	11.5	4	4	true	false	Dry starts	clim-v1
+MWI	6	6	21	2	11.3	5	5	true	false	Dry safari	clim-v1
+MWI	7	6	21	2	11.4	5	5	true	false	Peak game	clim-v1
+MWI	8	9	24	3	11.7	5	5	true	false	Peak game	clim-v1
+MWI	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+MWI	10	16	30	32	12.4	4	4	true	false	Hot dry	clim-v1
+MWI	11	18	30	78	12.7	3	3	false	false	Rains start	clim-v1
+MWI	12	18	30	125	12.9	3	4	false	false	Green	clim-v1
+MYS	1	23	31	165	11.9	3	3	false	false	Humid	clim-v1
+MYS	2	23	32	175	12.0	3	3	false	false	Humid	clim-v1
+MYS	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+MYS	4	23	31	225	12.2	3	3	false	true	Wet	clim-v1
+MYS	5	23	31	195	12.3	3	3	false	false	Wet	clim-v1
+MYS	6	22	30	125	12.3	4	4	true	false	Drier	clim-v1
+MYS	7	22	30	95	12.3	5	4	true	false	Best	clim-v1
+MYS	8	22	30	110	12.2	5	4	true	false	Best	clim-v1
+MYS	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+MYS	10	23	31	215	12.0	3	3	false	false	Wet	clim-v1
+MYS	11	23	31	225	11.9	3	3	false	true	Wet	clim-v1
+MYS	12	23	31	190	11.9	4	4	false	false	Humid	clim-v1
+MYT	1	24	30	240	12.8	4	4	false	true	Cyclone risk	clim-v1
+MYT	2	24	30	225	12.5	3	3	false	true	Cyclone risk	clim-v1
+MYT	3	24	30	190	12.2	3	3	false	false	Warm wet	clim-v1
+MYT	4	23	29	145	11.8	4	4	true	false	Shoulder	clim-v1
+MYT	5	21	27	95	11.5	4	4	true	false	Ideal	clim-v1
+MYT	6	20	26	70	11.4	4	4	false	false	Cool dry	clim-v1
+MYT	7	19	25	65	11.4	5	4	false	false	Dry	clim-v1
+MYT	8	19	25	60	11.7	5	4	false	false	Dry	clim-v1
+MYT	9	20	26	65	12.0	5	4	true	false	Ideal	clim-v1
+MYT	10	21	27	75	12.4	5	4	true	false	Ideal	clim-v1
+MYT	11	23	29	110	12.7	4	4	true	false	Warm	clim-v1
+MYT	12	24	30	195	12.9	5	5	false	false	Peak	clim-v1
+NAM	1	16	30	40	13.4	4	4	false	false	Hot/dry	clim-v1
+NAM	2	16	29	42	12.9	4	4	false	false	Warm	clim-v1
+NAM	3	15	27	38	12.3	4	4	false	false	Shoulder	clim-v1
+NAM	4	12	24	24	11.6	4	3	true	false	Ideal	clim-v1
+NAM	5	8	21	12	11.0	4	3	true	false	Crisp clear	clim-v1
+NAM	6	6	18	8	10.7	4	3	false	false	Dry winter	clim-v1
+NAM	7	5	18	6	10.9	4	3	false	false	Peak clear	clim-v1
+NAM	8	7	21	8	11.3	4	3	true	false	Ideal	clim-v1
+NAM	9	10	24	12	12.0	4	4	true	false	Ideal	clim-v1
+NAM	10	12	26	22	12.7	4	4	true	false	Warming	clim-v1
+NAM	11	14	28	32	13.3	4	4	false	false	Warm	clim-v1
+NAM	12	16	29	38	13.5	4	4	false	false	Hot	clim-v1
+NCL	1	24	30	260	13.3	3	3	false	true	Cyclone risk	clim-v1
+NCL	2	24	30	240	12.8	2	3	false	true	Cyclone risk	clim-v1
+NCL	3	24	30	245	12.3	2	3	false	false	Humid	clim-v1
+NCL	4	23	30	165	11.6	3	3	false	false	Clearing	clim-v1
+NCL	5	22	29	115	11.1	4	4	true	false	Dry starts	clim-v1
+NCL	6	21	28	85	10.8	5	5	true	false	Ideal dry	clim-v1
+NCL	7	20	27	75	11.0	5	5	true	false	Whale season	clim-v1
+NCL	8	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+NCL	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+NCL	10	22	29	115	12.6	4	4	true	false	Ideal	clim-v1
+NCL	11	23	29	165	13.2	3	3	false	false	Shoulder	clim-v1
+NCL	12	24	30	225	13.4	4	4	false	false	Wet	clim-v1
+NER	1	17	33	1	11.2	4	3	true	false	Dry/dusty	clim-v1
+NER	2	20	36	1	11.5	4	3	true	false	Dry	clim-v1
+NER	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+NER	4	26	41	12	12.5	2	2	false	true	Extreme	clim-v1
+NER	5	27	40	42	13.0	2	2	false	true	Hot/rains	clim-v1
+NER	6	25	36	95	13.2	1	2	false	false	Rains	clim-v1
+NER	7	23	32	175	13.1	1	2	false	true	Peak rain	clim-v1
+NER	8	22	30	210	12.7	1	2	false	true	Peak rain	clim-v1
+NER	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+NER	10	22	35	28	11.7	2	2	false	false	Warm	clim-v1
+NER	11	19	35	2	11.3	4	3	true	false	Ideal	clim-v1
+NER	12	17	33	1	11.1	5	4	true	false	Ideal	clim-v1
+NFK	1	14	20	95	13.8	4	4	true	false	Mild summer	clim-v1
+NFK	2	15	21	88	13.1	4	4	true	false	Best weather	clim-v1
+NFK	3	14	20	105	12.3	3	3	true	false	Shoulder	clim-v1
+NFK	4	12	18	120	11.4	2	3	false	false	Autumn	clim-v1
+NFK	5	10	16	140	10.7	2	2	false	false	Wet	clim-v1
+NFK	6	9	14	150	10.3	1	2	false	true	Winter gales	clim-v1
+NFK	7	8	14	155	10.5	1	2	false	true	Winter	clim-v1
+NFK	8	8	14	145	11.1	1	2	false	true	Winter	clim-v1
+NFK	9	9	15	125	12.0	2	2	false	false	Spring	clim-v1
+NFK	10	10	16	110	12.8	3	3	false	false	Improving	clim-v1
+NFK	11	11	17	100	13.6	4	4	true	false	Summer	clim-v1
+NFK	12	13	19	95	14.0	4	4	true	false	Mild summer	clim-v1
+NGA	1	17	33	1	11.6	4	3	true	false	Dry/dusty	clim-v1
+NGA	2	20	36	1	11.8	4	3	true	false	Dry	clim-v1
+NGA	3	23	39	2	12.1	3	3	false	false	Hot	clim-v1
+NGA	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+NGA	5	27	40	42	12.5	2	2	false	true	Hot/rains	clim-v1
+NGA	6	25	36	95	12.6	1	2	false	false	Rains	clim-v1
+NGA	7	23	32	175	12.6	1	2	false	true	Peak rain	clim-v1
+NGA	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+NGA	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+NGA	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+NGA	11	19	35	2	11.7	4	3	true	false	Ideal	clim-v1
+NGA	12	17	33	1	11.6	5	4	true	false	Ideal	clim-v1
+NIC	1	18	29	18	11.4	5	5	true	false	Dry ideal	clim-v1
+NIC	2	19	30	12	11.7	5	5	true	false	Dry ideal	clim-v1
+NIC	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+NIC	4	21	32	55	12.4	4	4	true	false	Shoulder	clim-v1
+NIC	5	21	31	185	12.7	2	2	false	false	Green starts	clim-v1
+NIC	6	20	29	225	12.9	3	3	false	false	Wet	clim-v1
+NIC	7	20	29	165	12.8	4	3	false	false	Dry dip	clim-v1
+NIC	8	20	29	195	12.5	3	3	false	false	Wet	clim-v1
+NIC	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+NIC	10	20	28	235	11.8	1	2	false	true	Heavy rain	clim-v1
+NIC	11	19	28	95	11.5	3	3	false	false	Clearing	clim-v1
+NIC	12	18	28	28	11.4	5	5	true	false	Dry peak	clim-v1
+NIU	1	24	30	260	13.2	3	3	false	true	Cyclone risk	clim-v1
+NIU	2	24	30	240	12.7	2	3	false	true	Cyclone risk	clim-v1
+NIU	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+NIU	4	23	30	165	11.7	3	3	false	false	Clearing	clim-v1
+NIU	5	22	29	115	11.2	4	4	true	false	Dry starts	clim-v1
+NIU	6	21	28	85	11.0	5	5	true	false	Ideal dry	clim-v1
+NIU	7	20	27	75	11.1	5	5	true	false	Whale season	clim-v1
+NIU	8	20	27	75	11.5	5	5	true	false	Whale season	clim-v1
+NIU	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+NIU	10	22	29	115	12.6	4	4	true	false	Ideal	clim-v1
+NIU	11	23	29	165	13.0	3	3	false	false	Shoulder	clim-v1
+NIU	12	24	30	225	13.3	4	4	false	false	Wet	clim-v1
+NLD	1	2	7	68	8.2	2	2	false	false	Cool	clim-v1
+NLD	2	2	8	52	9.8	2	2	false	false	Quiet	clim-v1
+NLD	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+NLD	4	6	14	48	13.8	4	4	false	false	Blooms	clim-v1
+NLD	5	9	18	56	15.7	4	4	true	false	Ideal	clim-v1
+NLD	6	12	21	58	16.7	5	5	true	false	Long days	clim-v1
+NLD	7	14	23	55	16.3	5	5	false	false	Peak	clim-v1
+NLD	8	14	23	60	14.6	5	5	false	false	Peak	clim-v1
+NLD	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+NLD	10	9	15	72	10.5	3	3	false	false	Autumn	clim-v1
+NLD	11	5	11	74	8.7	2	2	false	false	Rainy	clim-v1
+NLD	12	3	8	72	7.7	3	3	false	false	Festive	clim-v1
+NOR	1	-6	-1	48	5.1	2	3	false	true	Cold/snow	clim-v1
+NOR	2	-6	0	36	8.3	2	3	false	false	Winter	clim-v1
+NOR	3	-3	3	36	11.5	3	3	false	false	Late winter	clim-v1
+NOR	4	2	9	34	15.0	3	3	false	false	Thaw	clim-v1
+NOR	5	7	15	42	18.5	4	4	false	false	Spring	clim-v1
+NOR	6	11	20	60	21.4	5	5	true	false	Long light	clim-v1
+NOR	7	14	22	74	20.0	5	5	true	false	Warm peak	clim-v1
+NOR	8	13	21	72	16.5	5	5	true	false	Ideal	clim-v1
+NOR	9	9	16	60	12.9	4	4	false	false	Foliage	clim-v1
+NOR	10	4	10	62	9.5	3	3	false	false	Autumn	clim-v1
+NOR	11	0	4	58	6.1	2	3	false	false	Dark	clim-v1
+NOR	12	-4	1	52	3.9	2	3	false	true	Winter	clim-v1
+NORTHERN_CYPRUS	1	6	13	65	10.0	2	2	false	false	Mild	clim-v1
+NORTHERN_CYPRUS	2	7	14	55	10.9	2	2	false	false	Quiet	clim-v1
+NORTHERN_CYPRUS	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+NORTHERN_CYPRUS	4	11	20	45	13.0	4	3	true	false	Ideal	clim-v1
+NORTHERN_CYPRUS	5	15	25	30	14.0	4	4	true	false	Ideal	clim-v1
+NORTHERN_CYPRUS	6	19	29	15	14.5	5	4	false	false	Warm	clim-v1
+NORTHERN_CYPRUS	7	22	32	8	14.3	5	5	false	true	Hot peak	clim-v1
+NORTHERN_CYPRUS	8	22	32	10	13.5	5	5	false	true	Hot peak	clim-v1
+NORTHERN_CYPRUS	9	19	28	35	12.3	4	4	true	false	Best sea	clim-v1
+NORTHERN_CYPRUS	10	15	23	65	11.2	4	3	true	false	Ideal	clim-v1
+NORTHERN_CYPRUS	11	11	18	78	10.3	2	2	false	false	Autumn	clim-v1
+NORTHERN_CYPRUS	12	7	14	72	9.8	2	2	false	false	Mild	clim-v1
+NORTHERN_IRELAND	1	2	7	68	7.8	2	2	false	false	Cool	clim-v1
+NORTHERN_IRELAND	2	2	8	52	9.6	2	2	false	false	Quiet	clim-v1
+NORTHERN_IRELAND	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+NORTHERN_IRELAND	4	6	14	48	14.0	4	4	false	false	Blooms	clim-v1
+NORTHERN_IRELAND	5	9	18	56	16.0	4	4	true	false	Ideal	clim-v1
+NORTHERN_IRELAND	6	12	21	58	17.2	5	5	true	false	Long days	clim-v1
+NORTHERN_IRELAND	7	14	23	55	16.7	5	5	false	false	Peak	clim-v1
+NORTHERN_IRELAND	8	14	23	60	14.9	5	5	false	false	Peak	clim-v1
+NORTHERN_IRELAND	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+NORTHERN_IRELAND	10	9	15	72	10.4	3	3	false	false	Autumn	clim-v1
+NORTHERN_IRELAND	11	5	11	74	8.3	2	2	false	false	Rainy	clim-v1
+NORTHERN_IRELAND	12	3	8	72	7.3	3	3	false	false	Festive	clim-v1
+NPL	1	-2	10	18	10.5	2	2	false	false	Cold clear	clim-v1
+NPL	2	0	12	28	11.2	2	2	false	false	Crisp	clim-v1
+NPL	3	4	16	42	11.9	4	4	true	false	Spring trek	clim-v1
+NPL	4	8	20	65	12.8	5	4	true	false	Peak trek	clim-v1
+NPL	5	12	23	115	13.5	4	3	false	false	Warm	clim-v1
+NPL	6	15	24	210	13.9	2	2	false	false	Monsoon	clim-v1
+NPL	7	16	23	310	13.8	1	2	false	true	Heavy rain	clim-v1
+NPL	8	15	23	280	13.1	1	2	false	true	Heavy rain	clim-v1
+NPL	9	13	22	175	12.3	3	3	false	false	Clearing	clim-v1
+NPL	10	8	19	52	11.4	5	5	true	false	Best trek	clim-v1
+NPL	11	3	15	14	10.7	5	4	true	false	Clear trek	clim-v1
+NPL	12	-1	11	14	10.3	3	3	false	false	Cold clear	clim-v1
+NRU	1	24	30	260	12.1	3	3	false	true	Cyclone risk	clim-v1
+NRU	2	24	30	240	12.1	2	3	false	true	Cyclone risk	clim-v1
+NRU	3	24	30	245	12.1	2	3	false	false	Humid	clim-v1
+NRU	4	23	30	165	12.1	3	3	false	false	Clearing	clim-v1
+NRU	5	22	29	115	12.1	4	4	true	false	Dry starts	clim-v1
+NRU	6	21	28	85	12.1	5	5	true	false	Ideal dry	clim-v1
+NRU	7	20	27	75	12.1	5	5	true	false	Whale season	clim-v1
+NRU	8	20	27	75	12.1	5	5	true	false	Whale season	clim-v1
+NRU	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+NRU	10	22	29	115	12.1	4	4	true	false	Ideal	clim-v1
+NRU	11	23	29	165	12.1	3	3	false	false	Shoulder	clim-v1
+NRU	12	24	30	225	12.2	4	4	false	false	Wet	clim-v1
+NZL	1	16	26	48	15.1	5	5	false	false	Summer	clim-v1
+NZL	2	16	26	52	13.9	4	4	false	false	Summer	clim-v1
+NZL	3	14	24	54	12.5	4	4	true	false	Ideal	clim-v1
+NZL	4	11	21	52	10.9	4	4	true	false	Autumn	clim-v1
+NZL	5	8	18	54	9.7	3	3	false	false	Crisp	clim-v1
+NZL	6	6	15	58	9.0	2	2	false	false	Winter	clim-v1
+NZL	7	5	15	55	9.2	2	2	false	false	Winter	clim-v1
+NZL	8	6	16	52	10.4	2	2	false	false	Late winter	clim-v1
+NZL	9	8	19	50	11.9	3	3	false	false	Spring	clim-v1
+NZL	10	11	21	52	13.4	4	4	true	false	Ideal	clim-v1
+NZL	11	13	23	55	14.7	4	4	true	false	Ideal	clim-v1
+NZL	12	15	25	50	15.4	5	5	false	false	Peak	clim-v1
+OMN	1	12	22	14	11.0	5	5	true	false	Ideal	clim-v1
+OMN	2	14	25	12	11.4	5	5	true	false	Ideal	clim-v1
+OMN	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+OMN	4	22	35	8	12.6	3	3	false	false	Hot	clim-v1
+OMN	5	26	40	2	13.1	2	2	false	false	Extreme	clim-v1
+OMN	6	29	42	0	13.4	1	2	false	true	Extreme	clim-v1
+OMN	7	31	43	0	13.3	1	2	false	true	Extreme	clim-v1
+OMN	8	31	43	0	12.8	1	2	false	true	Extreme	clim-v1
+OMN	9	28	40	0	12.2	2	2	false	false	Very hot	clim-v1
+OMN	10	24	35	2	11.6	3	3	false	false	Warming	clim-v1
+OMN	11	19	29	8	11.1	5	5	true	false	Ideal	clim-v1
+OMN	12	14	24	14	10.9	5	5	true	false	Ideal	clim-v1
+PAK	1	10	23	18	10.4	4	4	true	false	Ideal	clim-v1
+PAK	2	13	26	18	11.1	4	4	true	false	Ideal	clim-v1
+PAK	3	18	32	15	11.9	4	3	true	false	Warm	clim-v1
+PAK	4	24	37	14	12.9	3	2	false	false	Hot	clim-v1
+PAK	5	27	40	26	13.7	2	2	false	true	Extreme heat	clim-v1
+PAK	6	28	38	95	14.1	1	2	false	false	Monsoon	clim-v1
+PAK	7	26	34	220	13.9	1	2	false	true	Peak rain	clim-v1
+PAK	8	26	33	215	13.2	1	2	false	true	Peak rain	clim-v1
+PAK	9	24	33	115	12.3	2	2	false	false	Clearing	clim-v1
+PAK	10	20	32	24	11.4	4	4	true	false	Ideal	clim-v1
+PAK	11	15	28	8	10.6	5	4	true	false	Ideal	clim-v1
+PAK	12	11	24	10	10.2	5	5	true	false	Peak	clim-v1
+PAN	1	18	29	18	11.7	5	5	true	false	Dry ideal	clim-v1
+PAN	2	19	30	12	11.8	5	5	true	false	Dry ideal	clim-v1
+PAN	3	20	31	18	12.1	5	5	true	false	Dry peak	clim-v1
+PAN	4	21	32	55	12.3	4	4	true	false	Shoulder	clim-v1
+PAN	5	21	31	185	12.5	2	2	false	false	Green starts	clim-v1
+PAN	6	20	29	225	12.6	3	3	false	false	Wet	clim-v1
+PAN	7	20	29	165	12.6	4	3	false	false	Dry dip	clim-v1
+PAN	8	20	29	195	12.4	3	3	false	false	Wet	clim-v1
+PAN	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+PAN	10	20	28	235	11.9	1	2	false	true	Heavy rain	clim-v1
+PAN	11	19	28	95	11.7	3	3	false	false	Clearing	clim-v1
+PAN	12	18	28	28	11.6	5	5	true	false	Dry peak	clim-v1
+PCN	1	24	30	260	13.5	3	3	false	true	Cyclone risk	clim-v1
+PCN	2	24	30	240	12.9	2	3	false	true	Cyclone risk	clim-v1
+PCN	3	24	30	245	12.3	2	3	false	false	Humid	clim-v1
+PCN	4	23	30	165	11.5	3	3	false	false	Clearing	clim-v1
+PCN	5	22	29	115	10.9	4	4	true	false	Dry starts	clim-v1
+PCN	6	21	28	85	10.6	5	5	true	false	Ideal dry	clim-v1
+PCN	7	20	27	75	10.8	5	5	true	false	Whale season	clim-v1
+PCN	8	20	27	75	11.3	5	5	true	false	Whale season	clim-v1
+PCN	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+PCN	10	22	29	115	12.7	4	4	true	false	Ideal	clim-v1
+PCN	11	23	29	165	13.3	3	3	false	false	Shoulder	clim-v1
+PCN	12	24	30	225	13.6	4	4	false	false	Wet	clim-v1
+PER	1	7	20	145	12.6	3	3	false	true	Wet season	clim-v1
+PER	2	7	20	130	12.4	2	2	false	true	Peak rain	clim-v1
+PER	3	7	20	110	12.2	2	2	false	false	Clearing	clim-v1
+PER	4	7	20	45	11.9	3	3	false	false	Shoulder	clim-v1
+PER	5	6	20	12	11.7	4	4	true	false	Dry starts	clim-v1
+PER	6	5	20	5	11.6	5	5	true	false	Clear skies	clim-v1
+PER	7	4	19	4	11.6	5	5	true	false	Peak dry	clim-v1
+PER	8	5	20	8	11.8	5	5	true	false	Peak dry	clim-v1
+PER	9	6	20	22	12.1	4	4	true	false	Ideal	clim-v1
+PER	10	7	21	55	12.3	3	3	false	false	Shoulder	clim-v1
+PER	11	7	21	90	12.5	3	3	false	false	Warm	clim-v1
+PER	12	7	20	125	12.7	3	4	false	false	Rains	clim-v1
+PHL	1	22	31	15	11.3	5	5	true	false	Dry peak	clim-v1
+PHL	2	23	32	25	11.6	5	4	true	false	Dry ideal	clim-v1
+PHL	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+PHL	4	25	35	85	12.5	3	3	false	false	Very hot	clim-v1
+PHL	5	25	34	195	12.8	2	2	false	false	Wet starts	clim-v1
+PHL	6	25	33	185	13.0	2	2	false	false	Monsoon	clim-v1
+PHL	7	24	32	205	13.0	3	3	false	false	Monsoon	clim-v1
+PHL	8	24	32	220	12.6	3	3	false	false	Monsoon	clim-v1
+PHL	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+PHL	10	24	32	230	11.8	3	3	false	true	Heavy rain	clim-v1
+PHL	11	23	31	75	11.4	4	4	true	false	Cooling	clim-v1
+PHL	12	22	31	18	11.2	5	5	true	false	Dry peak	clim-v1
+PLW	1	24	30	260	11.7	3	3	false	true	Cyclone risk	clim-v1
+PLW	2	24	30	240	11.9	2	3	false	true	Cyclone risk	clim-v1
+PLW	3	24	30	245	12.1	2	3	false	false	Humid	clim-v1
+PLW	4	23	30	165	12.3	3	3	false	false	Clearing	clim-v1
+PLW	5	22	29	115	12.5	4	4	true	false	Dry starts	clim-v1
+PLW	6	21	28	85	12.6	5	5	true	false	Ideal dry	clim-v1
+PLW	7	20	27	75	12.5	5	5	true	false	Whale season	clim-v1
+PLW	8	20	27	75	12.4	5	5	true	false	Whale season	clim-v1
+PLW	9	21	28	85	12.2	5	5	true	false	Whale season	clim-v1
+PLW	10	22	29	115	11.9	4	4	true	false	Ideal	clim-v1
+PLW	11	23	29	165	11.8	3	3	false	false	Shoulder	clim-v1
+PLW	12	24	30	225	11.7	4	4	false	false	Wet	clim-v1
+PNG	1	23	31	165	12.5	3	3	false	false	Humid	clim-v1
+PNG	2	23	32	175	12.3	3	3	false	false	Humid	clim-v1
+PNG	3	23	32	210	12.2	3	3	false	false	Wet	clim-v1
+PNG	4	23	31	225	12.0	3	3	false	true	Wet	clim-v1
+PNG	5	23	31	195	11.8	3	3	false	false	Wet	clim-v1
+PNG	6	22	30	125	11.7	4	4	true	false	Drier	clim-v1
+PNG	7	22	30	95	11.8	5	4	true	false	Best	clim-v1
+PNG	8	22	30	110	11.9	5	4	true	false	Best	clim-v1
+PNG	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+PNG	10	23	31	215	12.3	3	3	false	false	Wet	clim-v1
+PNG	11	23	31	225	12.4	3	3	false	true	Wet	clim-v1
+PNG	12	23	31	190	12.5	4	4	false	false	Humid	clim-v1
+POL	1	-3	3	45	8.3	2	2	false	false	Winter	clim-v1
+POL	2	-2	5	38	9.9	2	2	false	false	Quiet	clim-v1
+POL	3	1	10	45	11.7	3	3	false	false	Early spring	clim-v1
+POL	4	5	16	48	13.8	4	3	false	false	Spring	clim-v1
+POL	5	10	21	68	15.6	4	4	true	false	Best weather	clim-v1
+POL	6	13	24	78	16.7	5	4	true	false	Summer	clim-v1
+POL	7	15	26	82	16.3	5	5	false	false	Peak season	clim-v1
+POL	8	15	26	72	14.6	5	5	false	false	Peak season	clim-v1
+POL	9	11	21	58	12.6	4	4	true	false	Shoulder	clim-v1
+POL	10	6	15	50	10.5	3	3	true	false	Autumn	clim-v1
+POL	11	2	8	48	8.7	2	2	false	false	Quiet	clim-v1
+POL	12	-1	4	48	7.8	3	3	false	false	Markets	clim-v1
+PRI	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+PRI	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+PRI	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+PRI	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+PRI	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+PRI	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+PRI	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+PRI	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+PRI	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+PRI	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+PRI	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+PRI	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+PRK	1	1	8	48	9.6	3	3	false	false	Crisp	clim-v1
+PRK	2	2	9	52	10.6	3	3	false	false	Winter	clim-v1
+PRK	3	6	14	78	11.8	5	4	true	false	Blossoms	clim-v1
+PRK	4	11	20	105	13.2	5	5	true	false	Ideal	clim-v1
+PRK	5	16	25	125	14.4	4	4	true	false	Ideal	clim-v1
+PRK	6	20	28	180	15.0	3	3	false	false	Rainy	clim-v1
+PRK	7	24	31	195	14.8	4	4	false	true	Hot/humid	clim-v1
+PRK	8	24	32	175	13.8	4	4	false	true	Typhoon risk	clim-v1
+PRK	9	20	28	155	12.4	4	3	false	false	Shoulder	clim-v1
+PRK	10	14	22	105	11.0	5	4	true	false	Best autumn	clim-v1
+PRK	11	8	16	68	9.9	4	4	true	false	Foliage	clim-v1
+PRK	12	3	10	48	9.3	3	3	false	false	Crisp	clim-v1
+PRT	1	6	13	65	9.7	2	2	false	false	Mild	clim-v1
+PRT	2	7	14	55	10.7	2	2	false	false	Quiet	clim-v1
+PRT	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+PRT	4	11	20	45	13.2	4	3	true	false	Ideal	clim-v1
+PRT	5	15	25	30	14.3	4	4	true	false	Ideal	clim-v1
+PRT	6	19	29	15	14.9	5	4	false	false	Warm	clim-v1
+PRT	7	22	32	8	14.7	5	5	false	true	Hot peak	clim-v1
+PRT	8	22	32	10	13.7	5	5	false	true	Hot peak	clim-v1
+PRT	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+PRT	10	15	23	65	11.1	4	3	true	false	Ideal	clim-v1
+PRT	11	11	18	78	9.9	2	2	false	false	Autumn	clim-v1
+PRT	12	7	14	72	9.4	2	2	false	false	Mild	clim-v1
+PRY	1	19	30	95	13.4	4	4	false	false	Warm summer	clim-v1
+PRY	2	18	28	90	12.9	4	4	false	false	Summer	clim-v1
+PRY	3	16	26	105	12.3	4	3	true	false	Ideal	clim-v1
+PRY	4	13	22	95	11.6	4	3	true	false	Autumn	clim-v1
+PRY	5	10	18	85	11.0	3	3	false	false	Crisp	clim-v1
+PRY	6	7	15	70	10.7	2	2	false	false	Winter	clim-v1
+PRY	7	6	14	68	10.8	2	2	false	false	Cool	clim-v1
+PRY	8	8	16	72	11.3	2	2	false	false	Winter	clim-v1
+PRY	9	10	18	78	12.0	3	3	false	false	Spring	clim-v1
+PRY	10	13	22	105	12.7	4	4	true	false	Ideal	clim-v1
+PRY	11	15	25	100	13.3	5	4	true	false	Ideal	clim-v1
+PRY	12	18	28	95	13.6	4	4	false	false	Summer	clim-v1
+PSE	1	7	16	120	10.3	2	2	false	false	Rainy	clim-v1
+PSE	2	8	17	95	11.0	2	2	false	false	Cool	clim-v1
+PSE	3	10	20	65	11.9	4	3	true	false	Wildflowers	clim-v1
+PSE	4	14	25	22	12.9	5	4	true	false	Ideal	clim-v1
+PSE	5	18	29	4	13.8	5	4	true	false	Ideal	clim-v1
+PSE	6	21	32	0	14.2	4	4	false	false	Hot	clim-v1
+PSE	7	23	34	0	14.0	3	4	false	true	Very hot	clim-v1
+PSE	8	23	34	0	13.3	3	4	false	true	Very hot	clim-v1
+PSE	9	22	32	2	12.3	4	4	false	false	Warm	clim-v1
+PSE	10	18	28	25	11.3	5	4	true	false	Ideal	clim-v1
+PSE	11	13	22	65	10.5	3	3	true	false	Mild	clim-v1
+PSE	12	9	17	110	10.1	2	2	false	false	Rainy	clim-v1
+PYF	1	24	30	260	13.1	3	3	false	true	Cyclone risk	clim-v1
+PYF	2	24	30	240	12.7	2	3	false	true	Cyclone risk	clim-v1
+PYF	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+PYF	4	23	30	165	11.7	3	3	false	false	Clearing	clim-v1
+PYF	5	22	29	115	11.3	4	4	true	false	Dry starts	clim-v1
+PYF	6	21	28	85	11.1	5	5	true	false	Ideal dry	clim-v1
+PYF	7	20	27	75	11.2	5	5	true	false	Whale season	clim-v1
+PYF	8	20	27	75	11.5	5	5	true	false	Whale season	clim-v1
+PYF	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+PYF	10	22	29	115	12.5	4	4	true	false	Ideal	clim-v1
+PYF	11	23	29	165	13.0	3	3	false	false	Shoulder	clim-v1
+PYF	12	24	30	225	13.2	4	4	false	false	Wet	clim-v1
+QAT	1	12	22	14	10.7	5	5	true	false	Ideal	clim-v1
+QAT	2	14	25	12	11.3	5	5	true	false	Ideal	clim-v1
+QAT	3	17	29	14	11.9	4	4	true	false	Warm	clim-v1
+QAT	4	22	35	8	12.7	3	3	false	false	Hot	clim-v1
+QAT	5	26	40	2	13.4	2	2	false	false	Extreme	clim-v1
+QAT	6	29	42	0	13.7	1	2	false	true	Extreme	clim-v1
+QAT	7	31	43	0	13.6	1	2	false	true	Extreme	clim-v1
+QAT	8	31	43	0	13.0	1	2	false	true	Extreme	clim-v1
+QAT	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+QAT	10	24	35	2	11.5	3	3	false	false	Warming	clim-v1
+QAT	11	19	29	8	10.9	5	5	true	false	Ideal	clim-v1
+QAT	12	14	24	14	10.6	5	5	true	false	Ideal	clim-v1
+REU	1	24	30	240	13.3	4	4	false	true	Cyclone risk	clim-v1
+REU	2	24	30	225	12.8	3	3	false	true	Cyclone risk	clim-v1
+REU	3	24	30	190	12.3	3	3	false	false	Warm wet	clim-v1
+REU	4	23	29	145	11.6	4	4	true	false	Shoulder	clim-v1
+REU	5	21	27	95	11.1	4	4	true	false	Ideal	clim-v1
+REU	6	20	26	70	10.9	4	4	false	false	Cool dry	clim-v1
+REU	7	19	25	65	11.0	5	4	false	false	Dry	clim-v1
+REU	8	19	25	60	11.4	5	4	false	false	Dry	clim-v1
+REU	9	20	26	65	12.0	5	4	true	false	Ideal	clim-v1
+REU	10	21	27	75	12.6	5	4	true	false	Ideal	clim-v1
+REU	11	23	29	110	13.2	4	4	true	false	Warm	clim-v1
+REU	12	24	30	195	13.4	5	5	false	false	Peak	clim-v1
+ROU	1	-3	3	45	9.0	2	2	false	false	Winter	clim-v1
+ROU	2	-2	5	38	10.3	2	2	false	false	Quiet	clim-v1
+ROU	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+ROU	4	5	16	48	13.5	4	3	false	false	Spring	clim-v1
+ROU	5	10	21	68	14.9	4	4	true	false	Best weather	clim-v1
+ROU	6	13	24	78	15.7	5	4	true	false	Summer	clim-v1
+ROU	7	15	26	82	15.4	5	5	false	false	Peak season	clim-v1
+ROU	8	15	26	72	14.1	5	5	false	false	Peak season	clim-v1
+ROU	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+ROU	10	6	15	50	10.8	3	3	true	false	Autumn	clim-v1
+ROU	11	2	8	48	9.4	2	2	false	false	Quiet	clim-v1
+ROU	12	-1	4	48	8.7	3	3	false	false	Markets	clim-v1
+RUS	1	-6	-1	42	6.7	2	2	false	true	Snow	clim-v1
+RUS	2	-5	0	38	9.0	2	2	false	true	Cold	clim-v1
+RUS	3	-1	6	38	11.6	2	2	false	false	Thaw	clim-v1
+RUS	4	5	14	42	14.5	3	3	false	false	Spring	clim-v1
+RUS	5	11	21	58	17.1	4	3	true	false	Ideal	clim-v1
+RUS	6	15	24	72	18.8	5	4	true	false	Summer	clim-v1
+RUS	7	17	26	78	18.1	5	4	false	false	Warm	clim-v1
+RUS	8	16	25	62	15.6	5	4	false	false	Warm	clim-v1
+RUS	9	11	20	52	12.7	4	3	true	false	Golden	clim-v1
+RUS	10	6	13	46	10.0	3	2	false	false	Autumn	clim-v1
+RUS	11	1	5	48	7.4	2	2	false	false	Chilly	clim-v1
+RUS	12	-4	0	46	5.9	2	2	false	false	Winter	clim-v1
+RWA	1	14	27	55	12.2	4	4	true	false	Calving/dry	clim-v1
+RWA	2	15	28	50	12.2	4	4	true	false	Dry safari	clim-v1
+RWA	3	16	27	95	12.1	3	3	false	false	Rains start	clim-v1
+RWA	4	16	25	195	12.1	2	2	false	true	Long rains	clim-v1
+RWA	5	15	24	135	12.0	2	2	false	false	Green	clim-v1
+RWA	6	13	23	35	12.0	4	4	true	false	Dry safari	clim-v1
+RWA	7	12	22	20	12.0	5	5	true	false	Migration	clim-v1
+RWA	8	12	23	25	12.1	5	5	true	false	Migration	clim-v1
+RWA	9	13	25	30	12.1	5	5	true	false	Dry safari	clim-v1
+RWA	10	14	26	55	12.2	4	4	false	false	Shoulder	clim-v1
+RWA	11	15	25	125	12.2	3	3	false	false	Short rains	clim-v1
+RWA	12	14	26	85	12.2	4	4	false	false	Holiday	clim-v1
+SABA	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+SABA	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+SABA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+SABA	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+SABA	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+SABA	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+SABA	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+SABA	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+SABA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+SABA	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+SABA	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+SABA	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+SAINT_HELENA_ISLAND	1	14	20	95	13.0	4	4	true	false	Mild summer	clim-v1
+SAINT_HELENA_ISLAND	2	15	21	88	12.6	4	4	true	false	Best weather	clim-v1
+SAINT_HELENA_ISLAND	3	14	20	105	12.2	3	3	true	false	Shoulder	clim-v1
+SAINT_HELENA_ISLAND	4	12	18	120	11.8	2	3	false	false	Autumn	clim-v1
+SAINT_HELENA_ISLAND	5	10	16	140	11.4	2	2	false	false	Wet	clim-v1
+SAINT_HELENA_ISLAND	6	9	14	150	11.2	1	2	false	true	Winter gales	clim-v1
+SAINT_HELENA_ISLAND	7	8	14	155	11.3	1	2	false	true	Winter	clim-v1
+SAINT_HELENA_ISLAND	8	8	14	145	11.6	1	2	false	true	Winter	clim-v1
+SAINT_HELENA_ISLAND	9	9	15	125	12.0	2	2	false	false	Spring	clim-v1
+SAINT_HELENA_ISLAND	10	10	16	110	12.5	3	3	false	false	Improving	clim-v1
+SAINT_HELENA_ISLAND	11	11	17	100	12.9	4	4	true	false	Summer	clim-v1
+SAINT_HELENA_ISLAND	12	13	19	95	13.1	4	4	true	false	Mild summer	clim-v1
+SARK	1	2	7	68	8.6	2	2	false	false	Cool	clim-v1
+SARK	2	2	8	52	10.0	2	2	false	false	Quiet	clim-v1
+SARK	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+SARK	4	6	14	48	13.7	4	4	false	false	Blooms	clim-v1
+SARK	5	9	18	56	15.3	4	4	true	false	Ideal	clim-v1
+SARK	6	12	21	58	16.2	5	5	true	false	Long days	clim-v1
+SARK	7	14	23	55	15.9	5	5	false	false	Peak	clim-v1
+SARK	8	14	23	60	14.4	5	5	false	false	Peak	clim-v1
+SARK	9	12	20	58	12.5	4	4	true	false	Shoulder	clim-v1
+SARK	10	9	15	72	10.7	3	3	false	false	Autumn	clim-v1
+SARK	11	5	11	74	9.0	2	2	false	false	Rainy	clim-v1
+SARK	12	3	8	72	8.2	3	3	false	false	Festive	clim-v1
+SAU	1	12	22	14	10.8	5	5	true	false	Ideal	clim-v1
+SAU	2	14	25	12	11.3	5	5	true	false	Ideal	clim-v1
+SAU	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+SAU	4	22	35	8	12.7	3	3	false	false	Hot	clim-v1
+SAU	5	26	40	2	13.3	2	2	false	false	Extreme	clim-v1
+SAU	6	29	42	0	13.6	1	2	false	true	Extreme	clim-v1
+SAU	7	31	43	0	13.5	1	2	false	true	Extreme	clim-v1
+SAU	8	31	43	0	13.0	1	2	false	true	Extreme	clim-v1
+SAU	9	28	40	0	12.3	2	2	false	false	Very hot	clim-v1
+SAU	10	24	35	2	11.5	3	3	false	false	Warming	clim-v1
+SAU	11	19	29	8	10.9	5	5	true	false	Ideal	clim-v1
+SAU	12	14	24	14	10.6	5	5	true	false	Ideal	clim-v1
+SCOTLAND	1	2	7	68	7.5	2	2	false	false	Cool	clim-v1
+SCOTLAND	2	2	8	52	9.4	2	2	false	false	Quiet	clim-v1
+SCOTLAND	3	4	11	52	11.6	3	3	false	false	Spring	clim-v1
+SCOTLAND	4	6	14	48	14.1	4	4	false	false	Blooms	clim-v1
+SCOTLAND	5	9	18	56	16.4	4	4	true	false	Ideal	clim-v1
+SCOTLAND	6	12	21	58	17.7	5	5	true	false	Long days	clim-v1
+SCOTLAND	7	14	23	55	17.1	5	5	false	false	Peak	clim-v1
+SCOTLAND	8	14	23	60	15.1	5	5	false	false	Peak	clim-v1
+SCOTLAND	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+SCOTLAND	10	9	15	72	10.2	3	3	false	false	Autumn	clim-v1
+SCOTLAND	11	5	11	74	8.0	2	2	false	false	Rainy	clim-v1
+SCOTLAND	12	3	8	72	6.9	3	3	false	false	Festive	clim-v1
+SDN	1	17	33	1	11.3	4	3	true	false	Dry/dusty	clim-v1
+SDN	2	20	36	1	11.6	4	3	true	false	Dry	clim-v1
+SDN	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+SDN	4	26	41	12	12.5	2	2	false	true	Extreme	clim-v1
+SDN	5	27	40	42	12.8	2	2	false	true	Hot/rains	clim-v1
+SDN	6	25	36	95	13.0	1	2	false	false	Rains	clim-v1
+SDN	7	23	32	175	13.0	1	2	false	true	Peak rain	clim-v1
+SDN	8	22	30	210	12.6	1	2	false	true	Peak rain	clim-v1
+SDN	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+SDN	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+SDN	11	19	35	2	11.4	4	3	true	false	Ideal	clim-v1
+SDN	12	17	33	1	11.2	5	4	true	false	Ideal	clim-v1
+SEN	1	17	33	1	11.4	4	3	true	false	Dry/dusty	clim-v1
+SEN	2	20	36	1	11.7	4	3	true	false	Dry	clim-v1
+SEN	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+SEN	4	26	41	12	12.4	2	2	false	true	Extreme	clim-v1
+SEN	5	27	40	42	12.8	2	2	false	true	Hot/rains	clim-v1
+SEN	6	25	36	95	13.0	1	2	false	false	Rains	clim-v1
+SEN	7	23	32	175	12.9	1	2	false	true	Peak rain	clim-v1
+SEN	8	22	30	210	12.6	1	2	false	true	Peak rain	clim-v1
+SEN	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+SEN	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+SEN	11	19	35	2	11.4	4	3	true	false	Ideal	clim-v1
+SEN	12	17	33	1	11.3	5	4	true	false	Ideal	clim-v1
+SGP	1	23	31	165	12.0	3	3	false	false	Humid	clim-v1
+SGP	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+SGP	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+SGP	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+SGP	5	23	31	195	12.2	3	3	false	false	Wet	clim-v1
+SGP	6	22	30	125	12.2	4	4	true	false	Drier	clim-v1
+SGP	7	22	30	95	12.2	5	4	true	false	Best	clim-v1
+SGP	8	22	30	110	12.2	5	4	true	false	Best	clim-v1
+SGP	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+SGP	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+SGP	11	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+SGP	12	23	31	190	12.0	4	4	false	false	Humid	clim-v1
+SGS	1	3	8	105	16.6	4	5	true	false	Austral summer	clim-v1
+SGS	2	3	8	110	14.8	4	5	true	false	Whales/chicks	clim-v1
+SGS	3	2	7	115	12.7	3	4	true	false	Late summer	clim-v1
+SGS	4	0	5	120	10.4	1	3	false	false	Freeze	clim-v1
+SGS	5	-2	2	115	8.4	1	3	false	false	Winter	clim-v1
+SGS	6	-3	1	110	7.3	1	3	false	true	Midwinter	clim-v1
+SGS	7	-4	0	105	7.8	1	3	false	true	Winter	clim-v1
+SGS	8	-4	0	100	9.5	1	3	false	true	Winter	clim-v1
+SGS	9	-3	1	95	11.8	1	3	false	false	Early thaw	clim-v1
+SGS	10	-1	4	95	14.0	2	4	false	false	Expedition	clim-v1
+SGS	11	0	5	95	16.1	4	5	true	false	Penguins	clim-v1
+SGS	12	2	7	100	17.2	5	5	true	false	Austral summer	clim-v1
+SHN	1	14	20	95	13.0	4	4	true	false	Mild summer	clim-v1
+SHN	2	15	21	88	12.6	4	4	true	false	Best weather	clim-v1
+SHN	3	14	20	105	12.2	3	3	true	false	Shoulder	clim-v1
+SHN	4	12	18	120	11.8	2	3	false	false	Autumn	clim-v1
+SHN	5	10	16	140	11.4	2	2	false	false	Wet	clim-v1
+SHN	6	9	14	150	11.2	1	2	false	true	Winter gales	clim-v1
+SHN	7	8	14	155	11.3	1	2	false	true	Winter	clim-v1
+SHN	8	8	14	145	11.6	1	2	false	true	Winter	clim-v1
+SHN	9	9	15	125	12.0	2	2	false	false	Spring	clim-v1
+SHN	10	10	16	110	12.5	3	3	false	false	Improving	clim-v1
+SHN	11	11	17	100	12.9	4	4	true	false	Summer	clim-v1
+SHN	12	13	19	95	13.1	4	4	true	false	Mild summer	clim-v1
+SINT_EUSTATIUS	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+SINT_EUSTATIUS	2	22	29	42	11.6	5	5	true	false	Dry peak	clim-v1
+SINT_EUSTATIUS	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+SINT_EUSTATIUS	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+SINT_EUSTATIUS	5	24	31	115	12.9	3	3	false	false	Warm	clim-v1
+SINT_EUSTATIUS	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+SINT_EUSTATIUS	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+SINT_EUSTATIUS	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+SINT_EUSTATIUS	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+SINT_EUSTATIUS	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+SINT_EUSTATIUS	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+SINT_EUSTATIUS	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+SJM	1	-18	-12	18	0.0	1	3	false	true	Polar night	clim-v1
+SJM	2	-19	-13	16	0.0	2	3	false	false	Polar night	clim-v1
+SJM	3	-18	-12	16	10.7	3	4	true	false	Blue light	clim-v1
+SJM	4	-13	-7	10	20.1	4	4	true	false	Bright snow	clim-v1
+SJM	5	-5	-1	9	24.0	3	4	false	false	Spring ice	clim-v1
+SJM	6	1	5	12	24.0	4	5	false	false	Midnight sun	clim-v1
+SJM	7	5	9	18	24.0	5	5	true	false	Fjord sail	clim-v1
+SJM	8	4	8	24	24.0	5	5	true	false	Fjord sail	clim-v1
+SJM	9	-1	2	22	14.0	3	4	false	false	Shoulder	clim-v1
+SJM	10	-7	-3	16	5.6	1	3	false	false	Freezing	clim-v1
+SJM	11	-12	-8	20	0.0	1	3	false	true	Polar night	clim-v1
+SJM	12	-16	-11	18	0.0	1	3	false	true	Polar night	clim-v1
+SLB	1	24	30	260	12.5	3	3	false	true	Cyclone risk	clim-v1
+SLB	2	24	30	240	12.4	2	3	false	true	Cyclone risk	clim-v1
+SLB	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+SLB	4	23	30	165	11.9	3	3	false	false	Clearing	clim-v1
+SLB	5	22	29	115	11.8	4	4	true	false	Dry starts	clim-v1
+SLB	6	21	28	85	11.7	5	5	true	false	Ideal dry	clim-v1
+SLB	7	20	27	75	11.7	5	5	true	false	Whale season	clim-v1
+SLB	8	20	27	75	11.9	5	5	true	false	Whale season	clim-v1
+SLB	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+SLB	10	22	29	115	12.3	4	4	true	false	Ideal	clim-v1
+SLB	11	23	29	165	12.5	3	3	false	false	Shoulder	clim-v1
+SLB	12	24	30	225	12.6	4	4	false	false	Wet	clim-v1
+SLE	1	17	33	1	11.7	4	3	true	false	Dry/dusty	clim-v1
+SLE	2	20	36	1	11.8	4	3	true	false	Dry	clim-v1
+SLE	3	23	39	2	12.1	3	3	false	false	Hot	clim-v1
+SLE	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+SLE	5	27	40	42	12.5	2	2	false	true	Hot/rains	clim-v1
+SLE	6	25	36	95	12.6	1	2	false	false	Rains	clim-v1
+SLE	7	23	32	175	12.6	1	2	false	true	Peak rain	clim-v1
+SLE	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+SLE	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+SLE	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+SLE	11	19	35	2	11.7	4	3	true	false	Ideal	clim-v1
+SLE	12	17	33	1	11.6	5	4	true	false	Ideal	clim-v1
+SLV	1	18	29	18	11.4	5	5	true	false	Dry ideal	clim-v1
+SLV	2	19	30	12	11.7	5	5	true	false	Dry ideal	clim-v1
+SLV	3	20	31	18	12.0	5	5	true	false	Dry peak	clim-v1
+SLV	4	21	32	55	12.4	4	4	true	false	Shoulder	clim-v1
+SLV	5	21	31	185	12.8	2	2	false	false	Green starts	clim-v1
+SLV	6	20	29	225	12.9	3	3	false	false	Wet	clim-v1
+SLV	7	20	29	165	12.9	4	3	false	false	Dry dip	clim-v1
+SLV	8	20	29	195	12.6	3	3	false	false	Wet	clim-v1
+SLV	9	20	28	255	12.2	1	2	false	true	Peak rain	clim-v1
+SLV	10	20	28	235	11.8	1	2	false	true	Heavy rain	clim-v1
+SLV	11	19	28	95	11.5	3	3	false	false	Clearing	clim-v1
+SLV	12	18	28	28	11.3	5	5	true	false	Dry peak	clim-v1
+SMR	1	6	13	65	9.2	2	2	false	false	Mild	clim-v1
+SMR	2	7	14	55	10.4	2	2	false	false	Quiet	clim-v1
+SMR	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+SMR	4	11	20	45	13.4	4	3	true	false	Ideal	clim-v1
+SMR	5	15	25	30	14.7	4	4	true	false	Ideal	clim-v1
+SMR	6	19	29	15	15.5	5	4	false	false	Warm	clim-v1
+SMR	7	22	32	8	15.2	5	5	false	true	Hot peak	clim-v1
+SMR	8	22	32	10	14.0	5	5	false	true	Hot peak	clim-v1
+SMR	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+SMR	10	15	23	65	10.9	4	3	true	false	Ideal	clim-v1
+SMR	11	11	18	78	9.6	2	2	false	false	Autumn	clim-v1
+SMR	12	7	14	72	8.9	2	2	false	false	Mild	clim-v1
+SOM	1	12	22	14	12.0	5	5	true	false	Ideal	clim-v1
+SOM	2	14	25	12	12.0	5	5	true	false	Ideal	clim-v1
+SOM	3	17	29	14	12.1	4	4	true	false	Warm	clim-v1
+SOM	4	22	35	8	12.2	3	3	false	false	Hot	clim-v1
+SOM	5	26	40	2	12.2	2	2	false	false	Extreme	clim-v1
+SOM	6	29	42	0	12.3	1	2	false	true	Extreme	clim-v1
+SOM	7	31	43	0	12.2	1	2	false	true	Extreme	clim-v1
+SOM	8	31	43	0	12.2	1	2	false	true	Extreme	clim-v1
+SOM	9	28	40	0	12.1	2	2	false	false	Very hot	clim-v1
+SOM	10	24	35	2	12.1	3	3	false	false	Warming	clim-v1
+SOM	11	19	29	8	12.0	5	5	true	false	Ideal	clim-v1
+SOM	12	14	24	14	12.0	5	5	true	false	Ideal	clim-v1
+SOMALILAND	1	12	22	14	11.6	5	5	true	false	Ideal	clim-v1
+SOMALILAND	2	14	25	12	11.8	5	5	true	false	Ideal	clim-v1
+SOMALILAND	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+SOMALILAND	4	22	35	8	12.3	3	3	false	false	Hot	clim-v1
+SOMALILAND	5	26	40	2	12.6	2	2	false	false	Extreme	clim-v1
+SOMALILAND	6	29	42	0	12.7	1	2	false	true	Extreme	clim-v1
+SOMALILAND	7	31	43	0	12.6	1	2	false	true	Extreme	clim-v1
+SOMALILAND	8	31	43	0	12.4	1	2	false	true	Extreme	clim-v1
+SOMALILAND	9	28	40	0	12.2	2	2	false	false	Very hot	clim-v1
+SOMALILAND	10	24	35	2	11.9	3	3	false	false	Warming	clim-v1
+SOMALILAND	11	19	29	8	11.7	5	5	true	false	Ideal	clim-v1
+SOMALILAND	12	14	24	14	11.6	5	5	true	false	Ideal	clim-v1
+SOUTH_OSSETIA	1	-6	-1	42	9.4	2	2	false	true	Snow	clim-v1
+SOUTH_OSSETIA	2	-5	0	38	10.5	2	2	false	true	Cold	clim-v1
+SOUTH_OSSETIA	3	-1	6	38	11.8	2	2	false	false	Thaw	clim-v1
+SOUTH_OSSETIA	4	5	14	42	13.3	3	3	false	false	Spring	clim-v1
+SOUTH_OSSETIA	5	11	21	58	14.6	4	3	true	false	Ideal	clim-v1
+SOUTH_OSSETIA	6	15	24	72	15.2	5	4	true	false	Summer	clim-v1
+SOUTH_OSSETIA	7	17	26	78	15.0	5	4	false	false	Warm	clim-v1
+SOUTH_OSSETIA	8	16	25	62	13.9	5	4	false	false	Warm	clim-v1
+SOUTH_OSSETIA	9	11	20	52	12.4	4	3	true	false	Golden	clim-v1
+SOUTH_OSSETIA	10	6	13	46	11.0	3	2	false	false	Autumn	clim-v1
+SOUTH_OSSETIA	11	1	5	48	9.7	2	2	false	false	Chilly	clim-v1
+SOUTH_OSSETIA	12	-4	0	46	9.1	2	2	false	false	Winter	clim-v1
+SPM	1	-1	4	150	8.9	1	2	false	true	Stormy	clim-v1
+SPM	2	-1	4	120	10.2	1	2	false	false	Stormy	clim-v1
+SPM	3	0	5	125	11.8	2	3	false	false	Windy	clim-v1
+SPM	4	2	7	95	13.5	3	3	false	false	Shoulder	clim-v1
+SPM	5	5	10	85	15.0	4	4	false	false	Puffins	clim-v1
+SPM	6	8	13	80	15.9	5	5	true	false	Bright	clim-v1
+SPM	7	10	15	88	15.5	5	5	true	false	Peak	clim-v1
+SPM	8	10	15	105	14.2	5	5	true	false	Peak	clim-v1
+SPM	9	8	12	135	12.5	4	4	false	false	Shoulder	clim-v1
+SPM	10	5	9	155	10.8	2	3	false	false	Storms	clim-v1
+SPM	11	2	6	155	9.3	1	2	false	true	Dark	clim-v1
+SPM	12	0	5	160	8.5	1	2	false	true	Gales	clim-v1
+SRB	1	-3	3	45	9.3	2	2	false	false	Winter	clim-v1
+SRB	2	-2	5	38	10.4	2	2	false	false	Quiet	clim-v1
+SRB	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+SRB	4	5	16	48	13.4	4	3	false	false	Spring	clim-v1
+SRB	5	10	21	68	14.7	4	4	true	false	Best weather	clim-v1
+SRB	6	13	24	78	15.4	5	4	true	false	Summer	clim-v1
+SRB	7	15	26	82	15.1	5	5	false	false	Peak season	clim-v1
+SRB	8	15	26	72	14.0	5	5	false	false	Peak season	clim-v1
+SRB	9	11	21	58	12.4	4	4	true	false	Shoulder	clim-v1
+SRB	10	6	15	50	10.9	3	3	true	false	Autumn	clim-v1
+SRB	11	2	8	48	9.6	2	2	false	false	Quiet	clim-v1
+SRB	12	-1	4	48	8.9	3	3	false	false	Markets	clim-v1
+SSD	1	17	33	1	11.7	4	3	true	false	Dry/dusty	clim-v1
+SSD	2	20	36	1	11.9	4	3	true	false	Dry	clim-v1
+SSD	3	23	39	2	12.1	3	3	false	false	Hot	clim-v1
+SSD	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+SSD	5	27	40	42	12.5	2	2	false	true	Hot/rains	clim-v1
+SSD	6	25	36	95	12.6	1	2	false	false	Rains	clim-v1
+SSD	7	23	32	175	12.5	1	2	false	true	Peak rain	clim-v1
+SSD	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+SSD	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+SSD	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+SSD	11	19	35	2	11.8	4	3	true	false	Ideal	clim-v1
+SSD	12	17	33	1	11.7	5	4	true	false	Ideal	clim-v1
+STP	1	23	31	165	12.1	3	3	false	false	Humid	clim-v1
+STP	2	23	32	175	12.1	3	3	false	false	Humid	clim-v1
+STP	3	23	32	210	12.1	3	3	false	false	Wet	clim-v1
+STP	4	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+STP	5	23	31	195	12.1	3	3	false	false	Wet	clim-v1
+STP	6	22	30	125	12.1	4	4	true	false	Drier	clim-v1
+STP	7	22	30	95	12.1	5	4	true	false	Best	clim-v1
+STP	8	22	30	110	12.1	5	4	true	false	Best	clim-v1
+STP	9	22	31	165	12.1	4	3	false	false	Shoulder	clim-v1
+STP	10	23	31	215	12.1	3	3	false	false	Wet	clim-v1
+STP	11	23	31	225	12.1	3	3	false	true	Wet	clim-v1
+STP	12	23	31	190	12.1	4	4	false	false	Humid	clim-v1
+SUR	1	23	31	220	11.9	3	3	false	false	High water	clim-v1
+SUR	2	23	31	210	12.0	3	3	false	false	High water	clim-v1
+SUR	3	23	31	240	12.1	3	3	false	true	Peak rain	clim-v1
+SUR	4	23	31	245	12.2	3	3	false	true	Peak rain	clim-v1
+SUR	5	22	30	195	12.3	3	3	false	false	Flooded forest	clim-v1
+SUR	6	21	30	130	12.3	4	4	true	false	Drier	clim-v1
+SUR	7	21	30	95	12.3	4	4	true	false	Best trails	clim-v1
+SUR	8	21	31	75	12.2	4	4	true	false	Best trails	clim-v1
+SUR	9	22	32	85	12.1	4	3	true	false	Warm dry	clim-v1
+SUR	10	23	32	115	12.0	3	3	false	false	Shoulder	clim-v1
+SUR	11	23	31	145	11.9	3	3	false	false	Warm	clim-v1
+SUR	12	23	31	195	11.9	3	3	false	false	Wet	clim-v1
+SVALBARD	1	-18	-12	18	0.0	1	3	false	true	Polar night	clim-v1
+SVALBARD	2	-19	-13	16	0.0	2	3	false	false	Polar night	clim-v1
+SVALBARD	3	-18	-12	16	10.7	3	4	true	false	Blue light	clim-v1
+SVALBARD	4	-13	-7	10	20.0	4	4	true	false	Bright snow	clim-v1
+SVALBARD	5	-5	-1	9	24.0	3	4	false	false	Spring ice	clim-v1
+SVALBARD	6	1	5	12	24.0	4	5	false	false	Midnight sun	clim-v1
+SVALBARD	7	5	9	18	24.0	5	5	true	false	Fjord sail	clim-v1
+SVALBARD	8	4	8	24	24.0	5	5	true	false	Fjord sail	clim-v1
+SVALBARD	9	-1	2	22	14.0	3	4	false	false	Shoulder	clim-v1
+SVALBARD	10	-7	-3	16	5.7	1	3	false	false	Freezing	clim-v1
+SVALBARD	11	-12	-8	20	0.0	1	3	false	true	Polar night	clim-v1
+SVALBARD	12	-16	-11	18	0.0	1	3	false	true	Polar night	clim-v1
+SVK	1	-3	3	45	8.7	2	2	false	false	Winter	clim-v1
+SVK	2	-2	5	38	10.1	2	2	false	false	Quiet	clim-v1
+SVK	3	1	10	45	11.7	3	3	false	false	Early spring	clim-v1
+SVK	4	5	16	48	13.6	4	3	false	false	Spring	clim-v1
+SVK	5	10	21	68	15.2	4	4	true	false	Best weather	clim-v1
+SVK	6	13	24	78	16.1	5	4	true	false	Summer	clim-v1
+SVK	7	15	26	82	15.8	5	5	false	false	Peak season	clim-v1
+SVK	8	15	26	72	14.3	5	5	false	false	Peak season	clim-v1
+SVK	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+SVK	10	6	15	50	10.7	3	3	true	false	Autumn	clim-v1
+SVK	11	2	8	48	9.1	2	2	false	false	Quiet	clim-v1
+SVK	12	-1	4	48	8.3	3	3	false	false	Markets	clim-v1
+SVN	1	-3	3	45	9.0	2	2	false	false	Winter	clim-v1
+SVN	2	-2	5	38	10.3	2	2	false	false	Quiet	clim-v1
+SVN	3	1	10	45	11.8	3	3	false	false	Early spring	clim-v1
+SVN	4	5	16	48	13.5	4	3	false	false	Spring	clim-v1
+SVN	5	10	21	68	14.9	4	4	true	false	Best weather	clim-v1
+SVN	6	13	24	78	15.7	5	4	true	false	Summer	clim-v1
+SVN	7	15	26	82	15.4	5	5	false	false	Peak season	clim-v1
+SVN	8	15	26	72	14.1	5	5	false	false	Peak season	clim-v1
+SVN	9	11	21	58	12.5	4	4	true	false	Shoulder	clim-v1
+SVN	10	6	15	50	10.8	3	3	true	false	Autumn	clim-v1
+SVN	11	2	8	48	9.4	2	2	false	false	Quiet	clim-v1
+SVN	12	-1	4	48	8.6	3	3	false	false	Markets	clim-v1
+SWE	1	-6	-1	48	6.0	2	3	false	true	Cold/snow	clim-v1
+SWE	2	-6	0	36	8.7	2	3	false	false	Winter	clim-v1
+SWE	3	-3	3	36	11.5	3	3	false	false	Late winter	clim-v1
+SWE	4	2	9	34	14.7	3	3	false	false	Thaw	clim-v1
+SWE	5	7	15	42	17.7	4	4	false	false	Spring	clim-v1
+SWE	6	11	20	60	19.8	5	5	true	false	Long light	clim-v1
+SWE	7	14	22	74	18.8	5	5	true	false	Warm peak	clim-v1
+SWE	8	13	21	72	16.0	5	5	true	false	Ideal	clim-v1
+SWE	9	9	16	60	12.8	4	4	false	false	Foliage	clim-v1
+SWE	10	4	10	62	9.8	3	3	false	false	Autumn	clim-v1
+SWE	11	0	4	58	6.8	2	3	false	false	Dark	clim-v1
+SWE	12	-4	1	52	5.1	2	3	false	true	Winter	clim-v1
+SWZ	1	18	30	135	13.6	3	3	false	true	Wet/lush	clim-v1
+SWZ	2	18	29	120	13.0	3	3	false	true	Wet	clim-v1
+SWZ	3	16	28	85	12.3	3	3	false	false	Clearing	clim-v1
+SWZ	4	13	26	32	11.5	4	3	false	false	Shoulder	clim-v1
+SWZ	5	9	23	8	10.8	4	4	true	false	Dry starts	clim-v1
+SWZ	6	6	21	2	10.5	5	5	true	false	Dry safari	clim-v1
+SWZ	7	6	21	2	10.6	5	5	true	false	Peak game	clim-v1
+SWZ	8	9	24	3	11.2	5	5	true	false	Peak game	clim-v1
+SWZ	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+SWZ	10	16	30	32	12.8	4	4	true	false	Hot dry	clim-v1
+SWZ	11	18	30	78	13.5	3	3	false	false	Rains start	clim-v1
+SWZ	12	18	30	125	13.8	3	4	false	false	Green	clim-v1
+SXM	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+SXM	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+SXM	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+SXM	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+SXM	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+SXM	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+SXM	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+SXM	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+SXM	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+SXM	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+SXM	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+SXM	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+SYC	1	24	30	240	12.4	4	4	false	true	Cyclone risk	clim-v1
+SYC	2	24	30	225	12.3	3	3	false	true	Cyclone risk	clim-v1
+SYC	3	24	30	190	12.1	3	3	false	false	Warm wet	clim-v1
+SYC	4	23	29	145	12.0	4	4	true	false	Shoulder	clim-v1
+SYC	5	21	27	95	11.9	4	4	true	false	Ideal	clim-v1
+SYC	6	20	26	70	11.9	4	4	false	false	Cool dry	clim-v1
+SYC	7	19	25	65	11.9	5	4	false	false	Dry	clim-v1
+SYC	8	19	25	60	12.0	5	4	false	false	Dry	clim-v1
+SYC	9	20	26	65	12.1	5	4	true	false	Ideal	clim-v1
+SYC	10	21	27	75	12.2	5	4	true	false	Ideal	clim-v1
+SYC	11	23	29	110	12.3	4	4	true	false	Warm	clim-v1
+SYC	12	24	30	195	12.4	5	5	false	false	Peak	clim-v1
+SYR	1	7	16	120	10.1	2	2	false	false	Rainy	clim-v1
+SYR	2	8	17	95	10.9	2	2	false	false	Cool	clim-v1
+SYR	3	10	20	65	11.9	4	3	true	false	Wildflowers	clim-v1
+SYR	4	14	25	22	13.0	5	4	true	false	Ideal	clim-v1
+SYR	5	18	29	4	14.0	5	4	true	false	Ideal	clim-v1
+SYR	6	21	32	0	14.5	4	4	false	false	Hot	clim-v1
+SYR	7	23	34	0	14.3	3	4	false	true	Very hot	clim-v1
+SYR	8	23	34	0	13.5	3	4	false	true	Very hot	clim-v1
+SYR	9	22	32	2	12.3	4	4	false	false	Warm	clim-v1
+SYR	10	18	28	25	11.2	5	4	true	false	Ideal	clim-v1
+SYR	11	13	22	65	10.3	3	3	true	false	Mild	clim-v1
+SYR	12	9	17	110	9.8	2	2	false	false	Rainy	clim-v1
+TCA	1	22	29	55	10.9	5	5	true	false	Dry peak	clim-v1
+TCA	2	22	29	42	11.4	5	5	true	false	Dry peak	clim-v1
+TCA	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+TCA	4	23	30	65	12.6	4	4	true	false	Shoulder	clim-v1
+TCA	5	24	31	115	13.2	3	3	false	false	Warm	clim-v1
+TCA	6	25	31	105	13.5	3	3	false	false	Humid	clim-v1
+TCA	7	25	31	95	13.3	4	3	false	false	Warm	clim-v1
+TCA	8	25	32	125	12.9	3	3	false	true	Storm risk	clim-v1
+TCA	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+TCA	10	25	31	165	11.6	2	2	false	true	Hurricane risk	clim-v1
+TCA	11	24	30	115	11.1	3	3	false	false	Clearing	clim-v1
+TCA	12	23	29	72	10.8	5	5	true	false	Dry peak	clim-v1
+TCD	1	17	33	1	11.3	4	3	true	false	Dry/dusty	clim-v1
+TCD	2	20	36	1	11.6	4	3	true	false	Dry	clim-v1
+TCD	3	23	39	2	12.0	3	3	false	false	Hot	clim-v1
+TCD	4	26	41	12	12.5	2	2	false	true	Extreme	clim-v1
+TCD	5	27	40	42	12.8	2	2	false	true	Hot/rains	clim-v1
+TCD	6	25	36	95	13.0	1	2	false	false	Rains	clim-v1
+TCD	7	23	32	175	13.0	1	2	false	true	Peak rain	clim-v1
+TCD	8	22	30	210	12.6	1	2	false	true	Peak rain	clim-v1
+TCD	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+TCD	10	22	35	28	11.8	2	2	false	false	Warm	clim-v1
+TCD	11	19	35	2	11.4	4	3	true	false	Ideal	clim-v1
+TCD	12	17	33	1	11.2	5	4	true	false	Ideal	clim-v1
+TGO	1	17	33	1	11.7	4	3	true	false	Dry/dusty	clim-v1
+TGO	2	20	36	1	11.8	4	3	true	false	Dry	clim-v1
+TGO	3	23	39	2	12.1	3	3	false	false	Hot	clim-v1
+TGO	4	26	41	12	12.3	2	2	false	true	Extreme	clim-v1
+TGO	5	27	40	42	12.5	2	2	false	true	Hot/rains	clim-v1
+TGO	6	25	36	95	12.6	1	2	false	false	Rains	clim-v1
+TGO	7	23	32	175	12.6	1	2	false	true	Peak rain	clim-v1
+TGO	8	22	30	210	12.4	1	2	false	true	Peak rain	clim-v1
+TGO	9	22	32	125	12.2	1	2	false	false	Green	clim-v1
+TGO	10	22	35	28	11.9	2	2	false	false	Warm	clim-v1
+TGO	11	19	35	2	11.7	4	3	true	false	Ideal	clim-v1
+TGO	12	17	33	1	11.6	5	4	true	false	Ideal	clim-v1
+THA	1	22	31	15	11.4	5	5	true	false	Dry peak	clim-v1
+THA	2	23	32	25	11.7	5	4	true	false	Dry ideal	clim-v1
+THA	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+THA	4	25	35	85	12.4	3	3	false	false	Very hot	clim-v1
+THA	5	25	34	195	12.7	2	2	false	false	Wet starts	clim-v1
+THA	6	25	33	185	12.9	2	2	false	false	Monsoon	clim-v1
+THA	7	24	32	205	12.8	3	3	false	false	Monsoon	clim-v1
+THA	8	24	32	220	12.6	3	3	false	false	Monsoon	clim-v1
+THA	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+THA	10	24	32	230	11.8	3	3	false	true	Heavy rain	clim-v1
+THA	11	23	31	75	11.5	4	4	true	false	Cooling	clim-v1
+THA	12	22	31	18	11.4	5	5	true	false	Dry peak	clim-v1
+TJK	1	-6	3	42	9.7	1	2	false	false	Cold	clim-v1
+TJK	2	-4	6	44	10.7	1	2	false	false	Cold	clim-v1
+TJK	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+TJK	4	10	21	52	13.2	4	3	true	false	Ideal	clim-v1
+TJK	5	15	27	32	14.3	5	4	true	false	Ideal	clim-v1
+TJK	6	20	33	12	14.9	4	3	false	false	Hot	clim-v1
+TJK	7	22	35	6	14.6	3	3	false	true	Very hot	clim-v1
+TJK	8	20	34	4	13.7	3	3	false	true	Very hot	clim-v1
+TJK	9	14	28	8	12.4	5	4	true	false	Ideal	clim-v1
+TJK	10	7	19	22	11.1	4	3	true	false	Autumn	clim-v1
+TJK	11	1	11	36	10.0	2	2	false	false	Cool	clim-v1
+TJK	12	-4	5	42	9.5	1	2	false	false	Cold	clim-v1
+TKL	1	24	30	260	12.6	3	3	false	true	Cyclone risk	clim-v1
+TKL	2	24	30	240	12.4	2	3	false	true	Cyclone risk	clim-v1
+TKL	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+TKL	4	23	30	165	11.9	3	3	false	false	Clearing	clim-v1
+TKL	5	22	29	115	11.7	4	4	true	false	Dry starts	clim-v1
+TKL	6	21	28	85	11.6	5	5	true	false	Ideal dry	clim-v1
+TKL	7	20	27	75	11.7	5	5	true	false	Whale season	clim-v1
+TKL	8	20	27	75	11.8	5	5	true	false	Whale season	clim-v1
+TKL	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+TKL	10	22	29	115	12.3	4	4	true	false	Ideal	clim-v1
+TKL	11	23	29	165	12.5	3	3	false	false	Shoulder	clim-v1
+TKL	12	24	30	225	12.6	4	4	false	false	Wet	clim-v1
+TKM	1	-6	3	42	9.7	1	2	false	false	Cold	clim-v1
+TKM	2	-4	6	44	10.7	1	2	false	false	Cold	clim-v1
+TKM	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+TKM	4	10	21	52	13.2	4	3	true	false	Ideal	clim-v1
+TKM	5	15	27	32	14.3	5	4	true	false	Ideal	clim-v1
+TKM	6	20	33	12	14.9	4	3	false	false	Hot	clim-v1
+TKM	7	22	35	6	14.6	3	3	false	true	Very hot	clim-v1
+TKM	8	20	34	4	13.7	3	3	false	true	Very hot	clim-v1
+TKM	9	14	28	8	12.4	5	4	true	false	Ideal	clim-v1
+TKM	10	7	19	22	11.1	4	3	true	false	Autumn	clim-v1
+TKM	11	1	11	36	10.0	2	2	false	false	Cool	clim-v1
+TKM	12	-4	5	42	9.4	1	2	false	false	Cold	clim-v1
+TLS	1	22	31	15	12.6	5	5	true	false	Dry peak	clim-v1
+TLS	2	23	32	25	12.4	5	4	true	false	Dry ideal	clim-v1
+TLS	3	24	34	40	12.2	4	3	false	false	Hot	clim-v1
+TLS	4	25	35	85	11.9	3	3	false	false	Very hot	clim-v1
+TLS	5	25	34	195	11.7	2	2	false	false	Wet starts	clim-v1
+TLS	6	25	33	185	11.6	2	2	false	false	Monsoon	clim-v1
+TLS	7	24	32	205	11.6	3	3	false	false	Monsoon	clim-v1
+TLS	8	24	32	220	11.8	3	3	false	false	Monsoon	clim-v1
+TLS	9	24	32	290	12.1	2	2	false	true	Peak rain	clim-v1
+TLS	10	24	32	230	12.3	3	3	false	true	Heavy rain	clim-v1
+TLS	11	23	31	75	12.5	4	4	true	false	Cooling	clim-v1
+TLS	12	22	31	18	12.6	5	5	true	false	Dry peak	clim-v1
+TON	1	24	30	260	13.3	3	3	false	true	Cyclone risk	clim-v1
+TON	2	24	30	240	12.8	2	3	false	true	Cyclone risk	clim-v1
+TON	3	24	30	245	12.3	2	3	false	false	Humid	clim-v1
+TON	4	23	30	165	11.6	3	3	false	false	Clearing	clim-v1
+TON	5	22	29	115	11.1	4	4	true	false	Dry starts	clim-v1
+TON	6	21	28	85	10.9	5	5	true	false	Ideal dry	clim-v1
+TON	7	20	27	75	11.0	5	5	true	false	Whale season	clim-v1
+TON	8	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+TON	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+TON	10	22	29	115	12.6	4	4	true	false	Ideal	clim-v1
+TON	11	23	29	165	13.2	3	3	false	false	Shoulder	clim-v1
+TON	12	24	30	225	13.4	4	4	false	false	Wet	clim-v1
+TRANSNISTRIA	1	-6	-1	42	8.9	2	2	false	true	Snow	clim-v1
+TRANSNISTRIA	2	-5	0	38	10.2	2	2	false	true	Cold	clim-v1
+TRANSNISTRIA	3	-1	6	38	11.8	2	2	false	false	Thaw	clim-v1
+TRANSNISTRIA	4	5	14	42	13.5	3	3	false	false	Spring	clim-v1
+TRANSNISTRIA	5	11	21	58	15.0	4	3	true	false	Ideal	clim-v1
+TRANSNISTRIA	6	15	24	72	15.8	5	4	true	false	Summer	clim-v1
+TRANSNISTRIA	7	17	26	78	15.5	5	4	false	false	Warm	clim-v1
+TRANSNISTRIA	8	16	25	62	14.2	5	4	false	false	Warm	clim-v1
+TRANSNISTRIA	9	11	20	52	12.5	4	3	true	false	Golden	clim-v1
+TRANSNISTRIA	10	6	13	46	10.8	3	2	false	false	Autumn	clim-v1
+TRANSNISTRIA	11	1	5	48	9.3	2	2	false	false	Chilly	clim-v1
+TRANSNISTRIA	12	-4	0	46	8.5	2	2	false	false	Winter	clim-v1
+TRISTAN_DA_CUNHA	1	14	20	95	14.4	4	4	true	false	Mild summer	clim-v1
+TRISTAN_DA_CUNHA	2	15	21	88	13.5	4	4	true	false	Best weather	clim-v1
+TRISTAN_DA_CUNHA	3	14	20	105	12.4	3	3	true	false	Shoulder	clim-v1
+TRISTAN_DA_CUNHA	4	12	18	120	11.2	2	3	false	false	Autumn	clim-v1
+TRISTAN_DA_CUNHA	5	10	16	140	10.2	2	2	false	false	Wet	clim-v1
+TRISTAN_DA_CUNHA	6	9	14	150	9.6	1	2	false	true	Winter gales	clim-v1
+TRISTAN_DA_CUNHA	7	8	14	155	9.8	1	2	false	true	Winter	clim-v1
+TRISTAN_DA_CUNHA	8	8	14	145	10.7	1	2	false	true	Winter	clim-v1
+TRISTAN_DA_CUNHA	9	9	15	125	11.9	2	2	false	false	Spring	clim-v1
+TRISTAN_DA_CUNHA	10	10	16	110	13.1	3	3	false	false	Improving	clim-v1
+TRISTAN_DA_CUNHA	11	11	17	100	14.2	4	4	true	false	Summer	clim-v1
+TRISTAN_DA_CUNHA	12	13	19	95	14.7	4	4	true	false	Mild summer	clim-v1
+TTO	1	22	29	55	11.6	5	5	true	false	Dry peak	clim-v1
+TTO	2	22	29	42	11.8	5	5	true	false	Dry peak	clim-v1
+TTO	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+TTO	4	23	30	65	12.3	4	4	true	false	Shoulder	clim-v1
+TTO	5	24	31	115	12.6	3	3	false	false	Warm	clim-v1
+TTO	6	25	31	105	12.7	3	3	false	false	Humid	clim-v1
+TTO	7	25	31	95	12.7	4	3	false	false	Warm	clim-v1
+TTO	8	25	32	125	12.5	3	3	false	true	Storm risk	clim-v1
+TTO	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+TTO	10	25	31	165	11.9	2	2	false	true	Hurricane risk	clim-v1
+TTO	11	24	30	115	11.6	3	3	false	false	Clearing	clim-v1
+TTO	12	23	29	72	11.5	5	5	true	false	Dry peak	clim-v1
+TUN	1	6	13	65	10.1	2	2	false	false	Mild	clim-v1
+TUN	2	7	14	55	10.9	2	2	false	false	Quiet	clim-v1
+TUN	3	9	17	52	11.9	3	3	false	false	Spring	clim-v1
+TUN	4	11	20	45	13.0	4	3	true	false	Ideal	clim-v1
+TUN	5	15	25	30	13.9	4	4	true	false	Ideal	clim-v1
+TUN	6	19	29	15	14.4	5	4	false	false	Warm	clim-v1
+TUN	7	22	32	8	14.2	5	5	false	true	Hot peak	clim-v1
+TUN	8	22	32	10	13.4	5	5	false	true	Hot peak	clim-v1
+TUN	9	19	28	35	12.3	4	4	true	false	Best sea	clim-v1
+TUN	10	15	23	65	11.3	4	3	true	false	Ideal	clim-v1
+TUN	11	11	18	78	10.4	2	2	false	false	Autumn	clim-v1
+TUN	12	7	14	72	9.9	2	2	false	false	Mild	clim-v1
+TUR	1	6	13	65	9.7	2	2	false	false	Mild	clim-v1
+TUR	2	7	14	55	10.7	2	2	false	false	Quiet	clim-v1
+TUR	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+TUR	4	11	20	45	13.2	4	3	true	false	Ideal	clim-v1
+TUR	5	15	25	30	14.3	4	4	true	false	Ideal	clim-v1
+TUR	6	19	29	15	14.9	5	4	false	false	Warm	clim-v1
+TUR	7	22	32	8	14.6	5	5	false	true	Hot peak	clim-v1
+TUR	8	22	32	10	13.7	5	5	false	true	Hot peak	clim-v1
+TUR	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+TUR	10	15	23	65	11.1	4	3	true	false	Ideal	clim-v1
+TUR	11	11	18	78	10.0	2	2	false	false	Autumn	clim-v1
+TUR	12	7	14	72	9.4	2	2	false	false	Mild	clim-v1
+TUV	1	24	30	260	12.6	3	3	false	true	Cyclone risk	clim-v1
+TUV	2	24	30	240	12.4	2	3	false	true	Cyclone risk	clim-v1
+TUV	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+TUV	4	23	30	165	11.9	3	3	false	false	Clearing	clim-v1
+TUV	5	22	29	115	11.7	4	4	true	false	Dry starts	clim-v1
+TUV	6	21	28	85	11.6	5	5	true	false	Ideal dry	clim-v1
+TUV	7	20	27	75	11.7	5	5	true	false	Whale season	clim-v1
+TUV	8	20	27	75	11.8	5	5	true	false	Whale season	clim-v1
+TUV	9	21	28	85	12.1	5	5	true	false	Whale season	clim-v1
+TUV	10	22	29	115	12.3	4	4	true	false	Ideal	clim-v1
+TUV	11	23	29	165	12.5	3	3	false	false	Shoulder	clim-v1
+TUV	12	24	30	225	12.6	4	4	false	false	Wet	clim-v1
+TWN	1	1	8	48	10.8	3	3	false	false	Crisp	clim-v1
+TWN	2	2	9	52	11.3	3	3	false	false	Winter	clim-v1
+TWN	3	6	14	78	12.0	5	4	true	false	Blossoms	clim-v1
+TWN	4	11	20	105	12.7	5	5	true	false	Ideal	clim-v1
+TWN	5	16	25	125	13.3	4	4	true	false	Ideal	clim-v1
+TWN	6	20	28	180	13.6	3	3	false	false	Rainy	clim-v1
+TWN	7	24	31	195	13.5	4	4	false	true	Hot/humid	clim-v1
+TWN	8	24	32	175	12.9	4	4	false	true	Typhoon risk	clim-v1
+TWN	9	20	28	155	12.3	4	3	false	false	Shoulder	clim-v1
+TWN	10	14	22	105	11.6	5	4	true	false	Best autumn	clim-v1
+TWN	11	8	16	68	11.0	4	4	true	false	Foliage	clim-v1
+TWN	12	3	10	48	10.7	3	3	false	false	Crisp	clim-v1
+TZA	1	14	27	55	12.5	4	4	true	false	Calving/dry	clim-v1
+TZA	2	15	28	50	12.3	4	4	true	false	Dry safari	clim-v1
+TZA	3	16	27	95	12.2	3	3	false	false	Rains start	clim-v1
+TZA	4	16	25	195	12.0	2	2	false	true	Long rains	clim-v1
+TZA	5	15	24	135	11.8	2	2	false	false	Green	clim-v1
+TZA	6	13	23	35	11.8	4	4	true	false	Dry safari	clim-v1
+TZA	7	12	22	20	11.8	5	5	true	false	Migration	clim-v1
+TZA	8	12	23	25	11.9	5	5	true	false	Migration	clim-v1
+TZA	9	13	25	30	12.1	5	5	true	false	Dry safari	clim-v1
+TZA	10	14	26	55	12.3	4	4	false	false	Shoulder	clim-v1
+TZA	11	15	25	125	12.4	3	3	false	false	Short rains	clim-v1
+TZA	12	14	26	85	12.5	4	4	false	false	Holiday	clim-v1
+UGA	1	14	27	55	12.0	4	4	true	false	Calving/dry	clim-v1
+UGA	2	15	28	50	12.1	4	4	true	false	Dry safari	clim-v1
+UGA	3	16	27	95	12.1	3	3	false	false	Rains start	clim-v1
+UGA	4	16	25	195	12.1	2	2	false	true	Long rains	clim-v1
+UGA	5	15	24	135	12.2	2	2	false	false	Green	clim-v1
+UGA	6	13	23	35	12.2	4	4	true	false	Dry safari	clim-v1
+UGA	7	12	22	20	12.2	5	5	true	false	Migration	clim-v1
+UGA	8	12	23	25	12.2	5	5	true	false	Migration	clim-v1
+UGA	9	13	25	30	12.1	5	5	true	false	Dry safari	clim-v1
+UGA	10	14	26	55	12.1	4	4	false	false	Shoulder	clim-v1
+UGA	11	15	25	125	12.1	3	3	false	false	Short rains	clim-v1
+UGA	12	14	26	85	12.0	4	4	false	false	Holiday	clim-v1
+UKR	1	-6	-1	42	8.7	2	2	false	true	Snow	clim-v1
+UKR	2	-5	0	38	10.1	2	2	false	true	Cold	clim-v1
+UKR	3	-1	6	38	11.7	2	2	false	false	Thaw	clim-v1
+UKR	4	5	14	42	13.6	3	3	false	false	Spring	clim-v1
+UKR	5	11	21	58	15.2	4	3	true	false	Ideal	clim-v1
+UKR	6	15	24	72	16.1	5	4	true	false	Summer	clim-v1
+UKR	7	17	26	78	15.8	5	4	false	false	Warm	clim-v1
+UKR	8	16	25	62	14.3	5	4	false	false	Warm	clim-v1
+UKR	9	11	20	52	12.5	4	3	true	false	Golden	clim-v1
+UKR	10	6	13	46	10.7	3	2	false	false	Autumn	clim-v1
+UKR	11	1	5	48	9.1	2	2	false	false	Chilly	clim-v1
+UKR	12	-4	0	46	8.3	2	2	false	false	Winter	clim-v1
+UMI	1	24	30	260	11.1	3	3	false	true	Cyclone risk	clim-v1
+UMI	2	24	30	240	11.5	2	3	false	true	Cyclone risk	clim-v1
+UMI	3	24	30	245	12.0	2	3	false	false	Humid	clim-v1
+UMI	4	23	30	165	12.6	3	3	false	false	Clearing	clim-v1
+UMI	5	22	29	115	13.0	4	4	true	false	Dry starts	clim-v1
+UMI	6	21	28	85	13.3	5	5	true	false	Ideal dry	clim-v1
+UMI	7	20	27	75	13.2	5	5	true	false	Whale season	clim-v1
+UMI	8	20	27	75	12.8	5	5	true	false	Whale season	clim-v1
+UMI	9	21	28	85	12.2	5	5	true	false	Whale season	clim-v1
+UMI	10	22	29	115	11.7	4	4	true	false	Ideal	clim-v1
+UMI	11	23	29	165	11.2	3	3	false	false	Shoulder	clim-v1
+UMI	12	24	30	225	11.0	4	4	false	false	Wet	clim-v1
+URY	1	19	30	95	14.1	4	4	false	false	Warm summer	clim-v1
+URY	2	18	28	90	13.3	4	4	false	false	Summer	clim-v1
+URY	3	16	26	105	12.4	4	3	true	false	Ideal	clim-v1
+URY	4	13	22	95	11.3	4	3	true	false	Autumn	clim-v1
+URY	5	10	18	85	10.5	3	3	false	false	Crisp	clim-v1
+URY	6	7	15	70	10.0	2	2	false	false	Winter	clim-v1
+URY	7	6	14	68	10.2	2	2	false	false	Cool	clim-v1
+URY	8	8	16	72	10.9	2	2	false	false	Winter	clim-v1
+URY	9	10	18	78	11.9	3	3	false	false	Spring	clim-v1
+URY	10	13	22	105	13.0	4	4	true	false	Ideal	clim-v1
+URY	11	15	25	100	13.8	5	4	true	false	Ideal	clim-v1
+URY	12	18	28	95	14.3	4	4	false	false	Summer	clim-v1
+USA	1	-6	2	78	9.9	2	2	false	true	Cold	clim-v1
+USA	2	-5	4	68	10.8	2	2	false	true	Cold	clim-v1
+USA	3	0	9	86	11.9	3	3	false	false	Spring thaw	clim-v1
+USA	4	6	16	88	13.1	4	4	false	false	Spring	clim-v1
+USA	5	12	22	95	14.2	4	4	true	false	Ideal	clim-v1
+USA	6	17	27	92	14.7	5	5	false	false	Summer	clim-v1
+USA	7	20	30	96	14.5	5	5	false	false	Warm peak	clim-v1
+USA	8	19	29	92	13.6	5	5	false	false	Warm peak	clim-v1
+USA	9	14	24	86	12.4	4	4	true	false	Foliage	clim-v1
+USA	10	8	17	80	11.2	4	4	true	false	Foliage	clim-v1
+USA	11	3	10	82	10.1	3	3	false	false	Crisp	clim-v1
+USA	12	-3	4	84	9.6	3	4	false	false	Holiday	clim-v1
+UZB	1	-6	3	42	9.5	1	2	false	false	Cold	clim-v1
+UZB	2	-4	6	44	10.6	1	2	false	false	Cold	clim-v1
+UZB	3	3	13	58	11.8	2	2	false	false	Early spring	clim-v1
+UZB	4	10	21	52	13.3	4	3	true	false	Ideal	clim-v1
+UZB	5	15	27	32	14.5	5	4	true	false	Ideal	clim-v1
+UZB	6	20	33	12	15.1	4	3	false	false	Hot	clim-v1
+UZB	7	22	35	6	14.9	3	3	false	true	Very hot	clim-v1
+UZB	8	20	34	4	13.8	3	3	false	true	Very hot	clim-v1
+UZB	9	14	28	8	12.4	5	4	true	false	Ideal	clim-v1
+UZB	10	7	19	22	11.0	4	3	true	false	Autumn	clim-v1
+UZB	11	1	11	36	9.8	2	2	false	false	Cool	clim-v1
+UZB	12	-4	5	42	9.2	1	2	false	false	Cold	clim-v1
+VAT	1	6	13	65	9.4	2	2	false	false	Mild	clim-v1
+VAT	2	7	14	55	10.5	2	2	false	false	Quiet	clim-v1
+VAT	3	9	17	52	11.8	3	3	false	false	Spring	clim-v1
+VAT	4	11	20	45	13.3	4	3	true	false	Ideal	clim-v1
+VAT	5	15	25	30	14.5	4	4	true	false	Ideal	clim-v1
+VAT	6	19	29	15	15.2	5	4	false	false	Warm	clim-v1
+VAT	7	22	32	8	14.9	5	5	false	true	Hot peak	clim-v1
+VAT	8	22	32	10	13.9	5	5	false	true	Hot peak	clim-v1
+VAT	9	19	28	35	12.4	4	4	true	false	Best sea	clim-v1
+VAT	10	15	23	65	11.0	4	3	true	false	Ideal	clim-v1
+VAT	11	11	18	78	9.7	2	2	false	false	Autumn	clim-v1
+VAT	12	7	14	72	9.1	2	2	false	false	Mild	clim-v1
+VCT	1	22	29	55	11.4	5	5	true	false	Dry peak	clim-v1
+VCT	2	22	29	42	11.7	5	5	true	false	Dry peak	clim-v1
+VCT	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+VCT	4	23	30	65	12.4	4	4	true	false	Shoulder	clim-v1
+VCT	5	24	31	115	12.7	3	3	false	false	Warm	clim-v1
+VCT	6	25	31	105	12.9	3	3	false	false	Humid	clim-v1
+VCT	7	25	31	95	12.8	4	3	false	false	Warm	clim-v1
+VCT	8	25	32	125	12.6	3	3	false	true	Storm risk	clim-v1
+VCT	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+VCT	10	25	31	165	11.8	2	2	false	true	Hurricane risk	clim-v1
+VCT	11	24	30	115	11.5	3	3	false	false	Clearing	clim-v1
+VCT	12	23	29	72	11.3	5	5	true	false	Dry peak	clim-v1
+VEN	1	23	31	220	11.8	3	3	false	false	High water	clim-v1
+VEN	2	23	31	210	11.9	3	3	false	false	High water	clim-v1
+VEN	3	23	31	240	12.1	3	3	false	true	Peak rain	clim-v1
+VEN	4	23	31	245	12.3	3	3	false	true	Peak rain	clim-v1
+VEN	5	22	30	195	12.4	3	3	false	false	Flooded forest	clim-v1
+VEN	6	21	30	130	12.5	4	4	true	false	Drier	clim-v1
+VEN	7	21	30	95	12.5	4	4	true	false	Best trails	clim-v1
+VEN	8	21	31	75	12.3	4	4	true	false	Best trails	clim-v1
+VEN	9	22	32	85	12.1	4	3	true	false	Warm dry	clim-v1
+VEN	10	23	32	115	12.0	3	3	false	false	Shoulder	clim-v1
+VEN	11	23	31	145	11.8	3	3	false	false	Warm	clim-v1
+VEN	12	23	31	195	11.8	3	3	false	false	Wet	clim-v1
+VGB	1	22	29	55	11.1	5	5	true	false	Dry peak	clim-v1
+VGB	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+VGB	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+VGB	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+VGB	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+VGB	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+VGB	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+VGB	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+VGB	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+VGB	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+VGB	11	24	30	115	11.2	3	3	false	false	Clearing	clim-v1
+VGB	12	23	29	72	11.0	5	5	true	false	Dry peak	clim-v1
+VIR	1	22	29	55	11.2	5	5	true	false	Dry peak	clim-v1
+VIR	2	22	29	42	11.5	5	5	true	false	Dry peak	clim-v1
+VIR	3	22	29	42	12.0	5	5	true	false	Ideal	clim-v1
+VIR	4	23	30	65	12.5	4	4	true	false	Shoulder	clim-v1
+VIR	5	24	31	115	13.0	3	3	false	false	Warm	clim-v1
+VIR	6	25	31	105	13.2	3	3	false	false	Humid	clim-v1
+VIR	7	25	31	95	13.1	4	3	false	false	Warm	clim-v1
+VIR	8	25	32	125	12.7	3	3	false	true	Storm risk	clim-v1
+VIR	9	25	32	155	12.2	2	2	false	true	Hurricane peak	clim-v1
+VIR	10	25	31	165	11.7	2	2	false	true	Hurricane risk	clim-v1
+VIR	11	24	30	115	11.3	3	3	false	false	Clearing	clim-v1
+VIR	12	23	29	72	11.1	5	5	true	false	Dry peak	clim-v1
+VNM	1	22	31	15	11.3	5	5	true	false	Dry peak	clim-v1
+VNM	2	23	32	25	11.6	5	4	true	false	Dry ideal	clim-v1
+VNM	3	24	34	40	12.0	4	3	false	false	Hot	clim-v1
+VNM	4	25	35	85	12.5	3	3	false	false	Very hot	clim-v1
+VNM	5	25	34	195	12.9	2	2	false	false	Wet starts	clim-v1
+VNM	6	25	33	185	13.1	2	2	false	false	Monsoon	clim-v1
+VNM	7	24	32	205	13.0	3	3	false	false	Monsoon	clim-v1
+VNM	8	24	32	220	12.7	3	3	false	false	Monsoon	clim-v1
+VNM	9	24	32	290	12.2	2	2	false	true	Peak rain	clim-v1
+VNM	10	24	32	230	11.7	3	3	false	true	Heavy rain	clim-v1
+VNM	11	23	31	75	11.4	4	4	true	false	Cooling	clim-v1
+VNM	12	22	31	18	11.2	5	5	true	false	Dry peak	clim-v1
+VUT	1	24	30	260	12.9	3	3	false	true	Cyclone risk	clim-v1
+VUT	2	24	30	240	12.6	2	3	false	true	Cyclone risk	clim-v1
+VUT	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+VUT	4	23	30	165	11.8	3	3	false	false	Clearing	clim-v1
+VUT	5	22	29	115	11.4	4	4	true	false	Dry starts	clim-v1
+VUT	6	21	28	85	11.2	5	5	true	false	Ideal dry	clim-v1
+VUT	7	20	27	75	11.3	5	5	true	false	Whale season	clim-v1
+VUT	8	20	27	75	11.6	5	5	true	false	Whale season	clim-v1
+VUT	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+VUT	10	22	29	115	12.5	4	4	true	false	Ideal	clim-v1
+VUT	11	23	29	165	12.8	3	3	false	false	Shoulder	clim-v1
+VUT	12	24	30	225	13.0	4	4	false	false	Wet	clim-v1
+WALES	1	2	7	68	8.2	2	2	false	false	Cool	clim-v1
+WALES	2	2	8	52	9.8	2	2	false	false	Quiet	clim-v1
+WALES	3	4	11	52	11.7	3	3	false	false	Spring	clim-v1
+WALES	4	6	14	48	13.8	4	4	false	false	Blooms	clim-v1
+WALES	5	9	18	56	15.7	4	4	true	false	Ideal	clim-v1
+WALES	6	12	21	58	16.7	5	5	true	false	Long days	clim-v1
+WALES	7	14	23	55	16.3	5	5	false	false	Peak	clim-v1
+WALES	8	14	23	60	14.6	5	5	false	false	Peak	clim-v1
+WALES	9	12	20	58	12.6	4	4	true	false	Shoulder	clim-v1
+WALES	10	9	15	72	10.5	3	3	false	false	Autumn	clim-v1
+WALES	11	5	11	74	8.7	2	2	false	false	Rainy	clim-v1
+WALES	12	3	8	72	7.7	3	3	false	false	Festive	clim-v1
+WLF	1	24	30	260	12.9	3	3	false	true	Cyclone risk	clim-v1
+WLF	2	24	30	240	12.6	2	3	false	true	Cyclone risk	clim-v1
+WLF	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+WLF	4	23	30	165	11.8	3	3	false	false	Clearing	clim-v1
+WLF	5	22	29	115	11.5	4	4	true	false	Dry starts	clim-v1
+WLF	6	21	28	85	11.3	5	5	true	false	Ideal dry	clim-v1
+WLF	7	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+WLF	8	20	27	75	11.6	5	5	true	false	Whale season	clim-v1
+WLF	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+WLF	10	22	29	115	12.4	4	4	true	false	Ideal	clim-v1
+WLF	11	23	29	165	12.8	3	3	false	false	Shoulder	clim-v1
+WLF	12	24	30	225	13.0	4	4	false	false	Wet	clim-v1
+WSM	1	24	30	260	12.8	3	3	false	true	Cyclone risk	clim-v1
+WSM	2	24	30	240	12.6	2	3	false	true	Cyclone risk	clim-v1
+WSM	3	24	30	245	12.2	2	3	false	false	Humid	clim-v1
+WSM	4	23	30	165	11.8	3	3	false	false	Clearing	clim-v1
+WSM	5	22	29	115	11.5	4	4	true	false	Dry starts	clim-v1
+WSM	6	21	28	85	11.3	5	5	true	false	Ideal dry	clim-v1
+WSM	7	20	27	75	11.4	5	5	true	false	Whale season	clim-v1
+WSM	8	20	27	75	11.7	5	5	true	false	Whale season	clim-v1
+WSM	9	21	28	85	12.0	5	5	true	false	Whale season	clim-v1
+WSM	10	22	29	115	12.4	4	4	true	false	Ideal	clim-v1
+WSM	11	23	29	165	12.8	3	3	false	false	Shoulder	clim-v1
+WSM	12	24	30	225	12.9	4	4	false	false	Wet	clim-v1
+YEM	1	12	22	14	11.3	5	5	true	false	Ideal	clim-v1
+YEM	2	14	25	12	11.6	5	5	true	false	Ideal	clim-v1
+YEM	3	17	29	14	12.0	4	4	true	false	Warm	clim-v1
+YEM	4	22	35	8	12.5	3	3	false	false	Hot	clim-v1
+YEM	5	26	40	2	12.9	2	2	false	false	Extreme	clim-v1
+YEM	6	29	42	0	13.1	1	2	false	true	Extreme	clim-v1
+YEM	7	31	43	0	13.0	1	2	false	true	Extreme	clim-v1
+YEM	8	31	43	0	12.6	1	2	false	true	Extreme	clim-v1
+YEM	9	28	40	0	12.2	2	2	false	false	Very hot	clim-v1
+YEM	10	24	35	2	11.8	3	3	false	false	Warming	clim-v1
+YEM	11	19	29	8	11.4	5	5	true	false	Ideal	clim-v1
+YEM	12	14	24	14	11.2	5	5	true	false	Ideal	clim-v1
+ZAF	1	16	30	40	13.8	4	4	false	false	Hot/dry	clim-v1
+ZAF	2	16	29	42	13.1	4	4	false	false	Warm	clim-v1
+ZAF	3	15	27	38	12.3	4	4	false	false	Shoulder	clim-v1
+ZAF	4	12	24	24	11.4	4	3	true	false	Ideal	clim-v1
+ZAF	5	8	21	12	10.7	4	3	true	false	Crisp clear	clim-v1
+ZAF	6	6	18	8	10.3	4	3	false	false	Dry winter	clim-v1
+ZAF	7	5	18	6	10.5	4	3	false	false	Peak clear	clim-v1
+ZAF	8	7	21	8	11.1	4	3	true	false	Ideal	clim-v1
+ZAF	9	10	24	12	12.0	4	4	true	false	Ideal	clim-v1
+ZAF	10	12	26	22	12.8	4	4	true	false	Warming	clim-v1
+ZAF	11	14	28	32	13.6	4	4	false	false	Warm	clim-v1
+ZAF	12	16	29	38	13.9	4	4	false	false	Hot	clim-v1
+ZMB	1	18	30	135	12.8	3	3	false	true	Wet/lush	clim-v1
+ZMB	2	18	29	120	12.5	3	3	false	true	Wet	clim-v1
+ZMB	3	16	28	85	12.2	3	3	false	false	Clearing	clim-v1
+ZMB	4	13	26	32	11.8	4	3	false	false	Shoulder	clim-v1
+ZMB	5	9	23	8	11.5	4	4	true	false	Dry starts	clim-v1
+ZMB	6	6	21	2	11.4	5	5	true	false	Dry safari	clim-v1
+ZMB	7	6	21	2	11.4	5	5	true	false	Peak game	clim-v1
+ZMB	8	9	24	3	11.7	5	5	true	false	Peak game	clim-v1
+ZMB	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+ZMB	10	16	30	32	12.4	4	4	true	false	Hot dry	clim-v1
+ZMB	11	18	30	78	12.7	3	3	false	false	Rains start	clim-v1
+ZMB	12	18	30	125	12.9	3	4	false	false	Green	clim-v1
+ZWE	1	18	30	135	13.2	3	3	false	true	Wet/lush	clim-v1
+ZWE	2	18	29	120	12.7	3	3	false	true	Wet	clim-v1
+ZWE	3	16	28	85	12.2	3	3	false	false	Clearing	clim-v1
+ZWE	4	13	26	32	11.7	4	3	false	false	Shoulder	clim-v1
+ZWE	5	9	23	8	11.2	4	4	true	false	Dry starts	clim-v1
+ZWE	6	6	21	2	11.0	5	5	true	false	Dry safari	clim-v1
+ZWE	7	6	21	2	11.1	5	5	true	false	Peak game	clim-v1
+ZWE	8	9	24	3	11.5	5	5	true	false	Peak game	clim-v1
+ZWE	9	13	28	10	12.0	5	5	true	false	Peak game	clim-v1
+ZWE	10	16	30	32	12.6	4	4	true	false	Hot dry	clim-v1
+ZWE	11	18	30	78	13.0	3	3	false	false	Rains start	clim-v1
+ZWE	12	18	30	125	13.3	3	4	false	false	Green	clim-v1
