@@ -5,122 +5,606 @@
   "terminals": [
     {
       "id": "t1",
-      "name": "Terminal 1 (Kunming Changshui International Airport)",
+      "name": "Terminal 1",
       "active": true
+    },
+    {
+      "id": "s1",
+      "name": "S1 domestic satellite hall",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (under construction)",
+      "active": false
     }
   ],
   "places": [
     {
-      "id": "p-kmg-t1-intl-transit",
+      "id": "p-kmg-rail",
       "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
       "terminal": "t1",
-      "gateOrLandmark": "Closed-loop 24-hour direct international transit zone (self-service e-gates & through-checked baggage inspection)",
+      "gateOrLandmark": "B2, Airport Center metro station",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kmg-tram",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "t1",
+      "gateOrLandmark": "Internal rail connection to S1 domestic satellite north of T1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-kmg-overnight",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "t1",
+      "gateOrLandmark": "B3 designated overnight rest area (check current signage)",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kmg-shower",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "t1",
+      "gateOrLandmark": "Good Night Changshui overnight programme; exact shower location not published in current source",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kmg-intl-transit",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "t1",
+      "gateOrLandmark": "Controlled direct international transfer area; follow transfer signs",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "INTERNATIONAL_TRANSIT"
     },
     {
-      "id": "p-kmg-metro-station",
+      "id": "p-kmg-v5",
       "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
       "terminal": "t1",
-      "gateOrLandmark": "Kunming Airport Center Metro Station (Line 6, underground in T1)",
-      "flow": "ARRIVALS",
-      "securitySide": "LANDSIDE",
-      "borderSide": "UNKNOWN"
+      "gateOrLandmark": "Domestic departures, after security above gate 1",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-kmg-v8",
+      "airportId": "45557f9c-4542-34c5-b60f-97c0574cbe00",
+      "terminal": "t1",
+      "gateOrLandmark": "Domestic departures after security, near gate 28",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
     }
   ],
   "services": [
     {
-      "id": "svc-kmg-airside-transfer",
-      "placeId": "p-kmg-t1-intl-transit",
+      "id": "svc-kmg-rest",
+      "placeId": "p-kmg-overnight",
+      "category": "REST_AREA",
+      "operator": "Kunming Changshui International Airport",
+      "instructionKey": "kmg.rest",
+      "amenities": [
+        "Reclining seats",
+        "Folding beds"
+      ]
+    },
+    {
+      "id": "svc-kmg-shower",
+      "placeId": "p-kmg-shower",
+      "category": "SHOWER",
+      "operator": "Kunming Changshui International Airport",
+      "instructionKey": "kmg.shower"
+    },
+    {
+      "id": "svc-kmg-direct-transfer",
+      "placeId": "p-kmg-intl-transit",
       "category": "TERMINAL_TRANSFER",
-      "operator": "Yunnan Aviation Industry Investment Group / CAAC",
-      "instructionKey": "kmg.terminal_transfer.24h"
+      "operator": "Kunming Changshui International Airport",
+      "instructionKey": "kmg.direct-transfer"
+    },
+    {
+      "id": "svc-kmg-v5",
+      "placeId": "p-kmg-v5",
+      "category": "LOUNGE",
+      "operator": "Best (listed by Plaza Premium Lounge)",
+      "instructionKey": "kmg.v5",
+      "openingHours": "05:00–22:30 daily"
+    },
+    {
+      "id": "svc-kmg-v8",
+      "placeId": "p-kmg-v8",
+      "category": "LOUNGE",
+      "operator": "China Eastern Airlines (listed by Priority Pass)",
+      "instructionKey": "kmg.v8",
+      "openingHours": "05:30 until last China Eastern flight"
     }
   ],
   "journeys": [
     {
       "id": "jrn-kmg-city-rail",
-      "origin": "p-kmg-metro-station",
-      "destination": "Central Kunming (via Tangzixiang interchange)",
+      "origin": "p-kmg-rail",
+      "destination": "Tangzixiang, central Kunming",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Kunming Metro Line 6",
-          "direction": "Airport Center Station to Tangzixiang"
+          "line": "Metro Line 6",
+          "direction": "Tangzixiang"
         }
       ],
-      "instructionKey": "kmg.rail.line6"
+      "instructionKey": "kmg.city-rail"
+    },
+    {
+      "id": "jrn-kmg-satellite",
+      "origin": "p-kmg-tram",
+      "destination": "S1 domestic satellite hall",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Internal passenger rail",
+          "direction": "S1"
+        }
+      ],
+      "instructionKey": "kmg.satellite"
     }
   ],
   "offers": [
     {
-      "id": "off-kmg-rail-unknown",
+      "id": "off-kmg-rest",
+      "serviceId": "svc-kmg-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Free reclining seats only; folding beds and other facilities may cost extra.",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-kmg-shower",
+      "serviceId": "svc-kmg-shower",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Free through overnight programme only; access depends on flight/terminal and staff directions.",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-kmg-v5",
+      "serviceId": "svc-kmg-v5",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current price and individual admission not verified."
+    },
+    {
+      "id": "off-kmg-v8",
+      "serviceId": "svc-kmg-v8",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current price and individual admission not verified."
+    },
+    {
+      "id": "off-kmg-city-rail",
       "journeyId": "jrn-kmg-city-rail",
       "priceType": "UNKNOWN",
       "unit": "PER_PERSON",
-      "conditions": "Current official Line 6 tariff table and timetable not published in readable gov.cn/operator pages."
+      "conditions": "Current fare or separate ticket price not verified."
+    },
+    {
+      "id": "off-kmg-satellite",
+      "journeyId": "jrn-kmg-satellite",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current fare or separate ticket price not verified."
     }
   ],
   "evidence": [
     {
-      "id": "ev-kmg-caac",
-      "url": "https://xn.caac.gov.cn/XN_XXGK/XN_YSSC/202511/t20251127_229261.html",
-      "publisher": "CAAC Southwest Regional Administration",
-      "locator": "24-hour direct airside transit policy launch (2025-11-27)",
+      "id": "ev-kmg-satellite",
+      "url": "https://xn.caac.gov.cn/XN_XXGK/XN_YSSC/202307/t20230724_220746.html",
+      "publisher": "Civil Aviation Administration of China",
+      "locator": "S1 domestic operation resumed July 2023; north of T1, internal rail.",
       "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-kmg-ndrc",
-      "url": "https://www.ndrc.gov.cn/fggz/zcssfz/dffz/202012/t20201207_1252373.html",
-      "publisher": "National Development and Reform Commission (NDRC)",
-      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "id": "ev-kmg-construction",
+      "url": "https://www.kunming.cn/news/c/2026-11-03/14084259.shtml",
+      "publisher": "Kunming Information Port",
+      "locator": "31 October 2026 T2 north section structural topping out; construction ongoing.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-kmg-metro",
+      "url": "https://km.ynairport.com/zhjt/5749.jhtml",
+      "publisher": "Kunming Airport",
+      "locator": "Metro Line 6, B2 Airport Center station, Tangzixiang, interchanges with Lines 2–4.",
       "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-overnight",
+      "url": "https://hc.ynairport.com/news/2024-04-25/2068468.html",
+      "publisher": "Yunnan Aviation Industry Investment Group",
+      "locator": "B3 overnight rest area and early check-in for participating carriers; historic counter and security locations not repeated.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-overnight-upgrade",
+      "url": "https://intranet.ynairport.com/jtnews/6878.jhtml",
+      "publisher": "Yunnan Airport Group",
+      "locator": "September 2025 overnight upgrade, foldaway beds and 24-hour convenience/medical services.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-overnight-current",
+      "url": "https://www.kunming.cn/news/c/2026-07-07/14057057.shtml",
+      "publisher": "Kunming Information Port",
+      "locator": "July 2026 airport representative: Good Night Changshui, free showers, lockers and early check-in; no exact shower gate.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-02-24"
+    },
+    {
+      "id": "ev-kmg-free-rest",
+      "url": "https://intranet.ynairport.com/jtnews/6865.jhtml",
+      "publisher": "Yunnan Airport Group",
+      "locator": "Free overnight reclining seats; low-priced folding beds, breakfast and 24-hour medical point.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-transfer",
+      "url": "https://www.caac.gov.cn/PHONE/GLJ_PHONE/XNGLJ/XN_XXGK/XNYSSC/202511/t20251127_229261.html",
+      "publisher": "Civil Aviation Administration of China",
+      "locator": "November 2025 controlled direct international transit process, conditions apply.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-kmg-v5",
+      "url": "https://www.plazapremiumlounge.com/zh-cn/find/china-regions/mainland-china/kunming/kunming-changshui-international-airport/v5-vip-lou-dom-dep-main-terminal?currency=CNY&date=2026-10-28&propertycode=PRPRTY1386&time=1000",
+      "publisher": "Plaza Premium Lounge",
+      "locator": "V5 domestic departures, after security above gate 1, 05:00–22:30, two-hour visit; third-party Best lounge.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-kmg-v8",
+      "url": "https://www.prioritypass.com/zh-CN/lounges/china/kunming-changshui-international/kmg7-china-eastern-airlines-v8-lounge",
+      "publisher": "Priority Pass",
+      "locator": "Domestic departure V8 near gate 28, eligible airlines only, 05:30 to last China Eastern flight.",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-kmg-airside-transfer",
-      "fields": ["category", "placeId"],
-      "evidenceIds": ["ev-kmg-caac"]
+      "subjectId": "t1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-kmg-satellite",
+        "ev-kmg-construction"
+      ]
+    },
+    {
+      "subjectId": "s1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-kmg-satellite"
+      ]
+    },
+    {
+      "subjectId": "t2",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-kmg-construction"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-rail",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-metro"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-tram",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-overnight",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-overnight",
+        "ev-kmg-overnight-upgrade"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-shower",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-overnight-current"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-intl-transit",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-v5",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-v5"
+      ]
+    },
+    {
+      "subjectId": "p-kmg-v8",
+      "fields": [
+        "terminal",
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-kmg-v8"
+      ]
+    },
+    {
+      "subjectId": "svc-kmg-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-kmg-overnight",
+        "ev-kmg-overnight-upgrade",
+        "ev-kmg-free-rest"
+      ]
+    },
+    {
+      "subjectId": "svc-kmg-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-kmg-overnight-current"
+      ]
+    },
+    {
+      "subjectId": "svc-kmg-direct-transfer",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-kmg-transfer"
+      ]
+    },
+    {
+      "subjectId": "svc-kmg-v5",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-kmg-v5"
+      ]
+    },
+    {
+      "subjectId": "svc-kmg-v8",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-kmg-v8"
+      ]
     },
     {
       "subjectId": "jrn-kmg-city-rail",
-      "fields": ["origin", "modes", "legs"],
-      "evidenceIds": ["ev-kmg-ndrc"]
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-kmg-metro"
+      ]
+    },
+    {
+      "subjectId": "jrn-kmg-satellite",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-kmg-satellite"
+      ]
+    },
+    {
+      "subjectId": "off-kmg-rest",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-kmg-free-rest"
+      ]
+    },
+    {
+      "subjectId": "off-kmg-shower",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-kmg-overnight-current"
+      ]
     }
   ],
   "copyEn": {
-    "kmg.terminal_transfer.24h": "24-hour direct international airside transit without border inspection implemented (CAAC, 2025-11-27): closed-loop corridor, self-service e-gates, and dedicated through-checked baggage inspection lane.",
-    "kmg.rail.line6": "Kunming Metro Line 6 connects Airport Center Station (T1) with central Kunming. Exact current fare and last train times pending official operator tariff."
+    "kmg.rest": "Ask staff for the current Good Night Changshui designated overnight area. The airport offers free reclining seats and lower-cost folding beds; entry into restricted areas depends on your flight and check-in eligibility. B3 was identified by the airport; confirm the current area.",
+    "kmg.shower": "Free showers are available through the overnight programme. Ask staff for the appropriate shower location and eligibility; do not assume every international transit passenger can reach it.",
+    "kmg.direct-transfer": "A dedicated controlled international direct-transit process exists. Confirm itinerary-specific baggage, document and transfer eligibility with your airline and follow staff directions; do not assume the public terminal or domestic satellite is accessible without border clearance.",
+    "kmg.v5": "V5 is a domestic departures lounge above gate 1 after security; listed for two-hour visits. Confirm admission and current price; there is no boarding announcement in the lounge.",
+    "kmg.v8": "V8 is near gate 28 after domestic security. The listed eligible airlines are China Eastern, Shanghai Airlines, China United Airlines and SkyTeam carriers; check programme terms and capacity.",
+    "kmg.city-rail": "From T1 B2 take Metro Line 6 toward Tangzixiang. Connect with Lines 2, 3 or 4 as appropriate. Confirm current fares and last departures using the station timetable.",
+    "kmg.satellite": "Follow your assigned gate to the domestic S1 satellite via the internal rail connection. Not a city rail service or a public inter-terminal transfer."
   },
   "coverage": [
     {
-      "terminals": ["t1"],
-      "scenarios": ["transit"],
-      "topics": ["terminal_transfer"],
-      "status": "VERIFIED",
-      "note": "Official CAAC Southwest release (2025-11-27) verifies 24-hour direct airside international transit without border inspection at KMG T1."
-    },
-    {
-      "terminals": ["t1"],
-      "scenarios": ["city_arrival"],
-      "topics": ["rail_to_city"],
+      "terminals": [
+        "t1",
+        "s1"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rail_to_city"
+      ],
       "status": "PARTIAL",
-      "note": "Official NDRC source confirms city rail link; current operator fare/hours pending."
+      "note": "Domestic satellite internal rail and public Metro Line 6 verified; international direct-transit procedure limited to eligible itineraries. Last departures and actual fares not verified."
     },
     {
-      "terminals": ["t1"],
-      "scenarios": ["city_arrival", "transit", "overnight"],
-      "topics": ["water_refill", "shower", "rest_area", "lounges", "last_service"],
+      "terminals": [
+        "t1",
+        "s1"
+      ],
+      "scenarios": [
+        "overnight",
+        "transit"
+      ],
+      "topics": [
+        "rest_area",
+        "shower"
+      ],
+      "status": "PARTIAL",
+      "note": "Official group and airport representative confirm overnight facilities and free showers; exact shower gate and access for all flight types, current B3 operation and bed prices unknown."
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "lounges"
+      ],
+      "status": "PARTIAL",
+      "note": "Two domestic lounges independently located by access operators; international lounge catalogue and current admission/price details incomplete."
+    },
+    {
+      "terminals": [
+        "t1",
+        "s1"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "water_refill",
+        "transit_hotel",
+        "last_service",
+        "wifi"
+      ],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not verified on readable official airport/operator pages."
+      "note": "Exact refill point, airside hotel availability, current last departures and Wi-Fi sign-in instructions not verified."
     }
   ]
 }
