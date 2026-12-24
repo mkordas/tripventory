@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:main-explore-count-recovery": {
-      "owner": "F-2026-12-24T12:23Z",
-      "expectedHead": "80a2f7847806dd397f33976c0d8b2ab0918079ab",
-      "baseHead": "80a2f7847806dd397f33976c0d8b2ab0918079ab",
-      "leaseUntil": "2026-12-24T12:26:36.765Z"
-    }
-  }
+  "leases": {}
 }
