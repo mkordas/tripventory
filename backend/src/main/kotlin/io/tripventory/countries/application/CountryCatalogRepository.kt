@@ -88,4 +88,4 @@ data class OverviewFlightRead(
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)
 
 /** What an Achievement set needs to know about one country entity (`TV-330`). */
-data class CountryMemberFact(val geoEntityId: UUID, val categoryCodes: List<String>, val annualVisitors: Long?)
+data class CountryMemberFact(val geoEntityId: UUID, val categoryCodes: List<String>, val annualVisitors: Long?, val isoAlpha3: String? = null)

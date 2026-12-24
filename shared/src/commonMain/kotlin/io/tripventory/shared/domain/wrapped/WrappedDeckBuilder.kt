@@ -553,7 +553,7 @@ object WrappedDeckBuilder {
         kind = WrappedSlideKind.WORLD_SET_MILESTONE,
         domain = WrappedDomain.SET,
         tier = set.tier,
-        subject = WrappedLine("wrapped.line.set_name", WrappedValue.TextKey("wrapped.set.${set.familyId}"), WrappedLineKind.NAME),
+        subject = WrappedLine("wrapped.line.set_name", WrappedValue.TextKey(set.titleKey), WrappedLineKind.NAME),
         lines = listOf(
             fig("wrapped.line.set_progress", WrappedValue.Progress(set.collected, set.total)),
             fig("wrapped.line.set_percent", WrappedValue.Percent((set.collected * 100) / set.total)),

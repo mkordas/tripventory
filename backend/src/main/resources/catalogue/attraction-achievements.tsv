@@ -371,3 +371,21 @@ jungfraujoch	glacier-plateau	COMMON			1	0	1	1
 four-corners-monument	marker	COMMON	36.99898	-109.04517	1	0	1	1
 upper-antelope-canyon	guided-passage	UNCOMMON			1	1	2	1
 lower-antelope-canyon	guided-passage	UNCOMMON			1	1	2	1
+santorini	sea-arrival	COMMON			1	0	1	1
+crete	sea-arrival	COMMON			1	0	1	1
+sicily	sea-arrival	COMMON			1	0	1	1
+sardinia	sea-arrival	COMMON			1	0	1	1
+corsica	sea-arrival	COMMON			1	0	1	1
+mallorca	sea-arrival	COMMON			1	0	1	1
+malta	sea-arrival	COMMON			1	0	1	1
+gotland	sea-arrival	COMMON			1	0	1	1
+zanzibar	sea-arrival	COMMON			1	0	1	1
+south-island-nz	sea-arrival	COMMON			1	0	1	1
+niagara-falls	total-eclipse-2024	UNCOMMON			1	0	5	1
+fiordland	milford-stage-one	RARE			2	2	2	1
+fiordland	milford-stage-two	RARE			2	2	2	1
+fiordland	milford-stage-three	RARE			2	2	2	1
+fiordland	milford-stage-four	RARE			2	2	2	1
+grossglockner	alpine-road	UNCOMMON			1	1	1	1
+lofoten	scenic-road	UNCOMMON			1	1	1	1
+fiordland	milford-road	UNCOMMON			1	1	1	1

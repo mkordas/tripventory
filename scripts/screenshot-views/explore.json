@@ -99,6 +99,14 @@
     [
       "explore-share-menu-wide",
       "desktop"
+    ],
+    [
+      "explore-share-location-consent-wide",
+      "desktop"
+    ],
+    [
+      "explore-share-redacted-export-wide",
+      "desktop"
     ]
   ],
   "paths": [],

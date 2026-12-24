@@ -1,5 +1,6 @@
 package io.tripventory.shared.domain.footprint
 
+import io.tripventory.shared.domain.TravelMode
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +35,23 @@ class FootprintPolicyTest {
 
     private fun eval(flights: List<FlightSegmentFact> = emptyList(), stops: List<TripStopFact> = emptyList(), visits: List<DirectVisitFact> = emptyList()) =
         FootprintPolicy.evaluate(flights, stops, visits, nodes)
+
+    @Test
+    fun confirmedTransportArrivalsRequireAdjacentDistinctCityStopsWithTheSameMode() {
+        val paris = GeoNode("PARIS", GeoType.CITY, territorialUnitIds = listOf("FR"))
+        val from = TripStopFact("from", "PARIS", travelMode = TravelMode.TRAIN)
+        val to = TripStopFact("to", "ROME", travelMode = TravelMode.TRAIN, previousStopId = "from")
+        val milestone = AchievementVisitFact("milestone", "COLO", criterionSlug = "test")
+        fun resolve(stops: List<TripStopFact>) = FootprintPolicy.evaluate(emptyList(), stops, emptyList(),
+            nodes + (paris.id to paris), achievements = listOf(milestone))
+        val r = resolve(listOf(from, to))
+        assertEquals(listOf(TransportArrivalFact("from", "to", "PARIS", "ROME", TravelMode.TRAIN)), r.transportArrivals)
+        assertEquals(listOf(milestone), r.confirmedExperiences)
+        assertTrue(resolve(listOf(to)).transportArrivals.isEmpty())
+        assertTrue(resolve(listOf(from, to.copy(travelMode = TravelMode.BUS))).transportArrivals.isEmpty())
+        assertTrue(resolve(listOf(from, to.copy(entityId = "PARIS"))).transportArrivals.isEmpty())
+        assertTrue(resolve(listOf(from, to.copy(entityId = "LHR"))).transportArrivals.isEmpty())
+    }
 
     @Test
     fun takeoffNeverCountsACountryAndUnlinkedLandingIsFlownTransit() {

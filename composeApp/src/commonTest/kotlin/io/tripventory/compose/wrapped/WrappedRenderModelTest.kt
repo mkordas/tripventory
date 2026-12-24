@@ -7,6 +7,8 @@ import io.tripventory.shared.api.AchievementTierDto
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.wrapped.WrappedDomain
+import io.tripventory.shared.domain.wrapped.WrappedDeckBuilder
+import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.domain.wrapped.WrappedLine
 import io.tripventory.shared.domain.wrapped.WrappedLineKind
 import io.tripventory.shared.domain.wrapped.WrappedBar
@@ -75,6 +77,43 @@ class WrappedRenderModelTest {
         assertEquals("12 flights", WrappedValue.Counted(12, "wrapped.note.flights").format(en))
         assertEquals("1,200 visits", WrappedValue.Counted(1200, "wrapped.note.visits").format(en))
         assertEquals("Countries", WrappedValue.TextKey("wrapped.set.un193").format(en))
+    }
+
+    @Test
+    fun `collection rankings and milestones resolve canonical titles and retain legacy display aliases`() {
+        val dto = AchievementsDto(families = listOf(
+            family("un193", RarityTier.RARE),
+            family("iso249", RarityTier.RARE),
+            family("world_icons", RarityTier.RARE),
+            family("best_of_both_worlds", RarityTier.RARE),
+            family("where_worlds_meet", RarityTier.RARE),
+        ))
+        val deck = WrappedDeckBuilder.build(WrappedInput(
+            sets = achievementsToSets(dto), setProgress = achievementsToProgress(dto),
+        ))
+        val closest = deck.single { it.kind == WrappedSlideKind.CLOSEST_SETS }
+        val milestones = deck.filter { it.kind == WrappedSlideKind.WORLD_SET_MILESTONE }
+        assertEquals(5, milestones.size)
+        for (language in UiLanguages.supported) {
+            val strings = UiStrings(language)
+            val actual = closest.toRenderModel(strings).rank.map { it.name }.toSet()
+            val expected = setOf(
+                strings.text("wrapped.set.un193"),
+                strings.text("wrapped.set.iso249"),
+                strings.text("wrapped.set.world_icons"),
+                strings.text("achievement.family.best_of_both_worlds.title"),
+                strings.text("achievement.family.where_worlds_meet.title"),
+            )
+            assertEquals(expected, actual, language.code)
+            assertEquals(expected, milestones.map { it.toRenderModel(strings).title }.toSet(), language.code)
+            assertFalse(actual.any { it.orEmpty().startsWith("wrapped.set.") || it.orEmpty().startsWith("achievement.family.") }, language.code)
+        }
+        val pl = UiStrings(UiLanguages.fromTag("pl"))
+        val polish = closest.toRenderModel(pl).rank.map { it.name }.toSet()
+        assertTrue("Kraje" in polish)
+        assertTrue("Najlepsze z obu światów" in polish)
+        assertTrue("Gdzie spotykają się światy" in polish)
+        assertEquals(pl.text("wrapped.line.set_name"), wrappedCollectionTitle("achievement.family.future_family.title", pl))
     }
 
     @Test

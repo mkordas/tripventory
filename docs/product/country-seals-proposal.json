@@ -1,7 +1,7 @@
 {
   "status": "OWNER_APPROVED_EXPANDED_2026-12-12_NOT_YET_RUNTIME",
   "edition": "2026-12-11",
-  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant. Owner-requested inhabited ISO-territory language expansion: 6 extended seals, 4 additional language seals, unchanged fixed ISO-249 baseline. Non-ISO regional visit criteria remain separate non-publishing candidates.",
+  "membershipPolicy": "Frozen ISO-249 catalogue keys; owner decision 2026-12-11: publish resolved groups, points by member-count tier. Pre-publication corrections reviewed 2026-12-12; no sovereignty or visit-rule changes. Owner-requested pre-publication expansion on 2026-12-12 adds 12 resolved country groups; unchanged scoring. Owner-requested Language Worlds expansion adds 16 national-language groups, plus existing Lusophone World as an alias in the language chapter; no duplicate grant. Owner-requested inhabited ISO-territory language expansion: 6 extended seals, 4 additional language seals, unchanged fixed ISO-249 baseline. Non-ISO regional visit criteria remain separate non-publishing candidates. Owner-approved 2026-12-23 pre-publication additions: Balkan Ten, UK–Ireland Duo, Caribbean Atlas and Eastern Africa Eighteen. Explicit editorial or frozen M49 scopes; no duplicate award.",
   "sources": {
     "S0": {
       "description": "UN M49 geographical reference; editorial subsets explicitly defined in this proposal, not official M49 memberships unless labelled",
@@ -1847,6 +1847,112 @@
       "source": "S53",
       "motif": "Paired or grouped speech ribbons with a distinctive geometric pattern; no national flag or stereotype",
       "icon": "samoan-world"
+    },
+    {
+      "id": "balkans",
+      "region": "Europe",
+      "en": "Balkan Ten",
+      "pl": "Bałkańska dziesiątka",
+      "members": [
+        "ALB",
+        "BGR",
+        "BIH",
+        "GRC",
+        "HRV",
+        "MKD",
+        "MNE",
+        "ROU",
+        "SRB",
+        "SVN"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Ridges and stone bridge",
+      "icon": "balkans"
+    },
+    {
+      "id": "britain_ireland",
+      "region": "Europe",
+      "en": "UK–Ireland Duo",
+      "pl": "Brytyjsko-irlandzki duet",
+      "members": [
+        "GBR",
+        "IRL"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Two islands with channel",
+      "icon": "britain-ireland"
+    },
+    {
+      "id": "caribbean_complete",
+      "region": "Americas",
+      "en": "Caribbean Atlas",
+      "pl": "Atlas Karaibów",
+      "members": [
+        "ABW",
+        "AIA",
+        "ATG",
+        "BES",
+        "BHS",
+        "BLM",
+        "BRB",
+        "CUB",
+        "CUW",
+        "CYM",
+        "DMA",
+        "DOM",
+        "GLP",
+        "GRD",
+        "HTI",
+        "JAM",
+        "KNA",
+        "LCA",
+        "MAF",
+        "MSR",
+        "MTQ",
+        "PRI",
+        "SXM",
+        "TCA",
+        "TTO",
+        "VCT",
+        "VGB",
+        "VIR"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Coral islands and turquoise water",
+      "icon": "caribbean-complete"
+    },
+    {
+      "id": "eastern_africa_states",
+      "region": "Africa",
+      "en": "Eastern Africa Eighteen",
+      "pl": "Osiemnastka Afryki Wschodniej",
+      "members": [
+        "BDI",
+        "COM",
+        "DJI",
+        "ERI",
+        "ETH",
+        "KEN",
+        "MDG",
+        "MOZ",
+        "MUS",
+        "MWI",
+        "RWA",
+        "SOM",
+        "SSD",
+        "SYC",
+        "TZA",
+        "UGA",
+        "ZMB",
+        "ZWE"
+      ],
+      "scope": "geographic",
+      "source": "S0",
+      "motif": "Rift valley and sun",
+      "icon": "eastern-africa-states"
     }
   ]
 }

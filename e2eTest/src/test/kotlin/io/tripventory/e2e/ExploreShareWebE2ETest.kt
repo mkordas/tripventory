@@ -74,6 +74,7 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         assertThat(confirm).hasAttribute("aria-checked", "false")
         assertThat(copy).isDisabled()
         assertThat(page.locator("#explore-share-link-preview")).hasCount(0)
+        captureEvidence("explore-share-location-consent-wide")
         confirm.clickCompose(requireWholeBounds = true)
         assertThat(confirm).hasAttribute("aria-checked", "true")
         assertThat(copy).isEnabled()
@@ -126,6 +127,8 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         assertThat(approx).hasAttribute("aria-checked", "true")
         val confirm = page.locator("#explore-export-confirm")
         assertThat(confirm).isEnabled()
+        assertThat(page.locator("#explore-export-preview-count")).hasText("Places ready to export: 1")
+        captureEvidence("explore-share-redacted-export-wide")
         val download = page.waitForDownload { confirm.clickCompose(requireWholeBounds = true) }
         org.junit.jupiter.api.Assertions.assertEquals("tripventory-dream-map.geojson", download.suggestedFilename())
         val content = java.nio.file.Files.readString(download.path())

@@ -75,6 +75,7 @@ import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -92,6 +93,7 @@ internal fun ExploreMapScreen(
     viewModel: ExploreViewModel,
     api: TravelDataApi,
     placeCatalogue: PlaceOfflineCatalogue?,
+    airportCatalogue: AirportOfflineCatalogue? = null,
     readCache: OfflineReadCache,
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
@@ -138,6 +140,12 @@ internal fun ExploreMapScreen(
     LaunchedEffect(placeCatalogue, active, uiState.cityLayerVisible, inFlightWindow, uiState.catalogue?.version) {
         if (active && (uiState.cityLayerVisible || inFlightWindow)) {
             viewModel.loadCityLayer(placeCatalogue, forWindow = inFlightWindow)
+        }
+    }
+    val airportRevision = airportCatalogue?.revision?.collectAsState()?.value ?: 0L
+    LaunchedEffect(airportCatalogue, active, uiState.airportLayerVisible, airportRevision) {
+        if (active && uiState.airportLayerVisible) {
+            viewModel.loadAirportLayer(airportCatalogue)
         }
     }
 
@@ -360,6 +368,8 @@ internal fun ExploreMapScreen(
         sort = uiState.query.sort,
         mapHidden = uiState.mapHidden,
         cityLayerVisible = uiState.cityLayerVisible,
+        densityVisible = uiState.densityVisible,
+        airportLayerVisible = uiState.airportLayerVisible,
         dreamMapActive = uiState.dreamMapActive,
         timeMachineActive = uiState.timeMachineActive,
     )
@@ -431,6 +441,14 @@ internal fun ExploreMapScreen(
             cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
+            densityVisible = uiState.densityVisible,
+            zoom = viewModel.camera.integerZoom,
+            onToggleDensity = viewModel::setDensityVisible,
+            airportCount = uiState.airportLayerPoints.size.takeIf { uiState.airportLayerVersion == airportRevision },
+            airportLoading = uiState.airportLayerLoading,
+            airportUnavailable = uiState.airportLayerUnavailable,
+            airportLayerVisible = uiState.airportLayerVisible,
+            onToggleAirports = viewModel::setAirportLayerVisible,
         )
         FilterChip(
             selected = uiState.dreamMapActive,

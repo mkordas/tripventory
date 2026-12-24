@@ -1,11 +1,12 @@
 package io.tripventory.compose
 
 import platform.Foundation.NSTimeZone
-import platform.Foundation.NSUserDefaults
+import platform.Foundation.NSLocale
+import platform.Foundation.preferredLanguages
 import platform.Foundation.localTimeZone
 
 actual fun platformLanguageTag(): String =
-    (NSUserDefaults.standardUserDefaults.stringArrayForKey("AppleLanguages")?.firstOrNull() as? String)
+    (NSLocale.preferredLanguages.firstOrNull() as? String)
         ?.replace('_', '-')
         ?.ifBlank { "en" }
         ?: "en"

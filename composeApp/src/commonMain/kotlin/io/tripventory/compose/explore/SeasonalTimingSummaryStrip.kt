@@ -127,6 +127,7 @@ internal fun SeasonalTimingSummaryStrip(
                         label = strings.text(UiTextExperience.TIMING_ASSISTANT_MONTH_ALL),
                         chosen = selectedMonth == null,
                         tag = "$tagPrefix-timing-month-all",
+                        stableSelectionLayout = true,
                         onPick = { onSelectMonth(null) },
                     )
                 }
@@ -165,11 +166,14 @@ internal fun SeasonalTimingSummaryStrip(
                             contentPadding = PaddingValues(horizontal = 2.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            items((1..12).toList()) { month ->
+                            // Selection changes the advice below, not the identity or geometry
+                            // of keyboard-focusable month controls.
+                            items((1..12).toList(), key = { it }) { month ->
                                 ChoicePill(
                                     label = strings.shortMonthName(month),
                                     chosen = selectedMonth == month,
                                     tag = "$tagPrefix-timing-month-$month",
+                                    stableSelectionLayout = true,
                                     onPick = { onSelectMonth(month) },
                                 )
                             }
