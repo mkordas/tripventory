@@ -62,11 +62,24 @@ object LocalFootprintProjection {
                 "VISIT_CREATE" -> {
                     val v = payload["visit"]?.jsonObject ?: continue
                     val entity = v.str("geoEntityId") ?: continue
-                    visits = visits + LocalVisit(m.clientMutationId, m.clientMutationId, DirectVisitFact(m.clientMutationId, entity, occurredOn = exactDate(v.str("precision"), v.str("startsOn"))))
+                    val precision = v.str("precision")
+                    val startsOn = v.str("startsOn")
+                    val endsOn = v.str("endsOn")
+                    visits = visits + LocalVisit(
+                        m.clientMutationId, m.clientMutationId,
+                        DirectVisitFact(
+                            m.clientMutationId, entity,
+                            occurredOn = exactDate(precision, startsOn),
+                            quarterKnown = quarterKnown(precision, startsOn, endsOn),
+                        )
+                    )
                 }
                 "VISIT_UPDATE" -> {
                     val u = runCatching { json.decodeFromJsonElement(VisitUpdatePayload.serializer(), payload["visitUpdate"]!!) }.getOrNull() ?: continue
-                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = exactDate(u.precision, u.startsOn))) else it }
+                    val occurredOn = exactDate(u.precision, u.startsOn)
+                    val knownQuarter = quarterKnown(u.precision, u.startsOn, u.endsOn)
+                    visits = visits.map { if (it.visitId == u.visitId) it.copy(fact = it.fact.copy(occurredOn = occurredOn,
+                        quarterKnown = knownQuarter)) else it }
                 }
                 "ACTIVITY_SOFT_DELETE" -> {
                     val id = runCatching { json.decodeFromJsonElement(ActivitySoftDeletePayload.serializer(), payload["activitySoftDelete"]!!).activityId }.getOrNull() ?: continue
@@ -102,6 +115,19 @@ object LocalFootprintProjection {
     /** Coarse precisions (month/year/unknown) store a normalised start date that was never typed: never project it as a day. */
     private fun exactDate(precision: String?, raw: String?): LocalDate? =
         if (precision == null || precision == "EXACT_DAY" || precision == "DATE_RANGE") date(raw) else null
+
+    /** A DATE_RANGE proves a quarter only when both endpoints fall in the same calendar year and quarter. */
+    private fun quarterKnown(precision: String?, startsRaw: String?, endsRaw: String?): Boolean {
+        val starts = date(startsRaw) ?: return false
+        return when (precision) {
+            null, "EXACT_DAY" -> true
+            "DATE_RANGE" -> {
+                val ends = date(endsRaw) ?: return false
+                starts.year == ends.year && (starts.monthNumber - 1) / 3 == (ends.monthNumber - 1) / 3
+            }
+            else -> false
+        }
+    }
 
     private fun date(raw: String?): LocalDate? = raw?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 }

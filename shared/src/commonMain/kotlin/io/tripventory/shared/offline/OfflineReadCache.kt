@@ -131,6 +131,8 @@ class OfflineReadCache(
         private val CHUNK_SUFFIX = Regex("""\.g\d+\.c\d+$""")
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"
+        const val KEY_FLIGHT_BRIEFINGS = "flight_briefings"
+        const val KEY_FLIGHT_BRIEFING_DENIED = "flight_briefing_denied"
         const val KEY_FLIGHT_PACKS = "flight_journey_packs"
         const val KEY_FLIGHTS = "flights"
         const val KEY_DATE_ONLY_FLIGHTS = "flights_date_only"
@@ -159,7 +161,7 @@ class OfflineReadCache(
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
         val ALL_KEYS = listOf(
-            KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
+            KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,

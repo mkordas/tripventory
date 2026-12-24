@@ -899,7 +899,32 @@ data class FlightStayOverrideRequestDto(val mode: String)
 data class FlightPotentialDto(
     val flightId: String,
     val version: Long,
-    val variants: List<FlightPotentialVariantDto>
+    val variants: List<FlightPotentialVariantDto>,
+    val briefing: FlightPotentialBriefingDto? = null
+)
+
+@Serializable
+data class FlightPotentialBriefingDto(
+    val loadedAt: String,
+    val distanceKilometers: FlightPotentialBriefingValueDto<Double>,
+    val distanceEarthSharePercent: FlightPotentialBriefingValueDto<Double>,
+    val scheduledDurationMinutes: FlightPotentialBriefingValueDto<Long>,
+    val clockChangeMinutes: FlightPotentialBriefingValueDto<Long>,
+    val crossesEquator: FlightPotentialBriefingValueDto<Boolean>,
+    val crossesDateLine: FlightPotentialBriefingValueDto<Boolean>,
+    val destinationRarityTier: FlightPotentialBriefingValueDto<String>,
+    val destinationAnnualPassengers: FlightPotentialBriefingValueDto<Long>,
+    val destinationSpecialApproach: FlightPotentialBriefingValueDto<String>,
+    val firstAircraftType: FlightPotentialBriefingValueDto<Boolean>,
+    val firstCountry: FlightPotentialBriefingValueDto<Boolean>,
+    val firstAirport: FlightPotentialBriefingValueDto<Boolean>
+)
+
+@Serializable
+data class FlightPotentialBriefingValueDto<T>(
+    /** KNOWN, UNKNOWN, NOT_APPLICABLE or CONDITIONAL. */
+    val state: String,
+    val value: T? = null
 )
 
 @Serializable

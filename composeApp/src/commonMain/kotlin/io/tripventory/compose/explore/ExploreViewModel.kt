@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
+import kotlinx.coroutines.withTimeoutOrNull
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
@@ -23,6 +24,7 @@ import io.tripventory.shared.explore.HistoricalExploreProjection
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.UnescoKind
 import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.datetime.LocalDate
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceRefreshResult
@@ -92,6 +94,12 @@ internal data class ExploreUiState(
     val cityLayerVisible: Boolean = false,
     val cityLayerPoints: List<ExploreCityPoint> = emptyList(),
     val cityLayerVersion: String? = null,
+    val densityVisible: Boolean = false,
+    val airportLayerVisible: Boolean = false,
+    val airportLayerPoints: List<ExploreAirportPoint> = emptyList(),
+    val airportLayerVersion: Long? = null,
+    val airportLayerLoading: Boolean = false,
+    val airportLayerUnavailable: Boolean = false,
     val systemSetScope: String? = null,
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
@@ -633,6 +641,34 @@ internal class ExploreViewModel(val accountNamespace: String) {
         return true
     }
 
+    /** Applies a Stamp Album country scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumCountryScope(iso3: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = iso3.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(countryIso3 = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
+    }
+
+    /** Applies a Stamp Album continent scope to Map mode (TV-828 -> TV-810). */
+    fun applyAlbumContinentScope(continentCode: String, memberFilter: SetMemberFilter = SetMemberFilter.ALL) {
+        val code = continentCode.trim().uppercase()
+        if (code.isEmpty()) return
+        val status = when (memberFilter) {
+            SetMemberFilter.ALL -> ExploreStatusFilter.ALL
+            SetMemberFilter.COLLECTED -> ExploreStatusFilter.BEEN
+            SetMemberFilter.MISSING -> ExploreStatusFilter.NOT_BEEN
+        }
+        applyFilter({ ExploreFilter(continentCodes = setOf(code), status = status) }) {
+            copy(systemSetScope = null, systemSetMemberFilter = SetMemberFilter.ALL, unescoBarVisible = false, mapHidden = false)
+        }
+    }
+
     /** Opens the exact client-held hunt IDs without putting private IDs in the route or URL. */
     fun openHuntLens(ids: Set<String>) {
         val exactIds = ids.mapNotNull { id -> id.trim().takeIf(String::isNotEmpty) }.toSet()
@@ -753,6 +789,52 @@ internal class ExploreViewModel(val accountNamespace: String) {
 
     fun setCityLayerVisible(visible: Boolean) {
         _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
+    }
+
+    fun setDensityVisible(visible: Boolean) {
+        _uiState.value = _uiState.value.copy(densityVisible = visible)
+    }
+
+    /** Loads only active IATA airports from the existing public catalogue; the layer never counts attractions. */
+    suspend fun loadAirportLayer(catalogue: AirportOfflineCatalogue?) {
+        val current = _uiState.value
+        if (!current.airportLayerVisible) return
+        if (catalogue == null) {
+            _uiState.value = current.copy(airportLayerLoading = false, airportLayerUnavailable = true)
+            return
+        }
+        val revision = catalogue.revision.value
+        if (current.airportLayerVersion != null && current.airportLayerVersion >= revision) return
+        _uiState.value = current.copy(airportLayerLoading = true, airportLayerUnavailable = false)
+        // The global refresh deliberately starts in the background. An explicit
+        // airport-layer request is a reason to refresh immediately if no copy
+        // exists, rather than treating an unhydrated index as zero airports.
+        if (cancellableRunCatching { catalogue.all() }.getOrNull().isNullOrEmpty()) {
+            withTimeoutOrNull(90_000L) { cancellableRunCatching { catalogue.refresh() } }
+        }
+        val loadedRevision = catalogue.revision.value
+        val rows = cancellableRunCatching { catalogue.all() }.getOrNull()
+        val latest = _uiState.value
+        if (!latest.airportLayerVisible || catalogue.revision.value != loadedRevision) return
+        if (rows.isNullOrEmpty()) {
+            _uiState.value = latest.copy(airportLayerLoading = false, airportLayerUnavailable = true)
+        } else {
+            _uiState.value = latest.copy(
+                airportLayerPoints = commercialAirportPoints(rows),
+                airportLayerVersion = loadedRevision,
+                airportLayerLoading = false,
+                airportLayerUnavailable = false,
+            )
+        }
+    }
+
+    fun setAirportLayerVisible(visible: Boolean) {
+        val current = _uiState.value
+        _uiState.value = current.copy(
+            airportLayerVisible = visible,
+            airportLayerLoading = visible && current.airportLayerVersion == null,
+            airportLayerUnavailable = false,
+        )
     }
 
     private fun <T> toggleFacet(

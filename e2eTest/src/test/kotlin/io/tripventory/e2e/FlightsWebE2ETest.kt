@@ -683,6 +683,54 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `planned briefing reopens offline without replaying scenario totals and hides after history denial`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        openSeededFlight("SCHEDULED")
+        val metric = page.locator("#flight-briefing-distance")
+        metric.waitFor()
+        val flightUrl = page.url()
+        val flightId = flightUrl.substringAfterLast('/')
+        val history = "**/api/v1/flights"
+        val potential = "**/api/v1/flights/$flightId/potential"
+        var historyOutages = 0
+        var potentialAttempts = 0
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.route(history) { route ->
+            historyOutages++
+            route.abort("internetdisconnected")
+        }
+        page.route(potential) { route ->
+            potentialAttempts++
+            route.abort("internetdisconnected")
+        }
+        page.reload()
+        val cached = page.locator("#flight-potential-cached")
+        cached.waitFor()
+        assertThat(cached.locator("#flight-briefing-cached-notice")).isVisible()
+        assertThat(cached.locator("#flight-briefing-loaded-at")).isVisible()
+        assertThat(page.locator("#flight-potential-row-airport")).hasCount(0)
+        page.waitForCondition { historyOutages > 0 }
+        assertTrue(historyOutages > 0, "The timed history must actually be unavailable")
+        assertEquals(0, potentialAttempts, "Offline cached history must not request speculative scenarios")
+        page.unroute(history)
+        failedApiRequests.removeAll { it.endsWith("/api/v1/flights: net::ERR_INTERNET_DISCONNECTED") }
+
+        allowedConsoleErrorFragments += "the server responded with a status of 403"
+        var denied = 0
+        page.route(history) { route ->
+            denied++
+            route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/json").setBody("{}"))
+        }
+        page.reload()
+        page.waitForCondition { denied > 0 }
+        assertThat(cached).hasCount(0)
+        assertEquals(0, potentialAttempts, "Denied history must not request or restore a briefing")
+        page.unroute(history)
+        page.unroute(potential)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `flight detail adapts across widths and keeps booking and corrected duration coherent`() = withFailureArtifact {
         page.route("https://api.open-meteo.com/**") { route ->
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
@@ -706,7 +754,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(upgrades.first()).containsText("Not recorded")
         assertThat(upgrades.first()).containsText("Transit only")
         assertThat(upgrades.first()).containsText("Visited by air")
-        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", potential, phoneBottomInset = 104.0)
+        val briefingHeading = page.locator("#flight-potential-heading")
+        captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", briefingHeading, phoneBottomInset = 640.0)
         if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
             page.locator("#flight-detail-header").scrollComposeIntoView()
         }
@@ -863,8 +912,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
-        edit.clickComposeInMainList(browserBottomInset = 88.0)
-        page.locator("#historical-edit-precision-month").clickComposeInMainList(browserBottomInset = 88.0)
+        // The narrow flight detail keeps laying out after the scroll reveals the
+        // editor action (including asynchronously loaded cards). Wait for the
+        // actual button and viewport to settle before the one physical click.
+        edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        val precisionMonth = page.locator("#historical-edit-precision-month")
+        assertThat(precisionMonth).isVisible()
+        precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
         val month = page.locator("#historical-edit-dep-month")
         assertThat(month).containsText("–")
         assertThat(month).not().containsText("January")
@@ -1593,13 +1647,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals("Kraków John Paul II International Airport", requireNotNull(krk).asJsonObject.get("name").asString,
             "The live catalogue must return the name displayed by the editor")
         assertThat(origin).hasText("KRK")
-        // Entering an origin also reveals Destination. On a compact viewport the
-        // result below the date can move outside the mounted accessibility tree.
-        // Discover it by scrolling the real Compose canvas, not the document.
+        // The successful HTTP response precedes Compose's asynchronous option
+        // dispatch and the Destination reveal. Keep the actual date immediately
+        // above the suggestion framed instead of sending downward wheel events
+        // before the option exists (which can unmount the entire editor card).
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val suggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
-        revealBelow(suggestion, frame = false)
-        suggestion.clickComposeInMainList()
+        // Same named real option, same physical click and selected-value assertion.
+        suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        suggestion.clickComposeInMainList(browserBottomInset = 112.0)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()

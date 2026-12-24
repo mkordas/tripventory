@@ -39,16 +39,33 @@ class ExploreChromeAndDetailTest {
             ),
         )
         assertEquals(
-            6,
+            8,
             explorePhoneControlBadgeCount(
                 activeFilterCount = 1,
                 sort = ExploreSort.NAME,
                 mapHidden = true,
                 cityLayerVisible = true,
+                densityVisible = true,
+                airportLayerVisible = true,
                 dreamMapActive = true,
                 timeMachineActive = true,
             ),
         )
+    }
+
+    @Test
+    fun foldedPhoneBadgeSignalsEachMapLayer() {
+        for (density in listOf(false, true)) for (airports in listOf(false, true)) {
+            assertEquals(
+                listOf(density, airports).count { it },
+                explorePhoneControlBadgeCount(
+                    activeFilterCount = 0, sort = ExploreSort.PROMINENCE,
+                    mapHidden = false, cityLayerVisible = false,
+                    densityVisible = density, airportLayerVisible = airports,
+                    dreamMapActive = false, timeMachineActive = false,
+                ),
+            )
+        }
     }
 
     @Test
