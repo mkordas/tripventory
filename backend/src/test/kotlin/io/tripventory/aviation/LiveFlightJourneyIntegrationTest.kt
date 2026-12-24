@@ -463,7 +463,19 @@ class LiveFlightJourneyIntegrationTest {
             assertEquals(50.1, afterStub.latitude)
             assertEquals(14.2, afterStub.longitude)
             assertEquals(tLive, afterStub.observedAt)
+            assertEquals("CRUISING", afterStub.phase)
             assertEquals(listOf(tEarlier, tLive), afterStub.points.map { it.recordedAt })
+
+            // Out-of-order older observation must NOT regress phase or telemetry.
+            val stale = initial.copy(
+                id = UUID.randomUUID(), phase = "CLIMBING", latitude = 50.05, longitude = 19.0,
+                altitudeMeters = 4500, groundSpeedKmh = 540, observedAt = tEarlier, lastPolledAt = tEarlier
+            )
+            val afterStale = tracks.upsert(stale, emptyList())
+            assertEquals("CRUISING", afterStale.phase)
+            assertEquals(50.1, afterStale.latitude)
+            assertEquals(14.2, afterStale.longitude)
+            assertEquals(tLive, afterStale.observedAt)
         } finally {
             jdbc.update("DELETE FROM flight_live_track WHERE provider_code = 'TEST_MONO'")
         }

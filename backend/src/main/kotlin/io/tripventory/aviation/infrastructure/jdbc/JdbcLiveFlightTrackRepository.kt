@@ -142,7 +142,7 @@ class JdbcLiveFlightTrackRepository(private val jdbc: JdbcTemplate) :
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())
                ON CONFLICT (flight_number, departure_date_utc, origin_iata, destination_iata, scheduled_departure_at, provider_code) DO UPDATE SET
                    operational_status = COALESCE(EXCLUDED.operational_status, flight_live_track.operational_status),
-                   phase = CASE WHEN EXCLUDED.observed_at IS NOT NULL OR flight_live_track.observed_at IS NULL THEN EXCLUDED.phase ELSE flight_live_track.phase END,
+                   phase = CASE WHEN (EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at)) OR (EXCLUDED.observed_at IS NULL AND flight_live_track.observed_at IS NULL) THEN EXCLUDED.phase ELSE flight_live_track.phase END,
                    latitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.latitude ELSE flight_live_track.latitude END,
                    longitude = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.longitude ELSE flight_live_track.longitude END,
                    altitude_meters = CASE WHEN EXCLUDED.observed_at IS NOT NULL AND (flight_live_track.observed_at IS NULL OR EXCLUDED.observed_at >= flight_live_track.observed_at) THEN EXCLUDED.altitude_meters ELSE flight_live_track.altitude_meters END,
