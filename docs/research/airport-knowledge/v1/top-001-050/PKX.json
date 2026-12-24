@@ -76,10 +76,10 @@
       "id": "off-pkx-express-standard",
       "journeyId": "jrn-pkx-daxing-express",
       "priceType": "FIXED",
-      "amount": "28.00",
+      "amount": "35.00",
       "currency": "CNY",
       "unit": "PER_PERSON",
-      "conditions": "Standard-class seat; business-class seat is CNY 40.00. Eligible China Southern / Air China / Xiamen Airlines passengers may qualify for free/discounted tickets through 2026-12-31."
+      "conditions": "Normal one-way fare is CNY 35.00. Through 2026-12-31, eligible China Southern, China Eastern, Air China and Xiamen Airlines passengers may qualify for free or discounted tickets (Xiamen Airlines 20% discount: CNY 28.00 standard / CNY 40.00 business)."
     }
   ],
   "evidence": [
@@ -87,7 +87,7 @@
       "id": "ev-pkx-express-fare",
       "url": "https://english.beijing.gov.cn/livinginbeijing/transportation/airport/202610/t20261027_4919736.html",
       "publisher": "Beijing Municipal Government",
-      "locator": "Daxing Airport Express fares (CNY 28 standard / CNY 40 business, 2026-10-27)",
+      "locator": "Daxing Airport Express normal fare CNY 35 & airline promo through 2026-12-31 (2026-10-27)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-01-01"
@@ -145,7 +145,7 @@
   "copyEn": {
     "pkx.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
     "pkx.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
-    "pkx.rail.daxing_express": "Daxing Airport Express connects Daxing Airport to Caoqiao Station (CNY 28 standard / CNY 40 business). Airline promo free/discounted tickets valid through 2026-12-31."
+    "pkx.rail.daxing_express": "Daxing Airport Express connects Daxing Airport to Caoqiao Station (normal one-way fare CNY 35). Airline promo (free/discounted via China Southern, China Eastern, Air China, or Xiamen Airlines 20% off: CNY 28 standard / CNY 40 business) valid through 2026-12-31."
   },
   "coverage": [
     {
@@ -153,7 +153,7 @@
       "scenarios": ["city_arrival"],
       "topics": ["rail_to_city"],
       "status": "PARTIAL",
-      "note": "Official Beijing Municipal Government confirms Daxing Airport Express fares (CNY 28 standard / CNY 40 business); exact first/last train clock times pending."
+      "note": "Official Beijing Municipal Government confirms Daxing Airport Express normal one-way fare CNY 35 (plus airline promos through 2026-12-31); exact first/last train clock times pending."
     },
     {
       "terminals": ["main"],

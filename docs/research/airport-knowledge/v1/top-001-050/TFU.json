@@ -4,96 +4,187 @@
   "iata": "TFU",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t1",
+      "name": "Terminal 1 (International, HK/MO/TW & selected domestic)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (Domestic)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-tfu-terminal-unspecified",
+      "id": "p-tfu-rest-t1-l4",
       "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-tfu-water_refill",
-      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-tfu-rest_area",
-      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "terminal": "t1",
+      "level": "L4",
+      "gateOrLandmark": "International / HK-MO-TW transit rest area, T1 L4 departure hall (reclining chairs, charging seats, restrooms, nursing room, water dispensers)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-tfu-water-t1-l4",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "t1",
+      "level": "L4",
+      "gateOrLandmark": "Water dispensers inside T1 L4 transit rest area",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-tfu-gtc-l1-metro",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "t1",
+      "level": "L1",
+      "gateOrLandmark": "Ground Transportation Center (GTC) L1 — Metro Line 19 / Line 18 station between T1 and T2",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-tfu-gtc-l2-bus",
+      "airportId": "90fe12d9-fc6f-3f4f-9260-8b022dac2933",
+      "terminal": "t1",
+      "level": "L2",
+      "gateOrLandmark": "Ground Transportation Center (GTC) L2 outside doors G01/G03 — Airport Express Bus Line 5",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
     }
   ],
   "services": [
     {
-      "id": "svc-tfu-water",
-      "placeId": "p-tfu-water_refill",
-      "category": "WATER_REFILL",
-      "operator": "TFU official source",
-      "instructionKey": "tfu.water_refill.v1"
+      "id": "svc-tfu-rest-t1",
+      "placeId": "p-tfu-rest-t1-l4",
+      "category": "REST_AREA",
+      "operator": "Chengdu Tianfu International Airport",
+      "amenities": [
+        "reclining_chairs",
+        "charging_seats",
+        "restrooms",
+        "nursing_room",
+        "water_dispenser"
+      ],
+      "instructionKey": "tfu.rest.t1_l4"
     },
     {
-      "id": "svc-tfu-sleep",
-      "placeId": "p-tfu-rest_area",
-      "category": "REST_AREA",
-      "operator": "TFU official source",
-      "instructionKey": "tfu.rest_area.v1"
+      "id": "svc-tfu-water-t1",
+      "placeId": "p-tfu-water-t1-l4",
+      "category": "WATER_REFILL",
+      "operator": "Chengdu Tianfu International Airport",
+      "instructionKey": "tfu.water.t1_l4"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-tfu-city-rail",
-      "origin": "p-tfu-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-tfu-line19-ctu",
+      "origin": "p-tfu-gtc-l1-metro",
+      "destination": "Shuangliu Airport T2 East (CTU) / Jinxing",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Chengdu Metro Line 19",
+          "direction": "Tianfu Airport North to Shuangliu T2 East (06:05-23:35) / Jinxing (06:05-23:25)"
         }
       ],
-      "instructionKey": "tfu.rail.city_link"
+      "lastService": "23:35",
+      "instructionKey": "tfu.rail.line19"
+    },
+    {
+      "id": "jrn-tfu-night-bus5",
+      "origin": "p-tfu-gtc-l2-bus",
+      "destination": "Shuangliu Airport (CTU) via Global Center",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Tianfu Airport Express Night Bus Line 5",
+          "direction": "Overnight 00:00-05:00"
+        }
+      ],
+      "frequencyMinutes": 60,
+      "instructionKey": "tfu.bus.night5"
+    },
+    {
+      "id": "jrn-tfu-city-rail",
+      "origin": "p-tfu-gtc-l1-metro",
+      "destination": "Chengdu South Railway Station (city rail connection)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Chengdu Metro Line 18",
+          "direction": "To Chengdu South Railway Station"
+        }
+      ],
+      "instructionKey": "tfu.rail.line18"
     }
   ],
   "offers": [
     {
-      "id": "off-tfu-rail-unknown",
+      "id": "off-tfu-night-bus5",
+      "journeyId": "jrn-tfu-night-bus5",
+      "priceType": "FIXED",
+      "amount": "25.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Night bus 00:00-05:00 between TFU and CTU via Global Center (every 60 min)."
+    },
+    {
+      "id": "off-tfu-line19-unknown",
+      "journeyId": "jrn-tfu-line19-ctu",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Exact official Line 19 fare table not published on cdairport.com page."
+    },
+    {
+      "id": "off-tfu-line18-unknown",
       "journeyId": "jrn-tfu-city-rail",
       "priceType": "UNKNOWN",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Exact official Line 18 fare table not published on cited ICAO/cdairport.com pages."
     }
   ],
   "evidence": [
     {
-      "id": "ev-tfu-1",
-      "url": "https://www.cdairport.com/news_detail.aspx?cid=2507&page=2&t=60",
-      "publisher": "www.cdairport.com",
-      "locator": "v1 fact source (WATER_REFILL)",
-      "sourceLanguage": "en",
+      "id": "ev-tfu-metro19",
+      "url": "https://www.cdairport.com/traffic3.aspx?t=36",
+      "publisher": "Sichuan Province Airport Group",
+      "locator": "Metro Line 19 first/last trains (Tianfu Airport North 06:05-23:25/23:35)",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-tfu-2",
+      "id": "ev-tfu-nightbus",
+      "url": "https://www.cdairport.com/traffic3.aspx?t=32",
+      "publisher": "Sichuan Province Airport Group",
+      "locator": "Airport Express Night Bus Line 5 (00:00-05:00, CNY 25, every 60 min)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-tfu-guide",
+      "url": "https://www.cdairport.com/news_detail.aspx?cid=2507&t=60",
+      "publisher": "Sichuan Province Airport Group",
+      "locator": "CTU-TFU Interconnectivity Guide (T1 L4 transit rest area, water, GTC boarding)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-tfu-icao",
       "url": "https://www.icao.int/APAC/Meetings/2023%20APADOTF4/IP04%2C%20AI%202%20-%20INTRODUCTION%20OF%20CHENGDU%20TIANFU%20INTERNATIONAL%20AIRPORT_China.pdf#page=3",
-      "publisher": "www.icao.int",
+      "publisher": "ICAO APAC",
       "locator": "v1 fact source (CITY_RAIL_LINK)",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-24",
@@ -102,87 +193,64 @@
   ],
   "claims": [
     {
-      "subjectId": "svc-tfu-water",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-tfu-1"
-      ]
+      "subjectId": "svc-tfu-rest-t1",
+      "fields": ["placeId", "amenities"],
+      "evidenceIds": ["ev-tfu-guide"]
     },
     {
-      "subjectId": "svc-tfu-sleep",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-tfu-1"
-      ]
+      "subjectId": "svc-tfu-water-t1",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-tfu-guide"]
+    },
+    {
+      "subjectId": "jrn-tfu-line19-ctu",
+      "fields": ["origin", "modes", "legs", "lastService"],
+      "evidenceIds": ["ev-tfu-metro19", "ev-tfu-guide"]
+    },
+    {
+      "subjectId": "jrn-tfu-night-bus5",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-tfu-nightbus", "ev-tfu-guide"]
+    },
+    {
+      "subjectId": "off-tfu-night-bus5",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-tfu-nightbus"]
     },
     {
       "subjectId": "jrn-tfu-city-rail",
-      "fields": [
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-tfu-2"
-      ]
+      "fields": ["modes", "legs"],
+      "evidenceIds": ["ev-tfu-icao"]
     }
   ],
   "copyEn": {
-    "tfu.water_refill.v1": "Drinking-water refill stations confirmed by official source; exact terminal/gate positions pending detailed pass.",
-    "tfu.rest_area.v1": "Airside sleep/rest area confirmed by official source; exact location and eligibility pending detailed pass.",
-    "tfu.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "tfu.rest.t1_l4": "International/HK-MO-TW transit rest area in T1 L4 departure hall with reclining chairs, charging seats, restrooms and nursing room. Eligible transfer passengers can request free airside electric buggy shuttle.",
+    "tfu.water.t1_l4": "Drinking-water dispensers located inside the T1 L4 transit rest area.",
+    "tfu.rail.line19": "Metro Line 19 (GTC L1) links TFU with Shuangliu Airport T2 East (06:05-23:35) and Jinxing (06:05-23:25). Exact fare table not published on cited page.",
+    "tfu.bus.night5": "Night Bus Line 5 operates 00:00-05:00 (every 60 min, CNY 25) between TFU (GTC L2 doors G01/G03) and Shuangliu Airport via Global Center.",
+    "tfu.rail.line18": "Metro Line 18 connects TFU (GTC L1) with Chengdu South Railway Station. Exact fare and timetable pending official tariff publication."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "rest_area",
-        "rail_to_city"
-      ],
+      "terminals": ["t1", "t2"],
+      "scenarios": ["transit", "overnight"],
+      "topics": ["rest_area", "water_refill", "terminal_transfer", "last_service"],
+      "status": "VERIFIED",
+      "note": "Official cdairport.com pages confirm T1 L4 transit rest area (with water/charging/recliners), Metro Line 19 hours and Night Bus Line 5 (CNY 25, 00:00-05:00)."
+    },
+    {
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival"],
+      "topics": ["rail_to_city"],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "Line 18 rail link confirmed via ICAO; official Line 18/19 fare tables pending."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "shower",
-        "lounges",
-        "terminal_transfer"
-      ],
+      "terminals": ["t1", "t2"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["shower", "lounges"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Public shower availability and lounge directory not verified on official pages."
     }
   ]
 }

@@ -47,7 +47,7 @@
       "id": "p-mnl-charge-t3",
       "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
       "terminal": "t3",
-      "gateOrLandmark": "Departure area (airside) laptop charging stations",
+      "gateOrLandmark": "Departure area (airside) charging stations",
       "flow": "DEPARTURES",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
@@ -56,7 +56,7 @@
       "id": "p-mnl-charge-t4",
       "airportId": "f781bd31-2a1f-337f-9bd5-190a2dff36e5",
       "terminal": "t4",
-      "gateOrLandmark": "Departure area (airside) laptop charging stations",
+      "gateOrLandmark": "Departure area (airside) charging stations",
       "flow": "DEPARTURES",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"

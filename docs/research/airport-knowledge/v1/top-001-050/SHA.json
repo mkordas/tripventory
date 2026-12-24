@@ -145,7 +145,7 @@
     {
       "subjectId": "jrn-sha-metro-city",
       "fields": ["origin", "modes", "legs"],
-      "evidenceIds": ["ev-sha-airports", "ev-sha-fares2026"]
+      "evidenceIds": ["ev-sha-airports", "ev-sha-fares2026", "ev-sha-link"]
     },
     {
       "subjectId": "jrn-sha-airport-link-pvg",

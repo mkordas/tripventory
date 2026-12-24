@@ -4,26 +4,32 @@
   "iata": "XIY",
   "terminals": [
     {
-      "id": "unspecified",
-      "name": "All active terminals (to be itemized)",
+      "id": "t123",
+      "name": "Terminals 1, 2 and 3 (Airport West metro station)",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5 (opened 2025-02-20; Airport T5 metro station)",
       "active": true
     }
   ],
   "places": [
     {
-      "id": "p-xiy-terminal-unspecified",
+      "id": "p-xiy-metro-t5",
       "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
-      "flow": "MIXED",
-      "securitySide": "UNKNOWN",
+      "terminal": "t5",
+      "level": "B1",
+      "gateOrLandmark": "Metro Line 14 Airport (T5) Station on east side of T5 (concourse in GTC 1F transfer lobby, platform B1)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
     },
     {
       "id": "p-xiy-wifi",
       "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
       "terminal": "unspecified",
-      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
       "flow": "MIXED",
       "securitySide": "UNKNOWN",
       "borderSide": "UNKNOWN"
@@ -34,129 +40,96 @@
       "id": "svc-xiy-wifi",
       "placeId": "p-xiy-wifi",
       "category": "WIFI",
-      "operator": "XIY official source",
+      "operator": "Xi'an Xianyang International Airport",
       "instructionKey": "xiy.wifi.v1"
     }
   ],
   "journeys": [
     {
-      "id": "jrn-xiy-city-rail",
-      "origin": "p-xiy-terminal-unspecified",
-      "destination": "City centre (exact station pending detailed pass)",
+      "id": "jrn-xiy-line14",
+      "origin": "p-xiy-metro-t5",
+      "destination": "Xi'an North Railway Station (Metro Line 14)",
       "modes": [
         "RAIL"
       ],
       "legs": [
         {
-          "line": "Official rail link (name pending detailed pass)",
-          "direction": "To city centre"
+          "line": "Xi'an Metro Line 14",
+          "direction": "Airport West (T1-T3) <-> Airport (T5) <-> Xi'an North Railway Station <-> Heshao"
         }
       ],
-      "instructionKey": "xiy.rail.city_link"
+      "lastService": "22:24",
+      "instructionKey": "xiy.rail.line14"
     }
   ],
   "offers": [
     {
       "id": "off-xiy-rail-unknown",
-      "journeyId": "jrn-xiy-city-rail",
+      "journeyId": "jrn-xiy-line14",
       "priceType": "UNKNOWN",
       "unit": "PER_PERSON",
-      "conditions": "Fare not yet extracted from official tariff page."
+      "conditions": "Official distance-based Line 14 fare table not retrieved directly from xianrail.com."
     }
   ],
   "evidence": [
     {
-      "id": "ev-xiy-1",
-      "url": "https://www.xxia.com/info/1029/1670.htm",
-      "publisher": "www.xxia.com",
-      "locator": "v1 fact source (FREE_WIFI)",
-      "sourceLanguage": "en",
+      "id": "ev-xiy-t5-metro",
+      "url": "https://shx.chinadaily.com.cn/a/202502/17/WS67b295e4a310ff9bbd9f35a8.html",
+      "publisher": "China Daily Shaanxi",
+      "locator": "Metro Line 14 Airport (T5) Station opening (2025-02-18), GTC/B1 layout & first/last trains",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     },
     {
-      "id": "ev-xiy-2",
+      "id": "ev-xiy-wifi",
+      "url": "https://www.xxia.com/info/1029/1670.htm",
+      "publisher": "Xi'an Xianyang International Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-gov",
       "url": "https://www.xixianxinqu.gov.cn/zmhd/hygq/hbjt/60db41d5f8fd1c0bdc365b61.html",
-      "publisher": "www.xixianxinqu.gov.cn",
+      "publisher": "Xixian New Area Government",
       "locator": "v1 fact source (CITY_RAIL_LINK)",
-      "sourceLanguage": "en",
+      "sourceLanguage": "zh",
       "verifiedOn": "2026-12-24",
       "reviewDue": "2027-03-24"
     }
   ],
   "claims": [
     {
-      "subjectId": "svc-xiy-wifi",
-      "fields": [
-        "category",
-        "placeId"
-      ],
-      "evidenceIds": [
-        "ev-xiy-1"
-      ]
+      "subjectId": "jrn-xiy-line14",
+      "fields": ["origin", "destination", "modes", "legs", "lastService"],
+      "evidenceIds": ["ev-xiy-t5-metro", "ev-xiy-gov"]
     },
     {
-      "subjectId": "jrn-xiy-city-rail",
-      "fields": [
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-xiy-2"
-      ]
+      "subjectId": "svc-xiy-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-xiy-wifi"]
     }
   ],
   "copyEn": {
-    "xiy.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
-    "xiy.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+    "xiy.wifi.v1": "Free airport Wi-Fi confirmed by official airport source.",
+    "xiy.rail.line14": "Xi'an Metro Line 14 serves both Airport West (T1-T3) and Airport (T5) Station (opened 2025-02-18; GTC 1F concourse / B1 platform on east side of T5) to Xi'an North Railway Station. First/last from T5: 06:04-22:24 to Heshao, 06:29-23:22 to Airport West (T1-T3). Exact fare pending official xianrail.com tariff."
   },
   "coverage": [
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "wifi",
-        "rail_to_city"
-      ],
+      "terminals": ["t123", "t5"],
+      "scenarios": ["city_arrival", "overnight"],
+      "topics": ["rail_to_city", "last_service"],
       "status": "PARTIAL",
-      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+      "note": "T5 and Metro Line 14 Airport (T5) Station layout and first/last train times verified (2025-02-18); exact fare table pending official xianrail.com publication."
     },
     {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "city_arrival",
-        "transit"
-      ],
-      "topics": [
-        "water_refill",
-        "shower",
-        "rest_area",
-        "lounges",
-        "terminal_transfer"
-      ],
+      "terminals": ["t123", "t5"],
+      "scenarios": ["city_arrival", "transit", "overnight"],
+      "topics": ["wifi", "water_refill", "shower", "rest_area", "lounges", "terminal_transfer", "last_service"],
       "status": "NO_PUBLIC_DETAIL",
-      "note": "Not yet verified in official airport/operator pages."
-    },
-    {
-      "terminals": [
-        "unspecified"
-      ],
-      "scenarios": [
-        "overnight"
-      ],
-      "topics": [
-        "last_service",
-        "rest_area"
-      ],
-      "status": "NO_PUBLIC_DETAIL",
-      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+      "note": "Free Wi-Fi confirmed by v1 official source; terminal-level amenities and overnight policy not yet verified."
     }
   ]
 }
