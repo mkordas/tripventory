@@ -14,9 +14,10 @@ encoding, an LLM, or the network.
 3. the canonical document/manifest hash;
 4. the output profile pin hash;
 5. the renderer version;
-6. every `assetId:assetVersion` pair, deterministically sorted.
+6. every `assetId:assetVersion` pair, deterministically sorted;
+7. opaque layout-preparation revision from the renderer, stable within that preparation only.
 
-A consumer must discard a cached report whenever any listed input changes. The report
+A consumer must discard a cached report whenever any listed input changes. A new preparation receives a fresh opaque revision because resolved facts, localization and fonts can change independently of the manifest. No private strings or low-entropy fact hashes are included; cross-preparation report reuse is deliberately disabled. The report
 also carries `manifestHash` and `profileHash` separately for audit and cross-checks.
 
 ## Schema

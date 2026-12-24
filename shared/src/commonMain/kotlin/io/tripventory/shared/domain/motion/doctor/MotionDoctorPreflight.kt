@@ -36,6 +36,7 @@ data class MotionDoctorRenderCapabilities(
     val tracks: Set<MotionTrackProperty>,
     val nodes: Set<String>,
     val rendererVersion: String,
+    val layoutRevision: String = "",
 )
 
 data class MotionDoctorGlyphLayout(
@@ -139,6 +140,8 @@ class MotionDoctorPreflight private constructor(
         val drawOrder: Int,
         val box: Bounds,
         val clips: List<Bounds>,
+        val effectiveAlpha: Int,
+        val effectiveSteady: Boolean,
     )
 
     private data class Bounds(val left: Float, val top: Float, val right: Float, val bottom: Float) {
@@ -210,8 +213,8 @@ class MotionDoctorPreflight private constructor(
                 cancelled = true
                 break
             }
-            checkFrame(frame, document.timeline.frameStateAt(frame, reducedMotion = false), reducedMotion = false)
-            checkFrame(frame, document.timeline.frameStateAt(frame, reducedMotion = true), reducedMotion = true)
+            checkFrame(frame, document.timeline.renderedFramesAt(frame, reducedMotion = false), reducedMotion = false)
+            checkFrame(frame, document.timeline.renderedFramesAt(frame, reducedMotion = true), reducedMotion = true)
             checkedFrames += 2
         }
         val staticReport = MotionDoctorStatic.analyze(MotionCanonical.toCanonicalJson(script), bindings)
@@ -329,7 +332,9 @@ class MotionDoctorPreflight private constructor(
     }
 
     private fun checkFrame(frame: Int, scenes: List<MotionCompositionFrame>, reducedMotion: Boolean) {
-        val active = scenes.flatMap { scene -> flatten(scene, scene.nodes, Matrix(1f, 0f, 0f, 1f, 0f, 0f), emptyList(), 0) }
+        // Preserve zero-alpha nodes for flash transitions, but never measure or occlude with them.
+        val all = scenes.flatMap { scene -> flatten(scene, scene.nodes, Matrix(1f, 0f, 0f, 1f, 0f, 0f), emptyList(), 0) }
+        val active = all.filter { it.effectiveAlpha > 0 }
         if (active.size > MAX_ACTIVE_NODES) {
             addError(
                 "MD-RENDER-ACTIVE_NODE_BUDGET", "$.frames[$frame]", null, null, frame,
@@ -384,8 +389,8 @@ class MotionDoctorPreflight private constructor(
             }
         }
         checkOcclusion(frame, active)
-        if (!reducedMotion) checkFlash(frame, active)
-        if (!reducedMotion) previousStandard = active
+        if (!reducedMotion) checkFlash(frame, all)
+        if (!reducedMotion) previousStandard = all
         categories.getValue("layout.glyphBounds").checkedFrames++
         categories.getValue("layout.safeZones").checkedFrames++
         categories.getValue("timing.pacing").checkedFrames++
@@ -399,9 +404,8 @@ class MotionDoctorPreflight private constructor(
         val text = active.filter { visible(it.node) && it.node.content.isTextual() && isMandatory(it.node.content) }
         for (item in text) {
             val occluder = active.firstOrNull { other ->
-                other.drawOrder > item.drawOrder &&
-                    visible(other.node) &&
-                    steady(other.node) &&
+                other.sceneId == item.sceneId && other.drawOrder > item.drawOrder &&
+                    other.effectiveSteady &&
                     other.node.content !is MotionNodeContent.Group &&
                     other.box.intersects(item.box)
             }
@@ -419,9 +423,9 @@ class MotionDoctorPreflight private constructor(
     private fun checkFlash(frame: Int, active: List<FlatNode>) {
         if (frame == 0) return
         active.forEach { item ->
-            val alpha = fraction(item.node, MotionTrackProperty.OPACITY, 1000)
+            val alpha = item.effectiveAlpha
             val previous = previousStandard.singleOrNull { it.sceneId == item.sceneId && it.node.id == item.node.id } ?: return@forEach
-            val previousAlpha = fraction(previous.node, MotionTrackProperty.OPACITY, 1000)
+            val previousAlpha = previous.effectiveAlpha
             if (abs(alpha - previousAlpha) >= 500) {
                 addWarn(
                     "MD-MOTION-FLASH", item.path, item.sceneId, item.node.id,
@@ -442,8 +446,10 @@ class MotionDoctorPreflight private constructor(
     ): List<FlatNode> {
         val active = mutableListOf<FlatNode>()
         var nextOrder = order
-        fun visit(nodes: List<MotionFrameNode>, parent: Matrix, parentBox: Bounds, clips: List<Bounds>) {
+        fun visit(nodes: List<MotionFrameNode>, parent: Matrix, parentBox: Bounds, clips: List<Bounds>, ancestorAlpha: Int, ancestorSteady: Boolean) {
             for (head in nodes) {
+                val alpha = if (ancestorAlpha > 0 && visible(head)) maxOf(1, ancestorAlpha * fraction(head, MotionTrackProperty.OPACITY, 1000) / 1000) else 0
+                val isSteady = ancestorSteady && steady(head) && alpha == 1000
                 val box0 = bounds(head.bounds)
                 val local = transform(head, box0, parentBox)
                 val matrix = if (local == null) parent else parent.compose(local)
@@ -452,13 +458,13 @@ class MotionDoctorPreflight private constructor(
                 active.add(
                     FlatNode(
                         head, scene.sceneId, paths[scene.sceneId to head.id].orEmpty(), zById[scene.sceneId to head.id] ?: 0,
-                        nextOrder++, box, nextClips,
+                        nextOrder++, box, nextClips, alpha, isSteady,
                     )
                 )
-                visit(head.children, matrix, box0, nextClips)
+                visit(head.children, matrix, box0, nextClips, alpha, isSteady)
             }
         }
-        visit(nodes, parent, Bounds(0f, 0f, 1000f, 1000f), clips)
+        visit(nodes, parent, Bounds(0f, 0f, 1000f, 1000f), clips, 1000, true)
         return active
     }
 
@@ -587,7 +593,7 @@ class MotionDoctorPreflight private constructor(
             listOf(
                 "tripventory.motion.doctor.preflight",
                 RULESET_VERSION, MotionDoctorStatic.RULESET_VERSION, document.hash,
-                profile.pinHash(), capabilities.rendererVersion, assets,
+                profile.pinHash(), capabilities.rendererVersion, assets, capabilities.layoutRevision,
             ).joinToString("|").encodeToByteArray(),
         )
     }

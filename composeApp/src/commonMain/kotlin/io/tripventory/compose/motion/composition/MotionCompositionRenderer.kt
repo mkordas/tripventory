@@ -121,11 +121,8 @@ internal class MotionCompositionRenderer(
         }
     }
 
-    private fun activeAt(frame: Int, reduced: Boolean): List<MotionCompositionFrame> {
-        val active = document.timeline.frameStateAt(frame, reduced)
-        if (!reduced || active.size <= 1) return active
-        return listOf(active.last { it.timing.opacityPermille >= 500 })
-    }
+    private fun activeAt(frame: Int, reduced: Boolean): List<MotionCompositionFrame> =
+        document.timeline.renderedFramesAt(frame, reduced)
 
     private fun DrawScope.drawScene(scene: MotionCompositionFrame, reducedMotion: Boolean) {
         scene.background?.let { drawRect(it.resolve(), canvas.topLeft, canvas.size) }

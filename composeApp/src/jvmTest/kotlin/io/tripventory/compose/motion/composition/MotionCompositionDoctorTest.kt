@@ -66,7 +66,11 @@ class MotionCompositionDoctorTest {
                 MotionDoctorPreflightCoverageState.CHECKED,
                 report.coverage.single { it.check == "layout.glyphBounds" }.state,
             )
-            assertEquals(report.cacheKey, preflight(source).cacheKey)
+            val registry = MotionCompositionRegistry()
+            val ready = prepare(source)
+            val first = registry.preflight(ready, MotionOutputProfile.native(format), emptyMap())
+            assertEquals(first.cacheKey, registry.preflight(ready, MotionOutputProfile.native(format), emptyMap()).cacheKey)
+            assertFalse(first.cacheKey == report.cacheKey, "distinct preparations must not reuse a layout report")
         }
     }
 

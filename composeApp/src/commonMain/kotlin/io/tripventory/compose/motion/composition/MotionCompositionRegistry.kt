@@ -1,6 +1,8 @@
 package io.tripventory.compose.motion.composition
 
 import androidx.compose.ui.geometry.Rect
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
@@ -30,10 +32,13 @@ internal enum class CompositionNodeKind {
 internal class MotionVectorAsset(val kind: MotionAssetKind, val draw: DrawScope.(Rect) -> Unit)
 
 internal sealed interface MotionCompositionPreparation {
+    @OptIn(ExperimentalUuidApi::class)
     data class Ready(
         val renderer: MotionCompositionRenderer,
         val content: Map<Pair<String, String>, CompositionContent>,
         val env: MotionSceneEnvironment,
+        // Per preparation, not a hash of private facts or resolved strings.
+        val layoutRevision: String = Uuid.random().toString(),
     ) : MotionCompositionPreparation
     data class Unsupported(val path: String, val detail: String) : MotionCompositionPreparation
 }
@@ -186,6 +191,7 @@ internal class MotionCompositionRegistry(
                 supportedTracks,
                 supportedNodes.mapTo(linkedSetOf()) { it.name },
                 rendererVersion,
+                ready.layoutRevision,
             ),
             MotionCompositionBindings(assets = assetBindings),
             shouldContinue,

@@ -112,6 +112,34 @@ class MotionDoctorPreflightTest {
     }
 
     @Test
+    fun invisibleGroupCannotMeasureOrOccludeItsChildren() {
+        val group = MotionNode("hidden", MotionNodeContent.Group(), placement = title.placement, z = 1)
+        val hidden = title.copy(id = "hidden_child", parentId = group.id, placement = MotionPlacement(1000, 1000))
+        val track = MotionTrack(group.id, MotionTrackProperty.OPACITY, listOf(MotionKeyframe(0, MotionTrackValue.Scalar(0))))
+        val report = preflight(script.copy(scenes = listOf(scene(listOf(title, group, hidden), listOf(track))))) { _, nodeId, _ ->
+            assertEquals(title.id, nodeId)
+            glyph()
+        }
+        assertFalse(report.findings.any { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" || it.nodeId == hidden.id }, report.toString())
+    }
+
+    @Test
+    fun crossfadeDoesNotCompareDrawOrderAcrossScenesAndReducedMotionMeasuresOnlyPaintedScene() {
+        val first = scene(listOf(title))
+        val backing = MotionNode("backing", MotionNodeContent.Shape(MotionGeometry.Rect(), io.tripventory.shared.domain.motion.MotionColor.ACCENT),
+            placement = title.placement, z = 1)
+        val second = first.copy(id = "second", transition = MotionTransition.FADE, transitionFrames = 30,
+            nodes = listOf(title.copy(placement = MotionPlacement(200, 200, x = 100, y = 600)), backing))
+        var reducedMeasures = 0
+        val report = preflight(script.copy(scenes = listOf(first, second))) { _, _, reduced ->
+            if (reduced) reducedMeasures++
+            glyph()
+        }
+        assertEquals(first.frames + second.frames - second.transitionFrames, reducedMeasures)
+        assertFalse(report.findings.any { it.ruleCode == "MD-LAYOUT-POSSIBLE_OCCLUSION" && it.sceneId == first.id }, report.toString())
+    }
+
+    @Test
     fun cancellationAndMissingMeasurementAreExplicitlyIncomplete() {
         var calls = 0
         val cancelled = preflight(script, shouldContinue = { _, _ -> calls++ < 10 }) { _, _, _ -> glyph() }
