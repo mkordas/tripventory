@@ -25,6 +25,38 @@ enum class EarthImageryPermissionStatus {
     UNKNOWN,
 }
 
+/** A value snapshot of use-specific rights; missing or unknown rights are never allowed. */
+data class EarthImageryPermissions(
+    val display: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+    val sampling3d: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+    val memory: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+    val disk: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+    val region: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+    val modifiedVideo: EarthImageryPermissionStatus = EarthImageryPermissionStatus.UNKNOWN,
+) {
+    operator fun get(use: EarthImageryUse): EarthImageryPermissionStatus = when (use) {
+        EarthImageryUse.DISPLAY -> display
+        EarthImageryUse.SAMPLING_3D -> sampling3d
+        EarthImageryUse.MEMORY -> memory
+        EarthImageryUse.DISK -> disk
+        EarthImageryUse.REGION -> region
+        EarthImageryUse.MODIFIED_VIDEO -> modifiedVideo
+        EarthImageryUse.UNKNOWN -> EarthImageryPermissionStatus.UNKNOWN
+    }
+
+    companion object {
+        fun from(values: Map<EarthImageryUse, EarthImageryPermissionStatus>): EarthImageryPermissions =
+            EarthImageryPermissions(
+                display = values[EarthImageryUse.DISPLAY] ?: EarthImageryPermissionStatus.UNKNOWN,
+                sampling3d = values[EarthImageryUse.SAMPLING_3D] ?: EarthImageryPermissionStatus.UNKNOWN,
+                memory = values[EarthImageryUse.MEMORY] ?: EarthImageryPermissionStatus.UNKNOWN,
+                disk = values[EarthImageryUse.DISK] ?: EarthImageryPermissionStatus.UNKNOWN,
+                region = values[EarthImageryUse.REGION] ?: EarthImageryPermissionStatus.UNKNOWN,
+                modifiedVideo = values[EarthImageryUse.MODIFIED_VIDEO] ?: EarthImageryPermissionStatus.UNKNOWN,
+            )
+    }
+}
+
 enum class EarthImageryRefusalReason {
     UNKNOWN_USE,
     PERMISSION_NOT_ALLOWED,
@@ -49,7 +81,7 @@ data class EarthImageryDescriptor(
     val attributionRequired: Boolean,
     val rateLimit: String?,
     val imageryKind: EarthImageryKind,
-    val permissions: Map<EarthImageryUse, EarthImageryPermissionStatus>,
+    val permissions: EarthImageryPermissions,
     val editionExpiresAt: Instant?,
 ) {
     init {
@@ -59,7 +91,8 @@ data class EarthImageryDescriptor(
         require(layer.isNotBlank())
         require(crs.isNotBlank())
         require(matrixOrder.isNotBlank())
-        require(nativeMetersPerPixel > 0.0)
+        require(nativeMetersPerPixel.isFinite() && nativeMetersPerPixel > 0.0)
+        require(coverage.isValidImageryBounds())
         require(credit.isNotBlank())
         require(networkDestination.isNotBlank())
     }
@@ -141,7 +174,8 @@ object EarthPolicy {
             return EarthImageryDecision.Refused(EarthImageryRefusalReason.UNKNOWN_USE)
         }
 
-        if (request.sourceId != descriptor.sourceId ||
+        if (!requestedArea.isValidImageryBounds() || descriptor.imageryKind == EarthImageryKind.UNKNOWN ||
+            request.sourceId != descriptor.sourceId ||
             request.edition != descriptor.edition ||
             request.layer != descriptor.layer ||
             request.matrix != descriptor.matrixOrder
@@ -159,10 +193,32 @@ object EarthPolicy {
             return EarthImageryDecision.Refused(EarthImageryRefusalReason.EDITION_EXPIRED)
         }
 
-        if (!descriptor.coverage.intersects(requestedArea)) {
+        // Authorize the complete request only. A tile/grid adapter can split a
+        // clipped area into individually covered requests; mere overlap is not permission.
+        if (!descriptor.coverage.fullyCoversImageryBounds(requestedArea)) {
             return EarthImageryDecision.Refused(EarthImageryRefusalReason.OUTSIDE_COVERAGE)
         }
 
         return EarthImageryDecision.Allowed(descriptor, request, use, requestedArea)
     }
+}
+
+/** GeoBounds itself permits arbitrary numeric inputs; policy requires valid WGS-84 extents. */
+private fun GeoBounds.isValidImageryBounds(): Boolean =
+    south in -90.0..90.0 && north in -90.0..90.0 && south <= north &&
+        west in -180.0..180.0 && east in -180.0..180.0
+
+/** Compare continuous eastward spans so dateline-crossing boxes and seam aliases remain exact. */
+private fun GeoBounds.fullyCoversImageryBounds(other: GeoBounds): Boolean {
+    if (other.south < south || other.north > north) return false
+    fun GeoBounds.longitudeWidth(): Double = if (west <= east) east - west else east - west + 360.0
+    val width = longitudeWidth()
+    if (width == 360.0) return true
+    val delta = other.west - west
+    val offset = when {
+        delta < 0.0 -> delta + 360.0
+        delta == 360.0 -> 0.0
+        else -> delta
+    }
+    return offset + other.longitudeWidth() <= width
 }
