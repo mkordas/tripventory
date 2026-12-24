@@ -42,7 +42,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 
 - TV-410, TV-408: Explorer Rank calibration and the owner's approval of names and thresholds (the TV-407 proposal is implemented). The rank is derived at read time, so a later calibration rewrites no stored data.
 - TV-540, TV-547: desktop 4K video qualification and codec licence clearance (motion and video are optional).
-- TV-820–TV-825, TV-889: automatic visits and their production approval. R9 allows them to ship switched off.
+- TV-820–TV-825, TV-889, TV-1190: automatic visits, encryption of their stored data and their production approval. R9 allows them to ship switched off.
 
 None of these may weaken R1–R12 when they ship.
 
