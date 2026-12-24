@@ -12,7 +12,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | IANA time zones (`zone1970.tab` + curated) | 270 | 0 | 0 | 100.0% |
 | Currency (ISO 4217) | 270 | 0 | 0 | 100.0% |
 | Calling prefix (ITU E.164) | 266 | 4 | 0 | 100.0% |
-| Emergency numbers (direct official service evidence) | 263 | 7 | 0 | 100.0% |
+| Emergency numbers (direct official service evidence) | 257 | 7 | 6 | 97.8% |
 | Atlas total area (km²) | 270 | 0 | 0 | 100.0% |
 | Atlas highest point (m) | 270 | 0 | 0 | 100.0% |
 | Editorial headline & sourced fact | 270 | 0 | 0 | 100.0% |
@@ -20,11 +20,11 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | Travel safety (existing repo) | 173 | 0 | 97 | 64.1% |
 | Driving side | 261 | 9 | 0 | 100.0% |
 | Power socket reference values (not all independently verified) | 264 | 6 | 0 | 100.0% |
-| Power nominal values with direct authority | 263 | 0 | 7 | 97.4% |
+| Power nominal values with direct authority | 173 | 0 | 97 | 64.1% |
 | Measurement systems | 270 | 0 | 0 | 100.0% |
 | Official languages & script | 267 | 3 | 0 | 100.0% |
-| Entry rules — PL citizens (direct official evidence) | 257 | 0 | 13 | 95.2% |
-| Tap water guidance (direct official evidence) | 263 | 7 | 0 | 100.0% |
+| Entry rules — PL citizens (direct official evidence) | 255 | 0 | 15 | 94.4% |
+| Tap water guidance (direct official evidence) | 240 | 7 | 23 | 91.5% |
 | Card vs cash (ordinal, no fake %) | 263 | 7 | 0 | 100.0% |
 | English practicality (1–5 band) | 264 | 6 | 0 | 100.0% |
 | Destination Score v1.0 (calibrated) | 266 | 4 | 0 | 100.0% |
@@ -63,15 +63,18 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 - `IOT` (British Indian Ocean Territory): Restricted military atoll (Diego Garcia); no public tourist entry allowed.
 - `UMI` (U.S. Outlying Islands): Closed US wildlife refuges and military atolls; no public tourist access.
 
-## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 13)
+## Entry Rules Pending Direct Official Evidence (`UNKNOWN`, 15)
 
-`ABKHAZIA`, `ATA`, `ATF`, `BVT`, `ESH`, `HMD`, `IOT`, `NORTHERN_CYPRUS`, `SGS`, `SOMALILAND`, `SOUTH_OSSETIA`, `TRANSNISTRIA`, `UMI`
+`ABKHAZIA`, `ATA`, `ATF`, `BVT`, `ESH`, `GNQ`, `HMD`, `IOT`, `LBR`, `NORTHERN_CYPRUS`, `SGS`, `SOMALILAND`, `SOUTH_OSSETIA`, `TRANSNISTRIA`, `UMI`
 
 ## Unrated Destination Scores (`UNKNOWN`, 0 / 270)
 
 None — all 266 accessible destinations carry calibrated v1.0 scores and 4 closed uninhabited reserves are explicitly `NOT_APPLICABLE`.
 
 ## Entry and drinking-water evidence limits
+
+Jan Mayen requires advance island-specific permission: official access is restricted during construction through winter 2027/28; no ordinary 90-day visa-free rule. New Caledonia's High Commission confirms EU identity-card/passport eligibility for short stays and separate long-stay rules; no fixed tourism cap is asserted, and carriers/transit may require a passport. Equatorial Guinea and Liberia remain UNKNOWN for Polish passports pending route-specific authority confirmation; British-citizen advice does not establish their entry rule.
+Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.
 
 Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted.
 Unknown source fields are not evidence. These records expire after their listed review date until rechecked.

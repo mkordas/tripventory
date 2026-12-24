@@ -55,6 +55,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/country/BGD")
         assertThat(page.locator("#country-profile-screen")).containsText("Bangladesh")
         page.locator("#cp-tab-essentials").clickCompose()
+        assertThat(page.locator("#country-profile-screen")).containsText("Adapter may be needed")
         val units = page.locator("#cp-measurement-units")
         units.scrollComposeIntoView(bottomInset = 32.0)
         val stripBounds = checkNotNull(units.boundingBox())

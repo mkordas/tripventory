@@ -79,6 +79,13 @@ class DestinationScoreAndEnginesTest {
         assertTrue(dualRes.needsAdapter)
         assertFalse(dualRes.needsVoltageConverter)
 
+        val mixedSockets = jpPower.copy(socketTypes = listOf("G", "C", "D", "K"), voltageMin = 220, voltageMax = 220)
+        val mixedSocketResult = CountryEssentialsEvaluators.evaluatePower(mixedSockets,
+            PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240))
+        assertEquals(PowerCompatibilityStatus.ADAPTER_MAY_BE_NEEDED, mixedSocketResult.status)
+        assertTrue(mixedSocketResult.mixedWarning)
+        assertEquals(listOf("C", "K"), mixedSocketResult.compatibleSocketTypes)
+
         val fixedRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.FIXED_220_240))
         assertEquals(PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED, fixedRes.status)
 

@@ -23,6 +23,7 @@ object UiTextCountryProfile {
     const val WATER_NOTICE = "cp.water.notice"
     const val WATER_UNKNOWN = "cp.water.unknown"
     const val POWER_DIRECT = "cp.power.direct"
+    const val POWER_ADAPTER_MIXED = "cp.power.adapter_mixed"
     const val POWER_ADAPTER = "cp.power.adapter"
     const val POWER_CONVERTER = "cp.power.converter"
     const val POWER_CHECK_LABEL = "cp.power.check_label"

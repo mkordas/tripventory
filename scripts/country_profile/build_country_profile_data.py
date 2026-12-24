@@ -196,6 +196,18 @@ def authoritative_entry_row(key: str) -> list:
         return [key, "PL", "ID_ONLY_OR_PASSPORT", "true", "true", "", 0,
                 "valid travel document", "", "", "", "",
                 "https://www.monacodc.org/usafaq.htm", REVIEWED_AT, "", "", "", ENTRY_REVIEW_DUE, "", "VERIFIED"]
+    if key == "JAN_MAYEN":
+        # Island-specific permission, not mainland Norway free movement.
+        # Document details and duration depend on the granted permission.
+        return [key, "PL", "RESTRICTED_OR_SPECIAL_PERMIT", "", "", "", "", "", "", "", "", "",
+                "https://jan.mayen.no/forside/", REVIEWED_AT, "", "", "",
+                ENTRY_REVIEW_DUE, "https://jan.mayen.no/about-jan-mayen/", "VERIFIED"]
+    if key in {"GNQ", "LBR"}:
+        # British-citizen guidance does not establish a Polish passport rule.
+        # These authority links explain application routes; eligibility remains unknown.
+        url = {"GNQ": "https://equatorialguinea-evisa.com/", "LBR": "https://visaonarrival.lis.gov.lr/"}[key]
+        return [key, "PL", "UNKNOWN", "", "", "", "", "", "", "", "", "",
+                url, "", "", "", "", "", "", "UNKNOWN"]
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
@@ -775,6 +787,9 @@ def main() -> None:
         "None — all 266 accessible destinations carry calibrated v1.0 scores and 4 closed uninhabited reserves are explicitly `NOT_APPLICABLE`." if not unrated_keys else ", ".join(f"`{k}`" for k in unrated_keys),
         "",
         "## Entry and drinking-water evidence limits",
+        "",
+        "Jan Mayen requires advance island-specific permission: official access is restricted during construction through winter 2027/28; no ordinary 90-day visa-free rule. New Caledonia's High Commission confirms EU identity-card/passport eligibility for short stays and separate long-stay rules; no fixed tourism cap is asserted, and carriers/transit may require a passport. Equatorial Guinea and Liberia remain UNKNOWN for Polish passports pending route-specific authority confirmation; British-citizen advice does not establish their entry rule.",
+        "Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.",
         "",
         "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted.",
         "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",

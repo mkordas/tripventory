@@ -42,7 +42,14 @@ class CountryProfileCatalogueTest {
     fun `emergency contacts require their own official service evidence`() {
         val verified = catalogue.byMapKey.values.map { it.essentials.emergency }
             .filter { it.provenance?.state == FactState.VERIFIED }
-        assertEquals(263, verified.size)
+        assertEquals(257, verified.size)
+        for (key in listOf("ABKHAZIA", "JAN_MAYEN", "SOUTH_OSSETIA", "TKL", "TRANSNISTRIA")) {
+            val emergency = catalogue.byMapKey[key]!!.essentials.emergency
+            assertEquals(FactState.UNKNOWN, emergency.provenance?.state)
+            assertTrue(listOf(emergency.general, emergency.police, emergency.fire, emergency.ambulance).all { it == null })
+        }
+        assertEquals(TapWaterVerdict.UNKNOWN, catalogue.byMapKey["TRISTAN_DA_CUNHA"]!!.essentials.tapWater.verdict)
+        assertEquals(FactState.ESTIMATED, catalogue.byMapKey["SOUTH_OSSETIA"]!!.essentials.power.provenance!!.state)
         val notApplicable = catalogue.byMapKey.values.map { it.essentials.emergency }
             .filter { it.provenance?.state == FactState.NOT_APPLICABLE }
         assertEquals(7, notApplicable.size)
@@ -70,8 +77,8 @@ class CountryProfileCatalogueTest {
         assertEquals("911", fiji.ambulance)
         assertEquals("910", fiji.fire)
         val prk = catalogue.byMapKey["PRK"]!!.essentials.emergency
-        assertEquals(FactState.VERIFIED, prk.provenance?.state)
-        assertEquals("8119", prk.fire)
+        assertEquals(FactState.UNKNOWN, prk.provenance?.state)
+        assertTrue(listOf(prk.general, prk.police, prk.fire, prk.ambulance).all { it == null })
         val comoros = catalogue.byMapKey["COM"]!!.essentials.emergency
         assertEquals(FactState.VERIFIED, comoros.provenance?.state)
         assertEquals("17", comoros.police)
@@ -130,6 +137,22 @@ class CountryProfileCatalogueTest {
         assertNull(france.rollingWindowDays)
         assertNull(france.stayLimitDays)
         assertTrue(france.officialPortalUrl!!.contains("europa.eu"))
+        val janMayen = catalogue.byMapKey["JAN_MAYEN"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.RESTRICTED_OR_SPECIAL_PERMIT, janMayen.outcome)
+        assertNull(janMayen.nationalIdAccepted)
+        assertNull(janMayen.passportAccepted)
+        assertNull(janMayen.stayLimitDays)
+        assertTrue(janMayen.officialPortalUrl!!.contains("jan.mayen.no"))
+        val newCaledonia = catalogue.byMapKey["NCL"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.ID_ONLY_OR_PASSPORT, newCaledonia.outcome)
+        assertNull(newCaledonia.stayLimitMonths)
+        assertTrue(newCaledonia.officialPortalUrl!!.contains("nouvelle-caledonie.gouv.fr"))
+        for (key in listOf("GNQ", "LBR")) {
+            val rule = catalogue.byMapKey[key]!!.essentials.entryRules.first()
+            assertEquals(EntryOutcome.UNKNOWN, rule.outcome)
+            assertNull(rule.stayLimitDays)
+            assertNull(rule.minValidityMonths)
+        }
         val japan = catalogue.byMapKey["JPN"]!!.essentials.entryRules.first()
         assertEquals(EntryOutcome.PASSPORT_VISA_FREE, japan.outcome)
         assertEquals(90, japan.stayLimitDays)
@@ -180,7 +203,7 @@ class CountryProfileCatalogueTest {
         assertEquals(FactState.VERIFIED, southAfrica.essentials.power.provenance!!.state)
         assertEquals("10111", southAfrica.essentials.emergency.police)
         assertEquals(EntryOutcome.PASSPORT_VISA_FREE, catalogue.byMapKey["MNG"]!!.essentials.entryRules.first().outcome)
-        assertEquals(FactState.VERIFIED, abw.essentials.power.provenance!!.state)
+        assertEquals(FactState.ESTIMATED, abw.essentials.power.provenance!!.state)
         assertEquals(FactState.ESTIMATED, catalogue.byMapKey["IOT"]!!.essentials.power.provenance!!.state)
         // Disputed territories keep PL entry honestly UNKNOWN
         for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {

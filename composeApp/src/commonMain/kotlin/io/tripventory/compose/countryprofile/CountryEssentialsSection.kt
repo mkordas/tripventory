@@ -93,7 +93,7 @@ internal fun CountryEssentialsSection(
                 modifier = Modifier.weight(1f),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val types = ess.power.socketTypes.take(2).ifEmpty { listOf("?") }
+                    val types = (powerEval.compatibleSocketTypes + ess.power.socketTypes).distinct().take(2).ifEmpty { listOf("?") }
                     types.forEach { st ->
                         PowerSocketGraphic(st, compatible = st in powerEval.compatibleSocketTypes)
                     }
@@ -468,6 +468,7 @@ private fun waterLabel(v: TapWaterVerdict, strings: io.tripventory.compose.UiStr
 
 private fun powerLabel(s: PowerCompatibilityStatus, strings: io.tripventory.compose.UiStrings) = when (s) {
     PowerCompatibilityStatus.DIRECT_FIT -> strings.text(UiTextCountryProfile.POWER_DIRECT)
+    PowerCompatibilityStatus.ADAPTER_MAY_BE_NEEDED -> strings.text(UiTextCountryProfile.POWER_ADAPTER_MIXED)
     PowerCompatibilityStatus.ADAPTER_SUFFICIENT -> strings.text(UiTextCountryProfile.POWER_ADAPTER)
     PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED -> strings.text(UiTextCountryProfile.POWER_CONVERTER)
     PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK, PowerCompatibilityStatus.CHECK_DEVICE_LABEL -> strings.text(UiTextCountryProfile.POWER_CHECK_LABEL)

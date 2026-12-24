@@ -7,6 +7,7 @@ import kotlin.math.round
 enum class PowerCompatibilityStatus {
     DIRECT_FIT,
     ADAPTER_SUFFICIENT,
+    ADAPTER_MAY_BE_NEEDED,
     VOLTAGE_CONVERTER_REQUIRED,
     FREQUENCY_OR_GROUNDING_RISK,
     CHECK_DEVICE_LABEL,
@@ -103,6 +104,7 @@ object CountryEssentialsEvaluators {
             !voltageSafe -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
             frequencyMismatch || groundingMismatch -> PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK
             needsAdapter -> PowerCompatibilityStatus.ADAPTER_SUFFICIENT
+            compatible.size < destSockets.size -> PowerCompatibilityStatus.ADAPTER_MAY_BE_NEEDED
             else -> PowerCompatibilityStatus.DIRECT_FIT
         }
 
