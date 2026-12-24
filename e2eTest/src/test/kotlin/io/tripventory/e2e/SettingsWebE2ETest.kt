@@ -66,10 +66,10 @@ class SettingsWebE2ETest : WebE2ESupport() {
         // Capture after actual canvas clicks, not solely after the semantics overlay scrolls.
         // The Travel Context section above the sharing controls can make a clipped overlay appear ready.
         val toggle = page.locator("#privacy-telemetry-switch")
-        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
-        toggle.clickCompose()
+        assertMetricsDisclosureInViewport()
+        toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
         assertThat(page.locator("#privacy-telemetry-status")).containsText("On on this device")
-        toggle.clickCompose()
+        toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
         assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
         assertMetricsDisclosureInViewport()
         captureEvidence("settings-privacy-metrics-phone", stable = true)
@@ -113,10 +113,10 @@ class SettingsWebE2ETest : WebE2ESupport() {
                 route.abort()
             }
             val toggle = page.locator("#privacy-telemetry-switch")
-            assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
-            toggle.clickCompose()
+            assertMetricsDisclosureInViewport()
+            toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
             assertThat(page.locator("#privacy-telemetry-status")).containsText("On on this device")
-            toggle.clickCompose()
+            toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
             assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
             assertMetricsDisclosureInViewport()
             captureEvidence("settings-privacy-metrics-wide", stable = true)

@@ -56,9 +56,13 @@ class FunnelFeatureNavigationTest {
         controller.onImportPreviewShown(first, hasReviewableRows = true)
         dismissGpxPreview(controller, first, ambiguousCommit = false)
         dismissGpxPreview(controller, first, ambiguousCommit = false)
+        // Real user attempts are separated by an asynchronous picker/preview. Drain sends
+        // between attempts; the production four-request saturation limit remains intact.
+        runCurrent()
         val ambiguous = controller.beginImportAttempt()
         controller.onImportPreviewShown(ambiguous, hasReviewableRows = true)
         dismissGpxPreview(controller, ambiguous, ambiguousCommit = true)
+        runCurrent()
         val partial = controller.beginImportAttempt()
         controller.onImportPreviewShown(partial, hasReviewableRows = true)
         controller.onImportCommitSucceeded(partial, acceptedNewRecords = 1)

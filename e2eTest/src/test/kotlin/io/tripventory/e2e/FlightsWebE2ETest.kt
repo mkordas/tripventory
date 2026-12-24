@@ -1219,7 +1219,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals(0, page.locator("#road-trip-gpx-discovery-prompts").count())
             assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
             captureEvidence("road-gpx-preview-phone")
-            assertTrue(noWrites.isEmpty(), "Rendering a GPX preview must not save a visit or a trip")
+            val cancel = page.locator("#road-trip-gpx-cancel")
+            revealBelow(cancel)
+            cancel.scrollComposeInMainList(minimumStableMillis = 400L)
+            captureEvidence("road-gpx-cancel-phone", stable = true)
+            cancel.clickComposeInMainList(minimumStableMillis = 400L)
+            page.locator("#road-trip-gpx-points").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+            assertTrue(noWrites.isEmpty(), "Rendering and cancelling a GPX preview must not save a visit or a trip")
         } finally {
             Files.deleteIfExists(gpx)
         }
