@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "backend" / "src" / "main" / "resources" / "catalogue" / "country-profile"
 MAX_FILE_BYTES = 512 * 1024
+UNINHABITED = {"ATA", "BVT", "HMD", "ATF", "SGS", "IOT", "UMI"}
 
 
 def main() -> int:
@@ -40,6 +41,27 @@ def main() -> int:
             if len(set(keys)) != len(keys):
                 errors.append(f"{fname} contains duplicate map_key entries")
 
+    # Verify essentials-core.tsv completeness & anti-fabrication rules
+    with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            key = r["map_key"]
+            if not r["primary_tz"]:
+                errors.append(f"{key} missing primary_tz")
+            if not r["currency_code"]:
+                errors.append(f"{key} missing currency_code")
+            if r["card_cash_band"] != "MEASURED" and r["measured_card_pct"]:
+                errors.append(f"{key} has measured_card_pct without MEASURED band")
+            if key in UNINHABITED and r["tap_water_verdict"] == "SAFE_TO_DRINK":
+                errors.append(f"{key} (uninhabited) must not claim SAFE_TO_DRINK")
+            if r["english_band"] and r["english_band"] not in {"1", "2", "3", "4", "5"}:
+                errors.append(f"{key} invalid english_band: {r['english_band']}")
+
+    # Verify atlas-indicators.tsv area coverage
+    with (DATA / "atlas-indicators.tsv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if not r["area_total_km2"]:
+                errors.append(f"{r['map_key']} missing area_total_km2")
+
     # Verify Destination Score formula consistency
     with (DATA / "scores-v1.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
@@ -54,18 +76,12 @@ def main() -> int:
             if abs(float(r["total"]) - expected_total) > 0.001:
                 errors.append(f"{r['map_key']} total mismatch: {r['total']} vs {expected_total}")
 
-    # Verify no fake measured card percentages
-    with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
-        for r in csv.DictReader(f, delimiter="\t"):
-            if r["card_cash_band"] != "MEASURED" and r["measured_card_pct"]:
-                errors.append(f"{r['map_key']} has measured_card_pct without MEASURED band")
-
     if errors:
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
-    print(f"OK: validated {len(manifest['files'])} files, {expected_count} destinations, all under 512 KB.")
+    print(f"OK: validated {len(manifest['files'])} files, {expected_count} destinations, all under 512 KB, zero anti-fabrication violations.")
     return 0
 
 

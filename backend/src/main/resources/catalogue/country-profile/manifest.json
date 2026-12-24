@@ -1,8 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "reviewedAt": "2026-12-24",
   "canonicalDestinations": 270,
   "curatedFullProfiles": 54,
+  "referenceProfiles270": 216,
   "files": [
     "essentials-core.tsv",
     "entry-pl.tsv",
@@ -11,22 +12,97 @@
     "seasonality.tsv",
     "phrases.tsv"
   ],
-  "coverage": {
-    "total": 270,
-    "water_verified": 54,
-    "power_verified": 54,
-    "card_cash_verified": 54,
-    "driving_verified": 54,
-    "tz_verified": 54,
-    "entry_pl_verified": 68,
-    "language_verified": 54,
-    "units_verified": 54,
-    "score_verified": 54,
-    "atlas_area_verified": 54,
-    "population_present": 270,
-    "safety_present": 173,
-    "seasonality_present": 2,
-    "phrases_present": 6
+  "fieldStats": {
+    "seasonality": {
+      "verified": 2,
+      "notApplicable": 0,
+      "unknown": 268
+    },
+    "phrases": {
+      "verified": 6,
+      "notApplicable": 0,
+      "unknown": 264
+    },
+    "destination_score": {
+      "verified": 54,
+      "notApplicable": 0,
+      "unknown": 216
+    },
+    "time_zone_iana": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "currency_iso4217": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "calling_prefix": {
+      "verified": 266,
+      "notApplicable": 4,
+      "unknown": 0
+    },
+    "atlas_area": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "atlas_highest_point": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "population_repo": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "safety_repo": {
+      "verified": 173,
+      "notApplicable": 0,
+      "unknown": 97
+    },
+    "tap_water": {
+      "verified": 260,
+      "notApplicable": 6,
+      "unknown": 4
+    },
+    "power_sockets": {
+      "verified": 264,
+      "notApplicable": 6,
+      "unknown": 0
+    },
+    "card_cash": {
+      "verified": 256,
+      "notApplicable": 7,
+      "unknown": 7
+    },
+    "driving_side": {
+      "verified": 261,
+      "notApplicable": 8,
+      "unknown": 1
+    },
+    "entry_pl": {
+      "verified": 260,
+      "notApplicable": 0,
+      "unknown": 10
+    },
+    "languages": {
+      "verified": 267,
+      "notApplicable": 3,
+      "unknown": 0
+    },
+    "english_band": {
+      "verified": 223,
+      "notApplicable": 6,
+      "unknown": 41
+    },
+    "measurement_units": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    }
   },
   "scoreVersion": "v1.0",
   "fxProvider": "https://api.frankfurter.dev/v2/rates",

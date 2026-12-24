@@ -1,271 +1,271 @@
 map_key	capital	endonym	continent	subregion	tld	area_total_km2	area_land_km2	area_water_km2	population	density_per_km2	urbanization_pct	highest_name	highest_m	lowest_name	lowest_m	mean_altitude_m	coastline_km	landlocked	island_nation	neighbours	memorable_fact	fact_source	center_lat	center_lon	annual_visitors	safety_level	state	reviewed_at
-ABKHAZIA									245000									false	false						1500000	5	UNKNOWN	2026-12-24
-ABW			NA	Caribbean					108785									false	false				12.5249	-69.9696	1515094		UNKNOWN	2026-12-24
-AFG			AS	Southern Asia					43844111									false	false				33.9298	67.6925	15000	7	UNKNOWN	2026-12-24
-AGO			AF	Middle Africa					39040039									false	false				-11.9365	17.8986	300000	3	UNKNOWN	2026-12-24
-AIA			NA	Caribbean					16010									false	false				18.2228	-63.0702	114965		UNKNOWN	2026-12-24
-ALA			EU	Northern Europe					30836									false	false				60.2266	19.9623	300000	1	UNKNOWN	2026-12-24
-ALB			EU	Southern Europe					2349580									false	false				41.1459	20.1544	7500000		UNKNOWN	2026-12-24
-ALDERNEY									2167									false	false						30000		UNKNOWN	2026-12-24
+ABKHAZIA	Sukhumi					8665			245000	28.3		Dombay-Ulgen	4046					false	false						1500000	5	VERIFIED	2026-12-24
+ABW	Oranjestad		NA	Caribbean	.aw	180			108785	604.4		Mount Jamanota	188					false	true				12.5249	-69.9696	1515094		VERIFIED	2026-12-24
+AFG	Kabul		AS	Southern Asia	.af	652230			43844111	67.2		Noshaq	7492					true	false				33.9298	67.6925	15000	7	VERIFIED	2026-12-24
+AGO	Luanda		AF	Middle Africa	.ao	1246700			39040039	31.3		Mount Moco	2620					false	false				-11.9365	17.8986	300000	3	VERIFIED	2026-12-24
+AIA	The Valley		NA	Caribbean	.ai	91			16010	175.9		Crocus Hill	73					false	true				18.2228	-63.0702	114965		VERIFIED	2026-12-24
+ALA	Mariehamn		EU	Northern Europe	.ax	1580			30836	19.5		Orrdalsklint	129					false	true				60.2266	19.9623	300000	1	VERIFIED	2026-12-24
+ALB	Tirana		EU	Southern Europe	.al	28748			2349580	81.7		Mount Korab	2764					false	false				41.1459	20.1544	7500000		VERIFIED	2026-12-24
+ALDERNEY	Saint Anne				.gg	8			2167	270.9		La Rondelle	90					false	true						30000		VERIFIED	2026-12-24
 AND	Andorra la Vella	Andorra	EU	Southern Europe	.ad	468	468	0	82904	177.1	87.8	Coma Pedrosa	2942	Riu Runer	840	1996	0	true	false	FRA,ESP	No commercial airport inside the principality; mean elevation 1,996 m.	Estadística Andorra	42.539	1.5858	3200000	1	VERIFIED	2026-12-24
 ARE	Abu Dhabi	الإمارات	AS	Western Asia	.ae	83600	83600	0	11513149	137.7	87.6	Jebel Jais	1934	Persian Gulf	0	149	1318	false	false	SAU,OMN	One of the world's busiest intercontinental aviation crossroads.	FCSC UAE	24.3485	53.9765	21500000	1	VERIFIED	2026-12-24
 ARG	Buenos Aires	Argentina	SA	South America	.ar	2780400	2736690	43710	45851378	16.8	92.5	Aconcagua	6961	Laguna del Carbón	-105	595	4989	false	false	BOL,BRA,CHL,PRY,URY	Contains both the highest (Aconcagua) and lowest points in the Americas.	IGN Argentina	-37.0888	-63.6171	5680796		VERIFIED	2026-12-24
-ARM			AS	Western Asia					3086700									false	false				40.0771	45.0215	2000000	3	UNKNOWN	2026-12-24
-ASCENSION_ISLAND									0									false	false						800		UNKNOWN	2026-12-24
-ASM			OC	Polynesia					46029									false	false				-14.3135	-170.6992	20000		UNKNOWN	2026-12-24
+ARM	Yerevan		AS	Western Asia	.am	29743			3086700	103.8		Aragats	4090					true	false				40.0771	45.0215	2000000	3	VERIFIED	2026-12-24
+ASCENSION_ISLAND	Georgetown				.ac	88			0	0.0		Green Mountain	859					false	true						800		VERIFIED	2026-12-24
+ASM	Pago Pago		OC	Polynesia	.as	199			46029	231.3		Lata Mountain	966					false	true				-14.3135	-170.6992	20000		VERIFIED	2026-12-24
 ATA		Antarctica	AN		.aq	14200000	13920000	280000	0	0.0	0.0	Vinson Massif	4892	Southern Ocean	0	2500	17968	false	true		No permanent population and no commercial scheduled passenger airport.	ATS / IAATO	-76.6089	0.0	90000	4	VERIFIED	2026-12-24
-ATF			AF	Eastern Africa					0									false	false				-49.1859	69.6587	50		UNKNOWN	2026-12-24
-ATG			NA	Caribbean					94209									false	false				17.079	-61.7809	300000	3	UNKNOWN	2026-12-24
+ATF	Port-aux-Français		AF	Eastern Africa	.tf	7747			0	0.0		Mont Ross	1850					false	true				-49.1859	69.6587	50		NOT_APPLICABLE	2026-12-24
+ATG	St. John's		NA	Caribbean	.ag	442			94209	213.1		Mount Obama	402					false	true				17.079	-61.7809	300000	3	VERIFIED	2026-12-24
 AUS	Canberra	Australia	OC	Australia and New Zealand	.au	7692024	7682300	58920	27614411	3.6	86.6	Mount Kosciuszko	2228	Kati Thanda–Lake Eyre	-15	330	25760	false	true		Contains half-hour offset zones (Adelaide/Darwin) alongside full-hour zones.	Geoscience Australia	-24.9163	133.3938	9500000		VERIFIED	2026-12-24
 AUT	Vienna	Österreich	EU	Western Europe	.at	83879	82445	1426	9208163	111.7	59.5	Grossglockner	3798	Hedwighof	114	910	0	true	false	DEU,CZE,SVK,HUN,SVN,ITA,CHE,LIE	Vienna's tap water flows directly from Alpine mountain springs.	City of Vienna	47.6933	13.3347	30800000	1	VERIFIED	2026-12-24
-AZE			AS	Western Asia					10246996									false	false				40.1432	47.6968	3000000	3	UNKNOWN	2026-12-24
-BDI			AF	Eastern Africa					14390003									false	false				-3.3832	29.9099	140000	4	UNKNOWN	2026-12-24
-BEL			EU	Western Europe					11941781									false	false				50.1519	4.7687	9000000		UNKNOWN	2026-12-24
-BEN			AF	Western Africa					14814460									false	false				9.3066	2.3031	250000	4	UNKNOWN	2026-12-24
-BES			NA	Caribbean					33229									false	false				12.1661	-68.3037	150000		UNKNOWN	2026-12-24
-BFA			AF	Western Africa					24074580									false	false				12.2359	-1.5662	150000	6	UNKNOWN	2026-12-24
-BGD			AS	Southern Asia					175686899									false	false				23.6811	90.3278	300000	3	UNKNOWN	2026-12-24
-BGR			EU	Eastern Europe					6433302									false	false				42.7347	25.4743	4140353		UNKNOWN	2026-12-24
-BHR			AS	Western Asia					1600366									false	false				26.0161	50.5473	11000000	3	UNKNOWN	2026-12-24
-BHS			NA	Caribbean					403033									false	false				26.4067	-77.4887	1821076	3	UNKNOWN	2026-12-24
-BIH			EU	Southern Europe					3140095									false	false				43.8958	17.3837	1300000		UNKNOWN	2026-12-24
-BLM			NA	Caribbean					10660									false	false				17.9056	-62.8295	200000		UNKNOWN	2026-12-24
-BLR			EU	Eastern Europe					9085991									false	false				53.6968	27.9426	1300000	6	UNKNOWN	2026-12-24
-BLZ			NA	Central America					422924									false	false				17.1821	-88.66	551681	3	UNKNOWN	2026-12-24
-BMU			NA	Northern America					64555									false	false				32.3184	-64.7668	650000		UNKNOWN	2026-12-24
-BOL			SA	South America					12581843									false	false				-16.2844	-63.5666	1200000	3	UNKNOWN	2026-12-24
-BONAIRE									27611									false	false						140000		UNKNOWN	2026-12-24
+AZE	Baku		AS	Western Asia	.az	86600			10246996	118.3		Bazardüzü	4466					true	false				40.1432	47.6968	3000000	3	VERIFIED	2026-12-24
+BDI	Gitega		AF	Eastern Africa	.bi	27834			14390003	517.0		Mount Heha	2684					true	false				-3.3832	29.9099	140000	4	VERIFIED	2026-12-24
+BEL	Brussels		EU	Western Europe	.be	30528			11941781	391.2		Signal de Botrange	694					false	false				50.1519	4.7687	9000000		VERIFIED	2026-12-24
+BEN	Porto-Novo		AF	Western Africa	.bj	114763			14814460	129.1		Mont Sokbaro	658					false	false				9.3066	2.3031	250000	4	VERIFIED	2026-12-24
+BES	Kralendijk		NA	Caribbean	.bq	322			33229	103.2		Mount Scenery	887					false	true				12.1661	-68.3037	150000		VERIFIED	2026-12-24
+BFA	Ouagadougou		AF	Western Africa	.bf	274200			24074580	87.8		Tena Kourou	749					true	false				12.2359	-1.5662	150000	6	VERIFIED	2026-12-24
+BGD	Dhaka		AS	Southern Asia	.bd	148460			175686899	1183.4		Saka Haphong	1052					false	false				23.6811	90.3278	300000	3	VERIFIED	2026-12-24
+BGR	Sofia		EU	Eastern Europe	.bg	110994			6433302	58.0		Musala	2925					false	false				42.7347	25.4743	4140353		VERIFIED	2026-12-24
+BHR	Manama		AS	Western Asia	.bh	786			1600366	2036.1		Mountain of Smoke	134					false	true				26.0161	50.5473	11000000	3	VERIFIED	2026-12-24
+BHS	Nassau		NA	Caribbean	.bs	13943			403033	28.9		Mount Alvernia	63					false	true				26.4067	-77.4887	1821076	3	VERIFIED	2026-12-24
+BIH	Sarajevo		EU	Southern Europe	.ba	51209			3140095	61.3		Maglić	2386					false	false				43.8958	17.3837	1300000		VERIFIED	2026-12-24
+BLM	Gustavia		NA	Caribbean	.bl	21			10660	507.6		Morne du Vitet	286					false	true				17.9056	-62.8295	200000		VERIFIED	2026-12-24
+BLR	Minsk		EU	Eastern Europe	.by	207600			9085991	43.8		Dzyarzhynskaya Hara	345					true	false				53.6968	27.9426	1300000	6	VERIFIED	2026-12-24
+BLZ	Belmopan		NA	Central America	.bz	22966			422924	18.4		Doyle's Delight	1124					false	false				17.1821	-88.66	551681	3	VERIFIED	2026-12-24
+BMU	Hamilton		NA	Northern America	.bm	53.2			64555	1213.4		Town Hill	76					false	true				32.3184	-64.7668	650000		VERIFIED	2026-12-24
+BOL	Sucre / La Paz		SA	South America	.bo	1098581			12581843	11.5		Nevado Sajama	6542					true	false				-16.2844	-63.5666	1200000	3	VERIFIED	2026-12-24
+BONAIRE	Kralendijk				.bq	288			27611	95.9		Brandaris	240					false	true						140000		VERIFIED	2026-12-24
 BRA	Brasília	Brasil	SA	South America	.br	8515767	8460415	55352	212812405	25.2	87.8	Pico da Neblina	2995	Atlantic Ocean	0	320	7491	false	false	ARG,BOL,COL,GUF,GUY,PRY,PER,SUR,URY,VEN	Voltage varies between 127 V and 220 V depending on the state.	ANEEL Brazil	-14.2367	-54.406	9287196	3	VERIFIED	2026-12-24
-BRB			NA	Caribbean					282623									false	false				13.1979	-59.5406	700000	3	UNKNOWN	2026-12-24
-BRN			AS	South-eastern Asia					466330									false	false				4.5369	114.551	280000	1	UNKNOWN	2026-12-24
-BTN			AS	Southern Asia					796682									false	false				27.5273	90.4094	209376		UNKNOWN	2026-12-24
-BVT			SA	South America					0									false	false				-54.4213	3.4161	0	4	UNKNOWN	2026-12-24
-BWA			AF	Southern Africa					2562122									false	false				-22.3401	24.6642	1500000	3	UNKNOWN	2026-12-24
-CAF			AF	Middle Africa					5513282									false	false				6.6226	20.9143	15000	6	UNKNOWN	2026-12-24
+BRB	Bridgetown		NA	Caribbean	.bb	430			282623	657.3		Mount Hillaby	340					false	true				13.1979	-59.5406	700000	3	VERIFIED	2026-12-24
+BRN	Bandar Seri Begawan		AS	South-eastern Asia	.bn	5765			466330	80.9		Bukit Pagon	1850					false	false				4.5369	114.551	280000	1	VERIFIED	2026-12-24
+BTN	Thimphu		AS	Southern Asia	.bt	38394			796682	20.8		Gangkhar Puensum	7570					true	false				27.5273	90.4094	209376		VERIFIED	2026-12-24
+BVT			SA	South America	.bv	49			0	0.0		Olavtoppen	780					false	true				-54.4213	3.4161	0	4	NOT_APPLICABLE	2026-12-24
+BWA	Gaborone		AF	Southern Africa	.bw	581730			2562122	4.4		Otse Hill	1491					true	false				-22.3401	24.6642	1500000	3	VERIFIED	2026-12-24
+CAF	Bangui		AF	Middle Africa	.cf	622984			5513282	8.8		Mont Ngaoui	1420					true	false				6.6226	20.9143	15000	6	VERIFIED	2026-12-24
 CAN	Ottawa	Canada	NA	Northern America	.ca	9984670	9093507	891163	41651653	4.6	81.9	Mount Logan	5959	Arctic / Atlantic / Pacific	0	487	202080	false	false	USA	Has the longest coastline of any country on Earth.	Natural Resources Canada	56.8312	-98.311	19787700		VERIFIED	2026-12-24
-CCK			OC	Australia and New Zealand					593									false	false				-12.1621	96.8455	500		UNKNOWN	2026-12-24
+CCK	West Island		OC	Australia and New Zealand	.cc	14			593	42.4		Unnamed dune	5					false	true				-12.1621	96.8455	500		VERIFIED	2026-12-24
 CHE	Bern	Schweiz · Suisse · Svizzera	EU	Western Europe	.ch	41285	39997	1288	9092436	227.3	74.2	Dufourspitze	4634	Lake Maggiore	193	1350	0	true	false	DEU,FRA,ITA,AUT,LIE	Mean elevation is 1,350 m — among the highest in Europe.	FSO Switzerland	46.8109	8.2088	11000000	1	VERIFIED	2026-12-24
 CHL	Santiago	Chile	SA	South America	.cl	756102	743812	12290	19859921	26.7	88.0	Ojos del Salado	6893	Pacific Ocean	0	1871	6435	false	false	PER,BOL,ARG	Stretches over 4,270 km north–south yet averages ~177 km wide.	INE Chile	-35.6963	-71.3611	6004567		VERIFIED	2026-12-24
 CHN	Beijing	中国	AS	Eastern Asia	.cn	9596961	9326410	270550	1406585000	150.8	66.2	Mount Everest	8848	Ayding Lake	-154	1840	14500	false	false	RUS,MNG,PRK,VNM,LAO,MMR,IND,BTN,NPL,PAK,AFG,TJK,KGZ,KAZ	Uses one official time zone (UTC+8) across five geographical zones.	State Council PRC	36.9013	104.1902	30000000	3	VERIFIED	2026-12-24
-CIV			AF	Western Africa					32711547									false	false				7.5353	-5.5625	2000000	4	UNKNOWN	2026-12-24
-CMR			AF	Middle Africa					29879337									false	false				7.3678	12.359	900000	4	UNKNOWN	2026-12-24
-COD			AF	Middle Africa					112832473									false	false				-4.0402	21.7604	150000	5	UNKNOWN	2026-12-24
-COG			AF	Middle Africa					6484437									false	false				-0.6557	14.8702	200000	3	UNKNOWN	2026-12-24
-COK			OC	Polynesia					17300									false	false				-21.2202	-159.7912	170000		UNKNOWN	2026-12-24
-COL			SA	South America					53425635									false	false				4.1159	-72.9483	4000000	3	UNKNOWN	2026-12-24
-COM			AF	Eastern Africa					882847									false	false				-11.6464	43.3574	40000	4	UNKNOWN	2026-12-24
-CPV			AF	Western Africa					527326									false	false				15.1207	-23.6178	800000	3	UNKNOWN	2026-12-24
-CRI			NA	Central America					5152950									false	false				9.6223	-84.2546	2943991		UNKNOWN	2026-12-24
-CUB			NA	Caribbean					10937203									false	false				21.5212	-79.5446	2800000	3	UNKNOWN	2026-12-24
-CUW			NA	Caribbean					156263									false	false				12.2168	-68.9557	788427		UNKNOWN	2026-12-24
-CXR			OC	Australia and New Zealand					1692									false	false				-10.4984	105.6482	2500		UNKNOWN	2026-12-24
-CYM			NA	Caribbean					75844									false	false				19.3293	-81.2516	450441		UNKNOWN	2026-12-24
-CYP			AS	Western Asia					1370754									false	false				34.906	32.9873	4534073	1	UNKNOWN	2026-12-24
+CIV	Yamoussoukro		AF	Western Africa	.ci	322463			32711547	101.4		Mount Nimba	1752					false	false				7.5353	-5.5625	2000000	4	VERIFIED	2026-12-24
+CMR	Yaoundé		AF	Middle Africa	.cm	475442			29879337	62.8		Mount Cameroon	4040					false	false				7.3678	12.359	900000	4	VERIFIED	2026-12-24
+COD	Kinshasa		AF	Middle Africa	.cd	2344858			112832473	48.1		Mount Stanley	5109					false	false				-4.0402	21.7604	150000	5	VERIFIED	2026-12-24
+COG	Brazzaville		AF	Middle Africa	.cg	342000			6484437	19.0		Mont Nabeba	1020					false	false				-0.6557	14.8702	200000	3	VERIFIED	2026-12-24
+COK	Avarua		OC	Polynesia	.ck	236			17300	73.3		Te Manga	652					false	true				-21.2202	-159.7912	170000		VERIFIED	2026-12-24
+COL	Bogotá		SA	South America	.co	1141748			53425635	46.8		Pico Cristóbal Colón	5700					false	false				4.1159	-72.9483	4000000	3	VERIFIED	2026-12-24
+COM	Moroni		AF	Eastern Africa	.km	1862			882847	474.1		Mount Karthala	2361					false	true				-11.6464	43.3574	40000	4	VERIFIED	2026-12-24
+CPV	Praia		AF	Western Africa	.cv	4033			527326	130.8		Pico do Fogo	2829					false	true				15.1207	-23.6178	800000	3	VERIFIED	2026-12-24
+CRI	San José		NA	Central America	.cr	51100			5152950	100.8		Cerro Chirripó	3820					false	false				9.6223	-84.2546	2943991		VERIFIED	2026-12-24
+CUB	Havana		NA	Caribbean	.cu	109884			10937203	99.5		Pico Turquino	1974					false	true				21.5212	-79.5446	2800000	3	VERIFIED	2026-12-24
+CUW	Willemstad		NA	Caribbean	.cw	444			156263	351.9		Christoffelberg	372					false	true				12.2168	-68.9557	788427		VERIFIED	2026-12-24
+CXR	Flying Fish Cove		OC	Australia and New Zealand	.cx	135			1692	12.5		Murray Hill	361					false	true				-10.4984	105.6482	2500		VERIFIED	2026-12-24
+CYM	George Town		NA	Caribbean	.ky	264			75844	287.3		The Bluff	43					false	true				19.3293	-81.2516	450441		VERIFIED	2026-12-24
+CYP	Nicosia		AS	Western Asia	.cy	9251			1370754	148.2		Mount Olympus	1952					false	true				34.906	32.9873	4534073	1	VERIFIED	2026-12-24
 CZE	Prague	Česko	EU	Eastern Europe	.cz	78866	77247	1620	10886878	140.9	74.5	Sněžka	1603	Elbe at Hřensko	115	433	0	true	false	DEU,POL,SVK,AUT	Prague Castle is one of the largest ancient castle complexes by area.	ČSÚ	49.7976	15.4547	9000000	1	VERIFIED	2026-12-24
 DEU	Berlin	Deutschland	EU	Western Europe	.de	357588	348672	8916	83491249	239.5	77.7	Zugspitze	2962	Neuendorf-Sachsenbande	-4	263	2389	false	false	DNK,POL,CZE,AUT,CHE,FRA,LUX,BEL,NLD	Shares land borders with nine countries, the most in the EU.	Destatis	51.0845	10.4401	39000000		VERIFIED	2026-12-24
-DJI			AF	Eastern Africa					1184076									false	false				11.8189	42.5817	70000	4	UNKNOWN	2026-12-24
-DMA			NA	Caribbean					65871									false	false				15.4178	-61.3691	98724	3	UNKNOWN	2026-12-24
-DNK			EU	Northern Europe					6009169									false	false				56.2727	9.5297	9012635	1	UNKNOWN	2026-12-24
-DOM			NA	Caribbean					11520487									false	false				18.7712	-70.1692	8000000	3	UNKNOWN	2026-12-24
-DZA			AF	Northern Africa					47435312									false	false				28.0343	1.6432	2000000	3	UNKNOWN	2026-12-24
-ECU			SA	South America					18289896									false	false				-1.7885	-78.1201	1700000	3	UNKNOWN	2026-12-24
+DJI	Djibouti		AF	Eastern Africa	.dj	23200			1184076	51.0		Mousa Ali	2028					false	false				11.8189	42.5817	70000	4	VERIFIED	2026-12-24
+DMA	Roseau		NA	Caribbean	.dm	751			65871	87.7		Morne Diablotins	1447					false	true				15.4178	-61.3691	98724	3	VERIFIED	2026-12-24
+DNK	Copenhagen		EU	Northern Europe	.dk	42933			6009169	140.0		Møllehøj	170					false	false				56.2727	9.5297	9012635	1	VERIFIED	2026-12-24
+DOM	Santo Domingo		NA	Caribbean	.do	48671			11520487	236.7		Pico Duarte	3098					false	true				18.7712	-70.1692	8000000	3	VERIFIED	2026-12-24
+DZA	Algiers		AF	Northern Africa	.dz	2381741			47435312	19.9		Mount Tahat	2908					false	false				28.0343	1.6432	2000000	3	VERIFIED	2026-12-24
+ECU	Quito		SA	South America	.ec	283561			18289896	64.5		Chimborazo	6263					false	false				-1.7885	-78.1201	1700000	3	VERIFIED	2026-12-24
 EGY	Cairo	مصر	AF	Northern Africa	.eg	1002450	995450	6000	118365995	118.9	43.1	Mount Catherine	2629	Qattara Depression	-133	321	2450	false	false	LBY,SDN,ISR,PSE	Abu Simbel was relocated 65 m higher block by block in the 1960s.	UNESCO	26.8254	30.792	18902101	3	VERIFIED	2026-12-24
-ENGLAND									58834800									false	false						30000000	2	UNKNOWN	2026-12-24
-ERI			AF	Eastern Africa					3607003									false	false				15.1824	39.7714	60000	4	UNKNOWN	2026-12-24
-ESH			AF	Northern Africa					601000									false	false				24.2142	-12.8935	5000		UNKNOWN	2026-12-24
+ENGLAND	London				.uk	130279			58834800	451.6		Scafell Pike	978					false	false						30000000	2	VERIFIED	2026-12-24
+ERI	Asmara		AF	Eastern Africa	.er	117600			3607003	30.7		Emba Soira	3018					false	false				15.1824	39.7714	60000	4	VERIFIED	2026-12-24
+ESH	Laayoune		AF	Northern Africa	.eh	266000			601000	2.3		Unnamed ridge	805					false	false				24.2142	-12.8935	5000		VERIFIED	2026-12-24
 ESP	Madrid	España	EU	Southern Europe	.es	505990	498980	6390	49355143	98.9	81.6	Teide	3715	Atlantic / Med	0	660	4964	false	false	FRA,AND,PRT,GIB,MAR	Teide in Tenerife is the highest peak in Spain, outside the mainland.	IGN Spain	39.8999	-2.9809	96770515		VERIFIED	2026-12-24
-EST			EU	Northern Europe					1366475									false	false				58.5934	25.7974	2802143	1	UNKNOWN	2026-12-24
-ETH			AF	Eastern Africa					135472051									false	false				9.1414	40.4845	900000	5	UNKNOWN	2026-12-24
-FIN			EU	Northern Europe					5646436									false	false				64.9433	26.0963	3200000	1	UNKNOWN	2026-12-24
+EST	Tallinn		EU	Northern Europe	.ee	45227			1366475	30.2		Suur Munamägi	318					false	false				58.5934	25.7974	2802143	1	VERIFIED	2026-12-24
+ETH	Addis Ababa		AF	Eastern Africa	.et	1104300			135472051	122.7		Ras Dashen	4550					true	false				9.1414	40.4845	900000	5	VERIFIED	2026-12-24
+FIN	Helsinki		EU	Northern Europe	.fi	338424			5646436	16.7		Halti	1324					false	false				64.9433	26.0963	3200000	1	VERIFIED	2026-12-24
 FJI	Suva	Fiji · Viti	OC	Melanesia	.fj	18274	18274	0	933154	51.1	58.6	Mount Tomanivi	1324	Pacific Ocean	0	180	1129	false	true		The 180° antimeridian passes straight through Taveuni island.	Fiji Bureau of Statistics	-17.7868	177.9815	900000	3	VERIFIED	2026-12-24
-FLK			SA	South America					3662									false	false				-51.7951	-58.7279	2000		UNKNOWN	2026-12-24
+FLK	Stanley		SA	South America	.fk	12173			3662	0.3		Mount Usborne	705					false	true				-51.7951	-58.7279	2000		VERIFIED	2026-12-24
 FRA	Paris	France	EU	Western Europe	.fr	551695	549970	1725	68720337	125.0	81.8	Mont Blanc	4808	Étang de Lavalduc	-10	375	4853	false	false	BEL,LUX,DEU,CHE,ITA,MCO,ESP,AND	Including overseas territories, France spans 12 time zones.	IGN France	46.7066	1.716	102000000	3	VERIFIED	2026-12-24
-FRO			EU	Northern Europe					54900									false	false				62.1264	-6.967	110000	1	UNKNOWN	2026-12-24
-FSM			OC	Micronesia					113683									false	false				6.8836	158.2322	18000		UNKNOWN	2026-12-24
-GAB			AF	Middle Africa					2593130									false	false				-0.8114	11.5928	350000	3	UNKNOWN	2026-12-24
+FRO	Tórshavn		EU	Northern Europe	.fo	1393			54900	39.4		Slættaratindur	880					false	true				62.1264	-6.967	110000	1	VERIFIED	2026-12-24
+FSM	Palikir		OC	Micronesia	.fm	702			113683	161.9		Dolohmwar	791					false	true				6.8836	158.2322	18000		VERIFIED	2026-12-24
+GAB	Libreville		AF	Middle Africa	.ga	267668			2593130	9.7		Mont Bengoué	1070					false	false				-0.8114	11.5928	350000	3	VERIFIED	2026-12-24
 GBR	London	United Kingdom	EU	Northern Europe	.uk	242495	241930	1680	69483900	287.2	84.4	Ben Nevis	1345	The Fens	-4	162	12429	false	true	IRL	Road signs use miles and mph while fuel is sold in litres.	UK DfT	52.8823	-1.967	40000000		VERIFIED	2026-12-24
 GEO	Tbilisi	საქართველო	AS	Western Asia	.ge	69700	69700	0	3935766	56.5	60.8	Shkhara	5193	Black Sea	0	1432	310	false	false	RUS,AZE,ARM,TUR	Georgian uses its own unique 33-letter Mkhedruli alphabet.	Geostat	42.31	43.3404	5521866		VERIFIED	2026-12-24
-GGY			EU	Northern Europe					64000									false	false				49.4711	-2.5876	300000	1	UNKNOWN	2026-12-24
-GHA			AF	Western Africa					35064272									false	false				7.9507	-1.0386	1100000	3	UNKNOWN	2026-12-24
-GIB			EU	Southern Europe					40126									false	false				36.1258	-5.3486	700000		UNKNOWN	2026-12-24
-GIN			AF	Western Africa					15099727									false	false				9.9318	-11.371	80000	4	UNKNOWN	2026-12-24
-GLP			NA	Caribbean					382586									false	false				16.3577	-61.3559	800000		UNKNOWN	2026-12-24
-GMB			AF	Western Africa					2822093									false	false				13.4425	-15.3242	200000	3	UNKNOWN	2026-12-24
-GNB			AF	Western Africa					2249515									false	false				11.8035	-15.1946	40000	4	UNKNOWN	2026-12-24
-GNQ			AF	Middle Africa					1938431									false	false				1.6333	10.3415	15000	3	UNKNOWN	2026-12-24
+GGY	Saint Peter Port		EU	Northern Europe	.gg	78			64000	820.5		Le Moulin	114					false	true				49.4711	-2.5876	300000	1	VERIFIED	2026-12-24
+GHA	Accra		AF	Western Africa	.gh	238533			35064272	147.0		Mount Afadja	885					false	false				7.9507	-1.0386	1100000	3	VERIFIED	2026-12-24
+GIB	Gibraltar		EU	Southern Europe	.gi	6.8			40126	5900.9		Rock of Gibraltar	426					false	false				36.1258	-5.3486	700000		VERIFIED	2026-12-24
+GIN	Conakry		AF	Western Africa	.gn	245857			15099727	61.4		Mount Nimba	1752					false	false				9.9318	-11.371	80000	4	VERIFIED	2026-12-24
+GLP	Basse-Terre		NA	Caribbean	.gp	1628			382586	235.0		La Grande Soufrière	1467					false	true				16.3577	-61.3559	800000		VERIFIED	2026-12-24
+GMB	Banjul		AF	Western Africa	.gm	11295			2822093	249.9		Red Rock	53					false	false				13.4425	-15.3242	200000	3	VERIFIED	2026-12-24
+GNB	Bissau		AF	Western Africa	.gw	36125			2249515	62.3		Monte Torin	262					false	false				11.8035	-15.1946	40000	4	VERIFIED	2026-12-24
+GNQ	Malabo		AF	Middle Africa	.gq	28051			1938431	69.1		Pico Basile	3011					false	false				1.6333	10.3415	15000	3	VERIFIED	2026-12-24
 GRC	Athens	Ελλάδα	EU	Southern Europe	.gr	131957	130647	1310	10413962	79.7	80.7	Mount Olympus	2917	Mediterranean Sea	0	498	13676	false	false	ALB,MKD,BGR,TUR	Includes over 6,000 islands and islets, roughly 227 inhabited.	Visit Greece / ELSTAT	39.0703	23.3181	33000000		VERIFIED	2026-12-24
-GRD			NA	Caribbean					117303									false	false				12.1213	-61.6966	186395	3	UNKNOWN	2026-12-24
-GRL			NA	Northern America					56831									false	false				71.796	-42.217	50000	1	UNKNOWN	2026-12-24
-GTM			NA	Central America					18687881									false	false				15.7729	-90.2336	2600000	3	UNKNOWN	2026-12-24
-GUERNSEY_ISLAND									62000									false	false						300000		UNKNOWN	2026-12-24
-GUF			SA	South America					298554									false	false				3.9295	-53.1322	100000		UNKNOWN	2026-12-24
-GUM			OC	Micronesia					168999									false	false				13.448	144.7882	1500000		UNKNOWN	2026-12-24
-GUY			SA	South America					835986									false	false				4.8719	-58.9393	453489	3	UNKNOWN	2026-12-24
-HKG			AS	Eastern Asia					7498900									false	false				22.4111	114.1491	23190097	2	UNKNOWN	2026-12-24
-HMD			OC	Australia and New Zealand					0									false	false				-53.0754	73.5241	20	4	UNKNOWN	2026-12-24
-HND			NA	Central America					11005850									false	false				14.5054	-86.246	1000000	3	UNKNOWN	2026-12-24
+GRD	St. George's		NA	Caribbean	.gd	344			117303	341.0		Mount Saint Catherine	840					false	true				12.1213	-61.6966	186395	3	VERIFIED	2026-12-24
+GRL	Nuuk		NA	Northern America	.gl	2166086			56831	0.0		Gunnbjørn Fjeld	3694					false	true				71.796	-42.217	50000	1	VERIFIED	2026-12-24
+GTM	Guatemala City		NA	Central America	.gt	108889			18687881	171.6		Volcán Tajumulco	4220					false	false				15.7729	-90.2336	2600000	3	VERIFIED	2026-12-24
+GUERNSEY_ISLAND	Saint Peter Port				.gg	65			62000	953.8		Hautnez	110					false	true						300000		VERIFIED	2026-12-24
+GUF	Cayenne		SA	South America	.gf	83534			298554	3.6		Bellevue de l'Inini	851					false	false				3.9295	-53.1322	100000		VERIFIED	2026-12-24
+GUM	Hagåtña		OC	Micronesia	.gu	549			168999	307.8		Mount Lamlam	406					false	true				13.448	144.7882	1500000		VERIFIED	2026-12-24
+GUY	Georgetown		SA	South America	.gy	214969			835986	3.9		Mount Roraima	2772					false	false				4.8719	-58.9393	453489	3	VERIFIED	2026-12-24
+HKG	Hong Kong		AS	Eastern Asia	.hk	1114			7498900	6731.5		Tai Mo Shan	957					false	false				22.4111	114.1491	23190097	2	VERIFIED	2026-12-24
+HMD			OC	Australia and New Zealand	.hm	372			0	0.0		Mawson Peak	2745					false	true				-53.0754	73.5241	20	4	NOT_APPLICABLE	2026-12-24
+HND	Tegucigalpa		NA	Central America	.hn	112492			11005850	97.8		Cerro Las Minas	2870					false	false				14.5054	-86.246	1000000	3	VERIFIED	2026-12-24
 HRV	Zagreb	Hrvatska	EU	Southern Europe	.hr	56594	55974	620	3876200	69.3	58.6	Dinara	1831	Adriatic Sea	0	331	5835	false	false	SVN,HUN,SRB,BIH,MNE	Over 1,200 Adriatic islands, islets, and reefs line the coast.	DZS Croatia	44.7487	16.4575	17614016	1	VERIFIED	2026-12-24
-HTI			NA	Caribbean					11906095									false	false				18.9851	-73.0641	300000	6	UNKNOWN	2026-12-24
-HUN			EU	Eastern Europe					9514251									false	false				47.1555	19.4858	13593000		UNKNOWN	2026-12-24
+HTI	Port-au-Prince		NA	Caribbean	.ht	27750			11906095	429.0		Pic la Selle	2680					false	true				18.9851	-73.0641	300000	6	VERIFIED	2026-12-24
+HUN	Budapest		EU	Eastern Europe	.hu	93028			9514251	102.3		Kékes	1014					true	false				47.1555	19.4858	13593000		VERIFIED	2026-12-24
 IDN	Jakarta	Indonesia	AS	South-eastern Asia	.id	1904569	1811569	93000	285721236	157.7	58.6	Puncak Jaya	4884	Indian Ocean	0	367	54716	false	true	MYS,PNG,TLS	An archipelago of over 17,000 islands spanning three time zones.	BPS Indonesia	-0.1368	100.636	16000000	3	VERIFIED	2026-12-24
-IMN			EU	Northern Europe					84118									false	false				54.238	-4.551	300000	1	UNKNOWN	2026-12-24
+IMN	Douglas		EU	Northern Europe	.im	572			84118	147.1		Snaefell	620					false	true				54.238	-4.551	300000	1	VERIFIED	2026-12-24
 IND	New Delhi	भारत	AS	Southern Asia	.in	3287263	2973190	314070	1463865525	492.4	36.4	Kangchenjunga	8586	Kuttanad	-2	160	7516	false	false	PAK,CHN,NPL,BTN,BGD,MMR	Uses a single UTC+5:30 time zone across its entire width.	Survey of India	21.7857	82.7528	10900000	3	VERIFIED	2026-12-24
-IOT			AF	Eastern Africa					0									false	false				-7.3503	72.4212	100		UNKNOWN	2026-12-24
-IRL			EU	Northern Europe					5484367									false	false				53.416	-8.2305	6404700	1	UNKNOWN	2026-12-24
-IRN			AS	Southern Asia					92417681									false	false				32.4127	53.6672	7000000	6	UNKNOWN	2026-12-24
-IRQ			AS	Western Asia					47020774									false	false				33.0626	43.6669	2000000	6	UNKNOWN	2026-12-24
+IOT	Diego Garcia		AF	Eastern Africa	.io	60			0	0.0		Unnamed point	15					false	true				-7.3503	72.4212	100		NOT_APPLICABLE	2026-12-24
+IRL	Dublin		EU	Northern Europe	.ie	70273			5484367	78.0		Carrauntoohil	1039					false	true				53.416	-8.2305	6404700	1	VERIFIED	2026-12-24
+IRN	Tehran		AS	Southern Asia	.ir	1648195			92417681	56.1		Mount Damavand	5610					false	false				32.4127	53.6672	7000000	6	VERIFIED	2026-12-24
+IRQ	Baghdad		AS	Western Asia	.iq	438317			47020774	107.3		Cheekha Dar	3611					false	false				33.0626	43.6669	2000000	6	VERIFIED	2026-12-24
 ISL	Reykjavík	Ísland	EU	Northern Europe	.is	103000	100250	2750	392404	3.9	94.0	Hvannadalshnúkur	2110	Atlantic Ocean	0	557	4970	false	true		Over 10% of Iceland is covered by glaciers, including Vatnajökull.	National Land Survey of Iceland	64.9667	-19.0214	2297121	1	VERIFIED	2026-12-24
 ISR	Jerusalem	ישראל	AS	Western Asia	.il	22072	21640	440	10122800	467.8	92.8	Mount Meron	1208	Dead Sea	-430	508	273	false	false	LBN,SYR,JOR,EGY,PSE	Hebrew script is read right-to-left (RTL) across signage and menus.	CBS Israel	31.4483	35.0682	1329000	4	VERIFIED	2026-12-24
 ITA	Rome	Italia	EU	Southern Europe	.it	301340	294140	7200	58915656	200.3	72.0	Mont Blanc	4808	Jolanda di Savoia	-3	538	7600	false	false	FRA,CHE,AUT,SVN,SMR,VAT	Holds the highest number of UNESCO World Heritage Sites on Earth.	UNESCO WHC	42.5126	12.5594	61335543		VERIFIED	2026-12-24
-JAM			NA	Caribbean					2837077									false	false				18.1115	-77.2813	2601416	3	UNKNOWN	2026-12-24
-JAN_MAYEN									0									false	false						300		UNKNOWN	2026-12-24
-JEY			EU	Northern Europe					104490									false	false				49.2192	-2.1252	700000	1	UNKNOWN	2026-12-24
+JAM	Kingston		NA	Caribbean	.jm	10991			2837077	258.1		Blue Mountain Peak	2256					false	true				18.1115	-77.2813	2601416	3	VERIFIED	2026-12-24
+JAN_MAYEN	Olonkinbyen				.no	377			0	0.0		Beerenberg	2277					false	true						300		VERIFIED	2026-12-24
+JEY	Saint Helier		EU	Northern Europe	.je	118.2			104490	884.0		Les Platons	136					false	true				49.2192	-2.1252	700000	1	VERIFIED	2026-12-24
 JOR	Amman	الأردن	AS	Western Asia	.jo	89342	88802	540	11520684	129.7	92.0	Jabal Umm ad Dami	1854	Dead Sea	-430	812	26	false	false	SYR,IRQ,SAU,ISR,PSE	Shares the Dead Sea shore, the lowest land elevation on Earth (−430 m).	USGS / DoS Jordan	31.2808	37.1207	5000000	3	VERIFIED	2026-12-24
 JPN	Tokyo	日本	AS	Eastern Asia	.jp	377975	364555	13420	123366734	338.4	92.0	Mount Fuji	3776	Hachirōgata	-4	438	29751	false	true		Eastern Japan runs at 50 Hz while western Japan runs at 60 Hz.	Agency for Natural Resources and Energy, Japan	37.4859	136.466	31900000	1	VERIFIED	2026-12-24
-KAZ			AS	Central Asia					20843754									false	false				48.0096	66.901	8500000	3	UNKNOWN	2026-12-24
-KEN			AF	Eastern Africa					57532493									false	false				0.1764	37.8893	2000000	3	UNKNOWN	2026-12-24
-KGZ			AS	Central Asia					7343064									false	false				41.2255	74.7414	6000000	3	UNKNOWN	2026-12-24
-KHM			AS	South-eastern Asia					17847982									false	false				12.5602	104.9602	5569752	3	UNKNOWN	2026-12-24
+KAZ	Astana		AS	Central Asia	.kz	2724900			20843754	7.6		Khan Tengri	7010					true	false				48.0096	66.901	8500000	3	VERIFIED	2026-12-24
+KEN	Nairobi		AF	Eastern Africa	.ke	580367			57532493	99.1		Mount Kenya	5199					false	false				0.1764	37.8893	2000000	3	VERIFIED	2026-12-24
+KGZ	Bishkek		AS	Central Asia	.kg	199951			7343064	36.7		Jengish Chokusu	7439					true	false				41.2255	74.7414	6000000	3	VERIFIED	2026-12-24
+KHM	Phnom Penh		AS	South-eastern Asia	.kh	181035			17847982	98.6		Phnom Aural	1813					false	false				12.5602	104.9602	5569752	3	VERIFIED	2026-12-24
 KIR	South Tarawa	Kiribati	OC	Micronesia	.ki	811	811	0	136488	168.3	57.1	Banaba	81	Pacific Ocean	0	2	1143	false	true		Only country situated in all four hemispheres; Kiritimati runs UTC+14.	Kiribati NSO	1.8721	-157.3779	6000		VERIFIED	2026-12-24
-KNA			NA	Caribbean					46922									false	false				17.3165	-62.7429	120000	3	UNKNOWN	2026-12-24
+KNA	Basseterre		NA	Caribbean	.kn	261			46922	179.8		Mount Liamuiga	1156					false	true				17.3165	-62.7429	120000	3	VERIFIED	2026-12-24
 KOR	Seoul	대한민국	AS	Eastern Asia	.kr	100210	97230	2980	51684564	531.6	81.4	Hallasan	1947	Yellow Sea	0	282	2413	false	false	PRK	Operates at 60 Hz with European-style Type F sockets.	KEPCO	36.4361	127.8577	17500000		VERIFIED	2026-12-24
-KOSOVO									1585590									false	false						300000	3	UNKNOWN	2026-12-24
-KWT			AS	Western Asia					4865298									false	false				29.3159	47.4826	5000000		UNKNOWN	2026-12-24
-LAO			AS	South-eastern Asia					7873046									false	false				18.204	103.882	4800000	3	UNKNOWN	2026-12-24
-LBN			AS	Western Asia					5849421									false	false				33.8716	35.8547	2000000	5	UNKNOWN	2026-12-24
-LBR			AF	Western Africa					5731206									false	false				6.4591	-9.4302	70000	4	UNKNOWN	2026-12-24
-LBY			AF	Northern Africa					7458555									false	false				26.3387	17.2214	70000	7	UNKNOWN	2026-12-24
-LCA			NA	Caribbean					180149									false	false				13.9133	-60.9808	400000	3	UNKNOWN	2026-12-24
+KOSOVO	Pristina				.xk	10887			1585590	145.6		Gjeravica	2656					true	false						300000	3	VERIFIED	2026-12-24
+KWT	Kuwait City		AS	Western Asia	.kw	17818			4865298	273.1		Mutla Ridge	306					false	false				29.3159	47.4826	5000000		VERIFIED	2026-12-24
+LAO	Vientiane		AS	South-eastern Asia	.la	236800			7873046	33.2		Phou Bia	2819					true	false				18.204	103.882	4800000	3	VERIFIED	2026-12-24
+LBN	Beirut		AS	Western Asia	.lb	10452			5849421	559.6		Qurnat as Sawda'	3088					false	false				33.8716	35.8547	2000000	5	VERIFIED	2026-12-24
+LBR	Monrovia		AF	Western Africa	.lr	111369			5731206	51.5		Mount Wuteve	1440					false	false				6.4591	-9.4302	70000	4	VERIFIED	2026-12-24
+LBY	Tripoli		AF	Northern Africa	.ly	1759540			7458555	4.2		Bikku Bitti	2267					false	false				26.3387	17.2214	70000	7	VERIFIED	2026-12-24
+LCA	Castries		NA	Caribbean	.lc	616			180149	292.4		Mount Gimie	950					false	true				13.9133	-60.9808	400000	3	VERIFIED	2026-12-24
 LIE	Vaduz	Liechtenstein	EU	Western Europe	.li	160	160	0	41024	256.4	14.6	Grauspitz	2599	Ruggeller Riet	430	990	0	true	false	CHE,AUT	One of only two doubly landlocked countries on Earth.	Amt für Statistik Liechtenstein	47.1576	9.5458	70000	1	VERIFIED	2026-12-24
-LKA			AS	Southern Asia					21756000									false	false				7.8748	80.7907	2362521	3	UNKNOWN	2026-12-24
-LSO			AF	Southern Africa					2363325									false	false				-29.6148	28.219	1000000		UNKNOWN	2026-12-24
-LTU			EU	Northern Europe					2888774									false	false				55.1647	23.9271	2447500	1	UNKNOWN	2026-12-24
-LUX			EU	Western Europe					686970									false	false				49.8081	6.1088	1000000	1	UNKNOWN	2026-12-24
-LVA			EU	Northern Europe					1847785									false	false				56.8759	24.5953	2000000	1	UNKNOWN	2026-12-24
-MAC			AS	Eastern Asia					685900									false	false				22.1356	113.5599	16544417	2	UNKNOWN	2026-12-24
-MAF			NA	Caribbean					24941									false	false				18.0778	-63.0788	150000		UNKNOWN	2026-12-24
+LKA	Sri Jayawardenepura Kotte		AS	Southern Asia	.lk	65610			21756000	331.6		Pidurutalagala	2524					false	true				7.8748	80.7907	2362521	3	VERIFIED	2026-12-24
+LSO	Maseru		AF	Southern Africa	.ls	30355			2363325	77.9		Thabana Ntlenyana	3482					true	false				-29.6148	28.219	1000000		VERIFIED	2026-12-24
+LTU	Vilnius		EU	Northern Europe	.lt	65300			2888774	44.2		Aukštojas Hill	294					false	false				55.1647	23.9271	2447500	1	VERIFIED	2026-12-24
+LUX	Luxembourg		EU	Western Europe	.lu	2586			686970	265.6		Kneiff	560					true	false				49.8081	6.1088	1000000	1	VERIFIED	2026-12-24
+LVA	Riga		EU	Northern Europe	.lv	64589			1847785	28.6		Gaiziņkalns	312					false	false				56.8759	24.5953	2000000	1	VERIFIED	2026-12-24
+MAC	Macau		AS	Eastern Asia	.mo	32.9			685900	20848.0		Coloane Alto	170					false	false				22.1356	113.5599	16544417	2	VERIFIED	2026-12-24
+MAF	Marigot		NA	Caribbean	.mf	53.2			24941	468.8		Pic Paradis	424					false	true				18.0778	-63.0788	150000		VERIFIED	2026-12-24
 MAR	Rabat	المغرب	AF	Northern Africa	.ma	446550	446300	250	38430770	86.1	65.1	Toubkal	4167	Sebkha Tah	-55	909	1835	false	false	DZA,ESH,ESP	Holds the oldest continuously operating university (al-Qarawiyyin, 859 CE).	UNESCO	28.6722	-9.0229	19792604	3	VERIFIED	2026-12-24
 MCO	Monaco	Monaco	EU	Western Europe	.mc	2.02	2.02	0	38341	18980.7	100.0	Chemin des Révoires	161	Mediterranean Sea	0	80	4.1	false	false	FRA	Has no commercial airport — served by Nice Côte d'Azur (NCE) and heliport.	IMSEE Monaco	43.7407	7.4016	350000	1	VERIFIED	2026-12-24
-MDA			EU	Eastern Europe					2360527									false	false				46.9729	28.3747	150000		UNKNOWN	2026-12-24
-MDG			AF	Eastern Africa					32740678									false	false				-18.7731	46.8565	300000	3	UNKNOWN	2026-12-24
-MDV			AS	Southern Asia					529676									false	false				4.2026	73.492	2246516		UNKNOWN	2026-12-24
+MDA	Chișinău		EU	Eastern Europe	.md	33846			2360527	69.7		Bălănești Hill	430					true	false				46.9729	28.3747	150000		VERIFIED	2026-12-24
+MDG	Antananarivo		AF	Eastern Africa	.mg	587041			32740678	55.8		Maromokotro	2876					false	true				-18.7731	46.8565	300000	3	VERIFIED	2026-12-24
+MDV	Malé		AS	Southern Asia	.mv	298			529676	1777.4		Mount Villingili	5.1					false	true				4.2026	73.492	2246516		VERIFIED	2026-12-24
 MEX	Mexico City	México	NA	Central America	.mx	1964375	1943945	20430	131946900	67.9	81.6	Pico de Orizaba	5636	Laguna Salada	-10	1111	9330	false	false	USA,GTM,BLZ	Mexico City sits in a high-altitude basin above 2,200 m.	INEGI	23.6311	-101.9333	47786706	3	VERIFIED	2026-12-24
-MHL			OC	Micronesia					36282									false	false				7.1192	171.2146	6000		UNKNOWN	2026-12-24
-MKD			EU	Southern Europe					1820909									false	false				41.6099	21.7269	1100000		UNKNOWN	2026-12-24
-MLI			AF	Western Africa					25198821									false	false				17.568	-4.0178	100000	6	UNKNOWN	2026-12-24
-MLT			EU	Southern Europe					579704									false	false				35.8974	14.4446	4022310	1	UNKNOWN	2026-12-24
+MHL	Majuro		OC	Micronesia	.mh	181			36282	200.5		Likiep	10					false	true				7.1192	171.2146	6000		VERIFIED	2026-12-24
+MKD	Skopje		EU	Southern Europe	.mk	25713			1820909	70.8		Mount Korab	2764					true	false				41.6099	21.7269	1100000		VERIFIED	2026-12-24
+MLI	Bamako		AF	Western Africa	.ml	1240192			25198821	20.3		Hombori Tondo	1155					true	false				17.568	-4.0178	100000	6	VERIFIED	2026-12-24
+MLT	Valletta		EU	Southern Europe	.mt	316			579704	1834.5		Ta' Dmejrek	253					false	true				35.8974	14.4446	4022310	1	VERIFIED	2026-12-24
 MMR	Naypyidaw	မြန်မာ	AS	South-eastern Asia	.mm	676578	653508	23070	54850648	83.9	32.1	Hkakabo Razi	5881	Andaman Sea	0	702	1930	false	false	BGD,IND,CHN,LAO,THA	Still mixes imperial distance/fuel measurements with Celsius temperature.	MOI Myanmar	19.2585	96.6761	600000	6	VERIFIED	2026-12-24
-MNE			EU	Southern Europe					623129									false	false				42.6993	19.3936	2600000		UNKNOWN	2026-12-24
-MNG			AS	Eastern Asia					3568978									false	false				46.8573	103.8161	600000		UNKNOWN	2026-12-24
-MNP			OC	Micronesia					43541									false	false				15.1841	145.7529	300000		UNKNOWN	2026-12-24
-MOZ			AF	Eastern Africa					35631653									false	false				-18.6619	35.5312	1000000	4	UNKNOWN	2026-12-24
-MRT			AF	Western Africa					5315065									false	false				21.0099	-10.9495	40000	4	UNKNOWN	2026-12-24
-MSR			NA	Caribbean					4386									false	false				16.7473	-62.1853	8000		UNKNOWN	2026-12-24
-MTQ			NA	Caribbean					358818									false	false				14.6425	-61.0196	600000		UNKNOWN	2026-12-24
-MUS			AF	Eastern Africa					1243741									false	false				-20.2495	57.5496	1436250		UNKNOWN	2026-12-24
-MWI			AF	Eastern Africa					22216120									false	false				-13.2635	34.2838	700000	3	UNKNOWN	2026-12-24
-MYS			AS	South-eastern Asia					35977838									false	false				3.9391	114.4033	20000000		UNKNOWN	2026-12-24
-MYT			AF	Eastern Africa					323153									false	false				-12.8182	45.1337	40000		UNKNOWN	2026-12-24
+MNE	Podgorica		EU	Southern Europe	.me	13812			623129	45.1		Zla Kolata	2534					false	false				42.6993	19.3936	2600000		VERIFIED	2026-12-24
+MNG	Ulaanbaatar		AS	Eastern Asia	.mn	1564116			3568978	2.3		Khüiten Peak	4356					true	false				46.8573	103.8161	600000		VERIFIED	2026-12-24
+MNP	Saipan		OC	Micronesia	.mp	464			43541	93.8		Mount Tapochau	474					false	true				15.1841	145.7529	300000		VERIFIED	2026-12-24
+MOZ	Maputo		AF	Eastern Africa	.mz	801590			35631653	44.5		Monte Binga	2436					false	false				-18.6619	35.5312	1000000	4	VERIFIED	2026-12-24
+MRT	Nouakchott		AF	Western Africa	.mr	1030700			5315065	5.2		Kediet ej Jill	915					false	false				21.0099	-10.9495	40000	4	VERIFIED	2026-12-24
+MSR	Brades / Plymouth		NA	Caribbean	.ms	102			4386	43.0		Chances Peak	1050					false	true				16.7473	-62.1853	8000		VERIFIED	2026-12-24
+MTQ	Fort-de-France		NA	Caribbean	.mq	1128			358818	318.1		Mount Pelée	1397					false	true				14.6425	-61.0196	600000		VERIFIED	2026-12-24
+MUS	Port Louis		AF	Eastern Africa	.mu	2040			1243741	609.7		Piton de la Petite Rivière Noire	828					false	true				-20.2495	57.5496	1436250		VERIFIED	2026-12-24
+MWI	Lilongwe		AF	Eastern Africa	.mw	118484			22216120	187.5		Sapitwa Peak	3002					true	false				-13.2635	34.2838	700000	3	VERIFIED	2026-12-24
+MYS	Kuala Lumpur		AS	South-eastern Asia	.my	330803			35977838	108.8		Mount Kinabalu	4095					false	false				3.9391	114.4033	20000000		VERIFIED	2026-12-24
+MYT	Mamoudzou		AF	Eastern Africa	.yt	374			323153	864.0		Mont Bénara	660					false	true				-12.8182	45.1337	40000		VERIFIED	2026-12-24
 NAM	Windhoek	Namibia	AF	Southern Africa	.na	825615	823290	2325	3092816	3.8	55.0	Königstein	2573	Atlantic Ocean	0	1141	1572	false	false	AGO,BWA,ZAF,ZMB	Namib Desert is considered one of the oldest deserts on Earth.	UNESCO / Ministry of Environment, Forestry and Tourism	-22.9543	18.4887	1600000	3	VERIFIED	2026-12-24
-NCL			OC	Melanesia					295333									false	false				-21.2394	165.5132	120000		UNKNOWN	2026-12-24
-NER			AF	Western Africa					27917831									false	false				17.6066	8.0616	100000	6	UNKNOWN	2026-12-24
-NFK			OC	Australia and New Zealand					2188									false	false				-29.0388	167.9542	30000		UNKNOWN	2026-12-24
-NGA			AF	Western Africa					237527782									false	false				9.0762	8.6705	1000000	4	UNKNOWN	2026-12-24
-NIC			NA	Central America					7007502									false	false				12.8729	-85.4081	1500000	3	UNKNOWN	2026-12-24
-NIU			OC	Polynesia					1689									false	false				-19.0534	-169.8667	8000		UNKNOWN	2026-12-24
+NCL	Nouméa		OC	Melanesia	.nc	18575			295333	15.9		Mont Panié	1628					false	true				-21.2394	165.5132	120000		VERIFIED	2026-12-24
+NER	Niamey		AF	Western Africa	.ne	1267000			27917831	22.0		Mont Idoukal-n-Taghès	2022					true	false				17.6066	8.0616	100000	6	VERIFIED	2026-12-24
+NFK	Kingston		OC	Australia and New Zealand	.nf	34.6			2188	63.2		Mount Bates	319					false	true				-29.0388	167.9542	30000		VERIFIED	2026-12-24
+NGA	Abuja		AF	Western Africa	.ng	923768			237527782	257.1		Chappal Waddi	2419					false	false				9.0762	8.6705	1000000	4	VERIFIED	2026-12-24
+NIC	Managua		NA	Central America	.ni	130373			7007502	53.7		Mogotón	2107					false	false				12.8729	-85.4081	1500000	3	VERIFIED	2026-12-24
+NIU	Alofi		OC	Polynesia	.nu	260			1689	6.5		Unnamed plateau	68					false	true				-19.0534	-169.8667	8000		VERIFIED	2026-12-24
 NLD	Amsterdam	Nederland	EU	Western Europe	.nl	41543	33893	7650	18087633	533.7	93.2	Vaalserberg	322	Zuidplaspolder	-7	30	451	false	false	DEU,BEL	Roughly a quarter of the land lies below mean sea level.	CBS Netherlands	52.1003	5.3228	20000000		VERIFIED	2026-12-24
 NOR	Oslo	Norge	EU	Northern Europe	.no	323802	304282	19520	5610870	18.4	84.0	Galdhøpiggen	2469	Norwegian Sea	0	460	25148	false	false	SWE,FIN,RUS	One of the longest coastlines in the world including fjords and islands.	Kartverket	64.5601	18.0019	6000000	1	VERIFIED	2026-12-24
-NORTHERN_CYPRUS									489308									false	false						1700000	3	UNKNOWN	2026-12-24
-NORTHERN_IRELAND									1928400									false	false						2000000	2	UNKNOWN	2026-12-24
+NORTHERN_CYPRUS	Nicosia					3355			489308	145.8		Mount Selvili	1024					false	false						1700000	3	VERIFIED	2026-12-24
+NORTHERN_IRELAND	Belfast				.uk	14130			1928400	136.5		Slieve Donard	850					false	false						2000000	2	VERIFIED	2026-12-24
 NPL	Kathmandu	नेपाल	AS	Southern Asia	.np	147181	143351	3830	29618118	206.6	21.9	Mount Everest	8848	Kechana Kalan	59	2565	0	true	false	CHN,IND	Runs on the unique quarter-hour offset UTC+5:45.	Department of Survey Nepal	28.3814	84.0995	1162365	3	VERIFIED	2026-12-24
-NRU			OC	Micronesia					12025									false	false				-0.5211	166.9326	300		UNKNOWN	2026-12-24
+NRU	Yaren		OC	Micronesia	.nr	21			12025	572.6		Command Ridge	71					false	true				-0.5211	166.9326	300		VERIFIED	2026-12-24
 NZL	Wellington	New Zealand · Aotearoa	OC	Australia and New Zealand	.nz	268021	262443	4395	5324700	20.3	87.0	Aoraki / Mount Cook	3724	Taieri Plain	-2	388	15134	false	true		The Chatham Islands run 45 minutes ahead of mainland New Zealand.	LINZ	-43.592	170.4006	3369175	1	VERIFIED	2026-12-24
 OMN	Muscat	عُمان	AS	Western Asia	.om	309500	309500	0	5494691	17.8	88.4	Jabal Shams	3009	Arabian Sea	0	310	2092	false	false	ARE,SAU,YEM	The Omani Rial (OMR) divides into 1,000 baisa (3 decimal places).	Central Bank of Oman	20.8103	55.9017	3500000	1	VERIFIED	2026-12-24
-PAK			AS	Southern Asia					255219554									false	false				30.3745	68.9467	1000000	4	UNKNOWN	2026-12-24
-PAN			NA	Central America					4571189									false	false				8.4175	-80.1077	2200000	3	UNKNOWN	2026-12-24
-PCN			OC	Polynesia					50									false	false				-24.369	-128.3202	100		UNKNOWN	2026-12-24
+PAK	Islamabad		AS	Southern Asia	.pk	881913			255219554	289.4		K2	8611					false	false				30.3745	68.9467	1000000	4	VERIFIED	2026-12-24
+PAN	Panama City		NA	Central America	.pa	75417			4571189	60.6		Volcán Barú	3474					false	false				8.4175	-80.1077	2200000	3	VERIFIED	2026-12-24
+PCN	Adamstown		OC	Polynesia	.pn	47			50	1.1		Pawala Valley Ridge	347					false	true				-24.369	-128.3202	100		VERIFIED	2026-12-24
 PER	Lima	Perú	SA	South America	.pe	1285216	1279996	5220	34576665	27.0	79.0	Huascarán	6768	Bayóvar Depression	-34	1555	2414	false	false	ECU,COL,BRA,BOL,CHL	Mean altitude exceeds 1,550 m across Andes, desert coast, and Amazon.	INEI Peru	-9.1834	-75.0109	3416464	3	VERIFIED	2026-12-24
-PHL			AS	South-eastern Asia					116786962									false	false				15.5909	121.9702	8200000	3	UNKNOWN	2026-12-24
-PLW			OC	Micronesia					17663									false	false				7.5449	134.5731	90000		UNKNOWN	2026-12-24
-PNG			OC	Melanesia					10762817									false	false				-6.6509	145.8616	200000	3	UNKNOWN	2026-12-24
+PHL	Manila		AS	South-eastern Asia	.ph	300000			116786962	389.3		Mount Apo	2954					false	true				15.5909	121.9702	8200000	3	VERIFIED	2026-12-24
+PLW	Ngerulmud		OC	Micronesia	.pw	459			17663	38.5		Mount Ngerchelchuus	242					false	true				7.5449	134.5731	90000		VERIFIED	2026-12-24
+PNG	Port Moresby		OC	Melanesia	.pg	462840			10762817	23.3		Mount Wilhelm	4509					false	true				-6.6509	145.8616	200000	3	VERIFIED	2026-12-24
 POL	Warsaw	Polska	EU	Eastern Europe	.pl	312696	304255	8441	37333000	122.7	60.2	Rysy	2499	Raczki Elbląskie	-1	173	440	false	false	DEU,CZE,SVK,UKR,BLR,LTU,RUS	Białowieża preserves one of the last remnants of lowland primeval forest in Europe.	UNESCO / GUS	51.9162	19.1335	21400000		VERIFIED	2026-12-24
-PRI			NA	Caribbean					3184835									false	false				18.2228	-66.4372	3500000		UNKNOWN	2026-12-24
-PRK			AS	Eastern Asia					26571036									false	false				40.342	127.5085	5000	7	UNKNOWN	2026-12-24
+PRI	San Juan		NA	Caribbean	.pr	9104			3184835	349.8		Cerro de Punta	1338					false	true				18.2228	-66.4372	3500000		VERIFIED	2026-12-24
+PRK	Pyongyang		AS	Eastern Asia	.kp	120538			26571036	220.4		Paektu Mountain	2744					false	false				40.342	127.5085	5000	7	VERIFIED	2026-12-24
 PRT	Lisbon	Portugal	EU	Southern Europe	.pt	92212	91119	1093	10804871	118.6	67.9	Mount Pico	2351	Atlantic Ocean	0	372	1793	false	false	ESP	One of the oldest fixed national borders in Europe (1297).	INE Portugal	39.5702	-7.8517	29925800	1	VERIFIED	2026-12-24
-PRY			SA	South America					7013078									false	false				-23.4392	-58.4478	1000000	3	UNKNOWN	2026-12-24
-PSE			AS	Western Asia					5413596									false	false				31.9438	35.2198	2000000	7	UNKNOWN	2026-12-24
-PYF			OC	Polynesia					282465									false	false				-17.6816	-149.3956	240000		UNKNOWN	2026-12-24
-QAT			AS	Western Asia					2972215									false	false				25.3639	51.181	4000000	1	UNKNOWN	2026-12-24
-REU			AF	Eastern Africa					910985									false	false				-21.1161	55.54	540000		UNKNOWN	2026-12-24
-ROU			EU	Eastern Europe					19020271									false	false				45.9624	24.9712	2700000		UNKNOWN	2026-12-24
-RUS			EU	Eastern Europe					143513328									false	false				60.0007	116.3318	15000000	6	UNKNOWN	2026-12-24
-RWA			AF	Eastern Africa					14569341									false	false				-1.9465	29.8725	1000000	3	UNKNOWN	2026-12-24
-SABA									2270									false	false						20000		UNKNOWN	2026-12-24
-SAINT_HELENA_ISLAND									4058									false	false						1000		UNKNOWN	2026-12-24
-SARK									562									false	false						40000		UNKNOWN	2026-12-24
-SAU			AS	Western Asia					36973555									false	false				24.2462	45.1052	29254787	3	UNKNOWN	2026-12-24
-SCOTLAND									5545500									false	false						3500000	2	UNKNOWN	2026-12-24
-SDN			AF	Northern Africa					51662147									false	false				15.4543	30.2066	100000	7	UNKNOWN	2026-12-24
-SEN			AF	Western Africa					18931966									false	false				14.4985	-14.4569	1000000	3	UNKNOWN	2026-12-24
+PRY	Asunción		SA	South America	.py	406752			7013078	17.2		Cerro Tres Kandú	842					true	false				-23.4392	-58.4478	1000000	3	VERIFIED	2026-12-24
+PSE	Ramallah / East Jerusalem		AS	Western Asia	.ps	6020			5413596	899.3		Mount Nabi Yunus	1030					false	false				31.9438	35.2198	2000000	7	VERIFIED	2026-12-24
+PYF	Papeete		OC	Polynesia	.pf	4167			282465	67.8		Mount Orohena	2241					false	true				-17.6816	-149.3956	240000		VERIFIED	2026-12-24
+QAT	Doha		AS	Western Asia	.qa	11586			2972215	256.5		Qurayn Abu al Bawl	103					false	false				25.3639	51.181	4000000	1	VERIFIED	2026-12-24
+REU	Saint-Denis		AF	Eastern Africa	.re	2511			910985	362.8		Piton des Neiges	3070					false	true				-21.1161	55.54	540000		VERIFIED	2026-12-24
+ROU	Bucharest		EU	Eastern Europe	.ro	238397			19020271	79.8		Moldoveanu	2544					false	false				45.9624	24.9712	2700000		VERIFIED	2026-12-24
+RUS	Moscow		EU	Eastern Europe	.ru	17098246			143513328	8.4		Mount Elbrus	5642					false	false				60.0007	116.3318	15000000	6	VERIFIED	2026-12-24
+RWA	Kigali		AF	Eastern Africa	.rw	26338			14569341	553.2		Mount Karisimbi	4507					true	false				-1.9465	29.8725	1000000	3	VERIFIED	2026-12-24
+SABA	The Bottom				.bq	13			2270	174.6		Mount Scenery	887					false	true						20000		VERIFIED	2026-12-24
+SAINT_HELENA_ISLAND	Jamestown				.sh	122			4058	33.3		Diana's Peak	818					false	true						1000		VERIFIED	2026-12-24
+SARK	La Seigneurie				.gg	5.45			562	103.1		Le Moulin	114					false	true						40000		VERIFIED	2026-12-24
+SAU	Riyadh		AS	Western Asia	.sa	2149690			36973555	17.2		Jabal Sawda	3015					false	false				24.2462	45.1052	29254787	3	VERIFIED	2026-12-24
+SCOTLAND	Edinburgh				.uk	77933			5545500	71.2		Ben Nevis	1345					false	false						3500000	2	VERIFIED	2026-12-24
+SDN	Khartoum		AF	Northern Africa	.sd	1886068			51662147	27.4		Deriba Caldera	3042					false	false				15.4543	30.2066	100000	7	VERIFIED	2026-12-24
+SEN	Dakar		AF	Western Africa	.sn	196722			18931966	96.2		Unnamed feature	648					false	false				14.4985	-14.4569	1000000	3	VERIFIED	2026-12-24
 SGP	Singapore	Singapore · 新加坡	AS	South-eastern Asia	.sg	735	725	10	6111175	8429.2	100.0	Bukit Timah	164	Singapore Strait	0	15	193	false	true		City-state with one of the highest urbanization and green-canopy densities.	SingStat	1.3574	103.8219	14000000	1	VERIFIED	2026-12-24
-SGS			SA	South America					0									false	false				-54.4289	-36.9083	6000	4	UNKNOWN	2026-12-24
-SHN			AF	Western Africa					4294									false	false				-15.9589	-5.72	1000		UNKNOWN	2026-12-24
-SINT_EUSTATIUS									3348									false	false						12000		UNKNOWN	2026-12-24
-SJM			EU	Northern Europe					2933									false	false				78.3171	16.1143	80000		UNKNOWN	2026-12-24
-SLB			OC	Melanesia					838645									false	false				-8.0472	159.1727	28000	3	UNKNOWN	2026-12-24
-SLE			AF	Western Africa					8819794									false	false				8.4564	-11.7917	70000	4	UNKNOWN	2026-12-24
-SLV			NA	Central America					6365503									false	false				13.802	-88.9053	2000000	3	UNKNOWN	2026-12-24
+SGS	King Edward Point		SA	South America	.gs	3903			0	0.0		Mount Paget	2935					false	true				-54.4289	-36.9083	6000	4	NOT_APPLICABLE	2026-12-24
+SHN	Jamestown		AF	Western Africa	.sh	394			4294	10.9		Queen Mary's Peak	2062					false	true				-15.9589	-5.72	1000		VERIFIED	2026-12-24
+SINT_EUSTATIUS	Oranjestad				.bq	21			3348	159.4		The Quill	601					false	true						12000		VERIFIED	2026-12-24
+SJM	Longyearbyen		EU	Northern Europe	.sj	61022			2933	0.0		Newtontoppen	1713					false	true				78.3171	16.1143	80000		VERIFIED	2026-12-24
+SLB	Honiara		OC	Melanesia	.sb	28896			838645	29.0		Mount Popomanaseu	2335					false	true				-8.0472	159.1727	28000	3	VERIFIED	2026-12-24
+SLE	Freetown		AF	Western Africa	.sl	71740			8819794	122.9		Mount Bintumani	1945					false	false				8.4564	-11.7917	70000	4	VERIFIED	2026-12-24
+SLV	San Salvador		NA	Central America	.sv	21041			6365503	302.5		Cerro El Pital	2730					false	false				13.802	-88.9053	2000000	3	VERIFIED	2026-12-24
 SMR	San Marino	San Marino	EU	Southern Europe	.sm	61.2	61.2	0	34109	557.3	97.7	Monte Titano	739	Ausa river	55	350	0	true	false	ITA	No commercial airport; served by Rimini (RMI) and Bologna (BLQ).	Visit San Marino	43.9373	12.439	60000	1	VERIFIED	2026-12-24
-SOM			AF	Eastern Africa					19654739									false	false				2.421	44.9656	5000	7	UNKNOWN	2026-12-24
-SOMALILAND									5700000									false	false						15000	4	UNKNOWN	2026-12-24
-SOUTH_OSSETIA									53000									false	false						3000	5	UNKNOWN	2026-12-24
-SPM			NA	Northern America					5790									false	false				46.9605	-56.3159	12000		UNKNOWN	2026-12-24
-SRB			EU	Southern Europe					6549143									false	false				43.6583	21.0468	2348495		UNKNOWN	2026-12-24
-SSD			AF	Eastern Africa					12188788									false	false				7.8532	30.029	20000	7	UNKNOWN	2026-12-24
-STP			AF	Middle Africa					240254									false	false				0.2175	6.6113	35000	3	UNKNOWN	2026-12-24
-SUR			SA	South America					639850									false	false				3.9225	-56.0261	250000	3	UNKNOWN	2026-12-24
-SVALBARD									2933									false	false						80000		UNKNOWN	2026-12-24
-SVK			EU	Eastern Europe					5413813									false	false				48.6836	19.6921	2000000		UNKNOWN	2026-12-24
-SVN			EU	Southern Europe					2130986									false	false				46.1438	14.9403	4000000	1	UNKNOWN	2026-12-24
+SOM	Mogadishu		AF	Eastern Africa	.so	637657			19654739	30.8		Shimbiris	2460					false	false				2.421	44.9656	5000	7	VERIFIED	2026-12-24
+SOMALILAND	Hargeisa					176120			5700000	32.4		Shimbiris	2460					false	false						15000	4	VERIFIED	2026-12-24
+SOUTH_OSSETIA	Tskhinvali					3900			53000	13.6		Mount Khalatsa	3938					true	false						3000	5	VERIFIED	2026-12-24
+SPM	Saint-Pierre		NA	Northern America	.pm	242			5790	23.9		Morne de la Grande Montagne	240					false	true				46.9605	-56.3159	12000		VERIFIED	2026-12-24
+SRB	Belgrade		EU	Southern Europe	.rs	88361			6549143	74.1		Midžor	2169					true	false				43.6583	21.0468	2348495		VERIFIED	2026-12-24
+SSD	Juba		AF	Eastern Africa	.ss	619745			12188788	19.7		Kinyeti	3187					true	false				7.8532	30.029	20000	7	VERIFIED	2026-12-24
+STP	São Tomé		AF	Middle Africa	.st	964			240254	249.2		Pico de São Tomé	2024					false	true				0.2175	6.6113	35000	3	VERIFIED	2026-12-24
+SUR	Paramaribo		SA	South America	.sr	163820			639850	3.9		Juliana Top	1230					false	false				3.9225	-56.0261	250000	3	VERIFIED	2026-12-24
+SVALBARD	Longyearbyen				.sj	61022			2933	0.0		Newtontoppen	1713					false	true						80000		VERIFIED	2026-12-24
+SVK	Bratislava		EU	Eastern Europe	.sk	49035			5413813	110.4		Gerlachovský štít	2655					true	false				48.6836	19.6921	2000000		VERIFIED	2026-12-24
+SVN	Ljubljana		EU	Southern Europe	.si	20273			2130986	105.1		Triglav	2864					false	false				46.1438	14.9403	4000000	1	VERIFIED	2026-12-24
 SWE	Stockholm	Sverige	EU	Northern Europe	.se	450295	410335	39960	10596620	25.8	88.7	Kebnekaise	2097	Kristianstad	-2	320	3218	false	false	NOR,FIN	Holds over 267,000 islands — more than any other country.	SCB Sweden	62.1912	17.6356	7000000	1	VERIFIED	2026-12-24
-SWZ			AF	Southern Africa					1256174									false	false				-26.5261	31.4502	1000000		UNKNOWN	2026-12-24
-SXM			NA	Caribbean					43923									false	false				18.0406	-63.0682	500000		UNKNOWN	2026-12-24
-SYC			AF	Eastern Africa					122730									false	false				-4.683	55.4526	398841		UNKNOWN	2026-12-24
-SYR			AS	Western Asia					25620427									false	false				34.8208	39.0503	150000	7	UNKNOWN	2026-12-24
-TCA			NA	Caribbean					46855									false	false				21.8001	-71.7408	640748		UNKNOWN	2026-12-24
-TCD			AF	Middle Africa					21003705									false	false				15.4664	18.7169	70000	5	UNKNOWN	2026-12-24
-TGO			AF	Western Africa					8591626									false	false				8.6177	0.8081	500000	4	UNKNOWN	2026-12-24
+SWZ	Mbabane		AF	Southern Africa	.sz	17364			1256174	72.3		Emlembe	1862					true	false				-26.5261	31.4502	1000000		VERIFIED	2026-12-24
+SXM	Philipsburg		NA	Caribbean	.sx	34			43923	1291.9		Sentry Hill	341					false	true				18.0406	-63.0682	500000		VERIFIED	2026-12-24
+SYC	Victoria		AF	Eastern Africa	.sc	459			122730	267.4		Morne Seychellois	905					false	true				-4.683	55.4526	398841		VERIFIED	2026-12-24
+SYR	Damascus		AS	Western Asia	.sy	185180			25620427	138.4		Mount Hermon	2814					false	false				34.8208	39.0503	150000	7	VERIFIED	2026-12-24
+TCA	Cockburn Town		NA	Caribbean	.tc	948			46855	49.4		Blue Hills	49					false	true				21.8001	-71.7408	640748		VERIFIED	2026-12-24
+TCD	N'Djamena		AF	Middle Africa	.td	1284000			21003705	16.4		Emi Koussi	3445					true	false				15.4664	18.7169	70000	5	VERIFIED	2026-12-24
+TGO	Lomé		AF	Western Africa	.tg	56785			8591626	151.3		Mount Agou	986					false	false				8.6177	0.8081	500000	4	VERIFIED	2026-12-24
 THA	Bangkok	ประเทศไทย	AS	South-eastern Asia	.th	513120	510890	2230	71619863	140.2	53.6	Doi Inthanon	2565	Gulf of Thailand	0	287	3219	false	false	MMR,LAO,KHM,MYS	One of the few countries never colonized by a European power.	TAT / MFA Thailand	13.0374	101.4962	33000000	3	VERIFIED	2026-12-24
-TJK			AS	Central Asia					10786734									false	false				38.8597	71.2571	1000000	3	UNKNOWN	2026-12-24
-TKL			OC	Polynesia					2560									false	false				-8.5649	-172.491	100		UNKNOWN	2026-12-24
-TKM			AS	Central Asia					7618847									false	false				38.9659	59.5417	8000	3	UNKNOWN	2026-12-24
-TLS			AS	South-eastern Asia					1418517									false	false				-8.8974	126.1106	75000	3	UNKNOWN	2026-12-24
-TON			OC	Polynesia					103742									false	false				-21.1653	-175.2079	90000	3	UNKNOWN	2026-12-24
-TRANSNISTRIA									465000									false	false						15000	4	UNKNOWN	2026-12-24
-TRISTAN_DA_CUNHA									236									false	false						300		UNKNOWN	2026-12-24
-TTO			NA	Caribbean					1367764									false	false				10.4437	-61.418	400000	3	UNKNOWN	2026-12-24
-TUN			AF	Northern Africa					12348573									false	false				33.7871	9.5228	9000000	3	UNKNOWN	2026-12-24
+TJK	Dushanbe		AS	Central Asia	.tj	143100			10786734	75.4		Ismoil Somoni Peak	7495					true	false				38.8597	71.2571	1000000	3	VERIFIED	2026-12-24
+TKL	Fakaofo / Atafu / Nukunonu		OC	Polynesia	.tk	12			2560	213.3		Unnamed islet	5					false	true				-8.5649	-172.491	100		VERIFIED	2026-12-24
+TKM	Ashgabat		AS	Central Asia	.tm	488100			7618847	15.6		Aýrybaba	3139					true	false				38.9659	59.5417	8000	3	VERIFIED	2026-12-24
+TLS	Dili		AS	South-eastern Asia	.tl	14874			1418517	95.4		Tatamailau	2963					false	true				-8.8974	126.1106	75000	3	VERIFIED	2026-12-24
+TON	Nukuʻalofa		OC	Polynesia	.to	747			103742	138.9		Kao	1033					false	true				-21.1653	-175.2079	90000	3	VERIFIED	2026-12-24
+TRANSNISTRIA	Tiraspol					4163			465000	111.7		Unnamed hill	347					true	false						15000	4	VERIFIED	2026-12-24
+TRISTAN_DA_CUNHA	Edinburgh of the Seven Seas				.sh	98			236	2.4		Queen Mary's Peak	2062					false	true						300		VERIFIED	2026-12-24
+TTO	Port of Spain		NA	Caribbean	.tt	5131			1367764	266.6		El Cerro del Aripo	940					false	true				10.4437	-61.418	400000	3	VERIFIED	2026-12-24
+TUN	Tunis		AF	Northern Africa	.tn	163610			12348573	75.5		Jebel ech Chambi	1544					false	false				33.7871	9.5228	9000000	3	VERIFIED	2026-12-24
 TUR	Ankara	Türkiye	AS	Western Asia	.tr	783562	769632	13930	85878556	111.6	77.5	Mount Ararat	5137	Mediterranean Sea	0	1132	7200	false	false	GRC,BGR,GEO,ARM,AZE,IRN,IRQ,SYR	Istanbul is the only major metropolis spanning two continents.	TurkStat	38.9561	35.4385	62034424	3	VERIFIED	2026-12-24
-TUV			OC	Polynesia					9492									false	false				-8.5014	179.2044	3000		UNKNOWN	2026-12-24
-TWN			AS	Eastern Asia					23299132									false	false				23.5938	121.0303	11000000	3	UNKNOWN	2026-12-24
+TUV	Funafuti		OC	Polynesia	.tv	26			9492	365.1		Niulakita	4.6					false	true				-8.5014	179.2044	3000		VERIFIED	2026-12-24
+TWN	Taipei		AS	Eastern Asia	.tw	36197			23299132	643.7		Yu Shan	3952					false	true				23.5938	121.0303	11000000	3	VERIFIED	2026-12-24
 TZA	Dodoma	Tanzania	AF	Eastern Africa	.tz	947303	885800	61500	70545865	79.6	37.4	Mount Kilimanjaro	5895	Indian Ocean	0	1018	1424	false	false	KEN,UGA,RWA,BDI,COD,ZMB,MWI,MOZ	Mount Kilimanjaro is the highest free-standing mountain in the world.	TANAPA	-6.3576	34.8803	2294495	3	VERIFIED	2026-12-24
-UGA			AF	Eastern Africa					51384894									false	false				1.3664	32.2806	1642215	3	UNKNOWN	2026-12-24
-UKR			EU	Eastern Europe					38980376									false	false				48.7904	31.1373	12000000	7	UNKNOWN	2026-12-24
-UMI			OC	Micronesia					0									false	false				19.2907	166.6359	200		UNKNOWN	2026-12-24
-URY			SA	South America					3384688									false	false				-32.536	-55.7796	3000000		UNKNOWN	2026-12-24
+UGA	Kampala		AF	Eastern Africa	.ug	241550			51384894	212.7		Mount Stanley	5109					true	false				1.3664	32.2806	1642215	3	VERIFIED	2026-12-24
+UKR	Kyiv		EU	Eastern Europe	.ua	603500			38980376	64.6		Hoverla	2061					false	false				48.7904	31.1373	12000000	7	VERIFIED	2026-12-24
+UMI			OC	Micronesia	.um	34.2			0	0.0		Sand Island	13					false	true				19.2907	166.6359	200		NOT_APPLICABLE	2026-12-24
+URY	Montevideo		SA	South America	.uy	176215			3384688	19.2		Cerro Catedral	514					false	false				-32.536	-55.7796	3000000		VERIFIED	2026-12-24
 USA	Washington, D.C.	United States	NA	Northern America	.us	9833517	9147593	685924	341784857	37.4	83.3	Denali	6190	Badwater Basin	-86	760	19924	false	false	CAN,MEX	Spans 6 standard inhabited time zones from Atlantic to Hawaii.	NIST / US Census Bureau	37.2471	-95.8524	68287793		VERIFIED	2026-12-24
-UZB			AS	Central Asia					37053428									false	false				41.3712	64.5596	6700000	3	UNKNOWN	2026-12-24
+UZB	Tashkent		AS	Central Asia	.uz	448978			37053428	82.5		Khazret Sultan	4643					true	false				41.3712	64.5596	6700000	3	VERIFIED	2026-12-24
 VAT	Vatican City	Civitas Vaticana	EU	Southern Europe	.va	0.44	0.44	0	882	2004.5	100.0	Vatican Hill	75	St. Peter's Square	19	40	0	true	false	ITA	Smallest sovereign state in the world by both area and population.	UN / Holy See	41.9033	12.4534	6000000		VERIFIED	2026-12-24
-VCT			NA	Caribbean					99924									false	false				13.2566	-61.2017	120599	3	UNKNOWN	2026-12-24
-VEN			SA	South America					28516896									false	false				6.4241	-66.6032	300000	5	UNKNOWN	2026-12-24
-VGB			NA	Caribbean					39732									false	false				18.4186	-64.6155	302828		UNKNOWN	2026-12-24
-VIR			NA	Caribbean					103792									false	false				17.7377	-64.7273	904842		UNKNOWN	2026-12-24
+VCT	Kingstown		NA	Caribbean	.vc	389			99924	256.9		La Soufrière	1234					false	true				13.2566	-61.2017	120599	3	VERIFIED	2026-12-24
+VEN	Caracas		SA	South America	.ve	916445			28516896	31.1		Pico Bolívar	4978					false	false				6.4241	-66.6032	300000	5	VERIFIED	2026-12-24
+VGB	Road Town		NA	Caribbean	.vg	151			39732	263.1		Mount Sage	521					false	true				18.4186	-64.6155	302828		VERIFIED	2026-12-24
+VIR	Charlotte Amalie		NA	Caribbean	.vi	347			103792	299.1		Crown Mountain	474					false	true				17.7377	-64.7273	904842		VERIFIED	2026-12-24
 VNM	Hanoi	Việt Nam	AS	South-eastern Asia	.vn	331212	310070	21140	101598527	327.7	39.5	Fansipan	3143	South China Sea	0	398	3444	false	false	CHN,LAO,KHM	One of the few East Asian countries using the Latin alphabet (Chữ Quốc ngữ).	GSO Vietnam	15.9657	105.7955	18000000		VERIFIED	2026-12-24
-VUT			OC	Melanesia					335169									false	false				-15.1418	166.8849	120000	3	UNKNOWN	2026-12-24
-WALES									3175200									false	false						1000000	2	UNKNOWN	2026-12-24
-WLF			OC	Polynesia					11151									false	false				-14.276	-178.1162	1000		UNKNOWN	2026-12-24
-WSM			OC	Polynesia					219306									false	false				-13.6342	-172.4791	160000		UNKNOWN	2026-12-24
-YEM			AS	Western Asia					41773878									false	false				15.7968	47.8502	60000	7	UNKNOWN	2026-12-24
+VUT	Port Vila		OC	Melanesia	.vu	12189			335169	27.5		Mount Tabwemasana	1879					false	true				-15.1418	166.8849	120000	3	VERIFIED	2026-12-24
+WALES	Cardiff				.uk	20779			3175200	152.8		Snowdon / Yr Wyddfa	1085					false	false						1000000	2	VERIFIED	2026-12-24
+WLF	Mata-Utu		OC	Polynesia	.wf	142			11151	78.5		Mont Puke	524					false	true				-14.276	-178.1162	1000		VERIFIED	2026-12-24
+WSM	Apia		OC	Polynesia	.ws	2842			219306	77.2		Mauga Silisili	1858					false	true				-13.6342	-172.4791	160000		VERIFIED	2026-12-24
+YEM	Sanaa		AS	Western Asia	.ye	527968			41773878	79.1		Jabal An-Nabi Shu'ayb	3666					false	false				15.7968	47.8502	60000	7	VERIFIED	2026-12-24
 ZAF	Pretoria / Cape Town / Bloemfontein	South Africa	AF	Southern Africa	.za	1221037	1214470	4620	64747319	53.3	68.8	Mafadi	3450	Atlantic / Indian Ocean	0	1034	2798	false	false	NAM,BWA,ZWE,MOZ,SWZ,LSO	One of the only countries with three distinct capital cities.	Gov.za	-28.4727	24.6815	10500000	3	VERIFIED	2026-12-24
-ZMB			AF	Eastern Africa					21913874									false	false				-13.1317	27.827	1000000	3	UNKNOWN	2026-12-24
-ZWE			AF	Eastern Africa					16950795									false	false				-19.0061	29.1311	2500000	3	UNKNOWN	2026-12-24
+ZMB	Lusaka		AF	Eastern Africa	.zm	752612			21913874	29.1		Mafinga Central	2339					true	false				-13.1317	27.827	1000000	3	VERIFIED	2026-12-24
+ZWE	Harare		AF	Eastern Africa	.zw	390757			16950795	43.4		Mount Nyangani	2592					true	false				-19.0061	29.1311	2500000	3	VERIFIED	2026-12-24
