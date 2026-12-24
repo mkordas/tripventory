@@ -5,6 +5,7 @@
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
 #   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high)
 #   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
+#   scripts/backlog-item.sh --explain-tier [tier]  all unfinished tickets and exact dispatch requirements
 #   Legacy arguments: standard -> med, advanced -> high; medium -> med. No cross-tier fallback.
 #   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
 #   scripts/backlog-item.sh --doctor          graph integrity, readiness and reservation diagnostics
@@ -153,7 +154,7 @@ fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--wave|--claimable|--doctor)
+    --ready|--next|--explain-tier|--wave|--claimable|--doctor)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
         if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -385,6 +386,26 @@ def model_slots(it):
         slots = [("override", it["override"][0], it["override"][1])] + [s for s in slots if s[0] != "primary"]
     return slots
 
+# LOW fresh claims use bounded economical models only. Premium fallbacks stay
+# in the guide for escalation of already-claimed work, never initial dispatch.
+LOW_FRESH_MAX_EFFORT = {
+    "glm-5.3": "medium", "gemini-helium": "medium", "gemini-4-hydrogen": "medium",
+    "claude-haiku-5-5": "high", "claude-haiku-4-5": "high",
+    "gpt-6-luna": "high", "muse-ember-1.1": "high", "gemini-3.8-flash": "high",
+    "gpt-6.1-terra": "high", "composer-2.5": "fixed",
+}
+
+
+def low_model_effort_ok(model_id, effort):
+    ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
+    return ceiling is not None and effort_at_least(ceiling, effort)
+
+
+def fresh_model_slots(it):
+    return [(role, model, effort) for role, model, effort in model_slots(it)
+            if role != "fallback" and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort))]
+
+
 def effective_needs(it):
     p = (profiles or {}).get(it["profile"])
     return sorted(set(it["needs"]) | (p["requires"] if p else set()))
@@ -400,6 +421,8 @@ def parse_run(it):
     it["profile"] = parts[0].lower()
     if it["profile"] == "secure-pinned" and it["tier"] != "med":
         it["run_errors"].append("secure-pinned requires MED tier")
+    if it["profile"] == "secure" and it["tier"] == "low":
+        it["run_errors"].append("secure requires MED or HIGH tier; do not lower security model to fit LOW")
     if not re.fullmatch(r"[a-z][a-z0-9-]*", it["profile"]):
         it["run_errors"].append("Run: must start with a profile name")
     elif profiles is not None and it["profile"] not in profiles:
@@ -514,7 +537,7 @@ def routed_model(it):
         # Prefer Helium only when that model is recommended for the ticket.
         # An independently declared base route may still handle incompatible work.
         if route_research and any(role != "fallback" and model["id"] == route_research
-                                  for role, model, _ in model_slots(it)):
+                                  for role, model, _ in fresh_model_slots(it)):
             return route_research
         return route_base
     # Ultra's MED Neon route is also approved for pinned security contracts.
@@ -573,13 +596,14 @@ def caps_ok(it):
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
     # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
-    for role, model, effort in model_slots(it):
-        if (agent_models and role != "fallback" and model["id"] in agent_models
+    for role, model, effort in fresh_model_slots(it):
+        if (agent_models and model["id"] in agent_models
                 and (not route_enabled or model["id"] == routed_model(it))):
             effort = research_effort_floor(it, model["id"], effort)
             chosen_effort = fixed_effort_for(model["id"], it, effort)
             if chosen_effort is not None:
-                if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
+                if (chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort)
+                        or (it["tier"] == "low" and not low_model_effort_ok(model["id"], chosen_effort))):
                     continue
                 return role, model, chosen_effort
             return role, model, effort
@@ -591,6 +615,8 @@ def model_ok(it):
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
     if not it["run_lines"]:
+        if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort):
+            return "explicit LOW claims require a known approved economical model and effort"
         return None
     if not profile_ok(it):
         return "invalid or unavailable Run: profile"
@@ -609,9 +635,9 @@ def claim_gate(it, claim_model, claim_effort):
     for need in sorted(needs & set(MODEL_NEEDS)):
         if not model.get(need):
             return f"{model['name']} lacks {need}; generating screenshots is not inspecting them"
-    slots = [(m, research_effort_floor(it, m["id"], e)) for role, m, e in model_slots(it) if role != "fallback" and m["id"] == claim_model]
+    slots = [(m, research_effort_floor(it, m["id"], e)) for role, m, e in fresh_model_slots(it) if m["id"] == claim_model]
     if not slots:
-        listed = ", ".join(f"{m['id']} {e}" for role, m, e in model_slots(it) if role != "fallback")
+        listed = ", ".join(f"{m['id']} {e}" for role, m, e in fresh_model_slots(it))
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
@@ -623,10 +649,13 @@ def claim_gate(it, claim_model, claim_effort):
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {slot_floor}"
+    if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort):
+        return "LOW claim exceeds the approved economical model/effort ceiling"
     return None
 
 def profile_ok(it):
-    return profiles is not None and bool(it["profile"]) and not it["run_errors"]
+    return (profiles is not None and bool(it["profile"]) and not it["run_errors"]
+            and (it["tier"] != "low" or bool(fresh_model_slots(it))))
 
 def require_profile_guide():
     if profiles is None and any(it["run_lines"] for it in items):
@@ -646,9 +675,15 @@ def run_expansion(it):
         return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
     p = (profiles or {}).get(it["profile"])
     primary = it["model"] or (p["primary"] if p else "see docs/agent/MODEL_GUIDE.md")
-    text = f"*(Run: {it['profile']} → {primary}"
-    if p:
-        text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
+    if it["tier"] == "low":
+        allowed = [f"{m['name']} · {research_effort_floor(it, m['id'], effort)}" for _, m, effort in fresh_model_slots(it)]
+        text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no approved LOW model; re-tier or adjust the profile")
+        if p:
+            text += f"; stronger fallback after claim only: {p['fallback']}"
+    else:
+        text = f"*(Run: {it['profile']} → {primary}"
+        if p:
+            text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
     if agent_models:
         slot = agent_slot(it)
@@ -887,6 +922,100 @@ def dispatchable_items(tier=""):
             if lanes_available(it["lanes"], busy_lanes)
             and profile_ok(it) and caps_ok(it) and model_ok(it)]
 
+def explain_tier(tier, output=sys.stderr):
+    """Explain the same selection snapshot without another GitHub query or a claim."""
+    tier = canonical_tier(tier or "med")
+    if tier not in TIERS:
+        print(f"Unknown tier '{tier}' (use low, med or high)", file=output)
+        sys.exit(2)
+    pending = [it for it in items if it["tier"] == tier and not is_implemented(it["id"])]
+    refs = {}
+    for line in open_prs_text.splitlines():
+        if line.startswith("#"):
+            label = line.split(" ", 1)[0]
+        elif line.startswith("branch "):
+            label = "branch reservation"
+        else:
+            continue
+        for tid in ticket_ids(line) & claimed_ids:
+            refs.setdefault(tid, set()).add(label)
+
+    def ticket_ref(tid):
+        return tid + (" (" + ", ".join(sorted(refs[tid])) + ")" if tid in refs else "")
+
+    def csv_names(values):
+        return ", ".join(values) or "none"
+
+    status_counts = {}
+    for it in pending:
+        status_counts[it["status"]] = status_counts.get(it["status"], 0) + 1
+    print(f"=== {tier.upper()} unfinished tickets: {len(pending)} ===", file=output)
+    print("Backlog states: " + (", ".join(f"{status}={count}" for status, count in sorted(status_counts.items())) or "none"), file=output)
+    print("Declared local models: " + (csv_names(sorted(agent_models)) if agent_models is not None else "not declared"), file=output)
+    print("Declared capabilities: " + (csv_names(sorted(agent_caps)) if agent_caps is not None else "not declared"), file=output)
+    if route_enabled:
+        print("Routes: " + ", ".join(
+            f"{name}={model} [{csv_names(sorted(caps))}]"
+            for name, model, caps in (
+                ("base", route_base, base_caps), ("visual", route_visual, visual_caps),
+                ("research", route_research, research_caps),
+            ) if model
+        ), file=output)
+    if fixed_effort:
+        print(f"Pinned effort: {fixed_effort_model or 'all declared models'} {fixed_effort}", file=output)
+    print("Requirements below use the ticket's effective profile and override; stronger fallback is not a fresh-claim option.", file=output)
+    for it in sorted(pending, key=lambda x: (x["status"] != "PLANNED", priority_key(x))):
+        tid = it["id"]
+        needs = effective_needs(it)
+        available = caps_for(it)
+        missing = sorted(set(needs) - (available or set()))
+        reasons = []
+        if it["status"] != "PLANNED":
+            reasons.append(f"backlog state {it['status']} (not automatically selectable)")
+        if tid in claimed_ids:
+            reasons.append("already claimed: " + ticket_ref(tid))
+        blocked = [dep for dep in it["depends"] if not is_implemented(dep)]
+        if blocked:
+            reasons.append("dependencies: " + ", ".join(
+                f"{ticket_ref(dep)} [{by_id.get(dep, {}).get('status', 'not found')}]" for dep in blocked
+            ))
+        lane_holders = sorted(other for other in claimed_ids if other != tid
+                              and not lanes_available(it["lanes"], by_id[other]["lanes"]))
+        if lane_holders:
+            reasons.append("write lane busy: " + ", ".join(ticket_ref(other) for other in lane_holders))
+        if not profile_ok(it):
+            if it["tier"] == "low" and it["profile"] and not it["run_errors"] and not fresh_model_slots(it):
+                reasons.append("LOW has no approved economical fresh-claim model; re-tier or specify a bounded LOW profile")
+            else:
+                reasons.append("missing/invalid Run profile: " + (csv_names(it["run_errors"]) if it["run_errors"] else "not declared"))
+        if not caps_ok(it):
+            reasons.append("missing capabilities: " + csv_names(missing))
+        if not model_ok(it):
+            reasons.append("no compatible routed model/effort for a fresh claim")
+        print(f"{tid} — {it['title']} [{it['status']}]", file=output)
+        print("  Why not selected: " + ("; ".join(reasons) or "eligible on this snapshot"), file=output)
+        print("  Needs: " + csv_names(needs) + "; profile: " + (it["profile"] or "none"), file=output)
+        eligible = [f"{m['id']} {research_effort_floor(it, m['id'], effort)} ({role})"
+                    for role, m, effort in fresh_model_slots(it)]
+        fallback = [f"{m['id']} {research_effort_floor(it, m['id'], effort)}"
+                    for role, m, effort in model_slots(it) if role == "fallback"]
+        print("  Fresh-claim models (minimum effort): " + (csv_names(eligible) if eligible else "not specified"), file=output)
+        if fallback:
+            print("  Escalation only: " + csv_names(fallback), file=output)
+        slot = agent_slot(it) if agent_models else None
+        route = routed_model(it) if route_enabled else None
+        if slot:
+            local = f"{slot[1]['id']} {slot[2]}"
+        else:
+            local = "models not declared" if agent_models is None else "no matching model/effort"
+            if route:
+                local += f" (route {route})"
+        print(f"  Local: {local}; capabilities: " + (csv_names(sorted(available)) if available is not None else "not declared"), file=output)
+        release = [dep for dep in it["release"] if not is_implemented(dep)]
+        if release:
+            print("  Later release gate (does not block claim): " + ", ".join(ticket_ref(dep) for dep in release), file=output)
+
+
 def wave_items(tier=""):
     candidates = dispatchable_items(tier)
     def conflicts(it):
@@ -923,6 +1052,8 @@ def doctor():
         for problem in it["run_errors"]:
             errors.append(f'{it["id"]}: {problem}')
         if it["status"] == "PLANNED" and it["tier"] == "low":
+            if it["profile"] and not it["run_errors"] and not fresh_model_slots(it):
+                errors.append(f'{it["id"]}: LOW requires an approved economical fresh-claim model/effort; re-tier or choose a bounded LOW profile')
             glm_efforts = [effort for role, model, effort in model_slots(it)
                            if role != "fallback" and model["id"] == "glm-5.3"]
             if glm_efforts and all(EFFORT_RANK.get(effort, 99) > EFFORT_RANK["medium"] for effort in glm_efforts):
@@ -1126,8 +1257,12 @@ elif cmd == "--next":
     rdy = dispatchable_items(tier)
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
+        explain_tier(tier)
         sys.exit(1)
     print_item(min(rdy, key=priority_key))
+elif cmd == "--explain-tier":
+    require_profile_guide()
+    explain_tier(args[1] if len(args) > 1 else "med", output=sys.stdout)
 elif cmd == "--wave":
     require_profile_guide()
     for it in wave_items(args[1] if len(args) > 1 else ""):
@@ -1165,6 +1300,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --check-env]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --explain-tier [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --check-env]\n")
     sys.exit(2)
 PY

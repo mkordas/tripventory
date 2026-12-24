@@ -4388,15 +4388,16 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh shared '*AirportWorldSet*'`; `scripts/check.sh composeApp '*Aviation*'`; `python3 scripts/i18n/catalogue_i18n.py --check`.
 
 ### TV-1050 - Define the Live Moments eligibility policy in shared code
-**PLANNED** · Low · M · P1 · Depends: none · Lanes: shared-domain/live-moments
-- **Run:** secure · Why: a pure function whose kinds, origins, windows, keys and reasons are all pinned; security review stays mandatory.
+**PLANNED** · Med · M · P1 · Depends: none · Lanes: shared-domain/live-moments
+- **Run:** secure-pinned · Why: pure shared policy with an owner-approved normative contract; no source discovery or new security decisions. Separate exact-head security/privacy review remains mandatory.
+- **Tier:** Med, because even a pure function is a fail-closed location-sharing and consent boundary; Neon Medium may implement the pinned contract, but LOW or a web-research model is not a substitute for the security review.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md): kinds, eligibility and dedup keys.
 - **Spec:** Add `shared/src/commonMain/kotlin/io/tripventory/shared/livemoments/{LiveMomentKind,LiveOrigin,LiveEvent,LiveMomentPolicy,SuppressionReason}.kt`. `LiveOrigin` has `LIVE_HERE_NOW`, `LIVE_FLIGHT_STATE`, `LIVE_LANDING_DETECTED`, `AUTO_VISIT_CONFIRMED` and the suppressed origins of the contract. `LiveMomentPolicy.decide(event, state)` returns `Eligible(dedupKey)` or `Suppressed(reason)`, applying the seven rules in order with the exact windows (30 min, 1 h, 1 h, 2 h) and keys of the contract. `consentKindOf(kind)` maps moment kinds to consent kinds.
-- **Accept:** Table-driven tests for every origin and kind at each window boundary (exactly on the limit and 1 s beyond); `EDIT`, `IMPORT` and every other non-live origin is `NOT_LIVE_ORIGIN` even with a fresh timestamp; a property test that any event with `processedAt − observedAt > 15 min` or a non-live origin never passes; permanent keys for NEW_COUNTRY and milestones; no platform API in common code.
+- **Accept:** Table-driven tests for every origin and kind at each window boundary (exactly on the limit and 1 s beyond); `EDIT`, `IMPORT` and every other non-live origin is `NOT_LIVE_ORIGIN` even with a fresh timestamp; a property test that any event with `processedAt − observedAt > 15 min` or a non-live origin never passes; permanent keys for NEW_COUNTRY and milestones; no platform API in common code. Also cover exactly +2 min clock skew and 1 s beyond, missing or wrong-kind consent, duplicate keys, unknown confidence, and precedence when multiple rules fail; verify no public sharing or storage effects from the policy itself.
 - **Verify:** `scripts/check.sh shared '*LiveMoment*'`.
 
 ### TV-1051 - Store sharing circles and live-sharing consent
-**PLANNED** · Low · M · P1 · Depends: TV-1050 · Lanes: backend-privacy/circles
+**PLANNED** · Med · M · P1 · Depends: TV-1050 · Lanes: backend-privacy/circles
 - **Run:** secure · Why: tables, consent kinds, expiry limits, endpoints and deletion are pinned; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) circles and consent; ONLY_ME stays the fail-closed default.
 - **Spec:** Add `V1051__sharing_circles.sql` as in the contract, with these endpoints:
@@ -4449,7 +4450,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*Visit*'`, `scripts/check.sh backend '*LiveState*'`, `scripts/check.sh backend '*HereNow*'`, `scripts/check.sh composeApp '*Capture*'`.
 
 ### TV-1061 - Store live moments with dedup, suppression counts and an outbox
-**PLANNED** · Low · M · P1 · Depends: TV-1050, TV-1051 · Lanes: backend-privacy/live-moments, file/visit-episode-service, file/flight-correction-service, file/activity-trash-service
+**PLANNED** · Med · M · P1 · Depends: TV-1050, TV-1051 · Lanes: backend-privacy/live-moments, file/visit-episode-service, file/flight-correction-service, file/activity-trash-service
 - **Run:** secure · Why: tables, the recorder steps, dedup, outbox timing and erasure are pinned; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) storage and eligibility. The recorder reads active consent kinds from TV-1051's `circle_consent`.
 - **Spec:**
@@ -4490,7 +4491,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*LiveCollectible*'`.
 
 ### TV-1063 - Turn confirmed automatic visits into live moments
-**PLANNED** · Low · S · P1 · Depends: TV-821, TV-1061 · Lanes: backend-places/auto-visit-live, file/visit-episode-service
+**PLANNED** · Med · S · P1 · Depends: TV-821, TV-1061 · Lanes: backend-places/auto-visit-live, file/visit-episode-service
 - **Run:** secure · Why: three timestamps mapped onto the pinned recorder; security review stays mandatory.
 - **Contract:** [Live moments](../architecture/LIVE_MOMENTS.md) capture sources; [Commit](../architecture/EXPLORE_ARCHITECTURE.md#commit).
 - **Spec:** When the visit service accepts an AUTO-confidence `GPS_AUTOMATIC` receipt, call the recorder with origin `AUTO_VISIT_CONFIRMED`:
