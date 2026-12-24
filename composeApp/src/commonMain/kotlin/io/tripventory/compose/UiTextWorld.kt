@@ -569,6 +569,8 @@ object UiTextWorld {
     const val SIGHT_SCORE_PERSONAL = "sight.score.personal"
     const val SIGHT_SCORE_PERSONAL_NOTE = "sight.score.personal.note"
     const val SIGHT_SCORE_RESET = "sight.score.reset"
+    const val SIGHT_SCORE_RADAR_MOUSE = "sight.score.radar.mouse"
+    const val SIGHT_SCORE_RADAR_TOUCH = "sight.score.radar.touch"
     const val SIGHT_SCORE_SAVE_CARD = "sight.score.card.save"
     const val SIGHT_SCORE_CARD_SAVED = "sight.score.card.saved"
     const val SIGHT_SCORE_CARD_FAILED = "sight.score.card.failed"

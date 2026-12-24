@@ -1,14 +1,19 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
@@ -36,6 +41,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -79,6 +85,7 @@ internal fun ScoreRadar(
     height: Dp,
     camera: RadarCamera = remember(score) { RadarCamera() },
     allowSculpture: Boolean = true,
+    gestureHint: String? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
@@ -106,41 +113,53 @@ internal fun ScoreRadar(
     val interaction = if (interactive) {
         val foreground = rememberMotionAppLifecycle()
         val keyboard = remember { FocusRequester() }
-        val description = LocalUiStrings.current.text(UiTextWorld.SIGHT_SCORE_TITLE)
+        val title = LocalUiStrings.current.text(UiTextWorld.SIGHT_SCORE_TITLE)
+        val description = if (gestureHint == null) title else "$title. $gestureHint"
         Modifier.semantics { contentDescription = description }
             .scoreRadarGestures(camera, labelRadius, foreground, keyboard)
             .focusRequester(keyboard)
             .onFocusChanged { camera.focused = it.isFocused }
             .focusable()
     } else Modifier
-    Spacer(
-        modifier.height(height).testTag("sight-score-radar")
-            .then(if (allowSculpture) Modifier.onSizeChanged { measured = it } else Modifier)
-            .then(interaction)
-            // An ordinary layer (no offscreen buffer): camera frames re-record this chart only.
-            // The flat fallback needs neither a layer nor camera-related invalidation.
-            .then(if (interactive) Modifier.graphicsLayer() else Modifier)
-            .drawWithCache {
-                val viewport = RadarViewport(size.width, size.height, labelRadius, this.density)
-                if (allowSculpture && viewport.supportsSculpture(this)) {
-                    val painter = RadarPainter(values, viewport, this, accents, labels, brand, ink, gridInk, ground)
-                    val focusStroke = Stroke(1.dp.toPx())
-                    val focusInset = 2.dp.toPx()
-                    val focusRadius = 12.dp.toPx()
-                    onDrawBehind {
-                        painter.draw(this, camera)
-                        if (camera.focused) drawRoundRect(
-                            brand.copy(alpha = 0.8f),
-                            topLeft = Offset(focusInset, focusInset),
-                            size = Size(size.width - 2 * focusInset, size.height - 2 * focusInset),
-                            cornerRadius = CornerRadius(focusRadius), style = focusStroke,
-                        )
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(
+            Modifier.fillMaxWidth().height(height).testTag("sight-score-radar")
+                .then(if (allowSculpture) Modifier.onSizeChanged { measured = it } else Modifier)
+                .then(interaction)
+                // An ordinary layer (no offscreen buffer): camera frames re-record this chart only.
+                // The flat fallback needs neither a layer nor camera-related invalidation.
+                .then(if (interactive) Modifier.graphicsLayer() else Modifier)
+                .drawWithCache {
+                    val viewport = RadarViewport(size.width, size.height, labelRadius, this.density)
+                    if (allowSculpture && viewport.supportsSculpture(this)) {
+                        val painter = RadarPainter(values, viewport, this, accents, labels, brand, ink, gridInk, ground)
+                        val focusStroke = Stroke(1.dp.toPx())
+                        val focusInset = 2.dp.toPx()
+                        val focusRadius = 12.dp.toPx()
+                        onDrawBehind {
+                            painter.draw(this, camera)
+                            if (camera.focused) drawRoundRect(
+                                brand.copy(alpha = 0.8f),
+                                topLeft = Offset(focusInset, focusInset),
+                                size = Size(size.width - 2 * focusInset, size.height - 2 * focusInset),
+                                cornerRadius = CornerRadius(focusRadius), style = focusStroke,
+                            )
+                        }
+                    } else {
+                        onDrawBehind { drawFlatRadar(values, accents, labels, brand, ink, gridInk) }
                     }
-                } else {
-                    onDrawBehind { drawFlatRadar(values, accents, labels, brand, ink, gridInk) }
-                }
-            },
-    )
+                },
+        )
+        if (interactive && gestureHint != null) {
+            Text(
+                gestureHint,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("sight-score-radar-hint"),
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
 }
 
 /** Cached, data- and theme-dependent drawing state of one chart size. [draw] reuses all of it for every pose. */

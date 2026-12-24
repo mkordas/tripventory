@@ -114,6 +114,8 @@ class ScoreRadarWebE2ETest : WebE2ESupport() {
         val bottomInset = if (mobile) 96.0 else 0.0
         radar.scrollComposeInMainList(browserBottomInset = bottomInset)
         assertThat(radar).isVisible()
+        val hint = page.locator("#sight-score-radar-hint")
+        assertThat(hint).containsText(if (mobile) "pinch to zoom" else "Ctrl/⌘ + wheel to zoom")
         val box = bounds()
         assertTrue(box.width > 200 && box.height > 180, "Radar lost its footprint: ${box.width} x ${box.height}")
         assertTrue(box.y >= 0 && box.y + box.height <= requireNotNull(page.viewportSize()).height - bottomInset,

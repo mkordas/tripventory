@@ -176,7 +176,8 @@ internal fun SightScoreProfile(
                         horizontalArrangement = Arrangement.spacedBy(28.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ScoreRadar(score, accents, Modifier.weight(1f), height = 248.dp)
+                        ScoreRadar(score, accents, Modifier.weight(1f), height = 248.dp,
+                            gestureHint = strings.text(UiTextWorld.SIGHT_SCORE_RADAR_MOUSE))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) { criteria() }
                     }
                     summary()
@@ -184,7 +185,8 @@ internal fun SightScoreProfile(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (!explanation) {
-                        ScoreRadar(score, accents, Modifier.fillMaxWidth(), height = 208.dp)
+                        ScoreRadar(score, accents, Modifier.fillMaxWidth(), height = 208.dp,
+                            gestureHint = strings.text(UiTextWorld.SIGHT_SCORE_RADAR_TOUCH))
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { criteria() }
                         summary()
                     } else {
