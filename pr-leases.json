@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:931": {
+      "owner": "dot-B2133-motion-version",
+      "expectedHead": "329005570a3095b73f3f7911c794651d579e198e",
+      "baseHead": "f53138579288aaa1dad00c9f35f4e0f6478e7d12",
+      "leaseUntil": "2026-12-24T21:40:19.009Z"
+    }
+  }
 }
