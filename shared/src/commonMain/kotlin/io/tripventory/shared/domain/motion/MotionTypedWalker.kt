@@ -85,7 +85,7 @@ internal class MotionTypedWalker(
     private fun walkClass(d: SerialDescriptor, e: JsonElement, path: String, extraAllowed: Set<String>) {
         if (e !is JsonObject) return add(path, MotionErrorCode.WRONG_TYPE, "object expected")
         val names = (0 until d.elementsCount).map { d.getElementName(it) }
-        for (key in e.keys) if (key !in names && key !in extraAllowed) add("$path.$key", MotionErrorCode.UNKNOWN_KEY, "unknown key '$key'")
+        for (key in e.keys) if (key !in names && key !in extraAllowed) add("$path.${pathName(key)}", MotionErrorCode.UNKNOWN_KEY, "unknown key '$key'")
         for (i in 0 until d.elementsCount) {
             val name = d.getElementName(i)
             val v = e[name]

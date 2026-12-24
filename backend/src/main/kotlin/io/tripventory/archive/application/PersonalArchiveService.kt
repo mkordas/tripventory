@@ -51,6 +51,7 @@ class PersonalArchiveService(
         val importBatches = repository.loadImportBatches(userId)
         val savedJourneys = journeys?.getIfAvailable()?.list(userId).orEmpty()
         val travelContext = repository.loadTravelContext(userId)
+        val motionProjects = repository.loadMotionProjects(userId)
 
         val counts = ArchiveCountsDto(
             flights = flights.size,
@@ -64,7 +65,8 @@ class PersonalArchiveService(
             activityRelations = activityRelations.size,
             importBatches = importBatches.size,
             attractionAchievements = attractionAchievements.size,
-            wantEpisodes = wantEpisodes.size
+            wantEpisodes = wantEpisodes.size,
+            motionProjects = motionProjects.size
         )
 
         return PersonalArchiveDto(
@@ -82,6 +84,7 @@ class PersonalArchiveService(
             wantEpisodes = wantEpisodes,
             journeys = savedJourneys,
             travelContext = travelContext,
+            motionProjects = motionProjects,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,
