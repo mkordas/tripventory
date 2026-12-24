@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1",
+  "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+  "iata": "SZX",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-szx-terminal-unspecified",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-szx-shower",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-szx-wifi",
+      "airportId": "62def7c1-70cd-3feb-8ed7-093983eebc86",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-szx-shower",
+      "placeId": "p-szx-shower",
+      "category": "SHOWER",
+      "operator": "SZX official source",
+      "instructionKey": "szx.shower.v1"
+    },
+    {
+      "id": "svc-szx-wifi",
+      "placeId": "p-szx-wifi",
+      "category": "WIFI",
+      "operator": "SZX official source",
+      "instructionKey": "szx.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-szx-city-rail",
+      "origin": "p-szx-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "szx.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-szx-rail-unknown",
+      "journeyId": "jrn-szx-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-szx-1",
+      "url": "https://www.szairport.com/szairport/kgxw/202505/898f31146975460681f3c5fd9255db77.shtml",
+      "publisher": "www.szairport.com",
+      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-2",
+      "url": "https://www.szairport.com/szairport/blss/202008/5076165e1ef5412b900f3bbe85f8fe82.shtml",
+      "publisher": "www.szairport.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-szx-3",
+      "url": "https://www.szairport.com/szairporten/lwszsq/tiaoz.shtml",
+      "publisher": "www.szairport.com",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-szx-shower",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-szx-1"
+      ]
+    },
+    {
+      "subjectId": "svc-szx-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-szx-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-szx-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-szx-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "szx.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
+    "szx.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "szx.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

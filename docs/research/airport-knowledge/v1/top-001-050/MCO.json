@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+  "iata": "MCO",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mco-terminal-unspecified",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mco-wifi",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mco-wifi",
+      "placeId": "p-mco-wifi",
+      "category": "WIFI",
+      "operator": "MCO official source",
+      "instructionKey": "mco.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mco-1",
+      "url": "https://flymco.com/wifi/",
+      "publisher": "flymco.com",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mco-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mco-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mco.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "wifi"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer",
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

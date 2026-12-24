@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+  "iata": "CDG",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cdg-terminal-unspecified",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-cdg-wifi",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cdg-wifi",
+      "placeId": "p-cdg-wifi",
+      "category": "WIFI",
+      "operator": "CDG official source",
+      "instructionKey": "cdg.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cdg-city-rail",
+      "origin": "p-cdg-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre",
+          "rideMinutes": 30
+        }
+      ],
+      "instructionKey": "cdg.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-cdg-rail-unknown",
+      "journeyId": "jrn-cdg-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-cdg-1",
+      "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/services/wifi/cdg",
+      "publisher": "www.parisaeroport.fr",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-cdg-2",
+      "url": "https://www.bonjour-ratp.fr/en/aeroports/roissy-charles-de-gaulle/acces/rer/",
+      "publisher": "www.bonjour-ratp.fr",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cdg-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-cdg-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-cdg-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cdg-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cdg.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "cdg.rail.city_link": "City rail link confirmed (~30 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

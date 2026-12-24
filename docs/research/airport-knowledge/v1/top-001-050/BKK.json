@@ -1,0 +1,235 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+  "iata": "BKK",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bkk-terminal-unspecified",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bkk-transit_hotel",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-bkk-lounge",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "DEPARTURES",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bkk-wifi",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bkk-transit-hotel",
+      "placeId": "p-bkk-transit_hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "BKK official source",
+      "instructionKey": "bkk.transit_hotel.v1"
+    },
+    {
+      "id": "svc-bkk-lounge-ppu",
+      "placeId": "p-bkk-lounge",
+      "category": "LOUNGE",
+      "operator": "BKK official source",
+      "instructionKey": "bkk.lounge.v1"
+    },
+    {
+      "id": "svc-bkk-wifi",
+      "placeId": "p-bkk-wifi",
+      "category": "WIFI",
+      "operator": "BKK official source",
+      "instructionKey": "bkk.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-bkk-city-rail",
+      "origin": "p-bkk-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre"
+        }
+      ],
+      "instructionKey": "bkk.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-bkk-rail-unknown",
+      "journeyId": "jrn-bkk-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-bkk-1",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/884",
+      "publisher": "suvarnabhumi.airportthai.co.th",
+      "locator": "v1 fact source (AIRSIDE_TRANSIT_HOTEL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bkk-2",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/1003",
+      "publisher": "suvarnabhumi.airportthai.co.th",
+      "locator": "v1 fact source (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bkk-3",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/2024_Update_Suvarnabhumi_Airport_Free_Wi-Fi_Access",
+      "publisher": "suvarnabhumi.airportthai.co.th",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bkk-4",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK",
+      "publisher": "suvarnabhumi.airportthai.co.th",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bkk-transit-hotel",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bkk-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bkk-lounge-ppu",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bkk-2"
+      ]
+    },
+    {
+      "subjectId": "svc-bkk-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bkk-3"
+      ]
+    },
+    {
+      "subjectId": "jrn-bkk-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-bkk-4"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bkk.transit_hotel.v1": "Airside transit hotel confirmed by official source; room rates and minimum stay pending detailed pass.",
+    "bkk.lounge.v1": "Pay-per-use lounge confirmed by official source; individual branches, hours and fees pending detailed pass.",
+    "bkk.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "bkk.rail.city_link": "City rail link confirmed by official source. Typical travel time, fares, boarding point and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "transit_hotel",
+        "lounges",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "shower",
+        "rest_area",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}

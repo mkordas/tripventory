@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "1",
+  "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+  "iata": "AMS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "All active terminals (to be itemized)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ams-terminal-unspecified",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal/gate level not yet itemized in v1 TSV seed",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ams-shower",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-ams-wifi",
+      "airportId": "56b5b734-0b43-322a-92f0-374c4750bc73",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Exact terminal/gate pending detailed follow-up research",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ams-shower",
+      "placeId": "p-ams-shower",
+      "category": "SHOWER",
+      "operator": "AMS official source",
+      "instructionKey": "ams.shower.v1"
+    },
+    {
+      "id": "svc-ams-wifi",
+      "placeId": "p-ams-wifi",
+      "category": "WIFI",
+      "operator": "AMS official source",
+      "instructionKey": "ams.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ams-city-rail",
+      "origin": "p-ams-terminal-unspecified",
+      "destination": "City centre (exact station pending detailed pass)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Official rail link (name pending detailed pass)",
+          "direction": "To city centre",
+          "rideMinutes": 17
+        }
+      ],
+      "instructionKey": "ams.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-ams-rail-unknown",
+      "journeyId": "jrn-ams-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not yet extracted from official tariff page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-ams-1",
+      "url": "https://www.schiphol.nl/en/at-schiphol/services/shower-at-schiphol/",
+      "publisher": "www.schiphol.nl",
+      "locator": "v1 fact source (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ams-2",
+      "url": "https://www.schiphol.nl/en/at-schiphol/services/wifi-at-schiphol/",
+      "publisher": "www.schiphol.nl",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-ams-3",
+      "url": "https://www.schiphol.nl/en/from-to-schiphol/by-public-transport/train/",
+      "publisher": "www.schiphol.nl",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ams-shower",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ams-1"
+      ]
+    },
+    {
+      "subjectId": "svc-ams-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ams-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-ams-city-rail",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ams-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ams.shower.v1": "Airside showers confirmed by official source; fee and exact gate position pending detailed pass.",
+    "ams.wifi.v1": "Free airport Wi-Fi confirmed by official source; SSID and session limits pending detailed pass.",
+    "ams.rail.city_link": "City rail link confirmed (~17 min typical ride per official source). Exact station boarding point, fares and last train pending detailed pass."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "wifi",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Reused verified v1 official-source facts; terminal-level placement, hours and fares pending detailed follow-up."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill",
+        "rest_area",
+        "lounges",
+        "terminal_transfer"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official airport/operator pages."
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "last_service",
+        "rest_area"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Overnight schedules and rest-policy checks queued for next research pass."
+    }
+  ]
+}
