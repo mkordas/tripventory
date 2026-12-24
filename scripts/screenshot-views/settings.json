@@ -4,7 +4,8 @@
     ["settings-wide", "desktop"],
     ["settings-privacy-phone", "mobile"],
     ["settings-privacy-wide", "desktop"],
-    ["settings-privacy-metrics-phone", "mobile"]
+    ["settings-privacy-metrics-phone", "mobile"],
+    ["settings-privacy-metrics-wide", "desktop"]
   ],
   "paths": [],
   "rules": [

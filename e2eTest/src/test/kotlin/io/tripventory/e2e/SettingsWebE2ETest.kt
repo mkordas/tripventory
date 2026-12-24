@@ -63,17 +63,16 @@ class SettingsWebE2ETest : WebE2ESupport() {
         }
         page.navigate("$webBaseUrl/#/settings/privacy")
         val card = page.locator("#privacy-telemetry-card")
-        // This is a real Compose nested scroll; the generic privacy frame clips this card on phones.
-        card.scrollComposeIntoView(bottomInset = 12.0)
-        assertThat(card).isVisible()
-        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
-        assertThat(page.locator("#privacy-telemetry-inactive-note")).containsText("no events are sent")
-        captureEvidence("settings-privacy-metrics-phone")
+        // Capture after actual canvas clicks, not solely after the semantics overlay scrolls.
+        // The Travel Context section above the sharing controls can make a clipped overlay appear ready.
         val toggle = page.locator("#privacy-telemetry-switch")
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
         toggle.clickCompose()
         assertThat(page.locator("#privacy-telemetry-status")).containsText("On on this device")
         toggle.clickCompose()
         assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        assertMetricsDisclosureInViewport()
+        captureEvidence("settings-privacy-metrics-phone", stable = true)
         page.reload()
         card.scrollComposeIntoView(bottomInset = 12.0)
         assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
@@ -107,6 +106,42 @@ class SettingsWebE2ETest : WebE2ESupport() {
                 second.x + 1.0 >= first.x + first.width
         }
         captureEvidence("settings-privacy-wide")
+        if (evidenceRequested("settings-privacy-metrics-wide")) {
+            var attemptedSends = 0
+            page.route("**/api/v1/telemetry/funnels") { route ->
+                attemptedSends++
+                route.abort()
+            }
+            val toggle = page.locator("#privacy-telemetry-switch")
+            assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+            toggle.clickCompose()
+            assertThat(page.locator("#privacy-telemetry-status")).containsText("On on this device")
+            toggle.clickCompose()
+            assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+            assertMetricsDisclosureInViewport()
+            captureEvidence("settings-privacy-metrics-wide", stable = true)
+            assertEquals(0, attemptedSends, "Disabled preview must never attempt a telemetry request")
+        }
+    }
+
+    private fun assertMetricsDisclosureInViewport() {
+        val card = page.locator("#privacy-telemetry-card")
+        val status = page.locator("#privacy-telemetry-status")
+        val note = page.locator("#privacy-telemetry-inactive-note")
+        card.scrollComposeIntoView(bottomInset = 12.0, minimumStableMillis = 400L)
+        assertThat(note).containsText("no events are sent")
+        assertThat(status).containsText("Off (default)")
+        val pane = page.locator("#settings-detail-pane")
+        page.waitForCondition {
+            val viewport = requireNotNull(page.viewportSize())
+            val bounds = pane.boundingBox() ?: return@waitForCondition false
+            val top = maxOf(0.0, bounds.y)
+            val bottom = minOf(viewport.height - 12.0, bounds.y + bounds.height)
+            listOf(card, status, note).all { locator ->
+                val box = locator.boundingBox() ?: return@all false
+                box.width > 0 && box.height > 0 && box.y >= top && box.y + box.height <= bottom
+            }
+        }
     }
 
     @Test
