@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:records-keyboard-recovery": {
+      "owner": "F-2026-12-24T14:53Z",
+      "expectedHead": "d39a0f08a01dd8124110e6a31629ae3f79982c05",
+      "baseHead": "d39a0f08a01dd8124110e6a31629ae3f79982c05",
+      "leaseUntil": "2026-12-24T14:56:16.261Z"
+    }
+  }
 }
