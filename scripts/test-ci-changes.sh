@@ -47,6 +47,10 @@ run_case "model tooling mixed with release fixture keeps JVM tests" "true false 
 run_case "report tooling still respects a real iOS change" "true false false true false" $'scripts/model-outcomes.py\niosApp/TripventoryUITests/Example.swift'
 run_case "unknown neighboring reporting implementation remains fail safe" "true true true true false" $'scripts/model-outcomes.py\nscripts/model-outcomes-data.py'
 run_case "empty diff"         "false false false false false" ""
+run_case "Coordinate provenance sidecar only" "false false false false false" "scripts/data/coordinate-provenance.json"
+run_case "Coordinate evidence and status only" "false false false false false" $'scripts/data/coordinate-provenance.json\ndocs/implementation/status/TV-1018.md'
+run_case "Coordinate evidence plus real catalogue records" "true true false false false" $'scripts/data/coordinate-provenance.json\nbackend/src/main/resources/catalogue/sets/world-icons.tsv'
+run_case "Coordinate evidence plus unknown ledger" "true true true true false" $'scripts/data/coordinate-provenance.json\nscripts/data/new-coordinate-ledger.json'
 run_case "docs only"          "false false false false false" $'docs/architecture/REFACTOR_PLAN.md\nREADME.md\nAGENTS.md\n.github/PULL_REQUEST_TEMPLATE.md'
 run_case "import review packet tool only" "true false false false false" $'scripts/import-review-packet.py'
 run_case "import review packet manifest only" "true false false false false" $'docs/agent/import-review-packets.json'
@@ -81,6 +85,9 @@ run_case "Pure Web smoke shard contract fixture" "false false false false false"
 run_case "Web smoke shard table and backend change" "true true false false false" $'e2eTest/ci-shards.tsv\nbackend/src/main/kotlin/A.kt'
 run_case "Web smoke shard contract and native change" "true false false true false" $'scripts/tests/test_e2e_shards.py\niosApp/App.swift'
 run_case "Neighboring Web smoke shard table" "true true false false true" "e2eTest/ci-shards-experimental.tsv"
+run_case "E2E module Gradle only" "false true false false false" "e2eTest/build.gradle.kts"
+run_case "E2E module Gradle and iOS" "true true false true false" $'e2eTest/build.gradle.kts\niosApp/App.swift'
+run_case "unknown E2E Gradle sibling" "true true true true false" "e2eTest/extra.gradle.kts"
 run_case "E2E Kotlin test only" "false true false false true" $'e2eTest/src/test/kotlin/io/tripventory/e2e/ExampleWebE2ETest.kt'
 run_case "E2E Kotlin plus backend" "true true false false true" $'e2eTest/src/test/kotlin/A.kt\nbackend/src/main/kotlin/B.kt'
 run_case "E2E Kotlin plus Android" "true true true false true" $'e2eTest/src/test/kotlin/A.kt\nandroidApp/src/main/AndroidManifest.xml'
@@ -184,6 +191,14 @@ run_case "ios test script"    "false false false true false"  $'scripts/run-ios-
 run_case "Mac bootstrap uses required digest only" "false false false false false" "scripts/tripventory-bootstrap.sh"
 run_case "manual Wasm comparison workflow only" "false false false false false" .github/workflows/wasm-build-comparison.yml
 run_case "claim integration fixture only" "false false false false false" scripts/test-claim-integration.sh
+run_case "read-only worksheet generator" "false false false false false" $'scripts/bootstrap-experience-candidates.py\nscripts/tests/test_bootstrap_experience_candidates.py'
+run_case "worksheet generator plus published catalogue" "true true false false false" $'scripts/bootstrap-experience-candidates.py\nbackend/src/main/resources/catalogue/sets/world-icons.tsv'
+run_case "worksheet generator plus unknown sibling" "true true true true false" $'scripts/bootstrap-experience-candidates.py\nscripts/bootstrap-other.py'
+run_case "combined narrow tooling inputs" "false false false false false" $'scripts/data/coordinate-provenance.json\nscripts/bootstrap-experience-candidates.py\nscripts/research-preflight.py'
+run_case "research launcher config and probe" "false false false false false" $'.opencode/opencode.jsonc\n.opencode/agents/tripventory-research.md\n.opencode/agents/tripventory-research-probe.md\nscripts/research-preflight.py\nscripts/tests/test_research_preflight.py'
+run_case "research probe with real Web/native code" "true true true false true" $'scripts/research-preflight.py\ncomposeApp/src/commonMain/kotlin/App.kt'
+run_case "unknown research tooling sibling" "true true true true false" "scripts/research-preflight-extra.py"
+run_case "unknown opencode config sibling" "true true true true false" ".opencode/other.jsonc"
 run_case "helper/test scripts" "false false false false false" $'scripts/backlog-item.sh\nscripts/check-digest.sh\nscripts/check-pr-body.sh\nscripts/wait-ci.sh\nscripts/ci-failures.sh\nscripts/ci-failures.py\nscripts/tests/test_ci_failures.py\nscripts/next-local.zsh\nscripts/tripventory-bootstrap.sh\nscripts/next-workflow.sh\nscripts/tests/test_next_local.py\nscripts/ci-art-shards.sh\nscripts/warm-devbox.sh'
 run_case "Flyway digest checker only" "false false false false false" "scripts/check-flyway-versions.py"
 run_case "Flyway digest tests only" "false false false false false" "scripts/tests/test_flyway_versions.py"

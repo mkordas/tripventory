@@ -58,6 +58,20 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
+# These exact suites replace platform builds for narrowly classified tooling changes.
+# A missing or entirely skipped suite is not evidence.
+python3 - "$root/scripts/tests" <<'PYTEST'
+import sys
+import unittest
+
+for pattern in ("test_research_preflight.py", "test_bootstrap_experience_candidates.py"):
+    suite = unittest.TestLoader().discover(sys.argv[1], pattern=pattern)
+    if not suite.countTestCases():
+        raise SystemExit(f"Required tests not discovered: {pattern}")
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+        raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
+PYTEST
 python3 -m unittest discover -s "$root/scripts/tests" -p test_preflight.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_android_ci_scope.py
 # Every mandatory release item stays under TV-1070, and nothing optional slips into it.
