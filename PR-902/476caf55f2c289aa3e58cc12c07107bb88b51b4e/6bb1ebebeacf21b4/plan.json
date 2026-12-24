@@ -1,7 +1,7 @@
 {
   "pr": 902,
-  "head": "4bc7fe7520d0896b8823ce80bdfece329c147d17",
-  "revision": "4bc7fe7520d0896b8823ce80bdfece329c147d17",
+  "head": "476caf55f2c289aa3e58cc12c07107bb88b51b4e",
+  "revision": "476caf55f2c289aa3e58cc12c07107bb88b51b4e",
   "spec": "explore-album-hub-wide, explore-album-hub-phone, explore-album-page-wide, explore-album-page-phone",
   "views": [
     "explore-album-hub-wide",
@@ -16,5 +16,5 @@
     "explore-album-page-wide": "desktop",
     "explore-album-page-phone": "mobile"
   },
-  "key": "4a113e80ea0fc1e3"
+  "key": "6bb1ebebeacf21b4"
 }
