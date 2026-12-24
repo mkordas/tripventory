@@ -601,7 +601,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             SELECT r.*
               FROM motion_project_revision r
               JOIN motion_project p ON p.id = r.project_id
-             WHERE p.user_id = ?
+             WHERE p.user_id = ? AND p.project_kind = 'PERSONAL'
              ORDER BY r.project_id, r.revision
             """.trimIndent(),
             { rs, _ ->
@@ -622,7 +622,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         ).groupBy({ it.first }, { it.second })
         // A project created between the two reads has no revisions here yet; it belongs to the next export.
         return jdbc.query(
-            "SELECT id, created_at, updated_at FROM motion_project WHERE user_id = ? ORDER BY created_at, id",
+            "SELECT id, created_at, updated_at FROM motion_project WHERE user_id = ? AND project_kind = 'PERSONAL' ORDER BY created_at, id",
             { rs, _ ->
                 val id = rs.getObject("id", UUID::class.java)
                 ArchiveMotionProjectDto(

@@ -50,4 +50,20 @@ Quotas are 409 and not 429, because waiting does not help: 50 projects per accou
 
 ## Retention
 
-Projects stay until the owner deletes them or the account (OD-19). The [personal archive](PERSONAL_ARCHIVE.md) contains every revision under `motionProjects`; account erasure removes them all.
+Projects stay until the owner deletes them or the account (OD-19). The [personal archive](PERSONAL_ARCHIVE.md) contains every personal revision under `motionProjects`; account erasure removes all projects.
+
+## Editorial projects (TV-1267)
+
+Product-owner-only editorial projects live under `/api/v1/motion/editorial/projects` (OD-20). Every endpoint enforces deny-by-default server-managed product-owner authorization (`tripventory.motion.product-owner.user-ids` and/or `oidc-identities`) before any project lookup or write, ignores any client-supplied role/header/profile field, and answers with `Cache-Control: no-store`. Anonymous callers receive 401; unauthorized callers receive 403 identically whether a project exists or not.
+
+| Method and path | Contract |
+|---|---|
+| `GET /api/v1/motion/editorial/projects` | Lists editorial projects of the configured product owner. |
+| `POST /api/v1/motion/editorial/projects/facts` | Resolves TV-516 public catalogue facts for `subjects` and `locale`, returning `approvedFactsHash` and attributions. Rejects personal/raw history prefixes. |
+| `POST /api/v1/motion/editorial/projects/validate` | Validates a MotionScript v2 `EDITORIAL_PUBLIC` script against TV-516 public facts without saving. |
+| `POST /api/v1/motion/editorial/projects` | Creates revision 1 (unapproved) with `requestId`, `topicRef`, `script`, `factSubjects`, `approvedFactsHash`, 201. |
+| `GET /api/v1/motion/editorial/projects/{id}` | Reads current editorial revision and approval state. |
+| `GET /api/v1/motion/editorial/projects/{id}/revisions/{n}` | Reads one immutable editorial revision and its approval record. |
+| `POST /api/v1/motion/editorial/projects/{id}/revisions` | Appends the next immutable revision (starts unapproved; editing an approved revision requires new approval), 201. |
+| `POST /api/v1/motion/editorial/projects/{id}/revisions/{n}/approve` | Records an immutable approval for revision `n` matching `expectedScriptHash` and `approvedFactsHash`, enabling `manifestHash`, 200. |
+| `DELETE /api/v1/motion/editorial/projects/{id}` | Deletes the editorial project, its revisions and its approval records, 204. |
