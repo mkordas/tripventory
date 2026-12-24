@@ -223,20 +223,20 @@ internal class GlobeRenderer(
 
     private fun DrawScope.drawFallbackSurface(view: GlobeView, limb: Path, palette: GlobePalette) {
         val width = (view.focalPx * 0.05 / view.distance).toFloat().coerceIn(6.dp.toPx(), 26.dp.toPx())
-        for (i in 5 downTo 1) {
-            drawPath(limb, AIR.copy(alpha = 0.075f), style = Stroke(width * i / 2.5f, join = StrokeJoin.Round))
+        for (i in 10 downTo 1) {
+            drawPath(limb, AIR.copy(alpha = 0.038f), style = Stroke(width * i / 5f, join = StrokeJoin.Round))
         }
         drawPath(limb, limbGradient(view, palette.oceanDeep, palette.oceanShelf, 0.55f))
     }
 
     private fun DrawScope.drawFallbackLight(view: GlobeView, scene: GlobeScene, limb: Path, palette: GlobePalette) = clipPath(limb) {
         scene.subsolarPoint?.let { sun ->
-            // Nested caps around the anti-solar point: sunset, then civil, nautical and astronomical twilight.
+            // Nested caps around the anti-solar point, from sunset to the end of astronomical twilight.
             val midnight = sun * -1.0
             for (altitude in TWILIGHT_STEPS) {
                 scratch.reset()
                 projector.appendCap(midnight, (90 + altitude) * GlobeVector.RAD, scratch)
-                drawPath(scratch, palette.night.copy(alpha = 0.155f))
+                drawPath(scratch, palette.night.copy(alpha = 0.061f))
             }
         }
         drawPath(limb, limbGradient(view, AIR.copy(alpha = 0f), AIR.copy(alpha = 0.42f), 0.72f))
@@ -438,7 +438,9 @@ internal class GlobeRenderer(
 
     private companion object {
         val AIR = Color(0xFF6FA8F5)
-        val TWILIGHT_STEPS = listOf(1.0, -2.0, -6.0, -10.0, -14.0, -18.0)
+
+        /** Sun altitudes in degrees. Fewer steps leave visible stripes; each one is another full-screen fill on an old phone. */
+        val TWILIGHT_STEPS = List(16) { 1.0 - it * 19.0 / 15 }
         const val GLOW_TOLERANCE_PX = 2.0
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
