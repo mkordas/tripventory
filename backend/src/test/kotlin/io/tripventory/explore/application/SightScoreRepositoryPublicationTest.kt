@@ -85,6 +85,20 @@ class SightScoreRepositoryPublicationTest {
     }
 
     @Test
+    fun `fresh repository scores publish the v0.4 review`() {
+        scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
+        val reviewReferences = jdbc.queryForList(
+            "SELECT review_reference FROM current_sight_score", String::class.java,
+        )
+        assertTrue(reviewReferences.isNotEmpty())
+        assertTrue(reviewReferences.all { it == "TV-1034 rating guide v0.4 re-score" })
+        assertTrue(ApprovedSightScoreSeeds.entries.all {
+            it.score.methodology == "0.4" &&
+                it.reviewReference == "TV-1034 rating guide v0.4 re-score"
+        })
+    }
+
+    @Test
     fun `publishing a subset leaves unrelated repository scores in storage and ranking`() {
         val before = jdbc.queryForObject("SELECT count(*) FROM current_sight_score", Int::class.java)
         val bound = ApprovedSightScoreSeeds.publicationTargets(unescoCatalogue.curatedLinks).size

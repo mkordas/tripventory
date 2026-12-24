@@ -31,7 +31,9 @@ class RatingError(ValueError):
 
 
 def weighted(values):
-    return sum(int(value) * weight for value, weight in zip(values, WEIGHTS, strict=True))
+    if len(values) != len(WEIGHTS):
+        raise RatingError(f"expected {len(WEIGHTS)} dimensions, found {len(values)}")
+    return sum(int(value) * weight for value, weight in zip(values, WEIGHTS))
 
 
 def display_total(values):

@@ -11,7 +11,7 @@ enum class SightScoreDimension(val weight: Int) {
 enum class SightScoreStatus { PILOT, REVIEWED }
 
 object SightScoreMethodology {
-    const val DEFAULT = "0.3"
+    const val DEFAULT = "0.4"
     val SUPPORTED: Set<String> = setOf("0.3", "0.4")
 }
 
