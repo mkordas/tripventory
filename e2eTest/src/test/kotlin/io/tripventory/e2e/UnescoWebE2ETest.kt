@@ -7,6 +7,7 @@ import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
@@ -93,12 +94,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(wanted).isVisible()
         assertThat(visited).isVisible()
         assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
-        visited.scrollComposeIntoView()
+        visited.scrollComposeInMainList()
         captureEvidence("explore-dream-map-populated-wide")
 
         page.setViewportSize(390, 844)
         assertThat(wanted).isVisible()
-        visited.scrollComposeIntoView(bottomInset = 112.0)
+        // The map consumes wheel events over its canvas; scroll the real outer list gutter.
+        visited.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val box = checkNotNull(visited.boundingBox())
         val bottom = checkNotNull(page.locator("#navigation-explore").boundingBox())
         assertTrue(box.y >= 0.0 && box.y + box.height <= bottom.y, "Fulfilled dream must fit above mobile navigation")
@@ -500,11 +502,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         strip.waitFor()
         assertThat(strip).isVisible()
         assertThat(overlap).containsText("Best overlapping months")
-        all.clickComposeInMainList(minimumStableMillis = 350L)
+        // The rail was at the very bottom of the canvas during the failed capture.
+        // Frame it with clearance before sending a single physical click to each pill.
+        // The exact selected-month, result-content and keyboard assertions remain unchanged.
+        all.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(all).hasAttribute("aria-selected", "true")
         assertThat(peak).hasCount(0)
         assertThat(avoid).hasCount(0)
-        april.clickComposeInMainList(minimumStableMillis = 350L)
+        april.clickComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         assertThat(april).hasAttribute("aria-selected", "true")
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
@@ -515,7 +520,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Enter")
         val may = page.locator("#collection-timing-month-5")
         assertThat(may).hasAttribute("aria-selected", "true")
+        // The selection recomposes the advice and Compose accessibility tree.
+        // Settle the actual selected control before moving keyboard focus again.
+        may.scrollComposeInMainList(browserBottomInset = 160.0, minimumStableMillis = 350L)
         page.keyboard().press("Tab")
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         page.keyboard().press("Space")
         assertThat(page.locator("#collection-timing-month-6")).hasAttribute("aria-selected", "true")
         april.clickComposeInMainList(minimumStableMillis = 350L)
@@ -706,6 +715,136 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$secondId") }
         assertThat(page.locator("#entity-no-visits")).isVisible()
         assertTrue(mutationRequests == 0, "Surprise must only select and centre a place, not persist a mutation")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `Wonder Density and airport context stay separate from attraction counts`() = withFailureArtifact {
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore/map")
+        page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        val counter = page.locator("#explore-counter-line")
+        // Catalogue rows can arrive before account-specific Want/Inked state.
+        // Compare the same authoritative counter state before and after each layer toggle.
+        assertThat(counter).containsText("Inked ")
+        val before = counter.textContent()
+        // The row tag gains a suffix when asynchronous artwork finishes. Compare the
+        // ordered canonical identities atomically, not that presentation-only state.
+        fun resultIdentities(): List<String> =
+            (page.locator("#explore-place-list [id^='explore-result-']")
+                .evaluateAll("rows => rows.map(row => row.id)") as List<*>).map {
+                (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
+            }
+        val rowsBefore = resultIdentities()
+        assertTrue(rowsBefore.isNotEmpty())
+        assertEquals(rowsBefore.size, rowsBefore.toSet().size)
+        val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
+        pins.first().waitFor()
+        val density = page.locator("#explore-layer-density")
+        density.clickComposeInMainList()
+        assertThat(pins).hasCount(0)
+        assertThat(page.locator("#explore-density-layer")).isVisible()
+        assertThat(page.locator("#explore-density-layer"))
+            .hasAccessibleName(Pattern.compile("Wonder density · zoom \\d+", Pattern.CASE_INSENSITIVE))
+        assertThat(
+            page.locator("#explore-density-layer")
+                .getByText(Pattern.compile("\\d+ places · .+/1,000 km²"))
+                .first(),
+        ).isVisible()
+
+        val airports = page.locator("#explore-layer-airports")
+        airports.clickComposeInMainList()
+        page.locator("#explore-airport-layer").waitFor()
+        page.waitForCondition { Regex("·\\s*[1-9][0-9,]*").containsMatchIn(airports.textContent().orEmpty()) }
+        assertThat(page.locator("#explore-airport-layer"))
+            .hasAccessibleName(Pattern.compile("Commercial airport context \\([1-9][0-9,]*\\)", Pattern.CASE_INSENSITIVE))
+        assertEquals(before, counter.textContent())
+        assertEquals(rowsBefore, resultIdentities())
+        assertThat(page.locator("#explore-density-show-pins")).isVisible()
+        page.locator("#explore-density-show-pins").clickCompose()
+        assertThat(page.locator("#explore-density-layer")).isHidden()
+        pins.first().waitFor()
+        assertEquals(before, counter.textContent())
+        assertEquals(rowsBefore, resultIdentities())
+        density.clickComposeInMainList()
+        assertThat(page.locator("#explore-density-layer")).isVisible()
+        captureEvidence("explore-density-airports-wide")
+
+        page.setViewportSize(390, 844)
+        val phoneToolbar = page.locator("#explore-phone-toolbar")
+        phoneToolbar.waitFor()
+        val filterToggle = page.locator("#explore-filter-toggle")
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
+        // Compact phone chrome intentionally folds the layer chips into the filter
+        // controls. Open that real control instead of searching for hidden desktop nodes.
+        assertThat(density).isHidden()
+        assertThat(airports).isHidden()
+        filterToggle.clickComposeInMainList()
+        page.locator("#explore-phone-filter-sheet-controls").waitFor()
+        fun controlsFramed(): Boolean {
+            if (density.count() == 0 || airports.count() == 0) return false
+            val densityBox = density.boundingBox() ?: return false
+            val airportBox = airports.boundingBox() ?: return false
+            return listOf(densityBox, airportBox).all {
+                it.x >= 0.0 && it.y >= 0.0 && it.width > 0.0 && it.height > 0.0 &&
+                    it.x + it.width <= 390.0 && it.y + it.height <= 780.0
+            }
+        }
+        page.waitForCondition { controlsFramed() }
+        assertThat(density).hasAttribute("aria-selected", "true")
+        assertThat(airports).hasAttribute("aria-selected", "true")
+        // Re-enable both using genuine phone interactions. The filter panel changes
+        // map bounds itself, so compare list/count only within a settled panel state.
+        fun settledPhoneResults(): Pair<String?, List<String>> {
+            val map = page.locator("#explore-sight-map")
+            var snapshot: Triple<String?, List<String>, Pair<Double, Double>>? = null
+            var unchangedSince = 0L
+            page.waitForCondition {
+                val rows = resultIdentities()
+                val box = if (map.count() > 0) map.boundingBox() else null
+                if (rows.isEmpty() || box == null) {
+                    snapshot = null
+                    false
+                } else {
+                    val current = Triple(counter.textContent(), rows, box.width to box.height)
+                    if (current != snapshot) {
+                        snapshot = current
+                        unchangedSince = System.nanoTime()
+                    }
+                    System.nanoTime() - unchangedSince >= 350_000_000L
+                }
+            }
+            return requireNotNull(snapshot).let { it.first to it.second }
+        }
+        val phoneResults = settledPhoneResults()
+        density.clickComposeInMainList()
+        assertThat(density).not().hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#explore-density-layer")).isHidden()
+        assertThat(filterToggle).hasAccessibleName("Filters · 1")
+        airports.clickComposeInMainList()
+        assertThat(airports).not().hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#explore-airport-layer")).isHidden()
+        density.clickComposeInMainList()
+        assertThat(density).hasAttribute("aria-selected", "true")
+        airports.clickComposeInMainList()
+        assertThat(airports).hasAttribute("aria-selected", "true")
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
+        assertEquals(phoneResults, settledPhoneResults())
+        page.waitForCondition { controlsFramed() }
+        assertTrue(controlsFramed(), "Both active layers must remain above phone navigation with controls open")
+        filterToggle.clickComposeInMainList()
+        assertThat(density).isHidden()
+        assertThat(airports).isHidden()
+        assertThat(page.locator("#explore-density-layer")).isVisible()
+        assertThat(page.locator("#explore-airport-layer")).isVisible()
+        assertThat(filterToggle).hasAccessibleName("Filters · 2")
+        assertThat(page.locator("#explore-density-show-pins")).isVisible()
+        captureEvidence("explore-density-airports-phone", stable = true)
+        page.locator("#explore-density-show-pins").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#explore-density-layer")).isHidden()
+        pins.first().waitFor()
+        assertThat(page.locator("#explore-airport-layer")).isVisible()
+        assertThat(filterToggle).hasAccessibleName("Filters · 1")
     }
 
     @Test

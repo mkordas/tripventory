@@ -11,6 +11,24 @@ val webBaseUrl = providers.gradleProperty("tripventoryWebBaseUrl")
     .orElse(providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL"))
     .orElse("")
     .get()
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orElse("").get()
+val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orElse("").get()
+val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orElse("").get()
+val releaseKeyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").orElse("").get()
+val releaseSigningValues = listOf(
+    releaseKeystorePath,
+    releaseKeystorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+)
+val hasReleaseSigningInput = releaseSigningValues.any { it.isNotBlank() }
+if (hasReleaseSigningInput && releaseSigningValues.any { it.isBlank() }) {
+    error("Android release signing requires ANDROID_KEYSTORE_FILE, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD")
+}
+val releaseKeystore = if (hasReleaseSigningInput) file(releaseKeystorePath) else null
+if (hasReleaseSigningInput && releaseKeystore?.let { it.isFile && it.canRead() } != true) {
+    error("ANDROID_KEYSTORE_FILE does not point to a readable keystore")
+}
 
 android {
     namespace = "io.tripventory.android"
@@ -31,6 +49,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    if (hasReleaseSigningInput) {
+        signingConfigs {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
@@ -41,6 +70,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 

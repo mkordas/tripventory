@@ -114,7 +114,7 @@ internal object WrappedWorldSlides {
             lines = listOf(fig("wrapped.line.sets_in_progress", WrappedValue.Count(open.size.toLong()))),
             ranking = open.take(5).map {
                 val pct = share(it.collected, it.total)
-                WrappedRank(null, null, pct.toLong(), "wrapped.note.percent_done", nameKey = "wrapped.set.${it.familyId}", fraction = pct / 100f)
+                WrappedRank(null, null, pct.toLong(), "wrapped.note.percent_done", nameKey = it.titleKey, fraction = pct / 100f)
             }
         )
     }

@@ -20,12 +20,32 @@ class AttractionAchievementCatalogTest {
 
     @Test
     fun `all approved entries load with copy in all seven locales`() {
-        assertEquals(372, definitions.size)
+        assertEquals(390, definitions.size)
         definitions.forEach { d ->
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.titles.keys, d.slug)
             assertEquals(CuratedSightCatalogLoader.SUPPORTED_LOCALES.toSet(), d.criteria.keys, d.slug)
             assertTrue((d.titles.values + d.criteria.values).all { it.isNotBlank() })
         }
+    }
+
+    @Test
+    fun `collector arrival and experience edition keeps all eighteen exact criteria`() {
+        val islandParents = setOf(
+            "santorini", "crete", "sicily", "sardinia", "corsica", "mallorca", "malta", "gotland",
+            "zanzibar", "south-island-nz",
+        )
+        assertEquals(islandParents, definitions.filter { it.slug == "sea-arrival" }.map { it.parentSlug }.toSet())
+        val stageSlugs = setOf("milford-stage-one", "milford-stage-two", "milford-stage-three", "milford-stage-four")
+        assertEquals(stageSlugs.map { "fiordland" to it }.toSet(), definitions
+            .filter { it.slug.startsWith("milford-stage-") }.map { it.parentSlug to it.slug }.toSet())
+        val namedExperience = setOf(
+            "niagara-falls" to "total-eclipse-2024",
+            "grossglockner" to "alpine-road",
+            "lofoten" to "scenic-road",
+            "fiordland" to "milford-road",
+        )
+        val experienceSlugs = namedExperience.map { it.second }.toSet()
+        assertEquals(namedExperience, definitions.filter { it.slug in experienceSlugs }.map { it.parentSlug to it.slug }.toSet())
     }
 
     @Test
