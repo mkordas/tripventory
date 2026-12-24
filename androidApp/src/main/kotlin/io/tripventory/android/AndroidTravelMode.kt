@@ -150,6 +150,7 @@ internal object AndroidTravelMode : TravelModePlatform {
     /** Runs from a wakeup and returns when monitoring has been re-planned. */
     suspend fun replan() {
         val engine = AutoVisitRuntime.headless() ?: return disarm()
+        engine.finishWithdrawals()
         val consent = engine.snapshot.value.consent?.takeIf { it.travelModeActive(System.currentTimeMillis()) } ?: return disarm()
         val armedBefore = armedCount
         var finished = false

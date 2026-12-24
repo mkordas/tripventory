@@ -29,6 +29,7 @@ class TravelModeEventReceiver : BroadcastReceiver() {
         }
         // Signed out: whatever still wakes up is a leftover.
         val engine = AutoVisitRuntime.headless() ?: return AndroidTravelMode.disarm()
+        engine.finishWithdrawals()
         val token = AndroidTravelMode.wakeTokenOf(intent) ?: return
         if (!AndroidTravelMode.acceptsWake(engine, token)) {
             if (AndroidTravelMode.isLeftover(token)) AndroidTravelMode.replan() // Matches the platform to the stored consent.

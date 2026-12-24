@@ -28,11 +28,14 @@ private fun AutoVisitConsent.runsAfter(atMs: Long) = backgroundStartedAtMs != nu
 private fun AutoVisitConsent.stoppedAt(atMs: Long): AutoVisitConsent =
     if (runsAfter(atMs)) copy(backgroundEndsAtMs = maxOf(atMs, backgroundStartedAtMs ?: atMs), untilOff = false) else this
 
+/** With the newest revision this device used: the server refuses an older one, and a failed switch-on can leave a gap. */
+private fun AutoVisitLocalState.registered(): AutoVisitConsent? = consent?.let { it.copy(revision = maxOf(it.revision, lastRevision)) }
+
 /** The state after the withdrawal and its command for the server, or null when there is nothing to switch off. */
 internal fun AutoVisitLocalState.withdrawn(
     kind: WithdrawalKind, atMs: Long, newId: () -> String,
 ): Pair<AutoVisitLocalState, AutoVisitSafetyCommand>? = when (kind) {
-    WithdrawalKind.TRAVEL_MODE -> consent?.takeIf { it.runsAfter(atMs) }?.stoppedAt(atMs)?.let { stopped ->
+    WithdrawalKind.TRAVEL_MODE -> registered()?.takeIf { it.runsAfter(atMs) }?.stoppedAt(atMs)?.let { stopped ->
         copy(consent = stopped) to AutoVisitSafetyCommand(AutoVisitMutations.consent(newId(), stopped, atMs))
     }
     WithdrawalKind.FOREGROUND -> consent?.takeIf { it.foreground }?.let { current ->
@@ -41,7 +44,7 @@ internal fun AutoVisitLocalState.withdrawn(
             AutoVisitSafetyCommand(AutoVisitMutations.consent(newId(), stopped, atMs))
     }
     WithdrawalKind.ALL -> {
-        val mutation = consent?.let { AutoVisitMutations.consent(newId(), it, atMs, revoked = true) }
+        val mutation = registered()?.let { AutoVisitMutations.consent(newId(), it, atMs, revoked = true) }
             // A failed prior revoke already holds the only durable epoch ID. Never overwrite it with null.
             ?: pendingSafety.lastOrNull { it.revoke }?.mutation
         copy(consent = null, needsRenewal = false, suggestions = emptyList(), pendingSafety = emptyList(), foregroundStartedAtMs = 0) to

@@ -189,6 +189,7 @@ class AutoVisitEngine(
     }
 
     private suspend fun flushSafetyLocked() {
+        if (!scope.isActive) return // Released: stored withdrawals belong to the account's next engine.
         local.recoveryConsent?.let { recoverable ->
             // The damaged safety marker is not authority to restore collection. If the
             // primary still identifies an epoch, revoke it on the server as well.
@@ -242,14 +243,22 @@ class AutoVisitEngine(
         val now = clockMs()
         val registered = next.copy(revision = maxOf(local.lastRevision + 1, now))
         // Queue first: a consent that could not be stored for the server must not enable detection.
-        outbox.replaceMatching(listOf(AutoVisitMutations.consent(outbox.newClientMutationId(), registered, now))) { false }
+        // The revision is kept even if the rest fails, so that a later withdrawal is never older than what was queued.
+        persistLocked(local.copy(lastRevision = registered.revision))
+        val queued = AutoVisitMutations.consent(outbox.newClientMutationId(), registered, now)
+        outbox.replaceMatching(listOf(queued)) { false }
         val foregroundStart = when {
             !registered.foreground -> 0L
             local.consent?.foreground != true -> now
             else -> local.foregroundStartedAtMs
         }
-        persistLocked(local.copy(consent = registered, lastRevision = registered.revision,
-            needsRenewal = false, foregroundStartedAtMs = foregroundStart, startRefused = false))
+        try {
+            persistLocked(local.copy(consent = registered, needsRenewal = false, foregroundStartedAtMs = foregroundStart, startRefused = false))
+        } catch (failure: Exception) {
+            // Not switched on here, so the server must not hear of it. Nothing is sent while this lock is held.
+            runCatching { outbox.replaceMatching(emptyList()) { it.clientMutationId == queued.clientMutationId } }
+            throw failure
+        }
         endSessionsLocked()
         burstRunsUntilMs = 0L
         queuedLocked()
@@ -282,6 +291,14 @@ class AutoVisitEngine(
             throw cancelled
         } catch (_: Exception) {
         }
+    }
+
+    /**
+     * For a wakeup that starts the process: a withdrawal that waited for this start hides the whole consent until it is
+     * committed, and must not end what was not switched off.
+     */
+    suspend fun finishWithdrawals() {
+        if (local.pendingSafety.isNotEmpty()) runCatching { mutex.withLock { flushSafetyLocked() } }
     }
 
     fun requestResume() {

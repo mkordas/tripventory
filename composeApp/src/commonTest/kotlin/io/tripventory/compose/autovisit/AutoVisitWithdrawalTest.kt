@@ -2,6 +2,7 @@ package io.tripventory.compose.autovisit
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -105,7 +106,9 @@ class AutoVisitWithdrawalTest {
         assertEquals(false, world.engine.snapshot.value.consent?.foreground)
         assertTrue(world.active(), "Travel Mode is a separate consent")
         val withoutExplore = AutoVisitWorld(backgroundScope, settings = MapSettings().also { it.map.putAll(settings.map) })
-        withoutExplore.engine.resume()
+        assertFalse(withoutExplore.active(), "hidden until the withdrawal is committed")
+        withoutExplore.engine.finishWithdrawals()
+        assertNotNull(withoutExplore.engine.tryStartBurst(), "the wakeup that started the process may go on")
         assertEquals(false, withoutExplore.engine.snapshot.value.consent?.foreground)
         assertTrue(withoutExplore.active())
         assertFalse(withoutExplore.consents().last().standingForeground)
@@ -185,6 +188,56 @@ class AutoVisitWithdrawalTest {
         val applied = old.travel.applied.size
         delay(60_000)
         assertEquals(applied, old.travel.applied.size)
+    }
+
+    @Test
+    fun aReleasedEngineKeepsTheStoredRequestOfItsAccount() = runTest {
+        val scope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val old = AutoVisitWorld(scope)
+        old.engine.startTravelMode(TravelModeDuration.WEEK)
+        old.context.beforeExploreState = { delay(20_000) }
+        launch { old.engine.planTravelMode(POINT_A.first, POINT_A.second) }
+        delay(100)
+        launch { old.engine.resume() }
+        delay(100)
+        old.engine.release()
+        old.settings.putLong(stopKey, old.now) // A late "Turn off" for the account that has just signed out.
+        delay(60_000)
+        assertFalse(AutoVisitWorld(backgroundScope, settings = old.settings).active())
+    }
+
+    @Test
+    fun nothingIsSentWhileARevokeWaits() = runTest {
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.startTravelMode(TravelModeDuration.WEEK)
+        world.stay(AutoVisitTrigger.GEOFENCE)
+        val receipt = world.outbox.pending().last()
+        assertTrue(world.engine.maySendAutomatic(receipt))
+        world.context.beforeExploreState = { delay(20_000) }
+        launch { world.engine.planTravelMode(POINT_A.first, POINT_A.second) }
+        delay(100)
+        val sending = async { world.engine.maySendAutomatic(receipt) } // Asked before the revoke, answered after it.
+        delay(100)
+        launch { world.engine.revoke() }
+        assertFalse(sending.await())
+    }
+
+    @Test
+    fun aFailedSwitchOnIsNeverSentAndALaterRevokeIsNotOlder() = runTest {
+        val key = "tripventory.autovisit.v1.account-a"
+        val world = AutoVisitWorld(backgroundScope)
+        world.engine.setForegroundEnabled(true)
+        world.now += 1_000
+        var writes = 0
+        world.settings.failedStringWrites = { it == key && ++writes == 2 } // The revision is stored, the consent is not.
+        assertFailsWith<IllegalStateException> { world.engine.startTravelMode(TravelModeDuration.WEEK) }
+        world.settings.failedStringWrites = { false }
+        assertFalse(world.active())
+        assertEquals(listOf<String?>(null), world.consents().map { it.backgroundStartedAt })
+        world.engine.revoke()
+        val revoke = world.consents().last()
+        assertNotNull(revoke.revokedAt)
+        assertEquals(world.now, revoke.epochRevision)
     }
 
     @Test
