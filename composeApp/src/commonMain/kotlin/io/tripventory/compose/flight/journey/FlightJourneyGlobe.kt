@@ -140,6 +140,7 @@ internal fun FlightJourneyGlobe(
     track: List<GeoCoordinate>,
     camera: GlobeCameraState,
     style: GlobeStyle,
+    onStyleUnavailable: () -> Unit,
     cameraMode: JourneyCameraMode,
     onCameraMode: (JourneyCameraMode) -> Unit,
     replayProgress: Double?,
@@ -175,6 +176,7 @@ internal fun FlightJourneyGlobe(
             description = description,
             insets = OVERLAY_INSETS,
             style = style,
+            onStyleUnavailable = onStyleUnavailable,
             reducedMotion = reducedMotion,
             easeAircraft = replayProgress == null,
             script = if (!filming) null else ({

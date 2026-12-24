@@ -80,6 +80,7 @@ internal object GlobeGeography {
  *
  * @param insets area covered by overlays; framing keeps the subject out of it.
  * @param style falls back to Atlas while pictures load and on devices that cannot draw them.
+ * @param onStyleUnavailable the pictures could not be loaded, for example offline on Web before their first use.
  * @param script pose for [GlobeCameraMode.SCRIPT], read once per frame.
  */
 @Composable
@@ -92,6 +93,7 @@ internal fun GlobeCanvas(
     modifier: Modifier = Modifier,
     insets: PaddingValues = PaddingValues(),
     style: GlobeStyle = GlobeStyle.ATLAS,
+    onStyleUnavailable: () -> Unit = {},
     reducedMotion: Boolean = false,
     easeAircraft: Boolean = true,
     script: (() -> GlobeCameraPose?)? = null,
@@ -105,7 +107,12 @@ internal fun GlobeCanvas(
     val renderer = remember(rings) { GlobeRenderer(rings.orEmpty(), GlobeGeography.labels) }
 
     var imagery by remember { mutableStateOf<GlobeImagery?>(null) }
-    LaunchedEffect(style) { if (style != GlobeStyle.ATLAS && imagery == null && renderer.usesShaders) imagery = GlobeImagery.load() }
+    val latestOnStyleUnavailable by rememberUpdatedState(onStyleUnavailable)
+    LaunchedEffect(style) {
+        if (style == GlobeStyle.ATLAS || imagery != null || !renderer.usesShaders) return@LaunchedEffect
+        imagery = GlobeImagery.load()
+        if (imagery == null) latestOnStyleUnavailable()
+    }
 
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current

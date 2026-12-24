@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.google.gson.JsonParser
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -332,6 +333,8 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         fulfilRecordedAtlantic(id)
+        // The harness asks for reduced motion; this test needs every control, the film included.
+        page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE))
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
         page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
@@ -367,6 +370,33 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         chase.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#journey-control-day-night").waitFor()
+    }
+
+    @Test
+    @Tag("mobile")
+    @Tag("touch")
+    fun `reduced motion offers no film and offline keeps the atlas`() = withFailureArtifact {
+        val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
+        fulfilRecordedAtlantic(id)
+        page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE))
+        page.navigate("$webBaseUrl/#/flights/$id/journey")
+        page.locator("#flight-journey-map").waitFor()
+        page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        page.locator("#journey-control-chase").waitFor()
+        waitForStillGlobe()
+        assertEquals(0, page.locator("#journey-control-cinematic").count(), "A self-moving camera must not be offered")
+
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.context().setOffline(true)
+        try {
+            page.locator("#journey-control-style").tapCompose(bottomInset = 10.0)
+            // The pictures were never loaded, so the control goes back to what is really shown.
+            waitForStillGlobe()
+            page.getByLabel("Globe style: Atlas").first().waitFor()
+            page.locator("#journey-control-chase").waitFor()
+        } finally {
+            page.context().setOffline(false)
+        }
     }
 
     @Test

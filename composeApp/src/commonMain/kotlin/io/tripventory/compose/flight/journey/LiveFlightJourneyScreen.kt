@@ -48,6 +48,7 @@ import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.OsmBasemap
 import io.tripventory.compose.explore.map.rememberOsmTileController
+import io.tripventory.compose.common.systemPrefersReducedMotion
 import io.tripventory.compose.globe.GlobeCameraState
 import io.tripventory.compose.globe.GlobeShaders
 import io.tripventory.compose.globe.GlobeStyle
@@ -103,10 +104,10 @@ internal fun LiveFlightJourneyScreen(
     val replaySpeed = REPLAY_SPEED_OPTIONS[replaySpeedIndex]
 
     // Honor system reduced-motion setting.
-    var reducedMotion by remember { mutableStateOf(false) }
+    var reducedMotion by remember { mutableStateOf(systemPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
         val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
-        snapshotFlow { scale.scaleFactor }.collect { reducedMotion = it == 0f }
+        snapshotFlow { scale.scaleFactor }.collect { reducedMotion = it == 0f || systemPrefersReducedMotion() }
     }
 
     // Load & adaptively poll journey payload; guard stale responses by flightId.
@@ -374,6 +375,7 @@ internal fun LiveFlightJourneyScreen(
             track = recordedTrackCoords,
             camera = globeCamera,
             style = globeStyle,
+            onStyleUnavailable = { globeStyle = GlobeStyle.ATLAS },
             cameraMode = cameraMode,
             onCameraMode = { cameraMode = it },
             replayProgress = replayProgress.takeIf { isReplaying },

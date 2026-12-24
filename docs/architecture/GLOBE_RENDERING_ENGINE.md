@@ -58,7 +58,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 ### Cinematic camera and motion
 
-`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate.
+`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate. Compose does not report that setting on Web, so `systemPrefersReducedMotion` asks the platform. This was tested on Web only.
 
 ## Bundled imagery
 
@@ -74,7 +74,7 @@ Loaded only when the Satellite or City lights style is first chosen. Atlas is th
 | Change | Resized and recompressed; colour graded while drawing | Warm light separated from the painted navy land |
 | Decoded with smaller copies (calculated) | 42.5 MiB | 10.6 MiB |
 
-- **Terms:** NASA states that its imagery is generally not subject to copyright in the United States; it asks for credit and forbids implied endorsement. The guidelines page itself was not reachable from the build environment, so the owner should confirm it before release. The credit is in the [register](../legal/DATA_SOURCES.md) and in Settings → About.
+- **Terms:** [NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), summarised in the [register](../legal/DATA_SOURCES.md). The credit is shown in Settings → About. Never use the pictures in a way that suggests NASA endorses Tripventory. The owner should accept these terms before a commercial release.
 - **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds both files. It never runs in a build or CI.
 - **Outlines:** the existing Natural Earth resource, unchanged.
 
@@ -93,10 +93,12 @@ Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm buil
 - **Projection** of all outlines took 1–3 ms per frame on the JVM (7,000–23,000 vertices), so nearly all the time above is software pixel work.
 - **Three.js** on the same software renderer took 262 ms median at 980 × 800 at 1.5×. The canvas sizes differ, so this is not a ranking.
 - **Slow devices:** after 20 moving frames slower than 37 ms on average, moving frames drop the coast glow, the fine grid and small outline detail. The resting frame keeps full detail.
+- **Package:** against the same `main` revision, the optimised Web app grew by 135,815 B (45 KB gzip). The two pictures add 533,544 B and are fetched on Web only when first chosen.
 - **Targets:** 60 FPS, at least 30 FPS. Neither is proven yet (TV-1192).
 
 ## Known limits
 
 - Pictures have about 10 km per pixel and look soft in chase view and on short routes. A relief style is not built (TV-1197).
 - Android 12 and older draw the Atlas fallback and are not offered the picture styles.
+- On Web the pictures need a connection the first time; without one the control returns to Atlas. Phones carry them in the package.
 - The globe has no visible keyboard focus ring; arrow keys and plus or minus were tested after a mouse click only.

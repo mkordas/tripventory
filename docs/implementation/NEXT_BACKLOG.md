@@ -3124,13 +3124,14 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Accept:** 60 FPS target and at least 30 FPS sustained in Atlas, no memory growth across ten openings, and a correct fallback on the older Android. A failed row keeps the globe behind the flat map on that platform.
 - **Verify:** Evidence with device, OS and build in the status document; no emulator result is reported as a device result.
 
-### TV-1193 - Tell which side of the aircraft to sit on
-**PLANNED** · Med · M · P2 · Depends: TV-1191 · Lanes: shared-domain/flight-window, compose-ui/flight/window
+### TV-1193 - Preview the best window side before a flight
+**PLANNED** · Med · M · P2 · Depends: TV-1191 · Lanes: shared-domain/flight-window-preview, compose-ui/flight/window-preview
 - **Run:** ui · Needs: vision · Why: new use of the globe camera and new copy about what can be seen.
 - **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
-- **Spec:** From the planned great circle and the departure time, compute the Sun's side and sunrise or sunset moments, and coasts, countries and catalogued sights on the left and right. Reuse `FlightJourneyEngine`, `GlobeCameraState` and the place catalogue. Show it as a preview of the flight and a side camera on the globe.
+- **Existing:** Explore Flight Mode already answers "what is outside now" in flight, from the device position (`FlightMode.kt`, `WindowDiscovery.kt`). This ticket adds only the preview before departure and must reuse `WindowSide` and that ranking.
+- **Spec:** From the planned great circle and the departure time, compute the Sun's side, sunrise or sunset moments and the catalogued sights on each side. Reuse `FlightJourneyEngine` and `GlobeCameraState`. Show it in the flight detail with a side camera on the globe.
 - **Accept:** Always labelled as based on the planned route; no claim about clouds, seat or real visibility. Polar, date-line and no-sunset cases tested. Nothing is sent to a provider.
-- **Verify:** `scripts/check.sh shared '*FlightWindow*'`; registered phone capture.
+- **Verify:** `scripts/check.sh shared '*WindowPreview*'`; registered phone capture.
 
 ### TV-1194 - Use the globe as a Motion Engine scene
 **PLANNED** · High · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
@@ -3160,7 +3161,7 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 **PLANNED** · Med · M · P3 · Depends: TV-1192 · Lanes: data/globe-imagery, compose-ui/globe/imagery
 - **Run:** ui · Needs: vision · Why: dataset choice, colour and picture quality are judged by eye.
 - **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
-- **Spec:** Add a relief style from a public-domain dataset such as Natural Earth or NASA topography. Bundled pictures are 4096 × 2048, about 10 km per pixel, and look soft in chase and short routes. Qualify regional tiles within the package budget or a documented optional download.
+- **Spec:** Add a relief style from a freely usable dataset such as Natural Earth or NASA topography. Bundled pictures are 4096 × 2048, about 10 km per pixel, and look soft in chase and short routes. Qualify regional tiles within the package budget or a documented optional download.
 - **Accept:** Licence, checksum, size and rebuild script recorded; Atlas stays default and fully offline; no paid tile dependency; package growth measured.
 - **Verify:** `python3 scripts/check-data-sources.py`; registered captures of short-haul and chase.
 

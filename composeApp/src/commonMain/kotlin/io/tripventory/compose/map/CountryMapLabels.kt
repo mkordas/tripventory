@@ -135,7 +135,7 @@ internal fun DrawScope.drawCountryLabels(
     val margin = 8.dp.toPx()
     val occupied = excluded.toMutableList()
     val style = TextStyle(
-        color = if (dark) Color(0xFFCED8E2).copy(alpha = 0.82f) else Color(0xFF334155),
+        color = if (halo != null) Color.White.copy(alpha = 0.95f) else if (dark) Color(0xFFCED8E2).copy(alpha = 0.82f) else Color(0xFF334155),
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
         shadow = halo,

@@ -137,7 +137,7 @@ These sources are not named in catalogue headers but are included in the registe
 
 ### `nasa_earth_observatory`
 
-- **Licence:** [NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA material is generally not subject to copyright in the United States. NASA asks for credit, and use must not imply endorsement. Use in a commercial app has not been confirmed against the guidelines; the owner must confirm it before release. No NASA insignia is bundled.
+- **Licence:** [NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA content, including texture maps for 3D models, is generally not subject to copyright in the United States. Factual use that does not imply endorsement needs no explicit permission; commercial use must not convey NASA's endorsement; NASA is to be credited. NASA does not call its imagery public domain, and its insignia is protected: none is bundled. Read on 2026-12-24; the owner should accept these terms before a commercial release.
 - **URL:** https://science.nasa.gov/earth/earth-observatory/
 - **Attribution:** NASA Earth Observatory (Blue Marble Next Generation: Reto Stöckli; Black Marble 2016: Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)
 - **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe, bundled as `files/globe/blue-marble.webp` and `files/globe/city-lights.webp`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).
