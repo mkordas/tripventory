@@ -41,13 +41,22 @@ def main() -> int:
             if len(set(keys)) != len(keys):
                 errors.append(f"{fname} contains duplicate map_key entries")
 
-    from build_country_profile_data import authoritative_water
+    from build_country_profile_data import authoritative_water, POWER_EVIDENCE
     # Verify essentials-core.tsv completeness & anti-fabrication rules
     with (DATA / "essentials-core.tsv").open("r", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             key = r["map_key"]
             if tuple(r[name] for name in ("tap_water_verdict", "tap_water_scope", "tap_water_source_url", "tap_water_review_due")) != authoritative_water(key):
                 errors.append(f"{key} water guidance does not match the reviewed authority registry")
+            power = POWER_EVIDENCE.get(key)
+            if power:
+                types, lo, hi, hz, alt, mixed, source = power
+                expected = (types, str(lo), str(hi), str(hz), "" if alt is None else str(alt), str(mixed).lower(), source)
+                actual = tuple(r[name] for name in ("socket_types", "voltage_min", "voltage_max", "frequency_hz", "frequency_alt_hz", "mixed_power", "power_source_url"))
+                if actual != expected:
+                    errors.append(f"{key} power facts do not match reviewed nominal mains authority")
+            elif r["power_source_url"] or r["frequency_alt_hz"]:
+                errors.append(f"{key} unexpected verified power source or alternate frequency")
             if not r["primary_tz"]:
                 errors.append(f"{key} missing primary_tz")
             if not r["currency_code"]:

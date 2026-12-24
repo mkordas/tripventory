@@ -18,6 +18,19 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
         page.locator("#cp-tab-essentials").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
+        val entryCheck = page.locator("#cp-check-entry-docs")
+        entryCheck.scrollComposeIntoView(bottomInset = 32.0)
+        val before = entryCheck.getAttribute("aria-checked")
+        val response = page.waitForResponse({ it.url().endsWith("/checklist/entry-docs") && it.request().method() == "PUT" }) {
+            entryCheck.clickCompose()
+        }
+        check(response.ok()) { "Checklist save failed: ${response.status()}" }
+        val after = if (before == "true") "false" else "true"
+        assertThat(entryCheck).hasAttribute("aria-checked", after)
+        page.reload()
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        page.locator("#cp-tab-essentials").clickCompose()
+        assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
 
         page.locator("#cp-open-landing").clickCompose()
         page.waitForCondition { page.url().endsWith("#/country/ISL/landing") }
@@ -29,6 +42,22 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-profile-screen")).containsText("Japan")
         assertThat(page.locator("#cp-score-value")).isVisible()
         captureEvidence("country-profile-jpn-phone")
+
+        // Conditional entry details must be visible, not hidden behind the link.
+        page.navigate("$webBaseUrl/#/country/BGD")
+        assertThat(page.locator("#country-profile-screen")).containsText("Bangladesh")
+        page.locator("#cp-tab-essentials").clickCompose()
+        val caveat = page.locator("#country-entry-caveat")
+        caveat.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(caveat).containsText("Dhaka")
+        assertThat(page.locator("#country-entry-official-source")).isVisible()
+        captureEvidence("country-profile-bgd-entry-phone")
+
+        page.navigate("$webBaseUrl/#/settings/personal-fit")
+        val traveller = page.locator("#traveller-settings-section")
+        traveller.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(traveller).isVisible()
+        captureEvidence("country-profile-settings-phone")
     }
 
     @Test

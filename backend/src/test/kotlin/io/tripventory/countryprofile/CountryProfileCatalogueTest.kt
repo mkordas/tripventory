@@ -89,6 +89,18 @@ class CountryProfileCatalogueTest {
         val canada = catalogue.byMapKey["CAN"]!!.essentials.entryRules.first()
         assertEquals("CANADA_TRANSPORT", canada.caveatKey)
         assertEquals("2027-01-23", canada.reviewDue)
+        val bangladesh = catalogue.byMapKey["BGD"]!!.essentials.entryRules.first()
+        assertEquals(EntryOutcome.VISA_ON_ARRIVAL, bangladesh.outcome)
+        assertEquals("BANGLADESH_DAC", bangladesh.caveatKey)
+        assertEquals(30, bangladesh.stayLimitDays)
+        assertEquals(6, bangladesh.minValidityMonths)
+        assertTrue(bangladesh.onwardProofRequired == true)
+        assertTrue(bangladesh.mfaUrl!!.contains("paris.mofa.gov.bd"))
+        val japanPower = catalogue.byMapKey["JPN"]!!.essentials.power
+        assertEquals(50, japanPower.frequencyHz)
+        assertEquals(60, japanPower.additionalFrequencyHz)
+        assertEquals(FactState.VERIFIED, japanPower.provenance!!.state)
+        assertEquals(FactState.ESTIMATED, abw.essentials.power.provenance!!.state)
         // Disputed territories keep PL entry honestly UNKNOWN
         for (key in listOf("ABKHAZIA", "SOUTH_OSSETIA", "TRANSNISTRIA", "SOMALILAND", "NORTHERN_CYPRUS", "ESH")) {
             val e = catalogue.byMapKey[key]!!

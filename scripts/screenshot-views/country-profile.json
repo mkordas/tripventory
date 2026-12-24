@@ -3,7 +3,9 @@
     ["country-profile-isl-phone", "mobile"],
     ["country-profile-isl-wide", "desktop"],
     ["country-profile-jpn-phone", "mobile"],
-    ["country-profile-landing-phone", "mobile"]
+    ["country-profile-landing-phone", "mobile"],
+    ["country-profile-bgd-entry-phone", "mobile"],
+    ["country-profile-settings-phone", "mobile"]
   ],
   "paths": [
     "composeApp/src/**/countryprofile/*.kt",

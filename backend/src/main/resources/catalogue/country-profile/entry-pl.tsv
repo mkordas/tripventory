@@ -1,271 +1,271 @@
-map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	reviewed_at	stay_limit_months	id_stay_limit_days	caveat_key	review_due	state
-ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ABW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-AFG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-AGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-AIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ALA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23	VERIFIED
-ALDERNEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-AND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ARE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ARG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ARM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ASCENSION_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ASM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ATA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ATF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ATG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-AUS	PL	PASSPORT_E_VISA	false	true								https://immi.homeaffairs.gov.au/Visa-subsite/Pages/visit/651-evisitor.aspx	2026-12-24	3			2027-01-23	VERIFIED
-AUT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-AZE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BDI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BEL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-BEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BES	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BFA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BGD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BGR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-BHR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BHS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BIH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BLM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BLR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BLZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BMU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BOL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BONAIRE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BRA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BRB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BTN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BVT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-BWA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CAN	PL	PASSPORT_ETA	false	true								https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html	2026-12-24			CANADA_TRANSPORT	2027-01-23	VERIFIED
-CCK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CHE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-CHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CHN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CIV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-COD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-COG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-COK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-COL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-COM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CPV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CUB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CUW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CXR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CYM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-CYP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-CZE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-DEU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-DJI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-DMA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-DNK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-DOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-DZA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ECU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-EGY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ENGLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ERI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ESH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ESP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-EST	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-ETH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-FIN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-FJI	PL	PASSPORT_VISA_FREE	false	true								https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/	2026-12-24	4			2027-01-23	VERIFIED
-FLK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-FRA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-FRO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-FSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GAB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GBR	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23	VERIFIED
-GEO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GGY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GIB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GIN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GLP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GNB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GNQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GRC	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-GRD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GRL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GTM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GUERNSEY_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GUF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GUM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-GUY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-HKG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-HMD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-HND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-HRV	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-HTI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-HUN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-IDN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-IMN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-IND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-IOT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-IRL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-IRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-IRQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ISL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-ISR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ITA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-JAM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-JAN_MAYEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-JEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-JOR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-JPN	PL	PASSPORT_VISA_FREE	false	true		0	valid for duration of stay		90			https://www.gov.pl/web/japonia/praca-i-pobyt	2026-12-24				2027-01-23	VERIFIED
-KAZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KGZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KHM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KIR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KNA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KOR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KOSOVO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-KWT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LAO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LBN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LBR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LBY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LIE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-LKA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LSO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-LTU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-LUX	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-LVA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-MAC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MAR	PL	PASSPORT_VISA_FREE	false	true					90			https://www.gov.pl/web/maroko/praca-i-pobyt	2026-12-24				2027-01-23	VERIFIED
-MCO	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://www.monacodc.org/usafaq.htm	2026-12-24				2027-01-23	VERIFIED
-MDA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MDG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MDV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MEX	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MKD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MLI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MLT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-MMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MNE	PL	ID_ONLY_OR_PASSPORT	true	true					90			https://www.gov.pl/web/czarnogora/warunki-wjazdu	2026-12-24		30	MONTENEGRO_ID	2027-01-23	VERIFIED
-MNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MNP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MOZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MRT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MSR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MTQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MWI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MYS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-MYT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NAM	PL	VISA_ON_ARRIVAL	false	true					90			https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf	2026-12-24			NAMIBIA_ANNUAL	2027-01-23	VERIFIED
-NCL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NER	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NFK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NGA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NIC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NIU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NLD	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-NOR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-NORTHERN_CYPRUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NORTHERN_IRELAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NPL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NRU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-NZL	PL	PASSPORT_ETA	false	true							true	https://www.immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/	2026-12-24	3		NEW_ZEALAND_CRUISE	2027-01-23	VERIFIED
-OMN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PAK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PAN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PCN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PER	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PLW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-POL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-PRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PRK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PRT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-PRY	PL	PASSPORT_VISA_FREE	false	true	true	0	valid for duration of stay		90			https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21	2026-12-24				2027-01-23	VERIFIED
-PSE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-PYF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-QAT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-REU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ROU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-RUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-RWA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SABA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SAINT_HELENA_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SARK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SAU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SCOTLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SDN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SGP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SGS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SHN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SINT_EUSTATIUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SJM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SLB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SLE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SLV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SOMALILAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SOUTH_OSSETIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SPM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SRB	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/RS?aktualizacja=2026-10-23	2026-12-24			SERBIA_VALIDITY	2027-01-23	VERIFIED
-SSD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-STP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SUR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SVALBARD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SVK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-SVN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-SWE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23	VERIFIED
-SWZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SXM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SYC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-SYR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TCD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-THA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TJK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TKL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TKM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TLS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TON	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TRANSNISTRIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TRISTAN_DA_CUNHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TTO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TUN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TUR	PL	ID_ONLY_OR_PASSPORT	true	true					90	180		https://www.gov.pl/static/ipolak/turcja.html	2026-12-24			TURKEY_VALIDITY	2027-01-23	VERIFIED
-TUV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TWN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-TZA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-UGA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-UKR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-UMI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-URY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-USA	PL	PASSPORT_ETA	false	true					90			https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html	2026-12-24				2027-01-23	VERIFIED
-UZB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VAT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VCT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VGB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VIR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VNM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-VUT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-WALES	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-WLF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-WSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-YEM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ZAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ZMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
-ZWE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych						UNKNOWN
+map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	reviewed_at	stay_limit_months	id_stay_limit_days	caveat_key	review_due	supporting_url	state
+ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ABW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+AFG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+AGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+AIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ALA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
+ALDERNEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+AND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ARE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ARG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ARM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ASCENSION_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ASM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ATA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ATF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ATG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+AUS	PL	PASSPORT_E_VISA	false	true								https://immi.homeaffairs.gov.au/Visa-subsite/Pages/visit/651-evisitor.aspx	2026-12-24	3			2027-01-23		VERIFIED
+AUT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+AZE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BDI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BEL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+BEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BES	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BFA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BGD	PL	VISA_ON_ARRIVAL	false	true		6	at entry		30		true	https://voa.specialbranch.gov.bd/public/voa-info.html	2026-12-24			BANGLADESH_DAC	2027-01-23	https://paris.mofa.gov.bd/pages/static-pages/visa-on-arrival-72qplv-6a7f16eb18224a6f09fdd573	VERIFIED
+BGR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+BHR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BHS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BIH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BLM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BLR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BLZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BMU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BOL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BONAIRE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BRA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BRB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BTN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BVT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+BWA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CAN	PL	PASSPORT_ETA	false	true								https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html	2026-12-24			CANADA_TRANSPORT	2027-01-23		VERIFIED
+CCK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CHE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+CHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CHN	PL	PASSPORT_VISA_FREE	false	true					30			https://www.gov.pl/web/chiny/przedluzenie-ruchu-bezwizowego-dla-posiadaczy-polskich-paszportow	2026-12-24			CHINA_ORDINARY	2027-01-23		VERIFIED
+CIV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+COD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+COG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+COK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+COL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+COM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CPV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CUB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CUW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CXR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CYM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+CYP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+CZE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+DEU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+DJI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+DMA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+DNK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+DOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+DZA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ECU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+EGY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ENGLAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
+ERI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ESH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ESP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+EST	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+ETH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+FIN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+FJI	PL	PASSPORT_VISA_FREE	false	true								https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/	2026-12-24	4			2027-01-23		VERIFIED
+FLK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+FRA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+FRO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+FSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GAB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GBR	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
+GEO	PL	ID_ONLY_OR_PASSPORT	true	true					365			https://www.gov.pl/web/gruzja/praca-i-pobyt	2026-12-24			GEORGIA_INSURANCE	2027-01-23	https://www.gov.pl/web/gruzja/wazne-informacje-dla-podrozujacych-do-gruzji2	VERIFIED
+GGY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GIB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GIN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GLP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GNB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GNQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GRC	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+GRD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GRL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GTM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GUERNSEY_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GUF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GUM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+GUY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+HKG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+HMD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+HND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+HRV	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+HTI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+HUN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+IDN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+IMN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+IND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+IOT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+IRL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+IRN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+IRQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ISL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+ISR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ITA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+JAM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+JAN_MAYEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+JEY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+JOR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+JPN	PL	PASSPORT_VISA_FREE	false	true		0	valid for duration of stay		90			https://www.gov.pl/web/japonia/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
+KAZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KGZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KHM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KIR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KNA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KOR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KOSOVO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+KWT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LAO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LBN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LBR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LBY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LIE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+LKA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LSO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+LTU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+LUX	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+LVA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+MAC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MAR	PL	PASSPORT_VISA_FREE	false	true					90			https://www.gov.pl/web/maroko/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
+MCO	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://www.monacodc.org/usafaq.htm	2026-12-24				2027-01-23		VERIFIED
+MDA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MDG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MDV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MEX	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MKD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MLI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MLT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+MMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MNE	PL	ID_ONLY_OR_PASSPORT	true	true					90			https://www.gov.pl/web/czarnogora/warunki-wjazdu	2026-12-24		30	MONTENEGRO_ID	2027-01-23		VERIFIED
+MNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MNP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MOZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MRT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MSR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MTQ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MWI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MYS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+MYT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NAM	PL	VISA_ON_ARRIVAL	false	true					90			https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf	2026-12-24			NAMIBIA_ANNUAL	2027-01-23		VERIFIED
+NCL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NER	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NFK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NGA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NIC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NIU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NLD	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+NOR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+NORTHERN_CYPRUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NORTHERN_IRELAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
+NPL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NRU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+NZL	PL	PASSPORT_ETA	false	true							true	https://www.immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/	2026-12-24	3		NEW_ZEALAND_CRUISE	2027-01-23		VERIFIED
+OMN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PAK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PAN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PCN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PER	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PHL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PLW	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PNG	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+POL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+PRI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PRK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PRT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+PRY	PL	PASSPORT_VISA_FREE	false	true	true	0	valid for duration of stay		90			https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21	2026-12-24				2027-01-23		VERIFIED
+PSE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+PYF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+QAT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+REU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ROU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+RUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+RWA	PL	VISA_ON_ARRIVAL	false	true	true	6	at entry		30			https://www.gov.pl/web/tanzania/rwanda-idp	2026-12-24			RWANDA_SINGLE	2027-01-23	https://www.migration.gov.rw/visa/visitors-visa	VERIFIED
+SABA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SAINT_HELENA_ISLAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SARK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SAU	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SCOTLAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
+SDN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SGP	PL	PASSPORT_VISA_FREE	false	true								https://www.ica.gov.sg/about-ica/news-and-publications/public-advisories/visiting-singapore	2026-12-24			SINGAPORE_PASS	2027-01-23	https://www.gov.pl/web/singapur/praca-i-pobyt	VERIFIED
+SGS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SHN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SINT_EUSTATIUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SJM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SLB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SLE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SLV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SMR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SOM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SOMALILAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SOUTH_OSSETIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SPM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SRB	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/RS?aktualizacja=2026-10-23	2026-12-24			SERBIA_VALIDITY	2027-01-23		VERIFIED
+SSD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+STP	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SUR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SVALBARD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SVK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+SVN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+SWE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
+SWZ	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SXM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SYC	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+SYR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TCA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TCD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TGO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+THA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TJK	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TKL	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TKM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TLS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TON	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TRANSNISTRIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TRISTAN_DA_CUNHA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TTO	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TUN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TUR	PL	ID_ONLY_OR_PASSPORT	true	true					90	180		https://www.gov.pl/static/ipolak/turcja.html	2026-12-24			TURKEY_VALIDITY	2027-01-23		VERIFIED
+TUV	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TWN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+TZA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+UGA	PL	PASSPORT_E_VISA	false	true		6						https://www.immigration.go.ug/services/tourist-visa	2026-12-24	3		UGANDA_SINGLE	2027-01-23	https://www.immigration.go.ug/index.php/node/198	VERIFIED
+UKR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+UMI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+URY	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+USA	PL	PASSPORT_ETA	false	true					90			https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html	2026-12-24				2027-01-23		VERIFIED
+UZB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VAT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VCT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VEN	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VGB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VIR	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VNM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+VUT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+WALES	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
+WLF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+WSM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+YEM	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ZAF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ZMB	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
+ZWE	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN

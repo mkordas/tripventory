@@ -129,6 +129,7 @@ data class PowerInfoDto(
     val mixedInstallations: Boolean = false,
     val groundingNote: String? = null,
     val provenance: FactProvenance? = null,
+    val additionalFrequencyHz: Int? = null,
 )
 
 @Serializable

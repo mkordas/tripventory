@@ -57,7 +57,8 @@ class DestinationScoreAndEnginesTest {
         assertEquals(TapWaterVerdict.SAFE_TO_DRINK, CountryEssentialsEvaluators.evaluateTapWater(verifiedWater, "2026-12-24"))
 
         // Power compatibility: dual voltage vs fixed voltage vs unknown label
-        val jpPower = PowerInfoDto(socketTypes = listOf("A", "B"), voltageMin = 100, voltageMax = 100, frequencyHz = 50)
+        val jpPower = PowerInfoDto(socketTypes = listOf("A", "B"), voltageMin = 100, voltageMax = 100, frequencyHz = 50,
+            provenance = FactProvenance("Official", sourceUrl = "https://example.org/power"))
         val dualRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C", "E"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240))
         assertEquals(PowerCompatibilityStatus.ADAPTER_SUFFICIENT, dualRes.status)
         assertTrue(dualRes.needsAdapter)
@@ -69,6 +70,12 @@ class DestinationScoreAndEnginesTest {
         val unknownRes = CountryEssentialsEvaluators.evaluatePower(jpPower, PlugProfileDto(listOf("C"), DeviceVoltageCapability.UNKNOWN))
         assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, unknownRes.status)
 
+        val dual = PlugProfileDto(listOf("A"), DeviceVoltageCapability.DUAL_VOLTAGE_100_240)
+        assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(jpPower.copy(provenance = null), dual).status)
+        val mixed = jpPower.copy(voltageMin = 110, voltageMax = 220)
+        assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(mixed,
+            PlugProfileDto(listOf("A"), DeviceVoltageCapability.FIXED_220_240)).status)
+        assertEquals(PowerCompatibilityStatus.CHECK_DEVICE_LABEL, CountryEssentialsEvaluators.evaluatePower(jpPower.copy(frequencyHz = null), dual).status)
         // Entry docs: non-Polish passport clears PL verdict
         val rule = EntryRuleDto(citizenshipIso2 = "PL", outcome = EntryOutcome.PASSPORT_VISA_FREE, stayLimitDays = 90,
             reviewDue = "2027-01-23", provenance = FactProvenance("Official", sourceUrl = "https://example.org/entry",

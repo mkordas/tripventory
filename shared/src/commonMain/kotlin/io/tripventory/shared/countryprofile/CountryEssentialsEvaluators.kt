@@ -36,8 +36,8 @@ object CountryEssentialsEvaluators {
      */
     private val DIRECT_FIT_MAP: Map<String, Set<String>> = mapOf(
         "C" to setOf("C", "E", "F", "J", "K", "L", "N"),
-        "E" to setOf("E", "F"),
-        "F" to setOf("E", "F"),
+        "E" to setOf("E"),
+        "F" to setOf("F"),
         "A" to setOf("A", "B"),
         "B" to setOf("B"),
         "G" to setOf("G"),
@@ -80,23 +80,27 @@ object CountryEssentialsEvaluators {
 
         val vMin = power.voltageMin
         val vMax = power.voltageMax
-        val isHighVoltDest = vMin != null && vMin >= 200
-        val isLowVoltDest = vMax != null && vMax <= 135
-
-        val needsConverter = when (profile.voltageCapability) {
-            DeviceVoltageCapability.DUAL_VOLTAGE_100_240 -> false
-            DeviceVoltageCapability.FIXED_220_240 -> isLowVoltDest
-            DeviceVoltageCapability.FIXED_100_127 -> isHighVoltDest
-            DeviceVoltageCapability.UNKNOWN -> false
+        val supported = when (profile.voltageCapability) {
+            DeviceVoltageCapability.DUAL_VOLTAGE_100_240 -> 100..240
+            DeviceVoltageCapability.FIXED_220_240 -> 220..240
+            DeviceVoltageCapability.FIXED_100_127 -> 100..127
+            DeviceVoltageCapability.UNKNOWN -> null
         }
-
-        val groundingMismatch = profile.groundingRequired && directMatch && userPlugs.all { it == "C" }
-        val destHz = power.frequencyHz
-        val frequencyMismatch = (destHz == 50 && !profile.supports50Hz) || (destHz == 60 && !profile.supports60Hz)
-
+        val rangeKnown = vMin != null && vMax != null && vMin > 0 && vMax >= vMin
+        val voltageSafe = rangeKnown && supported != null && vMin!! in supported && vMax!! in supported
+        val needsConverter = rangeKnown && supported != null && (vMax!! < supported.first || vMin!! > supported.last)
+        val groundedFit = destSockets.any { dest -> dest !in setOf("A", "C") &&
+            userPlugs.any { plug -> plug !in setOf("A", "C") && dest in (DIRECT_FIT_MAP[plug] ?: emptySet()) } }
+        val groundingMismatch = profile.groundingRequired && !groundedFit
+        val frequencies = listOfNotNull(power.frequencyHz, power.additionalFrequencyHz).distinct()
+        val frequencyMismatch = frequencies.any { it == 50 && !profile.supports50Hz || it == 60 && !profile.supports60Hz }
+        val frequencyKnown = frequencies.isNotEmpty() && frequencies.all { it == 50 || it == 60 }
+        val verified = power.provenance?.state == FactState.VERIFIED &&
+            power.provenance?.sourceUrl?.startsWith("https://") == true
         val status = when {
-            profile.voltageCapability == DeviceVoltageCapability.UNKNOWN -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
+            !verified || supported == null || !rangeKnown || !frequencyKnown -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
             needsConverter -> PowerCompatibilityStatus.VOLTAGE_CONVERTER_REQUIRED
+            !voltageSafe -> PowerCompatibilityStatus.CHECK_DEVICE_LABEL
             frequencyMismatch || groundingMismatch -> PowerCompatibilityStatus.FREQUENCY_OR_GROUNDING_RISK
             needsAdapter -> PowerCompatibilityStatus.ADAPTER_SUFFICIENT
             else -> PowerCompatibilityStatus.DIRECT_FIT
@@ -110,7 +114,7 @@ object CountryEssentialsEvaluators {
             groundingMismatch = groundingMismatch,
             frequencyMismatch = frequencyMismatch,
             mixedWarning = power.mixedInstallations || (directMatch && compatible.size < destSockets.size),
-            compatibleSocketTypes = compatible,
+            compatibleSocketTypes = if (verified && voltageSafe && !frequencyMismatch && !groundingMismatch) compatible else emptyList(),
         )
     }
 

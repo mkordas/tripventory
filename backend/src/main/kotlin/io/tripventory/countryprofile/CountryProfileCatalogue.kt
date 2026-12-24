@@ -95,7 +95,7 @@ class CountryProfileCatalogue {
                     caveatKey = r["caveat_key"]?.takeIf { it.isNotEmpty() },
                     reviewDue = r["review_due"]?.takeIf { it.isNotEmpty() },
                     officialPortalUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
-                    mfaUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
+                    mfaUrl = (r["supporting_url"]?.takeIf { it.isNotEmpty() } ?: r["mfa_url"]?.takeIf { it.isNotEmpty() }),
                     provenance = FactProvenance(
                         sourceName = "Official entry authority",
                         sourceUrl = r["mfa_url"]?.takeIf { it.isNotEmpty() },
@@ -137,8 +137,12 @@ class CountryProfileCatalogue {
                     voltageMin = er["voltage_min"]?.toIntOrNull(),
                     voltageMax = er["voltage_max"]?.toIntOrNull(),
                     frequencyHz = er["frequency_hz"]?.toIntOrNull(),
+                    additionalFrequencyHz = er["frequency_alt_hz"]?.toIntOrNull(),
                     mixedInstallations = er["mixed_power"] == "true",
-                    provenance = prov,
+                    provenance = FactProvenance(sourceName = "Household mains reference",
+                        sourceUrl = er["power_source_url"]?.takeIf { it.isNotEmpty() },
+                        reviewedAt = reviewedAt.takeIf { !er["power_source_url"].isNullOrBlank() },
+                        state = if (er["power_source_url"].isNullOrBlank()) FactState.ESTIMATED else FactState.VERIFIED),
                 ),
                 cardCash = CardCashInfoDto(
                     band = runCatching { CardCashBand.valueOf(er["card_cash_band"] ?: "UNKNOWN") }.getOrDefault(CardCashBand.UNKNOWN),

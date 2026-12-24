@@ -68,6 +68,11 @@
       "notApplicable": 7,
       "unknown": 237
     },
+    "power_verified": {
+      "verified": 8,
+      "notApplicable": 0,
+      "unknown": 262
+    },
     "power_sockets": {
       "verified": 264,
       "notApplicable": 6,
@@ -84,9 +89,9 @@
       "unknown": 1
     },
     "entry_pl": {
-      "verified": 46,
+      "verified": 56,
       "notApplicable": 0,
-      "unknown": 224
+      "unknown": 214
     },
     "languages": {
       "verified": 267,
