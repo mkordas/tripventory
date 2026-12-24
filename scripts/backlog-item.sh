@@ -615,11 +615,14 @@ def claim_gate(it, claim_model, claim_effort):
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
     if claim_effort == "unknown" or claim_effort not in model["efforts"]:
         return f"declare TRIPVENTORY_CLAIM_REASONING_EFFORT as an effort {model['name']} supports"
-    required_effort = fixed_effort_for(claim_model, it, slots[0][1])
+    slot_floor = min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))
+    required_effort = fixed_effort_for(claim_model, it, slot_floor)
     if required_effort is not None and claim_effort != required_effort:
+        if route_research and claim_model == route_research:
+            return f"claim effort {claim_effort} differs from the routed Helium research effort {required_effort}"
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
-        return f"effort {claim_effort} is below the recommended {min((e for _, e in slots), key=lambda e: EFFORT_RANK.get(e, 0))}"
+        return f"effort {claim_effort} is below the recommended {slot_floor}"
     return None
 
 def profile_ok(it):

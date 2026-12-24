@@ -801,7 +801,8 @@ EOT
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
   if dispatch --claimable TV-975 >/dev/null 2>&1; then echo 'Helium security override'; exit 1; fi
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null
-  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>&1; then echo 'high research accepted with medium effort'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-973 --direct >/dev/null 2>"$tmp/helium-err"; then echo 'high research accepted with medium effort'; exit 1; fi
+  grep -Fq 'routed Helium research effort high' "$tmp/helium-err"
   if TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'GLM inherited Helium research'; exit 1; fi
   if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-971 >/dev/null 2>&1; then echo 'research route accepted without aggregate capability'; exit 1; fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
