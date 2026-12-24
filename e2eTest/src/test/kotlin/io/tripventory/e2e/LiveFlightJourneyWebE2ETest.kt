@@ -465,6 +465,16 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
         val options = checkNotNull(page.locator("#journey-view").boundingBox())
         val telemetry = checkNotNull(page.locator("#flight-journey-telemetry-pill").boundingBox())
+        val speed = page.locator("#flight-journey-telemetry-speed")
+        val altitude = page.locator("#flight-journey-telemetry-altitude")
+        assertTrue(speed.getAttribute("aria-label").orEmpty().endsWith("km/h"), "Speed unit must remain available")
+        assertTrue(altitude.getAttribute("aria-label").orEmpty().endsWith(" m"), "Altitude unit must remain available")
+        for (metric in listOf(speed, altitude)) {
+            val bounds = checkNotNull(metric.boundingBox())
+            assertTrue(bounds.x >= telemetry.x - 1 && bounds.x + bounds.width <= telemetry.x + telemetry.width + 1 &&
+                bounds.y >= telemetry.y - 1 && bounds.y + bounds.height <= telemetry.y + telemetry.height + 1,
+                "Telemetry units must fit inside the pill")
+        }
         val controls = listOf("camera", "style", "day-night", "cinematic")
             .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
         assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")

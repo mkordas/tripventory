@@ -1,6 +1,13 @@
 package io.tripventory.compose.flight.journey
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -153,6 +163,7 @@ internal fun FlightJourneyGlobe(
     strings: UiStrings,
     modifier: Modifier = Modifier,
     insets: PaddingValues = OVERLAY_INSETS,
+    telemetry: @Composable () -> Unit = {},
 ) {
     var names by remember(strings.language) { mutableStateOf(emptyMap<String, String>()) }
     LaunchedEffect(strings.language) {
@@ -177,6 +188,9 @@ internal fun FlightJourneyGlobe(
         if (filming) scene.aircraft?.let { film?.poseAt(replayProgress ?: 0.0, it.position, it.headingDegrees) } else null
     }
 
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    var bottomChromeHeight by remember { mutableStateOf(insets.calculateBottomPadding()) }
     Box(modifier.fillMaxSize()) {
         GlobeCanvas(
             scene = scene,
@@ -191,7 +205,12 @@ internal fun FlightJourneyGlobe(
             },
             focus = focus,
             description = description,
-            insets = insets,
+            insets = PaddingValues(
+                start = insets.calculateStartPadding(direction),
+                top = insets.calculateTopPadding(),
+                end = insets.calculateEndPadding(direction),
+                bottom = maxOf(insets.calculateBottomPadding(), bottomChromeHeight + 8.dp),
+            ),
             style = style,
             onStyleUnavailable = onStyleUnavailable,
             reducedMotion = reducedMotion,
@@ -227,30 +246,42 @@ internal fun FlightJourneyGlobe(
             JourneyCameraMode.CINEMATIC -> JourneyGlobeIcons.Film
             else -> TripventoryIcons.CenterFocusStrong
         }
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 12.dp)) {
-            GlobeMenuButton(cameraIcon, strings.text(shortLabel), strings.text(label), "journey-control-camera",
-                cameraMenuOpen, onClick = { cameraMenuOpen = true })
-            DropdownMenu(expanded = cameraMenuOpen, onDismissRequest = { cameraMenuOpen = false }) {
-                @Composable
-                fun ModeItem(mode: JourneyCameraMode, tag: String, key: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-                    DropdownMenuItem(
-                        text = { Text(strings.text(key)) },
-                        onClick = { cameraMenuOpen = false; onCameraMode(mode) },
-                        modifier = Modifier.testTag("journey-control-$tag").semantics { selected = presentMode == mode },
-                        leadingIcon = { Icon(icon, null, tint = if (presentMode == mode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
-                        trailingIcon = if (presentMode == mode) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
-                    )
-                }
-                // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
-                // otherwise a mouse press on Web hangs the menu.
-                DisableSelection {
-                    ModeItem(JourneyCameraMode.FIT_ROUTE, "fit-route", UiTextFlightJourney.FIT_ROUTE, TripventoryIcons.CenterFocusStrong)
-                    ModeItem(JourneyCameraMode.OVERVIEW, "overview", UiTextFlightJourney.WHOLE_EARTH, JourneyGlobeIcons.Earth)
-                    if (input.aircraftPosition != null) {
-                        ModeItem(JourneyCameraMode.FOLLOW_AIRCRAFT, "follow", UiTextFlightJourney.FOLLOW, TripventoryIcons.MyLocation)
-                        ModeItem(JourneyCameraMode.CHASE_AIRCRAFT, "chase", UiTextFlightJourney.CHASE, JourneyGlobeIcons.Chase)
+        // Measure the actual camera chip first. The remaining width belongs to
+        // telemetry; metrics can wrap rather than lose their units.
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .onSizeChanged { bottomChromeHeight = with(density) { it.height.toDp() } }
+                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Box(Modifier.weight(1f, fill = false)) { telemetry() }
+            Spacer(Modifier.width(8.dp))
+            Box {
+                GlobeMenuButton(cameraIcon, strings.text(shortLabel), strings.text(label), "journey-control-camera",
+                    cameraMenuOpen, onClick = { cameraMenuOpen = true })
+                DropdownMenu(expanded = cameraMenuOpen, onDismissRequest = { cameraMenuOpen = false }) {
+                    @Composable
+                    fun ModeItem(mode: JourneyCameraMode, tag: String, key: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+                        DropdownMenuItem(
+                            text = { Text(strings.text(key)) },
+                            onClick = { cameraMenuOpen = false; onCameraMode(mode) },
+                            modifier = Modifier.testTag("journey-control-$tag").semantics { selected = presentMode == mode },
+                            leadingIcon = { Icon(icon, null, tint = if (presentMode == mode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                            trailingIcon = if (presentMode == mode) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
+                        )
                     }
-                    ModeItem(JourneyCameraMode.FREE_EXPLORE, "free", UiTextFlightJourney.FREE_CAMERA, TripventoryIcons.CenterFocusStrong)
+                    // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
+                    // otherwise a mouse press on Web hangs the menu.
+                    DisableSelection {
+                        ModeItem(JourneyCameraMode.FIT_ROUTE, "fit-route", UiTextFlightJourney.FIT_ROUTE, TripventoryIcons.CenterFocusStrong)
+                        ModeItem(JourneyCameraMode.OVERVIEW, "overview", UiTextFlightJourney.WHOLE_EARTH, JourneyGlobeIcons.Earth)
+                        if (input.aircraftPosition != null) {
+                            ModeItem(JourneyCameraMode.FOLLOW_AIRCRAFT, "follow", UiTextFlightJourney.FOLLOW, TripventoryIcons.MyLocation)
+                            ModeItem(JourneyCameraMode.CHASE_AIRCRAFT, "chase", UiTextFlightJourney.CHASE, JourneyGlobeIcons.Chase)
+                        }
+                        ModeItem(JourneyCameraMode.FREE_EXPLORE, "free", UiTextFlightJourney.FREE_CAMERA, TripventoryIcons.CenterFocusStrong)
+                    }
                 }
             }
         }

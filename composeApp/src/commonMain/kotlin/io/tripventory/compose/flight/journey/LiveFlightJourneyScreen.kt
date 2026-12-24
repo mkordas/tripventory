@@ -409,7 +409,16 @@ internal fun LiveFlightJourneyScreen(
             reducedMotion = reducedMotion,
             description = mapDescription,
             strings = strings,
-            insets = PaddingValues(start = 12.dp, top = topChromeHeight + 8.dp, end = 12.dp, bottom = 68.dp)
+            insets = PaddingValues(start = 12.dp, top = topChromeHeight + 8.dp, end = 12.dp, bottom = 68.dp),
+            telemetry = {
+                FlightTelemetryPill(
+                    speedKmh = displayedSpeed,
+                    altitudeMeters = displayedAlt,
+                    unit = distanceUnit,
+                    strings = strings,
+                    compact = true,
+                )
+            },
         )
     }
     val viewOptions: @Composable (Modifier) -> Unit = { place ->
@@ -512,12 +521,12 @@ internal fun LiveFlightJourneyScreen(
                         horizontal = shortLandscape,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
                     )
-                    FlightTelemetryPill(
+                    if (view == JourneyView.MAP) FlightTelemetryPill(
                         speedKmh = displayedSpeed,
                         altitudeMeters = displayedAlt,
                         unit = distanceUnit,
                         strings = strings,
-                        modifier = if (view == JourneyView.GLOBE) Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 140.dp, bottom = 12.dp) else Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp)
                     )
                     if (inGap) {
                         Surface(
@@ -597,12 +606,12 @@ internal fun LiveFlightJourneyScreen(
                         horizontal = shortLandscape,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp)
                     )
-                    FlightTelemetryPill(
+                    if (view == JourneyView.MAP) FlightTelemetryPill(
                         speedKmh = displayedSpeed,
                         altitudeMeters = displayedAlt,
                         unit = distanceUnit,
                         strings = strings,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = when { view == JourneyView.GLOBE -> 140.dp; shortLandscape -> 176.dp; else -> 68.dp }, bottom = 12.dp)
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = if (shortLandscape) 176.dp else 68.dp, bottom = 12.dp)
                     )
                     if (inGap) {
                         Surface(
