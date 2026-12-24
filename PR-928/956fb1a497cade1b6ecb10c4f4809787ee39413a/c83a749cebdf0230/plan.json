@@ -1,0 +1,44 @@
+{
+  "pr": 928,
+  "head": "956fb1a497cade1b6ecb10c4f4809787ee39413a",
+  "revision": "956fb1a497cade1b6ecb10c4f4809787ee39413a",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "airport-copy-iata-wide",
+    "airport-copy-iata-phone",
+    "airport-knowledge-lounges-wide",
+    "airport-knowledge-lounges-phone",
+    "airport-knowledge-rail-wide",
+    "airport-knowledge-rail-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "airport-details-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppChrome.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryInfoCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextCountryProfile.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/WorldCountriesCard.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-details-phone": "mobile",
+    "airport-copy-iata-wide": "desktop",
+    "airport-copy-iata-phone": "mobile",
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "airport-knowledge-lounges-wide": "desktop",
+    "airport-knowledge-lounges-phone": "mobile",
+    "airport-knowledge-rail-wide": "desktop",
+    "airport-knowledge-rail-phone": "mobile"
+  },
+  "key": "c83a749cebdf0230"
+}
