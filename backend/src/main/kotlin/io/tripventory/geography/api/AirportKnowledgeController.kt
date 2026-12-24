@@ -5,6 +5,7 @@ import io.tripventory.shared.api.AirportKnowledgeDto
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestController
 import java.time.Clock
 import java.time.LocalDate
@@ -17,6 +18,9 @@ class AirportKnowledgeController(
     private val clock: Clock,
 ) {
     @GetMapping("/{iata}/knowledge")
-    fun airportKnowledge(@PathVariable iata: String): AirportKnowledgeDto =
-        knowledge.knowledge(iata, LocalDate.now(clock))
+    fun airportKnowledge(
+        @PathVariable iata: String,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+    ): AirportKnowledgeDto =
+        knowledge.knowledge(iata, LocalDate.now(clock), acceptLanguage.orEmpty())
 }

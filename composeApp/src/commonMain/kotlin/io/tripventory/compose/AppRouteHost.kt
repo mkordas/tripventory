@@ -659,7 +659,8 @@ internal fun AppRouteHost(
                                     flightHistoryAvailability.hasKnownTotal
                                 ),
                                 onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
-                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) }
+                                onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) },
+                                travelDataApi = activeTravelDataApi,
                             )
                         }
                     }

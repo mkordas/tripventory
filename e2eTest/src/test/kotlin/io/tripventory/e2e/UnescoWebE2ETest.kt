@@ -510,6 +510,19 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(peak).containsText("Colosseum")
         assertThat(peak).containsText("Eiffel Tower")
         assertThat(avoid).hasCount(0)
+        // The clipped indication must keep actual canvas keyboard focus after activation.
+        // May and June are adjacent to April on the fully visible desktop rail.
+        page.keyboard().press("Tab")
+        page.keyboard().press("Enter")
+        val may = page.locator("#collection-timing-month-5")
+        assertThat(may).hasAttribute("aria-selected", "true")
+        page.keyboard().press("Tab")
+        page.keyboard().press("Space")
+        assertThat(page.locator("#collection-timing-month-6")).hasAttribute("aria-selected", "true")
+        april.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(april).hasAttribute("aria-selected", "true")
+        assertThat(peak).containsText("Colosseum")
+        assertThat(peak).containsText("Eiffel Tower")
         strip.scrollComposeInMainList(minimumStableMillis = 350L)
         captureEvidence("collection-seasonal-timing-wide", stable = true)
 

@@ -140,7 +140,8 @@ class WaitCiTest(unittest.TestCase):
     def test_missing_performance_job_blocks_every_live_pass(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
-        with patch.object(ci, "get_pr", return_value=PR), \
+        with patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
+             patch.object(ci, "ready_event", return_value=("", 0)), \
              patch.object(ci, "gh", return_value=[pages(*green())]), \
              patch.object(ci, "attested_merge_sha", return_value=MERGE), \
              patch.object(ci, "metadata_is_current", return_value=True), \
@@ -244,14 +245,13 @@ class WaitCiTest(unittest.TestCase):
             if "/1/attempts/1/jobs?" in endpoint or "/21/attempts/1/jobs?" in endpoint:
                 return [{"jobs": [{"steps": [{"name": f"{ci.MERGE_LABEL} [sha={MERGE}]",
                                               "conclusion": "success"}]}]}]
-            labels = list(ci.METADATA.values())
-            i = 0 if "/2/attempts/1/jobs?" in endpoint else 1
-            if i == 1:
-                self.assertIn("/3/attempts/1/jobs?", endpoint)
-            field, label = labels[i]
-            value = getattr(pr, field) if field != stale else "old text"
-            name = f"{label} [sha256={hashlib.sha256(value.encode()).hexdigest()}]"
-            return [{"jobs": [{"steps": [{"name": name, "conclusion": "success"}]}]}]
+            self.assertIn("/2/attempts/1/jobs?", endpoint)
+            steps = []
+            for field, label in ci.METADATA[".github/workflows/pr-checks.yml"]:
+                value = getattr(pr, field) if field != stale else "old text"
+                name = f"{label} [sha256={hashlib.sha256(value.encode()).hexdigest()}]"
+                steps.append({"name": name, "conclusion": "success"})
+            return [{"jobs": [{"steps": steps}]}]
 
         for stale, expected in (("", 0), ("title", 2), ("body", 2)):
             with self.subTest(stale=stale), patch.object(ci, "get_pr", return_value=pr), \
@@ -307,9 +307,10 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
                                no_fail_fast=False, once=True, summary_only=True)
         for runs, expected in ((green(), 2), (live_green(), 0),
-                               (green() + [performance_run(conclusion="skipped")], 1),
+                               (green() + [performance_run(conclusion="skipped")], 2),
                                (green() + [performance_run(conclusion="failure")], 1)):
-            with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=PR), \
+            with self.subTest(expected=expected), patch.object(ci, "get_pr", return_value=replace(PR, draft=False)), \
+             patch.object(ci, "ready_event", return_value=("", 0)), \
                  patch.object(ci, "gh", return_value=[pages(*runs)]) as gh, \
                  patch.object(ci, "attested_merge_sha", return_value=MERGE), \
                  patch.object(ci, "metadata_is_current", return_value=True), patch.object(ci, "show"):
@@ -444,7 +445,7 @@ class WaitCiTest(unittest.TestCase):
         opts = SimpleNamespace(pr=27, timeout=5400, interval=30, require_workflow=[],
                                no_fail_fast=False, once=False, summary_only=True)
         with patch.object(ci, "get_pr", return_value=PR), \
-             patch.object(ci, "gh", return_value=[pages(*live_green(), run(2, id=22, conclusion="failure"))]), \
+             patch.object(ci, "gh", return_value=[pages(*live_green(), run(1, id=22, conclusion="failure"))]), \
              patch.object(ci, "attested_merge_sha", return_value=MERGE), \
              patch.object(ci, "metadata_is_current", side_effect=lambda repo, run, *args:
                           None if run["id"] == 22 else True), \
@@ -455,10 +456,10 @@ class WaitCiTest(unittest.TestCase):
             sleep.assert_not_called()
 
     def test_early_metadata_attestation_survives_a_checkout_failure(self):
-        path = ROOT / ".github/workflows/pr-body.yml"
+        path = ROOT / ".github/workflows/pr-checks.yml"
         workflow = path.read_text()
         self.assertLess(workflow.index("Check PR body [sha256="), workflow.index("uses: actions/checkout"))
-        body_run = run(2, id=22, conclusion="failure")
+        body_run = run(1, id=22, conclusion="failure")
         label = "Check PR body"
         steps = {f"{label} [sha256={hashlib.sha256(PR.body.encode()).hexdigest()}]"}
         with patch.object(ci, "executed_steps", return_value=steps):
@@ -467,6 +468,50 @@ class WaitCiTest(unittest.TestCase):
         code, _, failed = ci.evaluate(pages(*green(), body_run), pr=PR,
                                       metadata=lambda r, *args: proof if r["id"] == 22 else True)
         self.assertEqual((1, [22]), (code, failed))
+
+    def test_draft_needs_no_benchmark_and_ready_does_not_accept_the_skipped_one(self):
+        skipped = performance_run(conclusion="skipped")
+        opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[],
+                               no_fail_fast=False, once=True, summary_only=True)
+        for draft, expected in ((True, 0), (False, 2)):
+            with self.subTest(draft=draft), \
+                 patch.object(ci, "get_pr", return_value=replace(PR, draft=draft)), \
+                 patch.object(ci, "gh", return_value=[pages(*green(), skipped)]), \
+                 patch.object(ci, "ready_event", return_value=("", 0)), \
+                 patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci.time, "sleep"), patch.object(ci, "show"):
+                self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
+
+    def test_draft_success_run_with_proven_skipped_benchmark_requires_no_merge_marker(self):
+        benchmark = performance_run()
+        job = dict(name="Paired JVM / PostGIS benchmarks", run_id=benchmark["id"],
+                   run_attempt=benchmark["run_attempt"], status="completed",
+                   conclusion="skipped", steps=[])
+        cases = [
+            ("draft proven", PR, False, [job], 0),
+            ("ready proven", replace(PR, draft=False), True, [job], 3),
+            ("draft explicitly required", PR, True, [job], 3),
+            ("no jobs", PR, False, [], 3),
+            ("wrong attempt", PR, False, [dict(job, run_attempt=99)], 3),
+            ("wrong job", PR, False, [dict(job, name="Unrelated")], 3),
+            ("success without proof", PR, False, [dict(job, conclusion="success")], 3),
+            ("executed step", PR, False, [dict(job, steps=[dict(name="Checkout", conclusion="success")])], 3),
+            ("multiple jobs", PR, False, [job, job], 3),
+            ("malformed steps", PR, False, [dict(job, steps={})], 3),
+            ("optional explicit name", PR, True, [job], 3),
+        ]
+        for label, pr, required, jobs, expected in cases:
+            with self.subTest(label=label), patch.object(ci, "gh", return_value=[{"jobs": jobs}]) as gh:
+                cache = {}
+                code, lines, _ = ci.evaluate(pages(*green(), benchmark), pr=pr,
+                    require_performance=required,
+                    merge_proof=lambda r: None if r["id"] == benchmark["id"] else MERGE,
+                    skipped_benchmark=lambda r: ci.draft_benchmark_skipped("mkordas/tripventory", r, cache))
+                self.assertEqual(expected, code)
+                if expected == 0:
+                    self.assertIn("draft only", " ".join(lines))
+                    gh.assert_called_once_with("repos/mkordas/tripventory/actions/runs/21/attempts/1/jobs?per_page=100", paginate=True)
 
     def test_explicit_performance_requirement_cannot_pass_without_evidence(self):
         opts = SimpleNamespace(pr=27, timeout=1, interval=30, require_workflow=[ci.PERFORMANCE],

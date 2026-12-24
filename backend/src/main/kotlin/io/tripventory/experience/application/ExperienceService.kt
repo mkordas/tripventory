@@ -299,8 +299,12 @@ class ExperienceService(
             else ExperienceCalendarEntryDto(id.toString(), summary, variantSeasons)
         }.sortedBy { it.attractionId }
 
+    private val continents by lazy { ContinentCatalogLoader.loadResource() }
+
     override fun coverage(today: LocalDate): ExperienceCoverageDto {
-        val activeIds = activeBoundIds().toSet()
+        val rows = activeCoverageRows()
+        val eligibleIds = rows.map { it.id }.toSet()
+        val activeIds = source.boundEntityIds.filterTo(LinkedHashSet()) { it in eligibleIds }
         val guides = activeIds.mapNotNull { source.buildGuide(it, "en", today) }
         val factorCoverage = mutableMapOf<String, Int>()
         guides.forEach { guide ->
@@ -309,7 +313,6 @@ class ExperienceService(
                     factorCoverage[code] = (factorCoverage[code] ?: 0) + 1
                 }
         }
-        val rows = activeCoverageRows()
         val freshGuideIds = guides.map { UUID.fromString(it.attractionId) }.toSet()
         val knownSeasonIds = guides.filter {
             !it.stale && it.bestMonths.isNotEmpty() || it.variants.any { variant -> variant.bestMonths.isNotEmpty() }
@@ -320,12 +323,16 @@ class ExperienceService(
             (ids intersect freshGuideIds).size,
             (ids intersect knownSeasonIds).size,
         )
-        val eligibleIds = rows.map { it.id }.toSet()
         // Use the same reviewed canonical ordering as Explore. Never fill missing ratings with arbitrary UUIDs.
         val top1000Ids = jdbc.query(
-            "SELECT geo_entity_id FROM current_sight_score ORDER BY score_ordinal",
+            """SELECT s.geo_entity_id
+                 FROM current_sight_score s
+                 JOIN geo_entity e ON e.id = s.geo_entity_id
+                WHERE ${ExploreIdentity.PUBLISHED}
+                ORDER BY s.score_ordinal
+                LIMIT 1000""".trimIndent(),
             { rs, _ -> rs.getObject("geo_entity_id", UUID::class.java) },
-        ).filter { it in eligibleIds }.take(1000).toSet()
+        ).toSet()
 
         return ExperienceCoverageDto(
             rows.size.toLong(),
@@ -346,7 +353,6 @@ class ExperienceService(
     }
 
     private fun activeCoverageRows(): List<CoverageRow> {
-        val continents = ContinentCatalogLoader.loadResource()
         val categories = mutableMapOf<UUID, String>()
         val territories = mutableMapOf<UUID, MutableSet<String>>()
         jdbc.query(
@@ -354,7 +360,8 @@ class ExperienceService(
                  FROM geo_entity e
                  LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                  LEFT JOIN geo_entity_relationship rel
-                   ON rel.child_geo_entity_id = e.id AND rel.relationship_type = 'LOCATED_IN'
+                   ON rel.child_geo_entity_id = e.id
+                  AND rel.relationship_type IN ('CONTAINS', 'PART_OF', 'LOCATED_IN')
                  LEFT JOIN territorial_unit_detail tu
                    ON tu.geo_entity_id = rel.parent_geo_entity_id
                   AND tu.unit_kind IN ('SOVEREIGN_STATE', 'DEPENDENT_TERRITORY', 'DE_FACTO_ENTITY', 'DISPUTED_AREA')
@@ -370,6 +377,7 @@ class ExperienceService(
         return categories.keys.sorted().map { id ->
             val continentNames = territories[id].orEmpty()
                 .mapNotNull { iso3 -> continents.assignmentOf(iso3)?.productContinent?.name }
+                .distinct()
                 .sorted()
             CoverageRow(
                 id = id,
