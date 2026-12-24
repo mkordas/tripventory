@@ -174,11 +174,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertThat(trophy.locator("#trophy-open-world_icons-rare"))
                 .hasAttribute("aria-label", "World icons · Rare")
             assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)
-            trophy.scrollComposeIntoView(bottomInset = 110.0)
-            val bounds = checkNotNull(trophy.boundingBox())
             val viewport = checkNotNull(page.viewportSize())
+            // setViewportSize updates Playwright immediately, but the Compose canvas/semantics
+            // grid still has to reflow. Await the actual horizontal bounds before scrolling.
+            page.waitForCondition {
+                trophy.boundingBox()?.let { box ->
+                    box.width > 0 && box.x >= 0 && box.x + box.width <= viewport.width
+                } == true
+            }
+            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            page.waitForCondition {
+                trophy.boundingBox()?.let { box ->
+                    box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&
+                        box.y + box.height <= viewport.height - 110.0
+                } == true
+            }
+            val bounds = checkNotNull(trophy.boundingBox())
             assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height, "The entire trophy must be on-screen before capture")
+                bounds.y + bounds.height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
             for (miniature in art) {
                 val image = checkNotNull(miniature.boundingBox())
                 assertTrue(image.width > 0 && image.height > 0 &&
