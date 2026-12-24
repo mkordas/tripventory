@@ -1,7 +1,7 @@
 {
   "pr": 936,
-  "head": "232407d0dcd4729fe2e15b41685d6bd7407b21ea",
-  "revision": "232407d0dcd4729fe2e15b41685d6bd7407b21ea",
+  "head": "6101e22d7f12874c264370d0c001c20922558cca",
+  "revision": "6101e22d7f12874c264370d0c001c20922558cca",
   "spec": "auto",
   "views": [
     "wrapped-studio-cards-wide",
@@ -34,5 +34,5 @@
     "wrapped-studio-editorial-score-wide": "desktop",
     "wrapped-studio-editorial-score-phone": "mobile"
   },
-  "key": "c76707e43da97c31"
+  "key": "afdc0dbdd8e6e9f1"
 }
