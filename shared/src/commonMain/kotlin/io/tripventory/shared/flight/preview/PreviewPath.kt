@@ -41,6 +41,11 @@ class PreviewPath(private val part: PreviewPathPart) {
         } else {
             if (found >= 0) found else -found - 2
         }
+        if (target == totalDistanceMeters) {
+            while (segmentIndex > 0 && segmentDistances[segmentIndex] == 0.0) {
+                segmentIndex--
+            }
+        }
         if (target == 0.0) {
             segmentIndex = 0
         }
