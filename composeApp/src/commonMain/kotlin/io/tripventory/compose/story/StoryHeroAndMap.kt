@@ -135,7 +135,7 @@ internal fun StoryDestinationHero(
                 val stackTrailing = trailingAction != null && effectiveWidth < 360f
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(if (stackTrailing) 4.dp else 12.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
