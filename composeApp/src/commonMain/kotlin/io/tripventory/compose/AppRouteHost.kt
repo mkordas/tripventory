@@ -485,7 +485,11 @@ internal fun AppRouteHost(
                             onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
                             onOpenFlightImport = { navigate(AppRoute.FlightImport) },
                             firstAtlasDismissed = firstAtlasDismissed,
-                            onDismissFirstAtlas = { firstAtlasDismissed = true },
+                            onDismissFirstAtlas = {
+                                firstAtlasDismissed = true
+                                funnelTelemetry.onOnboardingDismissed()
+                            },
+                            onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                             telemetryConsentSlot = {
                                 if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {
                                     FunnelOnboardingConsentCard(

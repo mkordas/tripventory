@@ -72,6 +72,7 @@ class FunnelTelemetryController(
 
     // Ephemeral in-memory transition guards (never persisted or transmitted).
     private var onboardingFlowActive: Boolean = false
+    private var onboardingDismissed: Boolean = false
     private var onboardingShownEmitted: Boolean = false
     private var onboardingFirstFlightEmitted: Boolean = false
     private var onboardingFirstCountryEmitted: Boolean = false
@@ -112,6 +113,7 @@ class FunnelTelemetryController(
         _consentState.value = next
         cancelInFlightAndBumpEpoch()
         clearEphemeralGuards()
+        onboardingDismissed = true
         activeFeatureSurface = null
         if (runCatching { consentStore.save(next) }.isFailure) {
             // Remove stale opt-in if the store rejects the replacement. If neither operation
@@ -146,12 +148,18 @@ class FunnelTelemetryController(
 
     /** First actual source chooser presentation during a first-run flow (never a returning-user atlas visit). */
     fun onOnboardingSourceChooserShown(isFirstRunFlow: Boolean, isDemoOrPublicShare: Boolean = false) {
-        if (!isFirstRunFlow || isDemoOrPublicShare) return
+        if (!isFirstRunFlow || isDemoOrPublicShare || onboardingDismissed || onboardingCompletedEmitted) return
         onboardingFlowActive = true
         if (onboardingShownEmitted) return
-        if (!isSendingActive) return
+        // Mark the presentation once even if consent has not yet been granted.
         onboardingShownEmitted = true
-        dispatch(FunnelEvent.ONBOARDING_SHOWN)
+        if (isSendingActive) dispatch(FunnelEvent.ONBOARDING_SHOWN)
+    }
+
+    /** Explicitly leaving the optional chooser is not a completed atlas. */
+    fun onOnboardingDismissed() {
+        onboardingFlowActive = false
+        onboardingDismissed = true
     }
 
     /** First successfully committed, confirmed actual flight during the active onboarding flow. */
@@ -217,12 +225,15 @@ class FunnelTelemetryController(
     }
 
     /** First successful durable commit of at least one accepted new record in [attemptId]. */
-    fun onImportCommitSucceeded(attemptId: Long, acceptedNewRecords: Int) {
+    fun onImportCommitSucceeded(attemptId: Long, acceptedNewRecords: Int, confirmedActualFlights: Int = 0) {
         val attempt = activeImportAttempts[attemptId] ?: return
         if (acceptedNewRecords <= 0 || attempt.committed || attempt.abandoned) return
         attempt.committed = true
         activeImportAttempts.remove(attemptId)
         dispatch(FunnelEvent.IMPORT_COMMIT_SUCCEEDED)
+        // The same live attempt may confirm actual flights, never pending/planned rows.
+        // Epoch reset clears the attempt before delayed callbacks reach this branch.
+        if (confirmedActualFlights in 1..acceptedNewRecords) onOnboardingFirstFlightCommitted()
     }
 
     /**
@@ -310,6 +321,7 @@ class FunnelTelemetryController(
 
     private fun clearEphemeralGuards() {
         onboardingFlowActive = false
+        onboardingDismissed = false
         onboardingShownEmitted = false
         onboardingFirstFlightEmitted = false
         onboardingFirstCountryEmitted = false

@@ -46,6 +46,7 @@ internal fun DashboardOverviewPanel(
     firstAtlasDismissed: Boolean,
     onDismissFirstAtlas: () -> Unit,
     telemetryConsentSlot: @Composable () -> Unit = {},
+    onFirstAtlasPresented: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -73,6 +74,7 @@ internal fun DashboardOverviewPanel(
                         onMarkPlace = onOpenPlaces,
                         onSkip = onDismissFirstAtlas,
                         telemetryConsentSlot = telemetryConsentSlot,
+                        onPresented = onFirstAtlasPresented,
                     )
                 } else if (firstAtlasDismissed) {
                     DashboardEmptyActions(

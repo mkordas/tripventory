@@ -48,6 +48,33 @@ class FlightImportFunnelSessionTest {
     }
 
     @Test
+    fun onlyActualFlightFromCurrentAttemptAdvancesOnboarding() = runTest {
+        val events = mutableListOf<FunnelEvent>()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { events += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true)
+        controller.optIn()
+        controller.onOnboardingSourceChooserShown(isFirstRunFlow = true) // no retroactive shown event
+        val session = FlightImportFunnelSession(controller)
+        session.start(false)
+        session.bindPreview(ready)
+        session.previewRendered(ready)
+        session.commitResult(committed.copy(newlyConfirmedActualCount = 0))
+        advanceUntilIdle()
+        assertEquals(false, FunnelEvent.ONBOARDING_SHOWN in events)
+        assertEquals(false, FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED in events)
+        session.start(false)
+        session.bindPreview(ready)
+        session.previewRendered(ready)
+        session.commitResult(committed.copy(newlyConfirmedActualCount = 1))
+        session.commitResult(committed.copy(newlyConfirmedActualCount = 1))
+        advanceUntilIdle()
+        assertEquals(1, events.count { it == FunnelEvent.ONBOARDING_FIRST_FLIGHT_ADDED })
+    }
+
+    @Test
     fun abandonIsExplicitAndWithdrawalOrAccountSwitchDropsOldCallbacks() = runTest {
         val events = mutableListOf<FunnelEvent>()
         val controller = FunnelTelemetryController(

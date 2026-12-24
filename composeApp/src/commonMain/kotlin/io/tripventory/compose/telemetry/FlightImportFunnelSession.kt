@@ -38,7 +38,7 @@ internal class FlightImportFunnelSession(private val controller: FunnelTelemetry
             return
         }
         if (count > 0) {
-            controller?.onImportCommitSucceeded(id, count)
+            controller?.onImportCommitSucceeded(id, count, preview.newlyConfirmedActualCount ?: 0)
             forget()
         } else if (preview.status == "COMMITTED") {
             // Another device or replay completed this batch, but this request added nothing.

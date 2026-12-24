@@ -13,7 +13,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,13 +53,18 @@ internal fun FirstAtlasEntry(
     onMarkPlace: () -> Unit,
     onSkip: () -> Unit,
     telemetryConsentSlot: @Composable () -> Unit = {},
+    onPresented: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val currentPresented = rememberUpdatedState(onPresented)
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = modifier.fillMaxWidth().testTag("first-atlas-entry")
+        modifier = modifier.fillMaxWidth().testTag("first-atlas-entry").onGloballyPositioned { coordinates ->
+            // Lazy precomposition is not presentation. Require actual nonempty clipped bounds.
+            if (coordinates.isAttached && !coordinates.boundsInWindow().isEmpty) currentPresented.value()
+        }
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(20.dp),
