@@ -18,7 +18,7 @@ class RoadTripVisitTargetPolicyTest {
     )
 
     @Test
-    fun `only explicit exact mapping is credited; town and omitted stay town`() {
+    fun `only explicit exact mapping is credited and town or omitted stay town`() {
         assertEquals(target, resolve(target))
         assertNull(resolve(city))
         assertNull(resolve(null))
