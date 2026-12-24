@@ -243,11 +243,12 @@ private class ScoreRadarGestureNode(
             }
             val start = withFrameNanos { it }
             var seconds = 0f
-            while (seconds < RADAR_SETTLE_SECONDS && frame(seconds)) {
+            // The last pose is always drawn exactly at the end time, also when frames were late.
+            while (frame(seconds) && seconds < RADAR_SETTLE_SECONDS) {
                 val elapsed = withFrameNanos { it - start } / 1_000_000_000f
-                seconds = if (requireLayoutCoordinates().boundsInWindow().isEmpty) RADAR_SETTLE_SECONDS else elapsed
+                val visible = !requireLayoutCoordinates().boundsInWindow().isEmpty
+                seconds = if (visible) elapsed.coerceAtMost(RADAR_SETTLE_SECONDS) else RADAR_SETTLE_SECONDS
             }
-            if (seconds >= RADAR_SETTLE_SECONDS) frame(RADAR_SETTLE_SECONDS)
             settling = null
         }
     }
