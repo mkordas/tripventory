@@ -125,11 +125,12 @@ class MotionProjectRulesTest {
     fun keysAndIdsCannotCarryHistory() {
         val flightFact = MotionTextSpan.Fact(flights.id, MotionFactKind.COUNT)
         fun keyed(key: String) = composition(MotionNodeContent.Text(listOf(MotionTextSpan.Key(key), flightFact)))
-        listOf("motion.story.lifetime.flights", "motion.fact.flights", "motion.method.flights", "motion.story.hook.lifetime", "motion.story.end")
+        listOf("motion.story.lifetime.flights", "motion.fact.flights", "motion.story.hook.lifetime", "motion.story.end")
             .forEach { valid(keyed(it)) }
         listOf(
             "motion.FlightSYNTH123.KrakowToFrankfurt.On2021x01x04.BookingABC123", "motion.story.lifetime.krakow", "motion.krakow",
-            "motion.fact.countries", "motion.story.year.flights",
+            "motion.fact.countries", "motion.story.year.flights", "motion.method.flights",
+            "motion.story.hook.year", "motion.story.hook.noData", "motion.story.endEmpty",
         ).forEach {
             assertEquals(listOf("$.scenes[0].nodes[0].content.spans[0].key" to MotionErrorCode.INVALID_HEADLINE_KEY), codes(keyed(it)), it)
         }
@@ -157,7 +158,9 @@ class MotionProjectRulesTest {
             repeat(descriptor.elementsCount) { i ->
                 var child = descriptor.getElementDescriptor(i)
                 while (child.kind == StructureKind.LIST) child = child.getElementDescriptor(0)
-                if (child.kind == PrimitiveKind.STRING && descriptor.kind == StructureKind.CLASS) fields += descriptor.getElementName(i)
+                if (child.kind == PrimitiveKind.STRING && descriptor.kind == StructureKind.CLASS) {
+                    fields += "${descriptor.serialName.substringAfterLast('.')}.${descriptor.getElementName(i)}"
+                }
                 visit(child)
             }
         }
@@ -165,12 +168,23 @@ class MotionProjectRulesTest {
         visit(MotionComposition.serializer().descriptor)
         assertEquals(
             setOf(
-                "capabilityVersion", "locale", // fixed values
-                "id", "nodeId", "parentId", // role ids and references to them
-                "factId", "factRefs", // approved facts
-                "key", "headlineKey", "methodKey", "creditKey", // allowlist
-                "ref", "claimRefs", "text", "assetId", // refused by context, purpose or missing approval
-                "countries", "label", "method", "unit", "equalityKey", "originLabel", "destinationLabel", "tieGroup", // refused content
+                // Fixed values.
+                "MotionScript.locale", "MotionComposition.locale", "MotionComposition.capabilityVersion",
+                // Role ids and references to them.
+                "HOOK.id", "STAT.id", "MAP_SEQUENCE.id", "COLLECTION_REVEAL.id", "RANKED_LIST.id", "FLAG_GRID.id", "COMPARISON.id",
+                "END_CARD.id", "MotionCompositionScene.id", "MotionNode.id", "MotionNode.parentId", "MotionTrack.nodeId",
+                // Approved facts.
+                "STAT.factRefs", "MAP_SEQUENCE.factRefs", "COLLECTION_REVEAL.factRefs", "RANKED_LIST.factRefs", "FLAG_GRID.factRefs",
+                "COMPARISON.factRefs", "FACT.factId", "PROGRESS.factId",
+                // Allowlist of text keys.
+                "HOOK.headlineKey", "STAT.headlineKey", "RANKED_LIST.headlineKey", "COMPARISON.headlineKey", "END_CARD.headlineKey",
+                "COMPARISON.methodKey", "FLAG_GRID.creditKey", "KEY.key",
+                // Refused by context or purpose, or because nothing is approved.
+                "StoryContext.ref", "MotionComposition.claimRefs", "EDITORIAL.text", "ASSET.assetId", "FLAG_LABEL.assetId", "FLAG_LABEL.label",
+                // Part of refused content.
+                "MAP_BACKGROUND.countries", "RANKED_ROUTE_MAP.countries", "MotionRankedRoute.id", "MotionRankedRoute.originLabel",
+                "MotionRankedRoute.destinationLabel", "MotionRankedRoute.tieGroup", "STAT_CARD.label", "STAT_CARD.unit", "STAT_CARD.method",
+                "MotionCounterValue.unit", "COMPARISON.equalityKey",
             ),
             fields.toSet(),
         )
@@ -183,7 +197,7 @@ class MotionProjectRulesTest {
         assertEquals(listOf("$" to MotionErrorCode.UNKNOWN_KEY), paths(script.replaceFirst("{", """{"I flew SYNTH123.from Krakow":1,""")))
         assertEquals(listOf("$" to MotionErrorCode.DUPLICATE_KEY), paths("""{"SECRET PROMPT":1,"SECRET PROMPT":2}"""))
         assertEquals(listOf("$.scenes[0]" to MotionErrorCode.DUPLICATE_KEY), paths("""{"scenes":[{"SECRET":{"id":1,"id":2}}]}"""))
-        assertEquals(listOf("$.scenes" to MotionErrorCode.UNKNOWN_KEY), paths(script.replace("\"scenes\":[", "\"scenes.SECRET\":1,\"scenes\":[")))
+        assertEquals(listOf("$" to MotionErrorCode.UNKNOWN_KEY), paths(script.replace("\"scenes\":[", "\"scenes.SECRET\":1,\"scenes\":[")))
         assertEquals(listOf("$.scenes[0].frames" to MotionErrorCode.WRONG_TYPE), paths(script.replace("\"frames\":300", "\"frames\":\"SECRET\"")))
         val span = """"spans":[{"factId""""
         assertEquals(
@@ -193,12 +207,49 @@ class MotionProjectRulesTest {
     }
 
     @Test
+    fun craftedPropertyNamesCannotImitateAPath() {
+        listOf("id[50061].id[19938]", "scenes[50061]", "scenes[0].id", "id.".repeat(10_000), "x".repeat(10_000)).forEach { name ->
+            assertEquals(listOf("$" to MotionErrorCode.UNKNOWN_KEY), codes(legacy(flights.id).replaceFirst("{", "{\"$name\":1,")))
+            assertEquals(listOf("$" to MotionErrorCode.DUPLICATE_KEY), codes("{\"$name\":1,\"$name\":2}"))
+            assertEquals(listOf("$" to MotionErrorCode.DUPLICATE_KEY), codes("{\"$name\":{\"id\":1,\"id\":2}}"))
+        }
+    }
+
+    @Test
+    fun aLabelStaysWithItsFact() {
+        val label = MotionNodeContent.Text(listOf(MotionTextSpan.Key("motion.fact.flights")))
+        val value = MotionNodeContent.Text(listOf(MotionTextSpan.Fact(flights.id, MotionFactKind.COUNT)))
+        val box = MotionPlacement(800, 200)
+        fun scene(labelParent: String?, valueParent: String?, valueEnd: Int? = null) = composition(label) {
+            it.copy(
+                scenes = it.scenes.map { scene ->
+                    scene.copy(
+                        nodes = listOf(
+                            MotionNode("group1", MotionNodeContent.Group(), placement = box),
+                            MotionNode("group2", MotionNodeContent.Group(), placement = box),
+                            MotionNode("label1", label, labelParent, box),
+                            MotionNode("value1", value, valueParent, box, endFrame = valueEnd),
+                        ),
+                    )
+                },
+            )
+        }
+        valid(scene("group1", "group1"))
+        listOf(scene("group1", "group2"), scene(null, null), scene("group1", "group1", valueEnd = 1)).forEach {
+            assertEquals(listOf("$.scenes[0].nodes[2].content.spans[0].key" to MotionErrorCode.INVALID_HEADLINE_KEY), codes(it))
+        }
+    }
+
+    @Test
     fun aProgressBarEndsAtTheApprovedFigure() {
         fun track(vararg amounts: Int) = composition(MotionNodeContent.Progress(countries.id)) {
             val keys = amounts.mapIndexed { i, amount -> MotionKeyframe(i * 60, MotionTrackValue.Scalar(amount)) }
             it.copy(scenes = it.scenes.map { scene -> scene.copy(tracks = listOf(MotionTrack("node1", MotionTrackProperty.PROGRESS, keys))) })
         }
         valid(track(0, 1000))
+        assertEquals(1, codes(track(500, 0, 1000)).size, "a falling bar")
+        assertEquals(1, codes(track(*IntArray(8) { 100 }, 1000)).size, "full too late")
+        valid(track(*IntArray(6) { 100 }, 1000))
         assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(100)))
         assertEquals(listOf("$.scenes[0].tracks[0]" to MotionErrorCode.INVALID_TRACK), codes(track(1000, 100)))
     }

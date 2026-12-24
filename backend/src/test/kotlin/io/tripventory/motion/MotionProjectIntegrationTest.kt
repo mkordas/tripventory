@@ -194,13 +194,7 @@ class MotionProjectIntegrationTest {
         val owner = user()
         val before = save(owner)
         val id = UUID.fromString(before.projectId)
-        flights.create(
-            owner,
-            ManualFlightCommand(
-                UUID.randomUUID(), "LH1363", "KRK", "FRA", ManualFlightMoment("2021-01-04T11:00"), ManualFlightMoment("2021-01-04T13:00"),
-                FlightStatus.COMPLETED,
-            ),
-        )
+        addFlight(owner)
         val stale = projects.read(owner, id)
         assertEquals(MotionRevisionStatus.FACTS_CHANGED, stale.status)
         assertNull(stale.manifestHash)
@@ -226,11 +220,15 @@ class MotionProjectIntegrationTest {
     }
 
     @Test
-    fun `a planned lifetime story is saved and changed country rules withdraw it`() {
+    fun `planned stories are saved and changed country rules withdraw the lifetime one`() {
         val owner = user()
+        addFlight(owner)
+        val year = facts.preview(owner, 2021, "pl")
+        val annual = planned(year, StoryContext(StoryContextKind.YEAR, 2021))
+        assertEquals(MotionRevisionStatus.CURRENT, projects.create(owner, UUID.randomUUID(), annual, year.privacySnapshotHash).status)
+
         val approval = facts.preview(owner, null, "pl")
-        val plan = MotionStoryPlanner.plan(StoryPlanRequest(snapshot = approval.snapshot, context = StoryContext(StoryContextKind.LIFETIME), seed = 1))
-        val script = MotionCanonical.toCanonicalJson((plan as StoryPlanResult.Planned).plan.script)
+        val script = planned(approval, StoryContext(StoryContextKind.LIFETIME))
         val request = UUID.randomUUID()
         val saved = projects.create(owner, request, script, approval.privacySnapshotHash)
         assertEquals(MotionRevisionStatus.CURRENT, saved.status)
@@ -340,6 +338,23 @@ class MotionProjectIntegrationTest {
     }
 
     private fun io.tripventory.motion.application.MotionExportFacts.flightFact() = snapshot.facts.first().id
+
+    private fun addFlight(owner: UUID) {
+        flights.create(
+            owner,
+            ManualFlightCommand(
+                UUID.randomUUID(), "LH1363", "KRK", "FRA", ManualFlightMoment("2021-01-04T11:00"), ManualFlightMoment("2021-01-04T13:00"),
+                FlightStatus.COMPLETED,
+            ),
+        )
+    }
+
+    /** A story with at least one real beat, as the app's planner writes it. */
+    private fun planned(approval: io.tripventory.motion.application.MotionExportFacts, context: StoryContext): String {
+        val plan = (MotionStoryPlanner.plan(StoryPlanRequest(snapshot = approval.snapshot, context = context, seed = 1)) as StoryPlanResult.Planned).plan
+        assertFalse(plan.fallback)
+        return MotionCanonical.toCanonicalJson(plan.script)
+    }
 
     private fun save(owner: UUID): MotionProjectRevisionDto {
         val approval = facts.preview(owner, 2021, "en")

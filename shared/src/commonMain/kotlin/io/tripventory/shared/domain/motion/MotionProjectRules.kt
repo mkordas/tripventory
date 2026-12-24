@@ -31,13 +31,16 @@ sealed interface MotionProjectScriptResult {
  *
  * The decoder already refuses literal text in personal scripts. It still accepts figures, ranks, countries and
  * coordinates typed straight into a v2 scene, and any words shaped like a text key or an id. Here every figure has to be
- * a reference to an approved fact, every text key has to belong to the story frame or to a fact of the same scene, and
+ * a reference to an approved fact, every text key has to belong to the story frame or to a fact shown with it, and
  * ids only say what a scene or node is. No asset is approved for personal projects yet.
  */
 object MotionProjectRules {
     private val roles = listOf("hook", "beat", "scene", "end", "group", "node", "title", "label", "value", "bar", "shape", "text")
     private val idPattern = Regex("(${roles.joinToString("|")})[0-9]{0,3}")
     private const val FULL_PROGRESS = 1000
+
+    /** Share of its visible time within which a bar must be full; the same as the counters' default hold window. */
+    private const val PROGRESS_WINDOW_PERCENT = 60
 
     /** [snapshot] is the approved facts. Without it only the rules that do not depend on facts are checked. */
     fun check(text: String, snapshot: MotionFactSnapshot? = null): MotionProjectScriptResult {
@@ -48,11 +51,13 @@ object MotionProjectRules {
             is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(::withSchemaPath))
             is MotionDocumentResult.Legacy -> with(decoded.result.script) {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
+                found.setFrame(context, scenes.any { it.factRefList.isNotEmpty() })
                 scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
                 MotionProjectScript(schemaVersion, format, locale, context.year, decoded.result.canonicalJson, decoded.result.hash)
             }
             is MotionDocumentResult.Composition -> with(decoded.script) {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
+                found.setFrame(context, scenes.any { scene -> scene.nodes.any { factIds(it.content).isNotEmpty() } })
                 scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
                 MotionProjectScript(schemaVersion, format, locale, context.year, decoded.canonicalJson, decoded.hash)
             }
@@ -60,8 +65,19 @@ object MotionProjectRules {
         return if (found.errors.isEmpty()) MotionProjectScriptResult.Valid(script) else MotionProjectScriptResult.Invalid(found.errors)
     }
 
+    private fun factIds(content: MotionNodeContent): List<String> = when (content) {
+        is MotionNodeContent.Text -> content.spans.mapNotNull { (it as? MotionTextSpan.Fact)?.factId }
+        is MotionNodeContent.Progress -> listOf(content.factId)
+        else -> emptyList()
+    }
+
     private class Findings(private val facts: Map<String, MotionFact>?) {
         val errors = ArrayList<MotionError>()
+        private var framing: Set<String> = emptySet()
+
+        fun setFrame(context: StoryContext, hasFacts: Boolean) {
+            framing = MotionStoryKeys.framing(context.kind, hasFacts)
+        }
 
         private fun err(path: String, code: MotionErrorCode, detail: String) {
             if (errors.size < MotionLimits.MAX_ERRORS) errors += MotionError(path, code, detail)
@@ -84,29 +100,33 @@ object MotionProjectRules {
             checkId(scene.id, path)
             val keys = allowedKeys(scene.factRefList)
             checkKey(scene.headlineKeyOrNull, keys, "$path.headlineKey")
-            if (scene is MotionScene.Comparison) checkKey(scene.methodKey, keys, "$path.methodKey")
+            if (scene is MotionScene.Comparison) {
+                checkKey(scene.methodKey, facts?.let { known -> scene.factRefs.mapNotNull { known[it]?.methodKey }.toSet() }, "$path.methodKey")
+            }
             if (scene is MotionScene.FlagGrid) checkKey(scene.creditKey, keys, "$path.creditKey")
         }
 
         fun checkScene(scene: MotionCompositionScene, path: String) {
             checkId(scene.id, path)
-            val shown = scene.nodes.flatMap { node ->
-                when (val content = node.content) {
-                    is MotionNodeContent.Text -> content.spans.mapNotNull { (it as? MotionTextSpan.Fact)?.factId }
-                    is MotionNodeContent.Progress -> listOf(content.factId)
-                    else -> emptyList()
-                }
-            }
-            val keys = allowedKeys(shown)
+            fun MotionNode.end() = endFrame ?: scene.frames
             scene.nodes.forEachIndexed { i, node ->
                 checkId(node.id, "$path.nodes[$i]")
-                checkNode(node.content, keys, "$path.nodes[$i].content")
+                // A label belongs to a fact in the same text, or in the same group for as long as the label is visible.
+                val group = if (node.parentId == null) emptyList() else scene.nodes.filter {
+                    it.parentId == node.parentId && it.startFrame <= node.startFrame && it.end() >= node.end()
+                }
+                checkNode(node.content, allowedKeys((group + node).flatMap { factIds(it.content) }), "$path.nodes[$i].content")
             }
             scene.tracks.forEachIndexed { i, track ->
-                // A bar may fill up over time, but it has to arrive at the approved figure.
-                if (track.property == MotionTrackProperty.PROGRESS &&
-                    track.keyframes.last().value != MotionTrackValue.Scalar(FULL_PROGRESS)
-                ) err("$path.tracks[$i]", MotionErrorCode.INVALID_TRACK, "must end at $FULL_PROGRESS")
+                if (track.property != MotionTrackProperty.PROGRESS) return@forEachIndexed
+                // A bar may fill up, but then it has to show the approved figure for the rest of its time.
+                val node = scene.nodes.first { it.id == track.nodeId }
+                val latest = node.startFrame + (node.end() - node.startFrame) * PROGRESS_WINDOW_PERCENT / 100
+                val amounts = track.keyframes.map { (it.value as MotionTrackValue.Scalar).amount }
+                val full = amounts.indexOf(FULL_PROGRESS)
+                if (full < 0 || track.keyframes[full].frame > latest || amounts.zipWithNext().any { (a, b) -> b < a }) {
+                    err("$path.tracks[$i]", MotionErrorCode.INVALID_TRACK, "must rise to $FULL_PROGRESS by frame $latest and stay there")
+                }
             }
         }
 
@@ -123,14 +143,14 @@ object MotionProjectRules {
             is MotionNodeContent.Group, is MotionNodeContent.Shape, is MotionNodeContent.Progress -> Unit
         }
 
-        /** Null while the facts are not known yet. A key that describes a fact needs that fact in the same scene. */
+        /** Null while the facts are not known yet. */
         private fun allowedKeys(factIds: List<String>): Set<String>? = facts?.let { known ->
-            MotionStoryKeys.framing + factIds.mapNotNull(known::get).flatMap(MotionStoryKeys::describing)
+            framing + factIds.mapNotNull(known::get).flatMap(MotionStoryKeys::describing)
         }
 
         private fun checkKey(key: String?, allowed: Set<String>?, path: String) {
             if (key != null && allowed != null && key !in allowed) {
-                err(path, MotionErrorCode.INVALID_HEADLINE_KEY, "story key or key of a fact in this scene required")
+                err(path, MotionErrorCode.INVALID_HEADLINE_KEY, "story key or key of a fact shown with it required")
             }
         }
 
@@ -139,7 +159,7 @@ object MotionProjectRules {
         }
     }
 
-    /** The decoder puts submitted property names into the path. Keep the path only as far as it names schema fields. */
+    /** The decoder puts submitted property names into the path, one step each. Stop before the first that is no schema field. */
     private fun withSchemaPath(error: MotionError): MotionError {
         var end = 1
         while (end < error.path.length) {
