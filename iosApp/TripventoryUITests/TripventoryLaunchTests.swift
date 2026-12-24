@@ -43,13 +43,24 @@ final class TripventoryLaunchTests: XCTestCase {
         app.launchArguments = ["--ui-test-mobile-motion"]
         app.launch()
 
+        // The test-only route is compiled exclusively into the app's Debug configuration.
+        // Fail here, rather than misdiagnosing a normal app launch as a missing canvas.
+        let v1Tab = app.descendants(matching: .any)["mobile-motion-mode-v1"].firstMatch
+        guard v1Tab.waitForExistence(timeout: 25) else {
+            XCTFail("Debug mobile motion host must launch for --ui-test-mobile-motion")
+            return
+        }
         let preview = app.descendants(matching: .any)["motion-preview"].firstMatch
-        XCTAssertTrue(preview.waitForExistence(timeout: 25), "v1 vector preview canvas must render")
+        guard preview.waitForExistence(timeout: 25) else {
+            XCTFail("v1 vector preview canvas must render")
+            return
+        }
         XCTAssertFalse(preview.label.isEmpty, "v1 vector preview must expose a semantic transcript")
 
         let play = app.descendants(matching: .any)["motion-play"].firstMatch
         let pause = app.descendants(matching: .any)["motion-pause"].firstMatch
         XCTAssertTrue(play.waitForExistence(timeout: 10), "Play button must be visible")
+        guard reveal(play, in: app, scrollingUp: true) else { return }
         play.tap()
         XCTAssertTrue(pause.waitForExistence(timeout: 10), "Tapping Play must start live playback")
 
@@ -67,6 +78,7 @@ final class TripventoryLaunchTests: XCTestCase {
         // Switch to representative v2 (60 fps) composition.
         let v2Tab = app.descendants(matching: .any)["mobile-motion-mode-v2"].firstMatch
         XCTAssertTrue(v2Tab.waitForExistence(timeout: 10), "v2 mode toggle must be available")
+        guard reveal(v2Tab, in: app, scrollingUp: false) else { return }
         v2Tab.tap()
 
         XCTAssertTrue(preview.waitForExistence(timeout: 15), "v2 vector preview canvas must render")
@@ -75,25 +87,40 @@ final class TripventoryLaunchTests: XCTestCase {
         let v2Play = app.descendants(matching: .any)["motion-play"].firstMatch
         let v2Pause = app.descendants(matching: .any)["motion-pause"].firstMatch
         XCTAssertTrue(v2Play.waitForExistence(timeout: 10))
+        guard reveal(v2Play, in: app, scrollingUp: true) else { return }
         v2Play.tap()
         XCTAssertTrue(v2Pause.waitForExistence(timeout: 10), "v2 live playback must start")
 
         let replay = app.descendants(matching: .any)["motion-replay"].firstMatch
         XCTAssertTrue(replay.waitForExistence(timeout: 10))
+        guard reveal(replay, in: app, scrollingUp: true) else { return }
         replay.tap()
         XCTAssertTrue(v2Pause.waitForExistence(timeout: 10), "Replay must keep playing from frame 0")
 
         let reduced = app.descendants(matching: .any)["motion-reduced"].firstMatch
         XCTAssertTrue(reduced.waitForExistence(timeout: 10))
+        guard reveal(reduced, in: app, scrollingUp: true) else { return }
         reduced.tap()
 
         // Account switching must reset playback state to paused at 0:00.
         let switchAccount = app.descendants(matching: .any)["mobile-motion-switch-account"].firstMatch
         XCTAssertTrue(switchAccount.waitForExistence(timeout: 10))
+        guard reveal(switchAccount, in: app, scrollingUp: false) else { return }
         switchAccount.tap()
         XCTAssertTrue(v2Play.waitForExistence(timeout: 10), "Account switch must stop active playback")
         let counter = app.descendants(matching: .any)["motion-counter"].firstMatch
         XCTAssertTrue(counter.waitForExistence(timeout: 10))
         XCTAssertTrue(counter.label.hasPrefix("0:00"), "Account switch must reset timeline counter to 0:00, got: \(counter.label)")
+    }
+
+    /// Compose exposes a scrollable host; use bounded screen gestures without tapping obscured elements.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication, scrollingUp: Bool) -> Bool {
+        for _ in 0..<5 {
+            if element.isHittable { return true }
+            if scrollingUp { app.swipeUp() } else { app.swipeDown() }
+        }
+        if element.isHittable { return true }
+        XCTFail("Motion control is not hittable: \(element.debugDescription)")
+        return false
     }
 }
