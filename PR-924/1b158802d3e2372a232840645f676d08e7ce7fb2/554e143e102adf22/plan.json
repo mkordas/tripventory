@@ -1,0 +1,26 @@
+{
+  "pr": 924,
+  "head": "1b158802d3e2372a232840645f676d08e7ce7fb2",
+  "revision": "1b158802d3e2372a232840645f676d08e7ce7fb2",
+  "spec": "sight-score-radar-rest-wide, sight-score-radar-rest-phone, sight-score-radar-rest-compact, sight-score-radar-turned-wide, sight-score-radar-turned-phone, sight-score-radar-zoomed-wide, sight-score-radar-zoomed-phone",
+  "views": [
+    "sight-score-radar-rest-wide",
+    "sight-score-radar-rest-phone",
+    "sight-score-radar-rest-compact",
+    "sight-score-radar-turned-wide",
+    "sight-score-radar-turned-phone",
+    "sight-score-radar-zoomed-wide",
+    "sight-score-radar-zoomed-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "sight-score-radar-rest-wide": "desktop",
+    "sight-score-radar-rest-phone": "mobile",
+    "sight-score-radar-rest-compact": "mobile-compact",
+    "sight-score-radar-turned-wide": "desktop",
+    "sight-score-radar-turned-phone": "mobile",
+    "sight-score-radar-zoomed-wide": "desktop",
+    "sight-score-radar-zoomed-phone": "mobile"
+  },
+  "key": "554e143e102adf22"
+}
