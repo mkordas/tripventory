@@ -93,41 +93,41 @@ class FunnelTelemetryTransportAndLifecycleTest {
     }
 
     @Test
-    fun `controller integrated with KtorFunnelTransport stops sending for the run on 404 and never retries`() = runTest {
-        val requests = mutableListOf<String>()
-        val engine = MockEngine { req ->
-            requests += (req.body as? TextContent)?.text.orEmpty()
-            respond("", status = HttpStatusCode.NotFound)
-        }
-        val http = HttpClient(engine) {
-            followRedirects = false
-            expectSuccess = false
-        }
-        val transport = KtorFunnelTransport(baseUrl = "https://api.example.test", http = http)
-        // MockEngine has its own dispatcher. Advancing virtual time alone can
-        // return before Ktor has delivered the 404 to the controller.
-        val sends = SupervisorJob(coroutineContext[Job])
-        val controller = FunnelTelemetryController(
-            capability = FunnelCapability(enabled = true),
-            consentStore = InMemoryFunnelConsentStore(),
-            transport = transport,
-            scope = CoroutineScope(coroutineContext + sends),
-        )
-        try {
-            controller.optIn()
-            controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
-            sends.children.toList().joinAll()
-            assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
-            assertTrue(!controller.isSendingActive, "The 404 must disable dispatch before another entry")
-
-            controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
-            sends.children.toList().joinAll()
-            assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
-            assertTrue(!controller.isSendingActive)
-        } finally {
-            sends.cancel()
-            http.close()
-            engine.close()
+    fun `controller disables dispatch on 404 or 429 and never retries`() = runTest {
+        for (status in listOf(HttpStatusCode.NotFound, HttpStatusCode.TooManyRequests)) {
+            val requests = mutableListOf<String>()
+            val engine = MockEngine { req ->
+                requests += (req.body as? TextContent)?.text.orEmpty()
+                respond("", status = status)
+            }
+            val http = HttpClient(engine) {
+                followRedirects = false
+                expectSuccess = false
+            }
+            val transport = KtorFunnelTransport(baseUrl = "https://api.example.test", http = http)
+            // MockEngine has its own dispatcher; await actual delivery, not just virtual time.
+            val sends = SupervisorJob(coroutineContext[Job])
+            val controller = FunnelTelemetryController(
+                capability = FunnelCapability(enabled = true),
+                consentStore = InMemoryFunnelConsentStore(),
+                transport = transport,
+                scope = CoroutineScope(coroutineContext + sends),
+            )
+            try {
+                controller.optIn()
+                controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_EXPLORE)
+                sends.children.toList().joinAll()
+                assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
+                assertTrue(!controller.isSendingActive, "$status must disable dispatch before another entry")
+                controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_FLIGHTS)
+                sends.children.toList().joinAll()
+                assertEquals(listOf("""{"event":"feature_opened_explore"}"""), requests)
+                assertTrue(!controller.isSendingActive)
+            } finally {
+                sends.cancel()
+                http.close()
+                engine.close()
+            }
         }
     }
 }
