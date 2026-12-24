@@ -1,14 +1,6 @@
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package io.tripventory.shared.domain.motion
 
 import io.tripventory.shared.domain.motion.story.MotionStoryKeys
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.SerialKind
-import kotlinx.serialization.descriptors.StructureKind
-import kotlinx.serialization.descriptors.elementDescriptors
-import kotlinx.serialization.descriptors.elementNames
 
 /** What a stored project needs to know about a script, whichever schema version it uses. */
 class MotionProjectScript internal constructor(
@@ -48,7 +40,7 @@ object MotionProjectRules {
         val bindings = MotionCompositionBindings(facts = facts?.mapValues { it.value.kind })
         val found = Findings(facts)
         val script = when (val decoded = MotionScriptDecoder.decodeVersioned(text, facts?.keys, bindings)) {
-            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(::sanitizePath))
+            is MotionDocumentResult.Failure -> return MotionProjectScriptResult.Invalid(decoded.errors.map(MotionErrorPaths::redactPersonalProject))
             is MotionDocumentResult.Legacy -> with(decoded.result.script) {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
                 found.setFrame(context, scenes.any { it.factRefList.isNotEmpty() })
@@ -162,34 +154,6 @@ object MotionProjectRules {
         }
     }
 
-    /** The decoder puts submitted property names into the path, one step each. Stop before the first that is no schema field. */
-    fun sanitizePath(error: MotionError): MotionError {
-        var end = 1
-        while (end < error.path.length) {
-            val step = pathStep.matchAt(error.path, end) ?: break
-            val field = step.groupValues[1]
-            if (field.isNotEmpty() && field !in schemaFields) break
-            end = step.range.last + 1
-        }
-        return MotionError(error.path.take(end), error.code)
-    }
-
-    private val pathStep = Regex("""\.([A-Za-z]+)(?=[.\[]|$)|\[[0-9]{1,6}]""")
-
-    private val schemaFields: Set<String> by lazy {
-        buildSet {
-            add("type")
-            // Names alone are not unique: a v1 scene and a v2 node are both called COMPARISON.
-            val seen = hashSetOf<Pair<String, List<String>>>()
-            fun visit(descriptor: SerialDescriptor) {
-                if (!seen.add(descriptor.serialName to descriptor.elementNames.toList()) && descriptor.kind != StructureKind.LIST) return
-                if (descriptor.kind == StructureKind.CLASS) addAll(descriptor.elementNames)
-                if (descriptor.kind != SerialKind.ENUM) descriptor.elementDescriptors.forEach(::visit)
-            }
-            visit(MotionScript.serializer().descriptor)
-            visit(MotionComposition.serializer().descriptor)
-        }
-    }
 }
 
 /** The one hash that pins an authorized revision. The server issues it; a device recomputes it before local export. */

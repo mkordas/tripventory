@@ -30,6 +30,7 @@ import io.tripventory.shared.domain.motion.MotionCompositionBindings
 import io.tripventory.shared.domain.motion.MotionDocumentResult
 import io.tripventory.shared.domain.motion.MotionError
 import io.tripventory.shared.domain.motion.MotionErrorCode
+import io.tripventory.shared.domain.motion.MotionErrorPaths
 import io.tripventory.shared.domain.motion.MotionFactLimits
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFactSource
@@ -40,7 +41,6 @@ import io.tripventory.shared.domain.motion.MotionNodeContent
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionProjectManifest
-import io.tripventory.shared.domain.motion.MotionProjectRules
 import io.tripventory.shared.domain.motion.MotionPurpose
 import io.tripventory.shared.domain.motion.MotionScriptDecoder
 import io.tripventory.shared.domain.motion.MotionTextHash
@@ -445,7 +445,7 @@ class MotionEditorialProjectService(
             claimIds = approvedClaims.approvedClaimIds(),
         )
         val decoded = when (val result = MotionScriptDecoder.decodeVersioned(scriptJson, bindings = bindings)) {
-            is MotionDocumentResult.Failure -> throw invalid(result.errors.map(MotionProjectRules::sanitizePath))
+            is MotionDocumentResult.Failure -> throw invalid(result.errors.map(MotionErrorPaths::redactComposition))
             is MotionDocumentResult.Legacy -> throw invalid(
                 listOf(MotionError("$.schemaVersion", MotionErrorCode.UNSUPPORTED_VERSION)),
             )
@@ -687,5 +687,6 @@ class MotionEditorialProjectService(
                 .joinToString("\u0000")
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(binding.encodeToByteArray()))
         }
+
     }
 }
