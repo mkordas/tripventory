@@ -31,6 +31,7 @@ import io.tripventory.compose.globe.GlobeRoute
 import io.tripventory.compose.globe.GlobeRouteFilm
 import io.tripventory.compose.globe.GlobeRouteKind
 import io.tripventory.compose.globe.GlobeScene
+import io.tripventory.compose.globe.GlobeStyle
 import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.api.FlightJourneyAirportDto
@@ -138,6 +139,7 @@ internal fun FlightJourneyGlobe(
     route: List<GeoCoordinate>,
     track: List<GeoCoordinate>,
     camera: GlobeCameraState,
+    style: GlobeStyle,
     cameraMode: JourneyCameraMode,
     onCameraMode: (JourneyCameraMode) -> Unit,
     replayProgress: Double?,
@@ -172,6 +174,7 @@ internal fun FlightJourneyGlobe(
             focus = focus,
             description = description,
             insets = OVERLAY_INSETS,
+            style = style,
             reducedMotion = reducedMotion,
             easeAircraft = replayProgress == null,
             script = if (!filming) null else ({

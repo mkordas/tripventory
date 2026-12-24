@@ -3,6 +3,7 @@ package io.tripventory.compose.map
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -127,6 +128,8 @@ internal fun DrawScope.drawCountryLabels(
     dark: Boolean,
     excluded: List<Rect>,
     priorityKeys: Set<String> = emptySet(),
+    /** Keeps names readable over pictures. */
+    halo: Shadow? = null,
     project: (GeoPoint) -> Offset,
 ) {
     val margin = 8.dp.toPx()
@@ -135,6 +138,7 @@ internal fun DrawScope.drawCountryLabels(
         color = if (dark) Color(0xFFCED8E2).copy(alpha = 0.82f) else Color(0xFF334155),
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,
+        shadow = halo,
     )
     var drawn = 0
     for (region in regions.sortedByDescending { it.key in priorityKeys }) {

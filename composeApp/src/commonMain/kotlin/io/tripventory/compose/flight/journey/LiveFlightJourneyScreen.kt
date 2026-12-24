@@ -49,6 +49,8 @@ import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.OsmBasemap
 import io.tripventory.compose.explore.map.rememberOsmTileController
 import io.tripventory.compose.globe.GlobeCameraState
+import io.tripventory.compose.globe.GlobeShaders
+import io.tripventory.compose.globe.GlobeStyle
 import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
@@ -92,6 +94,7 @@ internal fun LiveFlightJourneyScreen(
     var cameraMode by remember(flightId) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
     var view by remember(flightId) { mutableStateOf(JourneyView.MAP) }
     val globeCamera = remember(flightId) { GlobeCameraState() }
+    var globeStyle by remember { mutableStateOf(GlobeStyle.ATLAS) }
     var showDayNight by remember(flightId) { mutableStateOf(true) }
     var isReplaying by remember(flightId) { mutableStateOf(false) }
     var replayPlaying by remember(flightId) { mutableStateOf(false) }
@@ -370,6 +373,7 @@ internal fun LiveFlightJourneyScreen(
             route = fallbackGreatCircle,
             track = recordedTrackCoords,
             camera = globeCamera,
+            style = globeStyle,
             cameraMode = cameraMode,
             onCameraMode = { cameraMode = it },
             replayProgress = replayProgress.takeIf { isReplaying },
@@ -385,6 +389,8 @@ internal fun LiveFlightJourneyScreen(
                 view = it
                 if (it == JourneyView.MAP) cameraMode = cameraMode.onFlatMap()
             },
+            style = globeStyle.takeIf { GlobeShaders.isSupported },
+            onNextStyle = { globeStyle = GlobeStyle.entries[(globeStyle.ordinal + 1) % GlobeStyle.entries.size] },
             showDayNight = showDayNight,
             onToggleDayNight = { showDayNight = !showDayNight },
             filming = cameraMode == JourneyCameraMode.CINEMATIC,

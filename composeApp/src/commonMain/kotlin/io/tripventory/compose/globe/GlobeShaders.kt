@@ -17,6 +17,9 @@ internal interface GlobeShaderProgram {
 internal expect fun createGlobeShaderProgram(source: String): GlobeShaderProgram?
 
 internal object GlobeShaders {
+    /** Whether this device runs fragment programs; without them only the Atlas can be drawn. */
+    val isSupported: Boolean by lazy { createGlobeShaderProgram(LIGHT) != null }
+
     /** Camera ray against the unit sphere with an analytic, resolution-independent limb. */
     private const val RAY = """
 uniform float3 uEye;
@@ -45,13 +48,15 @@ float3 airColor(float s) {
     float3 day = float3(0.36, 0.62, 0.98);
     return mix(dusk, day, smoothstep(-0.06, 0.20, s));
 }
+
+float3 glint(float3 n, float3 d) {
+    float g = max(dot(reflect(d, n), uSun), 0.0);
+    return float3(1.0, 0.90, 0.74) * (0.15 * pow(g, 60.0) + 0.05 * pow(g, 10.0));
+}
 """
 
-    /** Space side: the ocean sphere and the atmosphere outside the limb. Land is drawn on top. */
-    const val SURFACE = RAY + """
-uniform float3 uOceanDeep;
-uniform float3 uOceanShelf;
-
+    /** Needs `ground` defined before it: the colour of the Earth where the camera ray meets it. */
+    private const val SPHERE = """
 half4 main(float2 p) {
     float3 d = rayDirection(p);
     float b = dot(uEye, d);
@@ -70,23 +75,62 @@ half4 main(float2 p) {
 
     float3 n = normalize(uEye + d * (-b - sqrt(max(disc, 0.0))));
     float mu = clamp(dot(n, -d), 0.0, 1.0);
-    float3 ocean = mix(uOceanShelf, uOceanDeep, smoothstep(0.0, 0.95, mu));
-    if (uSunlit > 0.5) {
-        float3 r = reflect(d, n);
-        float glint = max(dot(r, uSun), 0.0);
-        ocean += float3(1.0, 0.90, 0.74) * (0.15 * pow(glint, 60.0) + 0.05 * pow(glint, 10.0));
-    }
     float haloAlpha = max(glow.r, max(glow.g, glow.b));
     float4 halo = float4(glow, haloAlpha);
-    float4 color = mix(halo, float4(ocean, 1.0), cover);
+    float4 color = mix(halo, float4(cover > 0.0 ? ground(n, d, mu) : float3(0.0), 1.0), cover);
     color.rgb += grain(p) / 255.0 * color.a;
     return half4(clamp(color, 0.0, 1.0));
 }
 """
 
+    /** Space side: the ocean sphere and the atmosphere outside the limb. Land is drawn on top. */
+    const val SURFACE = RAY + """
+uniform float3 uOceanDeep;
+uniform float3 uOceanShelf;
+
+float3 ground(float3 n, float3 d, float mu) {
+    float3 ocean = mix(uOceanShelf, uOceanDeep, smoothstep(0.0, 0.95, mu));
+    return uSunlit > 0.5 ? ocean + glint(n, d) : ocean;
+}
+""" + SPHERE
+
+    /** Same sphere and air, with NASA pictures as the ground. Lights itself, because city lights appear only at night. */
+    const val IMAGERY = RAY + """
+uniform shader uDay;
+uniform shader uDayFar;
+uniform shader uLights;
+uniform shader uLightsFar;
+uniform float2 uDaySize;
+uniform float2 uLightsSize;
+uniform float uDayBlend;
+uniform float uLightsBlend;
+uniform float uAlwaysNight;
+
+float3 ground(float3 n, float3 d, float mu) {
+    float2 at = float2(atan(n.y, n.x) * 0.15915494 + 0.5, 0.5 - asin(clamp(n.z, -1.0, 1.0)) * 0.31830989);
+    float3 day = mix(uDay.eval(at * uDaySize).rgb, uDayFar.eval(at * uDaySize * 0.5).rgb, uDayBlend);
+    float light = mix(uLights.eval(at * uLightsSize).a, uLightsFar.eval(at * uLightsSize * 0.5).a, uLightsBlend);
+    float luma = dot(day, float3(0.30, 0.59, 0.11));
+    float water = smoothstep(0.02, 0.12, day.b - max(day.r, day.g));
+    // Calmer and a little lighter than the original, so routes stay the strongest thing on the picture.
+    day = mix(float3(luma), day, 0.84);
+    day = day * 1.06 + float3(0.010, 0.016, 0.026);
+    float3 moonlit = mix(float3(luma), day, 0.35) * float3(0.10, 0.13, 0.20) + float3(0.012, 0.018, 0.034);
+    float3 city = float3(1.0, 0.79, 0.50) * light + float3(1.0, 0.94, 0.82) * light * light * 0.55;
+    if (uAlwaysNight > 0.5) return moonlit * 1.5 + city;
+    if (uSunlit < 0.5) return day;
+    float s = dot(n, uSun);
+    float sunlight = smoothstep(-0.12, 0.30, s);
+    float3 lit = day * mix(0.62, 1.0, smoothstep(0.0, 0.7, s)) + glint(n, d) * water;
+    return mix(moonlit, lit, sunlight) + city * (1.0 - smoothstep(-0.14, 0.02, s));
+}
+""" + SPHERE
+
     /** Light side: drawn over land and ocean together. Darkens the night, warms the terminator, adds aerial haze. */
     const val LIGHT = RAY + """
 uniform float3 uNight;
+uniform float uShade;
+uniform float uHaze;
 
 half4 main(float2 p) {
     float3 d = rayDirection(p);
@@ -114,11 +158,13 @@ half4 main(float2 p) {
         float3 studio = normalize(-uLook + uUp * 0.75 - uRight * 0.65);
         shade = 0.34 * (1.0 - smoothstep(-0.15, 0.95, dot(n, studio)));
     }
+    shade *= uShade;
+    warm *= mix(0.55, 1.0, uShade);
     float3 rgb = uNight * shade + float3(0.84, 0.46, 0.40) * warm * 0.075;
     float alpha = clamp(shade + warm * 0.075, 0.0, 1.0);
 
     float rim = pow(1.0 - mu, 3.2);
-    float haze = clamp(rim * 0.72 * mix(0.14, 1.0, smoothstep(-0.25, 0.25, s)), 0.0, 0.85);
+    float haze = clamp(rim * uHaze * mix(0.14, 1.0, smoothstep(-0.25, 0.25, s)), 0.0, 0.85);
     float3 air = airColor(s) * 0.92;
     rgb = rgb * (1.0 - haze) + air * haze;
     alpha = 1.0 - (1.0 - alpha) * (1.0 - haze);

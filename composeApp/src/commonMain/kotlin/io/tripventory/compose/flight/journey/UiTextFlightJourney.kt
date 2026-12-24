@@ -64,5 +64,8 @@ object UiTextFlightJourney {
     const val VIEW_GLOBE = "flight_journey.view_globe"
     const val CHASE = "flight_journey.chase"
     const val CINEMATIC = "flight_journey.cinematic"
+    const val STYLE_ATLAS = "flight_journey.style_atlas"
+    const val STYLE_SATELLITE = "flight_journey.style_satellite"
+    const val STYLE_NIGHT = "flight_journey.style_night"
     const val MAP_DESCRIPTION = "flight_journey.map_description"
 }

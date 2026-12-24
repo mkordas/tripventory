@@ -167,6 +167,18 @@
         "Settings -> About translation disclosure and Cloud Translation link",
         "docs/i18n/CATALOGUE_TRANSLATION.md"
       ]
+    },
+    {
+      "id": "nasa_earth_observatory",
+      "name": "NASA Blue Marble Next Generation (July 2004) and Black Marble 2016",
+      "license": "NASA media usage guidelines: not subject to copyright in the United States; credit requested, no endorsement implied",
+      "licenseUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "sourceUrl": "https://science.nasa.gov/earth/earth-observatory/",
+      "attribution": "NASA Earth Observatory (Reto Stöckli; Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)",
+      "shownIn": [
+        "Satellite and city-lights styles of the 3D globe",
+        "docs/architecture/GLOBE_RENDERING_ENGINE.md"
+      ]
     }
   ],
   "releaseBlockers": [

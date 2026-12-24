@@ -172,4 +172,40 @@ class GlobeRendererTest {
         both("pacific", GlobeFrames.journey(GlobeFrames.AKL, GlobeFrames.LAX, 0.35, GlobeRouteKind.LIVE, GlobeFrames.sun("2025-01-15T05:20:00Z"), GlobeAircraftShape.BOEING_777, "AKL" to "LAX"))
         both("polar", GlobeFrames.journey(GlobeFrames.HEL, GlobeFrames.NRT, 0.5, shape = GlobeAircraftShape.AIRBUS_A350, labels = "HEL" to "NRT"))
     }
+
+    @Test
+    fun picturesShowCityLightsOnlyWhereItIsNight() {
+        val view = GlobeFrames.viewport(300, 300, 1f)
+        val overBenelux = GlobeCameraPose(GlobeVector.of(51.0, 4.6), 0.25)
+        fun glow(style: GlobeStyle, sun: String): Double {
+            val image = GlobeFrames.render(GlobeScene(subsolarPoint = GlobeFrames.sun(sun)), overBenelux, view, style = style)
+            val pixels = org.jetbrains.skia.Bitmap.makeFromImage(image)
+            var warm = 0
+            for (x in 60 until 240) for (y in 60 until 240) {
+                val c = pixels.getColor(x, y)
+                val r = c shr 16 and 255; val b = c and 255
+                if (r > 150 && r - b > 40) warm++
+            }
+            return warm / (180.0 * 180.0)
+        }
+        assertTrue(glow(GlobeStyle.SATELLITE, "2025-01-15T00:30:00Z") > 0.02, "Cities must glow at night")
+        assertTrue(glow(GlobeStyle.SATELLITE, "2025-06-15T11:30:00Z") < 0.005, "Cities must not glow at noon")
+        assertTrue(glow(GlobeStyle.NIGHT, "2025-06-15T11:30:00Z") > 0.02, "The night style ignores the hour")
+        assertTrue(glow(GlobeStyle.ATLAS, "2025-01-15T00:30:00Z") == 0.0, "Atlas stays quiet cartography")
+    }
+
+    @Test
+    fun imageryGallery() {
+        if (System.getenv("TRIPVENTORY_GLOBE_FRAMES").isNullOrBlank()) return
+        val phone = GlobeFrames.viewport(390, 560, 2f, top = 132, bottom = 64)
+        val wide = GlobeFrames.viewport(980, 800, 1.5f, top = 70)
+        val atlantic = GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, GlobeRouteKind.RECORDED, GlobeFrames.sun("2025-10-15T19:20:00Z"), GlobeAircraftShape.BOEING_787, "LHR" to "JFK")
+        val short = GlobeFrames.journey(GlobeFrames.KRK, GlobeFrames.CDG, 0.45, sun = GlobeFrames.sun("2025-06-15T09:20:00Z"), labels = "KRK" to "CDG")
+        GlobeFrames.save(GlobeFrames.render(atlantic, GlobeFrames.fitted(atlantic, wide), wide, 1.5f, style = GlobeStyle.SATELLITE), "sat-atlantic-wide")
+        GlobeFrames.save(GlobeFrames.render(short, GlobeFrames.fitted(short, phone), phone, 2f, style = GlobeStyle.SATELLITE), "sat-short-phone")
+        GlobeFrames.save(GlobeFrames.render(short, GlobeFrames.fitted(short, phone), phone, 2f, style = GlobeStyle.NIGHT), "night-short-phone")
+        val a = atlantic.aircraft!!
+        val chase = GlobeFraming.chase(a.position, a.headingDegrees, 0.0, GlobeFraming.CHASE_TILT, GlobeFraming.CHASE_RANGE)
+        GlobeFrames.save(GlobeFrames.render(atlantic, chase, phone, 2f, style = GlobeStyle.SATELLITE), "sat-chase-phone")
+    }
 }

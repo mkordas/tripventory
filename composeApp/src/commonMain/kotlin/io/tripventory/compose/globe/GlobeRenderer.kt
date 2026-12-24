@@ -6,9 +6,11 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PointMode
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -57,6 +59,7 @@ internal class GlobeRenderer(
 ) {
     private val surface = if (allowShaders) createGlobeShaderProgram(GlobeShaders.SURFACE) else null
     private val light = if (allowShaders) createGlobeShaderProgram(GlobeShaders.LIGHT) else null
+    private val pictures by lazy { if (allowShaders) createGlobeShaderProgram(GlobeShaders.IMAGERY) else null }
     val usesShaders: Boolean get() = surface != null && light != null
 
     private val projector = GlobePathProjector()
@@ -74,14 +77,23 @@ internal class GlobeRenderer(
     var geographyVertices = 0
         private set
 
-    fun DrawScope.draw(view: GlobeView, scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail, text: TextMeasurer?, free: Rect? = null) {
+    fun DrawScope.draw(view: GlobeView, scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail, text: TextMeasurer?, free: Rect? = null,
+                       style: GlobeStyle = GlobeStyle.ATLAS, imagery: GlobeImagery? = null) {
+        // Without the pictures, or the program to show them, the same scene is drawn in Atlas.
+        val pictured = imagery?.takeIf { style != GlobeStyle.ATLAS && usesShaders && pictures != null }
         drawRect(palette.space)
         projector.begin(view)
         drawStars(view, palette)
         prepareGeography(view, scene, detail)
 
         val limb = Path().also(projector::appendLimb)
-        if (usesShaders) {
+        if (pictured != null) {
+            drawRect(pictures!!.configured(view, scene) {
+                level(view, pictured.day, "uDay")
+                level(view, pictured.lights, "uLights")
+                uniform("uAlwaysNight", if (style == GlobeStyle.NIGHT) 1f else 0f)
+            })
+        } else if (usesShaders) {
             drawRect(surface!!.configured(view, scene) {
                 uniform("uOceanDeep", palette.oceanDeep.red, palette.oceanDeep.green, palette.oceanDeep.blue)
                 uniform("uOceanShelf", palette.oceanShelf.red, palette.oceanShelf.green, palette.oceanShelf.blue)
@@ -91,11 +103,14 @@ internal class GlobeRenderer(
         }
 
         // Everything on the ground stays inside the limb, so outlines never spill into space.
-        clipPath(limb) { drawGeography(view, scene, palette) }
+        clipPath(limb) { drawGeography(view, scene, palette, pictured != null) }
 
         if (usesShaders) {
             drawRect(light!!.configured(view, scene) {
                 uniform("uNight", palette.night.red, palette.night.green, palette.night.blue)
+                // Pictures already carry their own night; only the air is added on top.
+                uniform("uShade", if (pictured == null) 1f else if (style == GlobeStyle.SATELLITE && scene.subsolarPoint == null) 0.8f else 0f)
+                uniform("uHaze", if (pictured != null && style == GlobeStyle.NIGHT) 0.34f else 0.72f)
             })
         } else {
             drawFallbackLight(view, scene, limb, palette)
@@ -105,10 +120,18 @@ internal class GlobeRenderer(
         drawRoutes(scene, palette)
         drawMarkers(view, scene, palette)
         scene.aircraft?.let { drawAircraft(view, scene, it, aircraftPx, palette) }
-        if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free)
+        if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null)
     }
 
-    private fun DrawScope.drawGeography(view: GlobeView, scene: GlobeScene, palette: GlobePalette) {
+    private fun DrawScope.drawGeography(view: GlobeView, scene: GlobeScene, palette: GlobePalette, pictured: Boolean) {
+        if (pictured) {
+            // Close to the ground a faint grid keeps a sense of movement over open ocean; elsewhere the picture is enough.
+            val near = fineGraticuleAlpha(view)
+            if (near > 0f) drawPath(fineGraticule, palette.graticule.copy(alpha = palette.graticule.alpha * near * 0.6f), style = Stroke(0.6.dp.toPx()))
+            if (scene.visitedKeys.isNotEmpty()) drawPath(visited, palette.visitedLand.copy(alpha = 0.34f))
+            drawPath(borders, palette.border.copy(alpha = 0.30f), style = Stroke(0.6.dp.toPx(), join = StrokeJoin.Round))
+            return
+        }
         val fine = fineGraticuleAlpha(view)
         if (fine > 0f) drawPath(fineGraticule, palette.graticule.copy(alpha = palette.graticule.alpha * fine), style = Stroke(0.6.dp.toPx()))
         drawPath(graticule, palette.graticule, style = Stroke(0.6.dp.toPx()))
@@ -139,6 +162,16 @@ internal class GlobeRenderer(
         uniform("uScale", (view.pose.range / GlobeCameraPose.OVERVIEW_RANGE).pow(0.55).toFloat().coerceIn(0.10f, 1.1f))
         extra()
         return brush()
+    }
+
+    /** Binds the two copies whose texels are closest to a screen pixel; blending them avoids shimmer and sudden steps. */
+    private fun GlobeShaderProgram.level(view: GlobeView, copies: List<ImageBitmap>, name: String) {
+        val level = GlobeImagery.levelOf(view, copies.first())
+        val near = level.toInt().coerceAtMost(copies.size - 2)
+        texture(name, copies[near])
+        texture("${name}Far", copies[near + 1])
+        uniform("${name}Size", copies[near].width.toFloat(), copies[near].height.toFloat())
+        uniform("${name}Blend", (level - near).toFloat())
     }
 
     private fun prepareGeography(view: GlobeView, scene: GlobeScene, detail: GlobeDetail) {
@@ -353,7 +386,7 @@ internal class GlobeRenderer(
     // endregion
     // region Typography
 
-    private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?) {
+    private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?, pictured: Boolean) {
         val taken = mutableListOf<Rect>()
         scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
             view.project(a.position)?.let { taken += Rect(it, aircraftPx * 0.55f) }
@@ -393,7 +426,8 @@ internal class GlobeRenderer(
                 taken += Rect(0f, free.bottom, size.width, size.height)
             }
             val hidden = Offset(-10_000f, -10_000f)
-            drawCountryLabels(labelRegions, scene.territoryNames, text, dark = true, excluded = taken) { point: GeoPoint ->
+            val halo = if (pictured) Shadow(palette.space, blurRadius = 5.dp.toPx()) else null
+            drawCountryLabels(labelRegions, scene.territoryNames, text, dark = true, excluded = taken, halo = halo) { point: GeoPoint ->
                 val p = GlobeVector.of(point.lat, point.lon)
                 if ((p dot view.eyeDirection) < cos(view.horizonAngle * 0.82)) hidden else view.project(p) ?: hidden
             }

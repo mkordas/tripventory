@@ -1,0 +1,102 @@
+# Globe Rendering Engine
+
+> **Status:** Built for Flight Journey (TV-1191). Checked in JVM tests and desktop Chromium with software rendering. The iOS source has not been compiled at the time of writing, and no physical phone has been measured; TV-1192 is the release gate.
+
+## Decision
+
+The globe is drawn by the shared Compose canvas: vector geography, routes, aircraft and labels in Kotlin, and per-pixel ocean, air, day and night in one small fragment program. The program is written for Skia on Web, iOS and JVM and for AGSL on Android 13 and newer. Older Android draws the same scene with gradients and polygons.
+
+No dependency was added. This follows the [Explore map decision](EXPLORE_MAP_DECISION.md): no embedded WebGL or JavaScript view.
+
+### Weighted comparison
+
+Scores are the implementer's judgement on a 0–10 scale, not measurements. A and B were both built with the same `world_territories.bin`, Sun and Atlantic route; C was assessed on paper only.
+
+| Criterion | Weight | A: Three.js / WebGL2 | B: Compose / Skia + fragment program | C: native 3D engines (Filament, SceneKit) |
+| --- | ---: | ---: | ---: | ---: |
+| Visual quality | 25 | 9 | 9 | 9 |
+| Cross-platform fit | 20 | 3 | 9 | 3 |
+| Runtime performance | 15 | 9 | 7 | 9 |
+| Reuse and maintainability | 15 | 4 | 9 | 3 |
+| Offline | 10 | 8 | 10 | 8 |
+| Stills and video | 10 | 5 | 9 | 5 |
+| Package size | 5 | 7 | 9 | 3 |
+| **Weighted total** | **100** | **6.45** | **8.80** | **6.10** |
+
+- **A** ran in the browser only: 139 KB gzip and comparable Earth quality. On phones it would need a WebView with a second canvas, bridges for state and gestures, and a JavaScript toolchain. On Web it cannot sit between Compose layers, because the whole app is one canvas.
+- **C** would mean one engine per platform and native code beyond the launcher.
+- **What A does better:** real depth buffer, automatic texture mipmaps, terrain and many thousands of moving objects. Reconsider it if the product needs those, or if TV-1192 shows that B misses its frame budget.
+
+## Structure
+
+| Part | Owner | Knows about |
+| --- | --- | --- |
+| Outlines, labels, 270-territory model | `WorldMapData`, `CountryMapLabels` (existing) | Geography |
+| Flight facts, replay, headings, Sun position | `FlightJourneyEngine` and journey state (existing) | Flights |
+| `journeyGlobeScene` | `flight/journey/FlightJourneyGlobe.kt` | Turns a journey into a scene |
+| `GlobeScene` | `globe/GlobeScene.kt` | Routes, markers, aircraft, Sun, visited keys |
+| `GlobeCameraState`, `GlobeFraming`, `GlobeCameraTimeline`, `GlobeRouteFilm` | `globe/` | Where the camera is |
+| `GlobeRenderer`, `GlobeShaders`, `GlobeImagery` | `globe/` | Pixels |
+| `GlobeCanvas` | `globe/GlobeCanvas.kt` | Frames and input |
+
+**A new consumer** builds a `GlobeScene`, holds a `GlobeCameraState` and calls `GlobeCanvas`. For a still or a film frame it calls `GlobeRenderer.draw` with a pose. Never add a second globe, camera, Sun or outline set.
+
+### Truthfulness
+
+| Line | Meaning |
+| --- | --- |
+| Solid white | Recorded positions |
+| Solid green | Recorded positions of a flight that is live now |
+| Long periwinkle dashes | Estimate from the schedule or the shortest route |
+| Fine dashes | Still to fly |
+| Dots | No telemetry between two recorded stretches |
+| Faint grey dashes | Itinerary abandoned by a diversion |
+
+- A finished flight is lit as it was then. If the instant is unknown, light is neutral and shows no day or night.
+- The aircraft has no invented pitch, roll or altitude. Its small lift only separates it from its shadow. It has no livery. Unknown types use a generic jet.
+- The Satellite style shows July land colours in every season. No clouds or weather are drawn.
+
+### Cinematic camera and motion
+
+`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate.
+
+## Bundled imagery
+
+Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
+
+| | Blue Marble Next Generation, July 2004 | Black Marble 2016 |
+| --- | --- | --- |
+| Original | [`world.topo.bathy.200407.3x5400x2700.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x5400x2700.jpg) | [`BlackMarble_2016_3km.jpg`](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg) |
+| Original SHA-256 | `4f4240673a3a1b173d61b92ca4b07bac5fd17059ea5f725ba6da5a9c5386b7ba` | `230aac448ae68c358be433dd518888cccb3a85ccf66f7b44326441c324ad6725` |
+| Retrieved | 2026-12-24 | 2026-12-24 |
+| Bundled file | `files/globe/blue-marble.webp`, 4096 × 2048, 399,050 B | `files/globe/city-lights.webp`, 4096 × 2048, 134,494 B |
+| Bundled SHA-256 | `af3f942a9648502170c8dbb57e39cd4d5f010bc12f22d280b777727ab4ba9285` | `2934c7d6b0894d99d37469afbcc4f29cb78004e4f8e5dcc1904c4f66d703c485` |
+| Change | Resized and recompressed; colour graded while drawing | Warm light separated from the painted navy land |
+| Decoded with smaller copies (calculated) | 42.5 MiB | 10.6 MiB |
+
+- **Terms:** NASA states that its imagery is generally not subject to copyright in the United States; it asks for credit and forbids implied endorsement. The guidelines page itself was not reachable from the build environment, so the owner should confirm it before release. The credit is in the [register](../legal/DATA_SOURCES.md) and in Settings → About.
+- **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds both files. It never runs in a build or CI.
+- **Outlines:** the existing Natural Earth resource, unchanged.
+
+## Performance
+
+Measured on 2026-12-24 in a 4-core container without a GPU, production Wasm build, Chromium with SwiftShader. These numbers compare modes; they do **not** predict a phone.
+
+| Median / p95 time between frames | Phone 390 × 844 at 2× | Desktop 1440 × 900 at 1× |
+| --- | ---: | ---: |
+| Flat map, dragging | 17 / 283 ms | 17 / 83 ms |
+| Atlas, dragging | 200 / 267 ms | 150 / 167 ms |
+| Atlas, chase replay | 83 / 117 ms | 67 / 83 ms |
+| Satellite, dragging | 133 / 183 ms | 100 / 133 ms |
+
+- **At rest** the globe issued no draw calls in 1.5 s.
+- **Projection** of all outlines took 1–3 ms per frame on the JVM (7,000–23,000 vertices), so nearly all the time above is software pixel work.
+- **Three.js** on the same software renderer took 262 ms median at 980 × 800 at 1.5×. The canvas sizes differ, so this is not a ranking.
+- **Slow devices:** after 20 moving frames slower than 37 ms on average, moving frames drop the coast glow, the fine grid and small outline detail. The resting frame keeps full detail.
+- **Targets:** 60 FPS, at least 30 FPS. Neither is proven yet (TV-1192).
+
+## Known limits
+
+- Pictures have about 10 km per pixel and look soft in chase view and on short routes. A relief style is not built (TV-1197).
+- Android 12 and older draw the Atlas fallback and are not offered the picture styles.
+- The globe has no visible keyboard focus ring; arrow keys and plus or minus were tested after a mouse click only.

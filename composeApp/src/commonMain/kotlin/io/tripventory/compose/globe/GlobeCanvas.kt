@@ -79,6 +79,7 @@ internal object GlobeGeography {
  * [GlobeCameraMode.FREE].
  *
  * @param insets area covered by overlays; framing keeps the subject out of it.
+ * @param style falls back to Atlas while pictures load and on devices that cannot draw them.
  * @param script pose for [GlobeCameraMode.SCRIPT], read once per frame.
  */
 @Composable
@@ -90,6 +91,7 @@ internal fun GlobeCanvas(
     description: String,
     modifier: Modifier = Modifier,
     insets: PaddingValues = PaddingValues(),
+    style: GlobeStyle = GlobeStyle.ATLAS,
     reducedMotion: Boolean = false,
     easeAircraft: Boolean = true,
     script: (() -> GlobeCameraPose?)? = null,
@@ -101,6 +103,9 @@ internal fun GlobeCanvas(
     LaunchedEffect(Unit) { if (rings == null) rings = GlobeGeography.ensureLoaded() }
     // Ocean, light and route appear at once; land joins as soon as the outlines are ready.
     val renderer = remember(rings) { GlobeRenderer(rings.orEmpty(), GlobeGeography.labels) }
+
+    var imagery by remember { mutableStateOf<GlobeImagery?>(null) }
+    LaunchedEffect(style) { if (style != GlobeStyle.ATLAS && imagery == null && renderer.usesShaders) imagery = GlobeImagery.load() }
 
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -215,7 +220,7 @@ internal fun GlobeCanvas(
         val shown = camera.aircraft.takeIf { scene.aircraft != null }
         val frame = if (shown == scene.aircraft) scene else scene.copy(aircraft = shown)
         with(renderer) {
-            draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving) pace.detail else GlobeDetail.FINE, text, viewport.safe)
+            draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving) pace.detail else GlobeDetail.FINE, text, viewport.safe, style, imagery)
         }
     }
 }

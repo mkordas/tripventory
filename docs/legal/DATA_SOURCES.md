@@ -134,3 +134,10 @@ These sources are not named in catalogue headers but are included in the registe
 - **URL:** https://cloud.google.com/translate
 - **Attribution:** Powered by Google Translate (official unaltered badge adjacent to automatic translations, linked to https://translate.google.com on web).
 - **Where shown:** Shared `AttributedCatalogueTextView` for `GOOGLE`-translated offline catalogue entries, Settings → About disclosure and help, and `docs/i18n/CATALOGUE_TRANSLATION.md`. Human-authored and source-fallback copy is never attributed to Google.
+
+### `nasa_earth_observatory`
+
+- **Licence:** [NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA material is generally not subject to copyright in the United States. NASA asks for credit, and use must not imply endorsement. Use in a commercial app has not been confirmed against the guidelines; the owner must confirm it before release. No NASA insignia is bundled.
+- **URL:** https://science.nasa.gov/earth/earth-observatory/
+- **Attribution:** NASA Earth Observatory (Blue Marble Next Generation: Reto Stöckli; Black Marble 2016: Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)
+- **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe, bundled as `files/globe/blue-marble.webp` and `files/globe/city-lights.webp`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).

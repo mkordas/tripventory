@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.globe.GlobeStyle
 
 /** Flat map for detail, globe for the shape of the journey. Both show the same instant. */
 internal enum class JourneyView { MAP, GLOBE }
@@ -42,6 +43,9 @@ internal enum class JourneyView { MAP, GLOBE }
 internal fun JourneyViewOptions(
     view: JourneyView,
     onView: (JourneyView) -> Unit,
+    /** Null when this device can only draw the Atlas. */
+    style: GlobeStyle?,
+    onNextStyle: () -> Unit,
     showDayNight: Boolean,
     onToggleDayNight: () -> Unit,
     filming: Boolean,
@@ -55,7 +59,16 @@ internal fun JourneyViewOptions(
             Segment("3D", strings.text(UiTextFlightJourney.VIEW_GLOBE), "journey-view-globe", view == JourneyView.GLOBE) { onView(JourneyView.GLOBE) }
         }
         if (view == JourneyView.GLOBE) {
-            GlobeControl(JourneyIcons.DayNight, strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
+            if (style != null) {
+                val name = when (style) {
+                    GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_ATLAS
+                    GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SATELLITE
+                    GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_NIGHT
+                }
+                GlobeControl(JourneyGlobeIcons.Style, strings.text(name), "journey-control-style", style != GlobeStyle.ATLAS, onNextStyle)
+            }
+            // City lights are shown everywhere in the night style, so the Sun has nothing to change there.
+            if (style != GlobeStyle.NIGHT) GlobeControl(JourneyIcons.DayNight, strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
             onPlayFilm?.let { GlobeControl(JourneyGlobeIcons.Film, strings.text(UiTextFlightJourney.CINEMATIC), "journey-control-cinematic", filming, it) }
         }
     }
@@ -109,6 +122,14 @@ internal object JourneyGlobeIcons {
             lineTo(10.9f, 14f); lineTo(10.5f, 12.2f); lineTo(2f, 13f); lineTo(2f, 11.2f); lineTo(10.5f, 8.2f); lineTo(10.5f, 5.4f)
             curveTo(10.5f, 4f, 11.1f, 3f, 12f, 3f); close()
             moveTo(3f, 21.5f); curveTo(8.6f, 18.4f, 15.4f, 18.4f, 21f, 21.5f); lineTo(20.2f, 22.9f); curveTo(15f, 20.1f, 9f, 20.1f, 3.8f, 22.9f); close()
+        }.build()
+    }
+
+    /** Two stacked map sheets. */
+    val Style: ImageVector by lazy {
+        ImageVector.Builder("JourneyGlobeStyle", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
+            moveTo(12f, 3f); lineTo(21f, 9.5f); lineTo(12f, 16f); lineTo(3f, 9.5f); close()
+            moveTo(12f, 18.4f); lineTo(4.6f, 13.1f); lineTo(3f, 14.3f); lineTo(12f, 20.8f); lineTo(21f, 14.3f); lineTo(19.4f, 13.1f); close()
         }.build()
     }
 

@@ -3105,6 +3105,65 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Accept:** Quick Capture and Discovery open the same editor directly; manual/date-only and offline paths preserved; successful scheduled capture returns to history. Preserve stable flight IDs and list position on detail return, localized PL/EN and all existing locales; no false airport-visit claims. Inspect phone and wide first-view captures.
 - **Verify:** scripts/check.sh composeApp '*Flight*'; existing flight, Quick Capture and Android smoke tests; current-head Flights visual gate.
 
+## E12 - Globe Rendering Engine
+
+### TV-1191 - Show Flight Journey on a reusable 3D globe
+**PLANNED** · High · L · P1 · Depends: none · IntegratesWith: TV-505 · ReleaseRequires: TV-1192 · Lanes: compose-ui/globe, compose-ui/flight/journey
+- **Run:** ui · Needs: vision · Why: new renderer, new visual direction and actual screenshot qualification on phone and desktop.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Scope:** One shared Compose/Skia engine with separate scene, camera and renderer. Flight Journey is the first consumer and keeps its 2D map. Overview, follow, chase and cinematic replay; day and night at the depicted instant; Atlas, Satellite and City lights styles; aircraft families with a generic fallback.
+- **Accept:** Recorded, live, last-known, estimated, planned, abandoned and missing stretches are drawn differently and an estimate never looks observed. Antimeridian and polar routes are continuous. Works offline without a provider call. Reduced motion has no continuous movement. Controls are 48 dp and never overlap at 360 dp. Devices without fragment programs draw the Atlas fallback.
+- **Non-goals:** Video export, a second journey engine, terrain, weather, clouds, liveries, invented pitch, roll or altitude.
+- **Verify:** `scripts/check.sh composeApp '*Globe*'`; focused Web E2E `LiveFlightJourneyWebE2ETest`; registered phone, 360 dp and wide captures.
+
+### TV-1192 - Qualify the globe on physical phones
+**PLANNED** · Med · S · P1 · Depends: TV-1191 · Lanes: tests/globe-device, docs/globe-qualification
+- **Run:** ops · Needs: device · Why: software-rendered browsers and offscreen frames cannot prove GPU frame time, heat or memory.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** On one mid-range Android 13+, one Android 12 or older and one iPhone at the release revision, record frame time while dragging, in chase replay and in each style; memory before and after choosing a picture style; temperature after ten minutes of replay; TalkBack and VoiceOver order; and backgrounding during replay. Use synthetic journeys.
+- **Accept:** 60 FPS target and at least 30 FPS sustained in Atlas, no memory growth across ten openings, and a correct fallback on the older Android. A failed row keeps the globe behind the flat map on that platform.
+- **Verify:** Evidence with device, OS and build in the status document; no emulator result is reported as a device result.
+
+### TV-1193 - Tell which side of the aircraft to sit on
+**PLANNED** · Med · M · P2 · Depends: TV-1191 · Lanes: shared-domain/flight-window, compose-ui/flight/window
+- **Run:** ui · Needs: vision · Why: new use of the globe camera and new copy about what can be seen.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** From the planned great circle and the departure time, compute the Sun's side and sunrise or sunset moments, and coasts, countries and catalogued sights on the left and right. Reuse `FlightJourneyEngine`, `GlobeCameraState` and the place catalogue. Show it as a preview of the flight and a side camera on the globe.
+- **Accept:** Always labelled as based on the planned route; no claim about clouds, seat or real visibility. Polar, date-line and no-sunset cases tested. Nothing is sent to a provider.
+- **Verify:** `scripts/check.sh shared '*FlightWindow*'`; registered phone capture.
+
+### TV-1194 - Use the globe as a Motion Engine scene
+**PLANNED** · High · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
+- **Run:** ui · Needs: vision · Why: adds a camera-driven scene type to the deterministic Motion contract.
+- **Contract:** [Motion Engine](../architecture/MOTION_ENGINE.md) and [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md#cinematic-camera-and-motion).
+- **Spec:** Wrap `GlobeRenderer.draw` and `GlobeCameraTimeline` in a registered Motion scene for Wrapped and Travel Story (PR #849). The scene receives only redacted facts from TV-534.
+- **Accept:** The same frame number always gives the same picture; personal Wrapped shows country highlights only and no individual personal route. MP4 stays with TV-514, TV-518 and TV-550 to TV-554, and no export claim is made here.
+- **Verify:** Frame hash tests for repeated and out-of-order seeks; `scripts/check.sh composeApp '*MotionGlobe*'`.
+
+### TV-1195 - Show a lifetime of travel on one globe
+**PLANNED** · High · M · P2 · Depends: TV-1191 · Lanes: compose-ui/overview/globe
+- **Run:** ui · Needs: vision · Why: new visual composition of many routes and visited territories.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Visited territories come from the canonical 270-territory footprint and routes from completed flights, merged by airport pair with quiet weight by count. `GlobeScene.visitedKeys` already draws the tint. Entry point is the Overview map; no new endpoint unless existing reads are insufficient.
+- **Accept:** Counts equal Overview for the active country lens; planned flights are excluded; 1,000 routes stay within the frame budget through merging; text equivalent for screen readers.
+- **Verify:** `scripts/check.sh composeApp '*LifetimeGlobe*'`; registered phone and wide captures.
+
+### TV-1196 - Share a private picture of a flight on the globe
+**PLANNED** · Med · S · P3 · Depends: TV-1191 · Lanes: compose-ui/flight/journey-share
+- **Run:** ui · Needs: vision · Why: composes a shareable card from an existing frame.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Render one still offscreen with the current style and camera and hand it to the platform share sheet through the existing card-sharing path. Off by default: flight number, date, exact position and live state. Live sharing with people stays with Live Moments (TV-1050 to TV-1063).
+- **Accept:** Nothing is uploaded or stored on a server; the preview shows exactly what is shared; NASA credit is included when a picture style is used.
+- **Verify:** Compose test of the redaction defaults; registered phone capture.
+
+### TV-1197 - Add a physical relief style and sharper close-ups
+**PLANNED** · Med · M · P3 · Depends: TV-1192 · Lanes: data/globe-imagery, compose-ui/globe/imagery
+- **Run:** ui · Needs: vision · Why: dataset choice, colour and picture quality are judged by eye.
+- **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
+- **Spec:** Add a relief style from a public-domain dataset such as Natural Earth or NASA topography. Bundled pictures are 4096 × 2048, about 10 km per pixel, and look soft in chase and short routes. Qualify regional tiles within the package budget or a documented optional download.
+- **Accept:** Licence, checksum, size and rebuild script recorded; Atlas stays default and fully offline; no paid tile dependency; package growth measured.
+- **Verify:** `python3 scripts/check-data-sources.py`; registered captures of short-haul and chase.
+
 ## R0 - Production readiness, travel intelligence and live moments (TV-1000 reset)
 
 Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release definition and blockers), [design audit](../product/DESIGN_AUDIT_2026-12-19.md), [travel intelligence](../product/TRAVEL_INTELLIGENCE.md), [rating guide v0.4](../research/top-1000/RATING_GUIDE.md), [live moments](../architecture/LIVE_MOMENTS.md), [travel analytics](../architecture/TRAVEL_ANALYTICS.md), [model guide](../agent/MODEL_GUIDE.md). No ticket waits on a manual unblock. A ticket that needs an open PR's files shares that PR's lanes (TV-902 records PR #344's), so the dispatcher holds it until the PR merges or closes. Rating batches depend on TV-1000, which this PR's merge completes: that merge is the calibration approval.

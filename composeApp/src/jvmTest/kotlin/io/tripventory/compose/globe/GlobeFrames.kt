@@ -41,6 +41,8 @@ internal object GlobeFrames {
     val rings by lazy { GlobeRings.build(WorldMapData.visibleRings()) }
     private val regions by lazy { countryLabelRegions(WorldMapData.visibleRings()) }
 
+    val imagery by lazy { kotlinx.coroutines.runBlocking { checkNotNull(GlobeImagery.load()) } }
+
     fun sun(iso: String): GlobeVector =
         GlobeVector.of(FlightJourneyEngine.subsolarPoint(Instant.parse(iso).toEpochMilliseconds()))
 
@@ -68,12 +70,13 @@ internal object GlobeFrames {
     )
 
     fun render(scene: GlobeScene, pose: GlobeCameraPose, viewport: GlobeViewport, density: Float = 1f, shaders: Boolean = true,
-               detail: GlobeDetail = GlobeDetail.FINE, renderer: GlobeRenderer = GlobeRenderer(rings, regions, shaders)): Image {
+               detail: GlobeDetail = GlobeDetail.FINE, renderer: GlobeRenderer = GlobeRenderer(rings, regions, shaders),
+               style: GlobeStyle = GlobeStyle.ATLAS): Image {
         val surface = Surface.makeRasterN32Premul(viewport.size.width.toInt(), viewport.size.height.toInt())
         val d = Density(density, 1f)
         val measurer = TextMeasurer(createFontFamilyResolver(), d, LayoutDirection.Ltr)
         CanvasDrawScope().draw(d, LayoutDirection.Ltr, surface.canvas.asComposeCanvas(), viewport.size) {
-            with(renderer) { draw(viewport.view(pose), scene, globePalette(), detail, measurer, viewport.safe) }
+            with(renderer) { draw(viewport.view(pose), scene, globePalette(), detail, measurer, viewport.safe, style, if (style == GlobeStyle.ATLAS) null else imagery) }
         }
         return surface.makeImageSnapshot()
     }

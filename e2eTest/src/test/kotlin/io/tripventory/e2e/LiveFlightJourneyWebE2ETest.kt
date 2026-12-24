@@ -352,7 +352,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         val header = checkNotNull(page.locator("#flight-journey-top-bar").boundingBox())
         val options = checkNotNull(page.locator("#journey-view").boundingBox())
         val telemetry = checkNotNull(page.locator("#flight-journey-telemetry-pill").boundingBox())
-        val controls = listOf("chase", "follow", "fit-route", "day-night", "cinematic")
+        val controls = listOf("chase", "follow", "fit-route", "style", "day-night", "cinematic")
             .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
         assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")
         assertTrue(controls.all { it.width >= 48 && it.height >= 48 && it.x >= 0 && it.x + it.width <= 360 }, "Every globe control must be a full touch target")
@@ -381,6 +381,18 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         seekReplay(0.6)
         waitForStillGlobe()
         captureEvidence("flight-journey-globe-wide-dark")
+
+        // Pictures load only now; the journey and the camera stay where they were.
+        val style = page.locator("#journey-control-style")
+        style.clickCompose()
+        page.getByLabel("Globe style: Satellite").first().waitFor()
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-satellite-wide-dark")
+        style.clickCompose()
+        page.getByLabel("Globe style: City lights").first().waitFor()
+        style.clickCompose()
+        page.getByLabel("Globe style: Atlas").first().waitFor()
+        waitForStillGlobe()
 
         val box = checkNotNull(page.locator("#flight-journey-map").boundingBox())
         val shot = com.microsoft.playwright.Page.ScreenshotOptions().setClip(box.x, box.y, box.width, box.height)

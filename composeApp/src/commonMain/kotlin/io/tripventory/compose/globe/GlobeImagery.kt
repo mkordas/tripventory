@@ -1,0 +1,77 @@
+package io.tripventory.compose.globe
+
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.resources.readBundledResourceBytes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import kotlin.math.PI
+import kotlin.math.ln
+
+/** How the ground looks. Scene, camera, routes and Sun are the same in every style. */
+internal enum class GlobeStyle {
+    /** Tripventory's own cartography: vector, light, always available. */
+    ATLAS,
+    /** NASA Blue Marble by day; the night side shows city lights. */
+    SATELLITE,
+    /** City lights everywhere, whatever the hour. */
+    NIGHT,
+}
+
+/** Equirectangular pictures of the Earth with their halved copies, because fragment programs get no automatic ones. */
+internal class GlobeImagery(val day: List<ImageBitmap>, val lights: List<ImageBitmap>) {
+
+    companion object {
+        private const val LEVELS = 4
+        private var loaded: GlobeImagery? = null
+
+        /** Loaded only when an imagery style is first chosen, then kept. Null when the device cannot decode it: Atlas stays. */
+        suspend fun load(): GlobeImagery? = loaded ?: try {
+            val day = readBundledResourceBytes("files/globe/blue-marble.webp")
+            val lights = readBundledResourceBytes("files/globe/city-lights.webp")
+            withContext(Dispatchers.Default) {
+                GlobeImagery(levels(day.decodeToImageBitmap()), levels(lightness(lights.decodeToImageBitmap())))
+            }.also { loaded = it }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) {
+            null
+        }
+
+        /** Level of detail at which one texel covers about one screen pixel under the camera. */
+        fun levelOf(view: GlobeView, image: ImageBitmap): Double {
+            val texelsPerRadian = image.width / (2 * PI)
+            val pixelsPerRadian = view.focalPx / view.pose.range
+            return (ln(texelsPerRadian / pixelsPerRadian) / ln(2.0) - 0.25).coerceIn(0.0, LEVELS - 1.0)
+        }
+
+        private fun levels(full: ImageBitmap): List<ImageBitmap> =
+            generateSequence(full) { scaled(it, it.width / 2, it.height / 2, it.config, null) }.take(LEVELS).toList()
+
+        /** One byte per pixel instead of four. */
+        private fun lightness(image: ImageBitmap): ImageBitmap {
+            val toAlpha = ColorMatrix(floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f))
+            return scaled(image, image.width, image.height, ImageBitmapConfig.Alpha8, ColorFilter.colorMatrix(toAlpha))
+        }
+
+        private fun scaled(source: ImageBitmap, width: Int, height: Int, config: ImageBitmapConfig, filter: ColorFilter?): ImageBitmap {
+            val target = ImageBitmap(width, height, config)
+            // Exactly half size with linear sampling averages each block of four.
+            val paint = Paint().apply { colorFilter = filter; filterQuality = FilterQuality.Low; blendMode = BlendMode.Src }
+            Canvas(target).drawImageRect(
+                source, IntOffset.Zero, IntSize(source.width, source.height), IntOffset.Zero, IntSize(width, height), paint,
+            )
+            return target
+        }
+    }
+}
