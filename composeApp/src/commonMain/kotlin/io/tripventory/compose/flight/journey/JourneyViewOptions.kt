@@ -111,7 +111,7 @@ internal fun JourneyViewOptions(
                     }
                 }
             }
-            if (style != GlobeStyle.NIGHT && dayNightAvailable) GlobeControl(JourneyIcons.DayNight,
+            if (style != GlobeStyle.NIGHT && dayNightAvailable) GlobeControl(TripventoryIcons.DayNight,
                 strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
             onPlayFilm?.let { GlobeControl(JourneyGlobeIcons.Film, strings.text(UiTextFlightJourney.CINEMATIC), "journey-control-cinematic", filming, it) }
         }
