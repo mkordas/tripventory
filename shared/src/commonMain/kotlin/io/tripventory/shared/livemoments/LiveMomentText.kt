@@ -16,6 +16,12 @@ object LiveMomentText {
         templatesByLocale: Map<String, Map<String, String>>,
         locale: String,
     ): String? {
+        // A confirmed new-country moment cannot have an impossible ordinal.
+        if (kind == LiveMomentKind.NEW_COUNTRY) {
+            val ordinal = values.ordinal ?: return null
+            val denominator = values.denominator ?: return null
+            if (ordinal <= 0 || ordinal > denominator) return null
+        }
         val resolvedLocale = resolveLocale(locale)
         val templates = templatesByLocale[resolvedLocale] ?: return null
         val text = substitute(templates["live.${kind.name}"], values, resolvedLocale) ?: return null
@@ -28,6 +34,7 @@ object LiveMomentText {
         templatesByLocale: Map<String, Map<String, String>>,
         locale: String,
     ): String? {
+        if (count < 0) return null
         val resolvedLocale = resolveLocale(locale)
         val templates = templatesByLocale[resolvedLocale] ?: return null
         val category = when {
@@ -64,7 +71,7 @@ object LiveMomentText {
         values.localTime?.let { replacements["time"] = it }
         values.ordinal?.let { replacements["ordinal"] = number(it, locale) }
         values.denominator?.let { replacements["denominator"] = number(it, locale) }
-        values.count?.let { replacements["count"] = number(it, locale) }
+        values.count?.takeIf { it >= 0 }?.let { replacements["count"] = number(it, locale) }
         var missing = false
         val text = PLACEHOLDER.replace(template) { match ->
             replacements[match.value.drop(1).dropLast(1)] ?: run {
@@ -97,7 +104,7 @@ object LiveMomentText {
             "fr" -> 8239.toChar().toString()
             else -> "."
         }
-        val whole = kotlin.math.abs(value).toString()
+        val whole = kotlin.math.abs(value.toLong()).toString()
         val grouped = if (whole.length <= 4 && (locale == "es" || locale == "pl")) {
             whole
         } else {

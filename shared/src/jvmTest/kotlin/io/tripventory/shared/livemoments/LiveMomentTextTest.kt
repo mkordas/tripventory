@@ -128,6 +128,29 @@ class LiveMomentTextTest {
     }
 
     @Test
+    fun rejectsImpossibleCountryAndNegativeCountsWithoutInventingText() {
+        val valid = LiveMomentTextValues(placeName = "Portugal", ordinal = 44, denominator = 193)
+        for (locale in LiveMomentText.LOCALES) {
+            for (ordinal in listOf(Int.MIN_VALUE, -1, 0, 194)) {
+                assertNull(LiveMomentText.renderMoment(LiveMomentKind.NEW_COUNTRY, valid.copy(ordinal = ordinal), templates, locale))
+            }
+            assertNull(LiveMomentText.renderMoment(LiveMomentKind.NEW_COUNTRY, valid.copy(denominator = 0), templates, locale))
+            for (count in listOf(Int.MIN_VALUE, -1)) {
+                assertNull(LiveMomentText.renderDigest(count, "Maria", templates, locale))
+                assertNull(LiveMomentText.renderMoment(LiveMomentKind.COLLECTION_MILESTONE, LiveMomentTextValues(placeName = "Collection", count = count), templates, locale))
+            }
+        }
+    }
+
+    @Test
+    fun upcomingCountryDescribesTravelNotVisitCredit() {
+        val values = LiveMomentTextValues(placeName = "Japan")
+        assertEquals("On the way to a new country: Japan", LiveMomentText.renderMoment(LiveMomentKind.UPCOMING_COUNTRY, values, templates, "en"))
+        assertEquals("W drodze do nowego kraju: Japonia", LiveMomentText.renderMoment(LiveMomentKind.UPCOMING_COUNTRY, values.copy(placeName = "Japonia"), templates, "pl"))
+        assertEquals("Przyjazd: Kraków · 10:30", LiveMomentText.renderMoment(LiveMomentKind.ARRIVED_CITY, LiveMomentTextValues(placeName = "Kraków", localTime = "10:30"), templates, "pl"))
+    }
+
+    @Test
     fun unsupportedLocaleFallsBackToEnglish() {
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "xx"))
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "en-US"))
