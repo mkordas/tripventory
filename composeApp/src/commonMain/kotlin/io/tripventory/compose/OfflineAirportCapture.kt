@@ -25,6 +25,8 @@ import io.tripventory.shared.offline.airports.AirportLocalStore
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -54,19 +56,32 @@ internal fun rememberAirportCatalogueRefresh(
     val urgent by rememberUpdatedState(immediateWhenMissing)
     var pending by remember(catalogue, accountNamespace, previewScoped) { mutableStateOf(true) }
     LaunchedEffect(catalogue, accountNamespace, previewScoped) {
-        try {
-            val available = catalogue.isAvailable()
-            if (previewScoped && available) return@LaunchedEffect
-            // Flights can arrive while Overview is loading. Urgency may end the delay early,
-            // but must never cancel and restart a snapshot request already in flight.
-            if (available) delay(AIRPORT_REFRESH_DELAY_MS)
-            else withTimeoutOrNull(AIRPORT_REFRESH_DELAY_MS) { snapshotFlow { urgent }.first { it } }
-            bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { catalogue.refresh() } }
-        } finally {
-            pending = false
-        }
+        catalogue.refreshForSession(previewScoped, snapshotFlow { urgent }) { pending = it }
     }
     return pending
+}
+
+/** Urgency may end the delay early, but never cancels a download as Overview loads saved flights. */
+internal suspend fun AirportOfflineCatalogue.refreshForSession(
+    previewScoped: Boolean, urgency: Flow<Boolean>, pending: (Boolean) -> Unit
+) {
+    try {
+        val available = isAvailable()
+        if (previewScoped && available) return
+        if (available) delay(AIRPORT_REFRESH_DELAY_MS)
+        else withTimeoutOrNull(AIRPORT_REFRESH_DELAY_MS) { urgency.first { it } }
+        while (true) {
+            bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+            if (isAvailable()) return
+            // Offline on startup. Retry only on fresh demand, never in a tight loop.
+            pending(false)
+            urgency.drop(1).first { it }
+            if (isAvailable()) return
+            pending(true)
+        }
+    } finally {
+        pending(false)
+    }
 }
 
 internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =
