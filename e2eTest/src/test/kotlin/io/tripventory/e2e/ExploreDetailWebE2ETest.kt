@@ -1253,9 +1253,12 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
             page.locator("#entity-place-art-ready-ghost").waitFor()
             page.locator("#entity-no-visits").waitFor()
+            // The async sharing row shifts the vertically centered visit button.
+            // Wait for either sharing state before capturing the header and clicking it.
+            page.locator("#entity-setup-live-sharing, #entity-live-capture-bar").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#entity-mark-visited").clickComposeInMainList()
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
