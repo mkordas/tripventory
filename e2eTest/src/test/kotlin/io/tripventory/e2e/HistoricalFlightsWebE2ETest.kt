@@ -140,7 +140,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val flight = UUID.fromString(
             checkNotNull(savedRows.first().getAttribute("id")).removePrefix("flight-item-")
         ).toString()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         val search = page.locator("#airport-search")
         val list = page.locator("#main-scroll-list")
         list.waitFor()
