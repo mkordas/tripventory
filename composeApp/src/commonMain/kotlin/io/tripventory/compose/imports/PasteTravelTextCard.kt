@@ -2,6 +2,10 @@ package io.tripventory.compose.imports
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import io.tripventory.compose.CompactTimeField
@@ -69,8 +73,14 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextDiscovery
+import io.tripventory.compose.UiTextAviation
+import io.tripventory.compose.rememberToday
+import io.tripventory.shared.api.AirportDto
+import kotlinx.coroutines.delay
 import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.localizedTravelMode
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.compose.platformStartVoiceInput
 import io.tripventory.compose.platformStopVoiceInput
 import io.tripventory.compose.platformVoiceInputSupported
@@ -122,8 +132,10 @@ fun PasteTravelTextCard(
             runCatching { api.parseTravelText(request) }
                 .onSuccess { result ->
                     result.transcript?.takeIf { it.isNotBlank() }?.let { heard -> text = if (text.isBlank()) heard else text.trimEnd() + "\n" + heard }
-                    proposals = runCatching { api.stagedProposals() }.getOrDefault(result.proposals)
-                    info = buildString {
+                    // The inbox is newest-first. Keep the legs of a newly parsed journey in travel order.
+                    val inbox = runCatching { api.stagedProposals() }.getOrDefault(proposals)
+                    proposals = (result.proposals + inbox).distinctBy { it.id }
+                    info = if (result.proposals.isNotEmpty() && result.skipped == 0) null else buildString {
                         append(
                             when {
                                 result.proposals.isNotEmpty() -> strings.text(UiTextDiscovery.PASTE_FOUND, result.proposals.size)
@@ -156,12 +168,12 @@ fun PasteTravelTextCard(
     if (!available) return
 
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("paste-travel-text")
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_TITLE else UiTextDiscovery.PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(48.dp).testTag("paste-travel-text-info-button")) {
@@ -172,23 +184,25 @@ fun PasteTravelTextCard(
                 Text(strings.text(UiTextDiscovery.PASTE_INFO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("paste-travel-text-info-note"))
             }
             Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_HINT else UiTextDiscovery.PASTE_HINT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FilterChip(
-                selected = bookingText,
-                onClick = { bookingText = !bookingText },
-                enabled = !busy && !recording,
-                label = { Text(strings.text(UiTextDiscovery.PASTE_BOOKING_MODE)) },
-                modifier = Modifier.testTag("paste-travel-text-booking"),
-            )
+            if (showInfo || bookingText) {
+                FilterChip(
+                    selected = bookingText,
+                    onClick = { bookingText = !bookingText },
+                    enabled = !busy && !recording,
+                    label = { Text(strings.text(UiTextDiscovery.PASTE_BOOKING_MODE), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("paste-travel-text-booking")
+                )
+            }
             OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     isError = text.length > MAX_TEXT,
                     supportingText = { Text("${text.length} / $MAX_TEXT") },
                     label = { Text(strings.text(if (storyMode) UiTextQuickCapture.STORY_INPUT else UiTextDiscovery.PASTE_TEXT_LABEL)) },
-                    minLines = 4,
+                    minLines = 3,
                     // A long text scrolls inside the box instead of growing past the sheet and hiding the buttons.
                     maxLines = 8,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp)
                         .onPreviewKeyEvent { event ->
                             // Ctrl+Enter (Cmd+Enter on Mac) sends the text, like the button.
                             val send = event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)
@@ -200,7 +214,8 @@ fun PasteTravelTextCard(
                 if (voiceSupported) {
                     OutlinedButton(
                         enabled = !busy,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-voice"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("paste-travel-text-voice"),
                         border = BorderStroke(1.dp, if (recording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
                         onClick = {
                             if (!recording) {
@@ -232,16 +247,16 @@ fun PasteTravelTextCard(
                 if (busy) {
                     OutlinedButton(
                         shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-stop"),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("paste-travel-text-stop"),
                         onClick = { job?.cancel() }
                     ) { Text(strings.text(UiTextDiscovery.PASTE_STOP), style = MaterialTheme.typography.labelLarge) }
                 }
                 FilledTonalButton(
                     enabled = canSubmit,
                     shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("paste-travel-text-submit"),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                    modifier = Modifier.testTag("paste-travel-text-submit"),
                     // Pressing the button is the opt-in; the (i) note explains what happens to the text.
                     onClick = { submit() }
                 ) {
@@ -258,29 +273,32 @@ fun PasteTravelTextCard(
             info?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("paste-travel-text-info")) }
 
             proposals.forEach { proposal ->
-                ProposalReviewCard(
-                    proposal = proposal,
-                    strings = strings,
-                    flightLookup = if (lookupAvailable) { origin, destination, date, whole -> api.proposalFlights(proposal.id, origin, destination, date, whole) } else null,
-                    onDismiss = {
-                        scope.launch {
-                            runCatching { api.dismissProposal(proposal.id) }
-                                .onSuccess { proposals = proposals.filterNot { it.id == proposal.id }; onMessage(strings.text(UiTextDiscovery.PROPOSAL_DISMISSED)) }
-                                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
+                androidx.compose.runtime.key(proposal.id) {
+                    ProposalReviewCard(
+                        api = api,
+                        proposal = proposal,
+                        strings = strings,
+                        flightLookup = if (lookupAvailable) { origin, destination, date, whole -> api.proposalFlights(proposal.id, origin, destination, date, whole) } else null,
+                        onDismiss = {
+                            scope.launch {
+                                runCatching { api.dismissProposal(proposal.id) }
+                                    .onSuccess { proposals = proposals.filterNot { it.id == proposal.id }; onMessage(strings.text(UiTextDiscovery.PROPOSAL_DISMISSED)) }
+                                    .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
+                            }
+                        },
+                        onConfirm = { request ->
+                            scope.launch {
+                                runCatching { api.confirmProposal(proposal.id, request) }
+                                    .onSuccess {
+                                        proposals = proposals.filterNot { it.id == proposal.id }
+                                        onMessage(strings.text(UiTextDiscovery.PROPOSAL_CONFIRMED))
+                                        onAdded()
+                                    }
+                                    .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
+                            }
                         }
-                    },
-                    onConfirm = { request ->
-                        scope.launch {
-                            runCatching { api.confirmProposal(proposal.id, request) }
-                                .onSuccess {
-                                    proposals = proposals.filterNot { it.id == proposal.id }
-                                    onMessage(strings.text(UiTextDiscovery.PROPOSAL_CONFIRMED))
-                                    onAdded()
-                                }
-                                .onFailure { onError(userFacingError(it, strings.text(UiTextDiscovery.PROPOSAL_FAILED)).message) }
-                        }
-                    }
-                )
+                    )
+                }
             }
         }
     }
@@ -289,6 +307,7 @@ fun PasteTravelTextCard(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ProposalReviewCard(
+    api: FlightApi,
     proposal: StagedProposalDto,
     strings: UiStrings,
     flightLookup: (suspend (String?, String?, String?, Boolean) -> List<io.tripventory.shared.api.FlightCandidateDto>)?,
@@ -307,8 +326,9 @@ private fun ProposalReviewCard(
     fun chosenTarget(index: Int): String? = eligibleEquivalents[index]?.let {
         if (index in townOnly) it.cityGeoEntityId else it.attractionGeoEntityId
     }
-    var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id) }
-    var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id) }
+    var searchedAirport by remember(proposal.id) { mutableStateOf<AirportDto?>(null) }
+    var originId by remember(proposal.id) { mutableStateOf(proposal.originOptions.firstOrNull()?.id.takeUnless { proposal.chooseOrigin }) }
+    var destinationId by remember(proposal.id) { mutableStateOf(proposal.destinationOptions.firstOrNull()?.id.takeUnless { proposal.chooseDestination }) }
     var departureTime by remember(proposal.id) { mutableStateOf(proposal.departureClock.orEmpty()) }
     var arrivalTime by remember(proposal.id) { mutableStateOf(proposal.arrivalClock.orEmpty()) }
     var flightNumber by remember(proposal.id) { mutableStateOf(proposal.flightNumber.orEmpty()) }
@@ -326,16 +346,36 @@ private fun ProposalReviewCard(
         proposal.dayUnknown -> picked.startsWith(monthPrefix)
         else -> true
     }
-    val timesOk = !proposal.needsTimes || (departureTime.isNotBlank() && arrivalTime.isNotBlank())
-    val originCode = proposal.originOptions.firstOrNull { it.id == originId }?.code ?: proposal.placeLabels.getOrElse(0) { "" }
-    val destinationCode = proposal.destinationOptions.firstOrNull { it.id == destinationId }?.code ?: proposal.placeLabels.getOrElse(1) { "" }
-    val title = if (isFlight) strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, originCode, destinationCode)
-    else strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    val routeOk = (!proposal.chooseOrigin || originId != null) && (!proposal.chooseDestination || destinationId != null) &&
+        (originId == null || originId != destinationId)
+    var pickedSchedule by remember(proposal.id) { mutableStateOf(false) }
+    fun clearSchedule() {
+        if (!pickedSchedule) return
+        pickedSchedule = false
+        arrivalDate = null
+        departureTime = proposal.departureClock.orEmpty()
+        arrivalTime = proposal.arrivalClock.orEmpty()
+        flightNumber = proposal.flightNumber.orEmpty()
+    }
+    val today = rememberToday().toString()
+    val timesOk = validProposalTimes(proposal.needsTimes, picked.takeIf { needsDate && dateOk }, today, departureTime, arrivalTime)
+    val originCode = if (proposal.searchOrigin) searchedAirport?.iataCode ?: "…"
+        else proposal.originOptions.firstOrNull { it.id == originId }?.code ?: proposal.placeLabels.getOrElse(0) { "" }
+    val destinationCode = if (proposal.searchDestination) searchedAirport?.iataCode ?: "…"
+        else proposal.destinationOptions.firstOrNull { it.id == destinationId }?.code ?: proposal.placeLabels.lastOrNull().orEmpty()
+    val title = when (proposal.type) {
+        "FLIGHT_PROPOSAL" -> strings.text(UiTextDiscovery.PROPOSAL_FLIGHT, originCode, destinationCode)
+        "TRIP_PROPOSAL" -> {
+            val route = proposal.placeLabels.joinToString(" → ")
+            proposal.travelMode?.let { localizedTravelMode(strings, TravelMode.fromApi(it)) + " · " + route } ?: route
+        }
+        else -> strings.text(UiTextDiscovery.PROPOSAL_VISIT, proposal.placeLabels.getOrElse(0) { "" })
+    }
     val months = strings.text(UiTextDiscovery.PROPOSAL_MONTHS).split(',')
     fun monthName(month: String) = months.getOrNull((month.toIntOrNull() ?: 0) - 1)?.trim().orEmpty()
     val dates = when {
         proposal.dateUnknown && proposal.knownYear != null -> proposal.knownYear.toString()
-        proposal.dateUnknown || proposal.datePrecision == "UNKNOWN" || (!isFlight && proposal.startsOn == null) -> strings.text(UiTextDiscovery.PROPOSAL_DATE_UNKNOWN)
+        proposal.dateUnknown || proposal.datePrecision == "UNKNOWN" -> ""
         // Placeholders are not facts: show only what the text actually stated, with the month spelled out.
         proposal.yearUnknown -> proposal.startsOn?.let { "${it.substring(8, 10).trimStart('0')} ${monthName(it.substring(5, 7))}" }.orEmpty()
         proposal.dayUnknown || proposal.datePrecision == "MONTH" -> "${monthName(monthPrefix.drop(5))} ${monthPrefix.take(4)}"
@@ -348,9 +388,15 @@ private fun ProposalReviewCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth().testTag("travel-proposal-${proposal.id}")
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(dates, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(title, Modifier.padding(end = 8.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                if (dates.isNotEmpty() && picked.isBlank()) Text(dates, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             eligibleEquivalents.entries.sortedBy { it.key }.forEach { (index, equivalent) ->
                 io.tripventory.compose.story.CityEquivalentBanner(
                     cityName = proposal.placeLabels.getOrElse(index) { equivalent.cityName },
@@ -364,29 +410,48 @@ private fun ProposalReviewCard(
                 Text(strings.text(UiTextDiscovery.PROPOSAL_OVERLAP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
             if (isFlight) {
-                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_FROM), proposal.originOptions, originId) { originId = it }
-                RouteEnd(strings.text(UiTextDiscovery.PROPOSAL_TO), proposal.destinationOptions, destinationId) { destinationId = it }
+                if (proposal.searchOrigin) {
+                    MissingAirport(api, strings, strings.text(UiTextDiscovery.PROPOSAL_FROM), searchedAirport) {
+                        clearSchedule()
+                        searchedAirport = it
+                        originId = it?.geoEntityId
+                    }
+                } else RouteEnd(strings, strings.text(UiTextDiscovery.PROPOSAL_FROM), proposal.originOptions, originId, proposal.chooseOrigin) {
+                    if (originId != it) clearSchedule()
+                    originId = it
+                }
+                if (proposal.searchDestination) {
+                    MissingAirport(api, strings, strings.text(UiTextDiscovery.PROPOSAL_TO), searchedAirport) {
+                        clearSchedule()
+                        searchedAirport = it
+                        destinationId = it?.geoEntityId
+                    }
+                } else RouteEnd(strings, strings.text(UiTextDiscovery.PROPOSAL_TO), proposal.destinationOptions, destinationId, proposal.chooseDestination) {
+                    if (destinationId != it) clearSchedule()
+                    destinationId = it
+                }
                 if (needsDate) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            strings.text(when { proposal.yearUnknown -> UiTextDiscovery.PROPOSAL_YEAR_ASK; proposal.dayUnknown -> UiTextDiscovery.PROPOSAL_DAY_ASK; else -> UiTextDiscovery.PROPOSAL_DATE_ASK }),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary
+                        StepDateField(
+                            picked, { if (picked != it) clearSchedule(); picked = it },
+                            strings.text(UiTextDiscovery.PROPOSAL_DATE), "travel-proposal-date",
+                            allowFuture = true, optional = false, compact = true
                         )
-                        StepDateField(picked, { picked = it }, strings.text(UiTextDiscovery.PROPOSAL_DATE), "travel-proposal-date", allowFuture = true, optional = false)
                         if (picked.isNotBlank() && !dateOk) {
                             Text(strings.text(UiTextDiscovery.PROPOSAL_DATE_MISMATCH), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
-                if (flightLookup != null) {
+                if (flightLookup != null && routeOk && dateOk) {
                     ProposalFlightPicker(
                         proposalId = proposal.id,
                         strings = strings,
-                        dateReady = !needsDate || (picked.isNotBlank() && dateOk),
-                        selectedNumber = flightNumber,
+                        hasAlternatives = proposal.originOptions.hasOtherAirport(originId, proposal.chooseOrigin) ||
+                            proposal.destinationOptions.hasOtherAirport(destinationId, proposal.chooseDestination),
                         queryKey = "$originId|$destinationId|${picked.takeIf { needsDate }}",
                         lookup = { whole -> flightLookup(originId, destinationId, picked.takeIf { needsDate }, whole) },
                         onPick = { flight ->
+                            pickedSchedule = true
                             flightNumber = flight.flightNumber
                             departureTime = flight.departureClock()
                             arrivalTime = flight.arrivalClock()
@@ -396,7 +461,7 @@ private fun ProposalReviewCard(
                         }
                     )
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LabelledCell(strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME)) {
                         CompactTimeField(departureTime, strings.text(UiTextDiscovery.PROPOSAL_DEPARTURE_TIME), "travel-proposal-departure-time", false) { departureTime = it; arrivalDate = null }
                     }
@@ -407,11 +472,10 @@ private fun ProposalReviewCard(
                         CompactTextPill(flightNumber, { flightNumber = it.filter(Char::isLetterOrDigit).take(8).uppercase() }, "LO282", 96.dp, "travel-proposal-flight-number")
                     }
                 }
-                Text(
-                    strings.text(if (proposal.needsTimes) UiTextDiscovery.PROPOSAL_NEEDS_TIMES else UiTextDiscovery.PROPOSAL_OPTIONAL_HINT),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (proposal.needsTimes && !timesOk) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (!timesOk) {
+                    Text(strings.text(UiTextDiscovery.PROPOSAL_NEEDS_TIMES), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error)
+                }
             }
             when (proposal.passengerNameVerdict) {
                 "MATCH" -> Text(
@@ -425,13 +489,6 @@ private fun ProposalReviewCard(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.testTag("travel-proposal-passenger-other")
                 )
-                null, "NO_NAME" -> if (proposal.needsPassengerNameConfirmation) {
-                    Text(
-                        strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_UNKNOWN),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag("travel-proposal-passenger-unknown")
-                    )
-                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val passengerMatches: Boolean? = when {
@@ -442,8 +499,8 @@ private fun ProposalReviewCard(
                 fun confirm(passenger: Boolean?) = onConfirm(
                     ConfirmProposalRequestDto(
                         passengerNameMatches = passenger,
-                        originAirportId = originId.takeIf { isFlight && it != proposal.originOptions.firstOrNull()?.id },
-                        destinationAirportId = destinationId.takeIf { isFlight && it != proposal.destinationOptions.firstOrNull()?.id },
+                        originAirportId = originId.takeIf { isFlight && (proposal.chooseOrigin || it != proposal.originOptions.firstOrNull()?.id) },
+                        destinationAirportId = destinationId.takeIf { isFlight && (proposal.chooseDestination || it != proposal.destinationOptions.firstOrNull()?.id) },
                         departureTime = departureTime.takeIf { isFlight && it.isNotBlank() },
                         arrivalTime = arrivalTime.takeIf { isFlight && it.isNotBlank() },
                         flightNumber = flightNumber.takeIf { isFlight && it != proposal.flightNumber.orEmpty() },
@@ -458,13 +515,15 @@ private fun ProposalReviewCard(
                 )
                 if (proposal.needsPassengerNameConfirmation) {
                     Button(
-                        enabled = timesOk && dateOk,
+                        enabled = timesOk && dateOk && routeOk,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("travel-proposal-passenger-yes"),
                         onClick = { confirm(true) }
                     ) { Text(strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_YES)) }
                 } else {
                     Button(
-                        enabled = timesOk && dateOk,
+                        enabled = timesOk && dateOk && routeOk,
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                         modifier = Modifier.testTag("travel-proposal-confirm"),
                         onClick = { confirm(passengerMatches) }
                     ) { Text(strings.text(UiTextDiscovery.PROPOSAL_CONFIRM)) }
@@ -517,12 +576,112 @@ private fun CompactTextPill(
     }
 }
 
-/** One end of the route: the proposed airport and its siblings in the same city as small code chips, with the chosen name below. */
+@Composable
+private fun MissingAirport(
+    api: FlightApi,
+    strings: UiStrings,
+    label: String,
+    selected: AirportDto?,
+    onSelect: (AirportDto?) -> Unit
+) {
+    val focus = LocalFocusManager.current
+    if (selected != null) {
+        TextButton(onClick = { focus.clearFocus(); onSelect(null) }) {
+            Text("$label · ${selected.iataCode} · ${selected.name} ▾", style = MaterialTheme.typography.labelMedium)
+        }
+        return
+    }
+    var query by remember { mutableStateOf("") }
+    val term = query.trim()
+    var matches by remember(term) { mutableStateOf<List<AirportDto>?>(null) }
+    var failed by remember(term) { mutableStateOf(false) }
+    LaunchedEffect(term) {
+        if (term.length < 2) return@LaunchedEffect
+        delay(220)
+        try {
+            matches = api.searchAirports(term).filter { !it.iataCode.isNullOrBlank() && it.lifecycleStatus == "ACTIVE" }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            failed = true
+        }
+    }
+    OutlinedTextField(
+        value = query, onValueChange = { query = it.take(100) }, singleLine = true,
+        label = { Text(label) }, placeholder = { Text(strings.text(UiTextAviation.AIRPORT_SEARCH)) },
+        modifier = Modifier.fillMaxWidth().testTag("travel-proposal-airport-search")
+    )
+    when {
+        failed -> Text(strings.text(UiText.GENERIC_ERROR), color = MaterialTheme.colorScheme.error)
+        term.length < 2 -> Unit
+        matches == null -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        matches.isNullOrEmpty() -> Text(strings.text(UiTextAviation.AIRPORT_SEARCH_EMPTY), style = MaterialTheme.typography.bodySmall)
+        else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = 192.dp)) {
+            items(matches.orEmpty(), key = { it.geoEntityId }) { airport ->
+                TextButton(
+                    onClick = { focus.clearFocus(); onSelect(airport) },
+                    modifier = Modifier.fillMaxWidth().testTag("travel-proposal-search-${airport.iataCode}")
+                ) {
+                    Text("${airport.iataCode} · ${airport.name}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Country choices need names alongside codes. City alternatives fit in a row of chips. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RouteEnd(label: String, options: List<AirportOptionDto>, selectedId: String?, onSelect: (String) -> Unit) {
+private fun RouteEnd(
+    strings: UiStrings,
+    label: String,
+    options: List<AirportOptionDto>,
+    selectedId: String?,
+    country: Boolean,
+    onSelect: (String) -> Unit
+) {
     if (options.isEmpty()) return
-    val selected = options.firstOrNull { it.id == selectedId } ?: options.first()
+    val selected = options.firstOrNull { it.id == selectedId }
+    if (country) {
+        var expanded by remember(options) { mutableStateOf(selected == null) }
+        val focus = LocalFocusManager.current
+        Column {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (selected == null) {
+                    Text(
+                        "${strings.text(UiTextDiscovery.PROPOSAL_CHOOSE_AIRPORT)} · ${options.size}",
+                        Modifier.padding(start = 12.dp), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else {
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Text("${selected.code} · ${selected.name}  ${if (expanded) "▴" else "▾"}", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            if (expanded) {
+                LazyColumn(
+                    Modifier.fillMaxWidth().heightIn(max = 216.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp))
+                ) {
+                    items(options, key = { it.id }) { option ->
+                        Row(
+                            Modifier.fillMaxWidth().testTag("travel-proposal-airport-${option.code}")
+                                .clickable { focus.clearFocus(); onSelect(option.id); expanded = false }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(option.code, Modifier.width(48.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(option.name, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+    if (selected == null) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(44.dp))
@@ -533,7 +692,7 @@ private fun RouteEnd(label: String, options: List<AirportOptionDto>, selectedId:
                     FilterChip(
                         selected = option.id == selected.id,
                         onClick = { onSelect(option.id) },
-                        label = { Text(option.code) },
+                        label = { Text(option.code, style = MaterialTheme.typography.labelMedium) },
                         modifier = Modifier.testTag("travel-proposal-airport-${option.code}")
                     )
                 }

@@ -29,9 +29,11 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
                     entry.setAttribute(i === 0 ? 'aria-checked' : 'aria-pressed', 'true');
                     entry.textContent = 'sensitive-text';
                 }
-                nested.insertAdjacentHTML('beforeend', '<div id="personal-records-data-settled"></div>' +
+                const fixture = document.createElement('template');
+                fixture.innerHTML = '<div id="personal-records-data-settled"></div>' +
                     '<button id="record-observed-lowest-focused">sensitive-record</button>' +
-                    '<button id="record-private-account-focused">sensitive-record</button>');
+                    '<button id="record-private-account-focused">sensitive-record</button>';
+                nested.appendChild(fixture.content);
                 nested.querySelector('#explore-facet-search').focus();
             </script>
             """.trimIndent(),

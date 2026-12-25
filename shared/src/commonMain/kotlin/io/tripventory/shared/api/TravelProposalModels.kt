@@ -57,7 +57,14 @@ data class StagedProposalDto(
     val passengerNameVerdict: String? = null,
     val overlappingActivityIds: List<String> = emptyList(),
     /** Reviewed exact city-to-attraction choices keyed by immutable source stop ordinal (zero-based). */
-    val cityEquivalents: Map<Int, CityEquivalentDto> = emptyMap()
+    val cityEquivalents: Map<Int, CityEquivalentDto> = emptyMap(),
+    /** Country-only endpoints need an explicit airport choice. */
+    val chooseOrigin: Boolean = false,
+    val chooseDestination: Boolean = false,
+    val travelMode: String? = null,
+    /** No place was given for this endpoint. Ask for an airport without assuming a home city. */
+    val searchOrigin: Boolean = false,
+    val searchDestination: Boolean = false
 )
 
 @Serializable
@@ -96,7 +103,7 @@ data class ConfirmProposalRequestDto(
 
 /** An airport the user can pick for one end of a proposed flight. */
 @Serializable
-data class AirportOptionDto(val id: String, val code: String, val name: String)
+data class AirportOptionDto(val id: String, val code: String, val name: String, val cityId: String? = null)
 
 @Serializable
 data class ProposalConfirmedDto(val activityId: String)
