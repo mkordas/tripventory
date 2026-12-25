@@ -475,17 +475,7 @@ internal fun AppRouteHost(
                             }
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    strings.text(UiText.APP_TAGLINE),
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
