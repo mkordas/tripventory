@@ -1558,6 +1558,7 @@ echo 'OK capability-first and reservation reconciliation tests passed'
 (
   recovery="$tmp/closed-recovery"
   mkdir -p "$recovery/bin" "$recovery/work/scripts" "$recovery/work/docs/implementation/status" "$recovery/work/docs/agent"
+  recovery="$(cd "$recovery" && pwd -P)"
   git init -q --bare --initial-branch=main "$recovery/origin"
   cd "$recovery/work"
   git init -q --initial-branch=main
