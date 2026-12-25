@@ -1,12 +1,16 @@
 package io.tripventory.shared.flight.preview
 
 import io.tripventory.shared.explore.ExplorePlace
-import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.UnescoKind
 import kotlinx.datetime.Instant
 import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.roundToLong
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 enum class WindowAdviceVerdict { FIRM, LIKELY, DEPENDS, COMPARABLE, NO_SIGHTS }
 
@@ -25,6 +29,8 @@ data class WindowAdviceSight(
     val place: ExplorePlace,
     val pass: PreviewEncounter,
     val approximatePassUtc: Instant?,
+    /** Global fraction over the known route parts, also for the optional solar check. */
+    val distanceFraction: Double,
 )
 
 data class WindowAdviceResult(
@@ -46,33 +52,36 @@ internal data class WindowAdviceScores(
     val movedRight: WindowSideScores,
 )
 
+/**
+ * Advice for the canonical closest passes. The optional daylight resolver receives
+ * the actual matched sight and its global route fraction, so TV-1208 can evaluate
+ * the Sun at that point. With no valid UTC bounds the resolver is not invoked.
+ * A null result is unknown, never darkness.
+ */
 fun windowAdvice(
     input: PreviewInput,
     encounters: List<PreviewEncounter>,
     placesById: Map<String, ExplorePlace>,
-    inDaylight: ((PreviewEncounter) -> Boolean)? = null,
+    inDaylight: ((WindowAdviceSight) -> Boolean?)? = null,
 ): WindowAdviceResult {
-    val route = RouteGeometry(input)
-    val evaluated = encounters
-        .mapNotNull { encounter ->
-            val place = placesById[encounter.pass.placeId] ?: return@mapNotNull null
-            EvaluatedSight(place, encounter, route, inDaylight)
-        }
-        .filter { it.encounter.pass.isInterior }
-
-    val daylight = evaluated.filter { it.isDaylight }
-    val dark = evaluated.filterNot { it.isDaylight }
-    val below = daylight.filter { it.distanceMeters < MINIMUM_SIDE_METERS }
+    val evaluated = evaluateSights(input, encounters, placesById, inDaylight)
+    // Unknown daylight is not darkness. Preserve the no-clock advice model for
+    // unknown sights, but never claim all relevant daylight is known.
+    val daylight = evaluated.filter { it.inDaylight != false }
+    val dark = evaluated.filter { it.isEligible && it.inDaylight == false }
+    val below = evaluated.filter { it.distanceMeters < MINIMUM_SIDE_METERS }
+    val daylightKnown = input.utcBounds != null && inDaylight != null &&
+        evaluated.filter { it.canContributeUnderAnyShift }.all { it.inDaylight != null }
     val left = daylight
         .filter { it.isEligible && it.side == WindowAdviceSide.LEFT }
         .sortedWith(sightOrder)
-        .map { it.toResult() }
+        .map { it.sight }
     val right = daylight
         .filter { it.isEligible && it.side == WindowAdviceSide.RIGHT }
         .sortedWith(sightOrder)
-        .map { it.toResult() }
+        .map { it.sight }
 
-    val scores = windowAdviceScores(input, encounters, placesById, inDaylight)
+    val scores = windowAdviceScores(evaluated)
     val largerScore = maxOf(scores.nominal.left, scores.nominal.right)
     val gap = largerScore - minOf(scores.nominal.left, scores.nominal.right)
     val side = when {
@@ -87,14 +96,14 @@ fun windowAdvice(
             side = WindowAdviceSide.NONE,
             leftSights = emptyList(),
             rightSights = emptyList(),
-            belowSights = below.sortedWith(sightOrder).map { it.toResult() },
-            darkSights = dark.sortedWith(sightOrder).map { it.toResult() },
-            reason = if (dark.isNotEmpty() && inDaylight != null) {
+            belowSights = below.sortedWith(sightOrder).map { it.sight },
+            darkSights = dark.sortedWith(sightOrder).map { it.sight },
+            reason = if (dark.isNotEmpty() && input.utcBounds != null) {
                 WindowAdviceReason.KNOWN_SIGHTS_IN_DARKNESS
             } else {
                 WindowAdviceReason.NO_KNOWN_SIGHTS
             },
-            daylightKnown = inDaylight != null,
+            daylightKnown = daylightKnown,
         )
     }
 
@@ -123,10 +132,10 @@ fun windowAdvice(
         side = side,
         leftSights = left,
         rightSights = right,
-        belowSights = below.sortedWith(sightOrder).map { it.toResult() },
-        darkSights = dark.sortedWith(sightOrder).map { it.toResult() },
+        belowSights = below.sortedWith(sightOrder).map { it.sight },
+        darkSights = dark.sortedWith(sightOrder).map { it.sight },
         reason = reason,
-        daylightKnown = inDaylight != null,
+        daylightKnown = daylightKnown,
     )
 }
 
@@ -134,23 +143,52 @@ internal fun windowAdviceScores(
     input: PreviewInput,
     encounters: List<PreviewEncounter>,
     placesById: Map<String, ExplorePlace>,
-    inDaylight: ((PreviewEncounter) -> Boolean)? = null,
+    inDaylight: ((WindowAdviceSight) -> Boolean?)? = null,
 ): WindowAdviceScores {
+    return windowAdviceScores(evaluateSights(input, encounters, placesById, inDaylight))
+}
+
+private fun evaluateSights(
+    input: PreviewInput,
+    encounters: List<PreviewEncounter>,
+    placesById: Map<String, ExplorePlace>,
+    inDaylight: ((WindowAdviceSight) -> Boolean?)?,
+): List<EvaluatedSight> {
     val route = RouteGeometry(input)
+    return encounters.mapNotNull { encounter ->
+        if (!encounter.pass.isInterior) return@mapNotNull null
+        val place = placesById[encounter.pass.placeId] ?: return@mapNotNull null
+        val along = route.distanceFromStart(encounter)
+        val fraction = route.distanceFraction(along)
+        val range = min(catalogueRangeMeters(place), Geodesic.horizonMeters(route.assumedHeightMeters(along)))
+        val distance = encounter.pass.distanceMeters
+        val sight = WindowAdviceSight(place, encounter, route.approximatePassUtc(fraction), fraction)
+        EvaluatedSight(
+            sight = sight,
+            distanceAlongRouteMeters = along,
+            inDaylight = if (input.utcBounds != null) inDaylight?.invoke(sight) else null,
+            side = if (encounter.pass.sideOffsetMeters < 0.0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT,
+            sideOffsetMeters = encounter.pass.sideOffsetMeters,
+            distanceMeters = distance,
+            effectiveRangeMeters = range,
+            score = if (range > 0.0) place.weight * (1.0 - distance / range) else 0.0,
+        )
+    }
+}
+
+private fun windowAdviceScores(evaluated: List<EvaluatedSight>): WindowAdviceScores {
     val sight = { shiftMeters: Double ->
-        encounters.mapNotNull { encounter ->
-            val place = placesById[encounter.pass.placeId] ?: return@mapNotNull null
-            val evaluated = EvaluatedSight(place, encounter, route, inDaylight)
-            if (!evaluated.encounter.pass.isInterior || !evaluated.isDaylight) return@mapNotNull null
-            val offset = evaluated.encounter.pass.sideOffsetMeters + shiftMeters
-            val distance = offset.absoluteMeters
-            val range = evaluated.effectiveRangeMeters
-            if (distance < MINIMUM_SIDE_METERS || distance >= range) return@mapNotNull null
-            evaluated.copy(
+        evaluated.mapNotNull { sight ->
+            if (sight.inDaylight == false) return@mapNotNull null
+            val offset = sight.sideOffsetMeters + shiftMeters
+            val distance = if (shiftMeters == 0.0) sight.distanceMeters else sight.distanceAtOffset(offset)
+            val range = sight.effectiveRangeMeters
+            if (offset.absoluteMeters < MINIMUM_SIDE_METERS || distance >= range) return@mapNotNull null
+            sight.copy(
                 sideOffsetMeters = offset,
                 side = if (offset < 0.0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT,
                 distanceMeters = distance,
-                score = evaluated.place.weight * (1.0 - distance / evaluated.effectiveRangeMeters),
+                score = sight.sight.place.weight * (1.0 - distance / range),
             )
         }
     }
@@ -183,8 +221,8 @@ private fun movedRouteReversesSide(scores: WindowSideScores, side: WindowAdviceS
 }
 
 private val sightOrder = compareByDescending<EvaluatedSight> { it.score }
-    .thenBy { it.encounter.pass.distanceAlongMeters }
-    .thenBy { it.place.id }
+    .thenBy { it.distanceAlongRouteMeters }
+    .thenBy { it.sight.place.id }
 
 private const val MINIMUM_SIDE_METERS = 10_000.0
 private const val MOVE_METERS = 10_000.0
@@ -195,50 +233,43 @@ private const val MAXIMUM_ASSUMED_HEIGHT_METERS = 10_500.0
 private const val HEIGHT_FRACTION = 0.05
 
 private data class EvaluatedSight(
-    val place: ExplorePlace,
-    val encounter: PreviewEncounter,
-    val route: RouteGeometry,
-    val isDaylight: Boolean,
+    val sight: WindowAdviceSight,
+    val distanceAlongRouteMeters: Double,
+    val inDaylight: Boolean?,
     val side: WindowAdviceSide,
     val sideOffsetMeters: Double,
     val distanceMeters: Double,
-    val assumedHeightMeters: Double,
     val effectiveRangeMeters: Double,
     val score: Double,
 ) {
-    constructor(
-        place: ExplorePlace,
-        encounter: PreviewEncounter,
-        route: RouteGeometry,
-        inDaylight: ((PreviewEncounter) -> Boolean)?,
-    ) : this(
-        place = place,
-        encounter = encounter,
-        route = route,
-        isDaylight = inDaylight?.invoke(encounter) ?: true,
-        side = if (encounter.pass.sideOffsetMeters < 0.0) {
-            WindowAdviceSide.LEFT
-        } else {
-            WindowAdviceSide.RIGHT
-        },
-        sideOffsetMeters = encounter.pass.sideOffsetMeters,
-        distanceMeters = encounter.pass.sideOffsetMeters.absoluteMeters,
-        assumedHeightMeters = route.assumedHeightMeters(encounter),
-        effectiveRangeMeters = min(catalogueRangeMeters(place), Geodesic.horizonMeters(route.assumedHeightMeters(encounter))),
-        score = place.weight * (1.0 - encounter.pass.sideOffsetMeters.absoluteMeters / min(
-            catalogueRangeMeters(place),
-            Geodesic.horizonMeters(route.assumedHeightMeters(encounter)),
-        )),
-    )
-
     val isEligible: Boolean
-        get() = distanceMeters >= MINIMUM_SIDE_METERS && distanceMeters < effectiveRangeMeters
+        get() = eligibleDistance(sideOffsetMeters, distanceMeters)
 
-    fun toResult(): WindowAdviceSight = WindowAdviceSight(
-        place = place,
-        pass = encounter,
-        approximatePassUtc = route.approximatePassUtc(encounter),
-    )
+    val canContributeUnderAnyShift: Boolean
+        get() = isEligible ||
+            eligibleDistance(sideOffsetMeters + MOVE_METERS, distanceAtOffset(sideOffsetMeters + MOVE_METERS)) ||
+            eligibleDistance(sideOffsetMeters - MOVE_METERS, distanceAtOffset(sideOffsetMeters - MOVE_METERS))
+
+    private fun eligibleDistance(offset: Double, distance: Double): Boolean =
+        abs(offset) >= MINIMUM_SIDE_METERS && distance < effectiveRangeMeters
+
+    /**
+     * The sensitivity model shifts the local course laterally, not the sight.
+     * Preserve the non-lateral component at an internal route turn. The
+     * spherical right-triangle identity hav(d) = hav(cross) + cos(cross) × hav(along)
+     * avoids inaccurate subtraction of near-one cosines for short distances.
+     */
+    fun distanceAtOffset(offset: Double): Double {
+        val radius = Geodesic.EARTH_RADIUS_M
+        val cross = sideOffsetMeters.absoluteMeters / radius
+        val total = distanceMeters / radius
+        val alongHav = ((haversine(total) - haversine(cross)) / cos(cross)).coerceAtLeast(0.0)
+        val movedCross = offset.absoluteMeters / radius
+        val movedHav = (haversine(movedCross) + cos(movedCross) * alongHav).coerceIn(0.0, 1.0)
+        return 2.0 * radius * asin(sqrt(movedHav))
+    }
+
+    private fun haversine(angle: Double): Double = sin(angle / 2.0).let { it * it }
 }
 
 private fun catalogueRangeMeters(place: ExplorePlace): Double = when {
@@ -275,22 +306,21 @@ private class RouteGeometry(private val input: PreviewInput) {
         totalDistanceMeters = cumulative
     }
 
-    fun assumedHeightMeters(encounter: PreviewEncounter): Double {
-        val distanceFromStart = distanceFromStart(encounter)
-        val distanceToNearestAirport = min(distanceFromStart, totalDistanceMeters - distanceFromStart)
+    fun assumedHeightMeters(distanceFromStart: Double): Double {
+        val distanceToNearestAirport = min(distanceFromStart, totalDistanceMeters - distanceFromStart).coerceAtLeast(0.0)
         return min(MAXIMUM_ASSUMED_HEIGHT_METERS, HEIGHT_FRACTION * distanceToNearestAirport)
     }
 
-    fun approximatePassUtc(encounter: PreviewEncounter): Instant? {
+    fun distanceFraction(distanceFromStart: Double): Double =
+        if (totalDistanceMeters <= 0.0) 0.0 else (distanceFromStart / totalDistanceMeters).coerceIn(0.0, 1.0)
+
+    fun approximatePassUtc(fraction: Double): Instant? {
         val bounds = input.utcBounds ?: return null
-        if (totalDistanceMeters <= 0.0) return bounds.departureUtc
-        val fraction = (distanceFromStart(encounter) / totalDistanceMeters).coerceIn(0.0, 1.0)
         val departureMs = bounds.departureUtc.toEpochMilliseconds()
         val arrivalMs = bounds.arrivalUtc.toEpochMilliseconds()
-        return Instant.fromEpochMilliseconds(departureMs + ((arrivalMs - departureMs) * fraction).toLong())
+        return Instant.fromEpochMilliseconds(departureMs + ((arrivalMs - departureMs) * fraction).roundToLong())
     }
 
-    private fun distanceFromStart(encounter: PreviewEncounter): Double =
-        (partStartDistances.getOrNull(encounter.pathPartIndex) ?: 0.0) +
-            encounter.pass.distanceAlongMeters
+    fun distanceFromStart(encounter: PreviewEncounter): Double =
+        partStartDistances[encounter.pathPartIndex] + encounter.pass.distanceAlongMeters
 }

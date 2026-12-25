@@ -4,11 +4,16 @@ import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.PassHit
 import io.tripventory.shared.explore.UnescoKind
+import io.tripventory.shared.explore.isSunUp
 import kotlinx.datetime.Instant
+import kotlin.math.PI
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WindowAdviceTest {
@@ -41,7 +46,11 @@ class WindowAdviceTest {
         assertTrue(result.rightSights.all { it.approximatePassUtc != null })
         assertEquals(false, result.daylightKnown)
 
-        val reverse = advice(previewInput(input.destination.point, input.origin.point), places)
+        val reverseInput = previewInput(input.destination.point, input.origin.point)
+        val reverse = advice(reverseInput, places)
+        val reverseScores = scoreEvidence(reverseInput, places)
+        assertEquals(scores.nominal.right, reverseScores.nominal.left, 0.01)
+        assertEquals(scores.nominal.left, reverseScores.nominal.right, 0.01)
         assertEquals(WindowAdviceVerdict.FIRM, reverse.verdict)
         assertEquals(WindowAdviceSide.LEFT, reverse.side)
         assertEquals(listOf("Eiger", "Jungfrau", "Matterhorn", "Mont Blanc"), reverse.leftSights.map { it.place.id })
@@ -109,7 +118,7 @@ class WindowAdviceTest {
 
     @Test
     fun allKnownSightsInDaylightCallbackDarknessAreDark() {
-        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0), knownBounds())
         val places = listOf(natural("dark-right", -12_000.0), natural("dark-left", 60_000.0))
         val result = advice(input, places, inDaylight = { false })
 
@@ -170,10 +179,202 @@ class WindowAdviceTest {
         assertEquals(emptyList(), result.belowSights)
     }
 
+    @Test
+    fun unknownClockNeverCallsDaylightCallbackOrPretendsSightsAreDark() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))
+        var calls = 0
+        val result = advice(input, listOf(natural("right", -40_000.0))) {
+            calls++
+            false
+        }
+
+        assertEquals(0, calls)
+        assertFalse(result.daylightKnown)
+        assertEquals(listOf("right"), result.rightSights.map { it.place.id })
+        assertTrue(result.darkSights.isEmpty())
+        assertNull(result.rightSights.single().approximatePassUtc)
+    }
+
+    @Test
+    fun nullableDaylightAndGeometryAreSeparatedAndSolarInputRunsOncePerPass() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0), knownBounds())
+        val places = listOf(
+            natural("dark-right", -12_000.0),
+            natural("unknown-left", 60_000.0),
+            natural("day-right", -40_000.0),
+            natural("out-of-range", 110_000.0),
+            natural("below", 9_000.0),
+        )
+        val calls = mutableListOf<String>()
+        val result = advice(input, places) { sight ->
+            calls += sight.place.id
+            assertEquals(0.5, sight.distanceFraction, 1e-10)
+            assertEquals(Instant.parse("2026-12-25T00:30:00Z"), sight.approximatePassUtc)
+            when (sight.place.id) {
+                "unknown-left" -> null
+                "day-right" -> true
+                else -> false
+            }
+        }
+
+        assertEquals(places.map { it.id }.sorted(), calls.sorted())
+        assertFalse(result.daylightKnown)
+        assertEquals(listOf("unknown-left"), result.leftSights.map { it.place.id })
+        assertEquals(listOf("day-right"), result.rightSights.map { it.place.id })
+        assertEquals(listOf("below"), result.belowSights.map { it.place.id })
+        assertEquals(listOf("dark-right"), result.darkSights.map { it.place.id })
+
+        val onlyFar = advice(input, listOf(natural("out-of-range", 110_000.0))) { false }
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, onlyFar.verdict)
+        assertEquals(WindowAdviceReason.NO_KNOWN_SIGHTS, onlyFar.reason)
+        assertTrue(onlyFar.darkSights.isEmpty())
+    }
+
+    @Test
+    fun equalScoresAreOrderedByGlobalRouteDistanceAndThenIdAcrossGaps() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 30.0), knownBounds()).copy(
+            pathKind = PreviewPathKind.FILED,
+            geometry = listOf(
+                PreviewPathPart(listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 10.0))),
+                PreviewPathPart(listOf(GeoPoint(0.0, 20.0), GeoPoint(0.0, 30.0))),
+            ),
+        )
+        val places = listOf(natural("z-early"), natural("a-late"), natural("a-early"))
+        val encounters = listOf(
+            syntheticEncounter("a-late", -40_000.0, part = 1, along = 200_000.0),
+            syntheticEncounter("z-early", -40_000.0, along = 300_000.0),
+            syntheticEncounter("a-early", -40_000.0, along = 300_000.0),
+        )
+        val result = windowAdvice(input, encounters, places.associateBy { it.id }) { true }
+
+        assertEquals(WindowAdviceReason.PLANNED_ROUTE, result.reason)
+        assertEquals(listOf("a-early", "z-early", "a-late"), result.leftSights.map { it.place.id })
+        assertTrue(result.leftSights.first().distanceFraction < result.leftSights.last().distanceFraction)
+        assertTrue(result.leftSights.first().approximatePassUtc!! < result.leftSights.last().approximatePassUtc!!)
+    }
+
+    @Test
+    fun bestFiveAndGeometricRangeBoundariesAreNotChangedByOrdering() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))
+        val places = (1..7).map { natural("sight-$it") } +
+            listOf(natural("below"), natural("range-edge"))
+        val encounters = (1..7).map { syntheticEncounter("sight-$it", -(it * 5_000.0 + 10_000.0)) } +
+            listOf(syntheticEncounter("below", 9_999.0), syntheticEncounter("range-edge", 90_000.0))
+        val result = windowAdvice(input, encounters.reversed(), places.associateBy { it.id })
+        val scores = windowAdviceScores(input, encounters, places.associateBy { it.id })
+
+        assertEquals((1..7).map { "sight-$it" }, result.leftSights.map { it.place.id })
+        assertEquals(listOf("below"), result.belowSights.map { it.place.id })
+        assertEquals((1..5).sumOf { 1.0 - (it * 5_000.0 + 10_000.0) / 90_000.0 }, scores.nominal.left, 1e-12)
+        assertEquals(0.0, scores.nominal.right)
+    }
+
+    @Test
+    fun actualMatchedSightHasDifferentSolarEligibilityInSummerAndWinter() {
+        val places = listOf(place("polar-sight", 80.5, "SITE", 1_000, UnescoKind.NATURAL, lon = 10.0))
+        fun onDate(monthDay: String): WindowAdviceResult {
+            val input = previewInput(
+                GeoPoint(80.0, 0.0), GeoPoint(80.0, 20.0),
+                PreviewUtcBounds(
+                    Instant.parse("2026-${monthDay}T11:00:00Z"),
+                    Instant.parse("2026-${monthDay}T13:00:00Z"),
+                ),
+            )
+            return advice(input, places) { sight ->
+                isSunUp(sight.pass.pass.matchedPoint, sight.approximatePassUtc!!.toEpochMilliseconds())
+            }
+        }
+
+        val summer = onDate("06-21")
+        assertTrue(summer.daylightKnown)
+        assertEquals(listOf("polar-sight"), summer.leftSights.map { it.place.id })
+        val winter = onDate("12-21")
+        assertTrue(winter.daylightKnown)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, winter.verdict)
+        assertEquals(WindowAdviceReason.KNOWN_SIGHTS_IN_DARKNESS, winter.reason)
+        assertEquals(listOf("polar-sight"), winter.darkSights.map { it.place.id })
+    }
+
+    @Test
+    fun closestPassAcrossOppositePartsCountsTheCanonicalSightOnlyOnce() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.2, 0.0)).copy(
+            pathKind = PreviewPathKind.FILED,
+            geometry = listOf(
+                PreviewPathPart(listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))),
+                PreviewPathPart(listOf(GeoPoint(0.2, 20.0), GeoPoint(0.2, 0.0))),
+            ),
+        )
+        val places = listOf(natural("once", 30_000.0))
+        val encounters = PreviewEncounters(ExploreIndex(places)).closestPasses(input)
+        assertEquals(1, encounters.size)
+        assertEquals(1, encounters.single().pathPartIndex)
+        val result = windowAdvice(input, encounters, places.associateBy { it.id })
+
+        assertEquals(listOf("once"), result.belowSights.map { it.place.id })
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, result.verdict)
+        assertTrue(result.leftSights.isEmpty())
+        assertTrue(result.rightSights.isEmpty())
+    }
+
+    @Test
+    fun filedRouteCornersUseActualRangeAndDoNotTurnDistantSightsIntoViews() {
+        for (direction in listOf(-1.0, 1.0)) {
+            val origin = GeoPoint(0.0, direction * 10.0)
+            val corner = GeoPoint(0.0, 0.0)
+            val destination = GeoPoint(10.0, 0.0)
+            val input = previewInput(origin, destination, knownBounds()).copy(
+                pathKind = PreviewPathKind.FILED,
+                geometry = listOf(PreviewPathPart(listOf(origin, corner, destination))),
+            )
+            val places = listOf(place("corner-sight", -0.9, "SITE", 1_000, UnescoKind.NATURAL, lon = -direction * 0.2))
+            val encounters = PreviewEncounters(ExploreIndex(places)).closestPasses(input)
+            val pass = encounters.single().pass
+            assertTrue(pass.isInterior)
+            assertTrue(kotlin.math.abs(pass.sideOffsetMeters) in 10_000.0..90_000.0)
+            assertTrue(pass.distanceMeters > 90_000.0)
+            assertEquals(-direction, kotlin.math.sign(pass.sideOffsetMeters))
+
+            val result = windowAdvice(input, encounters, places.associateBy { it.id }) { true }
+            val scores = windowAdviceScores(input, encounters, places.associateBy { it.id }) { true }
+            assertEquals(WindowAdviceVerdict.NO_SIGHTS, result.verdict)
+            assertTrue(result.leftSights.isEmpty() && result.rightSights.isEmpty() && result.belowSights.isEmpty())
+            assertEquals(WindowSideScores(0.0, 0.0), scores.nominal)
+            assertEquals(WindowSideScores(0.0, 0.0), scores.movedLeft)
+            assertEquals(WindowSideScores(0.0, 0.0), scores.movedRight)
+        }
+    }
+
+    @Test
+    fun nonLateralDistanceIsPreservedByBothSensitivityShifts() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))
+        val places = listOf(natural("corner"), natural("ahead"))
+        val encounters = listOf(
+            syntheticEncounter("corner", 20_000.0, distance = 80_000.0),
+            syntheticEncounter("ahead", 5_000.0, distance = 100_000.0),
+        )
+        val byId = places.associateBy { it.id }
+        val result = windowAdvice(input, encounters, byId)
+        val scores = windowAdviceScores(input, encounters, byId)
+
+        assertEquals(listOf("corner"), result.rightSights.map { it.place.id })
+        assertTrue(result.belowSights.isEmpty())
+        assertEquals(1.0 - 80_000.0 / 90_000.0, scores.nominal.right, 1e-12)
+        // The shifted lateral component becomes 30 and 10 km. Even on
+        // either side of the nominal route the 77-km non-lateral component remains.
+        assertTrue(scores.movedLeft.right in 0.07..0.09)
+        assertTrue(scores.movedRight.right in 0.12..0.14)
+        assertEquals(0.0, scores.movedLeft.left)
+        assertEquals(0.0, scores.movedRight.left)
+    }
+
+    private fun knownBounds() = PreviewUtcBounds(
+        Instant.parse("2026-12-24T23:30:00Z"), Instant.parse("2026-12-25T01:30:00Z"),
+    )
+
     private fun advice(
         input: PreviewInput,
         places: List<ExplorePlace>,
-        inDaylight: ((PreviewEncounter) -> Boolean)? = null,
+        inDaylight: ((WindowAdviceSight) -> Boolean?)? = null,
     ): WindowAdviceResult {
         val index = ExploreIndex(places)
         val encounters = PreviewEncounters(index).closestPasses(input)
@@ -199,17 +400,23 @@ class WindowAdviceTest {
         utcBounds = utcBounds,
     )
 
-    private fun syntheticEncounter(placeId: String, sideOffsetMeters: Double) = PreviewEncounter(
+    private fun syntheticEncounter(
+        placeId: String,
+        sideOffsetMeters: Double,
+        part: Int = 0,
+        along: Double = 1_111_000.0,
+        distance: Double = kotlin.math.abs(sideOffsetMeters),
+    ) = PreviewEncounter(
         pass = PassHit(
             placeId = placeId,
-            distanceMeters = kotlin.math.abs(sideOffsetMeters),
+            distanceMeters = distance,
             initialBearingDegrees = 0.0,
             matchedPoint = GeoPoint(0.0, 10.0),
-            distanceAlongMeters = 1_111_000.0,
+            distanceAlongMeters = along,
             sideOffsetMeters = sideOffsetMeters,
             isInterior = true,
         ),
-        pathPartIndex = 0,
+        pathPartIndex = part,
     )
 
     private fun peak(id: String, northOffsetMeters: Double, prominence: Int): ExplorePlace =
@@ -249,16 +456,16 @@ class WindowAdviceTest {
         autoVisit = AutoVisitMode.OFF,
     )
 
-    private fun latitudeForMeters(meters: Double): Double = meters / 111_320.0
+    private fun latitudeForMeters(meters: Double): Double = meters * 180.0 / (Geodesic.EARTH_RADIUS_M * PI)
 
     private fun goldenPlaces(): List<ExplorePlace> = listOf(
-        place("Eiger", 46.5775, "PEAK", 202),
-        place("Jungfrau", 46.5369, "PEAK", 203),
-        place("Matterhorn", 45.9766, "PEAK", 13),
-        place("Mont Blanc", 45.8326, "PEAK", 197),
-        place("Sardona", 46.91667, "SITE", 2179, UnescoKind.NATURAL),
-        place("Monte San Giorgio", 45.8889, "SITE", 2090, UnescoKind.NATURAL),
-        place("Ivrea", 45.4575, "CITY_SITE", 2558, UnescoKind.CULTURAL),
-        place("Nice", 43.70169, "CITY_SITE", 2600, UnescoKind.CULTURAL),
+        place("Eiger", 46.5775, "PEAK", 202, lon = 8.0053),
+        place("Jungfrau", 46.5369, "PEAK", 203, lon = 7.9625),
+        place("Matterhorn", 45.9766, "PEAK", 13, lon = 7.6585),
+        place("Mont Blanc", 45.8326, "PEAK", 197, lon = 6.8652),
+        place("Sardona", 46.91667, "SITE", 2179, UnescoKind.NATURAL, lon = 9.25),
+        place("Monte San Giorgio", 45.8889, "SITE", 2090, UnescoKind.NATURAL, lon = 8.9139),
+        place("Ivrea", 45.4575, "CITY_SITE", 2558, UnescoKind.CULTURAL, lon = 7.86917),
+        place("Nice", 43.70169, "CITY_SITE", 2600, UnescoKind.CULTURAL, lon = 7.27231),
     )
 }
