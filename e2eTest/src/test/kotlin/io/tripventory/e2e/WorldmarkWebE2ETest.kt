@@ -15,6 +15,14 @@ import java.net.http.HttpResponse
 import java.time.Duration
 
 class WorldmarkWebE2ETest : WebE2ESupport() {
+    private fun member(id: String, expected: String): Locator {
+        val row = page.locator("#worldmark-member-$id")
+        row.waitFor()
+        val label = row.getAttribute("aria-label").orEmpty() + " " + row.textContent().orEmpty()
+        assertTrue(label.contains(expected), "Expected $expected in $label")
+        return row
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -66,9 +74,12 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
             page.waitForCondition { !globe.screenshot().contentEquals(zoomed) }
             assertTrue(!globe.screenshot().contentEquals(zoomed))
             page.locator("#worldmark-ring-AIRPORTS").tapCompose(bottomInset = 0.0)
-            val card = page.locator("#worldmark-card")
-            card.getByText("KRK", Locator.GetByTextOptions().setExact(true)).waitFor()
-            card.getByText("FRA", Locator.GetByTextOptions().setExact(true)).waitFor()
+            val krk = member("AIRPORTS-1", "KRK")
+            member("AIRPORTS-0", "FRA")
+            krk.tapCompose(bottomInset = 0.0)
+            page.locator("#discovery-airport-card").getByText("Kraków John Paul II").first().waitFor()
+            page.locator("#discovery-card-close").tapCompose(bottomInset = 0.0)
+            page.waitForCondition { page.locator("#discovery-airport-card").count() == 0 }
             page.locator("#worldmark-close").tapCompose(bottomInset = 0.0)
             page.waitForCondition { globe.count() == 0 }
             assertEquals(origin, page.url())
@@ -158,8 +169,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         captureEvidence("worldmark-card-phone-dark", stable = true)
         fun toggle(domain: String) = page.locator("#worldmark-ring-$domain").clickCompose(requireWholeBounds = true)
         toggle("AIRPORTS")
-        for (code in listOf("FRA", "CDG", "KRK")) card.getByText(code, Locator.GetByTextOptions().setExact(true)).waitFor()
-        val lastAirport = checkNotNull(card.getByText("CDG", Locator.GetByTextOptions().setExact(true)).boundingBox())
+        member("AIRPORTS-0", "FRA")
+        member("AIRPORTS-1", "KRK")
+        val lastAirport = checkNotNull(member("AIRPORTS-2", "CDG").boundingBox())
         assertTrue(lastAirport.y + lastAirport.height <= 770)
         captureEvidence("worldmark-airports-phone-dark", stable = true)
         fun checkPlace(rowId: String, panelId: String, name: String, closeId: String, view: String) {
@@ -175,16 +187,17 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         }
         checkPlace("AIRPORTS-0", "discovery-airport-card", "Frankfurt Airport", "discovery-card-close", "worldmark-airport-detail-phone-dark")
         toggle("AIRPORTS")
-        page.waitForCondition { card.getByText("KRK", Locator.GetByTextOptions().setExact(true)).count() == 0 }
+        page.waitForCondition { page.locator("#worldmark-member-AIRPORTS-1").count() == 0 }
         toggle("COUNTRIES")
-        card.getByText("Germany", Locator.GetByTextOptions().setExact(true)).waitFor()
+        member("COUNTRIES-1", "Germany")
         checkPlace("COUNTRIES-1", "overview-country-panel", "Germany", "overview-country-close", "worldmark-country-detail-phone-dark")
         toggle("PLACES")
-        page.waitForCondition { card.getByText("Germany", Locator.GetByTextOptions().setExact(true)).count() == 0 }
-        examples.forEach { card.getByText(it.asJsonObject["name"].asString).first().waitFor() }
+        page.waitForCondition { page.locator("#worldmark-member-COUNTRIES-1").count() == 0 }
+        val names = examples.map { it.asJsonObject["name"].asString }.sortedBy { it.lowercase() }
+        names.forEachIndexed { index, name -> member("PLACES-$index", name) }
         page.locator("#worldmark-member-PLACES-0").clickCompose(requireWholeBounds = true)
         page.locator("#discovery-sight-open-full").waitFor()
-        val firstSight = examples.map { it.asJsonObject["name"].asString }.minBy { it.lowercase() }
+        val firstSight = names.first()
         page.locator("#discovery-sight-card").getByText(firstSight).first().waitFor()
         captureEvidence("worldmark-sight-detail-phone-dark", stable = true)
         page.locator("#discovery-card-close").clickCompose(requireWholeBounds = true)
