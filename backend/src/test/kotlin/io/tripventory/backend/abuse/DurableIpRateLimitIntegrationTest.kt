@@ -156,7 +156,7 @@ class DurableIpRateLimitIntegrationTest {
 
     @Test
     fun `concurrent requests across multiple replica instances never exceed configured capacity`() {
-        val frozenClock = MutableClock(Instant.parse("2026-12-25T12:00:00Z"))
+        val frozenClock = MutableClock(Instant.parse("2099-01-01T12:00:00Z"))
         val replicaA = newLimiterInstance(clock = frozenClock)
         val replicaB = newLimiterInstance(clock = frozenClock)
         val limits = AbuseLimitProperties.IpBucketLimits(capacity = 5, refillPerMinute = 1)
@@ -203,7 +203,7 @@ class DurableIpRateLimitIntegrationTest {
         assertNotNull(scheduled, "purgeExpiredBuckets must carry @Scheduled")
         assertTrue(scheduled.fixedDelay > 0L, "Scheduled purge must define a positive fixedDelay")
 
-        val clock = MutableClock(Instant.parse("2026-12-25T15:00:00Z"))
+        val clock = MutableClock(Instant.parse("2099-01-01T15:00:00Z"))
         val limiter = newLimiterInstance(clock = clock)
         val limits = AbuseLimitProperties.IpBucketLimits(capacity = 2, refillPerMinute = 60)
         val hash = TokenBucketIpLimiter.hashClientIdentity(
@@ -264,7 +264,7 @@ class DurableIpRateLimitIntegrationTest {
 
     @Test
     fun `high-cardinality IP churn stays strictly bounded and recovers after expiry`() {
-        val clock = MutableClock(Instant.parse("2026-12-25T16:00:00Z"))
+        val clock = MutableClock(Instant.parse("2099-01-01T16:00:00Z"))
         val boundedProps = properties.copy(maxBucketsPerScope = 3)
         val limiter = newLimiterInstance(customProperties = boundedProps, clock = clock)
         val limits = AbuseLimitProperties.IpBucketLimits(capacity = 2, refillPerMinute = 1)
