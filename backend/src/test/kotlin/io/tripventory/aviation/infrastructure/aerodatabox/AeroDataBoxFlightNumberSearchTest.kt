@@ -41,7 +41,7 @@ class AeroDataBoxFlightNumberSearchTest {
             .andExpect(method(HttpMethod.GET))
             .andRespond(
                 withSuccess(
-                    """[{"number":"DS 1283","airline":{"iata":"DS"},"aircraft":{"modelCode":"A320"},
+                    """[{"number":"DS 1283","airline":{"iata":"DS"},"codeshareStatus":"IsOperator","aircraft":{"modelCode":"A320"},
                         "departure":{"airport":{"iata":"BSL"},"scheduledTime":{"local":"2026-11-30T17:20","utc":"2026-11-30T16:20:00Z"}},
                         "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"local":"2026-11-30T19:10","utc":"2026-11-30T18:10:00Z"}}},
                        {"number":"DS 1283","departure":{"airport":{"iata":"ZZZ"}},"arrival":{"airport":{"iata":"KRK"}}}]""",
@@ -53,6 +53,7 @@ class AeroDataBoxFlightNumberSearchTest {
 
         assertEquals(1, result.size, "the leg with an airport outside the catalogue is skipped, never guessed")
         assertEquals("DS1283", result.single().flightNumber)
+        assertEquals("DS", result.single().operatingCarrierCode)
         assertEquals("BSL", result.single().originIata)
         assertEquals("KRK", result.single().destinationIata)
         server.verify()

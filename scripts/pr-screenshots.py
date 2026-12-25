@@ -554,6 +554,23 @@ def reservation_current(repo, pr, head, spec, run):
         return True
 
 
+def capture_viewport_contract(plan):
+    views, modes = plan.get("views"), plan.get("viewports")
+    if (not isinstance(views, list)
+            or not all(isinstance(v, str) and ID.fullmatch(v) for v in views)
+            or len(set(views)) != len(views) or not isinstance(modes, dict) or set(modes) != set(views)):
+        raise ValueError("Invalid screenshot viewport contract.")
+    entries = []
+    for view in views:
+        mode = modes[view]
+        if not isinstance(mode, str) or mode not in VIEWPORT_SIZES:
+            raise ValueError("Invalid screenshot viewport mode.")
+        width, height = VIEWPORT_SIZES[mode]
+        scale = 3 if mode == "mobile-3x" else 1
+        entries.append(f"{view}:{width // scale}x{height // scale}@{scale}")
+    return ",".join(entries)
+
+
 def run_current(repo, pr, head, directory, digest, run, command, interval=15):
     """Stop only a superseded renderer's process group, never another job or publisher."""
     plan = read_plan(directory, digest)
@@ -564,6 +581,8 @@ def run_current(repo, pr, head, directory, digest, run, command, interval=15):
     env = dict(os.environ)
     env.pop("GH_TOKEN", None)
     env.pop("GITHUB_TOKEN", None)
+    env["TRIPVENTORY_SCREENSHOT_VIEWPORTS"] = capture_viewport_contract(plan)
+    env["TRIPVENTORY_SCREENSHOT_VIEWS"] = ",".join(plan["views"])
     # No daemon survives a superseded Gradle build. All spawned processes belong
     # to this job's own process group, not another request's runner.
     child = subprocess.Popen(command, env=env, start_new_session=True)

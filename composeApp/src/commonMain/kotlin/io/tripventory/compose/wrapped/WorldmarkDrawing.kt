@@ -31,27 +31,7 @@ internal fun DrawScope.drawWorldmark(
     val band = radius * 0.62f / rings.size
     val stroke = (band * 0.62f).coerceAtLeast(1.5f * scale)
     rings.forEachIndexed { i, ring ->
-        val r = radius * AtlasRings.radiusFraction(i, rings.size) - stroke * 0.65f
-        if (r <= 0f) return@forEachIndexed
-        val topLeft = Offset(center.x - r, center.y - r)
-        val box = Size(2f * r, 2f * r)
-        val color = ring.tier?.accent() ?: NEUTRAL
-        val fraction = ring.fraction
-        if (fraction == null) {
-            // An unknown count is dotted; a known count with no denominator is dashed.
-            val outlineWidth = maxOf(2f * scale, stroke * 0.28f)
-            val pattern = if (ring.collected == null) floatArrayOf(outlineWidth * 0.25f, outlineWidth * 2.2f)
-                else floatArrayOf(outlineWidth * 2.7f, outlineWidth * 1.7f)
-            drawCircle(color.copy(alpha = 0.85f), r, center, style = Stroke(outlineWidth,
-                cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(pattern)))
-        } else {
-            drawCircle(NEUTRAL.copy(alpha = trackAlpha), r, center, style = Stroke(stroke))
-            if (ring.sweepDegrees > 0f) {
-                val cap = if (ring.sweepDegrees >= AtlasRing.FULL_TURN) StrokeCap.Butt else StrokeCap.Round
-                drawArc(color.copy(alpha = 0.16f), -90f, ring.sweepDegrees, false, topLeft, box, style = Stroke(stroke * 1.3f, cap = cap))
-                drawArc(color, -90f, ring.sweepDegrees, false, topLeft, box, style = Stroke(stroke, cap = cap))
-            }
-        }
+        drawWorldmarkRing(ring, i, rings.size, center, radius, stroke, scale, trackAlpha)
     }
     // A restrained compass mark makes the centre recognisable even at avatar size; it encodes no additional fact.
     val needle = radius * 0.13f
@@ -59,6 +39,32 @@ internal fun DrawScope.drawWorldmark(
     drawLine(ink, center - Offset(0f, needle), center + Offset(0f, needle), strokeWidth = stroke * 0.45f, cap = StrokeCap.Round)
     drawLine(ink, center - Offset(needle * 0.65f, 0f), center + Offset(needle * 0.65f, 0f), strokeWidth = stroke * 0.3f, cap = StrokeCap.Round)
     drawCircle(ink, radius = stroke * 0.38f, center = center)
+}
+
+internal fun DrawScope.drawWorldmarkRing(
+    ring: AtlasRing, i: Int, count: Int, center: Offset, radius: Float, stroke: Float, scale: Float, trackAlpha: Float
+) {
+    val r = radius * AtlasRings.radiusFraction(i, count) - stroke * 0.65f
+    if (r <= 0f) return
+    val topLeft = Offset(center.x - r, center.y - r)
+    val box = Size(2f * r, 2f * r)
+    val color = ring.tier?.accent() ?: NEUTRAL
+    val fraction = ring.fraction
+    if (fraction == null) {
+        // An unknown count is dotted; a known count with no denominator is dashed.
+        val outlineWidth = maxOf(2f * scale, stroke * 0.28f)
+        val pattern = if (ring.collected == null) floatArrayOf(outlineWidth * 0.25f, outlineWidth * 2.2f)
+            else floatArrayOf(outlineWidth * 2.7f, outlineWidth * 1.7f)
+        drawCircle(color.copy(alpha = 0.85f), r, center, style = Stroke(outlineWidth,
+            cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(pattern)))
+    } else {
+        drawCircle(NEUTRAL.copy(alpha = trackAlpha), r, center, style = Stroke(stroke))
+        if (ring.sweepDegrees > 0f) {
+            val cap = if (ring.sweepDegrees >= AtlasRing.FULL_TURN) StrokeCap.Butt else StrokeCap.Round
+            drawArc(color.copy(alpha = 0.16f), -90f, ring.sweepDegrees, false, topLeft, box, style = Stroke(stroke * 1.3f, cap = cap))
+            drawArc(color, -90f, ring.sweepDegrees, false, topLeft, box, style = Stroke(stroke, cap = cap))
+        }
+    }
 }
 
 /** A square avatar/emblem with untouched transparent pixels outside the rings. */

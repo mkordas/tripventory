@@ -59,6 +59,11 @@ class WrappedRenderModelTest {
         val d = io.tripventory.shared.domain.wrapped.AtlasRingDomain.AIRPORTS
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
+            io.tripventory.shared.domain.wrapped.AtlasRingDomain.entries.filterNot { it == io.tripventory.shared.domain.wrapped.AtlasRingDomain.SETS }.forEach { domain ->
+                val key = "wrapped.worldmark_story_${domain.name.lowercase()}"
+                assertTrue(strings.text(key).isNotBlank() && strings.text(key) != key, "${lang.code} $key")
+            }
+            assertFalse(strings.text("wrapped.worldmark_read").contains("wrapped."), lang.code)
             val unknown = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, null, null, null), strings)
             val count = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, 12, null, null), strings)
             assertFalse(unknown.contains("wrapped."), lang.code)

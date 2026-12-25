@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
@@ -23,7 +25,11 @@ import io.tripventory.shared.offline.airports.AirportLocalStore
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
@@ -47,29 +53,35 @@ internal fun rememberAirportCatalogueRefresh(
     previewScoped: Boolean,
     immediateWhenMissing: Boolean
 ): Boolean {
-    var pending by remember(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
-        mutableStateOf(true)
-    }
-    LaunchedEffect(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
-        try {
-            val available = catalogue.isAvailable()
-            if (!previewScoped || !available) {
-                catalogue.refreshInBackground(immediate = immediateWhenMissing && !available)
-            }
-        } finally {
-            pending = false
-        }
+    val urgent by rememberUpdatedState(immediateWhenMissing)
+    var pending by remember(catalogue, accountNamespace, previewScoped) { mutableStateOf(true) }
+    LaunchedEffect(catalogue, accountNamespace, previewScoped) {
+        catalogue.refreshForSession(previewScoped, snapshotFlow { urgent }) { pending = it }
     }
     return pending
 }
 
-/**
- * Background refresh only: starts well after the first screen, is bounded in time so a weak connection never keeps it
- * hanging, fails silently and keeps the previous copy. A 304 makes a repeat run nearly free.
- */
-internal suspend fun AirportOfflineCatalogue.refreshInBackground(immediate: Boolean = false) {
-    if (!immediate) delay(AIRPORT_REFRESH_DELAY_MS)
-    bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+/** Urgency may end the delay early, but never cancels a download as Overview loads saved flights. */
+internal suspend fun AirportOfflineCatalogue.refreshForSession(
+    previewScoped: Boolean, urgency: Flow<Boolean>, pending: (Boolean) -> Unit
+) {
+    try {
+        val available = isAvailable()
+        if (previewScoped && available) return
+        if (available) delay(AIRPORT_REFRESH_DELAY_MS)
+        else withTimeoutOrNull(AIRPORT_REFRESH_DELAY_MS) { urgency.first { it } }
+        while (true) {
+            bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
+            if (isAvailable()) return
+            // Offline on startup. Retry only on fresh demand, never in a tight loop.
+            pending(false)
+            urgency.drop(1).first { it }
+            if (isAvailable()) return
+            pending(true)
+        }
+    } finally {
+        pending(false)
+    }
 }
 
 internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =

@@ -27,7 +27,7 @@ internal fun rememberFlightRoutePalette(): FlightRoutePalette {
 
 /**
  * Generic flight overlay for any map drawn in the Robinson atlas coordinates (the picker and the flights-only map both call
- * it). Every route is a great-circle arc, which is the shape of the real flight path, split at the antimeridian.
+ * it). Route estimates are split at the antimeridian before projection.
  * Call it inside the map's own transform; pass `1f / zoom` as [scale] so lines and dots keep their size when zoomed.
  * Lines and dots only show where flights went and never mark anything as visited.
  */
