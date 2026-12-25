@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:951": {
-      "owner": "dot-motion-erasure-20261225T0056Z",
-      "expectedHead": "8e6465f39edf32e5009b6fdda38700bf7c9b4621",
-      "baseHead": "df9aa892fd883e68df11fab5fb0449043471e984",
-      "leaseUntil": "2026-12-25T00:59:00.353Z"
-    }
-  }
+  "leases": {}
 }
