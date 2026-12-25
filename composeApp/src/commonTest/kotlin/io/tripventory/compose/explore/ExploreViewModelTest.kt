@@ -64,28 +64,65 @@ class ExploreViewModelTest {
     fun `explicit airport layer hydrates missing catalogue and never caches false zero`() = runTest {
         val store = AirportLocalStore(ExploreVmTestStorage())
         var requests = 0
+        val refreshStarted = CompletableDeferred<Unit>()
+        val releaseRefresh = CompletableDeferred<Unit>()
         val catalogue = AirportOfflineCatalogue(store, AirportCatalogSync({
             requests++
+            refreshStarted.complete(Unit)
+            releaseRefresh.await()
             AirportSnapshotFetch.Updated(AirportSnapshotDto("v1", listOf(
                 AirportSnapshotEntryDto("airport-krk", "KRK", name = "Krakow Airport",
                     latitude = 50.07, longitude = 19.78, lifecycleStatus = "ACTIVE")
             )))
         }, store), StandardTestDispatcher(testScheduler))
         val vm = ExploreViewModel("account-a")
+        val (places, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v1", basePlaces())) }
+        vm.camera.updateViewport(IntSize(800, 560), 1f)
+        vm.loadCatalogue(places, "en")
+        vm.updateExploreSnapshot(ExploreStoreSnapshot(
+            accountNamespace = "account-a", serverRevision = "rev-1", catalogueEdition = "v1",
+            state = ExploreState(footprintBeenIds = setOf("p-eiffel")), freshness = ExploreFreshness.FRESH,
+        ))
+        vm.onMapSettled(GeoBounds.WORLD, 1)
+        val before = vm.uiState.value
+        assertEquals(6, before.displayedIds.size)
+        assertEquals(6, before.viewportResult.counts.total)
+        assertEquals(1, before.viewportResult.counts.been)
+        fun assertAttractionsUnchanged() {
+            val after = vm.uiState.value
+            assertEquals(before.displayedIds, after.displayedIds)
+            assertEquals(before.viewportResult, after.viewportResult)
+            assertEquals(before.nodes, after.nodes)
+            assertEquals(before.query, after.query)
+        }
         vm.loadAirportLayer(catalogue)
         assertEquals(0, requests)
+        vm.setDensityVisible(true)
+        assertTrue(vm.uiState.value.densityVisible)
+        assertAttractionsUnchanged()
         vm.setAirportLayerVisible(true)
         assertTrue(vm.uiState.value.airportLayerLoading)
-        vm.loadAirportLayer(catalogue)
+        val hydration = launch { vm.loadAirportLayer(catalogue) }
+        refreshStarted.await()
+        assertAttractionsUnchanged()
+        releaseRefresh.complete(Unit)
+        hydration.join()
         assertEquals(1, requests)
         assertEquals(listOf("KRK"), vm.uiState.value.airportLayerPoints.map { it.iataCode })
         assertFalse(vm.uiState.value.airportLayerLoading)
         assertFalse(vm.uiState.value.airportLayerUnavailable)
         assertNotNull(vm.uiState.value.airportLayerVersion)
+        assertAttractionsUnchanged()
+        vm.setDensityVisible(false)
+        assertFalse(vm.uiState.value.densityVisible)
+        assertTrue(vm.uiState.value.airportLayerVisible)
+        assertAttractionsUnchanged()
         vm.setAirportLayerVisible(false)
+        assertAttractionsUnchanged()
         vm.setAirportLayerVisible(true)
         vm.loadAirportLayer(catalogue)
         assertEquals(1, requests, "A verified local snapshot must not cause another network request")
+        assertAttractionsUnchanged()
     }
 
     @Test

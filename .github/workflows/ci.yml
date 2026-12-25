@@ -624,9 +624,10 @@ jobs:
         with:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
-      - name: Cache Kotlin/Native toolchain and compiler caches
+      - name: Restore Kotlin/Native toolchain and compiler caches
+        id: ios-konan-cache
         if: steps.ios-framework-verified.outputs.reuse != 'true'
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: ~/.konan
           key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -648,6 +649,7 @@ jobs:
             composeApp/build/compose-resources-cache
           key: ${{ steps.ios-framework-cache.outputs.cache-primary-key }}
       - name: Build framework, Xcode app, and run XCUITest
+        id: ios-xcuitest
         env:
           TRIPVENTORY_IOS_PREBUILT_FRAMEWORK: "true"
           TRIPVENTORY_IOS_REQUIRE_PREBUILT_FRAMEWORK: "true"
@@ -670,6 +672,20 @@ jobs:
           overwrite: true
           if-no-files-found: warn
           retention-days: 7
+      # Cache warming is optional, never a substitute for the verified framework or XCUITest.
+      # An explicit bounded save avoids an unbounded post-action upload after successful tests.
+      - name: Save Kotlin/Native toolchain and compiler caches (optional)
+        if: >-
+          success() && steps.ios-framework-build.outcome == 'success' &&
+          steps.ios-xcuitest.outcome == 'success' &&
+          steps.ios-konan-cache.outputs.cache-hit != 'true' &&
+          steps.ios-konan-cache.outputs.cache-primary-key != ''
+        continue-on-error: true
+        timeout-minutes: 4
+        uses: actions/cache/save@v5
+        with:
+          path: ~/.konan
+          key: ${{ steps.ios-konan-cache.outputs.cache-primary-key }}
       - name: Collect CoreSimulator logs
         if: failure()
         run: |
