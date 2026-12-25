@@ -206,13 +206,20 @@ internal object EarthSightFraming {
     }
 
     private fun hasNonZeroArea(vertices: List<Pair<Double, Double>>): Boolean {
-        var twiceArea = 0.0
-        for (index in vertices.indices) {
-            val next = (index + 1) % vertices.size
-            twiceArea += vertices[index].first * vertices[next].second -
-                vertices[next].first * vertices[index].second
+        val geographicVertices = vertices.map { it.first to MapCameraState.mercatorYToLat(it.second) }
+        for (index in geographicVertices.indices) {
+            val previous = geographicVertices[(index - 1 + geographicVertices.size) % geographicVertices.size]
+            val current = geographicVertices[index]
+            val next = geographicVertices[(index + 1) % geographicVertices.size]
+            val firstDx = current.first - previous.first
+            val firstDy = current.second - previous.second
+            val secondDx = next.first - current.first
+            val secondDy = next.second - current.second
+            val crossProduct = firstDx * secondDy - firstDy * secondDx
+            val scale = abs(firstDx * secondDy) + abs(firstDy * secondDx)
+            if (abs(crossProduct) > 1e-12 * scale) return true
         }
-        return abs(twiceArea) > 0.0
+        return false
     }
 
     private fun ringSelfIntersects(vertices: List<Pair<Double, Double>>): Boolean {

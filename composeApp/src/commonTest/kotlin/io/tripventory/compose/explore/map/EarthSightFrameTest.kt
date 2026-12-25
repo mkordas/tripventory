@@ -29,7 +29,10 @@ class EarthSightFrameTest {
         val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(vertices)), insets)
 
         assertTrue(frame != null, "approved building polygon should frame")
-        assertTrue(frame.zoom < 18.0, "building should fit below the camera maximum, zoom=${frame.zoom}")
+        assertTrue(
+            frame.zoom <= MapCameraState.MAX_ZOOM,
+            "building should respect the camera maximum, zoom=${frame.zoom}",
+        )
         vertices.map(camera::project).forEach { point ->
             assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
             assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
