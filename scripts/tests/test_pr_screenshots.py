@@ -325,20 +325,61 @@ class ScreenshotSelectionTest(unittest.TestCase):
         snapshot = {"mergeable": True, "merge_commit_sha": revision, "base": {"ref": "main", "sha": base}}
         ref = {"ref": "refs/heads/main", "object": {"type": "commit", "sha": base}}
         commit = {"sha": revision, "parents": [{"sha": base}, {"sha": head}]}
-        runs = {"workflow_runs": [{"id": 123, "head_sha": head, "event": "pull_request", "pull_requests": [{"number": 42, "base": {"sha": base}}]}]}
-        artifacts = {"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1} for name in screens.BUNDLE_ARTIFACTS]}
-        with patch.object(screens, "gh", side_effect=[ref, commit, runs, artifacts]) as api:
+        run = {"id": 123, "run_attempt": 2, "head_sha": head, "event": "pull_request",
+               "path": ".github/workflows/ci.yml", "repository": {"full_name": "owner/repo"},
+               "head_repository": {"full_name": "owner/repo"},
+               "pull_requests": [{"number": 42, "base": {"sha": base}}]}
+        runs = {"workflow_runs": [run]}
+        ids = {name: index for index, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)}
+        expected = {"revision": revision, "base": base, "run": 123, "attempt": 2, "job": 456, "artifacts": ids}
+        job = {"id": 456, "name": "Build web E2E bundle", "run_id": 123, "run_attempt": 2,
+               "status": "completed", "conclusion": "success",
+               "started_at": "2026-12-25T05:01:00Z", "completed_at": "2026-12-25T05:09:00Z"}
+        jobs = {"total_count": 1, "jobs": [job]}
+        artifacts = {"total_count": 3, "artifacts": [{"name": name, "id": aid, "expired": False, "size_in_bytes": 1,
+                                    "created_at": "2026-12-25T05:08:00Z"} for name, aid in ids.items()]}
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, jobs, artifacts]) as api:
             self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot),
-                             {"revision": revision, "base": base, "run": 123})
-            self.assertEqual(api.call_count, 4)
+                             expected)
+            self.assertEqual(api.call_count, 5)
             self.assertTrue(all(0 < call.kwargs["timeout"] <= 8 for call in api.call_args_list))
         with patch.object(screens, "gh", side_effect=[ref, dict(commit, parents=list(reversed(commit["parents"])))]):
             self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
-        stale = {"workflow_runs": [dict(runs["workflow_runs"][0], id=122, pull_requests=[{"number": 42, "base": {"sha": "d" * 40}}]), *runs["workflow_runs"]]}
-        with patch.object(screens, "gh", side_effect=[ref, commit, stale, artifacts]) as api:
-            self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot)["run"], 123)
-            self.assertTrue(api.call_args_list[-1].args[0].endswith("/123/artifacts?per_page=100"))
-        with patch.object(screens, "gh", side_effect=[ref, commit, runs, {"artifacts": []}]):
+        stale_snapshot = dict(snapshot, base={"ref": "main", "sha": "d" * 40})
+        stale = {"workflow_runs": [dict(run, path=".github/workflows/ci.yml@refs/pull/42/merge", pull_requests=[{"number": 42, "base": {"sha": "d" * 40}}])]}
+        with patch.object(screens, "gh", side_effect=[ref, commit, stale, jobs, artifacts]):
+            self.assertEqual(screens.ready_merge("owner/repo", 42, head, stale_snapshot),
+                             expected)
+        for invalid in (
+            {"head_sha": "d" * 40}, {"event": "push"}, {"run_attempt": 0},
+            {"path": ".github/workflows/other.yml"}, {"repository": {"full_name": "other/repo"}},
+            {"head_repository": {"full_name": "outside/repo"}}, {"pull_requests": [{"number": 43}]},
+        ):
+            with self.subTest(invalid=invalid):
+                with patch.object(screens, "gh", side_effect=[ref, commit, {"workflow_runs": [dict(run, **invalid)]}]) as api:
+                    self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+                    self.assertEqual(api.call_count, 3)
+        with patch.object(screens, "gh", side_effect=[ref, dict(commit, parents=[{"sha": "d" * 40}, {"sha": head}])]):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, stale_snapshot))
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, jobs, {"artifacts": []}]):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        official_job = {k: v for k, v in job.items() if k != "run_attempt"}
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, {"total_count": 1, "jobs": [official_job]}, artifacts]):
+            self.assertEqual(screens.ready_merge("owner/repo", 42, head, snapshot), expected)
+        for broken_jobs in ({"total_count": 0, "jobs": []}, {"total_count": 1, "jobs": [dict(job, status="in_progress", conclusion=None)]},
+                            {"total_count": 1, "jobs": [dict(job, conclusion="skipped")]}, {"total_count": 1, "jobs": [dict(job, run_attempt=1)]},
+                            {"total_count": 1, "jobs": [dict(job, run_attempt=None)]}, {"total_count": 101, "jobs": [job]},
+                            {"total_count": 2, "jobs": [job, job]}, {"jobs": [job]}):
+            with patch.object(screens, "gh", side_effect=[ref, commit, runs, broken_jobs]):
+                self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        for invalid in ({"created_at": "2026-12-25T05:00:00Z"}, {"expired": True}, {"id": 0}):
+            bad = {"total_count": 3, "artifacts": [dict(artifacts["artifacts"][0], **invalid), *artifacts["artifacts"][1:]]}
+            with patch.object(screens, "gh", side_effect=[ref, commit, runs, jobs, bad]):
+                self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, jobs,
+                                                       {"total_count": 4, "artifacts": artifacts["artifacts"] + artifacts["artifacts"][:1]}]):
+            self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
+        with patch.object(screens, "gh", side_effect=[ref, commit, runs, jobs, dict(artifacts, total_count=101)]):
             self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
         with patch.object(screens, "gh", side_effect=screens.subprocess.TimeoutExpired("gh", 8)):
             self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot))
@@ -402,9 +443,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
         with self.assertRaises(ValueError):
             screens.selected_source(plan, "merge")
-        plan["merge"] = {"base": base, "revision": revision, "run": 123}
+        plan["merge"] = {"base": base, "revision": revision, "run": 123, "attempt": 2, "job": 456,
+                         "artifacts": {name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)}}
         self.assertEqual(screens.selected_source(plan, "merge"), plan["merge"])
         self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
+        for invalid_attempt in (None, 0, -1, "2", True):
+            with self.subTest(attempt=invalid_attempt):
+                plan["merge"]["attempt"] = invalid_attempt
+                with self.assertRaises(ValueError):
+                    screens.selected_source(plan, "merge")
 
     def test_head_plan_rejects_selector_change(self):
         head = "a" * 40
