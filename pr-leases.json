@@ -1,4 +1,29 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:944": {
+      "owner": "dot-repair-exa-1316",
+      "expectedHead": "9bc4639b74643c52541f782d97d4bdb3b04ece1c",
+      "baseHead": "19d19693da3e0fc60a621b757b0929fa5bdf7f92",
+      "leaseUntil": "2026-12-25T12:18:55.755Z"
+    },
+    "pr:965": {
+      "owner": "dot-repair-exa-1316",
+      "expectedHead": "851a52cf99edc47d7c67b3ac8c2c9a9beb5958e2",
+      "baseHead": "19d19693da3e0fc60a621b757b0929fa5bdf7f92",
+      "leaseUntil": "2026-12-25T12:18:55.755Z"
+    },
+    "pr:971": {
+      "owner": "dot-repair-exa-1316",
+      "expectedHead": "4e0cd355417314f9126213e0f9d292d7708065f2",
+      "baseHead": "19d19693da3e0fc60a621b757b0929fa5bdf7f92",
+      "leaseUntil": "2026-12-25T12:18:55.755Z"
+    },
+    "new:exa-cli-compat": {
+      "owner": "dot-repair-exa-1316",
+      "expectedHead": "19d19693da3e0fc60a621b757b0929fa5bdf7f92",
+      "baseHead": "19d19693da3e0fc60a621b757b0929fa5bdf7f92",
+      "leaseUntil": "2026-12-25T12:18:55.755Z"
+    }
+  }
 }
