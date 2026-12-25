@@ -311,6 +311,11 @@ def read_tsv(path: Path, expected_header: list[str]) -> list[list[str]]:
     if rows[0] != expected_header:
         raise ExperienceError(f"{path.name}: header mismatch, expected {expected_header}")
     for idx, row in enumerate(rows[1:], start=2):
+        # A final empty cell is represented by a tab, not whitespace to trim.
+        # These shards opt out of Git's blank-at-eol rule; still reject spaces
+        # at the end of the last populated cell, and never repair data in place.
+        if lines[idx - 1].rstrip("\t").endswith(" "):
+            raise ExperienceError(f"{path.name}:{idx}: trailing space in TSV field")
         if len(row) != len(expected_header):
             raise ExperienceError(f"{path.name}:{idx}: expected {len(expected_header)} columns, got {len(row)}")
     return rows[1:]

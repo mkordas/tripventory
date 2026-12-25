@@ -31,7 +31,7 @@ esac
 """)
             mock.chmod(0o755)
             gh = root / "bin/gh"
-            gh.write_text("#!/bin/bash\n[[ ${CLOSED:-0} == 0 ]] && printf 'tv-27-example\\t%040d\\n' 2\n")
+            gh.write_text("#!/bin/bash\n[[ \"$*\" == *'.draft == true'* ]] || exit 99\n[[ ${CLOSED:-0} == 0 && ${READY:-0} == 0 ]] && printf 'tv-27-example\\t%040d\\n' 2\n")
             gh.chmod(0o755)
             events = root / "events"
             env = dict(os.environ, PATH=str(root / "bin") + ":" + os.environ["PATH"], EVENTS=str(events))
@@ -43,6 +43,8 @@ esac
             self.assertEqual(2, run(PREFLIGHT_RC="0", DIRTY="1").returncode)
             self.assertFalse(events.exists())
             self.assertEqual(2, run(PREFLIGHT_RC="0", CLOSED="1").returncode)
+            self.assertFalse(events.exists())
+            self.assertEqual(2, run(PREFLIGHT_RC="0", READY="1").returncode)
             self.assertFalse(events.exists())
             result = run(PREFLIGHT_RC="0")
             self.assertEqual(0, result.returncode, result.stderr)
