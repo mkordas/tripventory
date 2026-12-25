@@ -184,8 +184,6 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         if (flightIds.isNotEmpty()) {
             jdbc.query(
                 """SELECT f.activity_id, f.flight_number, f.flight_status, f.time_precision,
-                          COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) AS dep_date,
-                          COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end) AS arr_date,
                           COALESCE(origin.current_iata_code, oge.canonical_name) AS origin_code,
                           COALESCE(dest.current_iata_code, dge.canonical_name) AS dest_code,
                           o.mode AS override_mode
@@ -216,8 +214,6 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                         "DATE_ONLY" -> "DATE_ONLY"
                         else -> "TIMED"
                     }
-                    val occurredOn = rs.getDate("arr_date")?.toLocalDate()?.toString()
-                        ?: rs.getDate("dep_date")?.toLocalDate()?.toString()
                     result[EvidenceSourceKind.FLIGHT to id] = DescribedEvidenceSource(
                         sourceKind = EvidenceSourceKind.FLIGHT,
                         sourceId = id,
@@ -225,7 +221,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                         subtitle = subtitle,
                         authority = authority,
                         precision = precision,
-                        occurredOn = occurredOn,
+                        occurredOn = null, // Resolved from the endpoint chain.
                         endedOn = null,
                         targetKind = "FLIGHT",
                         targetId = id,

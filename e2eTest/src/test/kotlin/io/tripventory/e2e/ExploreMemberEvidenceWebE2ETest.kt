@@ -120,7 +120,12 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             val restoredOpenSource = page.locator("#evidence-open-source")
             restoredOpenSource.waitFor()
             assertThat(restoredSheet).containsText(firstSightName)
-            restoredOpenSource.scrollComposeIntoView()
+            // Prove automatic return before the capture helper can scroll the page.
+            page.waitForCondition {
+                val bounds = restoredOpenSource.boundingBox() ?: return@waitForCondition false
+                val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+                bounds.y >= list.y && bounds.y + bounds.height <= list.y + list.height + 1.0
+            }
             captureResponsiveEvidence(
                 "explore-evidence-return-wide",
                 "explore-evidence-return-phone",

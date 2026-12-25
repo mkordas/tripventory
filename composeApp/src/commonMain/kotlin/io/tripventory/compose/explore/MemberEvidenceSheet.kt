@@ -502,6 +502,7 @@ internal fun SetCompletionReceiptSheet(
                     unavailable = page.unavailableMembers
                 } else {
                     groups = groups + page.groups
+                    unavailable = unavailable + page.unavailableMembers
                 }
             }
         } catch (cancelled: CancellationException) {

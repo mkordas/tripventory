@@ -198,6 +198,7 @@ internal fun CollectionsCard(
     onBrowseSystemSet: ((String, io.tripventory.compose.explore.SetMemberFilter) -> Unit)? = null,
     evidenceReturnMemory: io.tripventory.compose.explore.EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit)? = null,
+    onSystemCollections: ((Map<String, String>) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -208,6 +209,11 @@ internal fun CollectionsCard(
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COLLECTIONS, ListSerializer(CollectionDto.serializer())).orEmpty())
     }
     var selectedCollection by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    LaunchedEffect(collections) {
+        onSystemCollections?.invoke(collections.filter { it.kind == "SYSTEM_SET" }.mapNotNull { item ->
+            item.systemCode?.let { it to item.id }
+        }.toMap())
+    }
     // World Sets already present in this screen are not repeated in the general picker.
     val availableCollections = collections.filterNot { it.systemCode?.let(representedSystemCodes::contains) == true }
     val selected = availableCollections.firstOrNull { it.id == selectedCollection }

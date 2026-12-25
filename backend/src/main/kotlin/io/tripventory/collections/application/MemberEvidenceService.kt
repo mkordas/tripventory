@@ -195,28 +195,7 @@ class MemberEvidenceService(
             }
             .sortedWith(compareBy({ it.source.sourceKind }, { it.source.target.kind }, { it.source.target.id }))
 
-        val filtered = if (after == null) orderedGroups else orderedGroups.filter { group ->
-            compareGroupPosition(
-                group.source.sourceKind, group.source.target.kind, group.source.target.id,
-                after.sourceKind, after.targetKind, after.targetId,
-            ) > 0
-        }
-        val pageGroups = filtered.take(pageSize)
-        val nextCursor = if (filtered.size > pageSize) {
-            val last = pageGroups.last().source
-            ReceiptCursor.encode(edition, last.sourceKind, last.target.kind, last.target.id)
-        } else null
-
-        return CollectionReceiptPageDto(
-            collectionId = collectionId.toString(),
-            completed = true,
-            totalMembers = members.size,
-            collectedMembers = collectedCount,
-            editionToken = edition,
-            groups = pageGroups,
-            unavailableMembers = if (cursor == null) unavailable.take(MAX_RECEIPT_PAGE_SIZE) else emptyList(),
-            nextCursor = nextCursor,
-        )
+        return receiptPage(collectionId, members.size, edition, orderedGroups, unavailable, pageSize, after)
     }
 
     private fun batchDescribe(
@@ -251,7 +230,7 @@ class MemberEvidenceService(
                 subtitle = source.subtitle,
                 authority = source.authority,
                 precision = source.precision,
-                occurredOn = source.occurredOn ?: chain.occurredOn?.toString(),
+                occurredOn = evidenceDate(chain, source),
                 endedOn = source.endedOn,
                 airportRole = chain.airportRole?.name,
                 path = steps,
@@ -263,17 +242,6 @@ class MemberEvidenceService(
                 ),
             )
         )
-    }
-
-    private fun compareGroupPosition(
-        sk1: String, tk1: String, id1: String,
-        sk2: String, tk2: String, id2: String,
-    ): Int {
-        val c1 = sk1.compareTo(sk2)
-        if (c1 != 0) return c1
-        val c2 = tk1.compareTo(tk2)
-        if (c2 != 0) return c2
-        return id1.compareTo(id2)
     }
 
     private sealed interface ChainResolution {
@@ -296,9 +264,66 @@ class MemberEvidenceService(
     }
 }
 
-private data class ReceiptCursorPosition(val sourceKind: String, val targetKind: String, val targetId: String)
+private const val UNAVAILABLE_CURSOR = "UNAVAILABLE"
 
-private object ReceiptCursor {
+internal fun receiptPage(
+    collectionId: UUID,
+    memberCount: Int,
+    edition: Long,
+    orderedGroups: List<ReceiptGroupDto>,
+    unavailable: List<UnavailableReceiptMemberDto>,
+    pageSize: Int,
+    after: ReceiptCursorPosition?,
+): CollectionReceiptPageDto {
+    val filtered = when {
+        after == null -> orderedGroups
+        after.sourceKind == UNAVAILABLE_CURSOR -> emptyList()
+        else -> orderedGroups.filter { group ->
+            compareGroupPosition(
+                group.source.sourceKind, group.source.target.kind, group.source.target.id,
+                after.sourceKind, after.targetKind, after.targetId,
+            ) > 0
+        }
+    }
+    val pageGroups = filtered.take(pageSize)
+    // Unavailable members follow source groups in the same bounded cursor stream.
+    val remaining = unavailable.sortedBy { it.geoEntityId }.filter {
+        after?.sourceKind != UNAVAILABLE_CURSOR || it.geoEntityId > after.targetId
+    }
+    val pageUnavailable = remaining.take(pageSize - pageGroups.size)
+    val nextCursor = if (remaining.size > pageUnavailable.size && pageUnavailable.isNotEmpty()) {
+        ReceiptCursor.encode(edition, UNAVAILABLE_CURSOR, "", pageUnavailable.last().geoEntityId)
+    } else if (filtered.size > pageSize || remaining.size > pageUnavailable.size) {
+        val last = pageGroups.last().source
+        ReceiptCursor.encode(edition, last.sourceKind, last.target.kind, last.target.id)
+    } else null
+
+    return CollectionReceiptPageDto(
+        collectionId = collectionId.toString(),
+        completed = true,
+        totalMembers = memberCount,
+        collectedMembers = memberCount,
+        editionToken = edition,
+        groups = pageGroups,
+        unavailableMembers = pageUnavailable,
+        nextCursor = nextCursor,
+    )
+}
+
+private fun compareGroupPosition(
+    sk1: String, tk1: String, id1: String,
+    sk2: String, tk2: String, id2: String,
+): Int {
+    val c1 = sk1.compareTo(sk2)
+    if (c1 != 0) return c1
+    val c2 = tk1.compareTo(tk2)
+    if (c2 != 0) return c2
+    return id1.compareTo(id2)
+}
+
+internal data class ReceiptCursorPosition(val sourceKind: String, val targetKind: String, val targetId: String)
+
+internal object ReceiptCursor {
     private const val SEPARATOR = "|"
     private val encoder = Base64.getUrlEncoder().withoutPadding()
     private val decoder = Base64.getUrlDecoder()
@@ -315,5 +340,16 @@ private object ReceiptCursor {
         if (parts.size != 4) throw IllegalArgumentException("receipt cursor is invalid")
         if (parts[0] != editionToken.toString()) throw IllegalArgumentException("receipt cursor is stale: the collection changed, restart from the first page")
         return ReceiptCursorPosition(parts[1], parts[2], parts[3])
+    }
+}
+
+// The same segment can explain both endpoints. Historical span boundaries are not exact days.
+internal fun evidenceDate(chain: SufficientEvidenceChain, source: DescribedEvidenceSource): String? {
+    if (chain.sourceKind != EvidenceSourceKind.FLIGHT) return source.occurredOn ?: chain.occurredOn?.toString()
+    val date = chain.occurredOn?.toString() ?: return null
+    return when (source.precision) {
+        "YEAR" -> date.take(4)
+        "MONTH" -> date.take(7)
+        else -> date
     }
 }

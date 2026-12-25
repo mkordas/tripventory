@@ -158,6 +158,8 @@ internal fun WorldSetCard(
     val scope = rememberCoroutineScope()
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var pageIndex by remember(summary.id) { mutableStateOf(0) }
+    val restoredSheet = remember(summary.id) { BringIntoViewRequester() }
+    var restoreMember by remember(summary.id) { mutableStateOf<String?>(null) }
     val pageStart = remember(summary.id) { BringIntoViewRequester() }
     var scrollToPage by remember(summary.id) { mutableStateOf(false) }
     var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
@@ -188,14 +190,20 @@ internal fun WorldSetCard(
         pageMembers.filter { it.visited }.mapNotNull { it.entityId }.distinct()
     }
     LaunchedEffect(summary.id, evidenceReturnMemory, filteredMembers) {
-        val restored = evidenceReturnMemory?.consumeRestoreForSet(summary.id) ?: return@LaunchedEffect
+        val context = evidenceReturnMemory?.peekRestore() ?: return@LaunchedEffect
+        if (context.setId != summary.id) return@LaunchedEffect
+        if (context.memberEntityId == null) {
+            evidenceReturnMemory.consumeRestoreForSet(summary.id)
+            receiptOpen = true
+            return@LaunchedEffect
+        }
+        val memberIdx = filteredMembers.indexOfFirst { it.entityId == context.memberEntityId }
+        if (memberIdx < 0) return@LaunchedEffect
+        val restored = evidenceReturnMemory.consumeRestoreForSet(summary.id) ?: return@LaunchedEffect
         expanded = true
         evidenceOpenId = restored
-        val memberIdx = filteredMembers.indexOfFirst { it.entityId == restored }
-        if (memberIdx >= 0) {
-            pageIndex = memberIdx / WORLD_SET_PAGE_SIZE
-            scrollToPage = true
-        }
+        restoreMember = restored
+        pageIndex = memberIdx / WORLD_SET_PAGE_SIZE
     }
     LaunchedEffect(api, summary.id, expanded, visibleVisitedIds, evidenceReloadKey, evidenceRetry) {
         if (!expanded || api == null || visibleVisitedIds.isEmpty()) return@LaunchedEffect
@@ -479,7 +487,14 @@ internal fun WorldSetCard(
                             }
                             group.firstOrNull { it.entityId != null && it.entityId == evidenceOpenId }?.let { member ->
                                 val memberId = requireNotNull(member.entityId)
+                                LaunchedEffect(memberId, restoreMember, evidenceByEntity[memberId], evidenceFailed) {
+                                    if (restoreMember == memberId && (memberId in evidenceByEntity || evidenceFailed)) {
+                                        restoredSheet.bringIntoView()
+                                        restoreMember = null
+                                    }
+                                }
                                 MemberEvidenceSheet(
+                                    modifier = Modifier.bringIntoViewRequester(restoredSheet),
                                     memberName = member.label,
                                     entityId = memberId,
                                     evidence = evidenceByEntity[memberId],

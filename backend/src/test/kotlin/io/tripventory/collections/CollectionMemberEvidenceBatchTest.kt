@@ -1,6 +1,9 @@
 package io.tripventory.collections
 
 import io.tripventory.collections.application.MemberEvidenceService
+import io.tripventory.collections.application.ReceiptCursor
+import io.tripventory.collections.application.evidenceDate
+import io.tripventory.collections.application.receiptPage
 import io.tripventory.footprint.application.DescribedEntity
 import io.tripventory.footprint.application.DescribedEvidenceSource
 import io.tripventory.footprint.application.NonFlightFootprintFacts
@@ -8,6 +11,12 @@ import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.shared.api.EvidenceReasonDto
+import io.tripventory.shared.api.EvidenceTargetDto
+import io.tripventory.shared.api.ReceiptGroupDto
+import io.tripventory.shared.api.UnavailableReceiptMemberDto
+import io.tripventory.shared.domain.footprint.AirportEvidenceRole
+import io.tripventory.shared.domain.footprint.SufficientEvidenceChain
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.footprint.FootprintPolicy
@@ -21,6 +30,46 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.util.UUID
 
 class CollectionMemberEvidenceBatchTest {
+    @Test
+    fun `flight dates follow the endpoint and never invent days for historical flights`() {
+        val flight = DescribedEvidenceSource(
+            EvidenceSourceKind.FLIGHT, "segment", "A to B", null, "USER_FLIGHT", "TIMED",
+            null, null, "FLIGHT", "segment",
+        )
+        val departure = SufficientEvidenceChain(
+            "A", EvidenceSourceKind.FLIGHT, "segment", listOf("A"), LocalDate(2025, 5, 31), AirportEvidenceRole.DEPARTURE,
+        )
+        val arrival = departure.copy(occurredOn = LocalDate(2025, 6, 1), airportRole = AirportEvidenceRole.ARRIVAL_STAY)
+        assertEquals("2025-05-31", evidenceDate(departure, flight))
+        assertEquals("2025-06-01", evidenceDate(arrival, flight))
+        assertEquals("2025-05", evidenceDate(departure, flight.copy(precision = "MONTH")))
+        assertEquals("2025", evidenceDate(arrival, flight.copy(precision = "YEAR")))
+    }
+
+    @Test
+    fun `receipt pages cross from groups to more than fifty unavailable members without gaps`() {
+        val group = ReceiptGroupDto(EvidenceReasonDto(
+            "DIRECT_VISIT", "v", "Visit", authority = "MANUAL", precision = "UNDATED",
+            target = EvidenceTargetDto("VISIT", "v"),
+        ))
+        val missing = (1..51).map { UnavailableReceiptMemberDto("id-$it", "CITY", "City $it", "INCOMPLETE_CHAIN") }
+        for (limit in listOf(1, 15, 50)) {
+            val seen = mutableListOf<UnavailableReceiptMemberDto>()
+            var cursor: String? = null
+            var groups = 0
+            do {
+                val page = receiptPage(userId, 52, 1L, listOf(group), missing, limit, cursor?.let { ReceiptCursor.decode(it, 1L) })
+                groups += page.groups.size
+                seen += page.unavailableMembers
+                check(page.groups.size + page.unavailableMembers.size in 1..limit)
+                check(groups + seen.size <= 52)
+                cursor = page.nextCursor
+            } while (cursor != null)
+            assertEquals(1, groups)
+            assertEquals(missing.sortedBy { it.geoEntityId }, seen)
+        }
+    }
+
     private val userId = UUID.fromString("44444444-4444-4444-8444-444444444334")
 
     @Test

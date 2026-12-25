@@ -103,9 +103,11 @@ internal fun ExploreCollectionsHub(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
+    var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
+    val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
     val collectionsInView = remember { BringIntoViewRequester() }
     LaunchedEffect(focusSegment, active) {
-        if (!active) return@LaunchedEffect
+        if (!active || restoringEvidence) return@LaunchedEffect
         delay(300) // let the sections below compose before scrolling to them
         when (focusSegment) {
             "countries" -> countriesInView.bringIntoView()
@@ -520,16 +522,14 @@ internal fun ExploreCollectionsHub(
                     val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
                     featured.forEach { (summary, action) ->
                         key(summary.id) {
+                            val code = featuredSetCode(summary.id)
                             WorldSetCard(
                                 summary = summary,
+                                collectionId = code?.let { systemIds[it] },
                                 onAction = action,
                                 onOpenMember = onOpenEntity,
                                 countriesByName = countriesByName,
-                                onBrowseSystemSet = when (summary.id) {
-                                    "unesco-sights" -> { filter -> onBrowseSystemSet("WORLD_ICONS_250", filter) }
-                                    "unesco-heritage" -> { filter -> onBrowseSystemSet("WORLD_UNESCO", filter) }
-                                    else -> null
-                                },
+                                onBrowseSystemSet = code?.let { setCode -> { filter -> onBrowseSystemSet(setCode, filter) } },
                                 onBrowseUnesco = if (summary.id == "unesco-heritage") {
                                     { kind ->
                                         focusManager.clearFocus(force = true)
@@ -637,6 +637,7 @@ internal fun ExploreCollectionsHub(
             sightScores = collectionScores,
             canBrowseSystemSet = canBrowseSystemSet,
             onBrowseSystemSet = onBrowseSystemSet,
+            onSystemCollections = { systemIds = it },
             representedSystemCodes = buildSet {
                 if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                 if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
@@ -681,4 +682,10 @@ private fun ExploreSectionHeader(title: String, tag: String, inView: BringIntoVi
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier.fillMaxWidth().bringIntoViewRequester(inView).testTag(tag),
     )
+}
+
+internal fun featuredSetCode(id: String): String? = when (id) {
+    "unesco-sights" -> "WORLD_ICONS_250"
+    "unesco-heritage" -> "WORLD_UNESCO"
+    else -> null
 }

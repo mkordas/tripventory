@@ -182,18 +182,16 @@ private fun SetMembersPanel(
         evidenceOpenId = restored
     }
 
-    val collectedMemberIds = remember(state.members) {
-        state.members.filter { it.visited }.map { it.geoEntityId }.distinct().take(50)
-    }
-    LaunchedEffect(api, collectionId, collectedMemberIds, reloadKey, evidenceRetry) {
-        val missing = collectedMemberIds.filter { it !in evidenceByEntity }
-        if (missing.isEmpty()) return@LaunchedEffect
-        evidenceLoading = true
+    LaunchedEffect(api, collectionId, state.members, reloadKey, evidenceRetry) {
+        val batches = evidenceBatches(state.members, evidenceByEntity.keys)
         evidenceFailed = false
+        evidenceLoading = batches.isNotEmpty()
         try {
-            val response = api.memberEvidence(missing)
-            currentCoroutineContext().ensureActive()
-            evidenceByEntity = evidenceByEntity + response.items.associateBy { it.geoEntityId }
+            for (batch in batches) {
+                val response = api.memberEvidence(batch)
+                currentCoroutineContext().ensureActive()
+                evidenceByEntity = evidenceByEntity + response.items.associateBy { it.geoEntityId }
+            }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
