@@ -16,6 +16,7 @@ import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.api.TravelProposalController
 import io.tripventory.intelligence.application.AudioClip
 import io.tripventory.intelligence.application.ExtractedFlight
+import io.tripventory.intelligence.application.ExtractedSailing
 import io.tripventory.intelligence.application.ExtractedTravel
 import io.tripventory.intelligence.application.ExtractedVisit
 import io.tripventory.intelligence.application.FlightProposal
@@ -32,6 +33,7 @@ import io.tripventory.intelligence.application.TravelTextParsingService
 import io.tripventory.intelligence.application.VisitProposal
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import io.tripventory.shared.api.ParseTravelTextRequestDto
+import io.tripventory.shared.api.ConfirmProposalRequestDto
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.domain.VisitDatePrecision
@@ -210,6 +212,92 @@ class ProposalVerificationIntegrationTest {
         val blob = row["details"].toString()
         assertTrue("Łukasz" !in blob)
         assertTrue("Łucja" !in blob)
+    }
+
+    @Test
+    fun `undated sailing keeps both cities in order and saves only after confirmation`() {
+        transaction.executeWithoutResult { status ->
+            status.setRollbackOnly()
+            val stockholm = UUID.randomUUID()
+            entity(stockholm, "CITY")
+            jdbc.update("UPDATE geo_entity SET canonical_name = 'Gdańsk' WHERE id = ?", city)
+            jdbc.update("UPDATE geo_entity SET canonical_name = 'Stockholm' WHERE id = ?", stockholm)
+            val extractor = object : TravelTextExtractor {
+                override fun extract(text: String, audio: AudioClip?) = ExtractedTravel(
+                    sailings = listOf(ExtractedSailing("Gdańsk", "Stockholm", "Poland", "Sweden"))
+                )
+            }
+            val factory = StaticListableBeanFactory().apply { addBean("testExtractor", extractor) }
+            val parsing = TravelTextParsingService(
+                factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles, aiParseQuota
+            )
+            val controller = TravelProposalController(parsing, service, confirmation, flightLookup, catalogue, object : CurrentUserProvider {
+                override fun requireUserId() = user
+            })
+            val request = ParseTravelTextRequestDto(text = "płynąłem z Gdańska do Sztokholmu", optedIn = true)
+            val proposal = controller.parse(request).proposals.single()
+            assertEquals("TRIP_PROPOSAL", proposal.type)
+            assertEquals("FERRY", proposal.travelMode)
+            assertEquals(listOf(city.toString(), stockholm.toString()), proposal.placeIds)
+            assertEquals(null, proposal.startsOn)
+            assertTrue(controller.parse(request).proposals.isEmpty())
+            fun saved() = jdbc.queryForList(
+                "SELECT travel_mode FROM road_trip_entry WHERE user_id = ? AND starts_on IS NULL AND ends_on IS NULL",
+                String::class.java, user
+            )
+            assertTrue(saved().isEmpty())
+            controller.confirm(UUID.fromString(proposal.id), ConfirmProposalRequestDto())
+            assertEquals(listOf("FERRY"), saved())
+        }
+    }
+
+    @Test
+    fun `Rome to Poland without a date offers every scheduled airport and requires a Polish choice`() {
+        transaction.executeWithoutResult { status ->
+            status.setRollbackOnly()
+            val poland = requireNotNull(catalogue.uniquePlaceByName("Poland"))
+            jdbc.update("UPDATE geo_entity SET canonical_name = 'Rome' WHERE id = ?", city)
+            fun airport(code: String, country: UUID?, servedCity: UUID? = null, scheduled: Boolean = true) {
+                val id = UUID.randomUUID()
+                entity(id, "AIRPORT")
+                jdbc.update(
+                    """INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id,
+                       city_geo_entity_id, scheduled_service, latitude, longitude, timezone_id)
+                       VALUES (?, ?, ?, ?, ?, 41.8, 12.2, 'Europe/Rome')""",
+                    id, code, country, servedCity, scheduled
+                )
+            }
+            airport("FCO", null, city)
+            val codes = ('A'..'J').map { "QZ$it" }
+            codes.forEach { airport(it, poland) }
+            airport("QZZ", poland, scheduled = false)
+            val extractor = object : TravelTextExtractor {
+                override fun extract(text: String, audio: AudioClip?) = ExtractedTravel(
+                    flights = listOf(ExtractedFlight(originPlace = "Rome", destinationPlace = "Poland"))
+                )
+            }
+            val factory = StaticListableBeanFactory().apply { addBean("testExtractor", extractor) }
+            val parsing = TravelTextParsingService(
+                factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles, aiParseQuota
+            )
+            val controller = TravelProposalController(parsing, service, confirmation, flightLookup, catalogue, object : CurrentUserProvider {
+                override fun requireUserId() = user
+            })
+            val response = controller.parse(ParseTravelTextRequestDto(text = "lecialem z rzymu do polski", optedIn = true))
+            assertEquals(0, response.skipped)
+            val proposal = response.proposals.single()
+            assertTrue(proposal.dateUnknown && proposal.chooseDestination && !proposal.chooseOrigin)
+            assertEquals("FCO", proposal.originOptions.first().code)
+            val offered = proposal.destinationOptions.map { it.code }
+            assertTrue(offered.containsAll(codes + "KRK"))
+            assertTrue("QZZ" !in offered && "FCO" !in offered)
+            val id = UUID.fromString(proposal.id)
+            assertFailsWith<IllegalArgumentException> { flightLookup.lookup(user, id, null, null, date, false) }
+            val foreign = UUID.fromString(proposal.originOptions.first().id)
+            assertFailsWith<IllegalArgumentException> { catalogue.selectedAirport(null, poland, foreign) }
+            val last = UUID.fromString(proposal.destinationOptions.last().id)
+            assertEquals(last, catalogue.selectedAirport(null, poland, last))
+        }
     }
 
     @Test

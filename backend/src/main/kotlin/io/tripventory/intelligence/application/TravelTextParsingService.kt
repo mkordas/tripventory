@@ -7,6 +7,7 @@ import io.tripventory.common.ServiceUnavailableException
 import io.tripventory.identity.application.UserProfileService
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
 import io.tripventory.shared.domain.NameMatchPolicy
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
@@ -84,17 +85,45 @@ class TravelTextParsingService(
                 skipped++
             }
         }
+        extracted.sailings.forEach { sailing ->
+            val route = listOf(sailing.origin, sailing.destination).joinToString(" → ") { it?.take(40) ?: "?" }
+            stage(sailingDetails(sailing), sailing.confidence, route)
+        }
         val flights = extracted.flights.map { it to flightDetails(it) }
         flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight), flight.passengerNames) }
         // A flight's own origin and destination cities are not separate visits, whatever the model lists.
-        val flightAirports = flights.mapNotNull { it.second }.flatMap { listOf(it.originAirportId, it.destinationAirportId) }
-        val flightCities = (flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
+        val routes = flights.mapNotNull { it.second }
+        val flightAirports = routes.flatMap { listOfNotNull(it.originAirportId, it.destinationAirportId) }
+        val countries = routes.flatMap { listOfNotNull(it.originCountryId, it.destinationCountryId) }
+        val flightCities = (countries + flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
         extracted.visits.forEach { visit ->
             val details = visitDetails(visit)
             if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
         }
         val transcript = extracted.transcript.takeIf { audio != null && source != ProposalSource.BOOKING }
         return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), transcript)
+    }
+
+    private fun sailingDetails(sailing: ExtractedSailing): TripProposal? {
+        fun city(name: String?, country: String?): UUID? {
+            val place = name?.trim()?.takeIf { it.length in 1..120 } ?: return null
+            return catalogue.uniquePlaceByName(place, country?.takeIf { it.length <= 80 })
+        }
+        val origin = city(sailing.origin, sailing.originCountry) ?: return null
+        val destination = city(sailing.destination, sailing.destinationCountry) ?: return null
+        if (origin == destination) return null
+        val stops = listOf(origin, destination)
+        val types = catalogue.canonicalEntityTypes(stops.toSet())
+        if (!stops.all { types[it] == "CITY" }) return null
+        return try {
+            TripProposal(
+                stops, TravelMode.FERRY,
+                sailing.departureDate?.let(LocalDate::parse),
+                sailing.arrivalDate?.let(LocalDate::parse)
+            )
+        } catch (_: java.time.DateTimeException) {
+            null
+        }
     }
 
     private fun flightDetails(flight: ExtractedFlight): FlightProposal? = try {
@@ -121,16 +150,18 @@ class TravelTextParsingService(
         val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
         val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
-        val departure = localTime(departureDate, flight.departureTime, origin.airport.timeZoneId)
-        val arrival = localTime(arrivalDate, flight.arrivalTime, destination.airport.timeZoneId)
+        val departure = localTime(departureDate, flight.departureTime, origin.zone)
+        val arrival = localTime(arrivalDate, flight.arrivalTime, destination.zone)
         // Times are kept only as a complete, verifiable pair (never with a placeholder year); an unreadable time never becomes a made-up one.
         val timed = departure != null && arrival != null && !placeholder
+        val needsClocks = placeholder || origin.countryId != null || destination.countryId != null
         FlightProposal(
-            origin.airport.geoEntityId, destination.airport.geoEntityId, departureDate, arrivalDate,
+            origin.airportId, destination.airportId, departureDate, arrivalDate,
             departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown, knownYear,
-            // Stated clock times survive a missing date, so the user only has to add the date.
-            departureClock = flight.departureTime?.takeIf { placeholder && CLOCK.matches(it) },
-            arrivalClock = flight.arrivalTime?.takeIf { placeholder && CLOCK.matches(it) }
+            // Stated clock times survive a missing date or airport, so the user only has to add the date.
+            departureClock = flight.departureTime?.takeIf { needsClocks && CLOCK.matches(it) },
+            arrivalClock = flight.arrivalTime?.takeIf { needsClocks && CLOCK.matches(it) },
+            originCountryId = origin.countryId, destinationCountryId = destination.countryId
         )
     } catch (error: java.time.DateTimeException) {
         null
@@ -154,12 +185,21 @@ class TravelTextParsingService(
             .filterNotNull().first { !it.isBefore(today) }
     }
 
+    private data class Endpoint(val airportId: UUID?, val zone: String?, val countryId: UUID? = null)
+
     /** A stated code wins; a city name falls back to its busiest airport, which the user can switch before confirming. */
-    private fun resolveAirport(code: String?, place: String?, date: LocalDate, label: String): io.tripventory.geography.application.ResolvedAirport? {
+    private fun resolveAirport(code: String?, place: String?, date: LocalDate, label: String): Endpoint? {
+        fun resolve(iata: String): Endpoint {
+            val airport = airports.resolve(iata, date, label).airport
+            return Endpoint(airport.geoEntityId, airport.timeZoneId)
+        }
         // The AI names a specific airport by its code (Stansted -> STN); the catalogue verifies it, and an unknown code falls back to the place name.
-        if (code != null) runCatching { airports.resolve(code, date, label) }.getOrNull()?.let { return it }
-        val best = place?.takeIf { it.length <= 120 }?.let { catalogue.airportsForPlace(it).firstOrNull() } ?: return null
-        return airports.resolve(best.code, date, label)
+        if (code != null) runCatching { resolve(code) }.getOrNull()?.let { return it }
+        val name = place?.trim()?.takeIf { it.length in 1..120 } ?: return null
+        catalogue.airportsForPlace(name).firstOrNull()?.let { return resolve(it.code) }
+        val country = catalogue.uniquePlaceByName(name) ?: return null
+        if (catalogue.airportOptions(null, country).isEmpty()) return null
+        return Endpoint(null, null, country)
     }
 
     private fun localTime(date: LocalDate, time: String?, zone: String?): FlightTime? = try {

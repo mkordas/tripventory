@@ -25,11 +25,22 @@ data class ExtractedVisit(
     val confidence: Double? = null
 )
 
+data class ExtractedSailing(
+    val origin: String?,
+    val destination: String?,
+    val originCountry: String? = null,
+    val destinationCountry: String? = null,
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val confidence: Double? = null
+)
+
 data class ExtractedTravel(
     val flights: List<ExtractedFlight> = emptyList(),
     val visits: List<ExtractedVisit> = emptyList(),
     /** Only for spoken input: the words the parser heard. */
-    val transcript: String? = null
+    val transcript: String? = null,
+    val sailings: List<ExtractedSailing> = emptyList()
 )
 
 /** A short spoken clip, used once and never stored. Only formats the provider reads directly are accepted. */

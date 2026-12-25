@@ -31,6 +31,20 @@ class GeminiTravelParserAdapterTravelParserTest {
     )
 
     @Test
+    fun `boat travel is a sailing without invented flights or dates`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("sailings")))
+            .andRespond(withSuccess(answer("""{"sailings":[{"origin":"Gdańsk","destination":"Stockholm","originCountry":"Poland","destinationCountry":"Sweden"}]}"""), MediaType.APPLICATION_JSON))
+        val result = adapter.extract("płynąłem z Gdańska do Sztokholmu")
+        assertTrue(result.flights.isEmpty() && result.visits.isEmpty())
+        val sailing = result.sailings.single()
+        assertEquals("Gdańsk", sailing.origin)
+        assertEquals("Stockholm", sailing.destination)
+        assertNull(sailing.departureDate)
+        server.verify()
+    }
+
+    @Test
     fun `extracts flights and visits and sends the text once as data`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andExpect(method(HttpMethod.POST))
