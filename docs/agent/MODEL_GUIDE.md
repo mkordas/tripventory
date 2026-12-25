@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required).
+The legacy Mac launcher policy pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required). The owner-local Astra marker below changes only this Mac's routing.
 
 ## How a ticket names its run
 
@@ -258,9 +258,41 @@ no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 | MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
 
+**Owner-local Astra policy.** To switch this Mac only, create the owner-owned regular mode-600 file
+`~/Library/Application Support/Tripventory CLI/local-model-policy` containing exactly `astra`.
+This explicitly disables GLM and Gemini MED/HIGH locally; the existing Google transport markers
+still authorize Helium on LOW. Cloud and direct model routing remain unchanged. The local-only dispatcher adds explicitly mapped
+Astra slots for pinned mechanical/code/ops, UI, art and public-source research; existing secure
+and place-rating allowlists remain unchanged.
+
+| Tier | Model | Effort |
+|---|---|---|
+| LOW | Gemini Helium | Medium for research-only, High for development |
+| MED | GPT-6.3 Astra | Low for pinned code/ops/mechanical work; Medium for all UX/UI (including UI-lite), art, review, known-source research and explicit higher-effort complexity signals |
+| HIGH | GPT-6 Astra | High, only where the profile recommends it |
+
+Native Astra uses authenticated ChatGPT, not API keys. The installed bundled model catalog must confirm the
+exact model ID, selected reasoning effort and text/image support, without inference. It supports reviewed
+CI screenshots and known public URLs. Native `web-research` is not yet attested by the Exa preclaim evidence path,
+so discovery tickets stay unclaimed locally on MED/HIGH; native live search is disabled until a separately
+reviewed result-bearing research adapter can verify search and opened source text. No fake capability or provider fallback.
+The dedicated LOW Helium Exa proof is unchanged. Michał explicitly approved GPT-6.3 Astra Medium
+for local MED place ratings only; full vision + web-research, calibration evidence and independent
+review remain mandatory. No GLM or Helium rating owner. Other models' rating floors and any explicit higher effort for the selected Astra model remain
+binding. A High/XHigh/Max recommendation for another client on a bounded non-security,
+non-rating profile is only a complexity signal for the Astra Medium slot, not a normative
+cross-model effort equivalence. Security, privacy, release and independent-review gates remain binding. Rating claims stay blocked until native discovery is
+attested. Strong security profiles and higher explicit effort floors remain binding: a MED ticket requiring High effort is not eligible for native MED
+until its scope is safely re-tiered or assigned to a qualified separate worker. No automatic re-tier.
+Existing pinned sessions with a now-disallowed model or effort stop for explicit ownership/model
+handoff without modifying their claim or provenance. Remove the marker only to explicitly restore the
+previous policy, not as an automatic fallback. The launcher prints the active policy in `/check`.
+
 A ticket must still recommend the selected model as an eligible fresh-claim slot. The launcher
 uses an available, capability-compatible `Model:` override first, including its effort floor, then the
-usual profile route. An override cannot weaken the approved security model/effort floor.
+usual profile route. Under the local Astra policy a different-client explicit effort may signal
+complexity as described above; a same-model higher effort is never downgraded. An override cannot
+weaken the approved security model/effort floor.
 MED open-ended security uses the already approved Neon XHigh slot (when available); the independent
 security review and adversarial evidence remain required. Do not downgrade it to GLM or Helium.
 For research-only `research`, `verify` and `source-research`, use Helium Medium by default

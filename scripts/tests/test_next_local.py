@@ -185,7 +185,9 @@ class LocalLauncherTest(unittest.TestCase):
         self.write("scripts/preflight-push.sh", "# Current helper fixture\n")
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
-                   "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
+                   "if os.environ.get('TRIPVENTORY_LOCAL_MODEL_POLICY')=='astra':\n"
+                   " assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
+                   "elif sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
                    " assert os.environ['TRIPVENTORY_FIXED_EFFORT']==('medium' if sys.argv[2]=='low' else 'high') and os.environ['TRIPVENTORY_FIXED_EFFORT_MODEL']=='glm-5.3'\n"
                    "elif sys.argv[1:2] == ['--next'] and sys.argv[2] == 'high': assert os.environ['TRIPVENTORY_FIXED_EFFORT']=='xhigh' and os.environ['TRIPVENTORY_FIXED_EFFORT_MODEL']=='gemini-4-neon'\n"
                    "else: assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
@@ -257,6 +259,11 @@ printf '**TODO** · %s · TV-27\n' "$label"
         cli.write_text("""#!/bin/bash
 if [[ $1 == --version ]]; then echo codex-cli-fixture; exit; fi
 if [[ $1 == login && $2 == status ]]; then echo "Logged in using ChatGPT"; exit; fi
+if [[ $1 == debug && $2 == models && $3 == --bundled ]]; then
+  if [[ ${NATIVE_MODEL_MISSING:-} == 1 ]]; then echo '{"models": []}'; exit; fi
+  echo '{"models":[{"slug":"gpt-6.3-astra","supported_reasoning_levels":[{"effort":"low"},{"effort":"medium"}],"input_modalities":["text","image"]},{"slug":"gpt-6-astra","supported_reasoning_levels":[{"effort":"high"}],"input_modalities":["text","image"]}]}'
+  exit
+fi
 if [[ $1 == sandbox ]]; then
   printf '%s\n' "$*" >> "$EVENTS.probe"
   [[ -z ${SANDBOX_RC:-} ]] || exit "$SANDBOX_RC"
@@ -1221,6 +1228,73 @@ esac
         result = self.launch("/ci", "300", sha, RED="1", TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual(f"diagnosis 50312345678 --expect-head {sha}", self.events()[-1])
+
+    def enable_astra(self):
+        marker = self.root.parent / "local-model-policy"
+        marker.write_text("astra\n")
+        marker.chmod(0o600)
+        return marker
+
+    def test_owner_local_astra_routes_and_preserves_no_discovery(self):
+        self.enable_astra()
+        # MED runs native even when Google and Go are not configured.
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low",
+                             TRIPVENTORY_CAPS="web-research,docker", RECORD_CAPS="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("provenance codex:gpt-6.3-astra:med:low:unset", self.events())
+        self.assertIn("claim caps vision,render,web,docker", self.events())
+        self.assertIn("--model gpt-6.3-astra", self.events()[-1])
+        self.assertIn('model_reasoning_effort="low"', self.events()[-1])
+        self.assertIn("Visual completion gate", self.events()[-1])
+        self.assertIn("Do not perform independent source discovery", self.events()[-1])
+        self.assertIn('web_search="disabled"', self.events()[-1])
+        self.assertNotIn("--profile go", self.events()[-1])
+        worktree, = self.root.iterdir()
+        self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
+        self.assertIn("--model gpt-6.3-astra", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_owner_local_astra_refuses_missing_native_catalog_before_claim(self):
+        self.enable_astra()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low", NATIVE_MODEL_MISSING="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("katalogu zainstalowanego Codex CLI", result.stderr)
+        self.assertNotIn("claim TV-27", self.events())
+
+    def test_owner_local_astra_rejects_old_pin_without_reclaim(self):
+        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high")
+        self.assertEqual(0, result.returncode, result.stderr)
+        worktree, = self.root.iterdir()
+        self.enable_astra()
+        refused = self.launch("/resume", "med", str(worktree))
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("nie zmieniam modelu", refused.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_owner_local_astra_med_medium_and_high_native(self):
+        self.enable_astra()
+        for tier, model, effort in (("med", "gpt-6.3-astra", "medium"),
+                                    ("high", "gpt-6-astra", "high")):
+            result = self.launch("/next", tier, RUN_MODEL=f"{model} {effort}",
+                                 FIXTURE_TIER=tier.title())
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn(f"--model {model}", self.events()[-1])
+            self.assertIn(f'model_reasoning_effort="{effort}"', self.events()[-1])
+            # Fixture claim branch name is shared; remove only test branch/worktree.
+            worktree = next(p for p in self.root.iterdir() if p.name.startswith(tier + "-"))
+            self.git("worktree", "remove", "--force", str(worktree))
+            self.git("branch", "-D", "tv-27-example")
+
+    def test_owner_local_astra_low_helium_and_invalid_marker(self):
+        marker = self.enable_astra()
+        self.enable_visual()
+        result = self.launch("/next", "low", RUN_MODEL="gemini-helium high", FIXTURE_TIER="Low")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("--model google-ai-plan/gemini-helium#high", self.events()[-1])
+        marker.chmod(0o644)
+        refused = self.launch("/check")
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("local-model-policy", refused.stderr)
 
     def test_check_reports_fixed_glm_efforts_and_resume_policy(self):
         result = self.launch("/check")
