@@ -6,6 +6,8 @@
 #   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high)
 #   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
 #   scripts/backlog-item.sh --explain-tier [tier]  all unfinished tickets and exact dispatch requirements
+#   scripts/backlog-item.sh --recover-closed TV-xxx BRANCH SHA --writer-stopped
+#                                              Owner-only: retire an exact closed unmerged reservation (PLANNED only).
 #   Legacy arguments: standard -> med, advanced -> high; medium -> med. No cross-tier fallback.
 #   scripts/backlog-item.sh --wave [tier]     parallelizable batch across disjoint conflict lanes
 #   scripts/backlog-item.sh --doctor          graph integrity, readiness and reservation diagnostics
@@ -38,6 +40,43 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
 export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
+export TRIPVENTORY_BACKLOG_SCRIPT_ROOT="$root"
+
+if [ "${1:-}" = "--recover-closed" ]; then
+  # The operator explicitly confirms the writer has stopped. Never call this
+  # from automatic selection, or infer abandonment from age or a closed PR.
+  if [[ "$#" != 5 || ! "$2" =~ ^TV-[0-9]+$ || ! "$3" =~ ^tv-[0-9]+-[a-zA-Z0-9._/-]+$ ||
+        ! "$4" =~ ^[0-9a-f]{40}$ || "$5" != --writer-stopped ]]; then
+    echo "Usage: --recover-closed TV-xxx BRANCH FULL_SHA --writer-stopped" >&2
+    exit 2
+  fi
+  cd "$root"
+  python3 "$root/scripts/next-packet.py" --validate-claim-origin
+  export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
+  [[ "$(gh api user --jq .login)" == mkordas ]] || exit 3
+  python3 "$root/scripts/next-packet.py" --safe-claim-transport fetch -q origin main
+  claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+  base_docs="$(mktemp -d)"
+  trap 'rm -rf "$base_docs"' EXIT
+  git archive -o "$base_docs/base.tar" "$claim_base" docs/implementation/NEXT_BACKLOG.md docs/implementation/status docs/agent/MODEL_GUIDE.md
+  tar -xf "$base_docs/base.tar" -C "$base_docs"
+  env -u OPEN_PRS_TEXT SKIP_GH=0 BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
+    STATUS_DIR="$base_docs/docs/implementation/status" MODEL_GUIDE_FILE="$base_docs/docs/agent/MODEL_GUIDE.md" \
+    bash "$0" --closed-recovery-check "$2" "$3" "$4"
+  # Recheck open PRs immediately before changing the ref. A lease protects
+  # the SHA, not a simultaneous PR reopen; stopped-writer confirmation is required.
+  open_now="$(gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 --jq '.[] | [.title, .head.ref] | @tsv')" || exit 3
+  if printf '%s\n' "$open_now" | grep -Eiq "(^|[^[:alnum:]])$2([^[:digit:]]|$)"; then
+    echo "$2: an open PR appeared; recovery refused." >&2
+    exit 4
+  fi
+  # A newer remote commit makes this atomic deletion fail; never retry.
+  # The unmerged PR remains an immutable source of the previous work.
+  python3 "$root/scripts/next-packet.py" --safe-claim-transport push -q \
+    --force-with-lease="refs/heads/$3:$4" origin ":refs/heads/$3"
+  echo "Retired closed reservation for $2. Run /next again; no claim or model was started."
+  exit 0
+fi
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   tid="${2:-}"
@@ -57,6 +96,8 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   # Claim needs the worktree and refs, not opportunistic repo-wide maintenance.
   claim_transport -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
   claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+  # Native OAuth proof must describe the exact authoritative claim revision.
+  export TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION="$claim_base"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
   trap 'rm -rf "$base_docs"' EXIT
@@ -77,13 +118,17 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     metadata="$(read_base --claim-metadata "$tid")"
   fi
   lc="$(printf '%s' "$tid" | tr 'A-Z' 'a-z')"
-  title="$(read_base "$tid" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
+  ticket_spec="$(read_base "$tid")"
+  title="$(printf '%s\n' "$ticket_spec" | sed -n 's/^### TV-[0-9]* *- *//p' | head -1)"
   slug="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9\n' '-' | sed 's/--*/-/g; s/^-//; s/-$//' | cut -c1-40 | sed 's/-$//')"
   branch="${3:-$lc-$slug}"
   case "$branch" in
     "$lc"-*) ;;
     *) branch="$lc-$branch" ;;
   esac
+  if [ "$#" = 2 ] && printf '%s\n' "$ticket_spec" | grep -Fq -- "- **Resume merged claim:** \`$branch\` @ "; then
+    branch="$branch-resume-${claim_base:0:8}"
+  fi
   git check-ref-format --branch "$branch" >/dev/null
   if claim_transport ls-remote --exit-code --heads origin "refs/heads/$branch"; then
     echo "backlog-item.sh: branch $branch already exists on origin" >&2
@@ -101,7 +146,11 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     git switch --quiet -c "$branch" "$claim_base"
   fi
   mkdir -p "$STATUS_DIR"
-  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n\n%s\n' "$tid" "$(date -u +%Y-%m-%d)" "$metadata" > "$STATUS_DIR/$tid.md"
+  printf '# %s status\n\n**Status:** IN_PROGRESS (claimed %s)\n' "$tid" "$(date -u +%Y-%m-%d)" > "$STATUS_DIR/$tid.md"
+  if [ -f "$base_docs/docs/implementation/status/$tid.md" ]; then
+    printf '\nPrevious status and evidence: [status at claim base](https://github.com/mkordas/tripventory/blob/%s/docs/implementation/status/%s.md).\n' "$claim_base" "$tid" >> "$STATUS_DIR/$tid.md"
+  fi
+  printf '\n%s\n' "$metadata" >> "$STATUS_DIR/$tid.md"
   git add "$STATUS_DIR/$tid.md"
   git -c maintenance.auto=false -c gc.auto=0 commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   claim_head="$(git rev-parse HEAD)"
@@ -160,7 +209,7 @@ fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--explain-tier|--wave|--claimable|--doctor)
+    --ready|--next|--explain-tier|--wave|--claimable|--doctor|--closed-recovery-check)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
         if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -413,17 +462,17 @@ if local_model_policy not in (None, "astra"):
     sys.stderr.write("Invalid TRIPVENTORY_LOCAL_MODEL_POLICY.\n")
     sys.exit(2)
 
-# A private launcher option, not a global recommendation change. Existing
-# explicit recommendations/floors win; never add a security or rating slot.
-LOCAL_ASTRA_MED = {
+# Shared MED Astra eligibility applies to portable and local clients.
+# Existing explicit model floors and security recommendations remain binding.
+ASTRA_MED = {
     "mech": "low", "code-low": "low", "code": "low", "ops": "low",
     "ui-lite": "medium", "ui": "medium", "research": "medium", "source-research": "medium",
 }
 LOCAL_ASTRA_HIGH = {"code", "ops", "ui-lite", "ui", "research", "source-research", "art"}
 
 
-def local_astra_rating_medium(it, model_id, effort):
-    return (local_model_policy == "astra" and it["tier"] == "med"
+def astra_rating_medium(it, model_id, effort):
+    return (it["tier"] == "med"
             and model_id == "gpt-6.3-astra" and effort == "medium")
 
 
@@ -435,27 +484,34 @@ def model_slots(it):
         override_model, override_effort = it["override"]
         slots = [("override", override_model, override_effort)] + [
             s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
-    if local_model_policy == "astra":
-        model_id, effort = None, None
-        if it["tier"] == "med" and it["profile"] in LOCAL_ASTRA_MED:
-            model_id, effort = "gpt-6.3-astra", LOCAL_ASTRA_MED[it["profile"]]
-            # A stronger explicit preference for a different client signals
-            # complexity. Use Medium rather than the bounded Low slot.
-            if it.get("override") and it["override"][1] in {"high", "xhigh", "max"}:
-                effort = "medium"
-        elif it["tier"] == "high" and it["profile"] in LOCAL_ASTRA_HIGH:
-            model_id, effort = "gpt-6-astra", "high"
-        if model_id and models and model_id in models and not any(m["id"] == model_id for _, m, _ in slots):
-            slots.append(("economical", models[model_id], effort))
+    model_id, effort = None, None
+    if it["tier"] == "med" and it["profile"] in ASTRA_MED:
+        model_id, effort = "gpt-6.3-astra", ASTRA_MED[it["profile"]]
+    elif local_model_policy == "astra" and it["tier"] == "high" and it["profile"] in LOCAL_ASTRA_HIGH:
+        model_id, effort = "gpt-6-astra", "high"
+    if model_id and models and model_id in models and not any(m["id"] == model_id for _, m, _ in slots):
+        slots.append(("economical", models[model_id], effort))
+    if it["tier"] == "med" and it["profile"] not in {"secure", "secure-pinned"} and not place_rating(it):
+        # A visual requirement or a stronger cross-client recommendation is
+        # a Medium complexity signal; an explicit Astra High remains High.
+        medium = (bool(set(effective_needs(it)) & {"vision", "render", "web-research"})
+                  or it["profile"] in {"ui-lite", "ui", "art", "design", "review"}
+                  or (it["profile"] in ASTRA_MED and it.get("override")
+                      and it["override"][0]["id"] != "gpt-6.3-astra"
+                      and it["override"][1] in {"high", "xhigh", "max"}))
+        if medium:
+            slots = [(role, model, "medium" if model["id"] == "gpt-6.3-astra"
+                      and not effort_at_least(effort, "medium") else effort)
+                     for role, model, effort in slots]
     if place_rating(it):
         # Michał explicitly approved the Astra 6.3 Medium floor only for
-        # local MED ratings; stronger explicit effort remains binding.
+        # MED ratings; stronger explicit effort remains binding.
         slots = [(role, model, "medium" if role != "override" and
-                  local_astra_rating_medium(it, model["id"], "medium") else effort)
+                  astra_rating_medium(it, model["id"], "medium") else effort)
                  for role, model, effort in slots]
         slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
                  (slot[2] in ("high", "xhigh", "max") or
-                  local_astra_rating_medium(it, slot[1]["id"], slot[2]))]
+                  astra_rating_medium(it, slot[1]["id"], slot[2]))]
     return [(role, model, helium_effort_floor(it, model["id"], effort))
             for role, model, effort in slots]
 
@@ -579,8 +635,8 @@ def parse_run(it):
             it["run_errors"].append(f"unknown Run: clause {key or part}")
     if place_rating(it) and it["override"]:
         model_id, effort = it["override"][0]["id"], it["override"][1]
-        local_medium = local_astra_rating_medium(it, model_id, effort)
-        if model_id not in PLACE_RATING_MODELS or (effort not in ("high", "xhigh", "max") and not local_medium):
+        astra_medium = astra_rating_medium(it, model_id, effort)
+        if model_id not in PLACE_RATING_MODELS or (effort not in ("high", "xhigh", "max") and not astra_medium):
             it["run_errors"].append("place-rating override requires an approved strong model at its rating floor")
     if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
         # A per-ticket preference may strengthen an approved security slot, never
@@ -669,10 +725,14 @@ def slot_caps(model, route):
     return caps | base_caps if model == route_base == route_visual else caps
 
 
+native_exa_route = (local_model_policy == "astra"
+                    and os.environ.get("TRIPVENTORY_NATIVE_EXA_ROUTE") == "oauth")
+
+
 def routed_slot(it):
     """Return (model ID, capability route), even when one model serves multiple routes."""
     if not route_enabled:
-        return None, "base"
+        return None, "research" if native_exa_route and "web-research" in effective_needs(it) else "base"
     needs = set(effective_needs(it))
     eligible = {model["id"] for _, model, _ in fresh_model_slots(it)}
     # Respect an eligible, actually launchable ticket override first. Reuse the
@@ -755,12 +815,6 @@ def fixed_effort_for(model_id, it, floor):
     # on every route; a stronger explicit recommendation remains binding.
     if local_model_policy == "astra" and it["tier"] == "high" and model_id == "gpt-6-astra":
         return "high"
-    if local_model_policy == "astra" and it["tier"] == "med" and model_id == "gpt-6.3-astra":
-        # All UX/vision-render work is Medium minimum, not a downgrade of
-        # a higher binding slot or explicit override.
-        if set(effective_needs(it)) & {"vision", "render"} or it["profile"] in {"ui-lite", "ui", "art", "design", "review"}:
-            return "medium" if effort_at_least("medium", floor) else floor
-
     if fixed_effort is not None and (fixed_effort_model is None or fixed_effort_model == model_id):
         return fixed_effort
     if route_enabled and model_id == "gemini-helium":
@@ -769,7 +823,7 @@ def fixed_effort_for(model_id, it, floor):
 
 def caps_ok(it):
     needs = set(effective_needs(it))
-    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in needs:
+    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in needs and not native_exa_route:
         return False
     available = caps_for(it)
     if "web-research" in needs and not available:
@@ -796,10 +850,52 @@ def agent_slot(it):
 def model_ok(it):
     return agent_models is None or agent_slot(it) is not None
 
+def native_exa_proof_ok(it, model, effort):
+    # The trusted launcher writes this only after a successful exact-model
+    # search→fetch trace (or its bounded cache). A capability declaration
+    # alone is never permission to consume a new claim.
+    import runpy
+    from pathlib import Path
+    raw = os.environ.get("TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE")
+    if not native_exa_route or not raw:
+        return False
+    try:
+        # Use the same bounded schema validator as the positive cache, loaded
+        # only for this native path from the invoking script's repository.
+        root = Path(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"])
+        verifier = runpy.run_path(str(root / "scripts/research-preflight.py"))
+        payload = verifier["private_json"](Path(raw))
+        revision = os.environ.get("TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION", "")
+        if (not isinstance(payload, dict) or set(payload) != {"runtime", "ticket", "model", "effort", "revision", "evidence"}
+                or not re.fullmatch(r"[a-f0-9]{40}", revision)
+                or payload["revision"] != revision or payload["runtime"] != "codex-exa-oauth"
+                or payload["ticket"] != it["id"] or payload["model"] != model
+                or payload["effort"] != effort):
+            return False
+        evidence = payload["evidence"]
+        airport_work = bool(re.search(r"\bairport(s)?\b", it["title"], re.I)) or any("airport" in lane for lane in it["lanes"])
+        sample = None
+        bounds = verifier["COORDINATE_SHARDS"].get(it["id"])
+        if bounds:
+            # The launcher validated the sampled unresolved subjects before
+            # claim. On resume those subjects may now be verified, so retain
+            # range/uniqueness checks rather than recomputing a changed sample.
+            sample = {e["place_slug"] for e in evidence if isinstance(e, dict)
+                      and isinstance(e.get("place_slug"), str)
+                      and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["place_slug"])
+                      and bounds[0] <= e["place_slug"][0] <= bounds[1]}
+        return verifier["valid_cached_evidence"](evidence, distinct_hosts=airport_work,
+              sample=sample, max_age_days=None)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
+        return False
+
+
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
-    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in effective_needs(it):
-        return "native Astra web-research is not attested by the local preclaim evidence path"
+    if (local_model_policy == "astra" and it["tier"] != "low"
+            and "web-research" in effective_needs(it)
+            and not native_exa_proof_ok(it, claim_model, claim_effort)):
+        return "native Astra web-research requires exact OAuth Exa preclaim evidence"
     if not local_policy_slot_ok(it, claim_model, claim_effort):
         return "model/effort is outside the owner-local Astra policy; preserve security and rating floors"
     if not fresh_model_allowed(it, claim_model):
@@ -1063,6 +1159,7 @@ stale_branches = set()
 branch_only = set()
 merged_branches = set()
 closed_branches = set()
+closed_refs = {}
 open_branch_names = {line.split()[-1] for line in open_prs_text.splitlines() if line.startswith("#")}
 
 merged_lookup_deadline = time.monotonic() + 15
@@ -1084,11 +1181,12 @@ def closed_branch(line):
             "--jq", '.[] | select(.state == "closed") | '
             '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv'],
             capture_output=True, text=True, timeout=max(0.1, merged_lookup_deadline - time.monotonic()), check=True)
+        exact = []
         for row in result.stdout.splitlines():
             fields = row.split("\t")
             if fields[:5] == ["main", branch, sha, "mkordas/tripventory", "mkordas/tripventory"] and len(fields) == 6 and fields[5] in {"merged", "closed"}:
-                return fields[5]
-        return None
+                exact.append(fields[5])
+        return exact[0] if len(exact) == 1 else None
     except (OSError, ValueError, subprocess.SubprocessError):
         merged_lookup_unavailable = True
         return False
@@ -1108,10 +1206,18 @@ for line in open_prs_text.splitlines():
         terminal = closed_branch(line) if line.startswith("branch ") else None
         if terminal == "merged":
             stale_branches.add(tid)
-            merged_branches.add(tid)
+            # Merged does not imply completed. An explicitly reviewed resume
+            # names the exact previous branch AND head, never an arbitrary merge.
+            branch, sha = line.split()[1:]
+            resume = f"- **Resume merged claim:** `{branch}` @ `{sha}`."
+            if not (by_id[tid]["status"] == "PLANNED"
+                    and by_id[tid].get("status_override") == "PLANNED"
+                    and resume in by_id[tid]["lines"]):
+                merged_branches.add(tid)
             continue
         if terminal == "closed":
             closed_branches.add(tid)
+            closed_refs.setdefault(tid, set()).add(tuple(line.split()[1:]))
         claimed_ids.add(tid)
         if line.startswith("branch "):
             branch_only.add(tid)
@@ -1142,15 +1248,24 @@ def ready_items(tier=""):
         out.append(it)
     return out
 
+# Reverse adjacency + memoization keeps explanation and ranking bounded by the
+# actual dependency graph rather than repeatedly scanning the full backlog.
+from functools import lru_cache
+dependents = {}
+for item in items:
+    if not is_implemented(item["id"]):
+        for dep in item["depends"]:
+            dependents.setdefault(dep, []).append(item["id"])
+
+@lru_cache(None)
 def descendants(tid):
     seen = set()
     todo = [tid]
     while todo:
-        current = todo.pop()
-        for item in items:
-            if current in item["depends"] and item["id"] not in seen and not is_implemented(item["id"]):
-                seen.add(item["id"])
-                todo.append(item["id"])
+        for child in dependents.get(todo.pop(), ()):
+            if child not in seen:
+                seen.add(child)
+                todo.append(child)
     return seen
 
 def priority_key(it):
@@ -1165,7 +1280,7 @@ def dispatchable_items(tier=""):
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
 
-def explain_tier(tier, output=sys.stderr):
+def explain_tier(tier, output=sys.stderr, compact=False):
     """Explain the same selection snapshot without another GitHub query or a claim."""
     tier = canonical_tier(tier or "med")
     if tier not in TIERS:
@@ -1207,6 +1322,8 @@ def explain_tier(tier, output=sys.stderr):
     if fixed_effort:
         print(f"Pinned effort: {fixed_effort_model or 'all declared models'} {fixed_effort}", file=output)
     print("Requirements below use the ticket's effective profile and override; stronger fallback is not a fresh-claim option.", file=output)
+    reason_groups = {}
+    dependency_blockers = {}
     for it in sorted(pending, key=lambda x: (x["status"] != "PLANNED", priority_key(x))):
         tid = it["id"]
         needs = effective_needs(it)
@@ -1245,6 +1362,16 @@ def explain_tier(tier, output=sys.stderr):
             reasons.append("missing capabilities: " + csv_names(missing))
         if not model_ok(it):
             reasons.append("no compatible routed model/effort for a fresh claim")
+        if compact:
+            for dep in blocked:
+                dependency_blockers[dep] = dependency_blockers.get(dep, 0) + 1
+            for reason in reasons:
+                # The detailed command retains exact lane pairs, model slots and
+                # every ticket; idle output only counts categories and gives examples.
+                group = reason.split(": ", 1)[0].split(" (not automatically selectable)", 1)[0]
+                count, examples = reason_groups.setdefault(group, (0, []))
+                reason_groups[group] = (count + 1, (examples + [tid])[:3])
+            continue
         print(f"{tid} — {it['title']} [{it['status']}]", file=output)
         print("  Why not selected: " + ("; ".join(reasons) or "eligible on this snapshot"), file=output)
         if lane_holders:
@@ -1272,6 +1399,18 @@ def explain_tier(tier, output=sys.stderr):
         release = [dep for dep in it["release"] if not is_implemented(dep)]
         if release:
             print("  Later release gate (does not block claim): " + ", ".join(ticket_ref(dep) for dep in release), file=output)
+
+    if compact:
+        print("Ready: 0; reasons overlap:", file=output)
+        for group, (count, examples) in sorted(reason_groups.items(), key=lambda pair: (-pair[1][0], pair[0])):
+            print(f"  {group}: {count} ({', '.join(examples)})", file=output)
+        if dependency_blockers:
+            print("Top dependency blockers (direct / transitive unfinished):", file=output)
+            for dep in sorted(dependency_blockers, key=lambda d: (-len(descendants(d)), -dependency_blockers[d], d))[:5]:
+                print(f"  {ticket_ref(dep)}: {dependency_blockers[dep]} / {len(descendants(dep))}", file=output)
+        print("Recovery: review orphan/merged status on main; never mark complete from merge alone. "
+              "Closed unmerged branches stay reserved until owner confirms writer stopped.", file=output)
+        print(f"Full diagnostics: bash scripts/backlog-item.sh --explain-tier {tier}", file=output)
 
 
 def wave_items(tier=""):
@@ -1416,6 +1555,10 @@ def print_item(it):
         print(ln)
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
+        if it["status_override"] == "PLANNED":
+            print(f"*(Resume: read docs/implementation/status/{it['id']}.md for previous evidence before changing code; "
+                  "after claim follow its immutable previous-status link. Verify existing acceptance evidence first; "
+                  "do not reimplement delivered work.)*")
     print(run_expansion(it))
 
 if cmd in ("", "--list"):
@@ -1492,6 +1635,18 @@ elif cmd == "--claim-metadata":
     for key, value in metadata.items():
         # Values have been normalized to allowlisted public labels; never echo raw inputs.
         print(f"- {key}: `{value}`")
+elif cmd == "--closed-recovery-check":
+    if len(args) != 4:
+        sys.exit(2)
+    _, tid, branch, sha = args
+    # Require the exact closed ref to be the sole live reservation for this
+    # ticket. Multiple branches, open PRs, stale evidence and unknowns fail closed.
+    branch_rows = [line.split()[1:] for line in open_prs_text.splitlines()
+                   if re.match(rf"^branch {re.escape(tid.lower())}-", line)]
+    if (tid not in by_id or by_id[tid]["status"] != "PLANNED" or tid in pr_claims
+            or branch_rows != [[branch, sha]] or closed_refs.get(tid) != {(branch, sha)}):
+        print(f"{tid}: closed recovery refused; require PLANNED, one exact closed PR ref and no open PR.", file=sys.stderr)
+        sys.exit(4)
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
     if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
@@ -1519,7 +1674,7 @@ elif cmd == "--run-model":
         sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
         sys.exit(2)
     slot = agent_slot(by_id[tid])
-    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra") and not caps_ok(by_id[tid])):
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra" or (slot[1]["id"] == "gpt-6.3-astra" and agent_caps is not None)) and not caps_ok(by_id[tid])):
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")
@@ -1531,7 +1686,7 @@ elif cmd == "--next":
     rdy = dispatchable_items(tier)
     if not rdy:
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
-        explain_tier(tier)
+        explain_tier(tier, compact=True)
         sys.exit(1)
     print_item(min(rdy, key=priority_key))
 elif cmd == "--explain-tier":

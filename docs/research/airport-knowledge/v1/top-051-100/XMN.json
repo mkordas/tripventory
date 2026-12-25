@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1",
+  "airportId": "477b531e-056b-3b4b-acc5-9e65f71734d5",
+  "iata": "XMN",
+  "terminals": [
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-xmn-wifi",
+      "airportId": "477b531e-056b-3b4b-acc5-9e65f71734d5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-xmn-wifi",
+      "placeId": "p-xmn-wifi",
+      "category": "WIFI",
+      "operator": "Xiamen Gaoqi International Airport",
+      "instructionKey": "xmn.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-xmn-1",
+      "url": "https://www.xiamenairport.com.cn/lkzn/fwss-wlsw.aspx",
+      "publisher": "Xiamen Gaoqi International Airport",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-xmn-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-xmn-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "xmn.wifi.v1": "Free Wi-Fi is available in passenger areas at XMN."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

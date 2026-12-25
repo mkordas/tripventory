@@ -10,6 +10,12 @@ LAUNCHER = Path(__file__).resolve().parents[1] / "next-local.zsh"
 WORKFLOW = LAUNCHER.with_name("next-workflow.sh")
 
 
+
+def isolated_tripventory_env():
+    """Prevent the parent launcher policy from contaminating synthetic fixtures."""
+    return {key: value for key, value in os.environ.items()
+            if not key.startswith("TRIPVENTORY_")}
+
 class PortableWorkflowTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="portable next ")
@@ -43,7 +49,7 @@ class PortableWorkflowTest(unittest.TestCase):
     def run_workflow(self, *args, wait=0, failed_ids=""):
         return subprocess.run(
             ["bash", str(self.helper), *args], cwd=self.root.parent,
-            env=dict(os.environ, EVENTS=str(self.events), WAIT_RC=str(wait), FAILED_IDS=failed_ids, SKIP_GH="1",
+            env=dict(isolated_tripventory_env(), EVENTS=str(self.events), WAIT_RC=str(wait), FAILED_IDS=failed_ids, SKIP_GH="1",
                      OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake", MODEL_GUIDE_FILE="fake",
                      TRIPVENTORY_MODELS="glm-5.3",
                      GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
@@ -197,6 +203,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
+                   "if os.environ.get('NO_TICKET_ONCE') and open(os.environ['EVENTS']).read().count('packet ') == 1: sys.exit(1)\n"
                    "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
@@ -213,7 +220,11 @@ fi
 if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
-  if [[ $2 == TV-28 ]]; then echo "glm-5.3 ${TRIPVENTORY_FIXED_EFFORT}"; exit; fi
+  if [[ $2 == TV-28 ]]; then
+    if [[ ${TRIPVENTORY_LOCAL_MODEL_POLICY:-} == astra ]]; then echo "gpt-6.3-astra low"
+    else echo "glm-5.3 ${TRIPVENTORY_FIXED_EFFORT}"; fi
+    exit
+  fi
   printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS ${TRIPVENTORY_FIXED_EFFORT:-medium}}"
   exit
 fi
@@ -264,12 +275,58 @@ if [[ $1 == debug && $2 == models && $3 == --bundled ]]; then
   echo '{"models":[{"slug":"gpt-6.3-astra","supported_reasoning_levels":[{"effort":"low"},{"effort":"medium"}],"input_modalities":["text","image"]},{"slug":"gpt-6-astra","supported_reasoning_levels":[{"effort":"high"}],"input_modalities":["text","image"]}]}'
   exit
 fi
+if [[ " $* " == *" mcp list --json "* ]]; then
+  python3 - "$@" <<'MCP'
+import json, os, sys
+inert = 'mcp_servers.other={command="/usr/bin/false",enabled=false}'
+other_enabled = inert not in sys.argv or os.getenv("NATIVE_EXA_OVERRIDE_IGNORED") == "1"
+url = "https://mcp.exa.ai/mcp/oauth?tools=web_search_exa,web_fetch_exa"
+if os.getenv("NATIVE_EXA_BAD_URL") == "1": url = "https://other.example.org/mcp"
+print(json.dumps([{"name":"tripventory_exa","enabled":True,
+ "auth_status":os.getenv("NATIVE_EXA_AUTH_STATUS", "oauth" if os.getenv("NATIVE_EXA_ONLINE")=="1" else "not_logged_in"),
+ "transport":{"type":"streamable_http","url":url,"bearer_token_env_var":None}},
+ {"name":"other","enabled":other_enabled,"auth_status":"unsupported","transport":{"type":"stdio"}}]))
+MCP
+  exit
+fi
 if [[ $1 == sandbox ]]; then
   printf '%s\n' "$*" >> "$EVENTS.probe"
+  if [[ "$*" == *tripventory-native-probe* ]]; then
+    printf '%s\n' "$*" >> "$EVENTS.native-probe-sandbox"
+    printf '%s\n%s\n' "$0" "${PATH%%:*}" > "$EVENTS.native-sandbox-runtime"
+    [[ ${NATIVE_SANDBOX_DENIED:-} != 1 ]]
+    exit
+  fi
   [[ -z ${SANDBOX_RC:-} ]] || exit "$SANDBOX_RC"
   while [[ $1 != -- ]]; do shift; done
   shift
   exec "$@"
+fi
+if [[ " $* " == *" --ephemeral "* && " $* " == *" --json "* ]]; then
+  printf 'native-exa-probe\n' >> "$EVENTS"
+  printf '%s\n' "$*" > "$EVENTS.native-probe-command"
+  printf '%s\n%s\n' "$0" "${PATH%%:*}" > "$EVENTS.native-probe-runtime"
+  [[ ${NATIVE_PROBE_OFFLINE:-} != 1 ]] || exit 1
+  python3 - <<'NATIVE'
+import json
+lines = []
+for i in range(3):
+    url = f"https://authority{i}.example.org/fact"
+    fact = f"Public operator verified fact number {i}"
+    for tool, args, result in [
+        ("web_search_exa", {"query":f"entry {i} official"}, {"structured_content":{"results":[{"url":url}]}}),
+        ("web_fetch_exa", {"urls":[url]}, {"content":[{"type":"text","text":f"# Fact\\nURL: {url}\\n\\n{fact}"}]})
+    ]:
+        print(json.dumps({"type":"item.completed","item":{"id":f"{tool}-{i}","type":"mcp_tool_call",
+            "server":"tripventory_exa","tool":tool,"status":"completed","error":None,"arguments":args,"result":result}}))
+    lines.append(f"EVIDENCE\\t{url}\\t{fact}")
+print(json.dumps({"type":"item.completed","item":{"id":"answer","type":"agent_message","text":"\\n".join(lines)}}))
+print(json.dumps({"type":"turn.completed","usage":{}}))
+NATIVE
+  exit
+fi
+if [[ ${RECORD_FINAL_CAPS:-} == 1 ]]; then
+  printf 'runtime caps=%s model=%s\n' "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" >> "$EVENTS"
 fi
 if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
   printf 'git config %s:%s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" "$(git config --get gc.packRefs)" >> "$EVENTS"
@@ -312,7 +369,7 @@ esac
         java = self.home / "jdk/bin/java"
         java.parent.mkdir(parents=True)
         java.touch(mode=0o755)
-        self.env = dict(os.environ, HOME=str(self.home), EVENTS=str(self.log),
+        self.env = dict(isolated_tripventory_env(), HOME=str(self.home), EVENTS=str(self.log),
                         TERM="xterm-256color", TRIPVENTORY_VERIFY_MODE="ci-only", TRIPVENTORY_CODEX_BIN=str(cli), TRIPVENTORY_OPENCODE_BIN=str(opencode), TRIPVENTORY_JAVA_HOME=str(java.parent.parent))
         for inherited in ("TRIPVENTORY_CAPS", "TRIPVENTORY_MODELS", "TRIPVENTORY_FIXED_EFFORT"):
             self.env.pop(inherited, None)
@@ -1201,8 +1258,14 @@ esac
     def test_empty_selection_removes_worktree_without_model(self):
         result = self.launch("/next", "med", NO_TICKET="1")
         self.assertEqual(1, result.returncode, result.stderr)
-        self.assertEqual(["packet --next med"], self.events())
+        self.assertEqual(["packet --next med", "packet --next med"], self.events())
         self.assertEqual([], list(self.root.iterdir()))
+
+    def test_empty_queue_refresh_can_find_released_reservation(self):
+        result = self.launch("/next", "med", NO_TICKET_ONCE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, self.events().count("packet --next med"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_ci_refuses_old_main_without_using_checkout_or_model(self):
         (self.repo / "scripts/next-workflow.sh").unlink()
@@ -1253,6 +1316,148 @@ esac
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         self.assertIn("--model gpt-6.3-astra", self.events()[-1])
         self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def enable_native_exa(self):
+        self.enable_astra()
+        marker = self.root.parent / "astra-exa.enabled"
+        marker.write_text("exa-oauth\n")
+        marker.chmod(0o600)
+        path = "scripts/research-preflight.py"
+        self.write(path, (LAUNCHER.parents[1] / path).read_text())
+        self.write("docs/public-fixture.md", "public synthetic fixture\n")
+        self.write("AGENTS.md", "# Trusted public fixture instructions\n")
+        self.git("add", path, "docs/public-fixture.md", "AGENTS.md")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "native research fixture")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+    def test_native_exa_proof_precedes_claim_and_pins_exact_model(self):
+        self.enable_native_exa()
+        # Real Homebrew exposes a symlink outside the canonical installation.
+        real_cli = Path(self.env["TRIPVENTORY_CODEX_BIN"])
+        alias = self.home / "bin" / "codex"
+        alias.parent.mkdir()
+        alias.symlink_to(real_cli)
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+                             RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1",
+                             TRIPVENTORY_CODEX_BIN=str(alias))
+        self.assertEqual(0, result.returncode, result.stderr)
+        for suffix in (".native-sandbox-runtime", ".native-probe-runtime"):
+            actual = self.log.with_name(self.log.name + suffix).read_text().splitlines()
+            self.assertEqual([str(real_cli), str(real_cli.parent)], actual)
+        events = self.events()
+        self.assertLess(events.index("native-exa-probe"), events.index("claim TV-27"))
+        self.assertIn("provenance codex:gpt-6.3-astra:med:medium:unset", events)
+        self.assertIn("runtime caps=vision,render,web,web-research model=gpt-6.3-astra", events)
+        self.assertIn('mcp_servers.tripventory_exa.enabled_tools=["web_search_exa","web_fetch_exa"]', "\n".join(events))
+        self.assertIn('mcp_servers.other={command="/usr/bin/false",enabled=false}', "\n".join(events))
+        self.assertIn('web_search="disabled"', "\n".join(events))
+        probe_command = self.log.with_name(self.log.name + ".native-probe-command").read_text()
+        self.assertIn("--model gpt-6.3-astra", probe_command)
+        self.assertIn('model_reasoning_effort="medium"', probe_command)
+        self.assertIn('--ephemeral --json', probe_command)
+        self.assertIn('network = {enabled = false}', probe_command)
+        worktree, = self.root.iterdir()
+        self.assertIn(f'"{worktree}/AGENTS.md" = "read"', probe_command)
+        self.assertNotIn(f'"{worktree}" = "read"', probe_command)
+        self.assertNotIn(f'"{worktree}/.git" = "read"', probe_command)
+        sandbox_command = self.log.with_name(self.log.name + ".native-probe-sandbox").read_text()
+        self.assertIn('/bin/cat "$2/AGENTS.md"', sandbox_command)
+        self.assertIn('/bin/cat "$2/.git/config"', sandbox_command)
+        import json
+        evidence = json.loads((self.coord / worktree.name / "research-evidence.json").read_text())
+        self.assertEqual("codex-exa-oauth", evidence["runtime"])
+        self.assertEqual("gpt-6.3-astra", evidence["model"])
+        self.assertEqual("medium", evidence["effort"])
+        self.assertEqual(3, len(evidence["evidence"]))
+        resumed = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
+                              NATIVE_EXA_ONLINE="1", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(1, self.events().count("native-exa-probe"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertTrue(any("--model gpt-6.3-astra" in event and "resume --last" in event for event in self.events()))
+        evidence_path = self.coord / worktree.name / "research-evidence.json"
+        marker = self.coord / worktree.name / "native-claim.json"
+        self.assertTrue(marker.exists())
+        self.assertEqual(0o600, marker.stat().st_mode & 0o777)
+        original = evidence_path.read_bytes()
+        altered = dict(evidence, revision="b" * 40)
+        evidence_path.write_text(json.dumps(altered))
+        refused = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
+                              NATIVE_EXA_ONLINE="1", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("niezgodność claimu", refused.stderr)
+        evidence_path.write_bytes(original)
+        marker.unlink()
+        refused = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
+                              NATIVE_EXA_ONLINE="1", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("Brak zachowanego dowodu native Exa", refused.stderr)
+        self.assertEqual(1, self.events().count("native-exa-probe"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_native_exa_rejects_symlinked_repository_instructions_before_claim(self):
+        self.enable_native_exa()
+        instructions = self.repo / "AGENTS.md"
+        instructions.unlink()
+        instructions.symlink_to("docs/public-fixture.md")
+        self.git("add", "AGENTS.md")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "commit", "-qm", "unsafe instruction fixture")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+                             RUN_ROUTE="research", NATIVE_EXA_ONLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn("native-exa-probe", self.events())
+        self.assertNotIn("claim TV-27", self.events())
+
+    def test_native_exa_accepts_installed_codex_o_auth_enum(self):
+        self.enable_native_exa()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                             NATIVE_EXA_ONLINE="0", NATIVE_EXA_AUTH_STATUS="o_auth")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertLess(self.events().index("native-exa-probe"), self.events().index("claim TV-27"))
+
+    def test_native_exa_rejects_all_other_auth_states(self):
+        self.enable_native_exa()
+        for status in ("unsupported", "not_logged_in", "not_authenticated", "no_auth", "bearer_token", "unknown", "OAuth", ""):
+            with self.subTest(status=status):
+                result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                                     NATIVE_EXA_ONLINE="1", NATIVE_EXA_AUTH_STATUS=status)
+                self.assertNotEqual(0, result.returncode, result.stderr)
+                if self.log.exists():
+                    self.assertNotIn("native-exa-probe", self.events())
+                    self.assertNotIn("claim TV-27", self.events())
+
+    def test_native_exa_requires_effective_registry_only_exa_enabled(self):
+        self.enable_native_exa()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                             NATIVE_EXA_ONLINE="1", NATIVE_EXA_OVERRIDE_IGNORED="1")
+        self.assertNotEqual(0, result.returncode, result.stderr)
+        if self.log.exists():
+            self.assertNotIn("native-exa-probe", self.events())
+            self.assertNotIn("claim TV-27", self.events())
+
+    def test_native_exa_auth_wrong_endpoint_or_failed_trace_never_claims_research(self):
+        self.enable_native_exa()
+        for extra in ({"NATIVE_EXA_ONLINE":"0"}, {"NATIVE_EXA_ONLINE":"1", "NATIVE_EXA_BAD_URL":"1"},
+                      {"NATIVE_EXA_ONLINE":"1", "NATIVE_SANDBOX_DENIED":"1"},
+                      {"NATIVE_EXA_ONLINE":"1", "NATIVE_PROBE_OFFLINE":"1"}):
+            with self.subTest(extra=extra):
+                result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+                                     RUN_ROUTE="research", **extra)
+                self.assertNotEqual(0, result.returncode, result.stderr)
+                if self.log.exists():
+                    self.assertNotIn("claim TV-27", self.events())
+        self.assertEqual(1, sum(e == "native-exa-probe" for e in self.events()))
+
+    def test_native_exa_nonresearch_route_does_not_enable_quota_or_advertise_research(self):
+        self.enable_native_exa()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low", RUN_ROUTE="base",
+                             NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertNotIn("native-exa-probe", self.events())
+        self.assertIn("runtime caps=vision,render,web model=gpt-6.3-astra", self.events())
+        self.assertIn("enabled=false", self.events()[-1])
 
     def test_owner_local_astra_refuses_missing_native_catalog_before_claim(self):
         self.enable_astra()
@@ -1339,7 +1544,7 @@ class LocalBootstrapTest(unittest.TestCase):
     def launch(self, *args, **env):
         return subprocess.run(
             ["/bin/sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh")), *args],
-            cwd=self.home, env={**os.environ, "HOME": str(self.home),
+            cwd=self.home, env={**isolated_tripventory_env(), "HOME": str(self.home),
                                 "EXPECTED_BOOTSTRAP_SHA": self.git("rev-parse", "--verify", "HEAD~0").strip(),
                                 **env},
             text=True, capture_output=True, timeout=5,

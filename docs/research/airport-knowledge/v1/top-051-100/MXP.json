@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1",
+  "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+  "iata": "MXP",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mxp-wifi",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mxp-rail",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mxp-lounge",
+      "airportId": "14337afc-cfad-38b9-a3c0-7682d3ec111a",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mxp-wifi",
+      "placeId": "p-mxp-wifi",
+      "category": "WIFI",
+      "operator": "SEA Milan Airports",
+      "instructionKey": "mxp.wifi.v1"
+    },
+    {
+      "id": "svc-mxp-lounge",
+      "placeId": "p-mxp-lounge",
+      "category": "LOUNGE",
+      "operator": "SEA Milan Airports",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "mxp.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mxp-city-rail",
+      "origin": "p-mxp-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "mxp.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mxp-1",
+      "url": "https://www.milanomalpensa-airport.com/en/airport/wifi",
+      "publisher": "SEA Milan Airports",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mxp-2",
+      "url": "https://www.milanomalpensa-airport.com/en/from-to/by-train",
+      "publisher": "SEA Milan Airports",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mxp-3",
+      "url": "https://www.milanomalpensa-airport.com/en/airport/vip-lounge/merini-lounge",
+      "publisher": "SEA Milan Airports",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mxp-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mxp-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-mxp-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-mxp-2"
+      ]
+    },
+    {
+      "subjectId": "svc-mxp-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-mxp-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mxp.wifi.v1": "Free Wi-Fi is available in passenger areas at MXP.",
+    "mxp.rail.city": "Direct rail or metro link connects MXP to the city rail network.",
+    "mxp.lounge.v1": "Pay-per-use lounge access is available at MXP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

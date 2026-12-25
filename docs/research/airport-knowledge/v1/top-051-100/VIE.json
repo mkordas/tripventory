@@ -1,0 +1,273 @@
+{
+  "schemaVersion": "1",
+  "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+  "iata": "VIE",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-vie-wifi",
+      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-vie-rail",
+      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-vie-vienna-lounge",
+      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+      "terminal": "t1",
+      "level": "L2",
+      "gateOrLandmark": "Terminal 1 after security, before passport control, Level 2",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-vie-sky-lounge",
+      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
+      "terminal": "t3",
+      "level": "L2",
+      "gateOrLandmark": "Terminal 3 after security, before passport control, Level 2",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-vie-wifi",
+      "placeId": "p-vie-wifi",
+      "category": "WIFI",
+      "operator": "Flughafen Wien AG",
+      "instructionKey": "vie.wifi.v1"
+    },
+    {
+      "id": "svc-vie-vienna-lounge",
+      "placeId": "p-vie-vienna-lounge",
+      "category": "LOUNGE",
+      "operator": "Flughafen Wien AG",
+      "hours": "04:30-22:00",
+      "eligibility": "Paid / eligible cards",
+      "instructionKey": "vie.lounge.vienna"
+    },
+    {
+      "id": "svc-vie-sky-lounge",
+      "placeId": "p-vie-sky-lounge",
+      "category": "LOUNGE",
+      "operator": "Flughafen Wien AG",
+      "hours": "04:30-23:00",
+      "eligibility": "Paid / eligible cards",
+      "instructionKey": "vie.lounge.sky"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-vie-city-rail",
+      "origin": "p-vie-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "vie.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 25,
+          "direction": "VIE to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-vie-vienna-lounge",
+      "serviceId": "svc-vie-vienna-lounge",
+      "priceType": "FIXED",
+      "amount": "59.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Up to 3h stay; no advance reservation."
+    },
+    {
+      "id": "off-vie-sky-lounge",
+      "serviceId": "svc-vie-sky-lounge",
+      "priceType": "FIXED",
+      "amount": "49.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Up to 3h stay; no advance reservation."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-vie-1",
+      "url": "https://viennaairport.com/en/passengers/airport",
+      "publisher": "Flughafen Wien AG",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-vie-2",
+      "url": "https://viennaairport.com/en/passengers/arrival__parking/s-bahn__suburban_railway",
+      "publisher": "Flughafen Wien AG",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-vie-3",
+      "url": "https://viennaairport.com/en/lounges",
+      "publisher": "Flughafen Wien AG",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-vie-lounges",
+      "url": "https://viennaairport.com/en/lounges",
+      "publisher": "Flughafen Wien AG",
+      "locator": "VIENNA Lounge T1 EUR 59; SKY Lounge T3 EUR 49",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-vie-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-vie-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-vie-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-vie-2"
+      ]
+    },
+    {
+      "subjectId": "svc-vie-vienna-lounge",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-vie-lounges"
+      ]
+    },
+    {
+      "subjectId": "off-vie-vienna-lounge",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-vie-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-vie-sky-lounge",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-vie-lounges"
+      ]
+    },
+    {
+      "subjectId": "off-vie-sky-lounge",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-vie-lounges"
+      ]
+    }
+  ],
+  "copyEn": {
+    "vie.wifi.v1": "Free Wi-Fi is available in passenger areas at VIE.",
+    "vie.rail.city": "Direct rail link connects VIE to the city center (~25 min).",
+    "vie.lounge.vienna": "VIENNA Lounge T1 L2 after security (04:30-22:00); EUR 59 for up to 3h.",
+    "vie.lounge.sky": "SKY Lounge T3 L2 after security (04:30-23:00); EUR 49 for up to 3h."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

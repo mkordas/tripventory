@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
+  "iata": "CPH",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cph-wifi",
+      "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-cph-rail",
+      "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
+      "terminal": "t3",
+      "gateOrLandmark": "Metro station at the end of Terminal 3",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-cph-lounge",
+      "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
+      "terminal": "t2",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cph-wifi",
+      "placeId": "p-cph-wifi",
+      "category": "WIFI",
+      "operator": "Copenhagen Airports A/S",
+      "instructionKey": "cph.wifi.v1"
+    },
+    {
+      "id": "svc-cph-lounge",
+      "placeId": "p-cph-lounge",
+      "category": "LOUNGE",
+      "operator": "Copenhagen Airports A/S",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "cph.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cph-city-rail",
+      "origin": "p-cph-rail",
+      "destination": "Nørreport Station",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "cph.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cph-1",
+      "url": "https://www.cph.dk/en/wi-fi-test",
+      "publisher": "Copenhagen Airports A/S",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-cph-2",
+      "url": "https://www.cph.dk/en/parkering-transport/bus-train-metro-taxi/metro",
+      "publisher": "Copenhagen Airports A/S",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-cph-3",
+      "url": "https://www.cph.dk/en/practical/workspaces-and-lounges/pearl-lounge",
+      "publisher": "Copenhagen Airports A/S",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cph-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-cph-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-cph-city-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-cph-2"
+      ]
+    },
+    {
+      "subjectId": "svc-cph-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-cph-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cph.wifi.v1": "Free Wi-Fi is available in passenger areas at CPH.",
+    "cph.rail.city": "Follow signs to the metro at the end of Terminal 3 for trains to Nørreport.",
+    "cph.lounge.v1": "Pay-per-use lounge access is available at CPH."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

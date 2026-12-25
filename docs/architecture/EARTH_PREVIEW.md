@@ -13,11 +13,15 @@ Use the current shared Kotlin and Compose stack. Keep the 2D camera in Explore, 
 
 ### Integration with open branches
 
-Main is authoritative. PR #921 owns the globe, its device qualification, side camera (TV-1193), Motion binding (TV-1194), overview, private picture and close-up qualification (TV-1197). Its tickets are absent on the planning base. Do not copy its files, reference missing IDs in the dispatch graph or mark work implemented on PR creation. TV-1200 owns only reconciliation on landing. Before enabling the bridge, check actual IDs/statuses and attach the real prerequisites to consumers. If an upstream implementation already covers a slice, use its tests and deliver only the missing acceptance.
+PR #921 merged as `7749bcf6a32c`. TV-1191 supplies the base globe in [composeApp commonMain](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/globe). Its [status](../implementation/status/TV-1191.md) still records partial verification. In [Flight Journey](../../composeApp/src/commonMain/kotlin/io/tripventory/compose/flight/journey), `LiveFlightJourneyScreen` owns `GlobeCameraState` and calls `FlightJourneyGlobe`, which builds the scene and hosts `GlobeCanvas`. TV-1206 reuses this entry point and the TV-1262 verdict. Pure flight calculations, raster adapters and E8 remain independent of this integration.
+
+The globe has no entry in Compose’s `motion/scenes/MotionSceneRegistry.kt` or shared’s `domain/motion/MotionSchemaRegistry.kt` at reconciliation. TV-1194 registers the scene using `GlobeRenderer.draw` and `GlobeCameraTimeline`. TV-1246 extends that registration. Likewise, `GlobeCameraMode` lacks the two side modes until TV-1193.
+
+TV-1236 can measure residency against TV-1191’s `GlobeImagery` and `GlobeShaders`. TV-1197 has no landed texture-path change. Require close-up qualification for release and add a build dependency only if that path changes. TV-1255 requires the TV-1192 physical-phone baseline before comparing preview performance.
 
 | Area | One owner | The other ticket |
 |---|---|---|
-| Window advice: sights, score, Sun, wording | TV-1204, TV-1205, TV-1208, TV-1262 | None. |
+| Window advice | TV-1205 alone computes the verdict from TV-1204 sights. | TV-1208 provides solar context. TV-1262 presents the advice and TV-1206 reuses it. |
 | Side camera on the globe | TV-1193 (pose and modes) | TV-1209 puts it into the flight preview and defines no pose of its own (shared lane `compose-ui/globe/camera` with TV-1240). |
 | Motion scene registration | TV-1194 | TV-1246 adds shots after TV-1194 is implemented (shared lane `compose-ui/motion/globe`). |
 | Bundled relief style and package size | TV-1197 | TV-1236 and TV-1237 own tiles, detail levels and residency (shared lane `compose-ui/globe/imagery`). |

@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1",
+  "airportId": "95aa55e2-d08b-326f-855d-2b901f4bafa1",
+  "iata": "FUK",
+  "terminals": [
+    {
+      "id": "dom",
+      "name": "Domestic Passenger Terminal",
+      "active": true
+    },
+    {
+      "id": "intl",
+      "name": "International Passenger Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-fuk-wifi",
+      "airportId": "95aa55e2-d08b-326f-855d-2b901f4bafa1",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fuk-rail",
+      "airportId": "95aa55e2-d08b-326f-855d-2b901f4bafa1",
+      "terminal": "dom",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fuk-lounge",
+      "airportId": "95aa55e2-d08b-326f-855d-2b901f4bafa1",
+      "terminal": "dom",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-fuk-wifi",
+      "placeId": "p-fuk-wifi",
+      "category": "WIFI",
+      "operator": "Fukuoka International Airport Co., Ltd.",
+      "instructionKey": "fuk.wifi.v1"
+    },
+    {
+      "id": "svc-fuk-lounge",
+      "placeId": "p-fuk-lounge",
+      "category": "LOUNGE",
+      "operator": "Fukuoka International Airport Co., Ltd.",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "fuk.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-fuk-city-rail",
+      "origin": "p-fuk-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "fuk.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fuk-1",
+      "url": "https://www.fukuoka-airport.jp/en/service/wifi01.html",
+      "publisher": "Fukuoka International Airport Co., Ltd.",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-fuk-2",
+      "url": "https://www.fukuoka-airport.jp/en/access/subway.html",
+      "publisher": "Fukuoka International Airport Co., Ltd.",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-fuk-3",
+      "url": "https://www.fukuoka-airport.jp/service/paid-lounge01.html",
+      "publisher": "Fukuoka International Airport Co., Ltd.",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-fuk-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-fuk-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-fuk-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-fuk-2"
+      ]
+    },
+    {
+      "subjectId": "svc-fuk-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-fuk-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "fuk.wifi.v1": "Free Wi-Fi is available in passenger areas at FUK.",
+    "fuk.rail.city": "Direct rail or metro link connects FUK to the city rail network.",
+    "fuk.lounge.v1": "Pay-per-use lounge access is available at FUK."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "dom",
+        "intl"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "dom",
+        "intl"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "dom",
+        "intl"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}
