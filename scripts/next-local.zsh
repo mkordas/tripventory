@@ -35,6 +35,7 @@ cmd="${1-}"
 tier="${2-}"
 unset ticket fresh_claim
 research_deferred=0
+idle_revision=""
 locked_ticket=""
 sync_pending=0
 case "$cmd:$#" in
@@ -797,6 +798,14 @@ if [[ "$cmd" != /resume ]]; then
     git -C "$repo" worktree remove -- "$worktree" || true
     rm -f -- "$selection/packet.md"
     rmdir -- "$selection"
+    # One deterministic refresh on a genuinely empty plan (not a failed
+    # query or ambiguous response). A reservation can disappear even when
+    # main has not moved; re-evaluate the authoritative queue once.
+    if (( rc == 1 )) && [[ -z "$idle_revision" && "$bootstrap_restarted" == 0 ]]; then
+      idle_revision="$revision"
+      print -ru2 -- 'Brak gotowych zadań; sprawdzam main raz przed zakończeniem, bez modelu.'
+      continue
+    fi
     die 'brak rozstrzygniętego zadania; model nie został uruchomiony.'
   fi
   ticket="${match[1]}"

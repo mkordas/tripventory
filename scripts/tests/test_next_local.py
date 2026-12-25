@@ -203,6 +203,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
+                   "if os.environ.get('NO_TICKET_ONCE') and open(os.environ['EVENTS']).read().count('packet ') == 1: sys.exit(1)\n"
                    "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
@@ -1255,8 +1256,14 @@ esac
     def test_empty_selection_removes_worktree_without_model(self):
         result = self.launch("/next", "med", NO_TICKET="1")
         self.assertEqual(1, result.returncode, result.stderr)
-        self.assertEqual(["packet --next med"], self.events())
+        self.assertEqual(["packet --next med", "packet --next med"], self.events())
         self.assertEqual([], list(self.root.iterdir()))
+
+    def test_empty_queue_refresh_can_find_released_reservation(self):
+        result = self.launch("/next", "med", NO_TICKET_ONCE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(2, self.events().count("packet --next med"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_ci_refuses_old_main_without_using_checkout_or_model(self):
         (self.repo / "scripts/next-workflow.sh").unlink()
