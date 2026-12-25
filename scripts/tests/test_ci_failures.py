@@ -1,11 +1,13 @@
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,6 +15,44 @@ HEAD, BASE, MERGE = "a" * 40, "b" * 40, "c" * 40
 PR = 300
 RUN = 50102850626
 STARTED = "2026-12-17T17:00:00Z"
+
+
+class RetryClassifierTest(unittest.TestCase):
+    def test_only_single_near_budget_assertion_qualifies(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        run = dict(id=1, run_attempt=1, status="completed", conclusion="failure")
+        job = dict(id=77, name="JVM, shared, Compose and profiled backend packages",
+                   started_at=STARTED, status="completed", conclusion="failure",
+                   steps=[dict(name="Run JVM verification", conclusion="failure")])
+        assertion = ('<testcase classname="io.tripventory.performance.QueryBudgetPerformanceTest" '
+                     'name="overview stats all time and year views stay under 50 ms p95()">'
+                     '<failure type="org.opentest4j.AssertionFailedError" '
+                     'message="Overview p95 (ms) {all time=50.993, year=21.0, era=42.0}"/>'
+                     '</testcase>')
+        for xml, expected in ((assertion, 77), (assertion.replace("50.993", "80.0"), None),
+                              (assertion + '<testcase><error/></testcase>', None)):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as archive:
+                archive.writestr("TEST-budget.xml", "<testsuite>" + xml + "</testsuite>")
+            def gh(repo, path, **kwargs):
+                if path.endswith("/zip"):
+                    kwargs["output"].write(data.getvalue())
+                    return None
+                return [{"artifacts": [dict(id=4, name="jvm-test-reports", expired=False,
+                    created_at=STARTED, size_in_bytes=len(data.getvalue()))]}]
+            with self.subTest(expected=expected), patch.dict(helper["sole_query_budget_failure"].__globals__, {
+                "jobs_for_attempt": lambda *_: [job], "gh": gh,
+            }):
+                self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
+
+    def test_compiler_log_extracts_only_repo_location(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        def fake_run(cmd, **kwargs):
+            self.assertIn("--allow-escape-sequences", cmd)
+            kwargs["stdout"].write(b"\x1b[31me: file:///home/private/shared/src/commonMain/Foo.kt:12:34 secret\x1b[0m\n")
+        with patch("subprocess.run", side_effect=fake_run):
+            self.assertEqual(["  Kotlin compiler error at shared/src/commonMain/Foo.kt:12:34"],
+                             helper["compiler_locations"]("repo/name", {"id": 77}))
 
 
 class CiFailuresEntrypointTest(unittest.TestCase):

@@ -32,6 +32,13 @@ Four separate concepts; do not infer one from another:
    its profile's `Requires`.
 4. **Profile**: the cheapest model and effort expected to deliver an accepted PR reliably.
 
+Numerical classification: LOW is mechanical implementation of a pinned algorithm with exact interfaces,
+units, boundary/gap and tolerance rules plus deterministic expected vectors. MED is required when the
+agent must choose sampling, interpolation, event-finding or discontinuity semantics or derive its
+own numerical oracle within an accepted contract (e.g. moving-route sunlight and glare TV-1208).
+HIGH remains for unresolved cross-module mathematical/physical contracts. Do not route ordinary
+bounded LOW work away from GLM. Review numerical work using the dedicated checklist in AGENTS.md.
+
 ## Implementation versus review
 
 Reserve `vision` for implementers who must make decisions by inspecting images: visual
