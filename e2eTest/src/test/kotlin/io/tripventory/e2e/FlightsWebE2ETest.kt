@@ -782,34 +782,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-zone-SIN")).containsText("17:00")
         assertThat(page.locator("#flight-detail-tz-summary")).containsText("+7h")
         assertThat(page.locator("#flight-mark-dateline")).hasCount(0)
-        fun frameWholePage(width: Int, height: Int, inset: Int) {
-            page.setViewportSize(width, height)
-            val actions = page.locator("#flight-detail-actions-panel")
-            page.waitForCondition { actions.boundingBox()?.let { it.x + it.width <= width + 1 && it.y > 0 } == true }
-            val bottom = actions.boundingBox()!!.let { it.y + it.height }
-            var target = kotlin.math.ceil(bottom).toInt() + inset
-            page.setViewportSize(width, target)
-            page.waitForCondition {
-                val last = actions.boundingBox() ?: return@waitForCondition false
-                // The country chip may arrive after the stay card and move both columns.
-                val required = kotlin.math.ceil(last.y + last.height).toInt() + inset
-                if (required > target + 2) {
-                    target = required
-                    page.setViewportSize(width, target)
-                    return@waitForCondition false
-                }
-                page.locator("#flight-detail-header").boundingBox()!!.y >= 0
-            }
+        fun frameMarks(phone: Boolean) {
+            // The screenshot registry validates the PNG dimensions. Scroll the marks into
+            // the registered viewport instead of resizing the viewport to the content.
+            if (phone) page.setViewportSize(390, 844) else page.setViewportSize(1440, 1000)
+            page.locator(if (phone) "#flight-header-compact" else "#flight-header-wide").waitFor()
+            if (phone) page.locator("#flight-mark-newyear").scrollComposeIntoView(bottomInset = 350.0)
             val tops = listOf("share", "copy-route", "calendar").map { page.locator("#flight-detail-$it").boundingBox()!!.y }
             assertTrue(tops.max() - tops.min() < 3, "Quick actions must fit one row")
         }
         page.locator("#flight-potential-toggle").waitFor()
         if (evidenceRequested("flight-marks-wide")) {
-            frameWholePage(1440, 1800, 36)
+            frameMarks(phone = false)
             captureEvidence("flight-marks-wide", stable = true)
         }
         if (evidenceRequested("flight-marks-phone")) {
-            frameWholePage(390, 3500, 120)
+            frameMarks(phone = true)
             captureEvidence("flight-marks-phone", stable = true)
         }
         page.setViewportSize(1440, 2100)
@@ -847,11 +835,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-potential")).hasCount(0)
         for (key in badges) assertThat(page.locator("#flight-mark-$key")).isVisible()
         if (evidenceRequested("flight-after-wide")) {
-            frameWholePage(1440, 2400, 36)
+            frameMarks(phone = false)
             captureEvidence("flight-after-wide", stable = true)
         }
         if (evidenceRequested("flight-after-phone")) {
-            frameWholePage(390, 3800, 120)
+            frameMarks(phone = true)
             captureEvidence("flight-after-phone", stable = true)
         }
     }
