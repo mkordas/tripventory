@@ -52,12 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import io.tripventory.compose.AirportChipDialog
-import io.tripventory.compose.CountryInfoCard
-import io.tripventory.compose.CountryCardActions
-import io.tripventory.compose.SightChipDialog
-import io.tripventory.compose.TravelDataApi
-import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.FlightReferenceNames
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextDiscovery
@@ -71,6 +65,7 @@ import io.tripventory.compose.resources.worldmark_aircraft
 import io.tripventory.compose.resources.worldmark_airports
 import io.tripventory.compose.resources.worldmark_countries
 import io.tripventory.compose.resources.worldmark_places
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.AtlasRing
 import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.shared.domain.wrapped.AtlasRings
@@ -81,12 +76,9 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun WorldmarkCard(
-    snapshot: WorldmarkSnapshot, labels: Map<String, String>, api: TravelDataApi,
-    onOpenEntity: (String) -> Unit, onDismiss: () -> Unit
+    snapshot: WorldmarkSnapshot, labels: Map<String, String>,
+    navigate: (AppRoute) -> Unit, onDismiss: () -> Unit
 ) {
-    var detail by remember { mutableStateOf<WorldmarkPlace?>(null) }
-    val closeDetail = { detail = null }
-    val openEntity: (String) -> Unit = { id -> onDismiss(); onOpenEntity(id) }
     val rings = snapshot.rings
     var expanded by remember { mutableStateOf<Int?>(null) }
     var referenceReady by remember { mutableStateOf(false) }
@@ -108,7 +100,7 @@ internal fun WorldmarkCard(
             val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
             var heroHeight by remember { mutableIntStateOf(0) }
             val visible by remember { derivedStateOf { scroll.value < heroHeight } }
-            val motion = rememberWorldmarkMotion(reduced, visible && detail == null)
+            val motion = rememberWorldmarkMotion(reduced, visible)
             val scope = rememberCoroutineScope()
             val largeText = LocalDensity.current.fontScale > 1.25f
             Surface(
@@ -188,10 +180,10 @@ internal fun WorldmarkCard(
                                     if (members.isNotEmpty()) {
                                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
                                             itemsIndexed(members) { position, member ->
-                                                WorldmarkMemberRow(member, accent, "worldmark-member-${ring.domain.name}-$position") { place ->
+                                                WorldmarkMemberRow(member, accent, "worldmark-member-${ring.domain.name}-$position") { route ->
                                                     focus.clearFocus(force = true)
-                                                    if (place is WorldmarkPlace.MissingAirport) openEntity(place.id)
-                                                    else detail = place
+                                                    onDismiss()
+                                                    navigate(route)
                                                 }
                                             }
                                         }
@@ -203,29 +195,15 @@ internal fun WorldmarkCard(
                 }
             }
         }
-        when (val place = detail) {
-            is WorldmarkPlace.Country -> Dialog(onDismissRequest = closeDetail) {
-                CountryInfoCard(place.item, CountryCardActions.None, closeDetail,
-                    modifier = Modifier.verticalScroll(rememberScrollState()))
-            }
-            is WorldmarkPlace.Airport -> with(place.item) {
-                AirportChipDialog(iataCode, mapOf(iataCode to this), strings, closeDetail)
-            }
-            is WorldmarkPlace.Sight -> with(place.item) {
-                SightChipDialog(geoEntityId, name, CollectibleCategory.fromPlaceCode(categoryCode) ?: CollectibleCategory.LANDMARK,
-                    unescoRef != null, api, strings, openEntity, closeDetail)
-            }
-            is WorldmarkPlace.MissingAirport, null -> Unit
-        }
     }
 }
 
 @Composable
-private fun WorldmarkMemberRow(member: WorldmarkMember, accent: Color, tag: String, open: (WorldmarkPlace) -> Unit) {
+private fun WorldmarkMemberRow(member: WorldmarkMember, accent: Color, tag: String, open: (AppRoute) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val place = member.place
-    val action = if (place == null) Modifier else Modifier.heightIn(min = 48.dp)
-        .clickable(role = Role.Button) { open(place) }
+    val route = member.route
+    val action = if (route == null) Modifier else Modifier.heightIn(min = 48.dp)
+        .clickable(role = Role.Button) { open(route) }
     Row(Modifier.fillMaxWidth().testTag(tag).then(action).padding(horizontal = 28.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         if (member.code != null) {
@@ -239,7 +217,7 @@ private fun WorldmarkMemberRow(member: WorldmarkMember, accent: Color, tag: Stri
             Text(member.name, style = MaterialTheme.typography.bodyLarge)
             member.context?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
         }
-        if (place != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
+        if (route != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
             Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
 }

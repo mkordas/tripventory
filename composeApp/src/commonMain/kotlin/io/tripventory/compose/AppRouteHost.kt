@@ -484,7 +484,7 @@ internal fun AppRouteHost(
                                         hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
                                         showLabel = expandedLayout,
-                                        onOpenEntity = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                                        navigate = navigate
                                     )
                                 }
                             }

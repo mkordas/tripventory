@@ -40,6 +40,7 @@ import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.AtlasRings
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
@@ -72,7 +73,7 @@ internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
     aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?,
     cataloguePending: Boolean, hasVisits: Boolean, localRevision: Int = 0, showLabel: Boolean = false,
-    onOpenEntity: (String) -> Unit
+    navigate: (AppRoute) -> Unit
 ) {
     val strings = LocalUiStrings.current
     var snapshot by remember(accountNamespace, readCache) { mutableStateOf<WorldmarkSnapshot?>(null) }
@@ -118,7 +119,7 @@ internal fun OverviewWorldmark(
     val current = snapshot ?: return
     val rings = current.rings
     if (!AtlasRings.hasAnything(rings)) return
-    if (showCard) WorldmarkCard(current, labels, api, onOpenEntity) { showCard = false }
+    if (showCard) WorldmarkCard(current, labels, navigate) { showCard = false }
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)
     val focus = LocalFocusManager.current
     val labeled = showLabel && LocalDensity.current.fontScale <= 1.3f

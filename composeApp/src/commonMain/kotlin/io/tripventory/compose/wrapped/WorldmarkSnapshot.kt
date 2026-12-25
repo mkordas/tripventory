@@ -4,6 +4,7 @@ import io.tripventory.compose.FlightReferenceNames
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.AtlasRingDomain
 import io.tripventory.shared.domain.wrapped.AtlasRings
 import io.tripventory.shared.domain.wrapped.WrappedInput
@@ -16,15 +17,10 @@ internal class WorldmarkPlaces {
     val sights = mutableListOf<SightCatalogItemDto>()
 }
 
-internal sealed interface WorldmarkPlace {
-    data class Country(val item: CountryItemDto) : WorldmarkPlace
-    data class Airport(val item: AirportSnapshotEntryDto) : WorldmarkPlace
-    data class Sight(val item: SightCatalogItemDto) : WorldmarkPlace
-    data class MissingAirport(val id: String) : WorldmarkPlace
-}
+private fun overviewEntity(id: String) = AppRoute.EntityCard(id, overviewRoot = id)
 
 internal data class WorldmarkMember(
-    val name: String, val code: String? = null, val context: String? = null, val place: WorldmarkPlace? = null
+    val name: String, val code: String? = null, val context: String? = null, val route: AppRoute? = null
 )
 
 /** Keep the four counters and their drill-downs on the same account-scoped read. */
@@ -34,17 +30,17 @@ internal class WorldmarkSnapshot(private val input: WrappedInput, private val pl
     fun members(domain: AtlasRingDomain, aircraftLabels: Map<String, String>): List<WorldmarkMember> =
         when (domain) {
             AtlasRingDomain.COUNTRIES -> places.countries.map {
-                WorldmarkMember(it.name, place = WorldmarkPlace.Country(it))
+                WorldmarkMember(it.name, route = AppRoute.CountryProfile(it.mapKey))
             }
             AtlasRingDomain.AIRPORTS -> places.airports.map {
                 WorldmarkMember(it.name, it.iataCode.takeIf(String::isNotBlank),
                     listOfNotNull(it.cityName, it.countryName).distinct().joinToString(", ").ifBlank { null },
-                    WorldmarkPlace.Airport(it))
+                    overviewEntity(it.geoEntityId))
             } + places.missingAirports.map { (id, name) ->
-                WorldmarkMember(name, place = WorldmarkPlace.MissingAirport(id))
+                WorldmarkMember(name, route = overviewEntity(id))
             }
             AtlasRingDomain.PLACES -> places.sights.map {
-                WorldmarkMember(it.name, context = it.countryName, place = WorldmarkPlace.Sight(it))
+                WorldmarkMember(it.name, context = it.countryName, route = overviewEntity(it.geoEntityId))
             }
             AtlasRingDomain.AIRCRAFT -> input.flights.mapNotNull { it.aircraftType }.distinct().map { code ->
                 val label = aircraftLabels[code] ?: FlightReferenceNames.aircraftName(code)
