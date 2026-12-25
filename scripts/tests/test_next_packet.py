@@ -17,6 +17,12 @@ spec.loader.exec_module(packet)
 
 
 class PacketTest(unittest.TestCase):
+    def setUp(self):
+        # These synthetic tickets exercise the repository defaults across models.
+        key = "TRIPVENTORY_LOCAL_MODEL_POLICY"
+        if key in os.environ:
+            self.addCleanup(os.environ.__setitem__, key, os.environ.pop(key))
+
     def test_selects_pinned_section_only_and_emits_existing_file_hint(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
