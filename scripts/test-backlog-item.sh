@@ -60,7 +60,7 @@ run_bl() {
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
 # Fixtures exercise their own model and capability combinations, not the caller's routing policy.
-unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL TRIPVENTORY_LOCAL_MODEL_POLICY
 unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
@@ -1019,6 +1019,72 @@ EOT
   [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
+)
+# Owner-local Astra policy leaves global profiles unchanged and never downgrades UX/security/rating.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export BACKLOG_FILE="$tmp/local-astra.md"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-811 - Pinned text
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Why: explicit implementation contract.
+### TV-812 - Simple UX
+**PLANNED** · Med · XS · P0 · Depends: none
+- **Run:** ui-lite · Why: rendered evidence.
+### TV-813 - Visual implementation
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Needs: render · Why: UI behavior.
+### TV-814 - Security
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** secure · Why: security judgement.
+### TV-815 - Explicit higher floor
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: GPT-6.3 Astra high · Why: complex implementation.
+### TV-816 - Sourced facts
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** source-research · Why: discovery.
+### TV-817 - High architecture
+**PLANNED** · High · S · P0 · Depends: none
+- **Run:** arch · Why: complex implementation.
+### TV-818 - Bounded LOW development
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** code-low · Why: mechanical developer change.
+### TV-819 - Bounded LOW research
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** source-research · Why: public evidence.
+### TV-820 - Rated place
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** place-rating · Why: editorial scoring.
+### TV-821 - Complexity signal on another client
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: Gemini 4 Neon high · Why: demanding pinned implementation.
+EOT
+  export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,render,web
+  if dispatch --run-model TV-811 >/dev/null 2>&1; then echo 'local slot leaked into global routing'; exit 1; fi
+  export TRIPVENTORY_LOCAL_MODEL_POLICY=astra
+  [[ "$(dispatch --run-model TV-811)" == 'gpt-6.3-astra low' ]]
+  [[ "$(dispatch --run-model TV-812)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(dispatch --run-model TV-813)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(dispatch --run-model TV-821)" == 'gpt-6.3-astra medium' ]]
+  for t in TV-814 TV-815 TV-816 TV-820; do
+    if dispatch --run-model "$t" >/dev/null 2>&1; then echo "unsafe Astra MED claim: $t"; exit 1; fi
+  done
+  if TRIPVENTORY_CAPS=vision,render,web,web-research dispatch --run-model TV-816 >/dev/null 2>&1; then echo 'native discovery bypass'; exit 1; fi
+  # The explicitly approved local rating floor is Medium, but a declaration
+  # alone cannot attest Exa. Keep the actual claim blocked until the adapter.
+  [[ "$(dispatch TV-820)" == *'GPT-6.3 Astra · medium'* ]]
+  if TRIPVENTORY_CAPS=vision,render,web,web-research dispatch --run-model TV-820 >/dev/null 2>&1; then echo 'rating bypassed native discovery'; exit 1; fi
+
+  TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-812 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-813 --direct >/dev/null 2>&1; then echo 'UX accepted Low effort'; exit 1; fi
+  export TRIPVENTORY_MODELS=gpt-6-astra
+  [[ "$(dispatch --run-model TV-817)" == 'gpt-6-astra high' ]]
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=vision,render,web,web-research
+  [[ "$(dispatch --run-model TV-818)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-819)" == 'gemini-helium medium' ]]
+  if dispatch --run-model TV-811 >/dev/null 2>&1; then echo 'Gemini claimed MED'; exit 1; fi
+  export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=none
+  if dispatch --run-model TV-818 >/dev/null 2>&1; then echo 'GLM claimed LOW'; exit 1; fi
 )
 # Editorial place-rating is fail-closed, including explicit claims and overrides.
 (
