@@ -440,10 +440,10 @@ class AirportKnowledgeCatalogueTest {
             today = AS_OF,
         ).factsOf("SIN").single().verifiedOn
 
-        assertEquals(AS_OF.minusDays(1), verifiedOn("2026-12-23"))
-        assertEquals(AS_OF, verifiedOn("2026-12-24"))
-        val error = assertFailsWith<IllegalArgumentException> { verifiedOn("2026-12-25") }
-        assertTrue(error.message!!.contains("is after 2026-12-24"), error.message)
+        assertEquals(AS_OF.minusDays(1), verifiedOn(AS_OF.minusDays(1).toString()))
+        assertEquals(AS_OF, verifiedOn(AS_OF.toString()))
+        val error = assertFailsWith<IllegalArgumentException> { verifiedOn(AS_OF.plusDays(1).toString()) }
+        assertTrue(error.message!!.contains("is after $AS_OF"), error.message)
     }
 
     @Test

@@ -95,8 +95,8 @@ class AirportKnowledgeIntegrationTest {
 
     @Test
     fun `shipped shards load against the database and a known airport without rows is unknown`() {
-        assertTrue(source.catalogue(LocalDate.of(2026, 12, 24)).factsOf("KRK").isEmpty())
-        assertTrue(knowledge.knowledge("KRK", LocalDate.of(2026, 12, 24)).facts.isEmpty())
+        assertTrue(source.catalogue(LocalDate.of(2026, 12, 25)).factsOf("KRK").isEmpty())
+        assertTrue(knowledge.knowledge("KRK", LocalDate.of(2026, 12, 25)).facts.isEmpty())
     }
 
     @Test
@@ -120,7 +120,7 @@ class AirportKnowledgeIntegrationTest {
 
     @Test
     fun `verified Changi rows load against the database and are not stale`() {
-        val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 24)).facts
+        val facts = knowledge.knowledge("SIN", LocalDate.of(2026, 12, 25)).facts
         assertEquals(
             setOf("PAY_PER_USE_LOUNGE", "CITY_RAIL_LINK", "AIRSIDE_SLEEP_AREA", "AIRSIDE_TRANSIT_HOTEL",
                 "AIRSIDE_SHOWERS", "FREE_WIFI", "WATER_REFILL"),
@@ -147,7 +147,7 @@ class AirportKnowledgeIntegrationTest {
     @Test
     @Transactional
     fun `a reassigned IATA code does not inherit Changi facts from the cache`() {
-        val date = LocalDate.of(2026, 12, 24)
+        val date = LocalDate.of(2026, 12, 25)
         assertTrue(knowledge.knowledge("SIN", date).facts.isNotEmpty())
         assertEquals(1, jdbc.update("UPDATE airport_detail SET current_iata_code = NULL WHERE geo_entity_id = ?", changi))
 
@@ -169,21 +169,21 @@ class AirportKnowledgeIntegrationTest {
     fun `missing Changi does not break cold reads of other airports`() {
         assertEquals(1, jdbc.update("UPDATE airport_detail SET current_iata_code = NULL WHERE geo_entity_id = ?", changi))
         val coldReader = AirportKnowledgeService(airports, AirportKnowledgeCatalogueSource())
-        assertTrue(coldReader.knowledge("KRK", LocalDate.of(2026, 12, 24)).facts.isEmpty())
+        assertTrue(coldReader.knowledge("KRK", LocalDate.of(2026, 12, 25)).facts.isEmpty())
     }
 
     @Test
     fun `a lowercase code resolves like its upper-case airport and a malformed code is rejected`() {
         assertEquals(
-            knowledge.knowledge("SIN", LocalDate.of(2026, 12, 24)).facts.map { it.code },
-            knowledge.knowledge("sin", LocalDate.of(2026, 12, 24)).facts.map { it.code },
+            knowledge.knowledge("SIN", LocalDate.of(2026, 12, 25)).facts.map { it.code },
+            knowledge.knowledge("sin", LocalDate.of(2026, 12, 25)).facts.map { it.code },
         )
-        assertThrows(IllegalArgumentException::class.java) { knowledge.knowledge("1", LocalDate.of(2026, 12, 24)) }
+        assertThrows(IllegalArgumentException::class.java) { knowledge.knowledge("1", LocalDate.of(2026, 12, 25)) }
     }
 
     @Test
     fun `an unknown airport code is not found`() {
-        assertThrows(NotFoundException::class.java) { knowledge.knowledge("ZZZ", LocalDate.of(2026, 12, 24)) }
+        assertThrows(NotFoundException::class.java) { knowledge.knowledge("ZZZ", LocalDate.of(2026, 12, 25)) }
     }
 
     @Test
