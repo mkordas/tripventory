@@ -8,9 +8,12 @@ internal class AirportCollectorEditions(private val rows: List<Edition>) {
 
     val setIds = rows.filter { it.kind == "COUNTRY" }.mapTo(linkedSetOf()) { it.id } + METRO_SET
 
-    fun resolve(airports: List<Airport>, flownIds: Set<String>): Map<String, Set<String>> {
+    fun resolve(airports: List<Airport>, flownIds: Set<String>): Map<String, Set<String>> =
+        resolveCodes(knownCodes(airports, flownIds))
+
+    fun knownCodes(airports: List<Airport>, flownIds: Set<String>): Map<String, String> {
         // Match a physical airport by both its ICAO and IATA designators; ambiguous matches fail closed.
-        val known = airports.filter { it.geoEntityId.toString() in flownIds }
+        return airports.filter { it.geoEntityId.toString() in flownIds }
             .mapNotNull { airport ->
                 val icao = airport.icaoCode ?: return@mapNotNull null
                 val iata = airport.iataCode ?: return@mapNotNull null
@@ -18,12 +21,32 @@ internal class AirportCollectorEditions(private val rows: List<Edition>) {
             }.groupBy({ it.first }, { it.second }).mapNotNull { (key, ids) ->
                 ids.distinct().singleOrNull()?.let { key to it }
             }.toMap()
+    }
+
+    fun resolveCodes(known: Map<String, String>): Map<String, Set<String>> {
         fun members(edition: Edition) = edition.codes.mapNotNullTo(linkedSetOf()) { known[it] }
         return buildMap {
             rows.filter { it.kind == "COUNTRY" }.forEach { edition -> put(edition.id, members(edition)) }
             // One city per edition, with at least two distinct flown airports; no municipality-name guessing.
             put(METRO_SET, rows.filter { it.kind == "METRO" && members(it).size >= 2 }.mapTo(linkedSetOf()) { it.id })
         }
+    }
+
+    fun checklists(resolved: ResolvedMembership) = buildMap {
+        for (edition in rows.filter { it.kind == "COUNTRY" }) {
+            val members = resolved.collected[edition.id] ?: continue
+            put(edition.id, edition.codes.map { code ->
+                io.tripventory.shared.api.AchievementMemberDto(code, code.substringAfter(':'), resolved.airportCodes[code] in members)
+            })
+        }
+        val metros = resolved.collected[METRO_SET] ?: return@buildMap
+        put(METRO_SET, rows.filter { it.kind == "METRO" }.map { edition ->
+            val codes = edition.codes.joinToString(" · ") { code ->
+                val label = code.substringAfter(':')
+                if (code in resolved.airportCodes) "✓ $label" else label
+            }
+            io.tripventory.shared.api.AchievementMemberDto(edition.id, codes, edition.id in metros)
+        })
     }
 
     companion object {

@@ -202,6 +202,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(dialog).hasCount(0)
         assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
         assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")
+        page.locator("#cabinet-filters-toggle").clickComposeInMainList()
         page.locator("#cabinet-filter-in_progress").clickComposeInMainList()
         locked.waitFor()
         locked.locator("#trophy-art-world_icons").waitFor()
@@ -214,7 +215,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#cabinet-filter-all").clickComposeInMainList()
         assertThat(locked).hasCount(0)
-        page.locator("#cabinet-rarity-toggle").clickComposeInMainList()
         val rare = page.locator("#cabinet-filter-rare")
         rare.clickComposeInMainList()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -699,12 +699,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Complete the flight and verify flown distance updates in Overview
         page.locator("#navigation-overview").clickCompose()
         page.locator("#navigation-flights").clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
-        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T06:35:00")
-        page.fillCompose("Actual departure UTC offset", "+02:00")
-        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T08:10:00")
-        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        page.locator("#flight-actual-toggle").clickCompose()
+        for ((end, steps) in listOf(
+            "departure" to listOf("local", "hour-6", "tens-30", "minute-35"),
+            "arrival" to listOf("local", "hour-8", "tens-10", "minute-10"),
+        )) {
+            for (step in steps) page.locator("#flight-actual-$end-$step").clickCompose()
+        }
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save as completed")).clickCompose()
         page.getByText("Flight correction saved").waitFor()
@@ -808,7 +809,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
@@ -854,16 +856,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Stonehenge")
         // The curated sight and the catalogue entity share a name and can arrive in either order.
         val id = "feb9e266-fcc5-88e6-e0a6-0403282e5f6e"
-        val row = page.locator("#explore-place-list #explore-result-$id")
+        val row = page.locator(
+            "#explore-place-list :is([id='explore-result-$id'],[id^='explore-result-$id-art-ready-'])"
+        )
         assertThat(row).containsText("Stonehenge")
         row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         assertThat(visit).isEnabled()
-        // The detail header reflows as the map and visit actions resolve.
-        visit.clickComposeInMainList(minimumStableMillis = 350)
-        assertThat(page.locator("#checkin-sheet")).containsText("Stonehenge")
-        page.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350)
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
+        val sheet = page.locator("#checkin-sheet")
+        assertThat(sheet).containsText("Stonehenge")
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(201, response.status(), response.text())
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 

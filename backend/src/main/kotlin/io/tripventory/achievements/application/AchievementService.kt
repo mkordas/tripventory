@@ -1,5 +1,6 @@
 package io.tripventory.achievements.application
 
+import io.tripventory.shared.api.AchievementMemberDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementEvaluator
 import io.tripventory.shared.domain.achievements.AchievementManifest
@@ -28,6 +29,9 @@ interface AchievementMembershipSource {
     /** Membership for any supplied [inputs], so equal inputs always give equal sets and TP (`TV-330`). */
     fun resolve(inputs: AchievementInputs): ResolvedMembership = throw UnsupportedOperationException("This source cannot resolve inputs")
 
+    /** Localized rows for editions with a complete list of eligible members. */
+    fun checklists(resolved: ResolvedMembership, language: String): Map<String, List<AchievementMemberDto>> = emptyMap()
+
     /** Set ids this source resolves; every other set reports zero progress and `resolved = false`. */
     fun resolvedSets(): Set<String>
 }
@@ -55,6 +59,9 @@ data class ResolvedMembership(
     val resolvedSets: Set<String>? = null,
     val measuredCounts: Map<String, Int> = emptyMap(),
     val periodYears: Map<String, Int> = emptyMap(),
+    val monthlyFlights: List<Int>? = null,
+    val countryCodes: Map<String, String> = emptyMap(),
+    val airportCodes: Map<String, String> = emptyMap(),
 )
 
 data class TierEvidenceArt(val id: String, val name: String?, val artKey: String?, val categoryCode: String?)
@@ -84,6 +91,9 @@ data class FamilyView(
     val next: RarityTier?,
     val tiers: List<TierEvidence>,
     val periodYear: Int? = null,
+    val checklist: List<AchievementMemberDto> = emptyList(),
+    /** January through December across all years. Null when flight history is unavailable or inapplicable. */
+    val monthlyFlights: List<Int>? = null,
 )
 
 data class AchievementsView(
@@ -107,7 +117,16 @@ class AchievementService(
     /** The same view for supplied [inputs] (no user read), so a what-if or imported set scores exactly like the cabinet. */
     fun achievements(inputs: AchievementInputs): AchievementsView = view(membership.resolve(inputs))
 
-    private fun view(resolvedMembership: ResolvedMembership): AchievementsView {
+    /** The private cabinet alone needs localized member lists. Score projections stay lightweight. */
+    fun cabinet(userId: UUID, language: String): AchievementsView {
+        val resolved = membership.resolve(userId)
+        return view(resolved, membership.checklists(resolved, language))
+    }
+
+    private fun view(
+        resolvedMembership: ResolvedMembership,
+        checklists: Map<String, List<AchievementMemberDto>> = emptyMap(),
+    ): AchievementsView {
         require(resolvedMembership.collected.keys.all { it in manifest.setsById }) { "Unknown achievement membership set" }
         val resolvedSets = resolvedMembership.resolvedSets ?: membership.resolvedSets()
         val collected = resolvedMembership.collected.filterKeys { it in resolvedSets }
@@ -136,6 +155,11 @@ class AchievementService(
                 total = set.total,
                 highest = if (isResolved) p.highest else null,
                 next = if (isResolved) p.next?.tier else null,
+                checklist = checklists[family.setId]?.takeIf { rows ->
+                    isResolved && (set.total == null || rows.size == set.total) &&
+                        rows.count { it.collected } == p.collected
+                }.orEmpty(),
+                monthlyFlights = if (isResolved && family.setId == "FLIGHT_MONTHS") resolvedMembership.monthlyFlights else null,
                 periodYear = if (isResolved) resolvedMembership.periodYears[family.setId] else null,
                 // Unresolved families expose no tiers: a locked tier there would read as a real miss.
                 tiers = if (!isResolved) emptyList() else family.tiers.map { tier ->
