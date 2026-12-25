@@ -174,7 +174,7 @@ class PacketTest(unittest.TestCase):
                 return subprocess.run(dispatcher + args, capture_output=True, text=True, timeout=30,
                                       env=dict(env, **overrides))
 
-            for model, effort in (("gemini-helium", "medium"), ("gpt-6.1-terra", "medium"),
+            for model, effort in (("gemini-helium", "high"), ("gpt-6.1-terra", "medium"),
                                   ("composer-2.5", "fixed"), ("muse-ember-1.1", "medium"),
                                   ("gemini-3.8-flash", "medium")):
                 with self.subTest(model=model):
@@ -189,6 +189,14 @@ class PacketTest(unittest.TestCase):
                     self.assertEqual(0, metadata.returncode, metadata.stderr)
                     self.assertIn(f"- model: `{model}`", metadata.stdout)
                     self.assertIn("- agent: `grok-build`", metadata.stdout)
+            declined = run(["--next", "low"], TRIPVENTORY_MODELS="gemini-helium",
+                           TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="medium")
+            self.assertEqual(1, declined.returncode, declined.stderr)
+            self.assertEqual(4, run(["--claim-metadata", "TV-98766", "--direct"],
+                                    TRIPVENTORY_MODELS="gemini-helium",
+                                    TRIPVENTORY_CLAIM_MODEL="gemini-helium",
+                                    TRIPVENTORY_CLAIM_REASONING_EFFORT="medium",
+                                    TRIPVENTORY_FIXED_EFFORT="medium").returncode)
             # Previously recommended premium/large models no longer fresh-claim LOW,
             # even if they can run at a low or medium reasoning effort.
             for model, effort in (("grok-4.7", "medium"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),

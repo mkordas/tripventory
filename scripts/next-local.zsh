@@ -382,7 +382,7 @@ if [[ "$cmd" != /resume ]]; then
     check_model_access
     printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → Neon XHigh / Google AI Ultra; /resume zachowuje zapisany model i wysiłek.\n' "$revision"
     if (( visual_enabled )); then
-      print -r -- "Visual bez web-research: LOW Helium Medium / MED Helium wg profilu lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh (Google AI Ultra; logowanie sprawdzane przed claimem)."
+      print -r -- "Development wizualny: LOW Helium High / MED Helium High lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh (Google AI Ultra; logowanie sprawdzane przed claimem)."
     else
       print -r -- "Google AI Ultra disabled: HIGH and visual work unavailable; no fallback."
     fi

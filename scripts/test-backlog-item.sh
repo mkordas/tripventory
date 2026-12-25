@@ -858,6 +858,15 @@ EOT
 ### TV-985 - MED source discovery with Neon override
 **PLANNED** · Med · S · P0 · Depends: none
 - **Run:** research · Model: Gemini 4 Neon high · Needs: web-research · Why: difficult judgement.
+### TV-986 - LOW explicit text on Helium
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** code-low · Model: Gemini Helium medium · Why: mechanical developer change.
+### TV-987 - MED visual implementation using supplied web design
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ui-lite · Needs: web · Why: implement the supplied design.
+### TV-988 - MED developer override with old effort
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: Gemini Helium medium · Why: pinned implementation.
 EOT
   export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon
   export TRIPVENTORY_CAPS=vision,render,web,web-research
@@ -870,20 +879,32 @@ EOT
   [[ "$(dispatch --run-model TV-974)" == 'glm-5.3 medium' ]]
   [[ "$(dispatch --run-model TV-976)" == 'gemini-helium medium' ]]
   [[ "$(dispatch --run-route TV-976)" == visual ]]
-  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-route TV-977)" == visual ]]
   [[ "$(dispatch --run-route TV-971)" == research ]]
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-979)" == 'gemini-4-neon medium' ]]
   [[ "$(dispatch --run-route TV-979)" == visual ]]
-  [[ "$(dispatch --run-model TV-981)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-981)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-982)" == 'gemini-4-neon high' ]]
   [[ "$(dispatch --run-route TV-982)" == visual ]]
   [[ "$(dispatch --run-model TV-983)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-984)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-985)" == 'gemini-4-neon high' ]]
   [[ "$(dispatch --run-route TV-985)" == research ]]
-  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-981 --direct >/dev/null
+  [[ "$(dispatch --run-model TV-986)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-987)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-988)" == 'gemini-helium high' ]]
+  [[ "$(dispatch TV-988)" == *'Run: code → Gemini Helium high'* ]]
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-988 --direct >/dev/null 2>&1; then echo 'MED developer override weakened High floor'; exit 1; fi
+  [[ "$(dispatch --run-route TV-987)" == visual ]]
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-986 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-986 --direct >/dev/null 2>&1; then echo 'explicit Medium override weakened Helium development'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'LOW research exceeded original ceiling'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-981 --direct >/dev/null
+  for dev in TV-977 TV-981; do
+    if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$dev" --direct >/dev/null 2>&1; then echo "Helium development accepted Medium: $dev"; exit 1; fi
+  done
   TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-982 --direct >/dev/null 2>&1; then echo 'economical slot bypassed explicit model effort'; exit 1; fi
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-984 --direct >/dev/null 2>&1; then echo 'bounded visual bypassed explicit high floor'; exit 1; fi
@@ -900,7 +921,11 @@ EOT
   if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-971 >/dev/null 2>&1; then echo 'research route accepted without aggregate capability'; exit 1; fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
-  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render,web
+  [[ "$(dispatch --run-model TV-974)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-971)" == 'gemini-helium medium' ]]
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-974 --direct >/dev/null 2>&1; then echo 'direct text development accepted Medium'; exit 1; fi
   if dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'Helium claimed HIGH'; exit 1; fi
   # The actual HIGH Mac configuration has one model for both capability routes.
   export TRIPVENTORY_MODELS=gemini-4-neon TRIPVENTORY_CAPS=vision,render,web,web-research

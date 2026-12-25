@@ -409,7 +409,8 @@ def model_slots(it):
     if place_rating(it):
         slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
                  slot[2] in ("high", "xhigh", "max")]
-    return slots
+    return [(role, model, helium_effort_floor(it, model["id"], effort))
+            for role, model, effort in slots]
 
 EFFORT_RANK = {e: i for i, e in enumerate(("none", "minimal", "low", "medium", "high", "xhigh", "max"))}
 
@@ -418,6 +419,18 @@ def effort_at_least(actual, floor):
     if "fixed" in (actual, floor):
         return actual == floor
     return actual in EFFORT_RANK and floor in EFFORT_RANK and EFFORT_RANK[actual] >= EFFORT_RANK[floor]
+
+# Research-only profiles retain the economical Medium default. Merely requiring
+# web/vision is not research-only: implementation against sources is still development.
+HELIUM_RESEARCH_PROFILES = {"research", "verify", "source-research"}
+
+
+def helium_effort_floor(it, model_id, floor):
+    if model_id != "gemini-helium":
+        return floor
+    minimum = "medium" if it["profile"] in HELIUM_RESEARCH_PROFILES else "high"
+    return minimum if effort_at_least(minimum, floor) else floor
+
 
 # LOW fresh claims use bounded economical models only. Premium fallbacks stay
 # in the guide for escalation of already-claimed work, never initial dispatch.
@@ -429,8 +442,10 @@ LOW_FRESH_MAX_EFFORT = {
 }
 
 
-def low_model_effort_ok(model_id, effort):
+def low_model_effort_ok(model_id, effort, it):
     ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
+    if model_id == "gemini-helium" and it["profile"] not in HELIUM_RESEARCH_PROFILES:
+        ceiling = "high"
     return ceiling is not None and effort_at_least(ceiling, effort)
 
 
@@ -448,7 +463,7 @@ def fresh_model_allowed(it, model_id):
 def fresh_model_slots(it):
     return [(role, model, effort) for role, model, effort in model_slots(it)
             if role != "fallback" and fresh_model_allowed(it, model["id"])
-            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort))]
+            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort, it))]
 
 
 def effective_needs(it):
@@ -529,7 +544,7 @@ def parse_run(it):
     if it["override"] and not fresh_model_allowed(it, it["override"][0]["id"]):
         it["run_errors"].append("Model: override is forbidden for this tier or effective Needs")
     if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
-            it["override"][0]["id"], it["override"][1]):
+            it["override"][0]["id"], it["override"][1], it):
         it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
@@ -678,22 +693,14 @@ if fixed_effort_model is not None and (fixed_effort is None or not agent_models 
     sys.stderr.write("Invalid TRIPVENTORY_FIXED_EFFORT_MODEL; declare an applicable model and effort.\n")
     sys.exit(2)
 
-def research_effort_floor(it, model_id, floor):
-    if model_id == "gemini-helium" and set(effective_needs(it)) & {"web", "web-research"}:
-        return "medium" if effort_at_least("medium", floor) else floor
-    return floor
-
 def fixed_effort_for(model_id, it, floor):
-    # The fixed tier effort (HIGH Neon or GLM) wins. Helium uses Medium for
-    # bounded work; a higher profile or explicit override floor remains binding.
-    # A MED label alone does not make fully specified ui-lite expensive.
+    # The fixed tier effort (HIGH Neon or GLM) wins. It must still satisfy
+    # the normalized ticket floor. Helium development is High by default
+    # on every route; a stronger explicit recommendation remains binding.
     if fixed_effort is not None and (fixed_effort_model is None or fixed_effort_model == model_id):
         return fixed_effort
     if route_enabled and model_id == "gemini-helium":
-        if set(effective_needs(it)) & {"web", "web-research"}:
-            return research_effort_floor(it, model_id, floor)
-        if routed_slot(it)[1] == "visual":
-            return "medium" if effort_at_least("medium", floor) else floor
+        return helium_effort_floor(it, model_id, floor)
     return None
 
 def caps_ok(it):
@@ -709,11 +716,10 @@ def agent_slot(it):
     for role, model, effort in fresh_model_slots(it):
         if (agent_models and model["id"] in agent_models
                 and (not route_enabled or model["id"] == routed_model(it))):
-            effort = research_effort_floor(it, model["id"], effort)
             chosen_effort = fixed_effort_for(model["id"], it, effort)
             if chosen_effort is not None:
                 if (chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort)
-                        or (it["tier"] == "low" and not low_model_effort_ok(model["id"], chosen_effort))):
+                        or (it["tier"] == "low" and not low_model_effort_ok(model["id"], chosen_effort, it))):
                     continue
                 return role, model, chosen_effort
             return role, model, effort
@@ -729,9 +735,11 @@ def claim_gate(it, claim_model, claim_effort):
     if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
         return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
+        if claim_model == "gemini-helium" and not effort_at_least(claim_effort, "high"):
+            return "Helium development claims require at least high effort"
         if place_rating_lane(it):
             return "editorial place rating requires place-rating profile"
-        if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort):
+        if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
             return "explicit LOW claims require a known approved economical model and effort"
         return None
     if not profile_ok(it):
@@ -751,7 +759,7 @@ def claim_gate(it, claim_model, claim_effort):
     for need in sorted(needs & set(MODEL_NEEDS)):
         if not model.get(need):
             return f"{model['name']} lacks {need}; generating screenshots is not inspecting them"
-    slots = [(m, research_effort_floor(it, m["id"], e)) for role, m, e in fresh_model_slots(it) if m["id"] == claim_model]
+    slots = [(m, e) for role, m, e in fresh_model_slots(it) if m["id"] == claim_model]
     if not slots:
         listed = ", ".join(f"{m['id']} {e}" for role, m, e in fresh_model_slots(it))
         return f"{claim_model} is not recommended for a fresh claim (use {listed})"
@@ -763,7 +771,7 @@ def claim_gate(it, claim_model, claim_effort):
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
         return f"effort {claim_effort} is below the recommended {slot_floor}"
-    if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort):
+    if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
         return "LOW claim exceeds the approved economical model/effort ceiling"
     return None
 
@@ -789,8 +797,11 @@ def run_expansion(it):
         return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
     p = (profiles or {}).get(it["profile"])
     primary = it["model"] or (p["primary"] if p else "see docs/agent/MODEL_GUIDE.md")
+    if it.get("override") and it["override"][0]["id"] == "gemini-helium":
+        model, effort = it["override"]
+        primary = f"{model['name']} {helium_effort_floor(it, model['id'], effort)}"
     if it["tier"] == "low":
-        allowed = [f"{m['name']} · {research_effort_floor(it, m['id'], effort)}" for _, m, effort in fresh_model_slots(it)]
+        allowed = [f"{m['name']} · {effort}" for _, m, effort in fresh_model_slots(it)]
         text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no approved LOW model; re-tier or adjust the profile")
         if p:
             text += f"; stronger fallback after claim only: {p['fallback']}"
@@ -1112,9 +1123,9 @@ def explain_tier(tier, output=sys.stderr):
         print(f"{tid} — {it['title']} [{it['status']}]", file=output)
         print("  Why not selected: " + ("; ".join(reasons) or "eligible on this snapshot"), file=output)
         print("  Needs: " + csv_names(needs) + "; profile: " + (it["profile"] or "none"), file=output)
-        eligible = [f"{m['id']} {research_effort_floor(it, m['id'], effort)} ({role})"
+        eligible = [f"{m['id']} {effort} ({role})"
                     for role, m, effort in fresh_model_slots(it)]
-        fallback = [f"{m['id']} {research_effort_floor(it, m['id'], effort)}"
+        fallback = [f"{m['id']} {effort}"
                     for role, m, effort in model_slots(it) if role == "fallback"]
         print("  Fresh-claim models (minimum effort): " + (csv_names(eligible) if eligible else "not specified"), file=output)
         if fallback:
