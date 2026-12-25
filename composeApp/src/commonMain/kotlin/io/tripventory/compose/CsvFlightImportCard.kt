@@ -167,7 +167,11 @@ internal fun CsvFlightImportCard(
         if (busy) return
         busy = true
         scope.launch {
-            cancellableRunCatching { api.getFlightCsvPreview(batchId) }
+            val result = cancellableRunCatching { api.getFlightCsvPreview(batchId) }
+            busy = false
+            // A paste made while restoring takes precedence over the old batch, even on failure.
+            if (preview == null && csvText.isNotBlank()) return@launch
+            result
                 .onSuccess {
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH))
                     if (it.rows.any { row -> row.state == "COMMITTED" }) onFlightChanged?.invoke()
@@ -176,7 +180,6 @@ internal fun CsvFlightImportCard(
                     reloadBatch = batchId
                     importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
                 }
-            busy = false
         }
     }
 

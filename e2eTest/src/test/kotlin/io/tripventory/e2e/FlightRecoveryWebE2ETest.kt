@@ -184,6 +184,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         var previews = 0
         page.route("**/api/v1/imports/flights/csv/preview") { route ->
             previews++
+            if (previews == 2) {
+                val body = JsonParser.parseString(requireNotNull(route.request().postData())).asJsonObject
+                assertEquals(nextCsv, body.get("csvText").asString)
+            }
             route.preview("review-batch-$previews")
         }
         page.route("**/api/v1/imports/flights/csv/review-batch-1") { route -> restore = route }
@@ -202,7 +206,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-csv-loading").waitFor()
         assertTrue(preview.isDisabled, "A new upload cannot run concurrently with batch restoration")
         assertEquals(1, previews)
-        requireNotNull(restore).preview("review-batch-1")
+        requireNotNull(restore).fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+            .setBody("""{"batchId":"review-batch-1","status":"PREVIEWED",
+                "rows":[{"rowNumber":2,"originalRow":"SYNTH","state":"READY"}]}"""))
 
         page.locator("#flight-csv-loading").waitFor(hidden())
         preview.clickComposeInMainList()

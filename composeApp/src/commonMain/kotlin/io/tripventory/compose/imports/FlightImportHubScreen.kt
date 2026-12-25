@@ -250,7 +250,11 @@ private fun IcsFlightImportCard(
         if (busy) return
         busy = true
         scope.launch {
-            cancellableRunCatching { api.getFlightIcsPreview(batchId) }
+            val result = cancellableRunCatching { api.getFlightIcsPreview(batchId) }
+            busy = false
+            // A paste made while restoring takes precedence over the old batch, even on failure.
+            if (preview == null && icsText.isNotBlank()) return@launch
+            result
                 .onSuccess {
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH))
                     if (it.rows.any { row -> row.state == "COMMITTED" }) onFlightChanged?.invoke()
@@ -259,7 +263,6 @@ private fun IcsFlightImportCard(
                     reloadBatch = batchId
                     importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
                 }
-            busy = false
         }
     }
 
