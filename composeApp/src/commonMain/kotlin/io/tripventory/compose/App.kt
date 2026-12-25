@@ -77,10 +77,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.telemetry.KtorFunnelTransport
 import io.tripventory.compose.settings.AccountCleanup
 import io.tripventory.compose.settings.AccountCleanupGuard
 import io.tripventory.compose.settings.cleanUpErasedAccount
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.telemetry.FunnelCapability
+import io.tripventory.compose.telemetry.featureRouteChanged
+import io.tripventory.shared.telemetry.FunnelTelemetryController
+import io.tripventory.shared.telemetry.SettingsFunnelConsentStore
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
@@ -92,6 +97,11 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.SavedFlightFilter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -207,6 +217,16 @@ fun App(
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
+    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
+    val funnelTelemetry = remember(preferences, scope, previewScoped) {
+        FunnelTelemetryController(
+            capability = FunnelCapability(enabled = false, shareEventEnabled = false),
+            consentStore = SettingsFunnelConsentStore(preferences),
+            transport = KtorFunnelTransport(platformApiBaseUrl()),
+            scope = scope,
+            isEligibleEnvironment = !previewScoped && !platformIsDevEnvironment(),
+        )
+    }
     val showQuickCaptureState = remember { mutableStateOf(false) }
     var showQuickCapture by showQuickCaptureState
     val showConflictDrawerState = remember { mutableStateOf(false) }
@@ -252,21 +272,41 @@ fun App(
     DisposableEffect(motionExportController) { onDispose { motionExportController.close() } }
     LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
         val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
-        runCatching {
-            cleanUpErasedAccount(
-                account,
-                { reportAccountCleanup(account, it) },
-                eraseMotion = { motionExportController.eraseAccount(account) },
-            ) { googleAuthProvider?.signOut() }
+        funnelTelemetry.withAccountBoundary {
+            runCatching {
+                cleanUpErasedAccount(
+                    account,
+                    { reportAccountCleanup(account, it) },
+                    eraseMotion = { motionExportController.eraseAccount(account) },
+                ) { googleAuthProvider?.signOut() }
+            }
         }
     }
 
-    DisposableEffect(googleAuthProvider) {
+    DisposableEffect(googleAuthProvider, funnelTelemetry) {
+        var active = true // Read and written only on the composition dispatcher.
+        val dispatcher = scope.coroutineContext[ContinuationInterceptor] ?: Dispatchers.Main
         googleAuthProvider?.setOnSessionExpired {
-            googleAccount = null
-            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+            // Catalogue refresh can expire the session from a worker dispatcher. Stop dispatch
+            // immediately, then await the serialized account reset on the UI dispatcher.
+            val boundary = funnelTelemetry.fenceAccountBoundary()
+            withContext(dispatcher + NonCancellable) {
+                try {
+                    if (active && scope.coroutineContext[Job]?.isActive == true) {
+                        if (googleAuthProvider?.currentAccountOrNull() == null) {
+                            googleAccount = null
+                            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+                        }
+                    }
+                } finally {
+                    funnelTelemetry.completeAccountBoundary(boundary)
+                }
+            }
         }
-        onDispose { googleAuthProvider?.setOnSessionExpired(null) }
+        onDispose {
+            active = false
+            googleAuthProvider?.setOnSessionExpired(null)
+        }
     }
     LaunchedEffect(googleAuthProvider) {
         if (googleAuthProvider == null || accountCleanupWarning) {
@@ -363,6 +403,13 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    var previousAccountNamespace by remember { mutableStateOf(accountNamespace) }
+    LaunchedEffect(accountNamespace) {
+        if (previousAccountNamespace != accountNamespace) {
+            funnelTelemetry.resetForAccountBoundary()
+            previousAccountNamespace = accountNamespace
+        }
+    }
     val wrappedStudioOpenState = remember(accountNamespace) { mutableStateOf(false) }
     var wrappedStudioOpen by wrappedStudioOpenState
     val overviewPrefsStore = remember { OverviewSectionPrefsStore() }
@@ -484,7 +531,7 @@ fun App(
         route == AppRoute.Overview -> overviewScroll
         else -> destinationScroll
     }
-    fun navigate(target: AppRoute) {
+    fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
@@ -498,10 +545,13 @@ fun App(
         }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+        funnelTelemetry.featureRouteChanged(route, target, explicitFeature)
         route = target
         platformSetRouteHash(AppRoutes.toHash(target))
     }
-    fun navigateTo(destination: AppDestination) = navigate(destination.route())
+    fun navigate(target: AppRoute) = navigateInternal(target, explicitFeature = false)
+    fun navigateFeature(target: AppRoute) = navigateInternal(target, explicitFeature = true)
+    fun navigateTo(destination: AppDestination) = navigateFeature(destination.route())
     fun openCapture(target: QuickCaptureTarget) {
         showQuickCapture = false
         navigate(target.route)
@@ -538,6 +588,7 @@ fun App(
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
+                funnelTelemetry.featureRouteChanged(route, current, explicit = false)
                 route = current
             }
             val canonical = AppRoutes.toHash(current)
@@ -580,7 +631,6 @@ fun App(
         }
     }
 
-    val previewScoped = previewAccountNamespace(platformApiBaseUrl()) != null
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS
     )
@@ -621,6 +671,7 @@ fun App(
         displayLanguage = displayLanguage,
         exploreStore = exploreStore,
         flightHistoryAvailability = flightHistoryAvailability,
+        funnelTelemetry = funnelTelemetry,
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,
         googleAuthProvider = signOutProvider,
@@ -645,6 +696,7 @@ fun App(
         weatherSource = weatherSource,
         navigate = ::navigate,
         navigateTo = ::navigateTo,
+        navigateFeature = ::navigateFeature,
         onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,

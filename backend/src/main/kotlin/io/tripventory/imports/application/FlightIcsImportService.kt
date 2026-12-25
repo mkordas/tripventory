@@ -234,15 +234,18 @@ class FlightIcsImportService(
 
     @Transactional
     fun commit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?): CsvImportPreview {
-        applyCommit(userId, batchId, passengerConfirmed, passengerName)
-        return csvImports.readPreview(userId, batchId)
+        val result = applyCommit(userId, batchId, passengerConfirmed, passengerName)
+        return csvImports.readPreview(userId, batchId).copy(
+            newlyCommittedCount = result.accepted + result.pending,
+            newlyConfirmedActualCount = result.accepted,
+        )
     }
 
     /** Commits without loading rows. The supplied passenger decision is an assertion, not consent. */
     @Transactional
-    fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?) {
+    fun applyCommit(userId: UUID, batchId: UUID, passengerConfirmed: Boolean, passengerName: String?): io.tripventory.shared.api.ConfirmedChangeDto {
         verifyCommitPassenger(userId, batchId, passengerConfirmed, passengerName)
-        csvImports.applyCommit(userId, batchId)
+        return csvImports.applyCommit(userId, batchId)
     }
 
     /** Commits and returns the bounded confirmed-change discovery result (`?view=result`, `TV-331`). */

@@ -17,6 +17,14 @@
       "desktop"
     ],
     [
+      "settings-privacy-metrics-phone",
+      "mobile"
+    ],
+    [
+      "settings-privacy-metrics-wide",
+      "desktop"
+    ],
+    [
       "account-cleanup-unverified-phone",
       "mobile"
     ],

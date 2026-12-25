@@ -85,10 +85,13 @@ import io.tripventory.compose.explore.Segments
 import io.tripventory.compose.explore.formatBudgetAmount
 import io.tripventory.compose.explore.toggleExperienceInterest
 import io.tripventory.compose.rememberOfflineReadCache
+import io.tripventory.compose.telemetry.FunnelConsentSettingsCard
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.telemetry.FunnelCapability
+import io.tripventory.shared.telemetry.FunnelConsentState
 import kotlinx.coroutines.launch
 
 /** Canonical Settings groups in exact design-audit order (TV-1021). */
@@ -135,7 +138,11 @@ internal fun SettingsHost(
     onAccountErased: suspend () -> Unit,
     storyApi: io.tripventory.compose.story.StoryApi? = null,
     appVersion: String = APP_VERSION,
-    liveSharingSlot: @Composable () -> Unit = {}
+    liveSharingSlot: @Composable () -> Unit = {},
+    funnelConsentState: FunnelConsentState = FunnelConsentState.DEFAULT_OFF,
+    funnelCapability: FunnelCapability = FunnelCapability(),
+    onToggleFunnelConsent: (Boolean) -> Unit = {},
+    onShareSnapshotCreated: () -> Unit = {},
 ) {
     val readCache = rememberOfflineReadCache(accountNamespace)
     var countryUniverseCount by remember(accountNamespace) {
@@ -292,6 +299,10 @@ internal fun SettingsHost(
                         onCountryPreferencesChanged = onCountryPreferencesChanged,
                         onAccountErased = onAccountErased,
                         liveSharingSlot = liveSharingSlot,
+                        funnelConsentState = funnelConsentState,
+                        funnelCapability = funnelCapability,
+                        onToggleFunnelConsent = onToggleFunnelConsent,
+                        onShareSnapshotCreated = onShareSnapshotCreated,
                         storyApi = storyApi,
                         modifier = Modifier.widthIn(max = 760.dp).fillMaxWidth()
                     )
@@ -404,6 +415,10 @@ internal fun SettingsHost(
                     onCountryPreferencesChanged = onCountryPreferencesChanged,
                     onAccountErased = onAccountErased,
                     liveSharingSlot = liveSharingSlot,
+                    funnelConsentState = funnelConsentState,
+                    funnelCapability = funnelCapability,
+                    onToggleFunnelConsent = onToggleFunnelConsent,
+                    onShareSnapshotCreated = onShareSnapshotCreated,
                     storyApi = storyApi,
                     showGroupTitle = false,
                     modifier = Modifier.fillMaxWidth()
@@ -731,6 +746,10 @@ private fun SettingsGroupDetail(
     onCountryPreferencesChanged: () -> Unit,
     onAccountErased: suspend () -> Unit,
     liveSharingSlot: @Composable () -> Unit,
+    funnelConsentState: FunnelConsentState,
+    funnelCapability: FunnelCapability,
+    onToggleFunnelConsent: (Boolean) -> Unit,
+    onShareSnapshotCreated: () -> Unit,
     storyApi: io.tripventory.compose.story.StoryApi?,
     showGroupTitle: Boolean = true,
     modifier: Modifier = Modifier
@@ -865,7 +884,17 @@ private fun SettingsGroupDetail(
                     io.tripventory.compose.story.TravelContextCard(api = storyApi)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 }
-                PrivacySettingsSection(api = api, showSectionTitle = false)
+                PrivacySettingsSection(
+                    api = api,
+                    showSectionTitle = false,
+                    onShareSnapshotCreated = onShareSnapshotCreated,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                FunnelConsentSettingsCard(
+                    consentState = funnelConsentState,
+                    capability = funnelCapability,
+                    onToggle = onToggleFunnelConsent,
+                )
                 Box(modifier = Modifier.fillMaxWidth().testTag("settings-live-sharing-slot")) {
                     liveSharingSlot()
                 }

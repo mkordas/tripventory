@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +94,9 @@ internal fun PersonalRecordsCard(
 ) {
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
     var loadedOnce by remember { mutableStateOf(false) }
+    var refreshComplete by remember { mutableStateOf(false) }
     LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
+        refreshComplete = false
         val airports = catalogue.all()
         val visited = loadVisitedAirportIds(airports, readCache, outbox)
         val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
@@ -141,6 +144,7 @@ internal fun PersonalRecordsCard(
         }
         records = buildPersonalRecords(airports, visited, flown, types, countries, sights, timeline, trips, labelOf, observed)
         loadedOnce = true
+        refreshComplete = true
     }
     val r = records ?: return
     Card(
@@ -148,7 +152,10 @@ internal fun PersonalRecordsCard(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier.padding(16.dp).testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(strings.text(UiTextAviation.RECORDS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextAviation.RECORDS_INTRO), style = MaterialTheme.typography.bodySmall)
             if (r.isEmpty) {
@@ -293,7 +300,10 @@ internal fun PersonalRecordsGrid(
 ) {
     val tiles = recordTiles(records, strings)
     val actionTags = actionableRecordTags(tiles, onOpenEntity != null)
-    val requesters = remember(actionTags) { actionTags.associateWith { FocusRequester() } }
+    // A data refresh can add/reorder actions while the keyboard is on an existing
+    // record. Keep those requester instances stable, and expose only current actions.
+    val requesterCache = remember { mutableMapOf<String, FocusRequester>() }
+    val requesters = recordFocusRequesters(actionTags, requesterCache)
     val first = actionTags.firstOrNull()?.let(requesters::get)
     val notifyFirst by rememberUpdatedState(onFirstRecordFocusChanged)
     // Publish only attached, real actions. When the lazy card is disposed the
@@ -321,6 +331,10 @@ internal fun PersonalRecordsGrid(
         }
     }
 }
+
+/** Tags are bounded record categories; retain their focus identity for this grid lifetime. */
+internal fun recordFocusRequesters(tags: List<String>, cache: MutableMap<String, FocusRequester>): Map<String, FocusRequester> =
+    tags.associateWith { cache.getOrPut(it) { FocusRequester() } }
 
 /** Tab order follows the displayed row order and never includes a non-link or unknown source. */
 internal fun actionableRecordTags(tiles: List<RecordTileData>, navigationAvailable: Boolean): List<String> =
@@ -365,7 +379,7 @@ private fun RecordTile(
     // Label semantics are merged into that node on Web and cannot reliably report focus.
     val row = Modifier.fillMaxWidth()
     val action = if (open != null) {
-        (if (focused) row.testTag("record-${tile.tag}-focused") else row)
+        row.testTag(if (focused) "record-${tile.tag}-focused" else "record-${tile.tag}-action")
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
             .focusProperties {
                 if (previousRequester != null) previous = previousRequester
@@ -376,7 +390,8 @@ private fun RecordTile(
     } else row
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        border = if (focused && open != null) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+        // Keep the modifier chain unchanged as focus crosses the two records.
+        border = if (open != null) BorderStroke(1.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent) else null,
         modifier = modifier.testTag("record-${tile.tag}")
     ) {
         Row(

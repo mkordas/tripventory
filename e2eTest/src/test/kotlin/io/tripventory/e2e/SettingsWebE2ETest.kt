@@ -107,6 +107,33 @@ class SettingsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone privacy metrics disclosure is fully visible and consent remains off after withdrawal`() = withFailureArtifact {
+        var attemptedSends = 0
+        page.route("**/api/v1/telemetry/funnels") { route ->
+            attemptedSends++
+            route.abort()
+        }
+        page.navigate("$webBaseUrl/#/settings/privacy")
+        val card = page.locator("#privacy-telemetry-card")
+        // Capture after actual canvas clicks, not solely after the semantics overlay scrolls.
+        // The Travel Context section above the sharing controls can make a clipped overlay appear ready.
+        val toggle = page.locator("#privacy-telemetry-switch")
+        assertMetricsDisclosureInViewport()
+        toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("On for this session")
+        toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        assertMetricsDisclosureInViewport()
+        captureEvidence("settings-privacy-metrics-phone", stable = true)
+        page.reload()
+        card.scrollComposeIntoView(bottomInset = 12.0)
+        assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+        assertEquals(0, attemptedSends, "Disabled preview must never attempt a telemetry request")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#navigation-options").clickCompose()
@@ -132,6 +159,59 @@ class SettingsWebE2ETest : WebE2ESupport() {
                 second.x + 1.0 >= first.x + first.width
         }
         captureEvidence("settings-privacy-wide")
+        if (evidenceRequested("settings-privacy-metrics-wide")) {
+            var attemptedSends = 0
+            page.route("**/api/v1/telemetry/funnels") { route ->
+                attemptedSends++
+                route.abort()
+            }
+            val toggle = page.locator("#privacy-telemetry-switch")
+            assertMetricsDisclosureInViewport()
+            toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
+            assertThat(page.locator("#privacy-telemetry-status")).containsText("On for this session")
+            toggle.clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 400L)
+            assertThat(page.locator("#privacy-telemetry-status")).containsText("Off (default)")
+            assertMetricsDisclosureInViewport()
+            captureEvidence("settings-privacy-metrics-wide", stable = true)
+            assertEquals(0, attemptedSends, "Disabled preview must never attempt a telemetry request")
+        }
+    }
+
+    private fun assertMetricsDisclosureInViewport() {
+        val card = page.locator("#privacy-telemetry-card")
+        val status = page.locator("#privacy-telemetry-status")
+        val note = page.locator("#privacy-telemetry-inactive-note")
+        val toggle = page.locator("#privacy-telemetry-switch")
+        val retention = page.locator("#privacy-telemetry-retention")
+        val controls = page.locator("#privacy-telemetry-transport-control")
+        card.scrollComposeIntoView(bottomInset = 12.0, minimumStableMillis = 400L)
+        assertThat(note).containsText("no events are sent")
+        assertThat(status).containsText("Off (default)")
+        assertThat(retention).containsText("35 days")
+        assertThat(retention).containsText("13 months")
+        assertThat(retention).containsText("Low counts are withheld")
+        assertThat(controls).containsText("connection metadata")
+        assertThat(controls).containsText("accepted counts cannot be recalled")
+        assertThat(controls).containsText("Sharing turns off when the app restarts")
+        val pane = page.locator("#settings-detail-pane")
+        page.waitForCondition {
+            val viewport = requireNotNull(page.viewportSize())
+            val bounds = pane.boundingBox() ?: return@waitForCondition false
+            val top = maxOf(0.0, bounds.y)
+            val bottom = minOf(viewport.height - 12.0, bounds.y + bounds.height)
+            val toggleBox = toggle.boundingBox() ?: return@waitForCondition false
+            val noteBox = note.boundingBox() ?: return@waitForCondition false
+            val retentionBox = retention.boundingBox() ?: return@waitForCondition false
+            val controlsBox = controls.boundingBox() ?: return@waitForCondition false
+            if (noteBox.y < toggleBox.y + toggleBox.height ||
+                noteBox.y + noteBox.height > retentionBox.y ||
+                retentionBox.y + retentionBox.height > controlsBox.y
+            ) return@waitForCondition false
+            listOf(card, toggle, status, note, retention, controls).all { locator ->
+                val box = locator.boundingBox() ?: return@all false
+                box.width > 0 && box.height > 0 && box.y >= top && box.y + box.height <= bottom
+            }
+        }
     }
 
     @Test
