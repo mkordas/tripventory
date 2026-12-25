@@ -32,6 +32,7 @@ while IFS= read -r f; do
     # job runs its exact data integrity, schema and importer fixture checks.
     scripts/data/coordinate-provenance.json) ;;
     scripts/validate-experience-intelligence.py|scripts/tests/test_validate_experience_intelligence.py) jvm=true ;; # JVM static catalogue tests execute the real validator and shipped catalogue; no native or Web inputs
+    docs/i18n/requests/*|scripts/tests/test_catalogue_i18n_publish.py|.github/workflows/catalogue-publisher.yml) jvm=true ;; # offline planner tests only
     docs/*|*.md|.github/*TEMPLATE*) ;;                                  # digest check only
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/pr-checks.yml|.github/workflows/performance.yml|.github/workflows/top-1000-research.yml|.github/workflows/preview-runtime-image.yml) ;; # own workflows only
     scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py|scripts/next-local.zsh|scripts/tripventory-bootstrap.sh|scripts/next-workflow.sh|scripts/tests/test_next_local.py|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/test-ci-changes.sh|scripts/test-check-changed.sh|scripts/test-release-plan.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh) ;; # checked by digest/changes/own self-tests
@@ -53,13 +54,15 @@ while IFS= read -r f; do
     scripts/ci-workflow-lint-needed.sh) ;; # required changes job exercises the actual selector
     .github/workflows/gradle-dependency-snapshot.yml) ;; # changes job runs actionlint; the workflow submits from main only
     .github/workflows/wasm-build-comparison.yml) ;; # manual-only diagnostics, syntax covered by the required changes job
-    # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
-    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/cancel-superseded-screenshot.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
+    # Screenshot controller/selection and reuse have exact contract tests in the changes job;
+    # normal browser smoke does not invoke them. Keep rendering and registry changes conservative.
+    scripts/pr-screenshots.py|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh) ;;
+    scripts/publish-evidence.sh|scripts/cancel-superseded-screenshot.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
     # These pure shell fixtures run via Python discovery in verify-jvm-profiled. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
-    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py|scripts/i18n/publish_requests.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
     scripts/import-geonames.sh|scripts/tests/test_import_geonames_cli.py) jvm=true ;; # standalone PostGIS importer, not a platform build input
     scripts/tests/test_privacy_scan.py) ;; # the mandatory context digest step already runs this exact suite
     scripts/tests/test_preflight.py) ;; # the mandatory context digest step already runs this exact suite

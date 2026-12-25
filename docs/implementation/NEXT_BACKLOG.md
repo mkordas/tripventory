@@ -592,6 +592,7 @@ Use the ticket and its linked contract section; [pinned interfaces](../architect
 
 ### TV-329 - Review a selected CSV or calendar file through to its actual outcome
 **PLANNED** · Med · M · P0 · Depends: TV-326 · Lanes: compose-ui/imports, file/flight-import-panel, file/flight-api-models, file/flight-api-client
+- **Run:** ui · Why: existing import hub UX, pinned API contract and actual interaction/visual evidence.
 - **Parallelization:** The existing import hub can be implemented independently of the empty-atlas entry TV-328. TV-355 verifies their joint first-session path.
 - **Source:** NH-01/02/25, FS-01/02 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#commit-and-reveal)
 - **Touch:** new `imports/ImportRowPager.kt` (keep `CsvFlightImportCard` < 48 KB), `CsvImportReviewLogic`, `imports/FlightImportHubScreen`, `FlightApi`, `rememberOpenTextFile` as used by `RoadTripGpxImportPanel`.
@@ -1417,8 +1418,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh shared '*MappaMundi*'`, `scripts/check.sh composeApp '*MappaMundi*'`, `scripts/check.sh composeApp '*Reveal*'`, Mappa Mundi smoke
 
 ### TV-388 - Brief every planned flight before you board
-**PLANNED** · Med · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights, file/flight-detail
-- **Run:** code · Why: ordered briefing fields in the existing potential card and precise unknown-state fixtures; no new layout.
+**PLANNED** · Med · M · P1 · Depends: TV-338 · Lanes: backend-aviation/potential, compose-ui/flights/detail, file/flight-detail
+- **Run:** ui · Why: the existing Briefing card still needs actual flight-detail visual verification and precise unknown-state fixtures.
 - **Source:** NH-08/09 · [Curiosities](../product/curiosities.json) · [Marginalia](../../backend/src/main/resources/catalogue/marginalia.json)
 - **Touch:** `FlightPotentialService` (add briefing fields), `FlightPotentialCard` (rename Briefing / Odprawa), seven locales.
 - **Catalogue copy:** Reuse cached public airport or curiosity descriptions. Build the actual briefing, times and personal hints locally without sending flight details.
@@ -1684,7 +1685,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Flight*'
 
 ### TV-412 - Polish the saved flight detail page
-**PLANNED** · Med · S · P1 · Lanes: compose-ui/flights, file/flight-detail
+**PLANNED** · Med · S · P1 · Lanes: compose-ui/flights/detail, file/flight-detail
+- **Run:** ui · Why: pinned flight-detail reference and responsive screenshot acceptance.
 - **Touch:** Flight detail, scheduled/actual summary, flight-specific weather layout and existing flight E2E.
 - **Spec:** Use the shipped FlightListItem and TripventoryTheme as the visual reference. Preserve airport rarity cards, navigation, map, all data and actions. Put the route and actual details in the primary column, country credit/time zones/aircraft/current weather in the supporting column; stack responsively, preserve readable labels and date-only precision. No API/domain changes or new design tokens.
 - **Accept:** Phone/wide, dark-only UI, long translations and increased text scale, loading/unavailable country credit, reachable editing/share/calendar/delete actions. V2 final screenshots and independent review.
@@ -1750,6 +1752,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 ### TV-540 - Qualify local desktop FFmpeg at native 4K/60
 **PLANNED** · Med · M · P0 · Depends: TV-501, TV-539 · Lanes: compose-ui/motion/desktop-qualification
 - **Run:** ops · Needs: docker · Why: the remaining isolated benchmark needs a Docker daemon and the pinned image.
+- **Resume merged claim:** `tv-540-desktop-ffmpeg-4k60-qualification` @ `f7a96092cb54502272e4e5907e968a86e9dc23d4`.
 - **Resume:** Preserve [completed host measurements](https://github.com/mkordas/tripventory/blob/752cdf47a0d61f4d1bb277b19b19632f10d0ddb6/docs/implementation/status/TV-540.md). Run the remaining isolated Debian 30/60 s matrix, retain exact probe results and compare peak RSS per process. Do not mark complete from the Ubuntu sample alone.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** JVM test harness and documented Linux device benchmark.
@@ -2136,7 +2139,7 @@ These are extracted implementation slices, not new product scope. Their consumer
 
 ### TV-717 - Implement allowlisted anonymous aggregate funnel metrics
 **PLANNED** · Med · M · P1 · Depends: TV-716 · Lanes: backend-telemetry, compose-ui/telemetry
-- **Run:** secure-pinned · Why: implements the normative anonymous-funnel contract.
+- **Run:** secure-pinned · Needs: vision, render · Why: normative anonymous-funnel contract, adversarial checks and remaining Settings privacy visual evidence.
 - **Tier:** Med, because [ANONYMOUS_FUNNELS](../architecture/ANONYMOUS_FUNNELS.md) (TV-716) is the normative contract: the closed 14-event allowlist, counters, suppression and retention.
 - **Contract:** [Anonymous funnels](../architecture/ANONYMOUS_FUNNELS.md) (normative, TV-716) · [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** first-party aggregation interface and fake tests.
@@ -2395,7 +2398,7 @@ This extends dispatch priority only. No new R0 release dependencies. For the exi
 [Owner direction](../architecture/OWNER_DECISIONS.md) · [Shared contract, data candidates, algorithm and acceptance](../architecture/EARTH_PREVIEW.md).
 The first user outcome is the offline Best window card on the flight page. The globe preview with both windows follows. P0 computation, P1 free imagery and P1 E8 owner desktop work can proceed independently. No paid acquisition, new service, navigation advice, automatic publishing or new mobile export. Verify on synthetic inputs before any live source. Keep active sprint reservations intact.
 
-**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. After #921: TV-1200 → TV-1206 → TV-1209 → TV-1211 → TV-1255.
+**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. Globe preview: TV-1191 + TV-1262 → TV-1206, then TV-1193 + TV-1206 → TV-1209 → TV-1211. TV-1255 needs TV-1211 and TV-1192.
 
 **Merged tickets.** The removed IDs stay retired: TV-1202 → TV-1204, TV-1207 → TV-1208, TV-1210 → TV-1206, TV-1228 → TV-1227, TV-1230 → TV-1229, TV-1261 → TV-1245.
 
@@ -2494,7 +2497,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh composeApp '*FlownPast*'.
 
 ### TV-1206 - Compare both windows on the globe preview
-**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1262 · Lanes: compose-ui/flight/window-preview, file/live-flight-journey-screen
+**PLANNED** · Med · M · P0 · Depends: TV-1191, TV-1262 · Lanes: compose-ui/flight/window-preview, file/live-flight-journey-screen
 - **Run:** ui · Why: connects existing advice to the globe; layout and states are judged in captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `composeApp/.../flight/journey/LiveFlightJourneyScreen.kt`, `composeApp/.../flight/preview/WindowPreviewPanel.kt` (new), seven locale files, `scripts/screenshot-views/flight-journey.json`.
@@ -2512,7 +2515,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*PreviewClock*' and scripts/check.sh shared '*PreviewSun*'.
 
 ### TV-1209 - Offer left and right window cameras
-**PLANNED** · Med · M · P0 · Depends: TV-1206 · Lanes: compose-ui/flight/preview-camera
+**PLANNED** · Med · M · P0 · Depends: TV-1193, TV-1206 · Lanes: compose-ui/flight/preview-camera
 - **Run:** ui · Why: connects existing camera modes; motion and controls are judged in captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `composeApp/.../flight/preview/WindowCamera.kt` (new), the globe camera state from #921.
@@ -2728,7 +2731,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run python3 -m unittest discover -s scripts/tests -p 'test_earth_raster*.py' with synthetic local inputs; add the same line to scripts/check-digest.sh so CI runs it, and confirm a nonzero test count.
 
 ### TV-1236 - Resolve globe tile residency across graphics backends
-**PLANNED** · High · M · P1 · Depends: TV-1200, TV-1227, TV-1234 · Lanes: compose-ui/globe/imagery
+**PLANNED** · High · M · P1 · Depends: TV-1191, TV-1227, TV-1234 · ReleaseRequires: TV-1197 · Lanes: compose-ui/globe/imagery
 - **Run:** arch · Why: no texture strategy is chosen yet; decide it from measured platform limits.
 - **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
 - **Touch:** `composeApp/.../globe/` renderer and shader programs from #921, `docs/architecture/GLOBE_RENDERING_ENGINE.md`.
@@ -2818,7 +2821,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*WindowOcclusion*' and scripts/check.sh composeApp '*WindowTerrain*'.
 
 ### TV-1246 - Extend the registered Motion globe with geographic shots
-**PLANNED** · Med · M · P1 · Depends: TV-1200, TV-535, TV-528 · Lanes: compose-ui/motion/globe
+**PLANNED** · Med · M · P1 · Depends: TV-1194, TV-535, TV-528 · Lanes: compose-ui/motion/globe
 - **Run:** code · Why: extra camera presets on the registered scene, with seek tests.
 - **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
 - **Touch:** `composeApp/.../motion/scenes/` globe scene from TV-1194, `shared/.../domain/motion/MotionSchemaRegistry.kt`.
@@ -2899,7 +2902,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh composeApp '*MotionEarthExport*'.
 
 ### TV-1255 - Qualify interactive preview on device
-**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1211 · Lanes: tests/earth/device
+**PLANNED** · Med · M · P0 · Depends: TV-1192, TV-1211 · Lanes: tests/earth/device
 - **Run:** ui · Why: device timing, memory and captures on real hardware.
 - **Contract:** [Verification](../architecture/EARTH_PREVIEW.md#verification).
 - **Touch:** `docs/implementation/status/TV-1255.md`, preview performance test.
@@ -2962,13 +2965,13 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*PreviewHandoff*' and scripts/check.sh composeApp '*FlightMode*'.
 
 ### TV-1266 - Name city lights on night flights
-**PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: shared-domain/flight-preview/city-lights, compose-ui/flight/best-window
+**PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: compose-ui/flight/best-window
 - **Run:** ui-lite · Why: the existing card, night-score formula, list limit and states are pinned; inspect captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
-- **Touch:** `shared/.../flight/preview/CityLights.kt` (new), `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
-- **Spec:** For passes in the dark, list large cities only: World Capitals and Top Cities set members. First confirm that the offline place snapshot carries their coordinates and set membership; if not, add membership to the snapshot. Range 60 km, at least 10 km to the side, capped by the horizon. Show up to three under "City lights", separate from the daylight verdict. Add a night verdict, by the contract's score with weight 1 and its moved-route check, only when no daylight sight exists.
+- **Touch:** `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
+- **Spec:** Consume TV-1205 `WindowAdviceResult.nightCitySights` and optional `nightAdvice`; the shared engine owns eligibility, canonical dedup, scoring and missing-clock behavior. Show up to three under "City lights", separate from the daylight/Sun verdict. When supplied, show the separate night recommendation; never recompute scores or replace daylight advice in the UI.
 - **Accept:** Full night, dusk in mid-flight, polar day, no city in range, a capital that is also a Top City (listed once) and no clock (no section). The daylight verdict is unchanged. Test tag: `flight-best-window-city-lights`.
-- **Verify:** Run scripts/check.sh shared '*CityLights*' and scripts/check.sh composeApp '*BestWindow*'.
+- **Verify:** Run scripts/check.sh composeApp '*BestWindow*'; verify real night/mixed/no-clock card captures.
 
 ## E10 - Explore: The Living Atlas (high product priority)
 
@@ -3135,6 +3138,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-890 - Draw the golden set and freeze the style guide
 **PLANNED** · Med · M · P0 · Depends: TV-871 · Lanes: catalogue-art/golden, docs/explore-art
+- **Run:** art · Why: approved golden SVG direction, actual rendered comparison and review.
+- **Resume:** Reuse the four merged pilot SVG experiments and review record from [PR #316](https://github.com/mkordas/tripventory/pull/316); continue the remaining golden set and style guide, not a second pilot.
 - **Contract:** [Golden-set execution](../explore-art/GOLDEN_SET_EXECUTION.md#execution-order) · [Place art](../architecture/EXPLORE_ARCHITECTURE.md#place-art) · [Shard contract](../architecture/EXPLORE_ARCHITECTURE.md#shard-contract)
 - **Touch:** New `catalogue-art/STYLE.md`; golden sources in their assigned shard folders; pinned budgets in `EXPLORE_ARCHITECTURE.md`.
 - **Spec:** In the approved direction, finish 24 golden places spanning every category and the hardest look-alike families. Freeze `STYLE.md`: construction rules, tone usage, LOD rules, do/don't pairs, the fixed 12-hue accent palette, final budgets. Golden places count once in their shards. Use the fixed 24 and existing approved direction; Brugge is a style reference, not a 25th golden place.
@@ -3310,7 +3315,7 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 
 ### TV-832 - Show what a place would unlock
 **PLANNED** · Med · M · P1 · Depends: TV-897 · Lanes: backend-achievements/explore-impact, compose-ui/explore/impact
-- **Run:** code · Why: a what-if over the existing evaluator.
+- **Run:** ui · Why: a what-if over the existing evaluator with remaining Explore marker-preview visual verification.
 - **Tier:** Med, because parity with a real check-in is the acceptance oracle, and there is no new scorer.
 - **Contract:** [Finding places, What this unlocks](../product/EXPLORE_LIVING_ATLAS.md#finding-places); [pinned interfaces](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces) (`AchievementInputs`).
 - **Touch:** New `backend/.../achievements/application/PlaceImpactService.kt` + endpoint `POST /api/v1/achievements/place-impact`, `ExplorePlacePreview.kt`.
@@ -3787,7 +3792,8 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** Existing country comparison and collection smoke paths extended for collapsed and expanded states; current-head visual gate on phone and desktop.
 
 ### TV-896 - Put flight history first
-**PLANNED** · Med · M · P1 · Depends: TV-236, TV-277 · Lanes: compose-ui/flights, file/App.kt, file/flight-list-screen
+**PLANNED** · Med · M · P1 · Depends: TV-236, TV-277 · Lanes: compose-ui/flights/history, file/App.kt, file/flight-list-screen
+- **Run:** ui · Why: pinned flight-history layout, navigation and visual acceptance.
 - **Spec:** Root Flights opens on saved history; compact full-history counts, search, collapsed advanced filters, local departure month groups. Explicit add and import actions; airport tools remain reachable above the list. Reuse shared Compose, existing capture and detail flows, no backend changes.
 - **Accept:** Quick Capture and Discovery open the same editor directly; manual/date-only and offline paths preserved; successful scheduled capture returns to history. Preserve stable flight IDs and list position on detail return, localized PL/EN and all existing locales; no false airport-visit claims. Inspect phone and wide first-view captures.
 - **Verify:** scripts/check.sh composeApp '*Flight*'; existing flight, Quick Capture and Android smoke tests; current-head Flights visual gate.
@@ -3902,8 +3908,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Ui*'`; PR captures for the four views.
 
 ### TV-1004 - Run backend tests in parallel forks with isolated PostGIS
-**PLANNED** · Med · M · P1 · Depends: none · Lanes: build/backend-test-forks, file/ci-workflow
+**PLANNED** · Med · M · P0 · Depends: none · Lanes: build/backend-test-forks, file/ci-workflow
 - **Run:** ops · Why: pinned fork count and isolation; the measured gain is the acceptance.
+- **Resume:** Review the unmerged [PR #863](https://github.com/mkordas/tripventory/pull/863) before starting; reuse valid work and measurements. The old closed reservation must be explicitly retired after confirming the writer has stopped.
 - **Contract:** CI audit in [production readiness](../product/PRODUCTION_READINESS.md#ci-and-screenshot-economics): the JVM job is the PR critical path (median 10.0 min; `verifyJvm` 720 s; backend tests 566 s serial).
 - **Spec:** `maxParallelForks = 2` (configurable) for backend tests, one PostGIS container per fork, unique schema or database per fork, no shared mutable state. Keep perf-tagged tests serial in their own task. Do not edit `.github/workflows/ci.yml` while an open PR edits it.
 - **Accept:** Median of three PR runs: JVM job ≤ 6.5 min with no new flaky test across ten reruns of the slowest five suites. Report before/after timings from real runs. If the gain is < 20 %, close the PR with the measurements instead of merging.
@@ -4657,7 +4664,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway). Candidates without a canonical identity are visible and ranked but not visit-capable, exactly as TV-902 shows them.
 - **Spec:**
   - Add `--subject attraction` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank attraction` succeeds (complete coverage).
-  - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
+  - Review the existing English and Polish airport judgements against the passenger rubric before publication. Replace history or network-based scoring explanations with the actual visit and check access to named highlights. Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
   - It writes one `candidate:<id>` seed row per `RATED` attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
   - `SEEDED` rows are skipped: their seed row is published when it is `RATED`, and listed with it when it is `UNKNOWN`. `UNKNOWN` rows are listed, never written.
   - A candidate is published only if its `candidate-preview.tsv` row exists and `audit_coordinates.py` reports a coordinate source for it. Others are listed as "awaiting coordinates" in the PR body.
@@ -4713,7 +4720,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033); [rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports). Keys, weights and scale are unchanged. Depends on the implemented TV-902 score schema on `main`, reached through TV-1092; the lane itself is not a completion signal.
 - **Spec:**
   - `V1033__airport_scores.sql` adds `airport_score` and `current_airport_score` exactly as the contract states. The view ranks only `repository_managed IS TRUE` rows.
-  - `approved-airport-score-seeds.tsv` holds the current v0.4 Changi anchor (`airport:SIN`, 920/920/860/940/910, total 9.10; TV-1048 supersedes the earlier 8.24).
+  - `approved-airport-score-seeds.tsv` holds the current v0.4 Changi anchor (`airport:SIN`, 930/920/1000/940/950, total 9.45).
   - `ApprovedAirportScoreSeedRunner` mirrors the TV-1092 attraction runner. In one transaction it upserts the seed rows and deletes repository rows absent from the file.
   - `JdbcPublishedAirportScores` reads `current_airport_score` for a set of airport IDs. Nothing calls it yet: TV-1097 exposes airport scores after TV-1096 publishes them, so no airport shows a ranking of one.
   - The attraction table and view are unchanged.
@@ -5050,7 +5057,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
     1. a pool rarity tier of RARE or rarer
-    2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
+    2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00 under the airport v0.4 rubric. Historical nominations do not award score points.
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
@@ -5083,7 +5090,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1046 · Lanes: data/ratings/airports-02
 - **Run:** place-rating · Why: verify the nominated experience, airport identity and ordinary access for actual ratings; the nomination citation alone is not a full rating.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
-- **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. The night and opening-hours rule applies.
+- **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. Apply the airport v0.4 Discover and Comfort criteria and the 15-minute walking rule. Keep history as context only.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse the nomination evidence for the claim it supports, then research any unevidenced category and time/access condition. Keep unsupported ratings unresolved under the existing batch rules.
 - **Accept:** Validator green; Lukla, if nominated, equals its anchor; the reviewer spot-checks five rows.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
@@ -5092,7 +5099,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/airports-01
 - **Run:** place-rating · Why: sourced ratings for the airports users meet most.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
-- **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the airport reading and the night and opening-hours rule. Changi copies its anchor (8.24).
+- **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the [airport v0.4 reading](../research/top-1000/RATING_GUIDE.md#airports) including the 15-minute walking rule. Changi copies its anchor (9.45).
 - **Accept:** Validator green; `validate_ratings.py --rank airport` stays refused until every airport batch is complete, so no partial airport ranking is published; the reviewer spot-checks five rows.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
@@ -5103,7 +5110,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Add `--subject airport` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank airport` succeeds.
   - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
-  - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. The Changi anchor row stays byte-identical. `UNKNOWN` rows are listed, never written.
+  - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. Preserve the current Changi seed byte for byte. Map Discover to `significance` and Comfort to `experience` without interpreting them as attraction dimensions. `UNKNOWN` rows are listed, never written.
   - Review reference `"TV-1096 rating guide v0.4 airports"`; methodology `0.4`.
   - One commit.
 - **Accept:**
@@ -5116,14 +5123,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1096, TV-1043 · Lanes: shared-domain/airport-snapshot/score, backend-airports/snapshot-score, compose-ui/airport-passport/score
 - **Run:** code · Why: compatible DTO, bounded query, offline codec and existing score composable; capture review remains independent.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 3; [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
-- **Catalogue copy:** Reuse TV-1164 cached public explanations with attribution. Never surface screening or scoring notes. Keep dimensions and labels on the existing UI path.
+- **Catalogue copy:** Reuse TV-1164 cached public explanations with attribution. Never surface screening or scoring notes. Localize the airport axes as WOW, Unique, Discover, Vibe and Comfort. Bind Discover to `significance` and Comfort to `experience` only for airports. Keep attraction labels unchanged.
 - **Spec:**
   - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore. Airport entity cards get the same score through TV-1033's `JdbcPublishedAirportScores`.
   - The airport snapshot service fills it with one query joining `current_airport_score` (no per-row lookup). The snapshot ETag changes with the scores.
   - `AirportCatalogSync` and `AirportSnapshotCodec` keep the score offline.
-  - Slot 3 reuses the shared score profile composable with the heading "Airport score" and "No. 3 of 181 rated airports". An unrated airport shows one line, "Not rated yet".
+  - Slot 3 reuses the shared score profile composable with the heading "Airport score" and "No. {rank} of {count} rated airports". An unrated airport shows one line, "Not rated yet".
 - **Accept:**
-  - Changi shows 8.24 online and in airplane mode, from the cached snapshot.
+  - Changi shows 9.45 online and in airplane mode, from the cached snapshot. Test airport labels in both modes and guard against Story or Visit leaking from the attraction profile.
   - The codec round-trips a null and a present score.
   - An old snapshot without the field decodes.
   - No zero is ever shown for a missing score.

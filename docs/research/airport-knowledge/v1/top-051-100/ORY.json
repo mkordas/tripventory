@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "1",
+  "airportId": "14594d36-3a19-36de-91ba-f14d0e2c3705",
+  "iata": "ORY",
+  "terminals": [
+    {
+      "id": "orly1",
+      "name": "Orly 1",
+      "active": true
+    },
+    {
+      "id": "orly2",
+      "name": "Orly 2",
+      "active": true
+    },
+    {
+      "id": "orly3",
+      "name": "Orly 3",
+      "active": true
+    },
+    {
+      "id": "orly4",
+      "name": "Orly 4",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ory-wifi",
+      "airportId": "14594d36-3a19-36de-91ba-f14d0e2c3705",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ory-rail",
+      "airportId": "14594d36-3a19-36de-91ba-f14d0e2c3705",
+      "terminal": "orly1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ory-wifi",
+      "placeId": "p-ory-wifi",
+      "category": "WIFI",
+      "operator": "RATP / Paris Aéroport",
+      "instructionKey": "ory.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ory-city-rail",
+      "origin": "p-ory-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ory.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 25,
+          "direction": "ORY to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ory-1",
+      "url": "https://www.bonjour-ratp.fr/en/aeroports/orly/",
+      "publisher": "RATP / Paris Aéroport",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ory-2",
+      "url": "https://www.bonjour-ratp.fr/en/aeroports/orly/acces/metro/",
+      "publisher": "RATP / Paris Aéroport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ory-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ory-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ory-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ory-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ory.wifi.v1": "Free Wi-Fi is available in passenger areas at ORY.",
+    "ory.rail.city": "Direct rail link connects ORY to the city center (~25 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "orly1",
+        "orly2",
+        "orly3",
+        "orly4"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "orly1",
+        "orly2",
+        "orly3",
+        "orly4"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

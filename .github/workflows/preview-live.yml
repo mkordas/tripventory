@@ -196,6 +196,8 @@ jobs:
           PREVIEW_LIVE_EXPIRES_AT: ${{ steps.budget.outputs.expires_at }}
           PREVIEW_LIVE_ARCHIVE: ${{ runner.temp }}/preview-live/preview.tar.gz
           TRIPVENTORY_AERODATABOX_API_KEY: ${{ secrets.TRIPVENTORY_AERODATABOX_API_KEY }}
+          PREVIEW_AI: ${{ vars.TRIPVENTORY_PREVIEW_GEMINI == 'true' }}
+          TRIPVENTORY_GEMINI_API_KEY: ${{ vars.TRIPVENTORY_PREVIEW_GEMINI == 'true' && secrets.TRIPVENTORY_GEMINI_API_KEY || '' }}
         run: |
           GH_TOKEN="$PREVIEW_CONTROL_TOKEN" gh api "repos/$GITHUB_REPOSITORY/rulesets/30244559" |
             jq -e '.enforcement == "active" and .target == "branch" and .bypass_actors == [] and

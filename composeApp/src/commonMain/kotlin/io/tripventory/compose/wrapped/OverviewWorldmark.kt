@@ -83,10 +83,10 @@ internal fun OverviewWorldmark(
     }
     var catalogueRevision by remember(accountNamespace) { mutableStateOf(0) }
     // Local writes reproject the emblem, but do not cause repeated network reads.
-    LaunchedEffect(api, accountNamespace, readCache, aircraftTypeApi, refreshKey) {
+    LaunchedEffect(api, accountNamespace, readCache, aircraftTypeApi, refreshKey, strings.language) {
         delay(300)
         cancellableRunCatching { api.achievements() }.getOrNull()?.let { dto ->
-            readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
+            readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = strings.language.code))
             achievements = dto
         }
         refreshWrappedAircraftTiers(readCache, aircraftTypeApi) { labels = it }

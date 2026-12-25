@@ -289,6 +289,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                     self.assertIn("pr-screenshot-run: 2", comment)
 
     def test_cancel_only_prior_active_automatic_screenshot_run_for_same_pr(self):
+        # Simulate a host without GNU timeout even on Linux.
+        timeout = self.root / "timeout"
+        timeout.write_text("#!/bin/sh\nexit 127\n")
+        timeout.chmod(0o755)
         self.env.update(GITHUB_RUN_ID="2", OLD_RUN="1")
         for status, path, repo, event, prior_pr, missing, expected in [
             ("queued", ".github/workflows/pr-screenshots.yml", "owner/repo", "pull_request_target", 42, False, True),

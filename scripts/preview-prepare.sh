@@ -90,7 +90,7 @@ component() {
     rm -rf "$destination"
     if gh run download "$run" -R "$repo" -n "$name" -D "$destination"; then
       if [[ "$name" == preview-backend-* ]]; then
-        [[ "$(find "$destination" -maxdepth 1 -type f -name 'backend-*.jar' ! -name '*-plain.jar' | wc -l)" == 1 ]] && return 0
+        [[ "$(find "$destination" -maxdepth 1 -type f -name 'backend-*.jar' ! -name '*-plain.jar' | wc -l)" -eq 1 ]] && return 0
       else
         production_web "$destination" && return 0
       fi

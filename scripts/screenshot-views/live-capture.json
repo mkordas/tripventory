@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "place-detail-here-now-phone",
+      "mobile"
+    ],
+    [
+      "flight-detail-live-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/live/**",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/LiveCaptureWebE2ETest.kt"
+  ]
+}

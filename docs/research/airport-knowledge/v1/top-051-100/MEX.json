@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1",
+  "airportId": "778ad0ea-a9e3-30c1-9035-6d08f27b197d",
+  "iata": "MEX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mex-wifi",
+      "airportId": "778ad0ea-a9e3-30c1-9035-6d08f27b197d",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mex-rail",
+      "airportId": "778ad0ea-a9e3-30c1-9035-6d08f27b197d",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mex-wifi",
+      "placeId": "p-mex-wifi",
+      "category": "WIFI",
+      "operator": "Aeropuerto Internacional de la Ciudad de México",
+      "instructionKey": "mex.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mex-city-rail",
+      "origin": "p-mex-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "mex.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mex-1",
+      "url": "https://www.aicm.com.mx/aicm-ofrece-internet-wi-fi-7-gratuito-en-sus-dos-terminales/15-07-2026",
+      "publisher": "Aeropuerto Internacional de la Ciudad de México",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mex-2",
+      "url": "https://www.aicm.com.mx/pasajeros/servicios/prestadores-de-servicios/transportes/metro",
+      "publisher": "Aeropuerto Internacional de la Ciudad de México",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mex-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mex-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-mex-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-mex-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mex.wifi.v1": "Free Wi-Fi is available in passenger areas at MEX.",
+    "mex.rail.city": "Direct rail or metro link connects MEX to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

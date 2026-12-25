@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ccb3259f-909b-3064-b9eb-2d5cdaf46972",
+  "iata": "AYT",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "International Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "International Terminal 2",
+      "active": true
+    },
+    {
+      "id": "dom",
+      "name": "Domestic Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ayt-wifi",
+      "airportId": "ccb3259f-909b-3064-b9eb-2d5cdaf46972",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ayt-rail",
+      "airportId": "ccb3259f-909b-3064-b9eb-2d5cdaf46972",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ayt-wifi",
+      "placeId": "p-ayt-wifi",
+      "category": "WIFI",
+      "operator": "Fraport TAV Antalya Airport",
+      "instructionKey": "ayt.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ayt-city-rail",
+      "origin": "p-ayt-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ayt.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ayt-1",
+      "url": "https://www.antalya-airport.aero/passengers-visitors/services/wireless-internet-access",
+      "publisher": "Fraport TAV Antalya Airport",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ayt-2",
+      "url": "https://www.antalya-airport.aero/passengers-visitors/transportation/buses-and-mass-transport",
+      "publisher": "Fraport TAV Antalya Airport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ayt-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ayt-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ayt-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-ayt-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ayt.wifi.v1": "Free Wi-Fi is available in passenger areas at AYT.",
+    "ayt.rail.city": "Direct rail or metro link connects AYT to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "dom"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "dom"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1",
+  "airportId": "90e2ffc2-82f7-3110-8cab-59ad313accfe",
+  "iata": "LGA",
+  "terminals": [
+    {
+      "id": "a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "c",
+      "name": "Terminal C",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lga-wifi",
+      "airportId": "90e2ffc2-82f7-3110-8cab-59ad313accfe",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-lga-water",
+      "airportId": "90e2ffc2-82f7-3110-8cab-59ad313accfe",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lga-wifi",
+      "placeId": "p-lga-wifi",
+      "category": "WIFI",
+      "operator": "Port Authority of New York and New Jersey",
+      "instructionKey": "lga.wifi.v1"
+    },
+    {
+      "id": "svc-lga-water",
+      "placeId": "p-lga-water",
+      "category": "WATER_REFILL",
+      "operator": "Port Authority of New York and New Jersey",
+      "instructionKey": "lga.water.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lga-1",
+      "url": "https://www.laguardiaairport.com/explore-lga/services",
+      "publisher": "Port Authority of New York and New Jersey",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lga-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lga-1"
+      ]
+    },
+    {
+      "subjectId": "svc-lga-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lga-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lga.wifi.v1": "Free Wi-Fi is available in passenger areas at LGA.",
+    "lga.water.v1": "Free drinking water bottle refill stations are available at LGA; exact gate locations vary."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "a",
+        "b",
+        "c"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a",
+        "b",
+        "c"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

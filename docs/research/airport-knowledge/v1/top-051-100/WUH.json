@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "79a39025-4865-367d-8cd6-bcf4e7b67bcd",
+  "iata": "WUH",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-wuh-rail",
+      "airportId": "79a39025-4865-367d-8cd6-bcf4e7b67bcd",
+      "terminal": "t2",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-wuh-city-rail",
+      "origin": "p-wuh-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "wuh.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-wuh-1",
+      "url": "https://www.wuhanrt.com/",
+      "publisher": "Wuhan Metro / Tianhe Airport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-wuh-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-wuh-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "wuh.rail.city": "Direct rail or metro link connects WUH to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

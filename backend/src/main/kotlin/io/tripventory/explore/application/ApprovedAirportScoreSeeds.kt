@@ -5,7 +5,7 @@ import io.tripventory.shared.api.SightScoreStatus
 import org.springframework.core.io.ClassPathResource
 
 internal object ApprovedAirportScoreSeeds {
-    const val REVIEWED_ON = "2026-12-23"
+    const val REVIEWED_ON = "2026-12-25"
     const val REVIEW_REFERENCE = "TV-1033 current Changi calibration anchor v0.4 (TV-1048)"
     private const val RESOURCE = "catalogue/approved-airport-score-seeds.tsv"
     private const val HEADER =

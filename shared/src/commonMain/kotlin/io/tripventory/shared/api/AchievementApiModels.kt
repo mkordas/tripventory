@@ -10,10 +10,15 @@ data class AchievementsDto(
     /** Null until the owner defines the Explorer Rank rule; the screen then shows `TP` only. */
     val explorerRank: String? = null,
     val families: List<AchievementFamilyDto> = emptyList(),
+    /** Client-side offline metadata for localized checklist labels. */
+    val checklistLanguage: String? = null,
 )
 
 @Serializable
 data class TpScoreDto(val entityTp: Int = 0, val trophyTp: Int = 0, val total: Int = 0)
+
+@Serializable
+data class AchievementMemberDto(val code: String, val label: String, val collected: Boolean)
 
 @Serializable
 data class AchievementFamilyDto(
@@ -29,6 +34,10 @@ data class AchievementFamilyDto(
     val tiers: List<AchievementTierDto> = emptyList(),
     /** Best qualifying calendar year, only for period-based milestones. */
     val periodYear: Int? = null,
+    /** January through December across all years. Null when flight history is unavailable or inapplicable. */
+    val monthlyFlights: List<Int>? = null,
+    /** Complete, bounded edition only. Empty for open-ended goals or older responses. */
+    val checklist: List<AchievementMemberDto> = emptyList(),
 )
 
 @Serializable

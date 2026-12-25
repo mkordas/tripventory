@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "1",
+  "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
+  "iata": "AUH",
+  "terminals": [
+    {
+      "id": "t_a",
+      "name": "Terminal A",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-auh-wifi",
+      "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-auh-hotel",
+      "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
+      "terminal": "t_a",
+      "gateOrLandmark": "Airside transit hotel",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-auh-pearl",
+      "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
+      "terminal": "t_a",
+      "level": "L3",
+      "gateOrLandmark": "Departure Level 3, Beginning of Pier D",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-auh-wifi",
+      "placeId": "p-auh-wifi",
+      "category": "WIFI",
+      "operator": "Zayed International Airport (Abu Dhabi Airports)",
+      "instructionKey": "auh.wifi.v1"
+    },
+    {
+      "id": "svc-auh-hotel",
+      "placeId": "p-auh-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "Zayed International Airport (Abu Dhabi Airports)",
+      "instructionKey": "auh.hotel.v1"
+    },
+    {
+      "id": "svc-auh-pearl",
+      "placeId": "p-auh-pearl",
+      "category": "LOUNGE",
+      "operator": "Pearl Lounge",
+      "hours": "24/7",
+      "eligibility": "Pay-to-access / loyalty programs",
+      "instructionKey": "auh.lounge.pearl"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-auh-pearl",
+      "serviceId": "svc-auh-pearl",
+      "priceType": "FIXED",
+      "amount": "265.00",
+      "currency": "AED",
+      "unit": "PER_PERSON",
+      "conditions": "3 hours access; private shower rooms available for extra charge."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-auh-1",
+      "url": "https://www.zayedinternationalairport.ae/en/general/wifi",
+      "publisher": "Zayed International Airport (Abu Dhabi Airports)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-auh-2",
+      "url": "https://www.zayedinternationalairport.ae/en/shop-dine-and-experience/hotel-and-lounges/lounges/pearl-lounge",
+      "publisher": "Zayed International Airport (Abu Dhabi Airports)",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-auh-3",
+      "url": "https://www.zayedinternationalairport.ae/en/shop-dine-and-experience/hotel-and-lounges/airport-hotel",
+      "publisher": "Zayed International Airport (Abu Dhabi Airports)",
+      "locator": "Official airside transit hotel (AIRSIDE_TRANSIT_HOTEL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-auh-pearl",
+      "url": "https://www.zayedinternationalairport.ae/en/shop-dine-and-experience/hotel-and-lounges/lounges/pearl-lounge",
+      "publisher": "Zayed International Airport (Abu Dhabi Airports)",
+      "locator": "Pearl Lounge Departure L3 Pier D, 24h, AED 265 / 3h",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-auh-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-auh-1"
+      ]
+    },
+    {
+      "subjectId": "svc-auh-hotel",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-auh-3"
+      ]
+    },
+    {
+      "subjectId": "svc-auh-pearl",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-auh-pearl"
+      ]
+    },
+    {
+      "subjectId": "off-auh-pearl",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-auh-pearl"
+      ]
+    }
+  ],
+  "copyEn": {
+    "auh.wifi.v1": "Free Wi-Fi is available in passenger areas at AUH.",
+    "auh.hotel.v1": "An airside transit hotel is available at AUH for eligible transit passengers.",
+    "auh.lounge.pearl": "Pearl Lounge at Departure Level 3, Pier D (24h); pay-to-access AED 265 for 3 hours."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t_a"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t_a"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t_a"
+      ],
+      "scenarios": [
+        "overnight",
+        "transit"
+      ],
+      "topics": [
+        "TRANSIT_HOTEL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

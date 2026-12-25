@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,8 +29,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -46,6 +46,7 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.accent
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
@@ -72,18 +73,6 @@ internal fun formatTrophyValue(familyId: String, value: Int, strings: UiStrings)
 
 internal fun tabularStyle(base: TextStyle): TextStyle = base.copy(fontFeatureSettings = "tnum")
 
-/** Industry-standard monochrome / muted treatment for unearned trophies. */
-internal fun trophyArtFilter(unlocked: Boolean, inProgress: Boolean): Pair<ColorFilter?, Float> = when {
-    unlocked -> null to 1f
-    inProgress -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.28f) }) to 0.65f
-    else -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) to 0.34f
-}
-
-/**
- * Industry-standard compact vertical badge tile designed for responsive multi-column grids
- * (3 columns on phones, 4–6 on tablets/desktop). Unearned trophies are greyed out; multi-tier
- * families show a clear numeric `earned/total` pill (e.g. `0/6`, `2/6`) instead of cryptic dots.
- */
 @Composable
 internal fun TrophyCard(
     trophy: Trophy,
@@ -93,28 +82,22 @@ internal fun TrophyCard(
     val strings = LocalUiStrings.current
     val family = trophy.family
     val tier = trophy.tier
-    val accent = tier.tier.accent()
+    val gold = TripventorySemanticColors.achievement
     val count = family.collected
     val inProgress = !tier.unlocked && (count ?: 0) > 0
     val showProgress = !tier.unlocked && count != null && tier.threshold > 0
-    val progress = when {
-        tier.unlocked -> 1f
-        showProgress && count != null -> (count.toFloat() / tier.threshold).coerceIn(0f, 1f)
-        else -> null
-    }
     val meterTag = if (showProgress) {
         Modifier.testTag("trophy-progress-${family.familyId}-${tier.tier.name.lowercase()}")
     } else Modifier
     val borderColor = when {
-        tier.unlocked -> accent.copy(alpha = 0.55f)
+        tier.unlocked -> MaterialTheme.colorScheme.outlineVariant
         inProgress -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
     }
-    val (artFilter, artAlpha) = trophyArtFilter(tier.unlocked, inProgress)
     val earnedTiers = family.tiers.count { it.unlocked }
     val totalTiers = family.tiers.size
     val metaText = when {
-        showProgress && count != null -> {
+        showProgress -> {
             val current = strings.integer(count.toLong())
             val target = formatTrophyValue(family.familyId, tier.threshold, strings)
             "$current / $target"
@@ -140,32 +123,71 @@ internal fun TrophyCard(
         ),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            // Subtle top radial rarity glow strictly for unlocked badges
-            if (tier.unlocked) {
-                Box(
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                TrophyIllustration(family.familyId, Modifier.fillMaxWidth().aspectRatio(1.25f), earned = tier.unlocked)
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(74.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(accent.copy(alpha = 0.16f), Color.Transparent)
-                            )
+                        .padding(horizontal = 8.dp, vertical = 7.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = formatTrophyTitle(family, strings),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = if (tier.unlocked) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (tier.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                )
+                    }
+                    if (showProgress) {
+                        Box(modifier = meterTag.fillMaxWidth().padding(horizontal = 2.dp)) {
+                            TrophyMeter(rarity = tier.tier, progress = count.toFloat() / tier.threshold, height = 4.dp)
+                        }
+                    }
+                    if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.testTag(
+                                "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
+                            ),
+                        ) {
+                            tier.evidenceArt.take(3).forEach { art ->
+                                PlaceArt(
+                                    artKey = art.artKey,
+                                    category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                    state = InkState.INKED,
+                                    size = 28.dp,
+                                    reducedMotion = true,
+                                    readyTestTag = "trophy-evidence-art-${art.id}",
+                                    contentDescription = strings.text(
+                                        UiTextAchievements.MEMBER_ART,
+                                        art.name ?: strings.text(family.titleKey)
+                                    ),
+                                )
+                            }
+                        }
+                    } else if (!tier.unlocked) {
+                        Text(
+                            text = metaText,
+                            style = tabularStyle(MaterialTheme.typography.labelMedium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
-
             // Unmistakable numeric tier counter (e.g. "0/6", "2/6") on multi-tier families
             if (totalTiers > 1) {
-                val badgeBg = if (earnedTiers > 0) {
-                    accent.copy(alpha = 0.18f)
-                } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)
-                }
-                val badgeFg = if (earnedTiers > 0) {
-                    accent
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
-                }
+                val badgeBg = MaterialTheme.colorScheme.background.copy(alpha = 0.92f)
+                val badgeFg = if (earnedTiers > 0) gold else MaterialTheme.colorScheme.onSurface
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -177,7 +199,7 @@ internal fun TrophyCard(
                 ) {
                     Text(
                         text = "$earnedTiers/$totalTiers",
-                        style = tabularStyle(MaterialTheme.typography.labelSmall),
+                        style = tabularStyle(MaterialTheme.typography.labelMedium),
                         fontWeight = if (earnedTiers > 0) FontWeight.SemiBold else FontWeight.Medium,
                         color = badgeFg,
                         maxLines = 1,
@@ -185,80 +207,6 @@ internal fun TrophyCard(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                TrophyIllustration(
-                    familyId = family.familyId,
-                    width = 56.dp,
-                    height = 45.dp,
-                    cornerRadius = 11.dp,
-                    colorFilter = artFilter,
-                    alpha = artAlpha,
-                )
-                Text(
-                    text = formatTrophyTitle(family, strings),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (tier.unlocked) FontWeight.SemiBold else FontWeight.Medium,
-                    color = when {
-                        tier.unlocked -> MaterialTheme.colorScheme.onSurface
-                        inProgress -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
-                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
-                    },
-                    textAlign = TextAlign.Center,
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (progress != null) {
-                    Box(modifier = meterTag.fillMaxWidth().padding(horizontal = 2.dp)) {
-                        TrophyMeter(rarity = tier.tier, progress = progress, height = 4.dp)
-                    }
-                }
-                if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.testTag(
-                            "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
-                        ),
-                    ) {
-                        tier.evidenceArt.take(3).forEach { art ->
-                            PlaceArt(
-                                artKey = art.artKey,
-                                category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                state = InkState.INKED,
-                                size = 18.dp,
-                                reducedMotion = true,
-                                readyTestTag = "trophy-evidence-art-${art.id}",
-                                contentDescription = strings.text(
-                                    UiTextAchievements.MEMBER_ART,
-                                    art.name ?: strings.text(family.titleKey)
-                                ),
-                            )
-                        }
-                    }
-                } else {
-                    Text(
-                        text = metaText,
-                        style = tabularStyle(MaterialTheme.typography.labelSmall),
-                        color = when {
-                            tier.unlocked -> accent
-                            inProgress -> MaterialTheme.colorScheme.onSurfaceVariant
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                        },
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
             // Keep the full-tile action a sibling of artwork and progress semantics.
             // A clickable ancestor merges those descendants on Web and hides named evidence.
             if (onClick != null) {
