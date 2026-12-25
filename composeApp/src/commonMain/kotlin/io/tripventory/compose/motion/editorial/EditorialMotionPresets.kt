@@ -214,7 +214,7 @@ internal object EditorialMotionScriptBuilder {
                             MotionNode(
                                 id = "endTitle",
                                 content = MotionNodeContent.Text(
-                                    spans = listOf(MotionTextSpan.Editorial(safeClosing, MotionTextStyle.TITLE)),
+                                    spans = listOf(MotionTextSpan.Editorial(safeClosing, MotionTextStyle.EMPHASIS)),
                                     mandatory = true,
                                 ),
                                 placement = MotionPlacement(width = 760, height = 120, x = 120, y = 350),
@@ -225,7 +225,7 @@ internal object EditorialMotionScriptBuilder {
                                 MotionNode(
                                     id = "endCredit",
                                     content = MotionNodeContent.Text(
-                                        spans = listOf(MotionTextSpan.Editorial(creditLine, MotionTextStyle.CAPTION)),
+                                        spans = listOf(MotionTextSpan.Editorial(creditLine, MotionTextStyle.BODY)),
                                         mandatory = true,
                                     ),
                                     placement = MotionPlacement(width = 760, height = 80, x = 120, y = 480),
@@ -287,7 +287,7 @@ internal object EditorialMotionScriptBuilder {
                         MotionNode(
                             id = "f${index + 1}Label",
                             content = MotionNodeContent.Text(
-                                spans = listOf(MotionTextSpan.Editorial(label, MotionTextStyle.TITLE)),
+                                spans = listOf(MotionTextSpan.Editorial(label, MotionTextStyle.EMPHASIS)),
                                 mandatory = true,
                             ),
                             placement = MotionPlacement(width = 760, height = 110, x = 120, y = 270),
@@ -310,7 +310,7 @@ internal object EditorialMotionScriptBuilder {
                         MotionNode(
                             id = "f${index + 1}Meta",
                             content = MotionNodeContent.Text(
-                                spans = listOf(MotionTextSpan.Editorial(footer, MotionTextStyle.CAPTION)),
+                                spans = listOf(MotionTextSpan.Editorial(footer, MotionTextStyle.BODY)),
                                 mandatory = false,
                             ),
                             placement = MotionPlacement(width = 760, height = 80, x = 120, y = 520),
