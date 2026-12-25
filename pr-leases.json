@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:928": {
+      "owner": "dot-928-trophy-0640",
+      "expectedHead": "861eb1c6c875018d4927b6867bfaf486f511d2ba",
+      "baseHead": "4367d07b0a23f1f6bb863f6b799a63aa6495747a",
+      "leaseUntil": "2026-12-25T05:45:53.766Z"
+    }
+  }
 }
