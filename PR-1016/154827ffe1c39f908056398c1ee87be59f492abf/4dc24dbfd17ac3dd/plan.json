@@ -1,7 +1,7 @@
 {
   "pr": 1016,
-  "head": "3fc06a2696157bc6bf9f91fd5793526bfaa18aee",
-  "revision": "3fc06a2696157bc6bf9f91fd5793526bfaa18aee",
+  "head": "154827ffe1c39f908056398c1ee87be59f492abf",
+  "revision": "154827ffe1c39f908056398c1ee87be59f492abf",
   "spec": "live-capture, signature-taj-mahal",
   "views": [
     "place-detail-here-now-phone",
@@ -30,5 +30,5 @@
     "signature-taj-mahal-phone-dark": "mobile",
     "signature-taj-mahal-detail-map-phone-dark": "mobile"
   },
-  "key": "8530d715785c507c"
+  "key": "4dc24dbfd17ac3dd"
 }
