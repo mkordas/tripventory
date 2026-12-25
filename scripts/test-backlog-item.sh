@@ -70,6 +70,13 @@ run_bl() {
   run_bl '' --claimable TV-100
   run_bl '' TV-100 | grep -q 'Validate the fixture'
   if run_bl '#21 active (TV-100)' --claimable TV-100; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '**Dispatch:** Verification only\n' >>"$file"
+  run_bl '' --verification low | grep -q '^TV-100 #12 '
+  [[ "$(run_bl '' --ready low)" != *TV-100* ]]
+  [[ "$(run_bl '' --wave low)" != *TV-100* ]]
+  if run_bl '' --next low >/dev/null 2>&1; then exit 1; else [[ "$?" == 1 ]]; fi
+  run_bl '' --claimable TV-100
+  [[ -z "$(run_bl '#21 active (TV-100)' --verification)" ]]
   rm "$file"
 )
 # Claim provenance is rendered from the authoritative parser, without GitHub writes. TV-117 has no Run: line,
