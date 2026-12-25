@@ -36,6 +36,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -48,6 +49,7 @@ class WrappedMotionExportControllerTest {
         private var seq = 0
         var closeCalls = 0
             private set
+        var failDelete = false
         override fun close() { closeCalls++ }
         val staged = mutableMapOf<String, MutableMap<MotionArtifactPart, ByteArray>>()
         val published = mutableMapOf<String, Pair<MotionArtifact, Map<MotionArtifactPart, ByteArray>>>()
@@ -81,6 +83,7 @@ class WrappedMotionExportControllerTest {
         }
 
         override fun delete(id: String) {
+            if (failDelete) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
             published.remove(id)
         }
 
@@ -615,6 +618,60 @@ class WrappedMotionExportControllerTest {
         assertEquals(2, openCalls)
         nextHost.close().join()
         assertEquals(2, store.closeCalls)
+    }
+
+    @Test
+    fun coldErasureFailureLeavesTombstoneAndSameAccountRetryPurgesBeforeAccess() = runTest {
+        val store = InMemoryArtifactStore()
+        val journal = InMemoryMotionArtifactPurgeJournal()
+        val bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), { store })
+        val authority = FakeAuthority()
+        val writer = WrappedMotionExportController(this, WrappedMotionExportEnvironment(bridge, authority, purgeJournal = journal))
+        writer.syncAccount("owner-A")
+        val story = sampleStory()
+        writer.updateSelection(story, MotionFormat.STORY_9_16)
+        writer.setLegacyResampleAccepted(true)
+        writer.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertEquals(1, store.published.size)
+        writer.close().join()
+
+        // No Wrapped screen/session is mounted on the cold cleanup controller.
+        val eraser = WrappedMotionExportController(this, WrappedMotionExportEnvironment(bridge, authority, purgeJournal = journal))
+        store.failDelete = true
+        assertFailsWith<io.tripventory.compose.motion.artifacts.MotionArtifactException> {
+            eraser.eraseAccount("owner-A")
+        }
+        assertEquals(setOf("owner-A"), journal.pending())
+        assertFalse(eraser.state.value.visible)
+        assertEquals(1, store.published.size)
+        eraser.close().join()
+
+        // A later authenticated contact of the SAME identity must not resurrect the old copy.
+        store.failDelete = false
+        val retry = WrappedMotionExportController(this, WrappedMotionExportEnvironment(bridge, authority, purgeJournal = journal))
+        retry.syncAccount("owner-A")
+        assertTrue(retry.state.value.visible)
+        assertTrue(journal.pending().isEmpty())
+        assertTrue(store.published.isEmpty())
+        retry.close().join()
+    }
+
+    @Test
+    fun offlineOwnerCheckCanBeRetriedOnMountWithoutOpeningAnotherStore() = runTest {
+        val store = InMemoryArtifactStore()
+        var opens = 0
+        val authority = FakeAuthority(ownerAccess = MotionOwnerAccessResult.Offline)
+        val bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), { opens++; store })
+        val host = WrappedMotionExportController(this, WrappedMotionExportEnvironment(bridge, authority))
+        host.syncAccount("owner")
+        assertFalse(host.state.value.visible)
+        assertEquals(1, opens)
+        authority.ownerAccess = MotionOwnerAccessResult.Authorized
+        host.syncAccount("owner")
+        assertTrue(host.state.value.visible)
+        assertEquals(1, opens)
+        host.close().join()
     }
 
     companion object {

@@ -196,8 +196,10 @@ internal fun WrappedVideoPanel(
     val exportController = hostExportController ?: localExportController
     val exportState = exportController?.state?.collectAsState()?.value
         ?.takeIf { exportController?.belongsToAccount(accountNamespace) == true }
-    LaunchedEffect(localExportController, accountNamespace) {
-        localExportController?.syncAccount(accountNamespace)
+    // A mount is one bounded retry if root authorization was offline/unresolved.
+    // The controller fast-paths the same authorized or already-in-flight account.
+    LaunchedEffect(exportController, accountNamespace) {
+        exportController?.syncAccount(accountNamespace)
     }
     DisposableEffect(exportController, localExportController) {
         onDispose {

@@ -305,9 +305,11 @@ internal fun AppRouteHost(
                     googleAccount = googleAccount,
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
-                            motionExportController?.onAccountDeletedOrLoggedOut()
-                            googleAuthProvider.signOut()
-                            googleAccount = null
+                            try {
+                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                            } finally {
+                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                            }
                         }
                     } else null,
                     refreshOfflineQueue = { controller.refreshPendingMutations() },
@@ -327,19 +329,26 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
-                        motionExportController?.onAccountDeletedOrLoggedOut()
-                        readCache.clearAll()
-                        for (mutation in offlineOutbox.pending()) {
-                            offlineOutbox.remove(mutation.clientMutationId)
+                        // This branch predates the main cleanup guard; each step must still run.
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                            var failure: Throwable? = null
+                            suspend fun step(action: suspend () -> Unit) {
+                                runCatching { action() }.onFailure { if (failure == null) failure = it }
+                            }
+                            step { motionExportController?.eraseAccount(accountNamespace) }
+                            step { readCache.clearAll() }
+                            step {
+                                for (mutation in offlineOutbox.pending()) offlineOutbox.remove(mutation.clientMutationId)
+                            }
+                            step {
+                                navigate(AppRoute.Overview)
+                                if (googleAuthProvider != null) {
+                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                } else controller.start()
+                            }
+                            failure?.let { throw it }
                         }
-                        navigate(AppRoute.Overview)
-                        if (googleAuthProvider != null) {
-                            googleAuthProvider.signOut()
-                            googleAccount = null
-                        } else {
-                            controller.start()
-                        }
-        },
+                    },
         storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
@@ -472,9 +481,11 @@ internal fun AppRouteHost(
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
                                         scope.launch {
-                                            motionExportController?.onAccountDeletedOrLoggedOut()
-                                            googleAuthProvider.signOut()
-                                            googleAccount = null
+                                            try {
+                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                            } finally {
+                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                            }
                                         }
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
                                 }

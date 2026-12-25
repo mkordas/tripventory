@@ -109,6 +109,7 @@ internal data class WrappedMotionExportEnvironment(
     val maxArtifactBytes: Long = DEFAULT_MAX_ARTIFACT_BYTES,
     val maxArtifacts: Int = DEFAULT_MAX_ARTIFACTS,
     val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    val purgeJournal: MotionArtifactPurgeJournal = InMemoryMotionArtifactPurgeJournal(),
 ) {
     companion object {
         const val DEFAULT_MAX_ARTIFACT_BYTES = 512L * 1024L * 1024L
@@ -141,6 +142,8 @@ internal class WrappedMotionExportController(
     private var jobCounter = 0
     private var closed = false
     private var closeJob: Job? = null
+    private var syncingEpoch: Long? = null
+    private val pendingPurges = mutableSetOf<String>()
 
     private val _state = MutableStateFlow(
         WrappedMotionExportUiState(
@@ -155,84 +158,156 @@ internal class WrappedMotionExportController(
     suspend fun syncAccount(accountId: String?) {
         if (closed) return
         val normalized = accountId?.trim()?.takeIf { it.isNotEmpty() }
-        if (normalized == activeAccountId && (normalized == null && session == null && activeRenderJob?.isCompleted != false ||
+        if (normalized == activeAccountId && (syncingEpoch != null ||
+                normalized == null && session == null && activeRenderJob?.isCompleted != false ||
                 session != null && _state.value.visible)) return
+        val previous = activeAccountId
         val epoch = ++accountEpoch
+        syncingEpoch = epoch
         ++operationEpoch
         activeAccountId = normalized
         selectedStory = null
         activeRenderJob?.cancel()
         _state.value = WrappedMotionExportUiState(capability = encoder.capability)
-        accountLock.withLock {
-            if (epoch != accountEpoch) return@withLock
-            withContext(NonCancellable) {
-                clearActiveAccount(purge = normalized == null || session?.scope?.accountId != normalized)
-            }
-            if (epoch != accountEpoch || normalized == null) return@withLock
-            if (!encoder.capability.isDesktop) {
-                _state.value = _state.value.copy(
-                    phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
-                )
-                return@withLock
-            }
-            // Reconcile persisted device artifacts even when the new identity is not an owner.
-            // A different account must not leave the former owner's managed files on disk.
-            val activated = withContext(NonCancellable) { activateArtifactLifecycle(normalized) }
-            if (epoch != accountEpoch) return@withLock
-            val access = environment.authority.checkOwnerDesktopAccess()
-            currentCoroutineContext().ensureActive()
-            if (epoch != accountEpoch) return@withLock
-            if (access !is MotionOwnerAccessResult.Authorized) {
-                if (access is MotionOwnerAccessResult.Denied) {
-                    withContext(NonCancellable) { clearActiveAccount(purge = true) }
-                    if (epoch != accountEpoch) return@withLock
+        if (encoder.capability.isDesktop && previous != null && previous != normalized) markPurge(previous)
+        try {
+            accountLock.withLock {
+                if (epoch != accountEpoch) return@withLock
+                withContext(NonCancellable) {
+                    clearActiveAccount()
+                    if (encoder.capability.isDesktop && (normalized != null || previous != null)) {
+                        try {
+                            drainPendingPurges()
+                        } catch (_: Exception) {
+                            releaseStoreAfterFailure()
+                            if (epoch == accountEpoch) _state.value = _state.value.copy(
+                                phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE),
+                            )
+                            return@withContext false
+                        }
+                    }
+                    true
+                }.let { if (!it) return@withLock }
+                if (epoch != accountEpoch || normalized == null) return@withLock
+                if (!encoder.capability.isDesktop) {
+                    _state.value = _state.value.copy(
+                        phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
+                    )
+                    return@withLock
                 }
-                _state.value = _state.value.copy(
-                    ownerAccess = access,
-                    phase = if (access is MotionOwnerAccessResult.Offline) WrappedMotionExportJobPhase.Offline
-                    else WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.OWNER_NOT_AUTHORIZED),
-                )
-                return@withLock
+                // Reconcile persisted device artifacts even when the new identity is not an owner.
+                val activated = withContext(NonCancellable) { activateArtifactLifecycle(normalized) }
+                if (epoch != accountEpoch) return@withLock
+                val access = environment.authority.checkOwnerDesktopAccess()
+                currentCoroutineContext().ensureActive()
+                if (epoch != accountEpoch) return@withLock
+                if (access !is MotionOwnerAccessResult.Authorized) {
+                    if (access is MotionOwnerAccessResult.Denied) {
+                        markPurge(normalized)
+                        withContext(NonCancellable) {
+                            clearActiveAccount()
+                            try {
+                                drainPendingPurges()
+                            } catch (_: Exception) {
+                                releaseStoreAfterFailure()
+                            }
+                        }
+                        if (epoch != accountEpoch) return@withLock
+                    }
+                    _state.value = _state.value.copy(
+                        ownerAccess = access,
+                        phase = if (access is MotionOwnerAccessResult.Offline) WrappedMotionExportJobPhase.Offline
+                        else WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.OWNER_NOT_AUTHORIZED),
+                    )
+                    return@withLock
+                }
+                val initialPhase = when {
+                    !encoder.capability.canEncode -> WrappedMotionExportJobPhase.Unsupported(
+                        encoder.capability.unsupportedReason ?: MotionExportUnavailableReason.CLEARANCE_PENDING,
+                    )
+                    !activated -> WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE)
+                    else -> WrappedMotionExportJobPhase.Idle
+                }
+                _state.value = _state.value.copy(visible = true, ownerAccess = access, phase = initialPhase)
             }
-            val initialPhase = when {
-                !encoder.capability.canEncode -> WrappedMotionExportJobPhase.Unsupported(
-                    encoder.capability.unsupportedReason ?: MotionExportUnavailableReason.CLEARANCE_PENDING,
-                )
-                !activated -> WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE)
-                else -> WrappedMotionExportJobPhase.Idle
-            }
-            _state.value = _state.value.copy(visible = true, ownerAccess = access, phase = initialPhase)
+        } finally {
+            if (syncingEpoch == epoch) syncingEpoch = null
         }
     }
 
-    /** Called when the signed-in account is deleted or logged out. */
-    suspend fun onAccountDeletedOrLoggedOut() = syncAccount(null)
+    /** Explicit erasure, including cold-start cleanup before any Wrapped panel or session. */
+    suspend fun eraseAccount(accountId: String) {
+        if (!encoder.capability.isDesktop) return
+        require(accountId.isNotBlank())
+        check(!closed) { "Motion artifact owner is closed" }
+        ++accountEpoch
+        ++operationEpoch
+        syncingEpoch = null
+        activeAccountId = null
+        selectedStory = null
+        activeRenderJob?.cancel()
+        _state.value = WrappedMotionExportUiState(capability = encoder.capability)
+        markPurge(accountId)
+        withContext(NonCancellable) {
+            accountLock.withLock {
+                clearActiveAccount()
+                try {
+                    // Erase the known account even if an existing journal entry cannot be read.
+                    purgeKnownAccount(accountId)
+                    drainPendingPurges()
+                } catch (e: Exception) {
+                    releaseStoreAfterFailure()
+                    throw e
+                }
+            }
+        }
+    }
 
-    /** The screen can only display an already-authorized controller for its own identity. */
-    fun belongsToAccount(accountId: String): Boolean = !closed && activeAccountId == accountId && _state.value.visible
+    /** A normal logout also uses the durable purge path; the host terminates auth even on failure. */
+    suspend fun onAccountDeletedOrLoggedOut() {
+        val account = activeAccountId ?: return
+        eraseAccount(account)
+    }
 
-    /**
-     * App disposal retires every callback and closes the single device lease once.
-     * Ordinary app exit preserves valid published files; an identity already
-     * retired by sign-out/erasure still gets purged before the lease is released.
-     */
+    fun belongsToAccount(accountId: String): Boolean =
+        !closed && activeAccountId == accountId && _state.value.visible
+
+    /** App disposal closes the single device lease; ordinary shutdown retains valid artifacts. */
     fun close(): Job {
         closeJob?.let { return it }
         closed = true
         ++accountEpoch
         ++operationEpoch
+        syncingEpoch = null
         activeRenderJob?.cancel()
         _state.value = WrappedMotionExportUiState(capability = encoder.capability)
         return scope.launch(start = CoroutineStart.UNDISPATCHED) {
             withContext(NonCancellable) {
                 accountLock.withLock {
-                    clearActiveAccount(purge = activeAccountId == null || session?.scope?.accountId != activeAccountId)
-                    runCatching { lifecycle?.close() ?: store?.close() }
-                    lifecycle = null
-                    store = null
+                    clearActiveAccount()
+                    if (encoder.capability.isDesktop) runCatching { drainPendingPurges() }
+                    releaseStoreAfterFailure()
                 }
             }
         }.also { closeJob = it }
+    }
+
+    /** Record a tombstone before any suspension; memory remains fail-closed if settings fail. */
+    private fun markPurge(accountId: String) {
+        pendingPurges += accountId
+        runCatching { environment.purgeJournal.mark(accountId) }
+    }
+
+    private suspend fun purgeKnownAccount(accountId: String) {
+        ensureLifecycle().purgeAccount(accountId)
+        // Do not claim success if the durable marker cannot be updated.
+        environment.purgeJournal.clear(accountId)
+        pendingPurges -= accountId
+    }
+
+    private suspend fun drainPendingPurges() {
+        val accounts = environment.purgeJournal.pending() + pendingPurges
+        for (account in accounts) purgeKnownAccount(account)
     }
 
     /** Updates target 4K/60 profile, resource estimate, and legacy 30 fps disclosure for the current Studio selection. */
@@ -357,7 +432,15 @@ internal class WrappedMotionExportController(
                 if (authorized == null) {
                     if (authResult == MotionRevisionAuthorizationResult.Unauthorized) {
                         _state.value = _state.value.copy(visible = false, ownerAccess = MotionOwnerAccessResult.Denied)
-                        currentLifecycle.onContact(currentSession, MotionArtifactContact.REVOKED)
+                        val account = currentSession.scope.accountId
+                        markPurge(account)
+                        try {
+                            currentLifecycle.purgeAccount(account)
+                            environment.purgeJournal.clear(account)
+                            pendingPurges -= account
+                        } catch (_: Exception) {
+                            // Persisted or in-process tombstone remains for the next contact.
+                        }
                     }
                     if (currentOperation()) _state.value = _state.value.copy(phase = authorizationFailure(authResult))
                     return@launch
@@ -509,9 +592,24 @@ internal class WrappedMotionExportController(
             // retention/contact, but never hand it to the OS on an unverified claim.
             if (refusal == MotionRevisionAuthorizationResult.Unauthorized) {
                 _state.value = _state.value.copy(visible = false, ownerAccess = MotionOwnerAccessResult.Denied)
-                currentLifecycle.onContact(currentSession, MotionArtifactContact.REVOKED)
+                val account = currentSession.scope.accountId
+                markPurge(account)
+                try {
+                    currentLifecycle.purgeAccount(account)
+                    environment.purgeJournal.clear(account)
+                    pendingPurges -= account
+                } catch (_: Exception) {
+                    // Tombstone remains; no stale bytes may be delivered.
+                }
             } else if (refusal != MotionRevisionAuthorizationResult.Offline) {
-                runCatching { currentLifecycle.delete(currentSession, ready.artifactId) }
+                try {
+                    currentLifecycle.delete(currentSession, ready.artifactId)
+                } catch (_: MotionArtifactException) {
+                    markPurge(currentSession.scope.accountId)
+                    if (identity == accountEpoch && epoch == operationEpoch) {
+                        _state.value = _state.value.copy(visible = false)
+                    }
+                }
             }
             if (identity == accountEpoch && epoch == operationEpoch && session === currentSession && _state.value.phase == ready) {
                 _state.value = _state.value.copy(phase = authorizationFailure(refusal))
@@ -581,33 +679,38 @@ internal class WrappedMotionExportController(
         }
     }
 
-    private suspend fun activateArtifactLifecycle(accountId: String): Boolean = try {
+    private fun ensureLifecycle(): MotionArtifactLifecycle {
         val opened = store ?: environment.bridge.artifactStoreFactory().also { store = it }
-        val manager = lifecycle ?: MotionArtifactLifecycle(
+        return lifecycle ?: MotionArtifactLifecycle(
             deviceId = environment.bridge.deviceId,
             store = opened,
             maxBytes = environment.maxArtifactBytes,
             maxArtifacts = environment.maxArtifacts,
             nowMs = environment.nowMs,
         ).also { lifecycle = it }
-        session = manager.activate(accountId)
+    }
+
+    private suspend fun activateArtifactLifecycle(accountId: String): Boolean = try {
+        session = ensureLifecycle().activate(accountId)
         true
     } catch (_: MotionArtifactException) {
-        session = null
+        releaseStoreAfterFailure()
         false
     }
 
-    private suspend fun clearActiveAccount(purge: Boolean) {
+    private suspend fun clearActiveAccount() {
         val job = activeRenderJob
         job?.cancel()
         job?.join()
         activeRenderJob = null
-        val currentLifecycle = lifecycle
-        val currentSession = session
         session = null
-        if (purge && currentLifecycle != null && currentSession != null) {
-            runCatching { currentLifecycle.logout(currentSession) }
-        }
+    }
+
+    private suspend fun releaseStoreAfterFailure() {
+        session = null
+        runCatching { lifecycle?.close() ?: store?.close() }
+        lifecycle = null
+        store = null
     }
 
     private suspend fun appendChunked(

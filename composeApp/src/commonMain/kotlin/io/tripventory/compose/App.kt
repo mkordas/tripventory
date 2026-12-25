@@ -206,6 +206,7 @@ fun App(
             io.tripventory.compose.motion.export.WrappedMotionExportEnvironment(
                 bridge = platformMotionExportBridge(),
                 authority = io.tripventory.compose.motion.export.TravelDataMotionExportAuthority { motionApi.value },
+                purgeJournal = io.tripventory.compose.motion.export.SettingsMotionArtifactPurgeJournal(preferences),
             ),
         )
     }
