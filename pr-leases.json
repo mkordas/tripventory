@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:main-p0": {
+      "owner": "dot-main90ab-rerun-2305",
+      "expectedHead": "90ab9bdaead523a5e49d8411b634582dd53393da",
+      "baseHead": "90ab9bdaead523a5e49d8411b634582dd53393da",
+      "leaseUntil": "2026-12-25T22:08:41.365Z"
+    }
+  }
 }
