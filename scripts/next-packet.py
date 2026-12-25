@@ -117,6 +117,21 @@ def packet(ticket, root=ROOT, tracked=()):
               "before updating GitHub. Verify the update without rereading unchanged body text or repeating checks.")
 
 
+def canonical_origin(root):
+    """Match the effective fetch identity, never output or rewrite userinfo."""
+    result = subprocess.run(
+        ["git", "-C", str(root), "remote", "get-url", "origin"],
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False,
+    )
+    url = result.stdout.removesuffix(b"\n")
+    # RFC 3986 userinfo (including percent escapes), not authority/path delimiters.
+    userinfo = rb"(?:[a-z0-9._~!$&'()*+,;=:-]|%[0-9a-f]{2})+"
+    repo = rb"mkordas/tripventory(?:\.git)?"
+    pattern = (rb"(?:https://(?:" + userinfo + rb"@)?github\.com(?::443)?/"
+               rb"|ssh://git@github\.com(?::22)?/|git@github\.com:)" + repo)
+    return result.returncode == 0 and re.fullmatch(pattern, url, re.IGNORECASE | re.ASCII) is not None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -132,6 +147,18 @@ def main():
                   "use --ticket for read-only inspection.", file=sys.stderr)
             return 2
         env.setdefault("TRIPVENTORY_CAPS", "none")
+        # Only the existing explicit offline fixture mode may plan without origin.
+        # The portable wrapper strips these overrides for all real planning.
+        if not (env.get("SKIP_GH") == "1" and "OPEN_PRS_TEXT" in env):
+            if not canonical_origin(ROOT):
+                print("Cannot select automatically without canonical Tripventory origin; "
+                      "use plan --ticket TV-123 for a named packet.", file=sys.stderr)
+                return 3
+            # The direct packet entry point must use the same real queue as the wrapper.
+            for key in ("OPEN_PRS_TEXT", "SKIP_GH", "BACKLOG_FILE", "STATUS_DIR", "MODEL_GUIDE_FILE"):
+                env.pop(key, None)
+            env.update(GH_HOST="github.com", GH_REPO="github.com/mkordas/tripventory",
+                       GITHUB_REPOSITORY="mkordas/tripventory")
     command = ["--next", args.next] if args.next else [args.ticket]
     result = subprocess.run(["bash", "scripts/backlog-item.sh", *command], cwd=ROOT, text=True,
                             stdout=subprocess.PIPE, check=False, env=env)
@@ -140,6 +167,9 @@ def main():
     if not re.match(r"^### TV-[0-9]+ - ", result.stdout):
         print("No single ticket resolved; no claim was attempted.", file=sys.stderr)
         return 2
+    if args.next and not env.get("TRIPVENTORY_FIXED_EFFORT"):
+        print("PLAN_ONLY If current effort is not known, confirm the actual runtime effort before claim; "
+              "the recommendation is not proof of actual effort.", file=sys.stderr)
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True,
                              stdout=subprocess.PIPE, check=False)
     packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())

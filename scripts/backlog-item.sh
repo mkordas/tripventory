@@ -165,7 +165,12 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
-        heads="$(cd "$root" && git ls-remote --heads origin)" || exit 3
+        # Git transport errors can include authenticated remote URLs. Fail closed
+        # without forwarding the raw diagnostic to agent logs.
+        if ! heads="$(cd "$root" && git ls-remote --heads origin 2>/dev/null)"; then
+          echo "backlog-item.sh: cannot list origin branches; live dispatch blocked." >&2
+          exit 3
+        fi
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
 $(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
       elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
