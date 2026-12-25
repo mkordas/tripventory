@@ -16,7 +16,7 @@ interface GoogleAuthProvider : AccessTokenProvider {
     suspend fun signIn(languageTag: String = "en"): GoogleAccount
     suspend fun signOut()
     fun currentAccountOrNull(): GoogleAccount?
-    fun setOnSessionExpired(listener: (() -> Unit)?) = Unit
+    fun setOnSessionExpired(listener: (suspend () -> Unit)?) = Unit
 }
 
 /** The client ID is public configuration. Native platforms receive the shared Web/server client ID. */

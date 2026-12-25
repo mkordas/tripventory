@@ -97,6 +97,11 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.SavedFlightFilter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -259,12 +264,26 @@ fun App(
     }
 
     DisposableEffect(googleAuthProvider, funnelTelemetry) {
+        var active = true // Read and written only on the composition dispatcher.
+        val dispatcher = scope.coroutineContext[ContinuationInterceptor] ?: Dispatchers.Main
         googleAuthProvider?.setOnSessionExpired {
-            funnelTelemetry.resetForAccountBoundary()
-            googleAccount = null
-            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+            // Catalogue refresh can expire the session from a worker dispatcher. Stop dispatch
+            // immediately, then await the serialized account reset on the UI dispatcher.
+            funnelTelemetry.fenceAccountBoundary()
+            withContext(dispatcher + NonCancellable) {
+                if (active && scope.coroutineContext[Job]?.isActive == true) {
+                    funnelTelemetry.resetForAccountBoundary()
+                    if (googleAuthProvider?.currentAccountOrNull() == null) {
+                        googleAccount = null
+                        googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+                    }
+                }
+            }
         }
-        onDispose { googleAuthProvider?.setOnSessionExpired(null) }
+        onDispose {
+            active = false
+            googleAuthProvider?.setOnSessionExpired(null)
+        }
     }
     LaunchedEffect(googleAuthProvider) {
         if (googleAuthProvider == null || accountCleanupWarning) {

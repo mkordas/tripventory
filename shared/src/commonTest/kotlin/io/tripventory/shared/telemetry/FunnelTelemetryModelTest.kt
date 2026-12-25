@@ -2,7 +2,12 @@ package io.tripventory.shared.telemetry
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -387,6 +392,31 @@ class FunnelTelemetryModelTest {
         controller.onFeatureEntered(FunnelEvent.FEATURE_OPENED_SETS)
         advanceUntilIdle()
         assertEquals(1, sent.size)
+    }
+
+    @Test
+    fun `worker account expiry fences queued dispatch before UI cleanup and explicit new consent`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val sendScheduler = TestCoroutineScheduler()
+        val sendScope = CoroutineScope(StandardTestDispatcher(sendScheduler))
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = InMemoryFunnelConsentStore(),
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = sendScope,
+        )
+        controller.optIn()
+        assertTrue(controller.dispatch(FunnelEvent.FEATURE_OPENED_EXPLORE))
+        // A worker-side fence is the only mutable state operation before the UI reset.
+        withContext(Dispatchers.Default) { controller.fenceAccountBoundary() }
+        assertFalse(controller.isSendingActive)
+        assertFalse(controller.dispatch(FunnelEvent.FEATURE_OPENED_FLIGHTS))
+        controller.resetForAccountBoundary()
+        sendScheduler.advanceUntilIdle()
+        assertTrue(sent.isEmpty())
+        controller.optIn()
+        assertTrue(controller.dispatch(FunnelEvent.FEATURE_OPENED_SETS))
+        sendScheduler.advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.FEATURE_OPENED_SETS), sent)
+        sendScope.cancel()
     }
 
     @Test

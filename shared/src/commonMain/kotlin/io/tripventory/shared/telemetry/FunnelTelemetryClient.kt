@@ -66,6 +66,9 @@ class FunnelTelemetryController(
     )
     val consentState: StateFlow<FunnelConsentState> = _consentState.asStateFlow()
 
+    // The only worker-thread operation: immediately close the send gate before UI account cleanup.
+    private val accountBoundaryPending = MutableStateFlow(false)
+
     private var epoch: Long = 0L
     private var disabledForRun: Boolean = false
     private val inFlightJobs: MutableSet<Job> = mutableSetOf()
@@ -90,10 +93,11 @@ class FunnelTelemetryController(
     )
 
     val isSendingActive: Boolean
-        get() = capability.enabled && isEligibleEnvironment && !disabledForRun && _consentState.value.isOptedIn
+        get() = !accountBoundaryPending.value && capability.enabled && isEligibleEnvironment && !disabledForRun && _consentState.value.isOptedIn
 
     /** Explicit opt-in from Settings or onboarding choice. Never backfills earlier events. */
     fun optIn() {
+        if (accountBoundaryPending.value) return
         val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.OPTED_IN)
         if (runCatching { consentStore.save(next) }.isSuccess) {
             _consentState.value = next
@@ -133,6 +137,10 @@ class FunnelTelemetryController(
      * Resets local consent choice and ephemeral state on sign-out, account erasure, or account switch so the next
      * account requires its own explicit choice and never inherits consent.
      */
+    fun fenceAccountBoundary() {
+        accountBoundaryPending.value = true
+    }
+
     fun resetForAccountBoundary() {
         _consentState.value = FunnelConsentState.DEFAULT_OFF
         cancelInFlightAndBumpEpoch()
@@ -145,6 +153,7 @@ class FunnelTelemetryController(
             }
             _consentState.value = FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
         }
+        accountBoundaryPending.value = false
     }
 
     /** First actual source chooser presentation during a first-run flow (never a returning-user atlas visit). */
@@ -331,11 +340,7 @@ class FunnelTelemetryController(
     }
 
     private fun canSend(event: FunnelEvent): Boolean =
-        capability.enabled &&
-            isEligibleEnvironment &&
-            !disabledForRun &&
-            _consentState.value.isOptedIn &&
-            event.isAllowed(capability.shareEventEnabled)
+        isSendingActive && event.isAllowed(capability.shareEventEnabled)
 
     private fun cancelInFlightAndBumpEpoch() {
         epoch++
