@@ -1,7 +1,7 @@
 {
   "pr": 965,
-  "head": "ccbba6843687f87edcadc38bd2d6b3de3f515262",
-  "revision": "ccbba6843687f87edcadc38bd2d6b3de3f515262",
+  "head": "1ba770c2a9202e1e35accaf582a7dbf44c4c529d",
+  "revision": "1ba770c2a9202e1e35accaf582a7dbf44c4c529d",
   "spec": "editorial-motion-studio-wide, editorial-motion-studio-approved-wide",
   "views": [
     "editorial-motion-studio-wide",
@@ -12,5 +12,5 @@
     "editorial-motion-studio-wide": "desktop",
     "editorial-motion-studio-approved-wide": "desktop"
   },
-  "key": "6f38195432fab9fa"
+  "key": "0c62fdc82fc6cf7b"
 }
