@@ -27,14 +27,28 @@ data class PickedTextFile(val name: String, val content: String, val tooLarge: B
  * UIDocumentPicker on iOS) and passes the chosen UTF-8 text file to [onPicked], or null on cancel/error.
  *
  * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
+ * [maxChars] optionally limits UTF-16 units before decoding UTF-8 input.
  * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long = Long.MAX_VALUE,
+    maxChars: Int? = null,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
+
+/** Count UTF-16 units in valid UTF-8 without allocating a decoded string. */
+internal fun ByteArray.exceedsTextLimit(maxChars: Int): Boolean {
+    if (size <= maxChars) return false
+    var units = 0
+    for (byte in this) {
+        val b = byte.toInt() and 255
+        if (b !in 0x80..0xbf) units += if (b >= 0xf0) 2 else 1
+        if (units > maxChars) return true
+    }
+    return false
+}
 
 /** Encodes [image] as a PNG file, or null where the platform cannot. */
 expect fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray?

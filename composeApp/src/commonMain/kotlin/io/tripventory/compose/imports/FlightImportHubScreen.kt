@@ -109,7 +109,8 @@ fun FlightImportHubScreen(
     var pickError by remember(accountNamespace) { mutableStateOf<String?>(null) }
     val pickFile = rememberOpenTextFile(
         acceptExtensions = listOf("csv", "txt", "ics"),
-        maxBytes = MAX_IMPORT_BYTES_BEFORE_DECODE
+        maxBytes = MAX_IMPORT_BYTES_BEFORE_DECODE,
+        maxChars = MAX_IMPORT_TEXT_CHARS
     ) { picked ->
         if (!lifetime.isActive || picked == null) return@rememberOpenTextFile
         if (picked.tooLarge || isOversizedImport(picked.content)) {

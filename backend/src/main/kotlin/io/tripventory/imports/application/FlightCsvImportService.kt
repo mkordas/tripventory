@@ -111,7 +111,9 @@ class FlightCsvImportService(
             batchId, userId
         ).firstOrNull() ?: throw NotFoundException("CSV import batch was not found")
         val rows = jdbc.query(
-            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date, departure_span_start, passenger_hint FROM csv_import_row WHERE batch_id = ? ORDER BY row_number",
+            "SELECT row_number, original_row, row_state, issues::text AS issues, flight_number, reviewed, origin_iata, destination_iata, departure_local, arrival_local, skipped_invalid, time_precision, departure_date, arrival_date, departure_span_start, passenger_hint, " +
+                "(SELECT fa.flight_status FROM flight_activity fa WHERE fa.activity_id = r.committed_activity_id " +
+                "AND fa.user_id = ?) AS flight_status FROM csv_import_row r WHERE batch_id = ? ORDER BY row_number",
             { rs, _ ->
                 val issues: List<CsvImportIssue> = objectMapper.readValue(rs.getString("issues"), objectMapper.typeFactory.constructCollectionType(List::class.java, CsvImportIssue::class.java))
                 val precision = rs.getString("time_precision")
@@ -134,9 +136,10 @@ class FlightCsvImportService(
                     arrivalLocal = if (precision == "MONTH" || precision == "YEAR") null else (rs.getObject("arrival_local", LocalDateTime::class.java) ?: rs.getObject("arrival_date", LocalDate::class.java))?.toString(),
                     removed = rs.getBoolean("skipped_invalid"),
                     timePrecision = precision,
-                    passengerHint = rs.getString("passenger_hint")
+                    passengerHint = rs.getString("passenger_hint"),
+                    flightStatus = rs.getString("flight_status")
                 )
-            }, batchId
+            }, userId, batchId
         )
         return CsvImportPreview(
             batchId = batchId,

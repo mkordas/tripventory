@@ -42,7 +42,8 @@ internal suspend fun loadImportPage(
         check(page.batchId == batchId && page.rows.size == rows.size)
         rows.zip(page.rows).forEach { (original, summary) ->
             check(original.rowNumber == summary.rowNumber && original.state == summary.state &&
-                original.reviewed == summary.reviewed && original.removed == summary.removed)
+                original.reviewed == summary.reviewed && original.removed == summary.removed &&
+                (original.flightStatus == null || original.flightStatus == summary.flightStatus))
             result[summary.rowNumber] = summary
         }
     }

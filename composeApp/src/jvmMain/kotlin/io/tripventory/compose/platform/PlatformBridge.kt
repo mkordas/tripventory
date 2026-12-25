@@ -25,6 +25,7 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { _, _,
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
+    maxChars: Int?,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit = { onPicked(null) }
 

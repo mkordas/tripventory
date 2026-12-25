@@ -41,6 +41,17 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         calendar { captureEvidence("flight-import-passenger-phone") }
     }
 
+    @Test
+    @Tag("smoke")
+    fun `oversized ASCII file stops before preview`() = withFailureArtifact {
+        var requests = 0
+        page.route("**/api/v1/imports/flights/*/preview") { requests++; it.json("{}") }
+        choose("a".repeat(5_000_001))
+        assertThat(page.getByText("This file is too large to import", com.microsoft.playwright.Page.GetByTextOptions()
+            .setExact(false))).isVisible()
+        assertEquals(0, requests)
+    }
+
     private fun choose(text: String) {
         page.navigate("$webBaseUrl/#/flights")
         page.openFlightImport()
