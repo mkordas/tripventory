@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Quiet exact-HEAD CI status; opt-in narrowly scoped draft retry, not a merge verdict."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import runpy
+import signal
+import stat
 import subprocess
 import sys
 import time
@@ -14,6 +17,7 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+WAIT_LOCK_ROOT = Path("/tmp")  # same host for worktrees, sandbox and trusted /wait
 CI_PATH = ".github/workflows/ci.yml"
 CORE = {
     CI_PATH: "Tripventory CI",
@@ -313,9 +317,17 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 
 def gh(endpoint, paginate=False):
     flags = ["--paginate"] if paginate else []
-    output = subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30,
-        stderr=subprocess.PIPE)
+    command = ["gh", "api", *flags, endpoint]
+    # Only idempotent API reads go through this helper. A transient CLI timeout
+    # gets one quiet retry, never a retry of an HTTP error, invalid evidence
+    # or a write request (rerun/dispatch are separate code paths).
+    try:
+        output = subprocess.check_output(command, cwd=ROOT, text=True, timeout=30,
+                                         stderr=subprocess.PIPE)
+    except subprocess.TimeoutExpired:
+        time.sleep(2)
+        output = subprocess.check_output(command, cwd=ROOT, text=True, timeout=30,
+                                         stderr=subprocess.PIPE)
     if not paginate:
         return json.loads(output)
     # Older gh versions can paginate but do not support --slurp.
@@ -637,6 +649,33 @@ def head_sha(value):
     return value.lower()
 
 
+def exclusive_wait(repo, opts):
+    """One bounded exact-HEAD waiter per host; one-shot read-only snapshots remain independent."""
+    if opts.once or not opts.expect_head:
+        return wait(repo, opts)
+    directory = WAIT_LOCK_ROOT / f"tripventory-ci-waits-{os.getuid()}"
+    directory.mkdir(mode=0o700, exist_ok=True)
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+        raise ValueError("unsafe CI waiter lock directory")
+    key = hashlib.sha256(f"{repo.lower()}:{opts.pr}:{opts.expect_head}".encode()).hexdigest()
+    fd = os.open(directory / key, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
+            raise ValueError("unsafe CI waiter lock file")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            show(2, ["A bounded waiter already owns this PR/HEAD on this host. Rejoin it or wait for its terminal result."], [])
+            return 2
+        return wait(repo, opts)
+    finally:
+        # Keep the inode stable; the kernel releases the lock on exit,
+        # including a killed process. No stale PID files or lease expiry.
+        os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", nargs="?", type=positive)
@@ -688,12 +727,28 @@ def main():
             repo = re.sub(r"^.*github\.com[:/]", "", remote).removesuffix(".git")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
             raise ValueError("not a GitHub owner/repository")
-        return wait(repo, opts)
+        return exclusive_wait(repo, opts)
+    except (KeyboardInterrupt, WaitInterrupted):
+        show(3, ["CI wait interrupted; no terminal CI evidence was accepted."], [])
+        return 130
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
         show(3, [], [])
         print(f"CI status unavailable: {exc}", file=sys.stderr)
         return 3
 
 
+class WaitInterrupted(BaseException):
+    """CLI signal: unwind subprocess cleanup without KeyboardInterrupt's short grace wait."""
+
+
+def terminate_wait(signum, frame):
+    # subprocess.run kills and waits for its child on an ordinary unwind.
+    # Do not raise KeyboardInterrupt here: Popen.__exit__ treats it specially
+    # and may leave an unreaped process after its short grace wait.
+    raise WaitInterrupted
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGINT, terminate_wait)
+    signal.signal(signal.SIGTERM, terminate_wait)
     sys.exit(main())
