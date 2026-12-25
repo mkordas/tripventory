@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-perf-scope": {
+      "owner": "dot-E-20261225T0415-perfscope",
+      "expectedHead": "e0b1de952c9fc3fc496219cb4e9a71eb4e0fb217",
+      "baseHead": "e0b1de952c9fc3fc496219cb4e9a71eb4e0fb217",
+      "leaseUntil": "2026-12-25T04:19:11.277Z"
+    }
+  }
 }
