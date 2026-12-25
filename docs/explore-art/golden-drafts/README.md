@@ -38,7 +38,7 @@ Check the tower profiles without colour. Verify the Nativity facade against a da
 
 ![PR 316 experiments](pilot.png)
 
-These are the [four merged experiments](https://github.com/mkordas/tripventory/pull/316). Dubrovnik groups disjoint window paths to meet the 60-path ceiling (64 → 60). Both AppKit sheet renders are byte-identical before and after grouping. Check whether the mist obscures too much of Victoria's continuous drop beside Iguazú's divided curtains.
+These studies build on the [four merged experiments](https://github.com/mkordas/tripventory/pull/316). Dubrovnik groups disjoint window paths to meet the 60-path ceiling (64 → 60). Both AppKit sheet renders are byte-identical before and after grouping. In the first informal blind review, Victoria Falls was unrecognisable behind the spray and Santorini resembled a wall. The revised falls keep the lip visible and add low mist only at ICON and PLATE. Santorini now separates the houses along the rim. Recheck both before accepting them.
 
 **22–24** Eiffel Tower · Matterhorn · Taj Mahal
 

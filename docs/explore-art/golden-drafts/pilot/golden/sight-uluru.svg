@@ -5,12 +5,12 @@
     <path class="t-shade" d="M12 26Q19 20 24 22Q29 19 38 26Z"/>
   </g>
   <g id="subject">
-    <path class="t-brick" d="M5 69L8 52Q10 43 22 39Q29 29 42 31Q56 28 68 34Q82 35 86 47L91 69Z"/>
+    <path class="t-light" d="M5 69L8 52Q10 43 22 39Q29 29 42 31Q56 28 68 34Q82 35 86 47L91 69Z"/>
     <path class="t-a1" d="M6 65L10 48Q13 42 23 40Q30 29 45 32Q55 29 70 35Q82 36 85 48L89 64 75 62 69 51 67 65 53 66 47 54 41 66 32 64 26 56 19 65Z"/>
     <path class="t-ink" d="M5 67H91V72H5Z"/>
   </g>
   <g id="detail">
-    <path class="t-brick" d="M12 60Q13 46 23 41L18 48ZM26 55Q26 39 36 35L32 44 31 58ZM40 60Q39 39 46 34L43 48ZM55 35Q63 43 62 60L57 48ZM74 39Q82 45 82 59L77 48Z"/>
+    <path class="t-light" d="M12 60Q13 46 23 41L18 48ZM26 55Q26 39 36 35L32 44 31 58ZM40 60Q39 39 46 34L43 48ZM55 35Q63 43 62 60L57 48ZM74 39Q82 45 82 59L77 48Z"/>
     <path class="t-shade" d="M6 74H67L45 76H10ZM69 75H89L80 77H67Z"/>
   </g>
   <g id="accent">
