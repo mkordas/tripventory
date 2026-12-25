@@ -17,6 +17,12 @@ spec.loader.exec_module(packet)
 
 
 class PacketTest(unittest.TestCase):
+    def setUp(self):
+        # Synthetic model matrices must be independent of the invoking launcher's local policy.
+        policy = os.environ.pop("TRIPVENTORY_LOCAL_MODEL_POLICY", None)
+        if policy is not None:
+            self.addCleanup(os.environ.__setitem__, "TRIPVENTORY_LOCAL_MODEL_POLICY", policy)
+
     def test_selects_pinned_section_only_and_emits_existing_file_hint(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
