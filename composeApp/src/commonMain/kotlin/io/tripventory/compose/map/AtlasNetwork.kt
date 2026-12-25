@@ -39,9 +39,14 @@ internal class AtlasNetwork(map: FlightRouteMap?, private val width: Float, priv
     private class Edge(val a: Offset, val b: Offset, val route: FlightRoute)
     private val index = mutableMapOf<Int, MutableList<Edge>>()
     private class Line(val route: FlightRoute, val paths: Map<Int, Path>) {
-        val bounds = paths.values.map { it.getBounds() }
         val key = route.atlasKey()
     }
+    private data class Band(val style: FlightRouteStyle, val frequency: Int, val density: Int)
+    private class Batch(val band: Band, val path: Path) {
+        val bounds = path.getBounds()
+    }
+    private val batches: List<Batch>
+    private val detail: List<Batch>
     private var styleZoom = 0f
     private val inks = mutableMapOf<Int, Ink>()
     private val lines: List<Line>
@@ -79,7 +84,10 @@ internal class AtlasNetwork(map: FlightRouteMap?, private val width: Float, priv
             cells.forEach { counts[it] = (counts[it] ?: 0) + 1 }
             parts
         }
+        val tiles = mutableMapOf<Int, MutableMap<Band, Path>>()
         lines = routes.mapIndexed { i, route ->
+            val frequency = 1 shl log2(route.flightCount.coerceIn(1, 64).toFloat()).toInt()
+            var priorTile = -1
             val paths = mutableMapOf<Int, Path>()
             var last: Offset? = null
             var previous = -1
@@ -89,11 +97,32 @@ internal class AtlasNetwork(map: FlightRouteMap?, private val width: Float, priv
                 val path = paths.getOrPut(bucket) { Path() }
                 if (previous != bucket || last != edge.a) path.moveTo(edge.a.x, edge.a.y)
                 path.lineTo(edge.b.x, edge.b.y)
+                // Separate the zoomed pass into roughly 90 dp tiles. Each edge belongs to one
+                // tile and retains its exact endpoints even when it straddles the tile boundary.
+                val mid = (edge.a + edge.b) / 2f
+                val tile = (mid.y / (5 * cell)).toInt() * 65536 + (mid.x / (5 * cell)).toInt()
+                val band = Band(route.style, frequency, bucket)
+                val part = tiles.getOrPut(tile) { mutableMapOf() }.getOrPut(band) { Path() }
+                if (priorTile != tile || previous != bucket || last != edge.a) part.moveTo(edge.a.x, edge.a.y)
+                part.lineTo(edge.b.x, edge.b.y)
+                priorTile = tile
                 previous = bucket
                 last = edge.b
             }
             Line(route, paths)
         }
+        // A shared stroke also bounds overdraw where many similar corridors converge.
+        // Keep individual paths for the highlight pass and for the short history transition.
+        val grouped = mutableMapOf<Band, Path>()
+        for (line in lines) {
+            val frequency = 1 shl log2(line.route.flightCount.coerceIn(1, 64).toFloat()).toInt()
+            for ((density, path) in line.paths) {
+                val band = Band(line.route.style, frequency, density)
+                grouped.getOrPut(band) { Path() }.addPath(path)
+            }
+        }
+        detail = tiles.values.flatMap { tile -> tile.map { (band, path) -> Batch(band, path) } }
+        batches = grouped.map { (band, path) -> Batch(band, path) }
         hubs = map?.airports.orEmpty().map { (code, c) -> AtlasHub(code, project(c), traffic[code] ?: 0) }
             .sortedByDescending { it.traffic }
     }
@@ -140,37 +169,49 @@ internal class AtlasNetwork(map: FlightRouteMap?, private val width: Float, priv
         val planned = PathEffect.dashPathEffect(floatArrayOf(5 * unit, 3 * unit))
         val tentative = PathEffect.dashPathEffect(floatArrayOf(unit, 3 * unit))
         val focused = selected != null || focus.isNotEmpty()
-        fun paint(line: Line, accent: Boolean) {
-            if (viewport != null && line.bounds.none { it.overlaps(viewport) }) return
-            val r = line.route
-            val color = when (r.style) {
+        fun stroke(path: Path, style: FlightRouteStyle, frequency: Int, density: Int, accent: Boolean, reveal: Float) {
+            if (reveal <= 0f) return
+            val color = when (style) {
                 FlightRouteStyle.COMPLETED -> champagne
                 FlightRouteStyle.PLANNED -> Color(0xFFA8CBFF)
                 FlightRouteStyle.UNCONFIRMED -> Color(0xFFE6A56D)
             }
-            val effect = when (r.style) {
+            val effect = when (style) {
                 FlightRouteStyle.COMPLETED -> null
                 FlightRouteStyle.PLANNED -> planned
                 FlightRouteStyle.UNCONFIRMED -> tentative
             }
+            val ink = inks.getOrPut(density * 64 + frequency.coerceAtMost(55)) {
+                corridorInk(lines.size, density, frequency, zoom)
+            }
+            val opacity = when {
+                accent && selected != null -> 1f
+                accent -> min(.98f, ink.alpha * 1.7f)
+                focused -> ink.alpha * .19f
+                else -> ink.alpha
+            }
+            val weight = if (accent && selected != null) 2.25f else ink.width * (if (accent) 1.5f else 1f)
+            drawPath(path, color, alpha = opacity * reveal, style = Stroke(weight * unit, pathEffect = effect))
+        }
+        fun paint(line: Line, accent: Boolean) {
             val reveal = if (progress >= 1f || line.key in previous) 1f else progress
             line.paths.forEach { (density, path) ->
-                val ink = inks.getOrPut(density * 64 + r.flightCount.coerceAtMost(55)) {
-                    corridorInk(lines.size, density, r.flightCount, zoom)
-                }
-                val opacity = when {
-                    accent && selected != null -> 1f
-                    accent -> min(.98f, ink.alpha * 1.7f)
-                    focused -> ink.alpha * .19f
-                    else -> ink.alpha
-                }
-                val weight = if (accent && selected != null) 2.25f else ink.width * (if (accent) 1.5f else 1f)
-                drawPath(path, color, alpha = opacity * reveal, style = Stroke(weight * unit, pathEffect = effect))
+                stroke(path, line.route.style, line.route.flightCount, density, accent, reveal)
             }
         }
-        fun matches(r: FlightRoute) = r === selected || r.originIata in focus || r.destinationIata in focus
-        lines.forEach { if (!focused || !matches(it.route)) paint(it, false) }
-        if (focused) lines.forEach { if (matches(it.route)) paint(it, true) }
+        if (progress == 1f || previous.isEmpty()) {
+            for (batch in if (zoom >= 3 && viewport != null) detail else batches) {
+                if (viewport != null && !batch.bounds.overlaps(viewport)) continue
+                val band = batch.band
+                stroke(batch.path, band.style, band.frequency, band.density, false, progress)
+            }
+        } else {
+            lines.forEach { paint(it, false) }
+        }
+        if (focused) for (line in lines) {
+            val r = line.route
+            if (r === selected || r.originIata in focus || r.destinationIata in focus) paint(line, true)
+        }
     }
 }
 
