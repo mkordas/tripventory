@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:country-safety-evidence": {
+      "owner": "dot-F-20261225T0723Z",
+      "expectedHead": "519e315a4a1cb19f93ff441a69041c34ff37101f",
+      "baseHead": "9d13845cc3fb9cc682c7764d93858aaff7a35b27",
+      "leaseUntil": "2026-12-25T07:28:05.518Z"
+    }
+  }
 }
