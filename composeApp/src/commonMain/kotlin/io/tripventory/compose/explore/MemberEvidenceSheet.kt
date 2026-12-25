@@ -82,9 +82,16 @@ internal class EvidenceReturnMemory {
 
     fun peekRestore(): EvidenceReturnContext? = restoreContext
 
+    fun consumeReceiptForSet(setId: String): Boolean {
+        val ctx = restoreContext ?: return false
+        if (ctx.setId != setId || ctx.memberEntityId != null) return false
+        restoreContext = null
+        return true
+    }
+
     fun consumeRestoreForSet(setId: String): String? {
         val ctx = restoreContext ?: return null
-        if (ctx.setId != setId) return null
+        if (ctx.setId != setId || ctx.memberEntityId == null) return null
         restoreContext = null
         return ctx.memberEntityId
     }

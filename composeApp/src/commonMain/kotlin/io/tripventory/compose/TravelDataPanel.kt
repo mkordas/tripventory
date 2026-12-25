@@ -315,6 +315,18 @@ internal fun CollectionsCard(
             scrollToMemberPage = false
         }
     }
+    LaunchedEffect(active, evidenceReturnMemory, availableCollections, selectedCollection) {
+        if (!active) return@LaunchedEffect
+        val context = evidenceReturnMemory?.peekRestore() ?: return@LaunchedEffect
+        val id = context.setId ?: return@LaunchedEffect
+        if (context.memberEntityId != null || availableCollections.none { it.id == id }) return@LaunchedEffect
+        // receiptOpen is keyed by selection, so consume only after the restored selection is composed.
+        if (selectedCollection != id) selectedCollection = id
+        else if (evidenceReturnMemory.consumeReceiptForSet(id)) {
+            choosing = false
+            receiptOpen = true
+        }
+    }
     LaunchedEffect(representedSystemCodes, availableCollections, selectedCollection) {
         if (selectedCollection != null && collections.any { it.id == selectedCollection } && selected == null) {
             selectedCollection = availableCollections.firstOrNull { it.editable }?.id

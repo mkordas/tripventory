@@ -48,6 +48,19 @@ class ExploreMemberEvidenceTest {
     }
 
     @Test
+    fun `receipt return survives the default collection and opens only the second set once`() {
+        val memory = EvidenceReturnMemory()
+        val target = AppRoute.FlightDetail("flight")
+        val route = AppRoute.Explore("collections")
+        memory.recordNavigation(target, EvidenceReturnContext(route, setId = "second"))
+        assertEquals(route, memory.consumeBackFrom(target))
+        assertEquals(false, memory.consumeReceiptForSet("first"))
+        assertNull(memory.consumeRestoreForSet("second"))
+        assertEquals(true, memory.consumeReceiptForSet("second"))
+        assertNull(memory.peekRestore())
+    }
+
+    @Test
     fun `return memory restores the exact set and member after editing a source`() {
         val memory = EvidenceReturnMemory()
         val returnRoute = AppRoute.Explore("collections")

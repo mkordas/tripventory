@@ -192,8 +192,7 @@ internal fun WorldSetCard(
     LaunchedEffect(summary.id, evidenceReturnMemory, filteredMembers) {
         val context = evidenceReturnMemory?.peekRestore() ?: return@LaunchedEffect
         if (context.setId != summary.id) return@LaunchedEffect
-        if (context.memberEntityId == null) {
-            evidenceReturnMemory.consumeRestoreForSet(summary.id)
+        if (evidenceReturnMemory.consumeReceiptForSet(summary.id)) {
             receiptOpen = true
             return@LaunchedEffect
         }

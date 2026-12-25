@@ -178,6 +178,10 @@ private fun SetMembersPanel(
     var receiptOpen by remember(collectionId) { mutableStateOf(false) }
 
     LaunchedEffect(collectionId, evidenceReturnMemory) {
+        if (evidenceReturnMemory?.consumeReceiptForSet(collectionId) == true) {
+            receiptOpen = true
+            return@LaunchedEffect
+        }
         val restored = evidenceReturnMemory?.consumeRestoreForSet(collectionId) ?: return@LaunchedEffect
         evidenceOpenId = restored
     }
