@@ -1,0 +1,18 @@
+{
+  "pr": 1014,
+  "head": "df4a74f6a2cbbeae3bc2d2731026ae8df70bcc95",
+  "revision": "df4a74f6a2cbbeae3bc2d2731026ae8df70bcc95",
+  "spec": "web-startup-wide, web-startup-phone, web-startup-error",
+  "views": [
+    "web-startup-wide",
+    "web-startup-phone",
+    "web-startup-error"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "web-startup-wide": "desktop",
+    "web-startup-phone": "mobile",
+    "web-startup-error": "desktop"
+  },
+  "key": "9488f47302186eef"
+}
