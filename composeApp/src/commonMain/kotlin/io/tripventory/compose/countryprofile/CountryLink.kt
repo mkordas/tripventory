@@ -138,7 +138,7 @@ internal fun CountryLink(
                             val meta = buildList {
                                 ratingText?.let { add(it) }
                                 if (visitedLabel != null) add(visitedLabel)
-                                else if (country.visited) add("✓")
+                                else if (country.visited) add(strings.text("cp.visited"))
                             }.joinToString(" · ")
                             if (meta.isNotEmpty()) {
                                 Text(

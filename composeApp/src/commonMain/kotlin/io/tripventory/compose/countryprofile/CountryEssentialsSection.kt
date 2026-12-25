@@ -344,8 +344,11 @@ internal fun CountryEssentialsSection(
                         }
                         "languages" -> {
                             Text(ess.languages.officialLanguages.joinToString(" · "))
-                            ess.languages.scriptSpecimen?.let { Text(it) }
-                            ess.phrases.forEach { Text(listOfNotNull(it.nativeText, it.transliteration).joinToString(" · ")) }
+                            ess.languages.scriptSpecimen?.let { Text(countryNativeText(profile.mapKey, it)) }
+                            ess.phrases.forEach { phrase ->
+                                Text(countryNativeText(profile.mapKey, phrase.nativeText))
+                                phrase.transliteration?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            }
                         }
                         "units" -> with(ess.measurements) {
                             Text(listOf(distanceUnit, speedUnit, temperatureUnit, lengthUnit, weightUnit, fuelUnit).joinToString(" · "))
@@ -471,7 +474,7 @@ internal fun CountryEssentialsSection(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(ph.nativeText, modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(countryNativeText(profile.mapKey, ph.nativeText), modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -750,7 +753,7 @@ internal fun EmergencyNumbersSummary(raw: EmergencyNumbersDto) {
         if (showSource) entries.forEach { entry ->
             val number = entry.substringAfterLast(": ").trim()
             if (number.isNotEmpty() && number.all { it in '0'..'9' }) {
-                TextButton(onClick = { runCatching { uriHandler.openUri("tel:$number") } }) { Text("☎ $entry") }
+                TextButton(onClick = { runCatching { uriHandler.openUri("tel:$number") } }) { Text(entry) }
             }
         }
         if (showSource) numbers.provenance?.sourceUrl?.let { source ->

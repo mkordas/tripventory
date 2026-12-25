@@ -28,6 +28,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -379,11 +380,14 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
                     overflow = TextOverflow.Ellipsis,
                 )
                 profile.atlas.endonym?.takeIf { it.isNotBlank() && it != profile.name }?.let {
-                    Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(countryNativeText(profile.mapKey, it), modifier = Modifier.testTag("cp-native-name"),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (profile.visited) {
-                    Text("✓ ${strings.text("cp.visited")}",
-                        style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF48B591))
+                        Text(strings.text("cp.visited"), style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
+                    }
                 }
             }
             // Trailing numeric Destination Score
@@ -422,10 +426,10 @@ private fun DecisionLine(profile: CountryProfileDto, onClickPlan: () -> Unit) {
     } else "—"
     val summary = buildList {
         add(range)
-        if (sc.count90Plus > 0) add("★ ${sc.count90Plus} (9+)")
-        if (sc.count95Plus > 0) add("★ ${sc.count95Plus} (9.5+)")
+        if (sc.count90Plus > 0) add(strings.text("cp.score.sights_90", sc.count90Plus))
+        if (sc.count95Plus > 0) add(strings.text("cp.score.sights_95", sc.count95Plus))
     }.joinToString("  ·  ")
-    Text(summary, modifier = Modifier.clickable(onClick = onClickPlan).padding(vertical = 4.dp),
+    Text(summary, modifier = Modifier.testTag("cp-decision-line").clickable(onClick = onClickPlan).padding(vertical = 4.dp),
         style = MaterialTheme.typography.labelLarge, color = Color(0xFFCBD6FF))
 }
 

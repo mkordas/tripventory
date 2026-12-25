@@ -10,6 +10,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -73,7 +74,7 @@ internal fun CountryAtlasSection(
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 atlas.capital?.let { FactRow("Capital", it) }
-                atlas.endonym?.let { FactRow("Endonym", it) }
+                atlas.endonym?.let { FactRow(strings.text("cp.atlas.native_name"), it, nativeMapKey = profile.mapKey) }
                 atlas.regionName?.let { FactRow("Region", it) }
                 atlas.areaTotalKm2?.let { FactRow("Area", "${it.toLong()} km²") }
                 profile.population?.let { FactRow("Population", "$it") }
@@ -139,11 +140,11 @@ internal fun CountryStorySection(
 }
 
 @Composable
-private fun FactRow(label: String, value: String, accent: Color = Color.Unspecified) {
+private fun FactRow(label: String, value: String, accent: Color = Color.Unspecified, nativeMapKey: String? = null) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            text = value,
+            text = if (nativeMapKey != null) countryNativeText(nativeMapKey, value) else AnnotatedString(value),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
             color = if (accent != Color.Unspecified) accent else MaterialTheme.colorScheme.onSurface,

@@ -209,6 +209,48 @@ def main() -> int:
         if key not in UNINHABITED and phrase_counts[key] < 4:
             errors.append(f"{key} (inhabited) has only {phrase_counts[key]} phrases, expected >= 4")
 
+    # Native font resources are static, licensed subsets. Fail when the
+    # published corpus grows without regenerating shaped font coverage.
+    from build_native_fonts import corpus, coverage_kotlin, digest, KOTLIN, MANIFEST, OUT
+    import unicodedata
+    try:
+        font_manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        actual_corpus = corpus()
+        fonts = font_manifest["fonts"]
+        license_text = (ROOT / "docs/legal/COUNTRY_NATIVE_FONTS_LICENSE.txt").read_text(encoding="utf-8")
+        bundled_license = (ROOT / "composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license.txt").read_text(encoding="utf-8")
+        if license_text != bundled_license or "SIL OPEN FONT LICENSE Version 1.1" not in license_text:
+            errors.append("Native font OFL is missing or differs from bundled licence")
+        if set(fonts) != set(actual_corpus):
+            errors.append("Native font script groups differ from the actual corpus")
+        coverage = {}
+        for group, values in sorted(actual_corpus.items()):
+            font = fonts[group]
+            if not font["sourceCopyright"] or font["sourceCopyright"] not in license_text:
+                errors.append(f"{group} source font copyright notice missing from bundled licence")
+            if (len(font["sourceSha256"]) != 64 or any(c not in "0123456789abcdef" for c in font["sourceSha256"])
+                    or not font["sourceVersion"]):
+                errors.append(f"{group} source font version/hash pin missing")
+            points = font["coverageCodepoints"]
+            coverage[group] = points
+            if len(set(points)) != font["codepoints"] or sorted(set(points)) != points:
+                errors.append(f"{group} native font coverage is not a unique sorted set")
+            chars = set("".join(values)) | set("".join(unicodedata.normalize("NFD", value) for value in values))
+            fallback = set(font["defaultFontPunctuation"])
+            if fallback - set("!?·") or {ord(c) for c in chars - fallback} != set(points):
+                errors.append(f"{group} static native glyph coverage needs regeneration")
+            if font["strings"] != len(values) or font["shapedRuns"] < 1:
+                errors.append(f"{group} stale shaped corpus metadata")
+            asset = OUT / font["file"]
+            if not asset.exists() or asset.stat().st_size != font["bytes"] or digest(asset) != font["sha256"]:
+                errors.append(f"{group} native font artifact hash or size mismatch")
+        if sum(f["bytes"] for f in fonts.values()) > MAX_FILE_BYTES:
+            errors.append("Native font subsets exceed the 512 KiB total budget")
+        if KOTLIN.read_text(encoding="utf-8") != coverage_kotlin(coverage):
+            errors.append("Native font Kotlin coverage needs regeneration")
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        errors.append(f"Invalid native font coverage manifest: {error}")
+
     if errors:
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
