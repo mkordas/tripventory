@@ -24,6 +24,10 @@ run_case() { # name expected_lines files
   fi
 }
 
+run_case "coordinate evidence-only uses mandatory validators without Gradle deferral" \
+  $'python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json\npython3 scripts/validate-coordinate-provenance.py\npython3 -m unittest discover -s scripts/tests -p test_data_doctor.py\npython3 -m unittest discover -s scripts/tests -p test_validate_coordinate_provenance.py\npython3 -m unittest discover -s scripts/tests -p test_import_gnis_coordinates.py\npython3 -m unittest discover -s scripts/tests -p test_import_tigerweb_park_coordinates.py' \
+  'scripts/data/coordinate-provenance.json' --ci-only --digest-already-passed
+
 run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
@@ -46,6 +50,12 @@ for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.
   run_case "Flyway digest CI-only: $path" "scripts/check-digest.sh" "$path" --ci-only
   run_case "Flyway digest already passed local: $path" "" "$path" --digest-already-passed
   run_case "Flyway digest already passed CI-only: $path" "" "$path" --ci-only --digest-already-passed
+done
+
+for helper in scripts/research-source.py scripts/tests/test_research_source.py scripts/preflight-push.sh scripts/tests/test_preflight_push.py; do
+  run_case "runner evidence helper local: $helper" "scripts/check-digest.sh" "$helper"
+  run_case "runner evidence helper CI-only: $helper" "scripts/check-digest.sh" "$helper" --ci-only
+  run_case "runner evidence helper after digest: $helper" "" "$helper" --ci-only --digest-already-passed
 done
 
 run_case "Flyway digest plus migration preserves local backend checks" \
@@ -185,6 +195,13 @@ run_case "bootstrap runs launcher tests only" \
 
 run_case "local tooling tests are not repeated after digest" \
   "" $'scripts/tests/test_next_local.py\nscripts/tripventory-bootstrap.sh\nscripts/tests/test_ci_failures.py' --digest-already-passed
+
+# Research preclaim is a script-only capability gate, also covered by check-digest.
+for path in .opencode/opencode.jsonc scripts/research-preflight.py scripts/tests/test_research_preflight.py; do
+  run_case "research preclaim local: $path" "python3 -m unittest discover -s scripts/tests -p test_research_preflight.py" "$path"
+  run_case "research preclaim CI-only: $path" "python3 -m unittest discover -s scripts/tests -p test_research_preflight.py" "$path" --ci-only
+  run_case "research preclaim after digest: $path" "" "$path" --ci-only --digest-already-passed
+done
 
 run_case "preflight tooling runs only its own contract tests" \
   "python3 -m unittest discover -s scripts/tests -p test_preflight.py" \

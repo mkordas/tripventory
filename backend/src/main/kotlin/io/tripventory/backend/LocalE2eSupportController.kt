@@ -53,6 +53,7 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM collection_member WHERE collection_id IN (SELECT id FROM collection WHERE owner_user_id = ?)", userId)
         jdbc.update("DELETE FROM collection WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM attraction_achievement_confirmation WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM motion_project WHERE user_id = ?", userId)
         // A fresh worker context must not inherit another test's Dream Map.
         jdbc.update("DELETE FROM place_want_operation WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM place_want_revision WHERE user_id = ?", userId)

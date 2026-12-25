@@ -474,6 +474,34 @@ fi
 grep -Fq 'No ready unclaimed tickets for med.' "$tmp/blocked"
 [[ -z "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --wave med)" ]]
 
+# Optional P2 development is dispatchable, but does not displace higher-priority
+# eligible work. Even the direct claim path must respect real dependencies.
+cat >"$BACKLOG_FILE" <<'EOT'
+<!-- active-sprint-next: TV-991 -->
+### TV-991 - Sprint work
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/sprint
+- **Run:** code · Why: fixture.
+
+### TV-990 - Higher priority outside sprint
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/high
+- **Run:** code · Why: fixture.
+
+### TV-993 - Optional development
+**PLANNED** · Med · S · P2 · Depends: none · Lanes: feature/optional
+- **Run:** code · Why: fixture.
+
+### TV-994 - Optional work with real dependency
+**PLANNED** · Med · S · P2 · Depends: TV-993 · Lanes: feature/dependent
+- **Run:** code · Why: fixture.
+EOT
+[[ "$(dispatch --next med)" == *TV-991* ]]
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med)" == *TV-990* ]]
+[[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next med)" == *TV-993* ]]
+dispatch --claimable TV-993
+if dispatch --claimable TV-994; then
+    echo 'Optional ticket bypassed its dependency'; exit 1
+fi
+
 # Sprint capacity wins even when two narrower non-sprint tickets could yield a larger wave.
 cat >"$BACKLOG_FILE" <<'EOT'
 <!-- active-sprint-next: TV-995 -->
@@ -858,6 +886,15 @@ EOT
 ### TV-985 - MED source discovery with Neon override
 **PLANNED** · Med · S · P0 · Depends: none
 - **Run:** research · Model: Gemini 4 Neon high · Needs: web-research · Why: difficult judgement.
+### TV-986 - LOW explicit text on Helium
+**PLANNED** · Low · XS · P0 · Depends: none
+- **Run:** code-low · Model: Gemini Helium medium · Why: mechanical developer change.
+### TV-987 - MED visual implementation using supplied web design
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ui-lite · Needs: web · Why: implement the supplied design.
+### TV-988 - MED developer override with old effort
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** code · Model: Gemini Helium medium · Why: pinned implementation.
 EOT
   export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon
   export TRIPVENTORY_CAPS=vision,render,web,web-research
@@ -870,20 +907,32 @@ EOT
   [[ "$(dispatch --run-model TV-974)" == 'glm-5.3 medium' ]]
   [[ "$(dispatch --run-model TV-976)" == 'gemini-helium medium' ]]
   [[ "$(dispatch --run-route TV-976)" == visual ]]
-  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-route TV-977)" == visual ]]
   [[ "$(dispatch --run-route TV-971)" == research ]]
   [[ "$(dispatch --run-model TV-978)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-979)" == 'gemini-4-neon medium' ]]
   [[ "$(dispatch --run-route TV-979)" == visual ]]
-  [[ "$(dispatch --run-model TV-981)" == 'gemini-helium medium' ]]
+  [[ "$(dispatch --run-model TV-981)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-982)" == 'gemini-4-neon high' ]]
   [[ "$(dispatch --run-route TV-982)" == visual ]]
   [[ "$(dispatch --run-model TV-983)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-984)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-985)" == 'gemini-4-neon high' ]]
   [[ "$(dispatch --run-route TV-985)" == research ]]
-  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-981 --direct >/dev/null
+  [[ "$(dispatch --run-model TV-986)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-987)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-988)" == 'gemini-helium high' ]]
+  [[ "$(dispatch TV-988)" == *'Run: code → Gemini Helium high'* ]]
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-988 --direct >/dev/null 2>&1; then echo 'MED developer override weakened High floor'; exit 1; fi
+  [[ "$(dispatch --run-route TV-987)" == visual ]]
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-986 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-986 --direct >/dev/null 2>&1; then echo 'explicit Medium override weakened Helium development'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'LOW research exceeded original ceiling'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-981 --direct >/dev/null
+  for dev in TV-977 TV-981; do
+    if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$dev" --direct >/dev/null 2>&1; then echo "Helium development accepted Medium: $dev"; exit 1; fi
+  done
   TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-4-neon TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-982 --direct >/dev/null 2>&1; then echo 'economical slot bypassed explicit model effort'; exit 1; fi
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-984 --direct >/dev/null 2>&1; then echo 'bounded visual bypassed explicit high floor'; exit 1; fi
@@ -900,7 +949,11 @@ EOT
   if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-971 >/dev/null 2>&1; then echo 'research route accepted without aggregate capability'; exit 1; fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
-  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render
+  export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision,render,web
+  [[ "$(dispatch --run-model TV-974)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-977)" == 'gemini-helium high' ]]
+  [[ "$(dispatch --run-model TV-971)" == 'gemini-helium medium' ]]
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-974 --direct >/dev/null 2>&1; then echo 'direct text development accepted Medium'; exit 1; fi
   if dispatch --run-model TV-973 >/dev/null 2>&1; then echo 'Helium claimed HIGH'; exit 1; fi
   # The actual HIGH Mac configuration has one model for both capability routes.
   export TRIPVENTORY_MODELS=gemini-4-neon TRIPVENTORY_CAPS=vision,render,web,web-research
@@ -1239,3 +1292,63 @@ echo "airport research dependency tests passed"
 
 wait_for_profiles
 echo "OK backlog-item self-test passed"
+
+# Render-only tickets need an actual rendering path, not a vision model if the
+# base environment already supplies render. Otherwise route capability-first.
+(
+  export BACKLOG_FILE="$tmp/render-reservation.md" STATUS_DIR="$tmp/render-status"
+  mkdir -p "$STATUS_DIR" "$tmp/reservation-bin"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-1 - Research
+**PLANNED** · Low · XS · P0 · Depends: none · Lanes: research
+- **Run:** source-research · Why: public research.
+### TV-2 - Render
+**PLANNED** · Low · XS · P1 · Depends: none · Lanes: render
+- **Run:** mech · Needs: render · Why: generate images.
+### TV-3 - Ordinary code
+**PLANNED** · Low · XS · P2 · Depends: none · Lanes: shared/lane
+- **Run:** code-low · Why: basic implementation.
+### TV-4 - Merged pending status
+**IN_PROGRESS** · Med · XS · P1 · Depends: none · Lanes: shared
+- **Run:** code · Why: fixture.
+### TV-5 - Orphan
+**IN_PROGRESS** · Low · XS · P1 · Depends: none · Lanes: orphan
+- **Run:** code-low · Why: fixture.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-helium TRIPVENTORY_CAPS=vision,render,web,web-research
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-helium
+  export TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium TRIPVENTORY_ROUTE_BASE_CAPS=none
+  export TRIPVENTORY_FIXED_EFFORT=medium TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  export OPEN_PRS_TEXT=''
+  select_fixture() { bash "$root/scripts/backlog-item.sh" "$@"; }
+  [[ "$(select_fixture --run-model TV-2)" == 'gemini-helium high' ]]
+  [[ "$(select_fixture --run-route TV-2)" == visual ]]
+  [[ "$(TRIPVENTORY_ROUTE_BASE_CAPS=render select_fixture --run-model TV-2)" == 'glm-5.3 medium' ]]
+  [[ "$(select_fixture --next low | head -n1)" == '### TV-1 - Research' ]]
+  [[ "$(TRIPVENTORY_DEFER_RESEARCH=1 select_fixture --next low | head -n1)" == '### TV-2 - Render' ]]
+  [[ "$(select_fixture --run-model TV-3)" == 'glm-5.3 medium' ]]
+  sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  export MERGED_FIXTURE_SHA="$sha"
+  cat >"$tmp/reservation-bin/gh" <<'EOT'
+#!/usr/bin/env bash
+[[ ${DENY_MERGED_LOOKUP:-0} == 0 ]] || exit 1
+printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\t%s\n' "$MERGED_FIXTURE_SHA" "${CLOSED_FIXTURE_STATE:-merged}"
+EOT
+  chmod +x "$tmp/reservation-bin/gh"
+  export PATH="$tmp/reservation-bin:$PATH"
+  export OPEN_PRS_TEXT="branch tv-4-merged $sha"
+  select_fixture --claimable TV-3
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-3 >/dev/null 2>&1; then echo "FAIL released closed unmerged writer"; exit 1; fi
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4 >/dev/null 2>&1; then echo "FAIL automatically reclaimed closed PR"; exit 1; fi
+  select_fixture --doctor --summary-only | grep -q "Backlog validation PASS"
+  select_fixture --explain-tier low | grep -q 'possible abandoned claim: no open PR or live branch'
+  if select_fixture --claimable TV-4 >/dev/null 2>&1; then echo 'FAIL reclaimed merged ticket'; exit 1; fi
+  export OPEN_PRS_TEXT="branch tv-4-merged bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  if select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released changed branch'; exit 1; fi
+  select_fixture --explain-tier low | grep -q 'shared/lane ↔ shared'
+  export OPEN_PRS_TEXT="branch tv-4-merged $sha"
+  if DENY_MERGED_LOOKUP=1 select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released unverified branch'; exit 1; fi
+  export OPEN_PRS_TEXT="#77 ticket TV-4 tv-4-merged"$'\n'"branch tv-4-merged $sha"
+  if select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released open PR'; exit 1; fi
+)
+echo 'OK capability-first and reservation reconciliation tests passed'

@@ -440,7 +440,7 @@ internal class AppSessionController(
     suspend fun performOfflineSync() {
         val summary = syncOffline()
         refreshPendingMutations()
-        if (summary.applied > 0 || summary.conflicts > 0) onOfflineSynced()
+        if (summary.applied > 0 || summary.conflicts > 0 || summary.discarded > 0) onOfflineSynced()
         _syncMessage.value = syncMessage(summary).render(strings())
         runLoads(reloadsAfterSync(summary))
     }

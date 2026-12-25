@@ -241,3 +241,13 @@ actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl
 internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = false
+
+internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
+    io.tripventory.compose.motion.export.PlatformMotionExportBridge(
+        platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.IOS,
+        encoder = io.tripventory.compose.motion.export.UnsupportedLocalMotionEncoder(
+            io.tripventory.compose.motion.export.MotionExportPlatformTarget.IOS,
+            io.tripventory.compose.motion.export.MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY,
+        ),
+        deviceId = "ios-device",
+    )

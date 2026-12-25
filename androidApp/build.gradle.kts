@@ -11,6 +11,8 @@ val webBaseUrl = providers.gradleProperty("tripventoryWebBaseUrl")
     .orElse(providers.environmentVariable("TRIPVENTORY_WEB_BASE_URL"))
     .orElse("")
     .get()
+// Debug builds only: lets a physical phone reach a development backend, for example through "adb reverse".
+val debugApiBaseUrl = providers.gradleProperty("tripventoryDebugApiBaseUrl").orElse("").get()
 val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orElse("").get()
 val releaseKeystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orElse("").get()
 val releaseKeyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").orElse("").get()
@@ -46,6 +48,7 @@ android {
         val escapedWebBaseUrl = webBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$escapedGoogleClientId\"")
         buildConfigField("String", "TRIPVENTORY_WEB_BASE_URL", "\"$escapedWebBaseUrl\"")
+        buildConfigField("String", "DEBUG_API_BASE_URL", "\"\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -61,6 +64,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            val escapedApiBaseUrl = debugApiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
+            buildConfigField("String", "DEBUG_API_BASE_URL", "\"$escapedApiBaseUrl\"")
+        }
         release {
             // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
             // Library consumer rules cover reflection-based code; app-specific keeps live in proguard-rules.pro.

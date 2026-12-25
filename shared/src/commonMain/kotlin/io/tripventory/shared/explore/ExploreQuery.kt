@@ -153,3 +153,14 @@ data class Hit(
     val initialBearingDegrees: Double,
     val matchedPoint: GeoPoint,
 )
+
+/** A corridor hit enriched with route-relative pass information. */
+data class PassHit(
+    val placeId: String,
+    val distanceMeters: Double,
+    val initialBearingDegrees: Double,
+    val matchedPoint: GeoPoint,
+    val distanceAlongMeters: Double,
+    val sideOffsetMeters: Double,
+    val isInterior: Boolean,
+)

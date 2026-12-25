@@ -34,7 +34,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.
 - Art shards beyond the featured edition.
 - Motion and video (including TV-1189 physical mobile playback qualification; optional for the first product release).
-- Every `DEFERRED` ticket.
+- Optional P2 work outside TV-1070’s dependency closure; it may be developed before R0.
 
 ### Active P0 work outside the release
 
@@ -43,7 +43,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - TV-410, TV-408: Explorer Rank calibration and the owner's approval of names and thresholds (the TV-407 proposal is implemented). The rank is derived at read time, so a later calibration rewrites no stored data.
 - TV-1200–TV-1211, TV-1255, TV-1262: Best window card, interactive flight preview, window comparison and device checks. The upstream globe and these first Earth features can ship independently of R0.
 - TV-540, TV-547: desktop 4K video qualification and codec licence clearance (motion and video are optional).
-- TV-820–TV-825, TV-889: automatic visits and their production approval. R9 allows them to ship switched off.
+- TV-820–TV-825, TV-889, TV-1199: automatic visits, encryption of their stored data and their production approval. R9 allows them to ship switched off, but on Android only under the background-location rule in [store readiness](../ops/STORE_READINESS.md#unresolved-blockers): for Google Play, switched off is not enough.
 
 None of these may weaken R1–R12 when they ship.
 
@@ -62,7 +62,7 @@ Finishing TV-1070 makes Tripventory production-ready. It does not finish the dif
   - accessibility and locales
   - the Explore art edition
   TV-1070's dependency closure is the exact list, and `test_release_graph.py` keeps it complete.
-- **Full product vision.** The release plus every group under "Not release blockers" that is not `DEFERRED`:
+- **Full product vision.** The release plus every group under "Not release blockers", including optional P2 work:
   - Live Moments with the private trail map and automatic arrival moments (target 1.1)
   - one v0.4 ranking for attractions and one for airports, visit-capable world sights and editions
   - guides for 480 places, airport knowledge for 200 airports, Crown Jewels and airport scores on the Passport
@@ -74,7 +74,7 @@ Finishing TV-1070 makes Tripventory production-ready. It does not finish the dif
   - email and SMS delivery (TV-1064)
   - the identity list of promoted world sights (TV-1095, approved by merging it)
   - the video codec licence (TV-547)
-- **Progress.** Report the release as the open tickets in TV-1070's closure, and the vision as the open, non-deferred tickets of the groups above. Neither count includes `DEFERRED` work.
+- **Progress.** Report the release as the open tickets in TV-1070's closure, and the vision as the open tickets of the groups above, including optional P2 work. Release scope is independent of scheduling priority.
 
 ## Security and abuse
 

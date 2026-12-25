@@ -109,6 +109,16 @@ class MotionCompositionRendererTest {
     }
 
     @Test
+    fun `comparison text reveals its equality label only when both counters finish`() {
+        val value = MotionNodeContent.Comparison(
+            MotionCounterValue(120, 0, 10, "km"), MotionCounterValue(120, 5, 10, "km"),
+        )
+        assertEquals("120 km / 60 km", formatMotionComparison(value, 10, false, "Equal"))
+        assertEquals("120 km / 120 km · Equal", formatMotionComparison(value, 15, false, "Equal"))
+        assertEquals("120 km / 120 km · Equal", formatMotionComparison(value, 0, true, "Equal"))
+    }
+
+    @Test
     fun `comparison bars encode the shared numeric scale`() {
         val value = MotionNodeContent.Comparison(
             MotionCounterValue(20, 0, 10, "km"), MotionCounterValue(80, 0, 10, "km"),

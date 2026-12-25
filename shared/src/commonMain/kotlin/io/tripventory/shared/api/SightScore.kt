@@ -11,8 +11,10 @@ enum class SightScoreDimension(val weight: Int) {
 enum class SightScoreStatus { PILOT, REVIEWED }
 
 object SightScoreMethodology {
-    const val DEFAULT = "0.3"
-    val SUPPORTED: Set<String> = setOf("0.3", "0.4")
+    // Older snapshots omitted the default value. Keep that wire format stable.
+    const val LEGACY = "0.3"
+    const val DEFAULT = "0.4"
+    val SUPPORTED: Set<String> = setOf(LEGACY, DEFAULT)
 }
 
 @Serializable
@@ -25,7 +27,7 @@ data class SightScore(
     val rationale: String,
     val source: String,
     val status: SightScoreStatus = SightScoreStatus.PILOT,
-    val methodology: String = SightScoreMethodology.DEFAULT,
+    val methodology: String = SightScoreMethodology.LEGACY,
 ) {
     init {
         require(methodology in SightScoreMethodology.SUPPORTED)
