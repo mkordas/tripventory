@@ -45,3 +45,5 @@ A closed **unmerged** branch remains reserved. Only the owner, after confirming 
 ## Portable entry points
 
 On cloud or Linux, use `bash scripts/next-workflow.sh plan <tier>` for step 1 and `bash scripts/next-workflow.sh ci <pr> <pushed-sha>` for step 5. They delegate to the same packet and CI tools. The CI command already diagnoses a confirmed red result, so do not repeat it or separately run a second diagnosis. The existing claim remains a separate, authorised action.
+
+For evidence-only follow-up on a reviewed continuation, add `**Dispatch:** Verification only` to the status. Use `bash scripts/backlog-item.sh --verification` for read-only review. These tickets stay out of automatic dispatch and continue to block dependencies. A direct claim for changes still requires normal ownership, capability and lane checks.
