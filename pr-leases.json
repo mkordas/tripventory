@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:cloud-astra-native-exa": {
-      "owner": "dot-astra-cloud-1247",
-      "expectedHead": "d4e6383b2f6c2f5b61135cfed841a474e3f12752",
-      "baseHead": "d4e6383b2f6c2f5b61135cfed841a474e3f12752",
-      "leaseUntil": "2026-12-25T11:50:54.142Z"
-    }
-  }
+  "leases": {}
 }
