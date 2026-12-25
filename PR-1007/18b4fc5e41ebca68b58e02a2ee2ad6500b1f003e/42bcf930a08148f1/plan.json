@@ -1,0 +1,45 @@
+{
+  "pr": 1007,
+  "head": "18b4fc5e41ebca68b58e02a2ee2ad6500b1f003e",
+  "revision": "18b4fc5e41ebca68b58e02a2ee2ad6500b1f003e",
+  "spec": "auto",
+  "views": [
+    "airport-card-wide",
+    "airport-card-phone",
+    "airport-details-phone",
+    "flight-check-in-copy-phone",
+    "flight-check-in-copy-wide",
+    "flight-potential-wide",
+    "flight-potential-phone",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/composeResources/files/catalogue/flight-airspace.tsv",
+    "composeApp/src/commonMain/composeResources/files/catalogue/flight-operators.tsv",
+    "composeApp/src/commonMain/composeResources/files/catalogue/flight-restrictions.tsv",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightSearchUi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/RouteAirspace.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteLayer.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteMapPanel.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-details-phone": "mobile",
+    "flight-check-in-copy-phone": "mobile",
+    "flight-check-in-copy-wide": "desktop",
+    "flight-potential-wide": "desktop",
+    "flight-potential-phone": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
+  },
+  "key": "42bcf930a08148f1"
+}
