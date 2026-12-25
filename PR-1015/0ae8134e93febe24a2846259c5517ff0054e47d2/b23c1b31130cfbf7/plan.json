@@ -1,7 +1,7 @@
 {
   "pr": 1015,
-  "head": "3cb3aa63835b7f769bea6872873aa3ae4bfed4ca",
-  "revision": "3cb3aa63835b7f769bea6872873aa3ae4bfed4ca",
+  "head": "0ae8134e93febe24a2846259c5517ff0054e47d2",
+  "revision": "0ae8134e93febe24a2846259c5517ff0054e47d2",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -35,5 +35,5 @@
     "quick-story-wide": "desktop",
     "quick-story-phone": "mobile"
   },
-  "key": "0d4e39493b6954ad"
+  "key": "b23c1b31130cfbf7"
 }
