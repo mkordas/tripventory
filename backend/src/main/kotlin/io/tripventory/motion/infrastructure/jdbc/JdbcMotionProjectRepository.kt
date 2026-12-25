@@ -44,16 +44,16 @@ data class MotionProjectListing(
 
 data class MotionStorageUse(val projects: Int, val bytes: Long)
 
-/** Every statement names the owner, so a foreign project looks exactly like a missing one. */
+/** Every statement names the owner and personal kind, so a foreign or editorial project looks exactly like a missing one. */
 @Repository
 class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
     fun project(ownerId: UUID, projectId: UUID): MotionProjectRecord? = jdbc.query(
-        "SELECT id, current_revision, created_at, updated_at FROM motion_project WHERE id = ? AND user_id = ?",
+        "SELECT id, current_revision, created_at, updated_at FROM motion_project WHERE id = ? AND user_id = ? AND project_kind = 'PERSONAL'",
         { rs, _ -> project(rs) }, projectId, ownerId,
     ).firstOrNull()
 
     fun projectForRequest(ownerId: UUID, requestId: UUID): MotionProjectRecord? = jdbc.query(
-        "SELECT id, current_revision, created_at, updated_at FROM motion_project WHERE user_id = ? AND request_id = ?",
+        "SELECT id, current_revision, created_at, updated_at FROM motion_project WHERE user_id = ? AND project_kind = 'PERSONAL' AND request_id = ?",
         { rs, _ -> project(rs) }, ownerId, requestId,
     ).firstOrNull()
 
@@ -61,7 +61,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
         """SELECT p.id, p.current_revision, p.created_at, p.updated_at, r.schema_version, r.format, r.locale, r.context_year
              FROM motion_project p
              JOIN motion_project_revision r ON r.project_id = p.id AND r.revision = p.current_revision
-            WHERE p.user_id = ?
+            WHERE p.user_id = ? AND p.project_kind = 'PERSONAL'
             ORDER BY p.updated_at DESC, p.id""",
         { rs, _ ->
             MotionProjectListing(
@@ -77,7 +77,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
         """SELECT p.id, p.current_revision, p.created_at, p.updated_at, r.*, r.created_at AS revision_created_at
              FROM motion_project p
              JOIN motion_project_revision r ON r.project_id = p.id AND r.revision = COALESCE(?, p.current_revision)
-            WHERE p.id = ? AND p.user_id = ?""",
+            WHERE p.id = ? AND p.user_id = ? AND p.project_kind = 'PERSONAL'""",
         { rs, _ -> project(rs) to revision(rs) },
         revision, projectId, ownerId,
     ).firstOrNull()
@@ -85,7 +85,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
     fun storageUse(ownerId: UUID): MotionStorageUse = jdbc.queryForObject(
         """SELECT count(DISTINCT p.id) AS projects, COALESCE(sum(r.content_bytes), 0) AS bytes
              FROM motion_project p JOIN motion_project_revision r ON r.project_id = p.id
-            WHERE p.user_id = ?""",
+            WHERE p.user_id = ? AND p.project_kind = 'PERSONAL'""",
         { rs, _ -> MotionStorageUse(rs.getInt("projects"), rs.getLong("bytes")) },
         ownerId,
     )!!
@@ -93,7 +93,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
     fun insertProject(ownerId: UUID, requestId: UUID, first: MotionRevisionRecord) {
         val at = Timestamp.from(first.createdAt)
         jdbc.update(
-            "INSERT INTO motion_project (id, user_id, request_id, current_revision, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)",
+            "INSERT INTO motion_project (id, user_id, project_kind, request_id, current_revision, created_at, updated_at) VALUES (?, ?, 'PERSONAL', ?, 1, ?, ?)",
             first.projectId, ownerId, requestId, at, at,
         )
         insertRevision(first)
@@ -102,7 +102,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
     /** False when the project is gone or another revision came first; nothing is written then. */
     fun appendRevision(ownerId: UUID, expectedRevision: Int, next: MotionRevisionRecord): Boolean {
         val moved = jdbc.update(
-            "UPDATE motion_project SET current_revision = ?, updated_at = ? WHERE id = ? AND user_id = ? AND current_revision = ?",
+            "UPDATE motion_project SET current_revision = ?, updated_at = ? WHERE id = ? AND user_id = ? AND project_kind = 'PERSONAL' AND current_revision = ?",
             next.revision, Timestamp.from(next.createdAt), next.projectId, ownerId, expectedRevision,
         ) == 1
         if (moved) insertRevision(next)
@@ -110,7 +110,7 @@ class JdbcMotionProjectRepository(private val jdbc: JdbcTemplate) {
     }
 
     fun delete(ownerId: UUID, projectId: UUID): Boolean =
-        jdbc.update("DELETE FROM motion_project WHERE id = ? AND user_id = ?", projectId, ownerId) == 1
+        jdbc.update("DELETE FROM motion_project WHERE id = ? AND user_id = ? AND project_kind = 'PERSONAL'", projectId, ownerId) == 1
 
     private fun insertRevision(r: MotionRevisionRecord) {
         jdbc.update(

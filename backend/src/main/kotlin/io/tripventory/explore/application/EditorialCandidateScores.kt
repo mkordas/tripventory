@@ -100,7 +100,7 @@ class EditorialCandidateScores(
         val current = jdbc.query(
             """
             SELECT target.preview_id, e.id AS catalogue_id, s.geo_entity_id AS score_id, s.wow, s.uniqueness, s.significance,
-                   s.atmosphere, s.experience, s.rationale, s.source, s.reviewed_on
+                   s.atmosphere, s.experience, s.rationale, s.source, s.reviewed_on, s.review_reference
             FROM unnest(?::text[], ?::text[], ?::text[], ?::uuid[], ?::uuid[])
                 AS target(preview_id, source_code, external_id, expected_id, reconciled_id)
             JOIN geo_entity_external_id x ON x.source_code = target.source_code AND x.external_id = target.external_id
@@ -117,6 +117,7 @@ class EditorialCandidateScores(
                             significance = row.getInt("significance"), atmosphere = row.getInt("atmosphere"),
                             experience = row.getInt("experience"), rationale = row.getString("rationale"),
                             source = row.getString("source"), status = SightScoreStatus.REVIEWED,
+                            methodology = PublishedScoreMethodology.forReviewReference(row.getString("review_reference")),
                         ),
                         reviewedOn = row.getString("reviewed_on"),
                     )

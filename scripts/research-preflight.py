@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Verify a bounded, real OpenCode search/fetch trace before claiming a research ticket."""
 import datetime
+import fcntl
+import hashlib
 import ipaddress
 import json
 import os
@@ -9,6 +11,7 @@ import re
 import signal
 import subprocess
 import sys
+import time
 import unicodedata
 from urllib.parse import urlsplit, urlunsplit
 
@@ -182,6 +185,8 @@ def probe_failure(output, diagnostics, returncode):
         if event.get("type") == "error":
             error = str(event.get("error", "")).casefold()
             signals.add("provider")
+            if any(token in error for token in ("rate limit", "rate_limit", "too many requests", "429")):
+                signals.add("rate_limit")
             if any(token in error for token in transport_markers):
                 signals.add("transport")
         if event.get("type") == "tool_use":
@@ -195,14 +200,16 @@ def probe_failure(output, diagnostics, returncode):
                     signals.add("source")
     # Inspect diagnostics only for fixed error categories, never echo them.
     diagnostic = diagnostics.casefold()
-    if "transport" in signals or any(token in diagnostic for token in transport_markers):
-        return "provider_transport"
+    if "rate_limit" in signals or any(token in diagnostic for token in ("rate limit", "rate_limit", "too many requests", "429")):
+        return "provider_error"
     if "permission" in signals:
         return "tool_permission"
-    if "provider" in signals or returncode:
-        return "provider_error"
+    if "transport" in signals or any(token in diagnostic for token in transport_markers):
+        return "provider_transport"
     if "source" in signals:
         return "source_access"
+    if "provider" in signals or returncode:
+        return "provider_error"
     return "insufficient_evidence"
 
 
@@ -270,27 +277,84 @@ def main():
         + sample_context +
         "Candidate packet (URLs removed):\n" + text
     )
-    try:
+    def run_probe():
         # Own process group so a timed out standalone server does not keep running.
-        with subprocess.Popen([*sys.argv[3:], "--", prompt], stdin=subprocess.DEVNULL,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                              start_new_session=True) as process:
-            try:
-                output, diagnostics = process.communicate(timeout=240)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.communicate()
-                return fail("provider_timeout")
-            if process.returncode:
-                return fail(probe_failure(output, diagnostics, process.returncode))
-        evidence = evidence_from_events(output, distinct_hosts=airport_work, sample=sample)
-        if not evidence:
-            return fail(probe_failure(output, diagnostics, process.returncode))
-        # Evidence is a local coordination file, not a worktree change.
+        try:
+            with subprocess.Popen([*sys.argv[3:], "--", prompt], stdin=subprocess.DEVNULL,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  start_new_session=True) as process:
+                try:
+                    output, diagnostics = process.communicate(timeout=240)
+                except subprocess.TimeoutExpired:
+                    os.killpg(process.pid, signal.SIGKILL)
+                    process.communicate()
+                    return None, "provider_timeout"
+                evidence = evidence_from_events(output, distinct_hosts=airport_work, sample=sample)
+                if process.returncode or not evidence:
+                    return None, probe_failure(output, diagnostics, process.returncode)
+                return evidence, None
+        except (OSError, UnicodeError):
+            return None, "local_runtime_or_evidence_write"
+
+    def probe_with_retry():
+        evidence, reason = run_probe()
+        # One retry only for a transient connection reset, never a permission
+        # denial, rate limit, missing source or insufficient proof.
+        if reason == "provider_transport":
+            print("Research preflight: ponawiam raz po błędzie transportu.", file=sys.stderr)
+            evidence, reason = run_probe()
+        return evidence, reason
+
+    def publish(evidence, reason):
+        if reason:
+            return fail(reason)
         with evidence_file.open("x", encoding="utf-8") as file:
             json.dump(evidence, file, ensure_ascii=False, indent=2)
             file.write("\n")
         return 0
+
+    try:
+        # Only the launcher supplies this private, local cache. Bind evidence
+        # to exact probe scope, checked config revision and model/effort.
+        cache_dir = os.environ.get("TRIPVENTORY_RESEARCH_CACHE_DIR")
+        revision = os.environ.get("TRIPVENTORY_RESEARCH_CACHE_REVISION", "")
+        if not cache_dir or not re.fullmatch(r"[a-f0-9]{40}", revision) or "--model" not in sys.argv[3:]:
+            return publish(*probe_with_retry())
+        model = sys.argv[sys.argv.index("--model") + 1]
+        cache_key = hashlib.sha256(json.dumps([revision, model, prompt]).encode()).hexdigest()
+        directory = Path(cache_dir)
+        directory.mkdir(mode=0o700, exist_ok=True)
+        if directory.is_symlink() or directory.stat().st_uid != os.getuid() or directory.stat().st_mode & 0o077:
+            return fail("local_runtime_or_evidence_write")
+        cache = directory / (cache_key + ".json")
+        lock = directory / (cache_key + ".lock")
+        # Serialize probes for the same scope across simultaneous local sessions.
+        with os.fdopen(os.open(lock, os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600), "w") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                if cache.is_symlink():
+                    return fail("local_runtime_or_evidence_write")
+                entry = json.loads(cache.read_text(encoding="utf-8"))
+                age = time.time() - entry["time"]
+                reason = entry["reason"]
+                evidence = entry["evidence"]
+                if 0 <= age < (120 if reason else 600) and (
+                        reason in {"provider_transport", "provider_timeout", "provider_error",
+                                   "tool_permission", "source_access", "insufficient_evidence"}
+                        or (reason is None and isinstance(evidence, list) and len(evidence) >= 3)):
+                    print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
+                    return publish(evidence, reason)
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+            evidence, reason = probe_with_retry()
+            if reason != "local_runtime_or_evidence_write":
+                temp = cache.with_suffix(".tmp")
+                if temp.is_symlink():
+                    return fail("local_runtime_or_evidence_write")
+                with temp.open("w", encoding="utf-8") as file:
+                    json.dump({"time": time.time(), "evidence": evidence, "reason": reason}, file)
+                temp.replace(cache)
+            return publish(evidence, reason)
     except (OSError, UnicodeError):
         return fail("local_runtime_or_evidence_write")
 

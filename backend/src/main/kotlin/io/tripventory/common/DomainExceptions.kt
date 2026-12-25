@@ -2,6 +2,7 @@ package io.tripventory.common
 
 class NotFoundException(message: String) : RuntimeException(message)
 class UnauthorizedException(message: String) : RuntimeException(message)
+class ForbiddenException(message: String) : RuntimeException(message)
 /** [kind] is an optional stable key for clients that react differently to different conflicts. */
 class ConflictException(message: String, val kind: String? = null) : RuntimeException(message)
 

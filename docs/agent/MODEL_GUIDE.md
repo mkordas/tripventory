@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (Google AI Ultra required).
+The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required).
 
 ## How a ticket names its run
 
@@ -50,7 +50,8 @@ accessibility and independent design verdict gate; a vision-capable reviewer ins
 tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
 Ready. `render` is separate and only required at selection when the implementation itself needs
 a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
-render capability. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
+render capability. With mixed Mac routes, render-only tickets use a compatible rendering route when
+the base environment lacks render; explicit render capability does not imply vision. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
 
 ## Capability vocabulary (`Needs:`)
 
@@ -231,7 +232,24 @@ is left to a direct client that runs a recommended model.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
 `~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
-Install OpenCode and authenticate the subscription before enabling it. This is required for fresh HIGH;
+Install OpenCode and authenticate the subscription before enabling it. Alternatively, with the
+owner's explicit approval for metered Gemini API usage, connect the official OpenCode **Gemini API key**
+provider using OpenCode's authentication UI. Enable the separate owner-only marker containing exactly
+`google`:
+
+```bash
+umask 077
+printf 'google\n' > "$HOME/Library/Application Support/Tripventory CLI/gemini-api.enabled"
+chmod 600 "$HOME/Library/Application Support/Tripventory CLI/gemini-api.enabled"
+tripventory /check
+```
+
+The marker must be an owner-owned regular file (mode 600, never a symlink); it takes precedence over
+the Ultra marker. Remove it to return explicitly to Ultra. No automatic fallback or inference probe
+is performed. The API provider is `google/<model>`; Ultra is `google-ai-plan/<model>`. `/check`
+verifies authentication and the exact catalogue, not paid project balance or available token quota.
+The launcher never handles, writes, logs or transmits an API key itself. Both modes preserve the
+same model, reasoning effort and capability routes. Fresh HIGH requires one authorized Google mode;
 no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 
 | Tier | Text implementation | Vision / UI | Public-source research |
@@ -256,17 +274,18 @@ IDs and provenance are preserved and existing Carbon sessions must stop rather t
 Hydrogen is an explicit availability fallback for historical sessions, not an automatic new route.
 A known-URL `web` ticket uses the appropriate Google model even without Exa; it cannot discover sources.
 For `web-research`, only the separately authorized research route may select the ticket.
-Use only public repository material, synthetic fixtures and non-sensitive screenshots. The
+Use only public repository material, synthetic fixtures and non-sensitive screenshots in **both** Google transports. The
 [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) may retain prompts, code, tool calls
 and outputs for improvement and human review. The visual session uses the reviewed
 `tripventory-visual` OpenCode agent (native web search and delegation denied); the research session
 uses the reviewed `tripventory-research` agent. Both run in the same scoped Git sandbox with additional
 exact OpenCode state and screenshot cache directories, not unrestricted HOME write access.
 The catalogue/login check is model-free and does not prove quota or token refresh.
-`/resume` retains provider, model, effort and capability route for compatible already-pinned work;
-do not silently switch an existing claim. Older unattempted claims must pass current selection and claim checks.
+`/resume` retains model, effort, capability route, ticket, claim, branch and worktree. Only an explicit
+owner transport-marker change can select the other Google provider on resume; no silent or automatic
+provider change after failure. Older unattempted claims must pass current selection and claim checks.
 
-**Research route.** With the Google AI Ultra marker enabled, opt into Exa public search
+**Research route.** With either authorized Google transport enabled, opt into Exa public search
 by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`
 containing exactly `exa` (the established filename now authorizes both Helium and Neon).
 This authorizes use of the configured Exa quota, including any already-connected
@@ -288,11 +307,16 @@ concrete permitted catalogue paths, never a repository-wide glob. Failure catego
 transport, timeouts, permission denial, source access, missing entries and insufficient evidence without
 printing provider logs. No permission, provider or evidence gate is relaxed.
 A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
-unclaimed; no inference of capability from a model name. Save and use the recorded evidence in the
+unclaimed; no inference of capability from a model name. A transient transport failure gets at most one
+retry; other failures do not. The Mac launcher caches the exact scope, config revision and model/effort
+proof locally for 10 minutes (failed probes for 2 minutes), then revalidates it. In /next only, a failed
+research preflight triggers one fresh selection excluding discovery for that invocation. /resume never
+changes the pinned ticket. No claim ambiguity or post-claim error triggers reselection. Save and use the recorded evidence in the
 PR, independently review its source authority and in-scope relevance, and keep inaccessible fields unknown.
 The execution agent `tripventory-research` may search/fetch public sources and is subject to the same scoped
-sandbox and Google AI Ultra privacy restrictions. Existing worktrees retain their pinned model and effort;
-resume never claims twice or silently changes provider. `/check` reports configuration/catalogue only.
+sandbox and Google privacy restrictions. Existing worktrees retain their pinned model and effort;
+resume never claims twice or silently changes provider. A research cache key includes the exact provider/model
+argument, so proof obtained under Ultra cannot satisfy an API-mode preclaim. `/check` reports configuration/catalogue only.
 There is no automatic new subscription, API key, paid fallback or quota purchase.
 
 A direct client declares its actual model and available capabilities before requesting a packet.

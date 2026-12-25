@@ -34,6 +34,17 @@ class AirportScoreRepositoryPublicationTest {
     private lateinit var scoreSeeder: ApprovedAirportScoreSeedRunner
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `airport methodology follows actual stored review rather than latest default`() {
+        val id = changiId()
+        val projection = JdbcPublishedAirportScores(jdbc)
+        assertEquals("0.4", projection.forEntities(listOf(id)).getValue(id).score.methodology)
+        assertEquals(1, jdbc.update("UPDATE airport_score SET review_reference = ? WHERE geo_entity_id = ?",
+            "SYNTH/EXAMPLE/TEST historical airport review", id))
+        assertEquals("0.3", projection.forEntities(listOf(id)).getValue(id).score.methodology)
+    }
+
+    @Test
     @Transactional
     fun `published Changi anchor ranks only active airports`() {
         val changi = changiId()
