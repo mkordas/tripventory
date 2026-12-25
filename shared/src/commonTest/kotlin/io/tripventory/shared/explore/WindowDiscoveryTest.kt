@@ -12,7 +12,8 @@ class WindowDiscoveryTest {
     fun windowFilterAcrossDateLine() {
         val place = syntheticCatalogue(42, 1).first()
         val index = ExploreIndex(listOf(
-            place.copy(id = "west", lat = 0.0, lon = 179.85),
+            // Keep the west sight physically farther; equal distances can differ by roundoff.
+            place.copy(id = "west", lat = 0.0, lon = 179.84),
             place.copy(id = "east", lat = 0.0, lon = -179.95)
         ))
         fun sights(side: WindowSide?) = index.windowViews(GeoPoint(0.0, 179.95), 0.0, 220.0, 10000.0, side)
@@ -80,7 +81,8 @@ class WindowDiscoveryTest {
         val equator = horizonEvents(GeoPoint(0.0, 0.0), now)
         assertEquals(listOf(true, false), equator.map { it.rising })
         val dateLine = horizonEvents(GeoPoint(0.0, 180.0), now)
-        assertEquals(listOf(true, false), dateLine.map { it.rising })
+        // UTC midnight is approximately local solar noon at 180°, so sunset comes first.
+        assertEquals(listOf(false, true), dateLine.map { it.rising })
         assertTrue(dateLine.first().epochMs < dateLine.last().epochMs)
         assertTrue(equator.first().epochMs - now in 5L * 3600000..7L * 3600000)
         assertTrue(horizonEvents(GeoPoint(80.0, 20.0), now).isEmpty())
