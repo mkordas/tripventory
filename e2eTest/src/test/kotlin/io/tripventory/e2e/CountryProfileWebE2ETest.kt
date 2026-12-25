@@ -188,12 +188,27 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
         // Simulate unavailable authenticated settings and profile without touching
         // the packaged public arrival resources or persisted local preferences.
-        page.route("**/api/v1/settings/traveller") { route -> route.abort("internetdisconnected") }
-        page.route("**/api/v1/countries/ISL/profile") { route -> route.abort("internetdisconnected") }
+        val offlinePaths = listOf("/api/v1/settings/traveller", "/api/v1/countries/ISL/profile")
+        val expectedUrls = mutableListOf<String>()
+        val expectedConsole = "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        val consoleBeforeOffline = consoleErrors.count { it == expectedConsole }
+        val disconnectedConsoleUrls = mutableListOf<String>()
+        page.onConsoleMessage { message ->
+            if (message.type() == "error" && message.text() == expectedConsole) {
+                disconnectedConsoleUrls += message.location().replace(Regex(":\\d+:\\d+$"), "")
+            }
+        }
+        for (path in offlinePaths) {
+            page.route("**$path") { route ->
+                check(route.request().method() == "GET") { "Offline test must not intercept mutations" }
+                expectedUrls += route.request().url()
+                route.abort("internetdisconnected")
+            }
+        }
         var offlineFxRequests = 0
         page.route("**/api/v1/countries/fx/rates*") { route ->
             offlineFxRequests += 1
-            route.abort("internetdisconnected")
+            if (route.request().method() == "GET") route.abort("internetdisconnected") else route.resume()
         }
         page.navigate("$webBaseUrl/#/country/ISL/landing")
         assertThat(page.locator("#cp-landing-view")).containsText("Offline · bundled data")
@@ -205,6 +220,26 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-offline-currency-phone")
         check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
+
+        // These are deliberate failed GETs, not browser regressions. Require
+        // exact request diagnostics and console source URLs must match;
+        // never allow unrelated network, page or console failures.
+        page.waitForCondition {
+            offlinePaths.all { path -> expectedUrls.any { it.endsWith(path) } } &&
+                expectedUrls.groupingBy { it }.eachCount().all { (url, count) ->
+                    failedApiRequests.count { it == "GET $url: net::ERR_INTERNET_DISCONNECTED" } == count &&
+                        disconnectedConsoleUrls.count { it == url } == count
+                } &&
+                consoleErrors.count { it == expectedConsole } >= consoleBeforeOffline + expectedUrls.size
+        }
+        check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
+        for (url in expectedUrls) {
+            val failure = "GET $url: net::ERR_INTERNET_DISCONNECTED"
+            check(failedApiRequests.remove(failure)) { "Missing intentional request failure" }
+            val index = consoleErrors.indexOfLast { it == expectedConsole }
+            check(index >= 0) { "Missing intentional browser network error" }
+            consoleErrors.removeAt(index)
+        }
     }
 
     @Test
