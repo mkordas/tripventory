@@ -787,8 +787,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             // the registered viewport instead of resizing the viewport to the content.
             if (phone) page.setViewportSize(390, 844) else page.setViewportSize(1440, 1000)
             page.locator(if (phone) "#flight-header-compact" else "#flight-header-wide").waitFor()
-            if (phone) page.locator("#flight-mark-newyear").scrollComposeIntoView(bottomInset = 350.0)
-            val tops = listOf("share", "copy-route", "calendar").map { page.locator("#flight-detail-$it").boundingBox()!!.y }
+            if (phone) page.locator("#flight-mark-newyear").scrollComposeIntoView(bottomInset = 200.0)
+            // Measure all three controls in the same frame. The stay chip can move the row
+            // between successive Playwright calls while the completed flight is loading.
+            val actions = page.locator("#flight-detail-share, #flight-detail-copy-route, #flight-detail-calendar")
+            assertThat(actions).hasCount(3)
+            val tops = (actions.evaluateAll("els => els.map(el => el.getBoundingClientRect().top)") as List<*>)
+                .map { (it as Number).toDouble() }
             assertTrue(tops.max() - tops.min() < 3, "Quick actions must fit one row")
         }
         page.locator("#flight-potential-toggle").waitFor()
