@@ -46,6 +46,8 @@ data class EntityDetailDto(
     val sightParents: List<EntityRefDto> = emptyList(),
     val sightParts: List<EntityRefDto> = emptyList(),
     val relatedSights: List<EntityRefDto> = emptyList(),
+    /** True when this entity is a visible city (national capital or World Top Cities 250, OD-11). */
+    val visibleCity: Boolean = false,
 )
 
 @Serializable

@@ -3,9 +3,13 @@ package io.tripventory.visits
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.application.LiveMomentRecorder
+import io.tripventory.privacy.application.SharingCircleService
+import io.tripventory.shared.livemoments.LiveConsentKind
 import io.tripventory.visits.application.AutoVisitCommitService
+import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.application.VisitTimelineService
+import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -45,6 +49,12 @@ class VisitTimelineIntegrationTest {
 
     @Autowired
     private lateinit var liveMoments: LiveMomentRecorder
+
+    @Autowired
+    private lateinit var sharingCircles: SharingCircleService
+
+    @Autowired
+    private lateinit var visitService: VisitEpisodeService
 
     private val userId = UUID.fromString("33333333-3333-4333-8333-333333333333")
     private val otherUserId = UUID.fromString("44444444-4444-4444-8444-444444444444")
@@ -229,6 +239,48 @@ class VisitTimelineIntegrationTest {
         assertEquals("USER_RECORDED", linkedManualVisit.confidence, "a parent link must not relabel a MANUAL_USER visit")
         assertEquals("VISIT", linkedManualVisit.eventType)
         assertFalse(result.any { it.id.contains("33333333-0000-4000-8000-000000000042") })
+    }
+
+    @Test
+    fun `ordinary visits with today or past dates never record live moments even with active PLACES consent`() {
+        val cityId = requireNotNull(
+            jdbc.queryForObject(
+                "SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND lifecycle_status = 'ACTIVE' ORDER BY canonical_name LIMIT 1",
+                UUID::class.java,
+            ),
+        )
+        jdbc.update("DELETE FROM live_moment_outbox WHERE moment_id IN (SELECT id FROM live_moment WHERE user_id = ?)", userId)
+        jdbc.update("DELETE FROM live_moment WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM circle_consent WHERE circle_id IN (SELECT id FROM sharing_circle WHERE user_id = ?)", userId)
+        jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", userId)
+
+        val circleId = UUID.fromString(sharingCircles.createCircle(userId, "Family").id)
+        sharingCircles.grantConsent(userId, circleId, LiveConsentKind.PLACES, null)
+
+        val today = LocalDate.now(java.time.ZoneOffset.UTC)
+        visitService.create(
+            userId,
+            CreateVisitCommand(
+                geoEntityId = cityId,
+                precision = VisitDatePrecision.EXACT_DAY,
+                startsOn = today,
+                endsOn = today,
+            ),
+        )
+        visitService.create(
+            userId,
+            CreateVisitCommand(
+                geoEntityId = cityId,
+                precision = VisitDatePrecision.EXACT_DAY,
+                startsOn = today.minusDays(5),
+                endsOn = today.minusDays(5),
+                allowRepeat = true,
+            ),
+        )
+
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, userId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment_suppression WHERE user_id = ?", Int::class.java, userId))
     }
 
     private fun insertActivity(

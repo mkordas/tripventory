@@ -635,6 +635,10 @@ internal fun AppRouteHost(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
+                            onFlightLiveUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
                     }
@@ -893,7 +897,8 @@ internal fun AppRouteHost(
                                     .openHuntLens(ids)
                                 navigate(AppRoute.Explore())
                             },
-                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
                         )
                     }
                 }
