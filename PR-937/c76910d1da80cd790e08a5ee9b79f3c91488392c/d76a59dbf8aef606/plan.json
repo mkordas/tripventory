@@ -1,0 +1,38 @@
+{
+  "pr": 937,
+  "head": "c76910d1da80cd790e08a5ee9b79f3c91488392c",
+  "revision": "c76910d1da80cd790e08a5ee9b79f3c91488392c",
+  "spec": "auto",
+  "views": [
+    "candidate-preview-wide",
+    "candidate-preview-phone",
+    "candidate-preview-detail-phone",
+    "candidate-preview-synthetic-score-method",
+    "candidate-preview-synthetic-score-method-phone",
+    "candidate-reviewed-score-card-saved",
+    "candidate-reviewed-score-card-saved-phone",
+    "candidate-approved-score-phone",
+    "candidate-approved-score-comparison",
+    "candidate-approved-score-filter",
+    "approved-iguazu-photo-detail",
+    "flight-history-unavailable-wide"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "candidate-preview-wide": "desktop",
+    "candidate-preview-phone": "mobile",
+    "candidate-preview-detail-phone": "mobile",
+    "candidate-preview-synthetic-score-method": "desktop",
+    "candidate-preview-synthetic-score-method-phone": "mobile",
+    "candidate-reviewed-score-card-saved": "desktop",
+    "candidate-reviewed-score-card-saved-phone": "mobile",
+    "candidate-approved-score-phone": "mobile",
+    "candidate-approved-score-comparison": "desktop",
+    "candidate-approved-score-filter": "desktop",
+    "approved-iguazu-photo-detail": "desktop",
+    "flight-history-unavailable-wide": "desktop"
+  },
+  "key": "d76a59dbf8aef606"
+}
