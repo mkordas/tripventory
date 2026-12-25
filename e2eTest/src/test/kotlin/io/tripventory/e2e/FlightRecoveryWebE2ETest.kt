@@ -312,6 +312,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
         page.locator("#open-flight-import").clickComposeInMainList()
         page.locator("#flight-import-tab-ics").clickComposeInMainList()
         page.fillCompose("Flight import", "BEGIN:VCALENDAR", testTagOverride = "flight-ics-input")

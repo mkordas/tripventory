@@ -1737,10 +1737,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
     private fun openEnplanementEstimate() {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        val flightTotal = page.locator("#flight-history-total")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
-        // The phone's history layout moves this link during its first composition.
+        page.waitForReadyFlightHistory()
         page.locator("#flight-airport-tools").clickComposeInMainList()
         val search = page.locator("#airport-search")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()

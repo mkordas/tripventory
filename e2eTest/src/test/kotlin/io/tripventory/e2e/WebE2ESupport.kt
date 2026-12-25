@@ -531,11 +531,11 @@ abstract class WebE2ESupport {
     }
 
     /**
-     * Open the capture editor from an initialized, real flight-history screen.
-     * Its loading/empty state changes the lazy-list geometry; a visible semantics
-     * node alone does not guarantee that the canvas is ready to receive a click.
+     * Wait for authoritative flight history before clicking a header control.
+     * The loading/empty transition changes the lazy-list geometry above Import
+     * and Airport Tools; a visible semantics node alone is not a ready canvas.
      */
-    protected fun Page.openFlightEditor() {
+    protected fun Page.waitForReadyFlightHistory() {
         locator("#tripventory-startup").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
@@ -545,6 +545,11 @@ abstract class WebE2ESupport {
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+    }
+
+    /** Open the capture editor from an initialized, real flight-history screen. */
+    protected fun Page.openFlightEditor() {
+        waitForReadyFlightHistory()
         // One real click, never retry a toggle. Require the actual editor transition
         // and focus handoff before sending input or interacting with its date picker.
         locator("#open-flight-editor").clickComposeInMainList()
