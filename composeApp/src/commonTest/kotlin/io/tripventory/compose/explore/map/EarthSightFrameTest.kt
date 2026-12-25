@@ -1,0 +1,128 @@
+package io.tripventory.compose.explore.map
+
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import io.tripventory.shared.explore.GeoBounds
+import io.tripventory.shared.explore.GeoPoint
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class EarthSightFrameTest {
+    private val insets = EarthSightSafeInsets(left = 16.dp, top = 48.dp, right = 16.dp, bottom = 24.dp)
+    private val padding = 0.12 * 600
+
+    @Test
+    fun `polygon building keeps every approved vertex inside safe padding`() {
+        val vertices = listOf(
+            GeoPoint(48.8582, 2.2938),
+            GeoPoint(48.8586, 2.2940),
+            GeoPoint(48.8584, 2.2945),
+            GeoPoint(48.8582, 2.2938),
+        )
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(vertices)), insets)
+
+        assertTrue(frame != null, "approved building polygon should frame")
+        assertTrue(frame.zoom < 18.0, "building should fit below the camera maximum, zoom=${frame.zoom}")
+        vertices.map(camera::project).forEach { point ->
+            assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
+            assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
+            assertTrue(point.y >= 48f + padding, "top safe padding violated: $point")
+            assertTrue(point.y <= 576f - padding, "bottom safe padding violated: $point")
+        }
+    }
+
+    @Test
+    fun `bounds for a large park keep corners visible and respect source zoom`() {
+        val yellowstone = GeoBounds(south = 44.0, west = -111.0, north = 45.0, east = -109.0)
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(
+            EarthSightGeometry.Bounds(yellowstone),
+            insets,
+            sourceMaxZoom = 6.5,
+        )
+
+        assertTrue(frame != null, "approved park bounds should frame")
+        assertTrue(frame.zoom <= 6.5, "source zoom cap violated: ${frame.zoom}")
+        listOf(
+            GeoPoint(yellowstone.south, yellowstone.west),
+            GeoPoint(yellowstone.south, yellowstone.east),
+            GeoPoint(yellowstone.north, yellowstone.west),
+            GeoPoint(yellowstone.north, yellowstone.east),
+        ).map(camera::project).forEach { point ->
+            assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
+            assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
+            assertTrue(point.y >= 48f + padding, "top safe padding violated: $point")
+            assertTrue(point.y <= 576f - padding, "bottom safe padding violated: $point")
+        }
+    }
+
+    @Test
+    fun `island polygon uses the shortest span across the antimeridian`() {
+        val vertices = listOf(
+            GeoPoint(-17.0, 179.0),
+            GeoPoint(-16.0, 179.5),
+            GeoPoint(-17.0, -179.0),
+            GeoPoint(-17.0, 179.0),
+        )
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(vertices)), insets)
+
+        assertTrue(frame != null, "antimeridian island should frame")
+        assertTrue(abs(MapCameraState.shortestLongitudeDelta(frame.center.lon, 180.0)) < 0.1, "center=${frame.center.lon}")
+        vertices.map(camera::project).forEach { point ->
+            assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
+            assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
+            assertTrue(point.y >= 48f + padding, "top safe padding violated: $point")
+            assertTrue(point.y <= 576f - padding, "bottom safe padding violated: $point")
+        }
+    }
+
+    @Test
+    fun `point only record uses detail zoom capped by source`() {
+        val point = GeoPoint(41.8902, 12.4922)
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(
+            EarthSightGeometry.Point(point),
+            insets,
+            sourceMaxZoom = 12.25,
+        )
+
+        assertEquals(EarthSightFrame(point, 12.25), frame)
+        assertEquals(point, camera.center)
+        assertEquals(12.25, camera.zoom)
+    }
+
+    @Test
+    fun `invalid geometry never changes the camera`() {
+        val invalid = listOf(
+            EarthSightGeometry.Point(GeoPoint(91.0, 0.0)),
+            EarthSightGeometry.Bounds(GeoBounds(south = 44.0, west = -111.0, north = 43.0, east = -109.0)),
+            EarthSightGeometry.Polygon(listOf(listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 1.0)))),
+        )
+        invalid.forEach { geometry ->
+            val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
+                updateViewport(IntSize(800, 600))
+            }
+
+            assertNull(camera.frameEarthSight(geometry, insets))
+            assertEquals(GeoPoint(10.0, 20.0), camera.center)
+            assertEquals(3.0, camera.zoom)
+        }
+    }
+}
