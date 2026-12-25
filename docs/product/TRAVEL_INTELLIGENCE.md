@@ -176,7 +176,7 @@ Sections, top to bottom:
 |---|---|---|---|
 | 1. Stamp header | IATA code as the stamp, name, the rarity chip (existing `RarityTier` accent), first and latest visit date | TV-1043 | never |
 | 2. Your visits by kind | take-off, landing, transit and stay counts as explorable chips; a chip opens the matching flight list | TV-1043 | the kind's count is 0 |
-| 3. Airport score | the shared score profile, with "No. 3 of 181 rated airports" | TV-1097 | not rated: one line, "Not rated yet" |
+| 3. Airport score | the shared score profile, with "No. {rank} of {count} rated airports" | TV-1097 | not rated: one line, "Not rated yet" |
 | 4. Crown Jewel | a badge with the member's cited reason | TV-1098 | not a member |
 | 5. Knowledge facts | grouped as in the knowledge table above, with the source date in a disclosure | TV-1049 | no fresh fact |
 | 6. Compact strip | weather and local time on one line | TV-1043 | the data is unavailable |
@@ -192,7 +192,7 @@ Layout rules:
 
 ## Airport scores (TV-1033)
 
-Airports use the rating guide's five keys and weights, read as an airport. The storage mirrors `sight_score` from TV-902 (PR #344) without changing it:
+[Airport v0.4](../research/top-1000/RATING_GUIDE.md#airports) uses WOW (30%), Unique (25%), Discover (20%, stored in `significance`), Vibe (15%) and Comfort (10%, stored in `experience`). Include ordinary passenger access across the airport and destinations within a verified 15-minute walk from a public terminal exit. Historical and network importance do not contribute. Keep attraction labels and semantics separate. The storage mirrors `sight_score` from TV-902 (PR #344) without changing it:
 
 - **Table.** `V1033__airport_scores.sql` adds `airport_score(geo_entity_id PK → geo_entity, wow, uniqueness, significance, atmosphere, experience, rationale, source, reviewed_on, review_reference, repository_managed, weighted_total GENERATED)`. It uses the same checks and the same generated total as `sight_score`.
 - **Ranking view.** `current_airport_score` ranks only ACTIVE `AIRPORT` entities. Airports never rank against attractions, and the attraction view is unchanged byte for byte.
@@ -208,10 +208,10 @@ Airports use the rating guide's five keys and weights, read as an airport. The s
 - It is an edition, not a ranking. The membership list is versioned and frozen per edition, so collecting progress never shifts under the user.
 - **Membership needs both gates.** Neither rarity alone nor experience alone is enough.
   1. **Genuine rarity.** The canonical AirportRarity v2 tier at edition freeze is RARE, EPIC, LEGENDARY or MYTHIC. Vaulted and closed airports are excluded, because nobody can collect them.
-  2. **Exceptional experience.** The airport's v0.4 rating has `wow ≥ 800` and a total of at least 8.00. The `wow` bar keeps out airports that score only on uniqueness or history.
+  2. **Exceptional experience.** The airport's v0.4 rating has `wow ≥ 800` and a total of at least 8.00. The `wow` bar keeps out airports that score only on uniqueness or amenities.
 - **Examples:**
-  - Singapore Changi (COMMON, total 8.24) is excluded. It is a superb airport, but not a rare one.
-  - Lukla (RARE or rarer by extremity promotion, `wow` 880, total 8.34) qualifies.
+  - Singapore Changi (COMMON, total 9.45) is excluded. It is a superb airport, but not a rare one.
+  - Lukla (RARE or rarer by extremity promotion, `wow` 990, total 9.23) qualifies.
   - A remote strip that is MYTHIC because of its tiny traffic but has `wow` 600 is excluded.
 - Each member carries one cited reason for its experience (approach, setting, architecture or history) in the edition file.
 - Size is at most 40. If fewer than 25 airports pass both gates, the edition ships smaller, and its size is shown honestly. The gates are never relaxed to fill slots.

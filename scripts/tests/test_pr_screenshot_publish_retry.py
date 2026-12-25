@@ -17,6 +17,10 @@ class ScreenshotPublishRetryTest(unittest.TestCase):
                 path = root / name
                 path.write_text("#!/usr/bin/env bash\nset -eu\n" + script)
                 path.chmod(0o755)
+            # Exercise BSD-style padded counts on Linux too.
+            executable("wc", r"""
+printf '%8d\n' "$(command -p wc "$@")"
+""")
             executable("python3", r"""
 printf 'check\n' >> "$CHECK_COUNTER"
 if [[ $(wc -l < "$CHECK_COUNTER") -eq 1 || "$REPEAT" == true ]]; then

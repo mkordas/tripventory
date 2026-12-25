@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f697fa53-18cd-3c34-8b5b-ffe564a2e872",
+  "iata": "CGO",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cgo-rail",
+      "airportId": "f697fa53-18cd-3c34-8b5b-ffe564a2e872",
+      "terminal": "t2",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-cgo-city-rail",
+      "origin": "p-cgo-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "cgo.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cgo-1",
+      "url": "https://english.henan.gov.cn/2022/02-10/2396319.html",
+      "publisher": "People's Government of Henan Province",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-cgo-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-cgo-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cgo.rail.city": "Direct rail or metro link connects CGO to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

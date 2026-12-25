@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required).
+The legacy Mac launcher policy pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required). The owner-local Astra marker below changes only this Mac's routing.
 
 ## How a ticket names its run
 
@@ -258,9 +258,46 @@ no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 | MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
 
+**Owner-local Astra policy.** To switch this Mac only, create the owner-owned regular mode-600 file
+`~/Library/Application Support/Tripventory CLI/local-model-policy` containing exactly `astra`.
+This explicitly disables GLM and Gemini MED/HIGH locally; the existing Google transport markers
+still authorize Helium on LOW. The model/effort eligibility for GPT-6.3 Astra MED is shared with direct cloud clients.
+The dispatcher adds MED-only economical Astra slots for pinned mechanical/code/ops (Low), and UI,
+source research and research (Medium). Visual/render requirements and stronger cross-client complexity
+raise the MED minimum to Medium; an explicit same-model higher floor remains binding. Other clients
+retain their own existing slots, and secure profiles are unchanged.
+
+| Tier | Model | Effort |
+|---|---|---|
+| LOW | Gemini Helium | Medium for research-only, High for development |
+| MED | GPT-6.3 Astra | Low for pinned code/ops/mechanical work; Medium for all UX/UI (including UI-lite), art, review, known-source research and explicit higher-effort complexity signals |
+| HIGH | GPT-6 Astra | High, only where the profile recommends it |
+
+Native Astra uses authenticated ChatGPT, not API keys. The installed bundled model catalog must confirm the
+exact model ID, selected reasoning effort and text/image support, without inference. It supports reviewed
+CI screenshots and known public URLs. Native built-in live search remains disabled. Native `web-research`
+is separately opted in through authenticated Exa OAuth below; missing auth, unsupported trace
+or failed source proof leaves discovery tickets unclaimed locally on MED/HIGH. No fake capability,
+anonymous provider fallback or copied API key.
+The dedicated LOW Helium Exa proof is unchanged. Michał explicitly approved GPT-6.3 Astra Medium
+for MED place ratings in both local and direct clients; full vision + web-research, calibration evidence and independent
+review remain mandatory. No GLM or Helium rating owner. Other models' rating floors and any explicit higher effort for the selected Astra model remain
+binding. A High/XHigh/Max recommendation for another client on a bounded non-security,
+non-rating profile is only a complexity signal for the Astra Medium slot, not a normative
+cross-model effort equivalence. Security, privacy, release and independent-review gates remain binding. Local rating claims stay blocked until native discovery is attested. Direct clients must demonstrate
+actual discovery and opening public source content in their available tools before declaring web-research;
+known-URL access alone is insufficient. A direct claim always records the actual selected effort,
+not a recommended effort substituted by the dispatcher. Strong security profiles and higher explicit effort floors remain binding: a MED ticket requiring High effort is not eligible for native MED
+until its scope is safely re-tiered or assigned to a qualified separate worker. No automatic re-tier.
+Existing pinned sessions with a now-disallowed model or effort stop for explicit ownership/model
+handoff without modifying their claim or provenance. Remove the marker only to explicitly restore the
+previous policy, not as an automatic fallback. The launcher prints the active policy in `/check`.
+
 A ticket must still recommend the selected model as an eligible fresh-claim slot. The launcher
 uses an available, capability-compatible `Model:` override first, including its effort floor, then the
-usual profile route. An override cannot weaken the approved security model/effort floor.
+usual profile route. Under the shared MED Astra policy a different-client explicit effort may signal
+complexity as described above; a same-model higher effort is never downgraded. An override cannot
+weaken the approved security model/effort floor.
 MED open-ended security uses the already approved Neon XHigh slot (when available); the independent
 security review and adversarial evidence remain required. Do not downgrade it to GLM or Helium.
 For research-only `research`, `verify` and `source-research`, use Helium Medium by default
@@ -284,6 +321,57 @@ The catalogue/login check is model-free and does not prove quota or token refres
 `/resume` retains model, effort, capability route, ticket, claim, branch and worktree. Only an explicit
 owner transport-marker change can select the other Google provider on resume; no silent or automatic
 provider change after failure. Older unattempted claims must pass current selection and claim checks.
+
+**Native Astra Exa OAuth research (optional, owner-only).** Once the native integration is merged,
+use the existing Exa account and its existing quota. Install only the official OAuth-required
+endpoint and its two read-only tools. Do not copy the OpenCode API key, select another account,
+or grant extra paid quota. On this Mac, with the local Astra marker already active:
+
+```bash
+codex mcp add tripventory_exa --url 'https://mcp.exa.ai/mcp/oauth?tools=web_search_exa,web_fetch_exa'
+codex mcp login tripventory_exa
+# Only after signing into the intended Exa account:
+umask 077
+printf 'exa-oauth\n' > "$HOME/Library/Application Support/Tripventory CLI/astra-exa.enabled"
+chmod 600 "$HOME/Library/Application Support/Tripventory CLI/astra-exa.enabled"
+tripventory /check
+```
+
+The OAuth login requires the owner, not a credential in the repository. The native CLI registry must
+report exactly the named enabled Streamable HTTP server, exact OAuth URL, OAuth status, and no
+bearer-token/header override. The launcher restricts that server to `web_search_exa` and
+`web_fetch_exa`, disables other configured MCP servers during the native research turn, disables built-in
+search, and never enables the Exa alias for nonresearch work. `/check` is model-free; it reports
+configuration/auth availability (OAuth discovery/refresh metadata may use the network), not real
+source access or remaining quota. Remove
+`astra-exa.enabled` to disable discovery without disabling native coding.
+
+Before a new discovery claim, the exact chosen model and effort (MED Astra 6.3 Medium or an
+eligible HIGH Astra 6 High) runs one bounded ephemeral noninteractive probe. The public-only
+read-only sandbox verifies a positive public read, denied private canary read and denied write;
+shell network is disabled. The native JSONL adapter accepts only completed calls from the pinned
+Exa alias: structured search result URLs (or the first exact provider-formatted header when
+structured data is absent), then one exact opened public HTTPS source per fetch, then three
+verbatim factual passages. Three search and three fetch calls are the expected accepted trace, not a
+provider-enforced hard quota cap; the parser rejects excess calls after execution. URLs inside
+untrusted highlights, another server, built-in search,
+failed/truncated trace, wrong source header/body, duplicate or wrong coordinate subject fail closed.
+It shares the existing bounded cache with a separate runtime/provider/model/effort/revision key;
+native proof binds the actual ticket, effort, model and authoritative claim revision. A fresh
+claim without this proof is refused even if the capability was declared. After the trusted claim,
+the launcher seals the proof digest, branch, claim HEAD and revision in owner-only coordination
+state outside model-writable worktree grants. Resume checks the seal and Git ancestry before model
+inference and checks current OAuth rather than spending another probe. This is launcher provenance,
+not a cryptographic defense against an unrestricted same-UID process or OS administrator.
+The preclaim public-only, shell-network-disabled sandbox is narrower than the normal development
+sandbox; the latter enables its reviewed project permissions and network for approved development.
+Do not describe either as a general network egress allowlist.
+
+Sources: [Official Exa MCP](https://github.com/exa-labs/exa-mcp-server);
+[Codex MCP setup](https://developers.openai.com/codex/mcp/);
+[Codex exec JSONL schema](https://github.com/openai/codex/blob/main/codex-rs/exec/src/exec_events.rs).
+Real native OAuth and source access must be verified on the owner's Mac at first use; fixture tests
+alone are not proof of an authenticated live route.
 
 **Research route.** With either authorized Google transport enabled, opt into Exa public search
 by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`

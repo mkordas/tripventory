@@ -1,0 +1,6 @@
+{
+  "context": "airport-highlights",
+  "editorial": ["en"],
+  "public_prefixes": ["airport.architecture.", "airport.signature_amenity."],
+  "attribution_ready": false
+}

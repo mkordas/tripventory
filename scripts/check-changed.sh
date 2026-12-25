@@ -108,6 +108,7 @@ while IFS= read -r f; do
       need_backend=true
       if [[ "$f" == *experience-i18n/* ]]; then need_catalogue_i18n=true; fi
       ;;
+    docs/i18n/requests/*) need_catalogue_i18n=true; need_digest=true ;;
     docs/*|*.md|.github/*TEMPLATE*)
       need_digest=true
       ;;
@@ -122,11 +123,11 @@ while IFS= read -r f; do
     scripts/check-pr-body.sh|scripts/test-check-pr-body.sh|scripts/ci-changes.sh|scripts/ci-workflow-scope.py|scripts/ci-workflow-lint-needed.sh|scripts/test-ci-changes.sh|scripts/check-changed.sh|scripts/test-check-changed.sh|scripts/wait-ci.sh|scripts/wait-ci.py|scripts/tests/test_wait_ci.py|scripts/test-wait-ci.sh|scripts/ci-art-shards.sh|scripts/test-ci-art-shards.sh|scripts/warm-devbox.sh|scripts/test-release-plan.sh)
       need_script_tests=true
       ;;
-    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py|scripts/i18n/catalogues.tsv|scripts/tests/test_catalogue_i18n*.py)
+    scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py|scripts/i18n/publish_requests.py|scripts/i18n/catalogues.tsv|scripts/tests/test_catalogue_i18n*.py)
       need_catalogue_i18n=true
       need_script_tests=true
       ;;
-    docs/i18n/*)
+    docs/i18n/*|.github/workflows/catalogue-publisher.yml)
       need_catalogue_i18n=true
       ;;
     scripts/ci-failures.sh|scripts/ci-failures.py|scripts/tests/test_ci_failures.py)

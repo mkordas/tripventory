@@ -77,6 +77,39 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     fun `One Away handoff shows the held places and back restores the map`() = withFailureArtifact {
         val heldId = seedOneAwayNationalPark()
         openMissingWorldIconsOnMap()
+        // Establish a real non-top map offset before switching via the external hash.
+        val toolbar = page.locator("#explore-phone-toolbar")
+        // Frame the map toolbar as test setup; the handoff does not promise a
+        // particular inherited scroll offset before the external deep link.
+        toolbar.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(toolbar).isVisible()
+        val mapList = page.locator("#main-scroll-list")
+        val mapViewport = checkNotNull(mapList.boundingBox())
+        val toolbarAtTop = checkNotNull(toolbar.boundingBox())
+        assertTrue(toolbarAtTop.y >= mapViewport.y - 1.0 &&
+            toolbarAtTop.y + toolbarAtTop.height <= mapViewport.y + mapViewport.height,
+            "The phone toolbar must be fully visible before establishing a non-top map offset")
+        page.mouse().move(mapViewport.x + 12.0, mapViewport.y + mapViewport.height / 2.0)
+        page.mouse().wheel(0.0, mapViewport.height * 1.5)
+        var stableScrolledSince = 0L
+        page.waitForCondition {
+            val viewport = mapList.boundingBox()
+            val toolbarCount = toolbar.count()
+            if (viewport == null || toolbarCount > 1) {
+                stableScrolledSince = 0L
+                return@waitForCondition false
+            }
+            val bounds = if (toolbarCount == 1) toolbar.boundingBox() else null
+            val scrolled = bounds == null || bounds.y + bounds.height <= viewport.y + 1.0 ||
+                bounds.height < toolbarAtTop.height * 0.6
+            if (!scrolled) {
+                stableScrolledSince = 0L
+                false
+            } else {
+                if (stableScrolledSince == 0L) stableScrolledSince = System.nanoTime()
+                System.nanoTime() - stableScrolledSince >= 350_000_000L
+            }
+        }
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
             page.navigate("$webBaseUrl/#/explore/collections")
         }
@@ -94,12 +127,43 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Match the actual viewport continuously before issuing one pointer click.
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
-        // The map's retained scroll offset can leave the collection canvas below its
-        // semantic shelf even after the target reports stable coordinates. Start
-        // toward the shelf above World Sets with a real wheel in the list gutter.
-        val collectionsViewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        // A direct Collections hash intentionally brings the legacy section heading
+        // into view (normal tab entry opens the hub at the top). Wait for that real
+        // anchor to settle before any wheel input; otherwise its delayed bringIntoView
+        // can undo the user's scroll and move the click onto a different card.
+        val anchor = page.locator("#explore-section-collections")
+        val header = page.locator("#global-header")
+        var priorAnchorY: Double? = null
+        var stableAnchorSince = 0L
+        page.waitForCondition {
+            val viewport = mapList.boundingBox()
+            val bounds = if (anchor.count() == 1) anchor.boundingBox() else null
+            val headerBounds = if (header.count() == 1) header.boundingBox() else null
+            val bottom = viewport?.let { minOf(it.y + it.height, nav.y) }
+            // The legacy section label must actually be on screen, not just mounted
+            // in the accessibility tree. The top header must be out of view.
+            if (viewport == null || bounds == null || bottom == null || bounds.height <= 0.0 ||
+                bounds.y < viewport.y - 1.0 || bounds.y + bounds.height > bottom + 1.0 ||
+                (headerBounds != null && headerBounds.y + headerBounds.height > viewport.y + 1.0)
+            ) {
+                priorAnchorY = null
+                stableAnchorSince = 0L
+                false
+            } else {
+                if (priorAnchorY == null || kotlin.math.abs(requireNotNull(priorAnchorY) - bounds.y) >= 1.0) {
+                    priorAnchorY = bounds.y
+                    stableAnchorSince = System.nanoTime()
+                }
+                System.nanoTime() - stableAnchorSince >= 350_000_000L
+            }
+        }
+        // One Away lives above the legacy anchor. A real user scroll is needed;
+        // the bounded helper checks the resulting canvas position before clicking.
+        val collectionsViewport = checkNotNull(mapList.boundingBox())
         page.mouse().move(collectionsViewport.x + 12.0, collectionsViewport.y + collectionsViewport.height / 2.0)
         page.mouse().wheel(0.0, -collectionsViewport.height)
+        showOnMap.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        captureEvidence("explore-hunt-collections-phone")
         showOnMap.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore") }
         assertTrue(heldIds.none { page.url().contains(it) }, "Private hunt IDs must not enter the route")
@@ -110,8 +174,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         heldIds.forEach { id ->
             assertThat(page.locator("#explore-place-list [id^='explore-result-$id']")).hasCount(1)
         }
-        // The handoff can retain collection scroll offset. Frame the actual
-        // return control, not a crop that leaves its label outside the viewport.
+        // Frame the actual return control, not a crop that leaves its label outside the viewport.
         back.scrollComposeInMainList()
         val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         val backBounds = checkNotNull(back.boundingBox())

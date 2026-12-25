@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
+  "iata": "SLC",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Terminal (Concourses A & B)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-slc-wifi",
+      "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-slc-rail",
+      "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
+      "terminal": "main",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-slc-water-a15",
+      "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
+      "terminal": "main",
+      "gateOrLandmark": "Concourse A Gate A15 (and A6-A38) & Concourse B (B6-B44)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-slc-wifi",
+      "placeId": "p-slc-wifi",
+      "category": "WIFI",
+      "operator": "Salt Lake City Department of Airports",
+      "instructionKey": "slc.wifi.v1"
+    },
+    {
+      "id": "svc-slc-water-a15",
+      "placeId": "p-slc-water-a15",
+      "category": "WATER_REFILL",
+      "operator": "Salt Lake City International Airport",
+      "instructionKey": "slc.water.exact"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-slc-city-rail",
+      "origin": "p-slc-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "slc.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-slc-1",
+      "url": "https://slcairport.com/airport-services",
+      "publisher": "Salt Lake City Department of Airports",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-slc-2",
+      "url": "https://slcairport.com/parking-and-transportation/public-transportation/",
+      "publisher": "Salt Lake City Department of Airports",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-slc-water",
+      "url": "https://slcairport.com/airport-services",
+      "publisher": "Salt Lake City Department of Airports",
+      "locator": "Exact Concourse A & B water bottle filling stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-slc-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-slc-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-slc-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-slc-2"
+      ]
+    },
+    {
+      "subjectId": "svc-slc-water-a15",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-slc-water"
+      ]
+    }
+  ],
+  "copyEn": {
+    "slc.wifi.v1": "Free Wi-Fi is available in passenger areas at SLC.",
+    "slc.rail.city": "Direct rail or metro link connects SLC to the city rail network.",
+    "slc.water.exact": "Water bottle filling stations throughout Concourse A (e.g. Gate A15) and Concourse B (e.g. Gate B24)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

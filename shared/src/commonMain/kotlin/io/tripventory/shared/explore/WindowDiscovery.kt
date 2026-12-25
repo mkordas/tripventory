@@ -26,9 +26,9 @@ fun windowSide(course: Double?, bearing: Double, meters: Double): WindowSide {
 fun ExploreIndex.windowViews(
     origin: GeoPoint, course: Double?, speedMps: Double?, altitudeMeters: Double?, preferred: WindowSide?
 ): List<WindowView> {
-    val horizon = altitudeMeters?.takeIf { it.isFinite() && it > 0 }?.let {
-        sqrt(it * (2.0 * Geodesic.EARTH_RADIUS_M + it))
-    } ?: 45_000.0
+    val horizon = altitudeMeters?.takeIf { it.isFinite() && it > 0 }
+        ?.let(Geodesic::horizonMeters)
+        ?: 45_000.0
     val speed = speedMps?.takeIf { it in 30.0..380.0 }
     val heading = course?.takeIf { it in 0.0..360.0 }
     return within(origin, min(160_000.0, horizon + (speed ?: 0.0) * 600)).mapNotNull { hit ->
@@ -62,14 +62,8 @@ data class HorizonEvent(val rising: Boolean, val epochMs: Long, val bearing: Dou
 /** Next horizon crossings at a fixed coordinate. No network, assumed flight plan or device timezone. */
 fun horizonEvents(point: GeoPoint, now: Long, altitudeMeters: Double? = null): List<HorizonEvent> {
     if (!point.isValid) return emptyList()
-    val lat = point.lat * PI / 180
     val height = altitudeMeters?.takeIf { it in 0.0..20000.0 } ?: 0.0
-    val threshold = sin(-0.833 * PI / 180 - acos(Geodesic.EARTH_RADIUS_M / (Geodesic.EARTH_RADIUS_M + height)))
-    fun light(time: Long): Boolean {
-        val sun = FlightJourneyEngine.subsolarPoint(time)
-        val dec = sun.latitude * PI / 180
-        return sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos((sun.longitude - point.lon) * PI / 180) > threshold
-    }
+    fun light(time: Long): Boolean = isSunUp(point, time, height) == true
     val events = mutableListOf<HorizonEvent>()
     var before = light(now)
     for (step in 1..288) {

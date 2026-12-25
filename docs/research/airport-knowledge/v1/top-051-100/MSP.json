@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+  "iata": "MSP",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-msp-wifi",
+      "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-msp-rail",
+      "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-msp-water",
+      "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-msp-lounge",
+      "airportId": "3b91f2c8-2e59-34ca-979a-59d2e1031611",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-msp-wifi",
+      "placeId": "p-msp-wifi",
+      "category": "WIFI",
+      "operator": "Metropolitan Airports Commission",
+      "instructionKey": "msp.wifi.v1"
+    },
+    {
+      "id": "svc-msp-water",
+      "placeId": "p-msp-water",
+      "category": "WATER_REFILL",
+      "operator": "Metropolitan Airports Commission",
+      "instructionKey": "msp.water.v1"
+    },
+    {
+      "id": "svc-msp-lounge",
+      "placeId": "p-msp-lounge",
+      "category": "LOUNGE",
+      "operator": "Metropolitan Airports Commission",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "msp.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-msp-city-rail",
+      "origin": "p-msp-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "msp.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 25,
+          "direction": "MSP to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-msp-1",
+      "url": "https://www.mspairport.com/airport/service-amenities/wi-fi",
+      "publisher": "Metropolitan Airports Commission",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-msp-2",
+      "url": "https://www.mspairport.com/directions/ground-transportation/light-rail-transit",
+      "publisher": "Metropolitan Airports Commission",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-msp-3",
+      "url": "https://www.mspairport.com/airport/service-amenities",
+      "publisher": "Metropolitan Airports Commission",
+      "locator": "Official water refill information (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-msp-4",
+      "url": "https://www.mspairport.com/airport/msp-airport-lounges",
+      "publisher": "Metropolitan Airports Commission",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-msp-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-msp-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-msp-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-msp-2"
+      ]
+    },
+    {
+      "subjectId": "svc-msp-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-msp-3"
+      ]
+    },
+    {
+      "subjectId": "svc-msp-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-msp-4"
+      ]
+    }
+  ],
+  "copyEn": {
+    "msp.wifi.v1": "Free Wi-Fi is available in passenger areas at MSP.",
+    "msp.rail.city": "Direct rail link connects MSP to the city center (~25 min).",
+    "msp.water.v1": "Free drinking water bottle refill stations are available at MSP; exact gate locations vary.",
+    "msp.lounge.v1": "Pay-per-use lounge access is available at MSP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

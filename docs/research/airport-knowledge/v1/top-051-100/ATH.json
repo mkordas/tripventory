@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e79c4fee-3047-307b-bd7f-a87fa4b8a5db",
+  "iata": "ATH",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal",
+      "active": true
+    },
+    {
+      "id": "sat",
+      "name": "Satellite Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ath-wifi",
+      "airportId": "e79c4fee-3047-307b-bd7f-a87fa4b8a5db",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ath-rail",
+      "airportId": "e79c4fee-3047-307b-bd7f-a87fa4b8a5db",
+      "terminal": "main",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ath-wifi",
+      "placeId": "p-ath-wifi",
+      "category": "WIFI",
+      "operator": "Athens International Airport",
+      "instructionKey": "ath.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ath-city-rail",
+      "origin": "p-ath-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ath.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ath-1",
+      "url": "https://www.aia.gr/en/traveller/services-facilities-airport/wifi-and-internet-kiosks",
+      "publisher": "Athens International Airport",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ath-2",
+      "url": "https://www.aia.gr/en/traveller/transportation-airport/public-transportation-airport",
+      "publisher": "Athens International Airport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ath-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ath-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ath-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-ath-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ath.wifi.v1": "Free Wi-Fi is available in passenger areas at ATH.",
+    "ath.rail.city": "Direct rail or metro link connects ATH to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main",
+        "sat"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main",
+        "sat"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

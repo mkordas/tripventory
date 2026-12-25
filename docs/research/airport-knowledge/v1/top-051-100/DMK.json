@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7d00cc00-771b-32ad-b867-9e0c87d00f39",
+  "iata": "DMK",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (International)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (Domestic)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dmk-wifi",
+      "airportId": "7d00cc00-771b-32ad-b867-9e0c87d00f39",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dmk-rail",
+      "airportId": "7d00cc00-771b-32ad-b867-9e0c87d00f39",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dmk-lounge",
+      "airportId": "7d00cc00-771b-32ad-b867-9e0c87d00f39",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dmk-wifi",
+      "placeId": "p-dmk-wifi",
+      "category": "WIFI",
+      "operator": "Airports of Thailand (Don Mueang)",
+      "instructionKey": "dmk.wifi.v1"
+    },
+    {
+      "id": "svc-dmk-lounge",
+      "placeId": "p-dmk-lounge",
+      "category": "LOUNGE",
+      "operator": "Airports of Thailand (Don Mueang)",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "dmk.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-dmk-city-rail",
+      "origin": "p-dmk-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "dmk.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dmk-1",
+      "url": "https://donmueang.airportthai.co.th/service/airport-guide/detail/2025_Updated_Donmueang_Airport_Free_Wi-Fi_Access",
+      "publisher": "Airports of Thailand (Don Mueang)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-dmk-2",
+      "url": "https://donmueang.airportthai.co.th/service/airport-guide/detail/ArrivalProcedure_DMK",
+      "publisher": "Airports of Thailand (Don Mueang)",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-dmk-3",
+      "url": "https://donmueang.airportthai.co.th/service/facility/detail/322",
+      "publisher": "Airports of Thailand (Don Mueang)",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dmk-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dmk-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-dmk-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-dmk-2"
+      ]
+    },
+    {
+      "subjectId": "svc-dmk-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-dmk-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dmk.wifi.v1": "Free Wi-Fi is available in passenger areas at DMK.",
+    "dmk.rail.city": "Direct rail or metro link connects DMK to the city rail network.",
+    "dmk.lounge.v1": "Pay-per-use lounge access is available at DMK."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}
