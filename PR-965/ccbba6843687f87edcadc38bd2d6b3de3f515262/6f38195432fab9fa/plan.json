@@ -1,0 +1,16 @@
+{
+  "pr": 965,
+  "head": "ccbba6843687f87edcadc38bd2d6b3de3f515262",
+  "revision": "ccbba6843687f87edcadc38bd2d6b3de3f515262",
+  "spec": "editorial-motion-studio-wide, editorial-motion-studio-approved-wide",
+  "views": [
+    "editorial-motion-studio-wide",
+    "editorial-motion-studio-approved-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "editorial-motion-studio-wide": "desktop",
+    "editorial-motion-studio-approved-wide": "desktop"
+  },
+  "key": "6f38195432fab9fa"
+}
