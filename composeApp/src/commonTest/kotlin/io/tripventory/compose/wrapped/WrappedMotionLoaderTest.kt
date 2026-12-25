@@ -92,7 +92,8 @@ class WrappedMotionLoaderTest {
         assertEquals(setOf("sight", "trip"), selected.keys)
         val studio = loadWrappedInput(AchievementsDto(), cache, null)
         assertEquals(studio.trips.single().span, selected["trip"])
-        assertEquals(studio.places.single().span, selected["sight"])
+        assertEquals(2, studio.places.size) // Undated places remain in the lifetime deck.
+        assertEquals(studio.places.mapNotNull { it.span }.single(), selected["sight"])
         assertTrue(listOf(rows.first().copy(occurredOn = "2025-03-09")).selectableActivities(cache.journeyActivities()).isEmpty())
     }
 
