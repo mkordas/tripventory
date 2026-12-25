@@ -23,7 +23,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
     constraints {
-        val tomcatVersion = libs.versions.tomcat.embed.get()
+        val tomcatVersion = "11.0.29"
         for (module in listOf("core", "el", "websocket")) {
             implementation("org.apache.tomcat.embed:tomcat-embed-$module:$tomcatVersion") {
                 because("Keep embedded Tomcat aligned with the RewriteValve fix (Dependabot #14)")
