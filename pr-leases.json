@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:terminal-branch-cleanup": {
+      "owner": "dot-cleanup-tv833-1010-1313",
+      "expectedHead": "0a14dd044fff42c902dd1664c7af9505d616f7ae",
+      "baseHead": "0a14dd044fff42c902dd1664c7af9505d616f7ae",
+      "leaseUntil": "2026-12-25T12:16:21.689Z"
+    }
+  }
 }
