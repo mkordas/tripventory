@@ -813,22 +813,16 @@ internal fun AppRouteHost(
                             toolbar = { primaryAction ->
                                 androidx.compose.runtime.key(accountNamespace) {
                                     RoadTripGpxImportPanel(
-                                        api = activeRoadTripApi,
-                                        travelDataApi = activeTravelDataApi,
-                                        strings = strings,
+                                        api = activeRoadTripApi, travelDataApi = activeTravelDataApi, strings = strings,
                                         onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
                                         onLandmarksSaved = {
                                             overviewVisitRevision++
                                             readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                             controller.launchLoads(reloadsAfterFlightChange())
                                         },
-                                        flightApi = activeFlightApi,
-                                        airports = airportsByIata,
-                                        onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-                                        onOpenLogbook = { navigate(AppRoute.Logbook) },
-                                        accountNamespace = accountNamespace,
-                                        funnelTelemetry = funnelTelemetry,
-                                        primaryAction = primaryAction
+                                        flightApi = activeFlightApi, airports = airportsByIata,
+                                        onOpenEntity = { navigate(AppRoute.EntityCard(it)) }, onOpenLogbook = { navigate(AppRoute.Logbook) },
+                                        accountNamespace = accountNamespace, funnelTelemetry = funnelTelemetry, primaryAction = primaryAction
                                     )
                                 }
                             },
