@@ -38,7 +38,6 @@ internal data class EarthSightFrame(
  */
 internal object EarthSightFraming {
     private const val PADDING_FRACTION = 0.12
-    private const val POINT_DETAIL_ZOOM = 14.0
     private const val EPSILON = 1e-9
 
     fun fit(
@@ -68,7 +67,7 @@ internal object EarthSightFraming {
             if (!geometry.point.isValid) return null
             return EarthSightFrame(
                 center = geometry.point.normalized(),
-                zoom = POINT_DETAIL_ZOOM.coerceAtMost(maxZoom),
+                zoom = MapCameraState.SINGLE_POINT_FIT_ZOOM.coerceAtMost(maxZoom),
             )
         }
 
@@ -90,7 +89,7 @@ internal object EarthSightFraming {
         val centerLon = Geodesic.normalizeLon(bounds.west + lonSpan * 0.5)
 
         val targetZoom = if (lonSpan < EPSILON && ySpan < EPSILON) {
-            POINT_DETAIL_ZOOM
+            MapCameraState.SINGLE_POINT_FIT_ZOOM
         } else {
             val zoomX = if (lonSpan > EPSILON) {
                 log2((availableWidth / (MapCameraState.TILE_SIZE_DP * renderDensity)) * (360.0 / lonSpan))
@@ -123,7 +122,12 @@ internal object EarthSightFraming {
     }
 
     private fun isValidPolygon(rings: List<List<GeoPoint>>): Boolean =
-        rings.isNotEmpty() && rings.all { ring -> ring.size >= 3 && ring.all { it.isValid } }
+        rings.isNotEmpty() && rings.all { ring ->
+            ring.size >= 3 && ring.all { it.isValid } && hasThreeDistinctPositions(ring)
+        }
+
+    private fun hasThreeDistinctPositions(ring: List<GeoPoint>): Boolean =
+        ring.map { GeoPoint(it.lat, Geodesic.normalizeLonHalfOpen(it.lon)) }.distinct().size >= 3
 
     private fun longitudeSpan(bounds: GeoBounds): Double =
         if (bounds.west <= bounds.east) {
@@ -146,6 +150,7 @@ internal fun MapCameraState.frameEarthSight(
         safeInsets = safeInsets,
         sourceMaxZoom = sourceMaxZoom,
     ) ?: return null
+    if (frame.zoom < minimumZoom) return null
     moveTo(frame.center, frame.zoom)
     return frame
 }

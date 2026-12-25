@@ -381,7 +381,7 @@ class MapCameraState(
         const val DEFAULT_ZOOM: Double = 2.0
         const val TILE_SIZE_DP: Double = 256.0
         const val DEFAULT_ANIMATION_MS: Int = 260
-        private const val SINGLE_POINT_FIT_ZOOM: Double = 14.0
+        internal const val SINGLE_POINT_FIT_ZOOM: Double = 14.0
         private const val WHEEL_ZOOM_STEP: Double = 0.35
         private const val KEYBOARD_ZOOM_STEP: Double = 1.0
         private const val KEYBOARD_PAN_FRACTION: Float = 0.2f

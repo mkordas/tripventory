@@ -114,6 +114,9 @@ class EarthSightFrameTest {
             EarthSightGeometry.Point(GeoPoint(91.0, 0.0)),
             EarthSightGeometry.Bounds(GeoBounds(south = 44.0, west = -111.0, north = 43.0, east = -109.0)),
             EarthSightGeometry.Polygon(listOf(listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 1.0)))),
+            EarthSightGeometry.Polygon(
+                listOf(listOf(GeoPoint(12.0, 34.0), GeoPoint(12.0, 34.0), GeoPoint(12.0, 34.0)))
+            ),
         )
         invalid.forEach { geometry ->
             val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
@@ -124,5 +127,20 @@ class EarthSightFrameTest {
             assertEquals(GeoPoint(10.0, 20.0), camera.center)
             assertEquals(3.0, camera.zoom)
         }
+    }
+
+    @Test
+    fun `embedded map rejects frames below its minimum zoom without changing the camera`() {
+        val camera = MapCameraState(
+            center = GeoPoint(10.0, 20.0),
+            zoom = 3.0,
+            preventRepeatedWorld = true,
+        ).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        assertNull(camera.frameEarthSight(EarthSightGeometry.Point(GeoPoint(12.0, 34.0)), sourceMaxZoom = 1.5))
+        assertEquals(GeoPoint(10.0, 20.0), camera.center)
+        assertEquals(3.0, camera.zoom)
     }
 }
