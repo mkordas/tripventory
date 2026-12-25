@@ -522,13 +522,7 @@ fun App(
     } else {
         selectedDestination
     }
-    // A same-destination content transition must discard the previous list's anchor
-    // and any active fling. Requesting a scroll on the old LazyListState before
-    // the new route is measured can preserve its item key/offset instead.
-    var destinationScrollGeneration by remember(accountNamespace) { mutableIntStateOf(0) }
-    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(
-        scrollDestination, destinationScrollGeneration, saver = LazyListState.Saver,
-    ) { LazyListState() }
+    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(scrollDestination, saver = LazyListState.Saver) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val mainListState = when {
@@ -542,8 +536,12 @@ fun App(
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
         }
-        if (shouldResetSharedDestinationScroll(route, target)) {
-            destinationScrollGeneration++
+        if (route.destination() == target.destination() && route != target &&
+            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+                ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
+                    (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
+        ) {
+            mainListState.requestScrollToItem(0)
         }
         logbookMemory.navigating(route, target)
         if (target !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
@@ -583,8 +581,10 @@ fun App(
                 if (route !is AppRoute.Settings && current is AppRoute.Settings) {
                     settingsOriginRoute = route
                 }
-                if (shouldResetSharedDestinationScroll(route, current)) {
-                    destinationScrollGeneration++
+                if (route.destination() == current.destination() &&
+                    (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
+                ) {
+                    mainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
