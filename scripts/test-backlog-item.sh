@@ -464,7 +464,7 @@ GIT
     ! grep -Eq -- '-X (POST|PATCH|PUT)|--method|pr create' "$tmp/refuse-gh"
     [[ "$("$real_git" rev-parse HEAD)" == "$head_before" ]]
     [[ -z "$("$real_git" status --porcelain)" ]]
-    (( $("$real_git" ls-remote --heads origin | wc -l) == 1 ))
+    [[ "$("$real_git" ls-remote --heads origin | wc -l)" -eq 1 ]]
     [[ ! -e docs/implementation/status/TV-900.md ]]
 )
 
