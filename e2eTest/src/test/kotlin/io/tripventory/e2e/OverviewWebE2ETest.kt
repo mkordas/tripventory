@@ -806,7 +806,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
@@ -858,7 +859,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
