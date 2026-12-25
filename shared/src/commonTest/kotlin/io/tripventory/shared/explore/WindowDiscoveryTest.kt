@@ -16,7 +16,7 @@ class WindowDiscoveryTest {
             place.copy(id = "east", lat = 0.0, lon = -179.95)
         ))
         fun sights(side: WindowSide?) = index.windowViews(GeoPoint(0.0, 179.95), 0.0, 220.0, 10000.0, side)
-        assertEquals(2, sights(null).size)
+        assertEquals(listOf("east", "west"), sights(null).map { it.place.id })
         assertEquals("west", sights(WindowSide.LEFT).single().place.id)
         assertEquals("east", sights(WindowSide.RIGHT).single().place.id)
     }
@@ -32,10 +32,56 @@ class WindowDiscoveryTest {
     }
 
     @Test
+    fun finalLiveWindowBoundaries() {
+        val place = syntheticCatalogue(42, 1).first()
+        val natural = place.copy(
+            id = "natural",
+            lat = 0.0,
+            lon = 0.5391,
+            unescoKind = UnescoKind.NATURAL,
+        )
+        val index = ExploreIndex(listOf(natural))
+        val origin = GeoPoint(0.0, 0.0)
+
+        assertEquals(WindowSide.BELOW, windowSide(90.0, 0.0, 1_499.9))
+        assertEquals(WindowSide.LEFT, windowSide(90.0, 0.0, 1_500.0))
+
+        val atBoundary = index.windowViews(origin, 90.0, 100.0, 10_000.0, null).single()
+        assertEquals(WindowSide.AHEAD, atBoundary.side)
+        assertEquals(600, atBoundary.secondsToClosest)
+
+        val pastBoundary = ExploreIndex(listOf(natural.copy(id = "past-boundary", lon = 0.54)))
+            .windowViews(origin, 90.0, 100.0, 10_000.0, null)
+            .single()
+        assertEquals(WindowSide.AHEAD, pastBoundary.side)
+        assertEquals(null, pastBoundary.secondsToClosest)
+        assertTrue(pastBoundary.closestMeters > 59_000.0)
+
+        val withoutHeading = index.windowViews(origin, null, 100.0, 10_000.0, null).single()
+        assertEquals(WindowSide.UNKNOWN, withoutHeading.side)
+        assertEquals(null, withoutHeading.secondsToClosest)
+
+        val atCruise = index.windowViews(origin, 90.0, null, 10_000.0, null).single()
+        assertEquals(WindowSide.AHEAD, atCruise.side)
+        assertTrue(atCruise.closestMeters < 60_100.0)
+
+        val farNatural = ExploreIndex(
+            listOf(natural.copy(id = "far", lon = 0.7185))
+        )
+        assertTrue(farNatural.windowViews(origin, 90.0, null, null, null).isEmpty())
+        val farAtCruise = farNatural.windowViews(origin, 90.0, null, 10_000.0, null).single()
+        assertEquals(WindowSide.AHEAD, farAtCruise.side)
+        assertTrue(farAtCruise.closestMeters in 79_500.0..80_500.0)
+    }
+
+    @Test
     fun solarCrossingsAtEquatorAndMidnightSun() {
         val now = Instant.parse("2026-06-21T00:00:00Z").toEpochMilliseconds()
         val equator = horizonEvents(GeoPoint(0.0, 0.0), now)
         assertEquals(listOf(true, false), equator.map { it.rising })
+        val dateLine = horizonEvents(GeoPoint(0.0, 180.0), now)
+        assertEquals(listOf(true, false), dateLine.map { it.rising })
+        assertTrue(dateLine.first().epochMs < dateLine.last().epochMs)
         assertTrue(equator.first().epochMs - now in 5L * 3600000..7L * 3600000)
         assertTrue(horizonEvents(GeoPoint(80.0, 20.0), now).isEmpty())
         assertTrue(horizonEvents(GeoPoint(-80.0, 20.0), now).isEmpty())
