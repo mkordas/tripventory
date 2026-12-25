@@ -161,14 +161,14 @@ internal object EditorialMotionScriptBuilder {
                     nodes = buildList {
                         add(
                             MotionNode(
-                                id = "hookCard",
+                                id = "hook_card",
                                 content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 28), MotionColor.ACCENT),
                                 placement = MotionPlacement(width = 840, height = 280, x = 80, y = 260),
                             )
                         )
                         add(
                             MotionNode(
-                                id = "hookTitle",
+                                id = "hook_title",
                                 content = MotionNodeContent.Text(
                                     spans = listOf(MotionTextSpan.Editorial(safeHeadline, MotionTextStyle.HIGHLIGHT)),
                                     mandatory = true,
@@ -179,7 +179,7 @@ internal object EditorialMotionScriptBuilder {
                         if (safeSubtitle.isNotBlank()) {
                             add(
                                 MotionNode(
-                                    id = "hookSub",
+                                    id = "hook_sub",
                                     content = MotionNodeContent.Text(
                                         spans = listOf(MotionTextSpan.Editorial(safeSubtitle, MotionTextStyle.BODY)),
                                         mandatory = false,
@@ -208,14 +208,14 @@ internal object EditorialMotionScriptBuilder {
                     nodes = buildList {
                         add(
                             MotionNode(
-                                id = "endCard",
+                                id = "end_card",
                                 content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 24), MotionColor.NEUTRAL),
                                 placement = MotionPlacement(width = 840, height = 260, x = 80, y = 320),
                             )
                         )
                         add(
                             MotionNode(
-                                id = "endTitle",
+                                id = "end_title",
                                 content = MotionNodeContent.Text(
                                     spans = listOf(MotionTextSpan.Editorial(safeClosing, MotionTextStyle.EMPHASIS)),
                                     mandatory = true,
@@ -226,7 +226,7 @@ internal object EditorialMotionScriptBuilder {
                         if (creditLine.isNotBlank()) {
                             add(
                                 MotionNode(
-                                    id = "endCredit",
+                                    id = "end_credit",
                                     content = MotionNodeContent.Text(
                                         spans = listOf(MotionTextSpan.Editorial(creditLine, MotionTextStyle.BODY)),
                                         mandatory = true,
@@ -280,7 +280,7 @@ internal object EditorialMotionScriptBuilder {
             nodes = buildList {
                 add(
                     MotionNode(
-                        id = "f${index + 1}Card",
+                        id = "f${index + 1}_card",
                         content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 24), MotionColor.INFO),
                         placement = MotionPlacement(width = 840, height = 380, x = 80, y = 240),
                     )
@@ -288,7 +288,7 @@ internal object EditorialMotionScriptBuilder {
                 if (label.isNotBlank()) {
                     add(
                         MotionNode(
-                            id = "f${index + 1}Label",
+                            id = "f${index + 1}_label",
                             content = MotionNodeContent.Text(
                                 spans = listOf(MotionTextSpan.Editorial(label, MotionTextStyle.EMPHASIS)),
                                 mandatory = true,
@@ -299,7 +299,7 @@ internal object EditorialMotionScriptBuilder {
                 }
                 add(
                     MotionNode(
-                        id = "f${index + 1}Val",
+                        id = "f${index + 1}_val",
                         content = MotionNodeContent.Text(
                             spans = listOf(MotionTextSpan.Fact(fact.id, fact.kind, MotionTextStyle.HIGHLIGHT)),
                             mandatory = true,
@@ -311,7 +311,7 @@ internal object EditorialMotionScriptBuilder {
                 if (footer.isNotBlank()) {
                     add(
                         MotionNode(
-                            id = "f${index + 1}Meta",
+                            id = "f${index + 1}_meta",
                             content = MotionNodeContent.Text(
                                 spans = listOf(MotionTextSpan.Editorial(footer, MotionTextStyle.BODY)),
                                 mandatory = false,
