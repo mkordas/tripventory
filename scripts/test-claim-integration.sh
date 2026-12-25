@@ -21,7 +21,7 @@ git config user.name "Claim test"
 git config user.email "claim-test@example.invalid"
 git config commit.gpgsign false
 mkdir -p scripts docs/implementation/status "$tmp/bin"
-cp "$root/scripts/backlog-item.sh" scripts/
+cp "$root/scripts/backlog-item.sh" "$root/scripts/next-packet.py" scripts/
 printf '**Status:** PLANNED\n' >docs/implementation/status/TV-900.md
 cat >docs/implementation/NEXT_BACKLOG.md <<'EOF'
 ### TV-900 - Claim integration
@@ -67,6 +67,14 @@ EOF
 export CLAIM_REAL_GIT="$(command -v git)"
 cat >"$tmp/bin/git" <<'EOF'
 #!/usr/bin/env bash
+# Keep the real claim on the throwaway bare repo; emulate only the new
+# effective GitHub identity check, and only for this known fixture remote.
+if [[ "${1-}" == -C && "${2-}" == "$(cd "$CLAIM_TEST_DIR/work" && pwd -P)" &&
+      "${3-}" == remote && "${4-}" == get-url ]]; then
+  [[ "$("$CLAIM_REAL_GIT" -C "$2" config --get remote.origin.url)" == "$CLAIM_TEST_DIR/origin" ]] || exit 95
+  printf '%s\n' 'https://github.com/mkordas/tripventory.git'
+  exit 0
+fi
 case " $* " in
   *" commit "*" chore(workflow): claim "*)
     if [[ "${1-} ${2-} ${3-} ${4-}" != "-c maintenance.auto=false -c gc.auto=0" ]]; then

@@ -69,6 +69,20 @@ jobs:
       - name: Verify agent context digest is current
         if: ${{ !cancelled() }}
         run: bash scripts/check-digest.sh
+      - name: Validate country profile evidence and native font coverage
+        if: ${{ !cancelled() }}
+        env:
+          CHECK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "${CHECK_BASE_SHA:-missing}^{commit}" 2>/dev/null; then
+            # Initial/main push or unavailable base: validate rather than silently skip.
+            python3 scripts/country_profile/validate_country_profile_data.py
+            exit 0
+          fi
+          paths="$(git diff --name-only --no-renames "$CHECK_BASE_SHA" HEAD)"
+          if printf '%s\n' "$paths" | grep -E '^(backend/src/main/resources/catalogue/country-profile/|scripts/country_profile/|composeApp/src/commonMain/composeResources/font/cp_native_|composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryNativeFontCoverage\.kt$|composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license\.txt$|docs/legal/COUNTRY_NATIVE_FONTS|\.github/workflows/pr-checks\.yml$)' >/dev/null; then
+            python3 scripts/country_profile/validate_country_profile_data.py
+          fi
       - name: Observe privacy findings on the PR head
         if: ${{ github.event_name == 'pull_request' && !cancelled() }}
         env:

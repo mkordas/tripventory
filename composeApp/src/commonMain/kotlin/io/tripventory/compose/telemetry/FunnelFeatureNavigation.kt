@@ -1,0 +1,26 @@
+package io.tripventory.compose.telemetry
+
+import io.tripventory.compose.explore.ExploreSection
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.telemetry.FunnelEvent
+import io.tripventory.shared.telemetry.FunnelTelemetryController
+
+internal fun featureSurface(route: AppRoute): FunnelEvent? = when (route) {
+    is AppRoute.Explore -> when (ExploreSection.fromSegment(route.section)) {
+        ExploreSection.COLLECTIONS -> FunnelEvent.FEATURE_OPENED_SETS
+        ExploreSection.ALBUM -> null
+        else -> FunnelEvent.FEATURE_OPENED_EXPLORE
+    }
+    AppRoute.Flights -> FunnelEvent.FEATURE_OPENED_FLIGHTS
+    AppRoute.RoadTrips -> FunnelEvent.FEATURE_OPENED_ROAD_TRIPS
+    else -> null
+}
+
+/** Passive routing clears a completed entry when the underlying surface changes, but never emits an event. */
+internal fun FunnelTelemetryController.featureRouteChanged(from: AppRoute, to: AppRoute, explicit: Boolean) {
+    val previous = featureSurface(from)
+    val next = featureSurface(to)
+    if (previous == next) return
+    onFeatureSurfaceCleared()
+    if (explicit && next != null) onFeatureEntered(next)
+}

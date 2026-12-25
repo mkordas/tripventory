@@ -364,6 +364,7 @@ internal fun decodePendingMutations(raw: String, json: Json): List<PendingMutati
 
 sealed interface MutationSendResult {
     data object Applied : MutationSendResult
+    data object AppliedNewActualManualFlight : MutationSendResult
     data class Conflict(val message: String) : MutationSendResult
     data class RetryableFailure(val message: String) : MutationSendResult
     /** Not acceptable yet: this stream waits for a later sync while every other stream continues. */
@@ -377,7 +378,7 @@ fun interface MutationTransport {
 }
 
 /** [discarded] counts refused automatic receipts: their optimistic projection must be recomputed. */
-data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int, val discarded: Int = 0)
+data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int, val confirmedExplicitManualFlight: Boolean = false, val discarded: Int = 0)
 
 /**
  * Per-stream FIFO sync (see [MutationStream]). Inside a stream it stops at the first conflict or transient
@@ -387,7 +388,8 @@ data class SyncSummary(val applied: Int, val conflicts: Int, val remaining: Int,
 class OfflineSyncEngine(private val outbox: PendingMutationStore, private val transport: MutationTransport) {
     private val syncMutex = Mutex()
 
-    suspend fun syncOnce(): SyncSummary = syncMutex.withLock {
+    suspend fun syncOnce(explicitManualFlightId: String? = null): SyncSummary = syncMutex.withLock {
+        var confirmedExplicitManualFlight = false
         var applied = 0
         var conflicts = 0
         var discarded = 0
@@ -399,6 +401,13 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
             if (current.state == MutationState.CONFLICT) { blocked += stream; continue }
             when (val result = transport.send(current)) {
                 MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
+                MutationSendResult.AppliedNewActualManualFlight -> {
+                    outbox.remove(current.clientMutationId)
+                    applied++
+                    if (current.clientMutationId == explicitManualFlightId && current.mutationType == "FLIGHT_MANUAL_CREATE") {
+                        confirmedExplicitManualFlight = true
+                    }
+                }
                 is MutationSendResult.Conflict -> {
                     outbox.markConflict(current.clientMutationId, result.message)
                     conflicts++
@@ -409,6 +418,6 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 is MutationSendResult.RetryableFailure -> break
             }
         }
-        SyncSummary(applied, conflicts, outbox.pending().size, discarded)
+        SyncSummary(applied, conflicts, outbox.pending().size, confirmedExplicitManualFlight = confirmedExplicitManualFlight, discarded = discarded)
     }
 }
