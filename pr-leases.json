@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:records-focus-recovery": {
+      "owner": "dot-P0-records-0550",
+      "expectedHead": "f8be45c5c46542bc886c2f12b0245c87c8e9f510",
+      "baseHead": "f8be45c5c46542bc886c2f12b0245c87c8e9f510",
+      "leaseUntil": "2026-12-25T04:55:00.640Z"
+    }
+  }
 }
