@@ -70,7 +70,14 @@ object AtlasRings {
      */
     fun airportRing(
         catalogue: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, groundIds: Set<String>, complete: Boolean
-    ): AtlasRing {
+    ): AtlasRing = airportEvidence(catalogue, flights, groundIds, complete).ring
+
+    data class AirportEvidence(val ring: AtlasRing, val ids: Set<String>)
+
+    /** The detail list and the counter share one resolution, including ground-only and diverted visits. */
+    fun airportEvidence(
+        catalogue: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>, groundIds: Set<String>, complete: Boolean
+    ): AirportEvidence {
         val completed = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
         val byCode = catalogue.groupBy { it.iataCode.trim().uppercase() }
         val codes = completed.flatMap { listOf(it.originIata, it.actualDestinationIata ?: it.destinationIata) }
@@ -82,7 +89,9 @@ object AtlasRings {
         val ids = VisitedAirports.ids(uniqueCatalogue, completed, groundIds)
         val tier = catalogue.filter { it.geoEntityId in ids && !it.isVaulted }
             .mapNotNull { row -> RarityTier.entries.firstOrNull { it.name == row.rarityTier } }.maxOrNull()
-        return AtlasRing(AtlasRingDomain.AIRPORTS, ids.size.takeIf { exact }, null, tier, observed = completed.isNotEmpty() || groundIds.isNotEmpty())
+        val ring = AtlasRing(AtlasRingDomain.AIRPORTS, ids.size.takeIf { exact }, null, tier,
+            observed = completed.isNotEmpty() || groundIds.isNotEmpty())
+        return AirportEvidence(ring, ids)
     }
 
     /** True when at least one ring has something to show, so an empty history gets no emblem. */

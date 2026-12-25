@@ -7,6 +7,30 @@
     [
       "atlas-header-phone-dark",
       "mobile"
+    ],
+    [
+      "worldmark-card-wide-dark",
+      "desktop"
+    ],
+    [
+      "worldmark-airports-phone-dark",
+      "mobile"
+    ],
+    [
+      "worldmark-card-phone-dark",
+      "mobile"
+    ],
+    [
+      "worldmark-airport-detail-phone-dark",
+      "mobile"
+    ],
+    [
+      "worldmark-country-detail-phone-dark",
+      "mobile"
+    ],
+    [
+      "worldmark-sight-detail-phone-dark",
+      "mobile"
     ]
   ],
   "paths": [],

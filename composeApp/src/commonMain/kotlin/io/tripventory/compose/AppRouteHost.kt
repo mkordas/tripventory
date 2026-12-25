@@ -490,9 +490,11 @@ internal fun AppRouteHost(
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
                                         aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                        cataloguePending = airportCatalogueRefreshPending,
+                                        hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
                                         showLabel = expandedLayout,
-                                        onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                        onOpenEntity = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
                                     )
                                 }
                             }
