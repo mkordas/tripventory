@@ -22,6 +22,8 @@ internal data class EarthSightSafeInsets(
 internal sealed interface EarthSightGeometry {
     data class Point(val point: GeoPoint) : EarthSightGeometry
     data class Bounds(val bounds: GeoBounds) : EarthSightGeometry
+
+    /** The first ring is the outer shell; subsequent rings are holes. */
     data class Polygon(val rings: List<List<GeoPoint>>) : EarthSightGeometry
 }
 
@@ -177,13 +179,30 @@ internal object EarthSightFraming {
     }
 
     private fun isValidPolygon(rings: List<List<GeoPoint>>): Boolean =
-        rings.isNotEmpty() && rings.all { ring ->
-            ring.size >= 3 && ring.all { it.isValid } && hasValidTopology(ring)
-        }
+        rings.isNotEmpty() && rings.all { ring -> ring.size >= 3 && ring.all { it.isValid } } &&
+            hasValidPolygonTopology(rings)
 
-    private fun hasValidTopology(ring: List<GeoPoint>): Boolean {
-        val vertices = projectedRing(ring)
-        return vertices.size >= 3 && hasNonZeroArea(vertices) && !ringSelfIntersects(vertices)
+    private fun hasValidPolygonTopology(rings: List<List<GeoPoint>>): Boolean {
+        val projectedRings = projectedRings(rings)
+        if (projectedRings.any { ring ->
+                ring.size < 3 || !hasNonZeroArea(ring) || ringSelfIntersects(ring)
+            }
+        ) return false
+
+        val outer = projectedRings.first()
+        for (holeIndex in 1 until projectedRings.size) {
+            val hole = projectedRings[holeIndex]
+            if (hole.any { !containsPoint(outer, it) } || boundariesIntersect(outer, hole)) return false
+            for (previousHoleIndex in 1 until holeIndex) {
+                val previousHole = projectedRings[previousHoleIndex]
+                if (
+                    boundariesIntersect(hole, previousHole) ||
+                        containsPoint(hole, previousHole.first()) ||
+                        containsPoint(previousHole, hole.first())
+                ) return false
+            }
+        }
+        return true
     }
 
     private fun hasNonZeroArea(vertices: List<Pair<Double, Double>>): Boolean {
@@ -243,15 +262,64 @@ internal object EarthSightFraming {
             secondStartOrientation * secondEndOrientation <= 0.0
     }
 
+    private fun containsPoint(ring: List<Pair<Double, Double>>, point: Pair<Double, Double>): Boolean {
+        var inside = false
+        for (index in ring.indices) {
+            val start = ring[index]
+            val end = ring[(index + 1) % ring.size]
+            if ((start.second > point.second) != (end.second > point.second)) {
+                val intersectionX = start.first +
+                    (point.second - start.second) / (end.second - start.second) * (end.first - start.first)
+                if (intersectionX > point.first) inside = !inside
+            }
+        }
+        return inside
+    }
+
+    private fun boundariesIntersect(
+        first: List<Pair<Double, Double>>,
+        second: List<Pair<Double, Double>>,
+    ): Boolean {
+        for (firstIndex in first.indices) {
+            val firstStart = first[firstIndex]
+            val firstEnd = first[(firstIndex + 1) % first.size]
+            for (secondIndex in second.indices) {
+                val secondStart = second[secondIndex]
+                val secondEnd = second[(secondIndex + 1) % second.size]
+                if (segmentsIntersect(firstStart, firstEnd, secondStart, secondEnd)) return true
+            }
+        }
+        return false
+    }
+
     private fun projectedRing(ring: List<GeoPoint>): List<Pair<Double, Double>> {
-        val longitudes = unwrappedLongitudes(ring)
+        return projectedRingWithStart(ring, Geodesic.normalizeLon(ring.first().lon))
+    }
+
+    private fun projectedRingWithStart(ring: List<GeoPoint>, startLon: Double): List<Pair<Double, Double>> {
+        val longitudes = unwrappedLongitudes(ring, startLon)
         val latitudes = ring.map { MapCameraState.latToMercatorY(it.lat) }
         val vertices = longitudes.indices.map { index -> longitudes[index] to latitudes[index] }
         return if (vertices.size > 1 && vertices.first() == vertices.last()) vertices.dropLast(1) else vertices
     }
 
-    private fun unwrappedLongitudes(ring: List<GeoPoint>): List<Double> {
-        var previous = Geodesic.normalizeLon(ring.first().lon)
+    private fun projectedRings(rings: List<List<GeoPoint>>): List<List<Pair<Double, Double>>> {
+        val outer = projectedRing(rings.first())
+        val remaining = rings.drop(1).map { ring ->
+            val holeStart = Geodesic.normalizeLon(ring.first().lon)
+            val anchor = outer.minByOrNull { vertex ->
+                abs(MapCameraState.shortestLongitudeDelta(vertex.first, holeStart))
+            } ?: return emptyList()
+            projectedRingWithStart(ring, anchor.first)
+        }
+        return listOf(outer) + remaining
+    }
+
+    private fun unwrappedLongitudes(ring: List<GeoPoint>, startLon: Double): List<Double> {
+        var previous = startLon + MapCameraState.shortestLongitudeDelta(
+            startLon,
+            Geodesic.normalizeLon(ring.first().lon),
+        )
         val result = mutableListOf(previous)
         for (index in 1 until ring.size) {
             previous += MapCameraState.shortestLongitudeDelta(previous, ring[index].lon)

@@ -165,6 +165,37 @@ class EarthSightFrameTest {
     }
 
     @Test
+    fun `polygon with a contained hole frames all shell and hole vertices`() {
+        val shell = listOf(
+            GeoPoint(0.0, 0.0),
+            GeoPoint(0.0, 10.0),
+            GeoPoint(10.0, 10.0),
+            GeoPoint(10.0, 0.0),
+            GeoPoint(0.0, 0.0),
+        )
+        val hole = listOf(
+            GeoPoint(4.0, 4.0),
+            GeoPoint(4.0, 6.0),
+            GeoPoint(6.0, 6.0),
+            GeoPoint(6.0, 4.0),
+            GeoPoint(4.0, 4.0),
+        )
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(shell, hole)), insets)
+
+        assertTrue(frame != null, "polygon with a valid hole should frame")
+        (shell + hole).map(camera::project).forEach { point ->
+            assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
+            assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
+            assertTrue(point.y >= 48f + padding, "top safe padding violated: $point")
+            assertTrue(point.y <= 576f - padding, "bottom safe padding violated: $point")
+        }
+    }
+
+    @Test
     fun `invalid geometry never changes the camera`() {
         val invalid = listOf(
             EarthSightGeometry.Point(GeoPoint(91.0, 0.0)),
@@ -187,6 +218,24 @@ class EarthSightFrameTest {
                         GeoPoint(4.0, 0.0),
                         GeoPoint(0.0, 0.0),
                     )
+                )
+            ),
+            EarthSightGeometry.Polygon(
+                listOf(
+                    listOf(
+                        GeoPoint(0.0, 0.0),
+                        GeoPoint(0.0, 10.0),
+                        GeoPoint(10.0, 10.0),
+                        GeoPoint(10.0, 0.0),
+                        GeoPoint(0.0, 0.0),
+                    ),
+                    listOf(
+                        GeoPoint(20.0, 20.0),
+                        GeoPoint(20.0, 21.0),
+                        GeoPoint(21.0, 21.0),
+                        GeoPoint(21.0, 20.0),
+                        GeoPoint(20.0, 20.0),
+                    ),
                 )
             ),
         )
