@@ -5,8 +5,30 @@ import io.tripventory.shared.explore.Geodesic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.math.PI
+import kotlin.math.abs
 
 class PreviewPathTest {
+    @Test
+    fun antipodalAndNearAntipodalSeekFollowConnectedDeterministicArc() {
+        val origin = GeoPoint(0.0, 0.0)
+        for (destination in listOf(GeoPoint(0.0, 180.0), GeoPoint(0.0, 179.99996))) {
+            val path = PreviewPath(PreviewPathPart(listOf(origin, destination)))
+            val quarter = assertNotNull(path.seek(path.totalDistanceMeters / 4))
+            assertTrue(Geodesic.distanceMeters(quarter.point, GeoPoint(45.0, 0.0)) < 10.0)
+            assertTrue(abs(path.totalDistanceMeters - PI * Geodesic.EARTH_RADIUS_M) < 10.0)
+            val end = assertNotNull(path.seek(path.totalDistanceMeters))
+            assertEquals(destination, end.point)
+            val beforeEnd = assertNotNull(path.seek(path.totalDistanceMeters - 1.0))
+            assertTrue(Geodesic.distanceMeters(beforeEnd.point, destination) in 0.9..1.1)
+        }
+        // Outside the fallback threshold, retain the actual equatorial minor arc.
+        val ordinary = PreviewPath(PreviewPathPart(listOf(origin, GeoPoint(0.0, 179.9998))))
+        val quarter = assertNotNull(ordinary.seek(ordinary.totalDistanceMeters / 4))
+        assertTrue(Geodesic.distanceMeters(quarter.point, GeoPoint(0.0, 44.99995)) < 1.0)
+    }
+
     @Test
     fun repeatedSeeksReturnIdenticalPositions() {
         val path = PreviewPath(

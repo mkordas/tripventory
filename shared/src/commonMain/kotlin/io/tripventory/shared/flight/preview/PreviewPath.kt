@@ -13,7 +13,7 @@ data class PreviewPathPosition(
 
 /** One contiguous preview route part, seekable by exact cumulative great-circle metres. */
 class PreviewPath(private val part: PreviewPathPart) {
-    private val points = part.points
+    private val points = FlightJourneyEngine.resolveAmbiguousPreviewPath(part.points)
     private val segmentDistances = DoubleArray(points.lastIndex) {
         Geodesic.distanceMeters(points[it], points[it + 1])
     }

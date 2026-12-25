@@ -4,10 +4,12 @@ import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.test.assertNotNull
 
 class PreviewEncountersTest {
     private fun place(id: String, lon: Double): ExplorePlace = ExplorePlace(
@@ -26,6 +28,28 @@ class PreviewEncountersTest {
         componentPoints = emptyList(),
         autoVisit = AutoVisitMode.OFF,
     )
+
+    @Test
+    fun antipodalRenderAndEncounterGeometryUseTheSameArc() {
+        val start = GeoPoint(0.0, 0.0)
+        val sight = GeoPoint(45.0, 0.0)
+        val index = ExploreIndex(listOf(place("north", sight.lon).copy(lat = sight.lat), place("equator", 45.0)))
+        for (end in listOf(GeoPoint(0.0, 180.0), GeoPoint(0.0, 179.99996))) {
+            val part = PreviewPathPart(listOf(start, end))
+            val input = PreviewInput("SYNTHETIC", PreviewAirport("AAA", start), PreviewAirport("BBB", end), listOf(part), PreviewPathKind.GREAT_CIRCLE)
+            val encounter = PreviewEncounters(index).closestPasses(input).single()
+            assertEquals("north", encounter.pass.placeId)
+            assertEquals(0, encounter.pathPartIndex)
+            assertTrue(encounter.pass.isInterior)
+            assertTrue(encounter.pass.distanceMeters < 1.0)
+            val sought = assertNotNull(PreviewPath(part).seek(encounter.pass.distanceAlongMeters))
+            assertTrue(Geodesic.distanceMeters(sought.point, sight) < 1.0)
+        }
+        // Existing Explore along() does not opt into the new preview fallback.
+        assertTrue(index.along(listOf(start, GeoPoint(0.0, 180.0)), 130_000.0).isEmpty())
+        val ordinary = listOf(start, GeoPoint(0.0, 179.9998))
+        assertEquals("equator", index.passesAlong(ordinary, 130_000.0).single().placeId)
+    }
 
     @Test
     fun gapsAreNotBridgedAndEachPlaceHasOneClosestPass() {

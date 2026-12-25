@@ -557,7 +557,7 @@ class ExploreIndex(
      * The side offset is positive to the right of the local forward course.
      */
     fun passesAlong(path: List<GeoPoint>, halfWidthM: Double): List<PassHit> =
-        corridorPasses(path, halfWidthM, preferEarlierPass = true)
+        corridorPasses(FlightJourneyEngine.resolveAmbiguousPreviewPath(path), halfWidthM, preferEarlierPass = true)
 
     private fun corridorPasses(path: List<GeoPoint>, halfWidthM: Double, preferEarlierPass: Boolean): List<PassHit> {
         // Invalid fixes must not bridge two unrelated segments into a fabricated route.
@@ -578,10 +578,12 @@ class ExploreIndex(
             }
         }
 
-        val segmentDistances = DoubleArray(validPath.lastIndex) {
+        // Legacy along() only needs the original closest-point hit; avoid all
+        // route-relative distance and course calculations on that existing hot path.
+        val segmentDistances = DoubleArray(if (preferEarlierPass) validPath.lastIndex else 0) {
             Geodesic.distanceMeters(validPath[it], validPath[it + 1])
         }
-        val cumulativeDistances = DoubleArray(validPath.size)
+        val cumulativeDistances = DoubleArray(if (preferEarlierPass) validPath.size else 0)
         for (i in segmentDistances.indices) {
             cumulativeDistances[i + 1] = cumulativeDistances[i] + segmentDistances[i]
         }
@@ -602,7 +604,9 @@ class ExploreIndex(
                     val (closestOnSeg, dist) = Geodesic.closestPointOnSegment(pt, validPath[i], validPath[i + 1])
                     val tied = preferEarlierPass && abs(dist - bestDistance) <= 1e-6
                     if (dist < bestDistance || tied) {
-                        val along = cumulativeDistances[i] + Geodesic.distanceMeters(validPath[i], closestOnSeg)
+                        val along = if (preferEarlierPass) {
+                            cumulativeDistances[i] + Geodesic.distanceMeters(validPath[i], closestOnSeg)
+                        } else 0.0
                         if (!tied || along < bestAlong) {
                             bestDistance = dist
                             bestPoint = pt
@@ -617,14 +621,16 @@ class ExploreIndex(
             val matched = bestPoint
             val from = bestPathPoint
             if (matched == null || from == null || bestDistance > halfWidthM || bestSegmentIndex < 0) continue
-            val segmentIndex = bestSegmentIndex
             val distanceAlong = bestAlong
-            val course = localCourse(validPath, segmentDistances, segmentIndex, from)
             val bearing = Geodesic.initialBearingDegrees(from, matched)
-            val relative = FlightJourneyEngine.signedAngleDelta(course, bearing)
-            val total = cumulativeDistances.last()
-            val angularDistance = bestDistance / Geodesic.EARTH_RADIUS_M
-            val crossTrack = sin(angularDistance) * sin(relative * PI / 180.0)
+            val total = cumulativeDistances.lastOrNull() ?: 0.0
+            val offset = if (preferEarlierPass && total > 1e-6) {
+                val course = localCourse(validPath, segmentDistances, bestSegmentIndex, from)
+                val relative = FlightJourneyEngine.signedAngleDelta(course, bearing)
+                val angularDistance = bestDistance / Geodesic.EARTH_RADIUS_M
+                val crossTrack = sin(angularDistance) * sin(relative * PI / 180.0)
+                Geodesic.EARTH_RADIUS_M * asin(crossTrack.coerceIn(-1.0, 1.0))
+            } else 0.0
             hits.add(
                 PassHit(
                     placeId = entry.place.id,
@@ -632,9 +638,7 @@ class ExploreIndex(
                     initialBearingDegrees = bearing,
                     matchedPoint = matched,
                     distanceAlongMeters = distanceAlong,
-                    sideOffsetMeters = if (total <= 1e-6) 0.0 else {
-                        Geodesic.EARTH_RADIUS_M * asin(crossTrack.coerceIn(-1.0, 1.0))
-                    },
+                    sideOffsetMeters = offset,
                     isInterior = distanceAlong > 1e-6 && distanceAlong < total - 1e-6,
                 )
             )
