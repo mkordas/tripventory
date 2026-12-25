@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:native-exa-startup": {
+      "owner": "dot-root-exa-startup-1341",
+      "expectedHead": "07ff4f4883c7a593993238895d9f6770e3cae24c",
+      "baseHead": "07ff4f4883c7a593993238895d9f6770e3cae24c",
+      "leaseUntil": "2026-12-25T12:44:58.024Z"
+    }
+  }
 }
