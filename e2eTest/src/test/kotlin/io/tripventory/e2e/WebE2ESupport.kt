@@ -843,14 +843,26 @@ abstract class WebE2ESupport {
         Files.createDirectories(directory)
         val target = directory.resolve("$view.png")
         check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
+        val expectedViewport = requestedScreenshotViewports?.let {
+            checkNotNull(it[view]) { "Missing trusted viewport for $view" }
+        }
+        fun validateViewport() {
+            if (expectedViewport != null) {
+                val actual = page.viewportSize()
+                val scale = (page.evaluate("() => window.devicePixelRatio") as? Number)?.toDouble()
+                expectedViewport.requireMatches(view, actual?.width, actual?.height, scale)
+            }
+        }
         // Compose draws asynchronously. Flush the frame queue before taking the requested image.
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        validateViewport()
         if (stable) {
             // Compose draws animation on the canvas, not through CSS. Wait for identical
             // rendered frames rather than trusting DOM visibility or disabling CSS animations.
             var previous: ByteArray? = null
             var matches = 0
             page.waitForCondition {
+                validateViewport()
                 val frame = page.screenshot()
                 matches = if (previous?.contentEquals(frame) == true) matches + 1 else 0
                 previous = frame
