@@ -1,0 +1,34 @@
+{
+  "pr": 1016,
+  "head": "3fc06a2696157bc6bf9f91fd5793526bfaa18aee",
+  "revision": "3fc06a2696157bc6bf9f91fd5793526bfaa18aee",
+  "spec": "live-capture, signature-taj-mahal",
+  "views": [
+    "place-detail-here-now-phone",
+    "place-detail-here-now-wide",
+    "flight-detail-live-phone",
+    "signature-taj-mahal-search-dark",
+    "signature-explore-taj-mahal-map-dark",
+    "signature-explore-taj-mahal-map-phone-dark",
+    "signature-taj-mahal-ghost-detail-dark",
+    "signature-taj-mahal-inked-detail-dark",
+    "signature-taj-mahal-map-dark",
+    "signature-taj-mahal-phone-dark",
+    "signature-taj-mahal-detail-map-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-detail-here-now-phone": "mobile",
+    "place-detail-here-now-wide": "desktop",
+    "flight-detail-live-phone": "mobile",
+    "signature-taj-mahal-search-dark": "desktop",
+    "signature-explore-taj-mahal-map-dark": "desktop",
+    "signature-explore-taj-mahal-map-phone-dark": "mobile",
+    "signature-taj-mahal-ghost-detail-dark": "desktop",
+    "signature-taj-mahal-inked-detail-dark": "desktop",
+    "signature-taj-mahal-map-dark": "desktop",
+    "signature-taj-mahal-phone-dark": "mobile",
+    "signature-taj-mahal-detail-map-phone-dark": "mobile"
+  },
+  "key": "8530d715785c507c"
+}
