@@ -1,7 +1,7 @@
 {
   "pr": 913,
-  "head": "574eb4eb26a7859e669ed77712184a374142cef3",
-  "revision": "574eb4eb26a7859e669ed77712184a374142cef3",
+  "head": "aab5248d60c19b1f517b4a053756641fef9eb7dc",
+  "revision": "aab5248d60c19b1f517b4a053756641fef9eb7dc",
   "spec": "settings-privacy-phone, settings-privacy-wide, settings-privacy-metrics-phone, settings-privacy-metrics-wide, road-gpx-cancel-phone",
   "views": [
     "settings-privacy-phone",
@@ -18,5 +18,5 @@
     "settings-privacy-metrics-phone": "mobile",
     "settings-privacy-metrics-wide": "desktop"
   },
-  "key": "ae3a720ab169d486"
+  "key": "a9ce6c55bacb0a43"
 }
