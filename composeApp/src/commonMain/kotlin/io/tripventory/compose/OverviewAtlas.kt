@@ -98,23 +98,29 @@ internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) {
                 if (wide && !landscape) Row(Modifier.weight(1.65f).padding(end = 32.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     metrics.forEach { (key, count) -> metric(key, count) }
                 }
-                Box {
-                    AtlasButton(TripventoryIcons.Tune, strings.text(UiTextWorld.ATLAS_LAYERS), "atlas-layers") { open = true }
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                        AtlasLayer.entries.forEach { layer ->
-                            val enabled = layer !in controls.hidden
-                            DropdownMenuItem(
-                                text = { Text(strings.text(layer.label)) },
-                                leadingIcon = { Checkbox(enabled, onCheckedChange = null) },
-                                modifier = Modifier.testTag("atlas-layer-${layer.name}").semantics { selected = enabled },
-                                onClick = { controls.toggle(layer) }
-                            )
-                        }
-                    }
+                AtlasButton(TripventoryIcons.Tune, strings.text(UiTextWorld.ATLAS_LAYERS), "atlas-layers") {
+                    open = !open
                 }
                 AtlasButton(if (controls.full) Icons.Default.Close else TripventoryIcons.CenterFocusStrong,
                     strings.text(if (controls.full) UiTextWorld.COUNTRY_CLOSE else UiTextWorld.ATLAS_FULL),
                     "atlas-full") { focus.clearFocus(force = true); controls.full = !controls.full }
+            }
+            // Keep the switches in the map's layout tree. A separate popup breaks
+            // focus coordinate conversion on Wasm when a layer changes the canvas.
+            if (open) {
+                FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly) {
+                    AtlasLayer.entries.forEach { layer ->
+                        val enabled = layer !in controls.hidden
+                        TextButton(onClick = { controls.toggle(layer) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("atlas-layer-${layer.name}")
+                                .semantics { selected = enabled }) {
+                            Checkbox(enabled, onCheckedChange = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.text(layer.label))
+                        }
+                    }
+                }
             }
             if (!wide && !landscape) BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 12.dp)) {
                 val columns = if (maxWidth.value / LocalDensity.current.fontScale < 255) 2 else 3
