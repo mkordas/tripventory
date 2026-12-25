@@ -852,17 +852,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Stonehenge")
-        val row = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
-        row.waitFor()
-        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        // The curated sight and the catalogue entity share a name and can arrive in either order.
+        val id = "feb9e266-fcc5-88e6-e0a6-0403282e5f6e"
+        val row = page.locator("#explore-place-list #explore-result-$id")
+        assertThat(row).containsText("Stonehenge")
         row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
-        page.locator("#checkin-sheet").waitFor()
-        page.locator("#checkin-confirm").clickCompose()
+        assertThat(visit).isEnabled()
+        // The detail header reflows as the map and visit actions resolve.
+        visit.clickComposeInMainList(minimumStableMillis = 350)
+        assertThat(page.locator("#checkin-sheet")).containsText("Stonehenge")
+        page.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350)
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 
