@@ -72,9 +72,9 @@ curated:dubrovnik-old-town			MORNING		CONSISTENT	MAJOR_DETOUR				https://www.dub
 curated:dubrovnik-old-town					WEATHER_DEPENDENT					https://citywallsdubrovnik.hr/	2026-12-24	city-walls	EXTENDED_ROUTE
 curated:meteora					CONSISTENT	WORLD_JOURNEY				https://www.visitgreece.gr/en/routes/meteora-pilgrimage-between-heaven-and-earth	2026-12-24		
 curated:santorini-oia			GOLDEN_HOUR		CONSISTENT	MAJOR_DETOUR				https://santorini.gr/villagescpt/oia/	2026-12-24		
-curated:abu-simbel					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/	2026-12-24		
-curated:karnak-luxor					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/karnak/	2026-12-24		
-curated:valley-of-the-kings					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/valley-of-the-kings/	2026-12-24		
+curated:abu-simbel					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/abu-simbel/|https://www.egymonuments.com/locations/details/AbuSimbelTemple	2026-12-25		
+curated:karnak-luxor					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/karnak/|https://egymonuments.com/en/locations/details/KarnakTemple	2026-12-25		
+curated:valley-of-the-kings					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/valley-of-the-kings/|https://egymonuments.com/en/locations/details/ValleyOfKings|https://www.egymonuments.com/book-date/13	2026-12-25		
 curated:valley-of-the-kings					CONSISTENT					https://egymonuments.gov.eg/en/monuments/tomb-of-tutankhamun	2026-12-24	tutankhamun-tomb	SPECIAL_ACCESS
 curated:masada					CONSISTENT	MAJOR_DETOUR				https://en.parks.org.il/article/booking-visits-to-nature-parks-authority-sites/	2026-12-24		
 curated:masada			DAWN		WEATHER_DEPENDENT					https://en.parks.org.il/reserve-park/masada-national-park/	2026-12-24	snake-path	EXTENDED_ROUTE
