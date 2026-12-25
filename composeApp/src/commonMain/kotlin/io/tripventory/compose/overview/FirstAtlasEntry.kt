@@ -40,6 +40,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,9 +118,12 @@ internal fun FirstAtlasEntry(
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
     viewportHeight: Dp = 844.dp,
+    telemetryConsentSlot: @Composable () -> Unit = {},
+    onPresented: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalUiStrings.current
+    val currentPresented = rememberUpdatedState(onPresented)
     val scheme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
     var showManualSheet by remember { mutableStateOf(false) }
@@ -131,6 +137,9 @@ internal fun FirstAtlasEntry(
         modifier = modifier
             .fillMaxWidth()
             .testTag("first-atlas-entry")
+            .onGloballyPositioned { coordinates ->
+                if (coordinates.isAttached && !coordinates.boundsInWindow().isEmpty) currentPresented.value()
+            }
     ) {
         val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         val effectiveWidth = maxWidth.value / fontScale
@@ -310,6 +319,7 @@ internal fun FirstAtlasEntry(
                         color = scheme.onSurfaceVariant
                     )
                 }
+                telemetryConsentSlot()
             }
         }
 

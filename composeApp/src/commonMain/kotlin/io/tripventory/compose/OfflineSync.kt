@@ -63,16 +63,19 @@ class KtorOfflineMutationTransport(
                     } else value)
                 }
             }
-            val responseBody = withAccessTokenRetry(accessTokens) { token ->
+            val response = withAccessTokenRetry(accessTokens) { token ->
                 if (isAutomaticVisitMutation(mutation) && maySendAutomatic?.invoke(mutation) != true) throw AutomaticSendDeferred()
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
                     setBody(request)
-                }.bodyAsText()
+                }
             }
+            val responseBody = response.bodyAsText()
             onMutationApplied?.invoke(mutation, responseBody)
-            MutationSendResult.Applied
+            if (mutation.mutationType == "FLIGHT_MANUAL_CREATE" &&
+                response.headers["X-Tripventory-New-Actual-Flight"] == "true"
+            ) MutationSendResult.AppliedNewActualManualFlight else MutationSendResult.Applied
         } catch (_: AutomaticSendDeferred) {
             MutationSendResult.Deferred("Automatic visit consent update pending")
         } catch (error: ClientRequestException) {

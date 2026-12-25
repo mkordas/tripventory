@@ -4,6 +4,12 @@
 set -euo pipefail
 [[ "$BUNDLE_RUN" =~ ^[1-9][0-9]*$ && "$REVISION" =~ ^[0-9a-f]{40}$ ]]
 repo="$GITHUB_REPOSITORY"
+verify_bundle() {
+  python3 "$(dirname "$0")/pr-screenshots.py" verify-merge-bundle \
+    --repo "$repo" --pr "$PR" --head "$HEAD_SHA" --run "$BUNDLE_RUN" --revision "$REVISION" \
+    --dir "$RUNNER_TEMP/pr-screenshots" --digest "$PLAN_DIGEST"
+}
+verify_bundle
 root="$(mktemp -d "$RUNNER_TEMP/screenshot-bundle.XXXXXX")"
 gh run download "$BUNDLE_RUN" --repo "$repo" --name web-e2e-revision --dir "$root/identity"
 [[ -f "$root/identity/web-e2e-revision.txt" && "$(cat "$root/identity/web-e2e-revision.txt")" == "$REVISION" ]] || {
@@ -20,5 +26,6 @@ mapfile -t jars < <(find "$backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*
   echo "Incomplete or incompatible production bundle; falling back to HEAD."
   exit 1
 }
+verify_bundle
 printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$web" >> "$GITHUB_ENV"
 echo "Reusing exact merge bundle from run $BUNDLE_RUN."

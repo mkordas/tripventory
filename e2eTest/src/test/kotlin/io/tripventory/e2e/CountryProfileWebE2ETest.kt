@@ -1,0 +1,265 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
+class CountryProfileWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/country/ISL")
+        val screen = page.locator("#country-profile-screen")
+        assertThat(screen).isVisible()
+        assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(screen).containsText("4–14 days")
+        assertThat(page.locator("#cp-plan-cta")).hasCount(0)
+        assertThat(page.locator("#cp-tile-power")).containsText("230 V")
+        captureEvidence("country-profile-isl-phone")
+
+        val tabs = page.locator("#cp-tabs")
+        tabs.scrollComposeIntoView(bottomInset = 32.0)
+        val container = checkNotNull(tabs.boundingBox())
+        for (key in listOf("overview", "plan", "atlas", "my-story")) {
+            val tab = page.locator("#cp-tab-$key")
+            assertThat(tab).isVisible()
+            val bounds = checkNotNull(tab.boundingBox())
+            check(bounds.x >= container.x - 1 && bounds.x + bounds.width <= container.x + container.width + 1 && bounds.height >= 43.0) {
+                "Country navigation tab $key is clipped or too small"
+            }
+        }
+        page.locator("#cp-tab-plan").clickCompose()
+        assertThat(page.locator("#cp-tile-entry")).hasCount(0)
+        page.locator("#cp-tab-overview").clickCompose()
+        assertThat(page.locator("#cp-fx-card")).isVisible()
+        assertThat(page.locator("#cp-tile-entry")).containsText("Choose citizenship")
+        val water = page.locator("#cp-tile-water")
+        water.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
+        val close = page.locator("#cp-detail-close")
+        assertThat(close).isVisible()
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-detail")).hasCount(0)
+        val checklist = page.locator("#cp-checklist-toggle")
+        checklist.scrollComposeIntoView(bottomInset = 32.0)
+        checklist.clickCompose()
+        val entryCheck = page.locator("#cp-check-entry-docs")
+        entryCheck.scrollComposeIntoView(bottomInset = 32.0)
+        val before = entryCheck.getAttribute("aria-checked")
+        val response = page.waitForResponse({ it.url().endsWith("/checklist/entry-docs") && it.request().method() == "PUT" }) {
+            entryCheck.clickCompose()
+        }
+        check(response.ok()) { "Checklist save failed: ${response.status()}" }
+        val after = if (before == "true") "false" else "true"
+        assertThat(entryCheck).hasAttribute("aria-checked", after)
+        page.reload()
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        checklist.scrollComposeIntoView(bottomInset = 32.0)
+        checklist.clickCompose()
+        assertThat(page.locator("#cp-check-entry-docs")).hasAttribute("aria-checked", after)
+
+        page.locator("#cp-open-landing").scrollComposeIntoView(bottomInset = 32.0)
+        page.locator("#cp-open-landing").clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
+        page.waitForCondition { page.url().endsWith("#/country/ISL/landing") }
+        assertThat(page.locator("#cp-landing-view")).isVisible()
+        assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
+        assertThat(page.locator("#cp-tabs")).hasCount(0)
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
+        assertThat(page.locator("#cp-fx-card")).containsText("Divide by 30")
+        assertThat(page.locator("#cp-fx-card")).containsText("300 ISK ≈ 10 PLN")
+        captureEvidence("country-profile-landing-phone")
+        val fxToggle = page.locator("#cp-fx-card")
+        assertThat(fxToggle).hasAttribute("role", "button")
+        // Real activation establishes Compose focus; DOM .focus() alone does not.
+        fxToggle.clickCompose(requireWholeBounds = true)
+        assertThat(fxToggle).containsText("9.81 PLN")
+        page.locator("#cp-fx-card").scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-currency-phone")
+        page.keyboard().press("Space")
+        assertThat(page.locator("#cp-fx-input")).hasCount(0)
+        page.keyboard().press("Enter")
+        assertThat(page.locator("#cp-fx-input")).isVisible()
+        assertThat(fxToggle).containsText("9.81 PLN")
+        page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0)
+        page.locator("#cp-emergency-numbers").clickCompose()
+        assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
+        page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-emergency-phone")
+
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `Japan shows the local electrical supply and separate emergency services`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/country/JPN")
+        assertThat(page.locator("#country-profile-screen")).containsText("Japan")
+        assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(page.locator("#cp-tile-power")).containsText("100 V")
+        assertThat(page.locator("#cp-native-name")).hasText("日本")
+        assertThat(page.locator("#cp-decision-line")).containsText("Sights rated 9+: 2")
+        captureEvidence("country-profile-jpn-phone", stable = true)
+        val languages = page.locator("#cp-tile-languages")
+        languages.scrollComposeIntoView(bottomInset = 32.0)
+        languages.clickCompose(requireWholeBounds = true)
+        val languageDetail = page.locator("#cp-detail")
+        assertThat(languageDetail).containsText("こんにちは")
+        assertThat(languageDetail).containsText("助けてください")
+        captureEvidence("country-profile-jpn-native-phrase-phone", stable = true)
+        page.keyboard().press("Escape")
+        assertThat(languageDetail).hasCount(0)
+        val emergency = page.locator("#cp-emergency-numbers")
+        emergency.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(emergency).containsText("Police: 110")
+        assertThat(emergency).containsText("Ambulance: 119")
+        assertThat(emergency).containsText("Fire: 119")
+
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `citizenship enables conditional Dhaka advice only after saving`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/settings/personal-fit")
+        val traveller = page.locator("#traveller-settings-section")
+        assertThat(page.locator("#settings-fit-currency-usd")).hasCount(0)
+        assertThat(page.locator("#ts-field-currency")).containsText("Home currency")
+        val home = page.locator("#ts-field-home")
+        home.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
+        page.locator("#ts-home-POL").clickCompose(requireWholeBounds = true)
+        assertThat(home).containsText("Poland")
+        val citizenship = page.locator("#ts-field-passport")
+        citizenship.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(citizenship).containsText("Not set")
+        traveller.scrollComposeIntoView(bottomInset = 32.0)
+        captureEvidence("country-profile-settings-phone")
+        citizenship.clickCompose()
+        val polish = page.locator("#ts-passport-PL")
+        polish.scrollComposeIntoView(bottomInset = 32.0)
+        polish.clickCompose()
+        val save = page.locator("#ts-save")
+        save.scrollComposeIntoView(bottomInset = 32.0)
+        save.clickCompose()
+        assertThat(traveller).containsText("✓ Saved")
+        save.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-settings-saved-phone")
+
+        // Citizenship is explicitly selected before testing the conditional rule.
+        page.navigate("$webBaseUrl/#/country/BGD")
+        assertThat(page.locator("#country-profile-screen")).containsText("Bangladesh")
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
+        val entry = page.locator("#cp-tile-entry")
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(entry).containsText("Dhaka")
+        val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
+        val visaBounds = checkNotNull(entry.boundingBox())
+        check(kotlin.math.abs(clockBounds.height - visaBounds.height) < 1.0)
+        assertThat(page.locator("#country-entry-caveat")).hasCount(0)
+        val units = page.locator("#cp-measurement-units")
+        units.scrollComposeIntoView(bottomInset = 32.0)
+        val stripBounds = checkNotNull(units.boundingBox())
+        repeat(5) { index ->
+            val unit = page.locator("#cp-unit-$index")
+            assertThat(unit).isVisible()
+            val bounds = checkNotNull(unit.boundingBox())
+            check(bounds.x >= stripBounds.x - 1 && bounds.x + bounds.width <= stripBounds.x + stripBounds.width + 1) {
+                "Unit $index overflows the measurement strip"
+            }
+        }
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        captureEvidence("country-profile-bgd-entry-phone")
+        entry.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
+        assertThat(page.locator("#country-entry-caveat")).containsText("Dhaka")
+        val source = page.locator("#country-entry-official-source")
+        assertThat(source).isVisible()
+        source.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-bgd-detail-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `offline country arrival preserves the last saved non-PLN home currency`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/settings/personal-fit")
+        val traveller = page.locator("#traveller-settings-section")
+        val currency = page.locator("#ts-field-currency")
+        currency.scrollComposeIntoView(bottomInset = 32.0)
+        currency.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
+        val euro = page.locator("#ts-currency-EUR")
+        euro.scrollComposeIntoView(bottomInset = 32.0)
+        euro.clickCompose(requireWholeBounds = true)
+        assertThat(currency).containsText("EUR")
+        val save = page.locator("#ts-save")
+        save.scrollComposeIntoView(bottomInset = 32.0)
+        save.clickCompose()
+        assertThat(traveller).containsText("✓ Saved")
+        assertThat(page.locator("#settings-personal-fit-section")).containsText("Entry budget · EUR")
+
+        // Simulate unavailable authenticated settings and profile without touching
+        // the packaged public arrival resources or persisted local preferences.
+        val offlinePaths = listOf("/api/v1/settings/traveller", "/api/v1/countries/ISL/profile")
+        val expectedUrls = mutableListOf<String>()
+        val expectedConsole = "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        val consoleBeforeOffline = consoleErrors.count { it == expectedConsole }
+        val disconnectedConsoleUrls = mutableListOf<String>()
+        page.onConsoleMessage { message ->
+            if (message.type() == "error" && message.text() == expectedConsole) {
+                disconnectedConsoleUrls += message.location().replace(Regex(":\\d+:\\d+$"), "")
+            }
+        }
+        for (path in offlinePaths) {
+            page.route("**$path") { route ->
+                check(route.request().method() == "GET") { "Offline test must not intercept mutations" }
+                expectedUrls += route.request().url()
+                route.abort("internetdisconnected")
+            }
+        }
+        var offlineFxRequests = 0
+        page.route("**/api/v1/countries/fx/rates*") { route ->
+            offlineFxRequests += 1
+            if (route.request().method() == "GET") route.abort("internetdisconnected") else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/country/ISL/landing")
+        assertThat(page.locator("#cp-landing-view")).containsText("Offline · bundled data")
+        val fx = page.locator("#cp-fx-card")
+        assertThat(fx).containsText("ISK → EUR")
+        assertThat(fx).containsText("Rate unavailable")
+        assertThat(page.locator("#cp-fx-rule")).hasCount(0)
+        assertThat(page.locator("#cp-fx-input")).hasCount(0)
+        fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-offline-currency-phone")
+        check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
+
+        // These are deliberate failed GETs, not browser regressions. Require
+        // exact request diagnostics and console source URLs must match;
+        // never allow unrelated network, page or console failures.
+        page.waitForCondition {
+            offlinePaths.all { path -> expectedUrls.any { it.endsWith(path) } } &&
+                expectedUrls.groupingBy { it }.eachCount().all { (url, count) ->
+                    failedApiRequests.count { it == "GET $url: net::ERR_INTERNET_DISCONNECTED" } == count &&
+                        disconnectedConsoleUrls.count { it == url } == count
+                } &&
+                consoleErrors.count { it == expectedConsole } >= consoleBeforeOffline + expectedUrls.size
+        }
+        check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
+        for (url in expectedUrls) {
+            val failure = "GET $url: net::ERR_INTERNET_DISCONNECTED"
+            check(failedApiRequests.remove(failure)) { "Missing intentional request failure" }
+            val index = consoleErrors.indexOfLast { it == expectedConsole }
+            check(index >= 0) { "Missing intentional browser network error" }
+            consoleErrors.removeAt(index)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `country profile renders wide editorial split layout on desktop`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/country/ISL")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-score-value")).isVisible()
+        assertThat(page.locator("#cp-fx-card")).containsText("NBP")
+        captureEvidence("country-profile-isl-wide")
+    }
+}

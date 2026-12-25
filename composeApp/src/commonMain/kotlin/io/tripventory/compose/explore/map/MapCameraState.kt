@@ -359,21 +359,8 @@ class MapCameraState(
         }
     }
 
-    private fun clampCenterForViewport(point: GeoPoint, targetZoom: Double): GeoPoint {
-        val clamped = clampCenter(point)
-        val h = viewportSize.height
-        if (h <= 0) return clamped
-        val world = TILE_SIZE_DP * density.coerceAtLeast(0.5f).toDouble() * 2.0.pow(targetZoom)
-        val halfH = (h * 0.5) / world
-        val my = latToMercatorY(clamped.lat)
-        val clampedMy = if (halfH >= 0.5) {
-            0.5
-        } else {
-            my.coerceIn(halfH, 1.0 - halfH)
-        }
-        // Do not introduce round-trip projection drift when the input is already in bounds.
-        return if (clampedMy == my) clamped else GeoPoint(mercatorYToLat(clampedMy), clamped.lon)
-    }
+    private fun clampCenterForViewport(point: GeoPoint, targetZoom: Double): GeoPoint =
+        clampCenterForViewport(point, targetZoom, viewportSize.height, density)
 
     companion object {
         const val MIN_ZOOM: Double = 1.0
@@ -381,7 +368,7 @@ class MapCameraState(
         const val DEFAULT_ZOOM: Double = 2.0
         const val TILE_SIZE_DP: Double = 256.0
         const val DEFAULT_ANIMATION_MS: Int = 260
-        private const val SINGLE_POINT_FIT_ZOOM: Double = 14.0
+        internal const val SINGLE_POINT_FIT_ZOOM: Double = 14.0
         private const val WHEEL_ZOOM_STEP: Double = 0.35
         private const val KEYBOARD_ZOOM_STEP: Double = 1.0
         private const val KEYBOARD_PAN_FRACTION: Float = 0.2f
@@ -400,6 +387,28 @@ class MapCameraState(
             }
             val lon = if (point.lon.isFinite()) Geodesic.normalizeLon(point.lon) else 0.0
             return GeoPoint(lat, lon)
+        }
+
+        /** Pure camera constraint shared with sight framing; does not change camera state. */
+        internal fun clampCenterForViewport(
+            point: GeoPoint,
+            targetZoom: Double,
+            viewportHeightPx: Int,
+            density: Float,
+        ): GeoPoint {
+            val clamped = clampCenter(point)
+            val h = viewportHeightPx
+            if (h <= 0) return clamped
+            val world = TILE_SIZE_DP * density.coerceAtLeast(0.5f).toDouble() * 2.0.pow(targetZoom)
+            val halfH = (h * 0.5) / world
+            val my = latToMercatorY(clamped.lat)
+            val clampedMy = if (halfH >= 0.5) {
+                0.5
+            } else {
+                my.coerceIn(halfH, 1.0 - halfH)
+            }
+            // Do not introduce round-trip projection drift when the input is already in bounds.
+            return if (clampedMy == my) clamped else GeoPoint(mercatorYToLat(clampedMy), clamped.lon)
         }
 
         /** Shortest signed longitude delta in `[-180.0, 180.0]` from [fromLon] to [toLon]. */

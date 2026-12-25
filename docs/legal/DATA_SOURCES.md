@@ -117,6 +117,14 @@ These sources are not named in catalogue headers but are included in the registe
 - **Attribution:** Inter font by Rasmus Andersson
 - **Where shown:** Bundled UI typography; full licence text in `docs/legal/INTER_FONT_LICENSE.txt`.
 
+### `country_native_fonts`
+
+- **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL).
+- **URLs:** https://github.com/googlei18n/noto-fonts and https://github.com/notofonts/noto-cjk.
+- **Attribution:** Google Inc., Google LLC, Google Corporation; actual CJK font metadata credits © 2014-2021 Adobe (http://www.adobe.com/). Exact per-font copyright notices, source version/hash and subset hashes are recorded in `COUNTRY_NATIVE_FONTS.json`.
+- **Where shown:** Country Profile native names/specimens/phrases; bundled `files/legal/country_native_fonts_license.txt` and `docs/legal/COUNTRY_NATIVE_FONTS_LICENSE.txt` carry the complete OFL and exact notices. Subsets have renamed families, use only static corpus glyphs, and are loaded on demand, not downloaded from an external provider.
+- **Reproduction:** `python3 scripts/country_profile/build_native_fonts.py --check` with the documented pinned local Noto source files, fontTools 4.61.1 and HarfBuzz; normal CI checks the emitted asset hashes and complete corpus without installing fontTools.
+
 ## Maintenance
 
 - When a catalogue header names a new upstream source, add a register row, a `### \`id\`` section here, and rows in `data-source-header-refs.tsv`, then run `python3 scripts/check-data-sources.py`.

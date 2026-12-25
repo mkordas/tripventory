@@ -38,10 +38,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -350,6 +352,15 @@ internal fun ExploreMapScreen(
         }
     }
 
+    // The native editor and its logical text/selection state move between the
+    // three responsive toolbar layouts instead of recreating an HTML input.
+    val currentSearchField by rememberUpdatedState(searchField)
+    val movableSearchField = remember {
+        movableContentOf<Modifier, Boolean, Boolean> { modifier, compact, shortHint ->
+            currentSearchField(modifier, compact, shortHint)
+        }
+    }
+
     val activeFilterCount = listOf(
         uiState.query.filter.status != io.tripventory.shared.explore.ExploreStatusFilter.ALL,
         uiState.query.filter.unescoKinds.isNotEmpty(),
@@ -524,7 +535,7 @@ internal fun ExploreMapScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    searchField(Modifier.weight(1f), true, shortSearchHint)
+                    movableSearchField(Modifier.weight(1f), true, shortSearchHint)
                     AroundMeLensChip(
                         selected = aroundMeSession != null,
                         compact = true,
@@ -553,7 +564,7 @@ internal fun ExploreMapScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    searchField(Modifier.weight(1f), false, false)
+                    movableSearchField(Modifier.weight(1f), false, false)
                     toolbarChips(false)
                 }
             } else {
@@ -566,7 +577,7 @@ internal fun ExploreMapScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        searchField(Modifier.weight(1f), true, shortSearchHint)
+                        movableSearchField(Modifier.weight(1f), true, shortSearchHint)
                         lensActions(true)
                     }
                     FlowRow(

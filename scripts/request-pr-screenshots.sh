@@ -82,13 +82,19 @@ selection_key="$(jq -cS 'del(.key, .merge)' "$dir/plan.json" | sha256sum | cut -
 [[ "$selection_key" =~ ^[0-9a-f]{64}$ ]]
 # An automatic duplicate must not invalidate published evidence or supersede an
 # active renderer for the same immutable selection. Explicit commands and manual
-# dispatch remain an intentional refresh; failed/unknown runs remain retryable.
+# dispatch remain an intentional refresh. An edited body with the same failed
+# selection is not a request to repeat that failure; other failed/unknown runs
+# remain retryable.
 if [[ "$GITHUB_EVENT_NAME" == pull_request_target && -n "$existing" ]]; then
   previous="$(jq -er .body <<<"$existing")"
   if [[ "$previous" == *"### UI evidence · PR #$pr · $head"$'\n'* &&
         "$previous" == *"<!-- pr-screenshot-selection: $selection_key -->"* ]]; then
     if [[ "$previous" == *'**Status: Published**'* || "$previous" == *'**Status: No screenshots**'* ]]; then
       echo "Current selection already published; no automatic refresh."
+      exit 0
+    fi
+    if [[ "$action" == edited && "$previous" == *$'\n'"<!-- pr-screenshot-refresh -->"$'\n'"**Status: Failed** · Screenshot refresh failed."* ]]; then
+      echo "Current selection already failed; body-only edit does not retry. Use an explicit screenshot request or push a fix."
       exit 0
     fi
     prior_run="$(sed -nE 's/^<!-- pr-screenshot-run: ([0-9]+) -->$/\1/p' <<<"$previous")"

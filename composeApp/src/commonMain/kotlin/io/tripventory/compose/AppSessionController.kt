@@ -437,12 +437,13 @@ internal class AppSessionController(
         updateBriefingAccess()
     }
 
-    suspend fun performOfflineSync() {
-        val summary = syncOffline()
+    suspend fun performOfflineSync(explicitManualFlightId: String? = null): SyncSummary {
+        val summary = if (explicitManualFlightId == null) syncOffline() else offlineSync.syncOnce(explicitManualFlightId)
         refreshPendingMutations()
         if (summary.applied > 0 || summary.conflicts > 0 || summary.discarded > 0) onOfflineSynced()
         _syncMessage.value = syncMessage(summary).render(strings())
         runLoads(reloadsAfterSync(summary))
+        return summary
     }
 
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {

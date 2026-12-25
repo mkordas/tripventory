@@ -163,7 +163,7 @@ class SyncMutationService(
      * blocks on the unique row and then receives the first committed response, not a second write.
      */
     @Transactional
-    fun apply(userId: UUID, command: SyncMutationCommand): JsonNode {
+    fun apply(userId: UUID, command: SyncMutationCommand, onNewActualManualFlight: () -> Unit = {}): JsonNode {
         require(
             command.mutationType in setOf(
                 "FLIGHT_SELECT",
@@ -214,6 +214,7 @@ class SyncMutationService(
             return objectMapper.readTree(reserved.third)
         }
 
+        var newActualManualFlight = false
         val (response, activityId) = when (command.mutationType) {
             "FLIGHT_SELECT" -> {
                 val providerCode = command.providerCode ?: throw IllegalArgumentException("providerCode is required for flight selection")
@@ -224,6 +225,7 @@ class SyncMutationService(
             "FLIGHT_MANUAL_CREATE" -> {
                 val body = command.manualFlight ?: throw IllegalArgumentException("manualFlight is required for a manual flight")
                 val saved = manualFlights.create(userId, body.toCommand(command.clientMutationId))
+                newActualManualFlight = saved.created && saved.status.name == "COMPLETED"
                 mapOf("id" to saved.id, "status" to saved.status.name, "flightNumber" to saved.flightNumber) to saved.id
             }
             "FLIGHT_MANUAL_CORRECTION" -> {
@@ -343,6 +345,8 @@ class SyncMutationService(
         val storedResponse = if (response is WantMutationResultDto) mapOf("intentRevision" to response.intentRevision) else response
         val json = objectMapper.writeValueAsString(storedResponse)
         jdbc.update("UPDATE sync_mutation SET activity_id = ?, response_body = ?::jsonb WHERE id = ?", activityId, json, reserved.first)
+        // A fresh transaction-only acknowledgement is not part of the stored idempotent response.
+        if (newActualManualFlight) onNewActualManualFlight()
         return objectMapper.readTree(if (response is WantMutationResultDto) objectMapper.writeValueAsString(response) else json)
     }
 }
