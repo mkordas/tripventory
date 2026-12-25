@@ -1,0 +1,45 @@
+{
+  "pr": 1000,
+  "head": "1fa4e3fb98401fa5fa943ba4b2830655811b6d33",
+  "revision": "1fa4e3fb98401fa5fa943ba4b2830655811b6d33",
+  "spec": "auto",
+  "views": [
+    "flight-marks-wide",
+    "flight-marks-phone",
+    "flight-after-wide",
+    "flight-after-phone",
+    "flight-map-globe",
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "airport-local-time-wide",
+    "airport-local-time-phone",
+    "airport-card-wide",
+    "airport-card-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppSessionController.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightActualEditor.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightSearchUi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightZoneClocks.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextAviation.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteViewport.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "airport-local-time-wide": "desktop",
+    "airport-local-time-phone": "mobile",
+    "flight-marks-wide": "desktop",
+    "flight-marks-phone": "mobile",
+    "flight-after-wide": "desktop",
+    "flight-after-phone": "mobile",
+    "flight-map-globe": "desktop"
+  },
+  "key": "9d41de9a34a3c054"
+}
