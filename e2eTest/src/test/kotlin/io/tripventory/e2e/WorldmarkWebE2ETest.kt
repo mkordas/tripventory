@@ -41,6 +41,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `browser Back restores both scroll offsets in a long sights list`() = withFailureArtifact {
         val sights = seedSights(12).map { it.asJsonObject }.sortedBy { it["name"].asString.lowercase() }
         page.setViewportSize(390, 670)
