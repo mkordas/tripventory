@@ -81,6 +81,7 @@ import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.editorial.EditorialMotionStudioPanel
+import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
@@ -108,6 +109,8 @@ internal fun WrappedStudioScreen(
     input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null,
     placeCatalogue: PlaceOfflineCatalogue? = null,
     accountNamespace: String = "local",
+    exportEnvironment: WrappedMotionExportEnvironment? = null,
+    hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -317,6 +320,10 @@ internal fun WrappedStudioScreen(
                     preferences = videoPreferences,
                     onPreferencesChange = { videoPreferences = it },
                     settings = { PeriodAndFormat() },
+                    accountNamespace = accountNamespace,
+                    exportEnvironment = exportEnvironment,
+                    hostExportController = hostExportController,
+                    saveExportFile = saveFile,
                 )
             } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))

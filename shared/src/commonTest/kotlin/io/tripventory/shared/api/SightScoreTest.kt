@@ -1,5 +1,6 @@
 package io.tripventory.shared.api
 
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -10,10 +11,21 @@ class SightScoreTest {
 
     @Test
     fun supportedMethodologyLabels() {
-        assertEquals("0.3", SightScoreMethodology.DEFAULT)
+        assertEquals("0.4", SightScoreMethodology.DEFAULT)
+        assertEquals("0.3", score.methodology)
         assertEquals(setOf("0.3", "0.4"), SightScoreMethodology.SUPPORTED)
-        score.copy(methodology = "0.4")
+        assertEquals("0.3", score.copy(methodology = "0.3").methodology)
         assertFailsWith<IllegalArgumentException> { score.copy(methodology = "0.2") }
+    }
+
+    @Test
+    fun omittedLegacyMethodologyAndExplicitCurrentMethodologyRoundTrip() {
+        val legacy = """{"wow":1000,"uniqueness":900,"significance":800,"atmosphere":700,"experience":600,"rationale":"Editorial fixture","source":"catalogue:test","status":"REVIEWED"}"""
+        val cached = Json.decodeFromString(SightScore.serializer(), legacy)
+        assertEquals("0.3", cached.methodology)
+        val current = cached.copy(methodology = SightScoreMethodology.DEFAULT)
+        val encoded = Json.encodeToString(SightScore.serializer(), current)
+        assertEquals("0.4", Json.decodeFromString(SightScore.serializer(), encoded).methodology)
     }
 
     @Test

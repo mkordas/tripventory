@@ -1,1 +1,5 @@
 * text=auto eol=lf
+
+# Trailing tabs delimit absent optional measurements and canonical (non-variant) rows, not stray whitespace.
+backend/src/main/resources/catalogue/experience-factors/top-001-060.tsv whitespace=-blank-at-eol
+backend/src/main/resources/catalogue/experience/top-001-060.tsv whitespace=-blank-at-eol

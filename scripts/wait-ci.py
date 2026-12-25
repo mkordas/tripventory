@@ -370,7 +370,7 @@ def show(code, lines, failed):
         print("\n".join(lines))
 
 
-def screenshot_publication(repo, number, expected, deadline):
+def screenshot_publication(repo, number, expected, deadline, required=()):
     """Read the trusted publication manifest, not pull_request workflow runs.
 
     The screenshot pipeline is pull_request_target/issue_comment/dispatch.
@@ -395,9 +395,13 @@ def screenshot_publication(repo, number, expected, deadline):
         if status == "ready":
             if result.returncode != 0 or data.get("previous") or not data.get("views"):
                 return "unavailable"
+        if required and status in {"ready", "incomplete", "none"}:
+            missing = sorted(set(required) - {v["id"] for v in data.get("views", [])})
+            if missing:
+                return "missing:" + ",".join(missing)
         if status in {"ready", "none", "incomplete", "failed", "pending", "stale", "legacy"}:
             return status
-    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, subprocess.SubprocessError):
         pass
     return "unavailable"
 
@@ -410,6 +414,8 @@ def wait(repo, opts):
     proofs = {}
     expected = getattr(opts, "expect_head", None)
     visual = getattr(opts, "wait_screenshots", False)
+    required_views = getattr(opts, "require_view", [])
+    requested_views = False
     retried = None
     retry_note = []
     retry_candidates = {}
@@ -498,7 +504,33 @@ def wait(repo, opts):
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")
         if visual and code not in (4, 5):
-            publication = screenshot_publication(repo, opts.pr, expected, deadline)
+            publication = (screenshot_publication(repo, opts.pr, expected, deadline, required_views)
+                           if required_views else screenshot_publication(repo, opts.pr, expected, deadline))
+            if (required_views and getattr(opts, "recover_screenshots", False)
+                    and (publication in {"incomplete", "none"} or publication.startswith("missing:"))):
+                if not requested_views and time.monotonic() < deadline:
+                    current = get_pr(repo, opts.pr)
+                    if current.state != "open" or current.head != expected or current.evidence != pr.evidence:
+                        print(current.summary())
+                        show(4, ["PR changed before screenshot request; not refreshing."], [])
+                        return 4
+                    requested_views = True
+                    # The trusted controller checks the requested SHA before changing the selector.
+                    try:
+                        subprocess.run(["gh", "api", "--method", "POST", "--silent",
+                                         f"repos/{repo}/issues/{opts.pr}/comments", "-f",
+                                         "body=/screenshots --head " + expected + " " + ",".join(required_views)],
+                                       cwd=ROOT, timeout=30, check=True, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL)
+                    except (OSError, subprocess.SubprocessError):
+                        lines.append("Screenshot request unconfirmed; never replayed.")
+                        print(current.summary())
+                        show(3, lines, failed)
+                        return 3
+                if requested_views:
+                    lines.append("Requested exact named evidence once; waiting for publication.")
+                    publication = "pending"
+
             lines += [f"CI status before screenshot gate: {('PASS', 'FAIL', 'PENDING', 'EVIDENCE_UNAVAILABLE')[code]}",
                       f"SCREENSHOTS {publication} (publication only; inspect originals separately)"]
             if publication in {"awaiting", "pending", "stale", "legacy"}:
@@ -621,6 +653,10 @@ def main():
     parser.add_argument("--no-fail-fast", action="store_true")
     parser.add_argument("--wait-screenshots", action="store_true",
                         help="also await trusted exact-HEAD screenshot publication (V1–V3; no image downloads)")
+    parser.add_argument("--require-view", action="append", default=[], metavar="CHECKPOINT",
+                        help="required registered checkpoint (repeat for every applicable view)")
+    parser.add_argument("--recover-screenshots", action="store_true",
+                        help="once request the exact named selector when publication is incomplete or missing views")
     parser.add_argument("--require-workflow", action="append", default=[], metavar="NAME",
                         help="also require this path-scoped workflow by its displayed name")
     opts = parser.parse_args()
@@ -628,6 +664,12 @@ def main():
         parser.error("provide a PR number or --evaluate-json")
     if opts.wait_screenshots and (not opts.expect_head or not opts.pr or opts.once):
         parser.error("--wait-screenshots requires a live PR, --expect-head and a bounded wait (no --once)")
+    if opts.require_view and (not opts.wait_screenshots or len(opts.require_view) > 12
+                              or len(set(opts.require_view)) != len(opts.require_view)
+                              or any(not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v) for v in opts.require_view)):
+        parser.error("--require-view requires --wait-screenshots and up to 12 distinct checkpoint IDs")
+    if opts.recover_screenshots and not opts.require_view:
+        parser.error("--recover-screenshots requires explicit --require-view checkpoints")
     if opts.retry_query_budget and (opts.once or not opts.pr or not opts.expect_head):
         parser.error("--retry-query-budget requires a bounded exact-HEAD PR wait")
     if opts.evaluate_json and opts.expect_head:

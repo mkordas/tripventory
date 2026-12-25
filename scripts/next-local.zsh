@@ -23,6 +23,27 @@ case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi by
 # Do not infer extra capabilities from a model name or an installed executable.
 export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
+if (( ! $# )); then
+  usage
+  IFS= read -r 'request?Tripventory> ' || exit 0
+  args=( ${=request} )
+  set -- "${args[@]}"
+fi
+cmd="${1-}"
+tier="${2-}"
+unset ticket fresh_claim
+research_deferred=0
+locked_ticket=""
+case "$cmd:$#" in
+  /quit:1) exit 0 ;;
+  /check:1) ;;
+  /ci:3)
+    [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
+    ;;
+  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
+  /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
+  *) usage; exit 2 ;;
+esac
 # Shared by the actual Codex invocation and the frozen claim provenance. The model stays pinned per tier;
 # GLM (LOW/MED) and Neon (HIGH) have fixed effort; visual/research routes keep their profile floor. Resume retains provenance.
 model_for() {
@@ -39,9 +60,28 @@ visual_model_for() {
     *) return 2 ;;
   esac
 }
+# The owner may explicitly change the Google transport on this Mac without
+# changing the model, reasoning effort, capability route, claim or worktree.
+# API inference is metered; never switch providers automatically after a failure.
+file_mode() {
+  if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
+  else /usr/bin/stat -c %a -- "$1"; fi
+}
 visual_enabled=0
 visual_marker="$base/google-ai-ultra.enabled"
-if [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
+api_marker="$base/gemini-api.enabled"
+google_provider=google-ai-plan
+google_label='Google AI Ultra'
+google_auth_label='Google AI Ultra plan'
+if [[ "$cmd" != /ci && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
+  [[ -f "$api_marker" && -O "$api_marker" && ! -L "$api_marker" &&
+     "$(file_mode "$api_marker")" == 600 && "$(<"$api_marker")" == google ]] ||
+    die 'Nieprawidłowy gemini-api.enabled. Wymagany własny zwykły plik 600, treść google; nie zmieniam dostawcy.'
+  google_provider=google
+  google_label='Gemini API (metered)'
+  google_auth_label='Gemini API key'
+  visual_enabled=1
+elif [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
   visual_enabled=1
 fi
 opencode_bin="${TRIPVENTORY_OPENCODE_BIN:-/opt/homebrew/bin/opencode}"
@@ -90,26 +130,6 @@ run_for() {
   if [[ "$cmd" == /next && "$1" == high && ( "$model" != gemini-4-neon || "$effort" != xhigh ) ]]; then return 1; fi
   print -r -- "$model $effort"
 }
-if (( ! $# )); then
-  usage
-  IFS= read -r 'request?Tripventory> ' || exit 0
-  args=( ${=request} )
-  set -- "${args[@]}"
-fi
-cmd="${1-}"
-tier="${2-}"
-unset ticket fresh_claim
-research_deferred=0
-case "$cmd:$#" in
-  /quit:1) exit 0 ;;
-  /check:1) ;;
-  /ci:3)
-    [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
-    ;;
-  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
-  /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
-  *) usage; exit 2 ;;
-esac
 # Explicit GLM needs are text-only. Network fetches of pinned links are not
 # authorization to claim a ticket needing any web research or visual judgement.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
@@ -131,7 +151,7 @@ if valid_tier "$tier"; then
       low) export TRIPVENTORY_FIXED_EFFORT=medium ;;
       med) export TRIPVENTORY_FIXED_EFFORT=high ;;
       high)
-        (( visual_enabled )) || die 'HIGH wymaga Google AI Ultra i Neon XHigh; nie uruchamiam innego modelu.'
+        (( visual_enabled )) || die 'HIGH wymaga Google AI Ultra lub jawnie włączonego Gemini API oraz Neon XHigh; nie uruchamiam innego modelu.'
         export TRIPVENTORY_FIXED_EFFORT=xhigh ;;
     esac
   fi
@@ -289,10 +309,6 @@ claim_pinned() {
   print -r -- "$branch" > "$selection/claimed-branch"
   zsystem flock -u "$claim_fd"
 }
-file_mode() {
-  if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
-  else /usr/bin/stat -c %a -- "$1"; fi
-}
 check_go() {
   local key
   [[ -d "${key_file:h}" && -O "${key_file:h}" && ! -L "${key_file:h}" && "$(file_mode "${key_file:h}")" == 700 ]] &&
@@ -318,19 +334,19 @@ codex_go_med() {
   [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
-# No inference request or paid model call: verify the subscribed provider and the
+# No inference request or paid model call: verify the chosen provider and the
 # exact catalog entries. In /next and /resume use the same sandbox as execution.
-check_ultra_access() {
+check_google_access() {
   local required="$1" auth_summary model_list model
   shift
   auth_summary="$("$@" "$opencode_bin" auth list 2>&1)" ||
     die 'nie można sprawdzić logowania OpenCode.'
-  [[ "$auth_summary" == *'Google AI Ultra plan'* ]] || die 'brak aktywnego logowania Google AI Ultra w OpenCode.'
+  [[ "$auth_summary" == *"$google_auth_label"* ]] || die "brak aktywnego logowania $google_label w OpenCode."
   model_list="$("$@" "$opencode_bin" models 2>/dev/null)" ||
     die 'nie można sprawdzić modeli OpenCode.'
   for model in ${=required}; do
-    printf '%s\n' "$model_list" | grep -Fx "google-ai-plan/$model" >/dev/null ||
-      die "model $model nie jest dostępny w Google AI Ultra."
+    printf '%s\n' "$model_list" | grep -Fx "$google_provider/$model" >/dev/null ||
+      die "model $model nie jest dostępny w $google_label."
   done
 }
 check_research_version() {
@@ -349,12 +365,12 @@ check_model_access() {
   if [[ "$cmd" == /check ]]; then
     check_go
     if (( visual_enabled )); then
-      [[ -x "$opencode_bin" ]] || die 'brak OpenCode dla Google AI Ultra.'
-      check_ultra_access "gemini-helium gemini-4-neon"
+      [[ -x "$opencode_bin" ]] || die "brak OpenCode dla $google_label."
+      check_google_access "gemini-helium gemini-4-neon"
       if (( research_enabled )); then check_research_version; fi
     fi
   elif is_google_model "$local_model"; then
-    (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die 'Google AI Ultra nie jest włączony; nie zmieniam przypiętego modelu.'
+    (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die "Google AI Ultra/Gemini API nie jest włączony; nie zmieniam przypiętego modelu."
   elif [[ "$local_model" == glm-5.3 ]]; then
     check_go
   else
@@ -382,11 +398,11 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → Neon XHigh / Google AI Ultra; /resume zachowuje zapisany model i wysiłek.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → Neon XHigh / %s; /resume zachowuje zapisany model i wysiłek.\n' "$revision" "$google_label"
     if (( visual_enabled )); then
-      print -r -- "Development wizualny: LOW Helium High / MED Helium High lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh (Google AI Ultra; logowanie sprawdzane przed claimem)."
+      print -r -- "Development wizualny: LOW Helium High / MED Helium High lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh ($google_label; logowanie sprawdzane przed claimem)."
     else
-      print -r -- "Google AI Ultra disabled: HIGH and visual work unavailable; no fallback."
+      print -r -- "Google AI Ultra/Gemini API disabled: HIGH and visual work unavailable; no fallback."
     fi
     if (( research_enabled )); then
       print -r -- 'Research: Helium LOW/MED, Neon High dla ocen MED i Neon XHigh dla HIGH, Exa; live proof before claim.'
@@ -407,7 +423,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" TRIPVENTORY_SKIP_LOCAL_TICKET="$locked_ticket" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -510,6 +526,9 @@ if [[ "$cmd" == /resume && "$local_model" == glm-5.3 ]]; then
 fi
 check_model_access
 printf 'Model: %s (%s)\n' "$local_model" "$local_effort"
+if is_google_model "$local_model"; then
+  printf 'Dostawca: %s\n' "$google_label"
+fi
 
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
@@ -550,6 +569,7 @@ done
 typeset -a opencode_write_paths=()
 if is_google_model "$local_model"; then
   opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.cache/tripventory/screenshots")
+  if is_research_route; then opencode_write_paths+=("$HOME/.cache/tripventory/public-sources"); fi
   for p in "${opencode_write_paths[@]}"; do
     mkdir -p -- "$p"
     [[ -d "$p" && -O "$p" && "${p:A}" == "$p" ]] || die "nieprawidłowy katalog runtime: $p"
@@ -589,12 +609,12 @@ if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
 
-# Confirm the subscription and exact provider before a new claim, inside the same sandbox.
+# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
 if is_google_model "$local_model"; then
   config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
   checked_configs=("$visual_agent_config")
   if is_research_route; then
-    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script")
+    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script" "scripts/research-source.py")
   fi
   for config_path in "${checked_configs[@]}"; do
     expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
@@ -604,7 +624,7 @@ if is_google_model "$local_model"; then
       die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
   done
   if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
-  check_ultra_access "$local_model" "$cli" "${probe_args[@]}" --
+  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
 fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
@@ -617,8 +637,18 @@ owner_lock="$coord/owner-${ticket}.lock"
 [[ ! -L "$owner_lock" && ( ! -e "$owner_lock" || ( -f "$owner_lock" && -O "$owner_lock" ) ) ]] ||
   die 'nieprawidłowa blokada właściciela ticketu.'
 : >> "$owner_lock"
-zsystem flock -t 0 -f owner_fd "$owner_lock" ||
-  die 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
+  print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+  if [[ "$cmd" == /next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
+    locked_ticket="$ticket"
+    print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
+    zsystem flock -u "$session_fd"
+    export GIT_CONFIG_COUNT="$original_git_config_count"
+    unset ticket run local_route
+    continue
+  fi
+  die 'nie ponawiam claimu.'
+fi
 if [[ -z "$branch" ]]; then
   [[ -n "${ticket-}" && -f "$selection/packet.md" && ! -L "$selection/packet.md" &&
      -f "$selection/runtime" && ! -L "$selection/runtime" &&
@@ -645,7 +675,7 @@ if [[ -z "$branch" ]]; then
     if ! TRIPVENTORY_RESEARCH_CACHE_DIR="$coord/research-cache" TRIPVENTORY_RESEARCH_CACHE_REVISION="$config_revision" \
         python3 -I "$research_probe_script" "$selection/packet.md" "$selection/research-evidence.json" \
         "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-research-probe \
-        --model "google-ai-plan/$local_model#$local_effort" --format json; then
+        --model "$google_provider/$local_model#$local_effort" --format json; then
       print -ru2 -- 'Model nie potwierdził web-research. Nie zużyto próby claimu.'
       if [[ "$cmd" == /next && "$research_deferred" == 0 ]]; then
         print -ru2 -- 'Pomijam research w tym przebiegu; szukam kolejnego zgodnego zadania.'
@@ -662,7 +692,7 @@ if [[ -z "$branch" ]]; then
   fi
   claim_pinned
   # The old conversation, if any, still instructs the agent to claim itself.
-  # Start a new conversation with the same pinned ticket and provider.
+  # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
 else
   [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
@@ -688,15 +718,15 @@ if [[ -f "$selection/packet.md" ]]; then
     prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
   fi
 fi
-prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge. Use the actual git rev-parse HEAD output for all evidence; never type a guessed SHA. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
+prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Publish only to the existing draft branch, without setting upstream. Report claim, tests, review and CI briefly. Do not merge. Use the actual git rev-parse HEAD output for all evidence; never type a guessed SHA. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
 prompt+=' Local completion gate (owner directive): after each pushed revision, finish independent review and wait for exact-HEAD CI using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --timeout 3600 --summary-only --retry-query-budget. On Mac do not use --once or finish merely because CI is queued/running. Start one long-running local shell call (set the shell tool timeout above 3600 seconds when supported); let the script sleep/back off silently, with no model polling, repeated status calls or token-generating progress. Only resume reasoning on the terminal result. Report genuine timeout, infrastructure, permission or ownership blockers; diagnose red CI once and fix actionable defects. Repeat on the newly pushed HEAD. Classify V0 only from the actual diff: no changed user-visible UI or interaction. For V1–V3 with vision use the combined wait below INSTEAD of the CI-only command.'
 if is_google_model "$local_model" || [[ "$local_model" == gpt-6.2-sol ]]; then
-  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. If a required view or real action is missing, fix the capture or registry and request the correct named evidence. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
+  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. Before push name all applicable registered checkpoints in Screenshots: (not auto); add --require-view <checkpoint> for each to the combined waiter and --recover-screenshots to request that exact selector once if publication is incomplete or missing. A web desktop viewport is not a native desktop capture. If a real action or native evidence is missing, fix the capture or registry or leave that gate PENDING. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
 else
   prompt+=' Text-only visual handoff: GLM cannot inspect images. For any applicable UI change, keep visual review PENDING and delegate to an available vision-capable reviewer; never download screenshots into this model or claim a visual pass. Continue independent code/test fixes and report the exact requested views/HEAD.'
 fi
 if is_google_model "$local_model"; then
-  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The Google AI Ultra pilot may retain prompts, code, tool calls and outputs for improvement and human review."
+  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The selected Google provider may retain prompts, code, tool calls and outputs; keep this same public-only boundary for both transports."
 fi
 if is_research_route; then
   prompt+=' Use live search via the reviewed Exa provider and open exact primary pages. Cite the checked URL, fact and date; unsupported facts stay unknown. Do not discover via other providers or spend extra quota. For public HTTP/XML/HTML probes, parse locally and return only relevant fields, counts and bounded excerpts. Allowlist response headers needed for the contract (e.g. status, CORS, content length/type); never print Set-Cookie, cookies, authorization headers or full HTML/XML. Reuse an existing response for multiple queries where valid. Batch source IDs; on HTTP 429 honor Retry-After and at most one bounded retry, otherwise record unavailable; never bypass a limit via another client/provider.'
@@ -715,8 +745,15 @@ fi
 if ! grep -Fq -- '--retry-query-budget' scripts/wait-ci.py; then
   prompt+=' This older worktree lacks --retry-query-budget: omit that option only; do not update the worktree automatically.'
 fi
-if [[ "$verify_mode" == ci-only ]]; then
-  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. If the shell backgrounds preflight, wait for that same process's terminal exit status and summary; never infer PASS from launch, elapsed time or a missing output, and do not start a duplicate. Keep it draft until required CI and review pass."
+if ! grep -Fq -- '--require-view' scripts/wait-ci.py; then
+  prompt+=' This older worktree lacks --require-view and --recover-screenshots; omit both flags, verify each required view manually and do not update automatically.'
+fi
+if [[ "$verify_mode" == ci-only && -f scripts/preflight-push.sh ]]; then
+  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing use bash scripts/preflight-push.sh $branch once; it runs preflight.sh --summary-only --ci-only and pushes only after terminal exit status and summary prove success for the exact unchanged HEAD. If it backgrounds, wait for that same process; never push separately or start a duplicate. Keep it draft until required CI and review pass."
+elif [[ "$verify_mode" == ci-only ]]; then
+  prompt+=" Verification: CI-only (older worktree). Run preflight.sh --summary-only --ci-only once and wait for its terminal exit; only if successful and HEAD unchanged push git push origin HEAD:refs/heads/$branch. No local Gradle/Playwright."
+else
+  prompt+=" Use git push origin HEAD:refs/heads/$branch only after required local verification succeeds."
 fi
 # The effort cap is a fresh dispatch/claim constraint, not a model-session override.
 unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
@@ -739,9 +776,10 @@ export TRIPVENTORY_MODELS="$local_model"
 if is_google_model "$local_model"; then
   agent_name=tripventory-visual
   if is_research_route; then agent_name=tripventory-research; fi
-  # The exact provider/effort was pinned before claim. Resume the worktree, not an
+  # The exact model/effort and capability route are pinned before claim. The owner selects the transport
+  # explicitly, including on resume; a provider failure never changes transport. Resume the worktree, not an
   # unrelated OpenCode conversation. The durable branch/status is the source of truth.
-  if "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"; then
+  if "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "$google_provider/$local_model#$local_effort" -- "$prompt"; then
     exit 0
   else
     run_status=$?

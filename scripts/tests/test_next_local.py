@@ -121,6 +121,22 @@ class LocalLauncherTest(unittest.TestCase):
         resumed = self.launch("/next", "med")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
 
+    def test_preclaim_local_lock_selects_another_ticket_without_model_probe(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("/next", "med", FALLBACK_TICKET="1")
+            self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertEqual(1, self.events().count("claim TV-28"))
+        finally:
+            holder.communicate("\n", timeout=5)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -136,6 +152,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
         self.write(".agents/skills/next/SKILL.md", "# Fixture\n")
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
+        self.write("scripts/preflight-push.sh", "# Current helper fixture\n")
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
@@ -148,7 +165,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
-                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1':\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
@@ -227,8 +244,14 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         opencode.write_text("""#!/bin/bash
 case "$1" in
   --version) echo "${OPENCODE_VERSION:-2.6.5}";;
-  auth) [[ ${ULTRA_OFFLINE:-} != 1 ]] || exit 1; echo 'Google AI Ultra plan';;
-  models) printf 'google-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-helium\\n';;
+  auth) if [[ ${ULTRA_OFFLINE:-} != 1 ]]; then echo 'Google AI Ultra plan'; fi
+        if [[ ${API_ONLINE:-} == 1 ]]; then echo 'Gemini API key'; fi
+        [[ ${ULTRA_OFFLINE:-} != 1 || ${API_ONLINE:-} == 1 ]];;
+  models) printf 'google-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-helium\\n'
+          if [[ ${API_ONLINE:-} == 1 ]]; then
+            printf 'google/gemini-4-neon\\n'
+            if [[ ${API_HELIUM_MISSING:-} != 1 ]]; then printf 'google/gemini-helium\\n'; fi
+          fi;;
   run) if [[ "$4" == tripventory-research-probe ]]; then
     printf 'research-probe %s\\n' "$6" >> "$EVENTS"
     [[ ${PROBE_OFFLINE:-} != 1 ]] || exit 1
@@ -358,7 +381,7 @@ esac
         self.assertIn("do not request tool permission escalation", model)
         self.assertNotIn("stopping on uncertainty or unresolved decisions", model)
         self.assertIn("preflight.sh --summary-only --ci-only", model)
-        self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
+        self.assertIn("bash scripts/preflight-push.sh tv-27-example", model)
         self.assertIn("--ask-for-approval never", model)
         self.assertIn('default_permissions="tripventory-local"', model)
         self.assertNotIn("--add-dir", model)
@@ -468,7 +491,7 @@ esac
         (self.root.parent / "helium-research.enabled").write_text("exa\n")
         for path in (".opencode/agents/tripventory-research.md",
                      ".opencode/agents/tripventory-research-probe.md",
-                     ".opencode/opencode.jsonc", "scripts/research-preflight.py"):
+                     ".opencode/opencode.jsonc", "scripts/research-preflight.py", "scripts/research-source.py"):
             self.write(path, (LAUNCHER.parents[1] / path).read_text())
             self.git("add", path)
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "research fixture")
@@ -515,6 +538,99 @@ esac
         self.assertEqual(0, resumed.returncode, resumed.stderr)
         self.assertEqual(1, self.events().count("claim TV-27"))
         self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+
+    def enable_api(self):
+        marker = self.root.parent / "gemini-api.enabled"
+        marker.write_text("google\n")
+        marker.chmod(0o600)
+        return marker
+
+    def test_api_only_visual_and_high_use_explicit_metered_provider(self):
+        self.enable_visual()
+        (self.root.parent / "google-ai-ultra.enabled").unlink()
+        self.enable_api()
+        checked = self.launch("/check", API_ONLINE="1", ULTRA_OFFLINE="1")
+        self.assertEqual(0, checked.returncode, checked.stderr)
+        self.assertIn("HIGH → Neon XHigh / Gemini API (metered)", checked.stdout)
+        self.assertFalse(self.log.exists(), "check must not call inference or claim")
+        started = self.launch("/next", "high", RUN_MODEL="gemini-4-neon xhigh",
+                              API_ONLINE="1", ULTRA_OFFLINE="1")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn("--model google/gemini-4-neon#xhigh", self.events()[-1])
+        self.assertNotIn("google-ai-plan/", self.events()[-1])
+
+    def test_ultra_failure_resume_switches_only_explicit_transport(self):
+        self.enable_research()
+        failed = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             OPENCODE_RUN_RC="7")
+        self.assertEqual(7, failed.returncode, failed.stderr)
+        self.assertIn("--model google-ai-plan/gemini-helium#medium", self.events()[-1])
+        worktree, = self.root.iterdir()
+        runtime = self.coord / worktree.name / "runtime"
+        pinned = runtime.read_bytes()
+        self.enable_api()
+        resumed = self.launch("/resume", "med", str(worktree), API_ONLINE="1", ULTRA_OFFLINE="1",
+                              TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("--agent tripventory-research --model google/gemini-helium#medium", self.events()[-1])
+        self.assertEqual(pinned, runtime.read_bytes())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+        self.assertIn("caps=vision,render,web,web-research models=gemini-helium", self.events()[-1])
+        (self.root.parent / "gemini-api.enabled").unlink()
+        reverted = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, reverted.returncode, reverted.stderr)
+        self.assertIn("--model google-ai-plan/gemini-helium#medium", self.events()[-1])
+        self.assertEqual(pinned, runtime.read_bytes())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_api_marker_does_not_change_glm_route(self):
+        self.enable_visual()
+        self.enable_api()
+        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", API_ONLINE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("--profile go --model glm-5.3", self.events()[-1])
+        self.assertFalse(any("research-probe " in e or "google/" in e for e in self.events()))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_api_research_probe_and_execution_use_same_provider(self):
+        self.enable_research()
+        self.enable_api()
+        started = self.launch("/next", "low", FIXTURE_TIER="Low", RUN_MODEL="gemini-helium medium",
+                              RUN_ROUTE="research", API_ONLINE="1")
+        self.assertEqual(0, started.returncode, started.stderr)
+        events = self.events()
+        self.assertLess(events.index("research-probe google/gemini-helium#medium"), events.index("claim TV-27"))
+        self.assertIn("--agent tripventory-research --model google/gemini-helium#medium", events[-1])
+        self.assertNotIn("google-ai-plan/", events[-1])
+
+    def test_api_missing_auth_or_model_does_not_fall_back_to_ultra(self):
+        self.enable_visual()
+        self.enable_api()
+        for env in ({}, {"API_ONLINE": "1", "API_HELIUM_MISSING": "1"}):
+            result = self.launch("/next", "low", FIXTURE_TIER="Low",
+                                 RUN_MODEL="gemini-helium high", **env)
+            self.assertNotEqual(0, result.returncode)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertFalse(any("visual run" in event for event in self.events()))
+
+    def test_invalid_api_marker_fails_closed(self):
+        self.enable_visual()
+        marker = self.enable_api()
+        marker.chmod(0o644)
+        result = self.launch("/check", API_ONLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("gemini-api.enabled", result.stderr)
+        marker.chmod(0o600)
+        marker.write_text("other\n")
+        self.assertNotEqual(0, self.launch("/check", API_ONLINE="1").returncode)
+        marker.unlink()
+        target = marker.with_name("marker-target")
+        target.write_text("google\n")
+        target.chmod(0o600)
+        marker.symlink_to(target)
+        self.assertNotEqual(0, self.launch("/check", API_ONLINE="1").returncode)
+        self.assertFalse(self.log.exists())
 
     def test_helium_old_opencode_fails_closed(self):
         self.enable_research()
@@ -848,6 +964,10 @@ esac
         self.assertFalse(self.log.exists())
 
     def test_ci_is_model_free_and_diagnoses_only_a_failed_snapshot(self):
+        # A broken paid-provider marker cannot prevent model-free diagnostics.
+        marker = self.enable_api()
+        marker.chmod(0o644)
+        self.assertEqual(0, self.launch("/quit").returncode)
         sha = "a" * 40
         self.write("scripts/next-workflow.sh", "exit 57  # unreviewed working tree\n")
         result = self.launch("/ci", "300", sha, TRIPVENTORY_CODEX_BIN="/nonexistent")

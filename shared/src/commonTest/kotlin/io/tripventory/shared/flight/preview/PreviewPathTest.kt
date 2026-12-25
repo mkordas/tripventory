@@ -11,6 +11,37 @@ import kotlin.math.abs
 
 class PreviewPathTest {
     @Test
+    fun equivalentTerminalCoordinatesKeepIncomingCourseAndActualEndpoint() {
+        val cases = listOf(
+            listOf(GeoPoint(0.0, 179.0), GeoPoint(0.0, 180.0), GeoPoint(0.0, -180.0)),
+            listOf(GeoPoint(89.0, 0.0), GeoPoint(90.0, 0.0), GeoPoint(90.0, 120.0)),
+            listOf(GeoPoint(0.0, -1.0), GeoPoint(0.0, 0.0), GeoPoint(0.0, 1e-13)),
+        )
+        for (points in cases) {
+            val ordinary = PreviewPath(PreviewPathPart(points.dropLast(1)))
+            val aliased = PreviewPath(PreviewPathPart(points))
+            assertEquals(ordinary.totalDistanceMeters, aliased.totalDistanceMeters)
+            val expected = assertNotNull(ordinary.seek(ordinary.totalDistanceMeters))
+            val actual = assertNotNull(aliased.seek(aliased.totalDistanceMeters))
+            assertEquals(points.last(), actual.point)
+            assertEquals(expected.courseDegrees, actual.courseDegrees, 1e-9)
+            assertEquals(
+                ordinary.seek(ordinary.totalDistanceMeters - 1.0),
+                aliased.seek(aliased.totalDistanceMeters - 1.0),
+            )
+        }
+    }
+
+    @Test
+    fun equivalentDatelineStartKeepsActualOriginAndOutgoingCourse() {
+        val points = listOf(GeoPoint(0.0, 180.0), GeoPoint(0.0, -180.0), GeoPoint(0.0, -179.0))
+        val path = PreviewPath(PreviewPathPart(points))
+        val start = assertNotNull(path.seek(0.0))
+        assertEquals(points.first(), start.point)
+        assertEquals(90.0, start.courseDegrees, 1e-9)
+    }
+
+    @Test
     fun antipodalAndNearAntipodalSeekFollowConnectedDeterministicArc() {
         val origin = GeoPoint(0.0, 0.0)
         for (destination in listOf(GeoPoint(0.0, 180.0), GeoPoint(0.0, 179.99996))) {

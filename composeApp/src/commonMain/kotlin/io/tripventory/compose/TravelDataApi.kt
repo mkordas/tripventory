@@ -233,6 +233,14 @@ interface TravelDataApi {
         throw ApiCallException(403, "Editorial Motion projects unavailable")
     suspend fun deleteEditorialMotionProject(projectId: String): Unit =
         throw ApiCallException(403, "Editorial Motion projects unavailable")
+    /** Server-verified product-owner desktop export access (TV-515); defaults to false (fail-closed). */
+    suspend fun motionExportOwnerAccess(): Boolean = false
+    /** Server-resolved authorized aggregate facts for local Motion export (`GET /api/v1/motion/export-facts`, TV-512). */
+    suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = null
+    /** Creates or replays an immutable personal Motion project revision (`POST /api/v1/motion/projects`, TV-513). */
+    suspend fun createMotionProject(request: io.tripventory.shared.api.CreateMotionProjectRequestDto): io.tripventory.shared.api.MotionProjectRevisionDto? = null
+    /** Reads an immutable personal Motion project revision (`GET /api/v1/motion/projects/{id}`, TV-513). */
+    suspend fun readMotionProject(projectId: String, revision: Int? = null): io.tripventory.shared.api.MotionProjectRevisionDto? = null
 }
 
 class KtorTravelDataApi(
@@ -737,6 +745,34 @@ class KtorTravelDataApi(
     override suspend fun deleteEditorialMotionProject(projectId: String) = call { token ->
         http.delete("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }
         Unit
+    }
+
+    override suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = call { token ->
+        http.get("$baseUrl/api/v1/motion/export-facts") {
+            auth(token)
+            year?.let { parameter("year", it) }
+            parameter("locale", locale)
+        }.body()
+    }
+
+    override suspend fun createMotionProject(
+        request: io.tripventory.shared.api.CreateMotionProjectRequestDto,
+    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+        http.post("$baseUrl/api/v1/motion/projects") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun readMotionProject(
+        projectId: String,
+        revision: Int?,
+    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+        val encoded = projectId.encodeURLPathPart()
+        val path = if (revision == null) "$baseUrl/api/v1/motion/projects/$encoded"
+        else "$baseUrl/api/v1/motion/projects/$encoded/revisions/$revision"
+        http.get(path) { auth(token) }.body()
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?, preferredLanguage: String = languageTag) {
