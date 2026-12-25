@@ -210,6 +210,8 @@ case "$repo_origin" in
   https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
   *) die 'origin nie jest repozytorium Tripventory.' ;;
 esac
+# Pin all GitHub operations, including identity checks and existing-claim recovery.
+export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
 # The bootstrap pins the local runner revision. Read its Git objects without
 # inheriting the caller's repository overrides, replacement refs or lazy fetch.
 bootstrap_sha="${TRIPVENTORY_BOOTSTRAP_SHA-}"
@@ -233,7 +235,6 @@ if [[ "$cmd" == (/ci|/wait) ]]; then
       repo_local_git cat-file blob "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
     if [[ "$cmd" == /wait ]]; then
-      export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
       python3 -I "$scratch/scripts/wait-ci.py" "$2" --expect-head "${3:l}" --timeout 3600 --summary-only
     else
       bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
@@ -344,8 +345,8 @@ resume_claim() {
   # Recover an interrupted merge only if its protected bytes match canonical main.
   if main="$(git rev-parse -q --verify MERGE_HEAD)"; then
     git merge-base --is-ancestor "$main" refs/remotes/origin/main &&
-      git diff --cached --quiet "$main" -- .agents .codex &&
-      git diff --quiet -- .agents .codex ||
+      git diff --cached --quiet "$main" -- .agents .codex .opencode &&
+      git diff --quiet -- .agents .codex .opencode ||
       die 'istniejący merge nie zachowuje chronionych plików main; wymaga operatora.'
     sync_pending=1
     return 0
@@ -355,16 +356,16 @@ resume_claim() {
     die 'nie można odświeżyć main do naprawy konfliktu.'
   main="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
   ancestor="$(git merge-base "$local_head" "$main")"
-  [[ -n "$(git diff --name-only "$ancestor" "$main" -- .agents .codex)" ]] || return 0
+  [[ -n "$(git diff --name-only "$ancestor" "$main" -- .agents .codex .opencode)" ]] || return 0
   [[ -z "$(git status --porcelain)" ]] ||
     die 'konflikt obejmuje aktualizację chronionych plików; zachowaj lokalne zmiany i wznów z czystego worktree.'
-  [[ -z "$(git diff --name-only "$ancestor" "$local_head" -- .agents .codex)" ]] ||
+  [[ -z "$(git diff --name-only "$ancestor" "$local_head" -- .agents .codex .opencode)" ]] ||
     die 'claim zmienia chronione pliki; uzgodnij merge z operatorem.'
   rc=0
   simulation="$(git merge-tree --write-tree --name-only "$local_head" "$main" 2>/dev/null)" || rc=$?
   (( rc == 1 )) || { (( rc == 0 )) && return 0; die 'nie można bezpiecznie zasymulować merge.'; }
   # The first block after the tree hash contains conflicted path names.
-  if printf '%s\n' "$simulation" | sed '1d; /^$/q' | grep -Eq '^\.(agents|codex)(/|$)'; then
+  if printf '%s\n' "$simulation" | sed '1d; /^$/q' | grep -Eq '^\.(agents|codex|opencode)(/|$)'; then
     die 'merge ma konflikt chronionych plików; wymaga operatora.'
   fi
   [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" == "$branch"$'\t'"$remote_head"$'\t'CONFLICTING$'\t'true ]] ||
@@ -375,9 +376,9 @@ resume_claim() {
   rc=0
   git -c core.hooksPath=/dev/null merge --no-commit --no-ff --no-overwrite-ignore "$main" >/dev/null 2>&1 || rc=$?
   if (( rc != 1 )) || [[ "$(git rev-parse -q --verify MERGE_HEAD || true)" != "$main" ||
-      -n "$(git diff --name-only --diff-filter=U -- .agents .codex)" ]] ||
-      ! git diff --cached --quiet "$main" -- .agents .codex ||
-      ! git diff --quiet -- .agents .codex; then
+      -n "$(git diff --name-only --diff-filter=U -- .agents .codex .opencode)" ]] ||
+      ! git diff --cached --quiet "$main" -- .agents .codex .opencode ||
+      ! git diff --quiet -- .agents .codex .opencode; then
     if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
       git -c core.hooksPath=/dev/null merge --abort || die 'nie można wycofać przygotowania merge; zachowaj worktree.'
     fi
@@ -534,17 +535,7 @@ else
     die 'nie jest to katalog tego poziomu utworzony przez launcher.'
   [[ "$(git -C "$worktree" rev-parse --show-toplevel)" == "$worktree" ]] ||
     die 'nie ma poprawnego worktree do wznowienia.'
-  # An older worktree may silently ignore the exported mode and start Gradle.
-  # Never update or discard an operator's in-progress checkout automatically.
-  if [[ "$verify_mode" == ci-only ]] && ! (
-    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
-  ); then
-    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
-  fi
+
 fi
 cd "$worktree"
 selection="$coord/${worktree:t}"
@@ -688,23 +679,6 @@ if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
 
-# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
-if is_google_model "$local_model"; then
-  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
-  checked_configs=("$visual_agent_config")
-  if is_research_route; then
-    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script" "scripts/research-source.py")
-  fi
-  for config_path in "${checked_configs[@]}"; do
-    expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
-      die "brak zatwierdzonej konfiguracji: $config_path."
-    [[ -f "$config_path" && ! -L "$config_path" &&
-       "$(git hash-object --no-filters "$config_path")" == "$expected_config" ]] ||
-      die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
-  done
-  if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
-  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
-fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
 branch="$(git branch --show-current)"
@@ -727,6 +701,49 @@ if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
     continue
   fi
   die 'nie ponawiam claimu.'
+fi
+if [[ -n "$branch" ]]; then
+  [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
+  if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
+  [[ -n "${ticket-}" && "$branch" == "${ticket:l}-"* ]] || die 'gałąź nie odpowiada przypiętemu ticketowi.'
+  if [[ -e "$selection/claimed-branch" ]]; then
+    [[ -f "$selection/claimed-branch" && ! -L "$selection/claimed-branch" &&
+       "$(<"$selection/claimed-branch")" == "$branch" ]] || die 'gałąź nie odpowiada zweryfikowanemu claimowi.'
+  fi
+  # Verify the existing claim and recover protected files outside the model sandbox.
+  resume_claim
+fi
+
+if [[ "$cmd" == /resume ]]; then
+  # The trusted conflict recovery (if any) must finish before validating the
+  # exact guards in the resulting tree; never waive them for an older branch.
+  if [[ "$verify_mode" == ci-only ]] && ! (
+    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
+  ); then
+    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
+  fi
+fi
+
+# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
+if is_google_model "$local_model"; then
+  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  checked_configs=("$visual_agent_config")
+  if is_research_route; then
+    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script" "scripts/research-source.py")
+  fi
+  for config_path in "${checked_configs[@]}"; do
+    expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
+      die "brak zatwierdzonej konfiguracji: $config_path."
+    [[ -f "$config_path" && ! -L "$config_path" &&
+       "$(git hash-object --no-filters "$config_path")" == "$expected_config" ]] ||
+      die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
+  done
+  if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
+  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
 fi
 if [[ -z "$branch" ]]; then
   [[ -n "${ticket-}" && -f "$selection/packet.md" && ! -L "$selection/packet.md" &&
@@ -773,16 +790,7 @@ if [[ -z "$branch" ]]; then
   # The old conversation, if any, still instructs the agent to claim itself.
   # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
-else
-  [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
-  if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
-  [[ -n "${ticket-}" && "$branch" == "${ticket:l}-"* ]] || die 'gałąź nie odpowiada przypiętemu ticketowi.'
-  if [[ -e "$selection/claimed-branch" ]]; then
-    [[ -f "$selection/claimed-branch" && ! -L "$selection/claimed-branch" &&
-       "$(<"$selection/claimed-branch")" == "$branch" ]] || die 'gałąź nie odpowiada zweryfikowanemu claimowi.'
-  fi
-  # Verify the existing claim and recover protected files outside the model sandbox.
-  resume_claim
+
 fi
 
 break
