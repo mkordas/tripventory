@@ -52,16 +52,28 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.mouse().move(initial.x + 30, initial.y + initial.height / 2)
         page.mouse().wheel(0.0, 211.0)
         val row = member("PLACES-6", sights[6]["name"].asString)
-        page.waitForCondition { page.locator("#worldmark-member-PLACES-0").count() == 0 }
-        val rowY = checkNotNull(row.boundingBox()).y
-        val headerY = checkNotNull(header.boundingBox()).y
+        // LazyColumn can keep offscreen semantics. Measure the actual row relative to the header.
+        fun y(target: Locator) = checkNotNull(target.boundingBox()).y
+        var rowY = y(row)
+        var headerY = y(header)
+        var stableSince = System.nanoTime()
+        page.waitForCondition {
+            val current = y(row)
+            val top = y(header)
+            if (current != rowY || top != headerY || current - top !in 180.0..320.0) {
+                stableSince = System.nanoTime()
+                rowY = current
+                headerY = top
+            }
+            System.nanoTime() - stableSince > Duration.ofMillis(350).toNanos()
+        }
         row.clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#entity-name")).containsText(sights[6]["name"].asString)
         page.goBack()
         row.waitFor()
         page.waitForCondition {
-            kotlin.math.abs(checkNotNull(row.boundingBox()).y - rowY) <= 1 &&
-                kotlin.math.abs(checkNotNull(header.boundingBox()).y - headerY) <= 1
+            kotlin.math.abs(y(row) - rowY) <= 1 &&
+                kotlin.math.abs(y(header) - headerY) <= 1
         }
         captureEvidence("worldmark-return-phone-dark", stable = true)
     }
