@@ -15,7 +15,7 @@ data class PreviewPathPosition(
 class PreviewPath(private val part: PreviewPathPart) {
     private val points = FlightJourneyEngine.resolveAmbiguousPreviewPath(part.points)
     private val segmentDistances = DoubleArray(points.lastIndex) {
-        Geodesic.distanceMeters(points[it], points[it + 1])
+        Geodesic.previewSegmentDistanceMeters(points[it], points[it + 1])
     }
     private val cumulativeDistances = DoubleArray(points.size)
 
@@ -69,7 +69,11 @@ class PreviewPath(private val part: PreviewPathPart) {
             fraction,
         )
         return PreviewPathPosition(
-            point = GeoPoint(position.latitude, position.longitude),
+            point = when (target) {
+                0.0 -> points.first()
+                totalDistanceMeters -> points.last()
+                else -> GeoPoint(position.latitude, position.longitude)
+            },
             courseDegrees = course,
             distanceAlongMeters = target,
         )
