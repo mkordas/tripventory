@@ -1,0 +1,38 @@
+{
+  "pr": 999,
+  "head": "a121f6e38d4770fc84b96d78bf0dd61d69435f2d",
+  "revision": "a121f6e38d4770fc84b96d78bf0dd61d69435f2d",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "awards-heading-wide",
+    "awards-heading-phone",
+    "trophy-unlocked-art-wide-dark",
+    "trophy-unlocked-art-phone-dark",
+    "achievements-phone",
+    "achievements-wide",
+    "achievements-airlines-phone",
+    "achievements-airlines-wide",
+    "achievements-patterns-phone"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "achievements-phone": "mobile",
+    "achievements-wide": "desktop",
+    "achievements-airlines-phone": "mobile",
+    "achievements-airlines-wide": "desktop",
+    "achievements-patterns-phone": "mobile",
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "awards-heading-wide": "desktop",
+    "awards-heading-phone": "mobile",
+    "trophy-unlocked-art-wide-dark": "desktop",
+    "trophy-unlocked-art-phone-dark": "mobile"
+  },
+  "key": "db7a9793f719241b"
+}
