@@ -4600,7 +4600,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway). Candidates without a canonical identity are visible and ranked but not visit-capable, exactly as TV-902 shows them.
 - **Spec:**
   - Add `--subject attraction` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank attraction` succeeds (complete coverage).
-  - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
+  - Review the existing English and Polish airport judgements against the passenger rubric before publication. Replace history or network-based scoring explanations with the actual visit and check access to named highlights. Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
   - It writes one `candidate:<id>` seed row per `RATED` attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
   - `SEEDED` rows are skipped: their seed row is published when it is `RATED`, and listed with it when it is `UNKNOWN`. `UNKNOWN` rows are listed, never written.
   - A candidate is published only if its `candidate-preview.tsv` row exists and `audit_coordinates.py` reports a coordinate source for it. Others are listed as "awaiting coordinates" in the PR body.
@@ -4656,7 +4656,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Contract:** [Airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033); [rating guide v0.4 — airports](../research/top-1000/RATING_GUIDE.md#airports). Keys, weights and scale are unchanged. Depends on the implemented TV-902 score schema on `main`, reached through TV-1092; the lane itself is not a completion signal.
 - **Spec:**
   - `V1033__airport_scores.sql` adds `airport_score` and `current_airport_score` exactly as the contract states. The view ranks only `repository_managed IS TRUE` rows.
-  - `approved-airport-score-seeds.tsv` holds the current v0.4 Changi anchor (`airport:SIN`, 920/920/860/940/910, total 9.10; TV-1048 supersedes the earlier 8.24).
+  - `approved-airport-score-seeds.tsv` holds the current v0.4 Changi anchor (`airport:SIN`, 930/920/1000/940/950, total 9.45).
   - `ApprovedAirportScoreSeedRunner` mirrors the TV-1092 attraction runner. In one transaction it upserts the seed rows and deletes repository rows absent from the file.
   - `JdbcPublishedAirportScores` reads `current_airport_score` for a set of airport IDs. Nothing calls it yet: TV-1097 exposes airport scores after TV-1096 publishes them, so no airport shows a ranking of one.
   - The attraction table and view are unchanged.
@@ -4993,7 +4993,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Write `ratings/crown-jewels-edition-1.tsv` with the columns `iata`, `rarity_tier`, `wow`, `total`, `reason_kind`, `reason`, `source`.
   - A member needs both gates:
     1. a pool rarity tier of RARE or rarer
-    2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00
+    2. a `RATED` row with `wow ≥ 800` and a total ≥ 8.00 under the airport v0.4 rubric. Historical nominations do not award score points.
   - At most 40 members. If fewer than 25 pass, ship fewer; never relax a gate.
   - Add `validate_ratings.py --crown-jewels`, which re-checks both gates against the pool and the rating rows.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse TV-1046/1047 evidence where it supports the exact airport, reason and ordinary access; open the cited page, not just its snippet. Research only gaps. If a candidate has no supported reason, omit it without changing its rating or relaxing either edition gate. Record unresolved evidence for review.
@@ -5026,7 +5026,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1046 · Lanes: data/ratings/airports-02
 - **Run:** place-rating · Why: verify the nominated experience, airport identity and ordinary access for actual ratings; the nomination citation alone is not a full rating.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
-- **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. The night and opening-hours rule applies.
+- **Spec:** Rate every `airports-02` manifest row into `ratings/airports-02.tsv` under the [airport reading](../research/top-1000/RATING_GUIDE.md#airports) and the batch rules. Compare each with Changi and Lukla. Apply the airport v0.4 Discover and Comfort criteria and the 15-minute walking rule. Keep history as context only.
 - **Evidence:** Pass the full web-research capability preflight before claiming. Reuse the nomination evidence for the claim it supports, then research any unevidenced category and time/access condition. Keep unsupported ratings unresolved under the existing batch rules.
 - **Accept:** Validator green; Lukla, if nominated, equals its anchor; the reviewer spot-checks five rows.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
@@ -5035,7 +5035,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1000 · Lanes: data/ratings/airports-01
 - **Run:** place-rating · Why: sourced ratings for the airports users meet most.
 - **Catalogue copy:** Write only the EN research note. Never send it to Google. TV-1164 localizes the separate reviewed public explanation through the cache.
-- **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the airport reading and the night and opening-hours rule. Changi copies its anchor (8.24).
+- **Spec:** Rate every `airports-01` manifest row (the 100 airports with the most passengers) into `ratings/airports-01.tsv`. Use the [airport v0.4 reading](../research/top-1000/RATING_GUIDE.md#airports) including the 15-minute walking rule. Changi copies its anchor (9.45).
 - **Accept:** Validator green; `validate_ratings.py --rank airport` stays refused until every airport batch is complete, so no partial airport ranking is published; the reviewer spot-checks five rows.
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
@@ -5046,7 +5046,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:**
   - Add `--subject airport` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank airport` succeeds.
   - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
-  - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. The Changi anchor row stays byte-identical. `UNKNOWN` rows are listed, never written.
+  - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. Preserve the current Changi seed byte for byte. Map Discover to `significance` and Comfort to `experience` without interpreting them as attraction dimensions. `UNKNOWN` rows are listed, never written.
   - Review reference `"TV-1096 rating guide v0.4 airports"`; methodology `0.4`.
   - One commit.
 - **Accept:**
@@ -5059,14 +5059,14 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 **PLANNED** · Med · M · P2 · Depends: TV-1096, TV-1043 · Lanes: shared-domain/airport-snapshot/score, backend-airports/snapshot-score, compose-ui/airport-passport/score
 - **Run:** code · Why: compatible DTO, bounded query, offline codec and existing score composable; capture review remains independent.
 - **Contract:** [Airport Passport](../product/TRAVEL_INTELLIGENCE.md#airport-passport) slot 3; [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
-- **Catalogue copy:** Reuse TV-1164 cached public explanations with attribution. Never surface screening or scoring notes. Keep dimensions and labels on the existing UI path.
+- **Catalogue copy:** Reuse TV-1164 cached public explanations with attribution. Never surface screening or scoring notes. Localize the airport axes as WOW, Unique, Discover, Vibe and Comfort. Bind Discover to `significance` and Comfort to `experience` only for airports. Keep attraction labels unchanged.
 - **Spec:**
   - `AirportSnapshotEntryDto` gains `score: PublishedSightScore? = null`, which old clients ignore. Airport entity cards get the same score through TV-1033's `JdbcPublishedAirportScores`.
   - The airport snapshot service fills it with one query joining `current_airport_score` (no per-row lookup). The snapshot ETag changes with the scores.
   - `AirportCatalogSync` and `AirportSnapshotCodec` keep the score offline.
-  - Slot 3 reuses the shared score profile composable with the heading "Airport score" and "No. 3 of 181 rated airports". An unrated airport shows one line, "Not rated yet".
+  - Slot 3 reuses the shared score profile composable with the heading "Airport score" and "No. {rank} of {count} rated airports". An unrated airport shows one line, "Not rated yet".
 - **Accept:**
-  - Changi shows 8.24 online and in airplane mode, from the cached snapshot.
+  - Changi shows 9.45 online and in airplane mode, from the cached snapshot. Test airport labels in both modes and guard against Story or Visit leaking from the attraction profile.
   - The codec round-trips a null and a present score.
   - An old snapshot without the field decodes.
   - No zero is ever shown for a missing score.

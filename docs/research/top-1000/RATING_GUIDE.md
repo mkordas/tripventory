@@ -8,7 +8,7 @@ TV-899 (the private 48-place calibration) is complete and is not repeated. This 
 
 v0.3 kept every form of friction (ticket wait, access, visitor numbers) out of the score and let crowding touch only Vibe. The owner's 2026-12-19 brief asks for **intrinsic appeal separated from realistic experience**. A traveller needs to know both how extraordinary a place is and how a well-planned, realistically achievable visit goes.
 
-v0.4 keeps the keys, weights, scale and storage. It changes only what `atmosphere` and `experience` measure.
+v0.4 keeps the keys, weights, scale and storage. The criteria below apply to attractions. For airports use the [airport dimensions and walking boundary](#airports).
 
 | Key (display) | Weight | v0.4 criterion | Intrinsic? |
 |---|---:|---|---|
@@ -115,8 +115,8 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
 | Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
-| Singapore Changi | airport | 9.10 | — | `changi` | World's best airport benchmark rated at its best routinely available visit; night-transfer and landside Jewel hours stay in planning remarks |
-| Lukla (Tenzing-Hillary) | airport | 8.34 | — | `lukla` | Airport benchmark for uniqueness; actual operational constraints differ from ordinary weather risk |
+| Singapore Changi | airport | 9.45 | — | `changi` | Discover benchmark for the landside Jewel and accessible terminal gardens |
+| Lukla (Tenzing-Hillary) | airport | 9.23 | — | `lukla` | Mountain arrival, public runway views and immediate village access. Weather disruption limits Comfort |
 
 Do not transfer a legacy anchor’s weather penalty into a new row. Numerical anchor migrations must update exact re-score rows together; until then the pinned reference values preserve cross-batch validation.
 
@@ -161,17 +161,24 @@ For a new score at 9.5+, name a world peer, not the best nearby analogue. At 10 
 
 ## Airports
 
-Airports use the same five keys, read for an airport:
+Airport v0.4 measures the **best routinely available passenger visit**. The airport profile uses these labels in the existing five storage slots. Attraction labels and scoring stay unchanged.
 
-| Key | Reading for an airport |
-|---|---|
-| `wow` | The spaces a typical passenger sees, and the approach or setting |
-| `uniqueness` | Scarcity of comparable airports |
-| `significance` | Aviation-historical or network importance |
-| `atmosphere` | Calm, comfort and sense of place |
-| `experience` | The typical passenger journey: immigration and transfer speed, amenities, reliability |
+| Airport label | Stored key | Weight | What earns points |
+|---|---|---:|---|
+| WOW | `wow` | 30% | Direct impact of the approach, departure, setting, architecture and views a passenger can actually get |
+| Unique | `uniqueness` | 25% | How few comparable passenger experiences exist worldwide |
+| Discover | `significance` | 20% | What a passenger can actively see or do on site or within a 15-minute walk, including watching the next flights |
+| Vibe | `atmosphere` | 15% | Sense of place, calm, character and immersion. A tiny remote terminal can excel |
+| Comfort | `experience` | 10% | Actual ease of the journey, including queues, wayfinding, transfers, essential facilities and recovery from disruption |
 
-Rate an airport on its **best routinely available visit** (daylight hours when signature attractions are operating, including routinely accessible landside highlights such as Changi Jewel with sufficient layover time). Night-transfer availability, attraction opening hours (for example, Changi's Rain Vortex running 10:00–22:00 and butterflies active roughly 08:00–17:00) and landside immigration requirements are recorded as **planning remarks/metadata** on the profile rather than subtracting points from `atmosphere` or `experience`. An attraction that is permanently closed, under renovation or unconfirmed still counts as unavailable until an official source says it is open.
+History, traffic, network prestige and age earn no points. Keep historical facts as context. A HISTORY nomination remains eligible for screening, with the same passenger thresholds as all other reasons. A museum earns Discover for what visitors can experience there. Flight alternatives matter to Comfort only when they materially help a disrupted traveller. A small terminal that meets ordinary needs with little waiting can merit 7/10 even with few shops.
+
+### Passenger access and the 15-minute walk
+
+- Include the whole airport available to ordinary travellers, including normal ticketed airside areas, public landside attractions and regular internal airport transport. Identify the relevant terminal, itinerary and access conditions. Use a feasible visit with enough time for immigration and security. Do not combine mutually exclusive routes or assume airline status, staff access or a hotel stay.
+- Beyond the airport, allow **at most 15 minutes on foot one way** at a normal pace from a public passenger terminal exit. Use the actual legal pedestrian route including crossings and stairs. A straight-line radius, a shuttle, a taxi or a boat cannot establish eligibility. Cite walk times or direct adjacency. Exclude an uncertain route until supported. Price, opening hours, season, daylight, tide and immigration requirements belong in planning notes. Identify ordinary paid access. Exclude closed or unconfirmed features.
+- Count the safe public viewpoint above Saint Barth’s junction, the permitted Gibraltar runway crossing when signals allow, and the volcanic terrain visible immediately at Saba. Cove Bay is about five minutes from Saba's terminal and the Flat Point bluff is at the 15-minute limit. Exclude standing in a flight path, descending to the tide pools, the Everest trek from Lukla and the distant lake served by Juliaca.
+- Score the scene in WOW and the opportunity to explore or watch a sequence in Discover. A spectacular approach alone does not guarantee a high Discover score. As a guide, 3 means little beyond the journey, 5 a worthwhile pause, 7 a distinctive stop, 9 a destination-worthy activity or sequence and 10 the global benchmark. Compare the visit with Changi and Lukla and name closer peers for exceptional scores. Avoid deducting limited amenities again in Vibe.
 
 Airports rank only against airports (TV-1033), and they feed the Crown Jewels edition criteria ([travel intelligence](../../product/TRAVEL_INTELLIGENCE.md#crown-jewels)).
 
