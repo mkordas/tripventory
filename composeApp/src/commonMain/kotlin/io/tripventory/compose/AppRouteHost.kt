@@ -139,6 +139,9 @@ internal fun AppRouteHost(
     firstAtlasDismissedState: MutableState<Boolean>,
     flightFilterState: MutableState<SavedFlightFilter>,
     googleAccountState: MutableState<GoogleAccount?>,
+    accountCleanupWarning: Boolean,
+    accountCleanupText: String = UiTextAccount.LOCAL_CLEANUP_UNVERIFIED,
+    onAccountCleanup: (io.tripventory.compose.settings.AccountCleanup) -> Unit,
     overviewFindReloadState: MutableState<Int>,
     overviewPrefsState: MutableState<OverviewSectionPrefs>,
     overviewVisitRevisionState: MutableState<Int>,
@@ -206,6 +209,7 @@ internal fun AppRouteHost(
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
+            io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
                 val railWidth = if (expandedLayout) 96.dp else 0.dp
@@ -329,27 +333,24 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
-                        // This branch predates the main cleanup guard; each step must still run.
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                            var failure: Throwable? = null
-                            suspend fun step(action: suspend () -> Unit) {
-                                runCatching { action() }.onFailure { if (failure == null) failure = it }
+                        // Remote erasure has succeeded. Attempt each local cleanup even
+                        // if another fails; never leave the old authenticated session active.
+                        io.tripventory.compose.settings.cleanUpErasedAccount(
+                            accountNamespace, onAccountCleanup, readCache, offlineOutbox,
+                            eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
+                        ) {
+                            navigate(AppRoute.Overview)
+                            if (googleAuthProvider != null) {
+                                try {
+                                    googleAuthProvider.signOut()
+                                } finally {
+                                    googleAccount = null
+                                }
                             }
-                            step { motionExportController?.eraseAccount(accountNamespace) }
-                            step { readCache.clearAll() }
-                            step {
-                                for (mutation in offlineOutbox.pending()) offlineOutbox.remove(mutation.clientMutationId)
-                            }
-                            step {
-                                navigate(AppRoute.Overview)
-                                if (googleAuthProvider != null) {
-                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                } else controller.start()
-                            }
-                            failure?.let { throw it }
                         }
+                        if (googleAuthProvider == null) controller.start()
                     },
-        storyApi = activeStoryApi
+                    storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
                 val journeyRoute = route as AppRoute.FlightJourney
@@ -660,6 +661,10 @@ internal fun AppRouteHost(
                                 requestFocus = captureFocus == QuickCaptureTarget.FLIGHT,
                                 onFocusHandled = { captureFocus = null })
                         }
+                    }
+                    if (accountCleanupWarning) {
+                        item { Text(strings.text(accountCleanupText),
+                            color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("account-local-cleanup-warning")) }
                     }
                     state.errorMessage?.let { message ->
                         item { ErrorBanner(UserFacingError(message, state.errorSupportCode)) { controller.dispatch(DismissMessage) } }

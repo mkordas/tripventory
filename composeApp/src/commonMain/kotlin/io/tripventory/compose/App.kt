@@ -1,7 +1,14 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.autovisit.AutoVisitAuthProvider
+import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.autovisit.AutoVisitSessionEffects
+import io.tripventory.compose.autovisit.AutoVisitTrigger
+import io.tripventory.compose.autovisit.AutoVisitTripRecorder
+import io.tripventory.compose.autovisit.LocalAutoVisitEngine
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -61,12 +68,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.width
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.settings.AccountCleanup
+import io.tripventory.compose.settings.AccountCleanupGuard
+import io.tripventory.compose.settings.cleanUpErasedAccount
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
@@ -84,6 +97,34 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
+
+/** A fail-closed notice, not an action: no retry button can bypass unverifiable local storage. */
+@Composable
+private fun AccountCleanupNotice(message: String, running: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
+            .semantics { liveRegion = if (running) LiveRegionMode.Polite else LiveRegionMode.Assertive },
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainer,
+        border = BorderStroke(1.dp, if (running) colors.outlineVariant else colors.error.copy(alpha = 0.65f)),
+    ) {
+        Column(
+            Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (running) CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            Text(
+                message,
+                color = colors.onSurface,
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag("account-local-cleanup-warning"),
+            )
+        }
+    }
+}
 
 @Composable
 fun App(
@@ -180,23 +221,21 @@ fun App(
     }
     var googleAuthBusy by remember { mutableStateOf(false) }
     var googleAuthError by remember { mutableStateOf<String?>(null) }
-    DisposableEffect(googleAuthProvider) {
-        googleAuthProvider?.setOnSessionExpired {
-            googleAccount = null
-            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
-        }
-        onDispose { googleAuthProvider?.setOnSessionExpired(null) }
+    // The blocker survives the Settings screen, sign-out and a restart, until the local cleanup has finished.
+    val cleanupGuard = remember(preferences) { AccountCleanupGuard(preferences) }
+    var accountCleanupWarning by remember(cleanupGuard) { mutableStateOf(cleanupGuard.blocked()) }
+    var accountCleanupKnownErasure by remember(cleanupGuard) { mutableStateOf(cleanupGuard.erasedAccount() != null) }
+    var accountCleanupRunning by remember(cleanupGuard) { mutableStateOf(accountCleanupWarning && accountCleanupKnownErasure) }
+    val accountCleanupText = when {
+        accountCleanupRunning -> UiTextAccount.DELETING
+        accountCleanupKnownErasure -> UiTextAccount.DELETE_LOCAL_CLEANUP_FAILED
+        else -> UiTextAccount.LOCAL_CLEANUP_UNVERIFIED
     }
-    LaunchedEffect(googleAuthProvider) {
-        if (googleAuthProvider == null) {
-            googleAuthRestoring = false
-            return@LaunchedEffect
-        }
-        googleAuthRestoring = true
-        val restore = runCatching { googleAuthProvider.restoreSession() }
-        googleAccount = restore.getOrNull()
-        googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
-        googleAuthRestoring = false
+    fun reportAccountCleanup(account: String, state: AccountCleanup) {
+        accountCleanupWarning = cleanupGuard.setBlocked(state != AccountCleanup.NONE, account)
+        accountCleanupRunning = state == AccountCleanup.RUNNING
+        // Only a known interrupted/confirmed remote erasure may claim an account was deleted.
+        accountCleanupKnownErasure = accountCleanupWarning
     }
     // One device export/store owner survives all route and sign-in branches.
     val motionApi = rememberUpdatedState(activeTravelDataApi)
@@ -211,12 +250,61 @@ fun App(
         )
     }
     DisposableEffect(motionExportController) { onDispose { motionExportController.close() } }
+    LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
+        val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
+        runCatching {
+            cleanUpErasedAccount(
+                account,
+                { reportAccountCleanup(account, it) },
+                eraseMotion = { motionExportController.eraseAccount(account) },
+            ) { googleAuthProvider?.signOut() }
+        }
+    }
+
+    DisposableEffect(googleAuthProvider) {
+        googleAuthProvider?.setOnSessionExpired {
+            googleAccount = null
+            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+        }
+        onDispose { googleAuthProvider?.setOnSessionExpired(null) }
+    }
+    LaunchedEffect(googleAuthProvider) {
+        if (googleAuthProvider == null || accountCleanupWarning) {
+            googleAuthRestoring = false
+            if (accountCleanupWarning) googleAccount = null
+            return@LaunchedEffect
+        }
+        googleAuthRestoring = true
+        val restore = runCatching { googleAuthProvider.restoreSession() }
+        googleAccount = restore.getOrNull()
+        googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
+        googleAuthRestoring = false
+    }
     val motionAccount = if (googleAuthProvider != null) googleAccount?.subject
         else previewAccountNamespace(platformApiBaseUrl()) ?: "local"
-    LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring) {
-        if (!googleAuthRestoring) motionExportController.syncAccount(motionAccount)
+    LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring, accountCleanupWarning) {
+        if (!googleAuthRestoring && !accountCleanupWarning) motionExportController.syncAccount(motionAccount)
     }
-    if (googleAuthProvider != null && googleAccount == null) {
+    if (accountCleanupWarning && googleAuthProvider == null) {
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Column(
+                            Modifier.widthIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                            AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
+    if (googleAuthProvider != null && (googleAccount == null || accountCleanupWarning)) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
         TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -256,11 +344,15 @@ fun App(
                                     googleAuthBusy = false
                                 }
                             },
-                            enabled = !googleAuthBusy,
+                            enabled = !googleAuthBusy && !accountCleanupWarning,
                             modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
                         ) {
                             if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
                         }
+                    }
+                    if (accountCleanupWarning) {
+                        Spacer(Modifier.height(16.dp))
+                        AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -289,9 +381,18 @@ fun App(
     val entityDetailApi = remember(activeTravelDataApi, readCache) {
         activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
     }
-    val offlineTransport = remember(tokenProvider, offlineOutbox) {
-        KtorOfflineMutationTransport.create(tokenProvider) { mutation, body ->
+    val autoVisit = remember(accountNamespace) { AutoVisitRuntime.bind(accountNamespace, placeCatalogue, readCache, offlineOutbox) }
+    val tripRecorder = remember(locationRecorder, autoVisit) {
+        locationRecorder?.let { recorder ->
+            AutoVisitTripRecorder(recorder, onStopped = { autoVisit.closeSession(AutoVisitTrigger.TRIP_RECORDING) }) { sample, allowed ->
+                autoVisit.offer(sample, AutoVisitTrigger.TRIP_RECORDING, allowed)
+            }
+        }
+    }
+    val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
+        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
+            autoVisit.onMutationApplied(mutation, body)
         }
     }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -490,6 +591,13 @@ fun App(
 
     LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
 
+    AutoVisitSessionEffects(autoVisit, route) {
+        exploreStore.syncAndRefresh(refreshUnloaded = false)
+        controller.refreshPendingMutations()
+    }
+
+    val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
+    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController,
@@ -515,8 +623,8 @@ fun App(
         flightHistoryAvailability = flightHistoryAvailability,
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,
-        googleAuthProvider = googleAuthProvider,
-        locationRecorder = locationRecorder,
+        googleAuthProvider = signOutProvider,
+        locationRecorder = tripRecorder,
         logbookMemory = logbookMemory,
         mainListState = mainListState,
         offlineCopyStatus = offlineCopyStatus,
@@ -547,6 +655,9 @@ fun App(
         firstAtlasDismissedState = firstAtlasDismissedState,
         flightFilterState = flightFilterState,
         googleAccountState = googleAccountState,
+        accountCleanupWarning = accountCleanupWarning,
+        accountCleanupText = accountCleanupText,
+        onAccountCleanup = { reportAccountCleanup(accountNamespace, it) },
         overviewFindReloadState = overviewFindReloadState,
         overviewPrefsState = overviewPrefsState,
         overviewVisitRevisionState = overviewVisitRevisionState,
@@ -560,4 +671,5 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
 }

@@ -25,6 +25,10 @@ def main() -> None:
     for name in signing_names:
         require(f'providers.environmentVariable("{name}")' in android_build, f"Missing {name} signing input")
     require("error(\"Android release signing requires" in android_build, "Partial signing input must fail closed")
+    # Google Play asks for a declaration when an upload contains this permission, even if the feature is off.
+    if "ACCESS_BACKGROUND_LOCATION" in (ROOT / "androidApp/src/main/AndroidManifest.xml").read_text(encoding="utf-8"):
+        readiness = (ROOT / "docs/ops/STORE_READINESS.md").read_text(encoding="utf-8")
+        require("ACCESS_BACKGROUND_LOCATION" in readiness, "Store readiness must track the background-location declaration")
     release_plan = (ROOT / "scripts/release-plan.sh").read_text(encoding="utf-8")
     require(":androidApp:bundleRelease" in release_plan, "Release graph must include Android bundle")
     # The disabled hosted preflight checks presence of the existing encrypted secret;
