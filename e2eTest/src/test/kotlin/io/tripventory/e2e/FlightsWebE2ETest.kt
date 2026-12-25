@@ -86,6 +86,35 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `desktop Records keeps keyboard focus during the real elevation refresh`() = withFailureArtifact {
+        var held: Route? = null
+        page.route("**/api/v1/sights/achievement-elevations") { route ->
+            if (route.request().method() == "GET" && held == null) held = route else route.resume()
+        }
+        openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true, afterRecordsOpen = {
+            page.waitForCondition { held != null }
+            assertThat(page.locator("#record-observed-highest")).hasCount(0)
+            tabTo("record-airport-north")
+            assertThat(page.locator("#record-airport-north-focused")).isVisible()
+            // Release the real backend request only after the user has focused the
+            // already-rendered cached airport record. The production response is unchanged.
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().endsWith("/api/v1/sights/achievement-elevations") },
+                { requireNotNull(held).resume() },
+            )
+            assertTrue(response.ok(), "The real observed-elevation refresh must succeed")
+            page.locator("#personal-records-data-settled").waitFor()
+            assertThat(page.locator("#record-observed-highest")).containsText("0 m · recorded by you")
+            assertThat(page.locator("#record-airport-north-focused")).isVisible()
+            page.keyboard().press("Tab")
+            assertThat(page.locator("#record-airport-south-focused")).isVisible()
+            page.keyboard().press("Shift+Tab")
+            assertThat(page.locator("#record-airport-north-focused")).isVisible()
+        })
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     @Tag("touch")
     fun `phone Records shows signed personal elevation extremes above navigation`() = withFailureArtifact {
@@ -147,12 +176,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun assertReturnedToFlights() {
         assertThat(page).hasURL("$webBaseUrl/#/flights")
+        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
+        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#flight-airport-tools").clickComposeInMainList()
         revealBelow(page.locator("#personal-records"))
         assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
     }
 
-    private fun openPersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false): String {
+    private fun openPersonalElevationRecords(
+        bottomInset: Double,
+        keyboardTools: Boolean = false,
+        afterRecordsOpen: () -> Unit = {},
+    ): String {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         // Seed measurements before the browser reads any Explore revision.
         // The real catalogue identifies the same canonical Matterhorn without opening a stale browser view.
@@ -181,6 +216,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/flights")
         page.locator("[id^='flight-item-']").first().waitFor()
+        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
+        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val editor = page.locator("#close-flight-editor, #origin-airport-field")
         assertThat(editor).hasCount(0)
         if (keyboardTools) {
@@ -197,6 +234,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             // Records now has its own lazy item directly after the disclosure.
             records.waitFor()
         } else revealBelow(records)
+        afterRecordsOpen()
+        page.locator("#personal-records-data-settled").waitFor()
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")

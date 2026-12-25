@@ -776,7 +776,9 @@ abstract class WebE2ESupport {
                 'explore-facet-search-reset', 'explore-facet-done', 'entity-history-retry',
                 'wrapped-tab-cards', 'wrapped-tab-video', 'wrapped-period-lifetime',
                 'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
-                'motion-settings-toggle', 'motion-keyboard'
+                'motion-settings-toggle', 'motion-keyboard', 'flight-airport-tools-focused',
+                'record-airport-north-focused', 'record-airport-south-focused',
+                'record-observed-highest-focused', 'record-observed-lowest-focused'
             ]);
             const knownFamilies = [
                 'explore-filter-status', 'explore-filter-category', 'explore-filter-rarity',
