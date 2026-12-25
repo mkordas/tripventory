@@ -1,10 +1,10 @@
 # Abuse limits (TV-1006)
 
-Tripventory applies durable AI parse quotas in PostgreSQL and process-local per-IP token buckets on unauthenticated entry points. Over-limit responses use HTTP `429 Too Many Requests` with a `Retry-After` header (seconds). Problem responses follow the shared envelope (`code`, localized `detail`, optional `reason`, `requestId`).
+Tripventory enforces durable AI parse quotas and durable, bounded per-IP token buckets in PostgreSQL so limits survive restarts and share state across multiple backend replicas. Over-limit responses return HTTP `429 Too Many Requests` with a single `Retry-After` header (whole seconds) and `Cache-Control: no-store`. Problem responses follow the shared envelope (`code`, localized `detail`, optional `reason`, `requestId`).
 
 ## AI travel-text parsing
 
-- **Per user:** `tripventory.abuse-limits.ai-parse.per-user-daily` (default `100`) successful `POST /api/v1/proposals/travel-text` calls per UTC calendar day, stored in `ai_parse_user_daily`.
+- **Per user:** `tripventory.abuse-limits.ai-parse.per-user-daily` (default `100`) successful `POST /api/v1/proposals/travel-text` calls per UTC calendar day, stored in `ai_parse_user_daily` (`V1006__ai_parse_quota.sql`).
 - **Global:** `tripventory.abuse-limits.ai-parse.global-daily` (default `10000`; `0` disables the cap) across all users in `ai_parse_global_daily`. When exhausted, parsing is unavailable until the next UTC day: `GET /api/v1/proposals/travel-text/status` reports `available: false`, and parse attempts return `503` with `code: ai_parse_global_limit`.
 - Per-user exhaustion returns `429` / `too_many_requests` with `Retry-After` until the next UTC midnight.
 
@@ -19,9 +19,20 @@ Chunked long voice recordings consume dedicated **audio-minute** quotas, never t
 - When either limit is reached, uploading a chunk returns `429` (user) or `503` (global) with `Retry-After` and preserves the existing draft and transcript without losing any previously transcribed audio.
 - Environment overrides: `TRIPVENTORY_STORY_AUDIO_USER_DAILY_SECONDS`, `TRIPVENTORY_STORY_AUDIO_GLOBAL_DAILY_SECONDS`.
 
-## Sign-in sessions
+## Durable per-IP token buckets
 
-Token bucket per client identity (hashed; addresses are not logged) on:
+All per-IP rate limits share state in PostgreSQL table `abuse_rate_limit_bucket` (`V1006_1__durable_ip_rate_limits.sql`) using PostgreSQL's `clock_timestamp()`, exact integer token-millisecond accounting, and atomic updates so concurrent bursts across replicas cannot exceed configured capacities.
+
+### Storage bounds and privacy boundaries
+
+- **No raw IP persistence or logging:** Raw client IP addresses, `X-Forwarded-For` values, share tokens, request paths with tokens, request bodies, `hash-key` secrets, and derived bucket digests are never logged and raw IPs are never stored.
+- **Scope-isolated cryptographic digests:** Client addresses are canonicalized (RFC 5952 IPv6, IPv4-mapped IPv6 collapsed to IPv4, optional brackets/ports/zone IDs stripped) and hashed per scope (`auth_sessions`, `public_snapshots`, `connect_endpoints`) so database records cannot be correlated across endpoints. When `tripventory.abuse-limits.hash-key` (`TRIPVENTORY_ABUSE_LIMIT_HASH_KEY`) is set, HMAC-SHA256 keys the digest so persisted rows resist offline IPv4 reversal even if database storage is exposed.
+- **Automatic short retention:** Each bucket row sets `expires_at` to the instant its tokens refill back to full capacity (typically seconds to a few minutes). A scheduled lock-free retention sweep (`JdbcIpRateLimiter.purgeExpiredBuckets`) deletes expired rows every minute so digests are never retained beyond the active rate-limit window.
+- **Bounded cardinality:** Each scope tracks at most `tripventory.abuse-limits.max-buckets-per-scope` (default `10000`, env `TRIPVENTORY_ABUSE_LIMIT_MAX_BUCKETS_PER_SCOPE`) active per-IP rows. If high-cardinality IP churn saturates active slots, unseen addresses share a single bounded per-scope overflow bucket (`__overflow__`) rather than growing the table unboundedly or evicting active throttled clients.
+
+### Sign-in sessions (`auth_sessions`)
+
+Token bucket per canonicalized, scope-hashed client identity on:
 
 - `POST /api/v1/auth/sessions/google`
 - `POST /api/v1/auth/sessions/refresh`
@@ -29,12 +40,18 @@ Token bucket per client identity (hashed; addresses are not logged) on:
 
 Defaults: capacity `30`, refill `30` tokens per minute (`tripventory.abuse-limits.auth-sessions.*`). Overrides: `TRIPVENTORY_AUTH_SESSION_IP_CAPACITY`, `TRIPVENTORY_AUTH_SESSION_IP_REFILL_PER_MINUTE`.
 
-## Public snapshot reads
+### Public snapshot reads (`public_snapshots`)
 
-Token bucket per client identity on `GET /api/v1/public/snapshots/{token}` (unknown or revoked tokens still count toward the limit before returning `404`).
+Token bucket per canonicalized, scope-hashed client identity on `GET` and `HEAD` `/api/v1/public/snapshots/{token}` (unknown or revoked tokens still count toward the limit before returning `404`).
 
-Defaults: capacity `120`, refill `120` per minute (`tripventory.abuse-limits.public-snapshots.*`). Overrides: `TRIPVENTORY_PUBLIC_SNAPSHOT_IP_CAPACITY`, `TRIPVENTORY_PUBLIC_SNAPSHOT_IP_REFILL_PER_MINUTE`.
+Defaults: capacity `120`, refill `120` tokens per minute (`tripventory.abuse-limits.public-snapshots.*`). Overrides: `TRIPVENTORY_PUBLIC_SNAPSHOT_IP_CAPACITY`, `TRIPVENTORY_PUBLIC_SNAPSHOT_IP_REFILL_PER_MINUTE`.
+
+### Tripventory Connect endpoints (`connect_endpoints`)
+
+Token bucket per canonicalized, scope-hashed client identity on `POST /oauth2/register`, `POST /oauth2/token`, and `POST /mcp`.
+
+Defaults: capacity `120`, refill `120` tokens per minute (`tripventory.abuse-limits.connect-endpoints.*`). Overrides: `TRIPVENTORY_CONNECT_IP_CAPACITY`, `TRIPVENTORY_CONNECT_IP_REFILL_PER_MINUTE`.
 
 ## Trusted ingress
 
-When the TCP peer matches `tripventory.abuse-limits.trusted-proxies`, the first `X-Forwarded-For` hop is used as the client identity for IP buckets. Tokens, share link paths, and request bodies are never logged.
+When the TCP peer matches `tripventory.abuse-limits.trusted-proxies`, `AbuseLimitFilter` inspects `X-Forwarded-For` headers from right to left (bounded hop budget) and selects the rightmost valid IP literal outside `trusted-proxies` so client-prepended spoofed headers cannot bypass per-IP buckets. Direct connections from untrusted peers ignore `X-Forwarded-For` completely. Missing peer addresses fail closed into a shared `"unknown"` bucket.

@@ -2,11 +2,17 @@ package io.tripventory.backend.abuse
 
 import java.security.MessageDigest
 import java.time.Duration
+import java.util.HexFormat
 import java.util.concurrent.ConcurrentHashMap
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import kotlin.math.ceil
 import kotlin.math.min
 
 /**
- * Process-local token bucket keyed by a hashed client identity. Keys are never logged; raw IPs are not retained.
+ * In-memory token bucket and shared identity-hashing/retry-after helpers.
+ * Production HTTP filtering uses [JdbcIpRateLimiter] so buckets survive restarts and share state across replicas.
+ * Keys are never logged; raw IPs are never retained.
  */
 class TokenBucketIpLimiter(
     private val capacity: Int,
@@ -33,17 +39,34 @@ class TokenBucketIpLimiter(
                 return null
             }
             val deficit = 1.0 - bucket.tokens
-            return (deficit / refillPerNanos / NANOS_PER_SECOND).toLong().coerceAtLeast(1L)
+            return ceil(deficit / refillPerNanos / NANOS_PER_SECOND).toLong().coerceAtLeast(1L)
         }
     }
 
     companion object {
         private const val NANOS_PER_SECOND = 1_000_000_000.0
+        private val HEX = HexFormat.of()
 
         fun hashClientAddress(raw: String): String {
             val digest = MessageDigest.getInstance("SHA-256")
             val bytes = digest.digest(raw.encodeToByteArray())
-            return bytes.joinToString("") { "%02x".format(it) }
+            return HEX.formatHex(bytes)
+        }
+
+        /**
+         * Derives a 64-char lowercase hex bucket key isolated to [scope].
+         * When [hashKey] is configured, uses HMAC-SHA256 so persisted hashes resist offline IPv4 reversal.
+         */
+        fun hashClientIdentity(scope: String, normalizedAddress: String, hashKey: String = ""): String {
+            val message = "$scope\u0000$normalizedAddress".encodeToByteArray()
+            val bytes = if (hashKey.isNotBlank()) {
+                val mac = Mac.getInstance("HmacSHA256")
+                mac.init(SecretKeySpec(hashKey.encodeToByteArray(), "HmacSHA256"))
+                mac.doFinal(message)
+            } else {
+                MessageDigest.getInstance("SHA-256").digest(message)
+            }
+            return HEX.formatHex(bytes)
         }
 
         fun retryAfterUntilUtcMidnight(nowNanos: Long): Long {

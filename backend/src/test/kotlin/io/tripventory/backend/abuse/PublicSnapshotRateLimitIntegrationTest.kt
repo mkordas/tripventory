@@ -3,13 +3,18 @@ package io.tripventory.backend.abuse
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.PlatformTransactionManager
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.net.URI
 import java.net.http.HttpClient
@@ -21,21 +26,45 @@ import java.net.http.HttpResponse
 @ActiveProfiles("local")
 class PublicSnapshotRateLimitIntegrationTest {
     @LocalServerPort private var port: Int = 0
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
+    @Autowired private lateinit var properties: AbuseLimitProperties
     private val http = HttpClient.newHttpClient()
 
+    @BeforeEach
+    fun clearBuckets() {
+        jdbc.update("DELETE FROM abuse_rate_limit_bucket")
+    }
+
     @Test
-    fun `public snapshot reads return 429 with Retry-After when the per-IP bucket is exhausted`() {
-        val url = "http://localhost:$port/api/v1/public/snapshots/missing-token"
+    fun `public snapshot reads return 429 with Retry-After and persist across fresh limiter instances`() {
+        val url = "http://127.0.0.1:$port/api/v1/public/snapshots/tvs_snap_SYNTH00000000000000000000000000000000000002"
         var saw429 = false
         repeat(5) {
             val response = http.send(HttpRequest.newBuilder(URI.create(url)).GET().build(), HttpResponse.BodyHandlers.ofString())
             if (response.statusCode() == 429) {
                 saw429 = true
+                assertEquals(1, response.headers().allValues("Retry-After").size)
                 assertTrue(response.headers().firstValue("Retry-After").orElse("").toLong() >= 1)
                 assertTrue(response.body().contains("too_many_requests"))
             }
         }
         assertEquals(true, saw429)
+
+        // Verify the bucket is durable in PostgreSQL and enforced by a brand-new limiter instance (restart/replica).
+        val restartedLimiter = JdbcIpRateLimiter(jdbc, transactionManager, properties)
+        val identityHash = TokenBucketIpLimiter.hashClientIdentity(
+            AbuseLimitScope.PUBLIC_SNAPSHOTS.storageKey,
+            "127.0.0.1",
+            properties.hashKey,
+        )
+        val retryAfter = restartedLimiter.tryConsume(
+            AbuseLimitScope.PUBLIC_SNAPSHOTS,
+            identityHash,
+            properties.publicSnapshots,
+        )
+        assertNotNull(retryAfter, "Exhausted public snapshot bucket must survive restart across fresh limiter instances")
+        assertTrue(retryAfter!! >= 1L)
     }
 
     companion object {

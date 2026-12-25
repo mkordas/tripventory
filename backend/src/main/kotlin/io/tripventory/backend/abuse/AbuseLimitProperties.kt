@@ -10,6 +10,10 @@ data class AbuseLimitProperties(
     val publicSnapshots: IpBucketLimits = IpBucketLimits(capacity = 120, refillPerMinute = 120),
     val connectEndpoints: IpBucketLimits = IpBucketLimits(capacity = 120, refillPerMinute = 120),
     val trustedProxies: List<String> = emptyList(),
+    /** Maximum active per-IP buckets stored per scope before unseen clients share the scope's overflow bucket. */
+    val maxBucketsPerScope: Int = 10_000,
+    /** Optional deployment-wide HMAC-SHA256 secret used to key persisted client identity hashes; never logged. */
+    val hashKey: String = "",
 ) {
     data class AiParseLimits(
         /** Maximum successful AI parse calls per signed-in user per UTC day. */
@@ -33,5 +37,11 @@ data class AbuseLimitProperties(
     init {
         require(aiParse.perUserDaily in 1..100_000) { "Per-user daily AI parse quota must be between 1 and 100_000" }
         require(aiParse.globalDaily in 0..10_000_000) { "Global daily AI parse cap must be between 0 and 10_000_000" }
+        require(maxBucketsPerScope in 1..1_000_000) { "Max IP buckets per scope must be between 1 and 1_000_000" }
     }
+
+    override fun toString(): String =
+        "AbuseLimitProperties(aiParse=$aiParse, authSessions=$authSessions, publicSnapshots=$publicSnapshots, " +
+            "connectEndpoints=$connectEndpoints, trustedProxiesCount=${trustedProxies.size}, " +
+            "maxBucketsPerScope=$maxBucketsPerScope, hashKey=${if (hashKey.isBlank()) "<unset>" else "[redacted]"})"
 }
