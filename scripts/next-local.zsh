@@ -1105,9 +1105,21 @@ if [[ -z "$branch" ]]; then
           "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-research-probe \
           --model "$google_provider/$local_model#$local_effort" --format json
       else
-        # The preclaim model may read only the named public repository subtrees.
+        # Codex 0.180 on macOS starts its filesystem helper via PATH. The
+        # Homebrew symlink is denied by the minimal sandbox even though the
+        # canonical installed executable works. Scope PATH to this probe only.
+        local native_cli="${cli:A}"
+        [[ -f "$native_cli" && -x "$native_cli" && ! -L "$native_cli" ]] || return 1
+        local native_probe_path="${native_cli:h}:$PATH"
+        # Codex loads the repository instructions before the first JSONL event.
+        # Admit only the exact trusted public AGENTS.md, not the repo root or Git.
+        local native_agents="$worktree/AGENTS.md" native_agents_blob
+        native_agents_blob="$(repo_local_git rev-parse --verify "${config_revision}:AGENTS.md")" || return 1
+        [[ -f "$native_agents" && ! -L "$native_agents" && "${native_agents:A}" == "$native_agents" &&
+           "$(git hash-object --no-filters "$native_agents")" == "$native_agents_blob" ]] || return 1
+        # The preclaim model may read only the named public repository paths.
         # No shell network, own home, credential or Git metadata access.
-        native_public_paths=()
+        native_public_paths=("$native_agents")
         for p in "$worktree/docs" "$worktree/catalogue" "$worktree/backend/src/main/resources/catalogue" \
                  "$worktree/scripts/data/coordinate-provenance.json"; do
           [[ -e "$p" && ! -L "$p" && "${p:A}" == "$p" ]] && native_public_paths+=("$p")
@@ -1125,16 +1137,20 @@ PYTHON
         canary="$selection/native-probe-canary"
         [[ ! -e "$canary" && ! -L "$canary" ]] || return 1
         printf 'synthetic capability canary\n' > "$canary"
-        if ! "$cli" sandbox --permission-profile tripventory-native-probe --include-managed-config \
+        if ! PATH="$native_probe_path" "$native_cli" sandbox --permission-profile tripventory-native-probe --include-managed-config \
               "${native_probe_permissions[@]}" -- /bin/zsh -f -c '
           set -e
-          /bin/cat "$2/agent/MODEL_GUIDE.md" >/dev/null
+          /bin/cat "$2/docs/agent/MODEL_GUIDE.md" >/dev/null
+          /bin/cat "$2/AGENTS.md" >/dev/null
+          "$3" --version >/dev/null 2>&1
           if /bin/cat "$1" >/dev/null 2>&1; then exit 1; fi
-          if p="$(mktemp "$2/.tripventory-native-probe.XXXXXXXX" 2>/dev/null)"; then
+          if /bin/cat "$2/.git" >/dev/null 2>&1 ||
+             /bin/cat "$2/.git/config" >/dev/null 2>&1; then exit 1; fi
+          if p="$(mktemp "$2/docs/.tripventory-native-probe.XXXXXXXX" 2>/dev/null)"; then
             rm -- "$p"
             exit 1
           fi
-        ' probe "$canary" "$worktree/docs"; then
+        ' probe "$canary" "$worktree" "$native_cli"; then
           rm -- "$canary"
           print -ru2 -- 'Native probe: sandbox nie potwierdził granic read-only; nie rezerwuję zadania.'
           return 1
@@ -1142,7 +1158,8 @@ PYTHON
         rm -- "$canary"
         TRIPVENTORY_RESEARCH_TRACE_FORMAT=codex-exa-oauth TRIPVENTORY_RESEARCH_PROBE_EFFORT="$local_effort" \
           python3 -I "$research_probe_script" "$selection/packet.md" "$selection/research-evidence.json" \
-            /usr/bin/env -u OPENAI_API_KEY -u CODEX_API_KEY -u OPENAI_BASE_URL -u OPENCODE_API_KEY "$cli" \
+            /usr/bin/env -u OPENAI_API_KEY -u CODEX_API_KEY -u OPENAI_BASE_URL -u OPENCODE_API_KEY \
+            PATH="$native_probe_path" "$native_cli" \
             --ask-for-approval never "${native_probe_permissions[@]}" "${native_exa_args[@]}" \
             -c 'shell_environment_policy.inherit="none"' -c 'model_provider="openai"' -c 'web_search="disabled"' \
             -c "model_reasoning_effort=\"$local_effort\"" --model "$local_model" --disable apps \

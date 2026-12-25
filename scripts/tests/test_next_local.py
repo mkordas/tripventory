@@ -293,6 +293,7 @@ if [[ $1 == sandbox ]]; then
   printf '%s\n' "$*" >> "$EVENTS.probe"
   if [[ "$*" == *tripventory-native-probe* ]]; then
     printf '%s\n' "$*" >> "$EVENTS.native-probe-sandbox"
+    printf '%s\n%s\n' "$0" "${PATH%%:*}" > "$EVENTS.native-sandbox-runtime"
     [[ ${NATIVE_SANDBOX_DENIED:-} != 1 ]]
     exit
   fi
@@ -304,6 +305,7 @@ fi
 if [[ " $* " == *" --ephemeral "* && " $* " == *" --json "* ]]; then
   printf 'native-exa-probe\n' >> "$EVENTS"
   printf '%s\n' "$*" > "$EVENTS.native-probe-command"
+  printf '%s\n%s\n' "$0" "${PATH%%:*}" > "$EVENTS.native-probe-runtime"
   [[ ${NATIVE_PROBE_OFFLINE:-} != 1 ]] || exit 1
   python3 - <<'NATIVE'
 import json
@@ -1323,15 +1325,25 @@ esac
         path = "scripts/research-preflight.py"
         self.write(path, (LAUNCHER.parents[1] / path).read_text())
         self.write("docs/public-fixture.md", "public synthetic fixture\n")
-        self.git("add", path, "docs/public-fixture.md")
+        self.write("AGENTS.md", "# Trusted public fixture instructions\n")
+        self.git("add", path, "docs/public-fixture.md", "AGENTS.md")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "native research fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
 
     def test_native_exa_proof_precedes_claim_and_pins_exact_model(self):
         self.enable_native_exa()
+        # Real Homebrew exposes a symlink outside the canonical installation.
+        real_cli = Path(self.env["TRIPVENTORY_CODEX_BIN"])
+        alias = self.home / "bin" / "codex"
+        alias.parent.mkdir()
+        alias.symlink_to(real_cli)
         result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
-                             RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1")
+                             RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1",
+                             TRIPVENTORY_CODEX_BIN=str(alias))
         self.assertEqual(0, result.returncode, result.stderr)
+        for suffix in (".native-sandbox-runtime", ".native-probe-runtime"):
+            actual = self.log.with_name(self.log.name + suffix).read_text().splitlines()
+            self.assertEqual([str(real_cli), str(real_cli.parent)], actual)
         events = self.events()
         self.assertLess(events.index("native-exa-probe"), events.index("claim TV-27"))
         self.assertIn("provenance codex:gpt-6.3-astra:med:medium:unset", events)
@@ -1345,6 +1357,12 @@ esac
         self.assertIn('--ephemeral --json', probe_command)
         self.assertIn('network = {enabled = false}', probe_command)
         worktree, = self.root.iterdir()
+        self.assertIn(f'"{worktree}/AGENTS.md" = "read"', probe_command)
+        self.assertNotIn(f'"{worktree}" = "read"', probe_command)
+        self.assertNotIn(f'"{worktree}/.git" = "read"', probe_command)
+        sandbox_command = self.log.with_name(self.log.name + ".native-probe-sandbox").read_text()
+        self.assertIn('/bin/cat "$2/AGENTS.md"', sandbox_command)
+        self.assertIn('/bin/cat "$2/.git/config"', sandbox_command)
         import json
         evidence = json.loads((self.coord / worktree.name / "research-evidence.json").read_text())
         self.assertEqual("codex-exa-oauth", evidence["runtime"])
@@ -1376,6 +1394,21 @@ esac
         self.assertIn("Brak zachowanego dowodu native Exa", refused.stderr)
         self.assertEqual(1, self.events().count("native-exa-probe"))
         self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_native_exa_rejects_symlinked_repository_instructions_before_claim(self):
+        self.enable_native_exa()
+        instructions = self.repo / "AGENTS.md"
+        instructions.unlink()
+        instructions.symlink_to("docs/public-fixture.md")
+        self.git("add", "AGENTS.md")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
+                 "commit", "-qm", "unsafe instruction fixture")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+                             RUN_ROUTE="research", NATIVE_EXA_ONLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertNotIn("native-exa-probe", self.events())
+        self.assertNotIn("claim TV-27", self.events())
 
     def test_native_exa_accepts_installed_codex_o_auth_enum(self):
         self.enable_native_exa()
