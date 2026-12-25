@@ -221,10 +221,31 @@ def verify(output, ci_integration=False, ci_only=False, compile_only=False):
                 "scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"
         } for path in paths.splitlines()):
             for validator in ("scripts/data-doctor.py", "scripts/validate-coordinate-provenance.py"):
-                if not output.checked(["python3", validator], env=env):
+                args = ["python3", validator]
+                if validator == "scripts/data-doctor.py" and "scripts/data/coordinate-provenance.json" in paths.splitlines():
+                    args += ["--baseline", "scripts/data/quality-baseline.json"]
+                if not output.checked(args, env=env):
                     report("FAIL", validator)
                     return 1
                 report("PASS", validator)
+        if "scripts/data/coordinate-provenance.json" in paths.splitlines():
+            # Match the lightweight coordinate-evidence CI suite before push,
+            # including the importer replay invariants (no Gradle or network).
+            coordinate_tests = """import unittest
+for pattern in ("test_data_doctor.py", "test_validate_coordinate_provenance.py",
+                "test_import_gnis_coordinates.py", "test_import_tigerweb_park_coordinates.py"):
+    suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
+    if not suite.countTestCases():
+        raise SystemExit(f"Required tests not discovered: {pattern}")
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+        raise SystemExit(f"Required tests failed or were all skipped: {pattern}")
+"""
+            if not output.checked(["python3", "-B", "-c", coordinate_tests], env=env,
+                                  label="coordinate evidence replay"):
+                report("FAIL", "coordinate evidence replay")
+                return 1
+            report("PASS", "coordinate evidence replay")
         if any(
             path.startswith(legal_paths) or path in legal_paths for path in paths.splitlines()
         ):

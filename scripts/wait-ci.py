@@ -314,7 +314,8 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 def gh(endpoint, paginate=False):
     flags = ["--paginate"] if paginate else []
     output = subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30)
+        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30,
+        stderr=subprocess.PIPE)
     if not paginate:
         return json.loads(output)
     # Older gh versions can paginate but do not support --slurp.

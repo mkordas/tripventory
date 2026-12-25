@@ -166,7 +166,8 @@ class WaitCiTest(unittest.TestCase):
         output = "  " + json.dumps(replies[0], indent=2) + json.dumps(replies[1]) + "\n"
         with patch.object(ci.subprocess, "check_output", return_value=output) as gh:
             self.assertEqual(replies, ci.gh("example", paginate=True))
-        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30)
+        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30,
+                                   stderr=subprocess.PIPE)
 
     def test_paginated_gh_rejects_empty_or_truncated_evidence(self):
         for output in ("   ", json.dumps(pages(*green())) + "{"):

@@ -325,6 +325,7 @@ def compiler_locations(repo, job):
     """Fetch logs without gh's HOME cache; emit only allowlisted source locations."""
     cmd = ["gh", "api", "--allow-escape-sequences", f"repos/{repo}/actions/jobs/{int(job['id'])}/logs"]
     pattern = re.compile(r"\be: (?:file://)?[^\r\n]*?((?:shared|composeApp|backend|e2eTest)/src/[A-Za-z0-9_./-]+\.kt):(\d{1,6}):(\d{1,5})")
+    python_location = re.compile(r'File "[^"\r\n]*?((?:scripts/)[A-Za-z0-9_./-]+\.py)", line (\d{1,6})')
     ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
     found = set()
     try:
@@ -334,11 +335,18 @@ def compiler_locations(repo, job):
                 return []
             output.seek(0)
             for raw in output:
-                for match in pattern.finditer(ansi.sub("", raw.decode("utf-8", errors="replace"))):
+                clean = ansi.sub("", raw.decode("utf-8", errors="replace"))
+                for match in pattern.finditer(clean):
                     path, line, col = match.groups()
                     if ".." in path.split("/"):
                         continue
                     found.add(f"  Kotlin compiler error at {path}:{line}:{col}")
+                    if len(found) >= 20:
+                        return sorted(found)
+                for match in python_location.finditer(clean):
+                    path, line = match.groups()
+                    if ".." not in path.split("/"):
+                        found.add(f"  Python traceback at {path}:{line}")
                     if len(found) >= 20:
                         return sorted(found)
     except (OSError, subprocess.SubprocessError):
@@ -420,7 +428,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
     parser.add_argument("--expect-head", help="verify the exact pushed SHA in PR or explicit run mode")
-    parser.add_argument("--compiler-logs", action="store_true", help="retrieve safe compiler locations when JUnit has no assertions")
+    parser.add_argument("--safe-logs", "--compiler-logs", dest="compiler_logs", action="store_true",
+                        help="retrieve safe Kotlin compiler/Python traceback locations when JUnit has no assertions")
     parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")
     args = parser.parse_args()
     ident = args.pr_or_run

@@ -50,8 +50,10 @@ class RetryClassifierTest(unittest.TestCase):
         def fake_run(cmd, **kwargs):
             self.assertIn("--allow-escape-sequences", cmd)
             kwargs["stdout"].write(b"\x1b[31me: file:///home/private/shared/src/commonMain/Foo.kt:12:34 secret\x1b[0m\n")
+            kwargs["stdout"].write(b'File "/home/private/scripts/tests/test_import.py", line 94, in test_replay\nsecret\n')
         with patch("subprocess.run", side_effect=fake_run):
-            self.assertEqual(["  Kotlin compiler error at shared/src/commonMain/Foo.kt:12:34"],
+            self.assertEqual(["  Kotlin compiler error at shared/src/commonMain/Foo.kt:12:34",
+                              "  Python traceback at scripts/tests/test_import.py:94"],
                              helper["compiler_locations"]("repo/name", {"id": 77}))
 
 
