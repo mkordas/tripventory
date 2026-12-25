@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -261,7 +262,15 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                         .filter { it.isNotBlank() && !it.equals(airport.name, ignoreCase = true) }
                         .distinct().joinToString(" · ")
                     if (location.isNotEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val openCountryProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
+                        val flagKey = airport.countryFlag?.mapKey
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = if (openCountryProfile != null && flagKey != null) {
+                                Modifier.clickable { openCountryProfile(flagKey) }.testTag("airport-passport-country-link")
+                            } else Modifier,
+                        ) {
                             airport.countryFlag?.let { flag ->
                                 CountryFlag(
                                     CountryItemDto(geoEntityId = flag.geoEntityId, name = flag.name, mapKey = flag.mapKey,

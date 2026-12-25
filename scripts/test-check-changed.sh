@@ -28,6 +28,17 @@ run_case "coordinate evidence-only uses mandatory validators without Gradle defe
   $'python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json\npython3 scripts/validate-coordinate-provenance.py\npython3 -m unittest discover -s scripts/tests -p test_data_doctor.py\npython3 -m unittest discover -s scripts/tests -p test_validate_coordinate_provenance.py\npython3 -m unittest discover -s scripts/tests -p test_import_gnis_coordinates.py\npython3 -m unittest discover -s scripts/tests -p test_import_tigerweb_park_coordinates.py' \
   'scripts/data/coordinate-provenance.json' --ci-only --digest-already-passed
 
+for country_path in \
+  backend/src/main/resources/catalogue/country-profile/phrases.tsv \
+  composeApp/src/commonMain/composeResources/font/cp_native_cjk_jp.otf \
+  composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryNativeFontCoverage.kt \
+  composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license.txt \
+  docs/legal/COUNTRY_NATIVE_FONTS.json \
+  scripts/country_profile/build_native_fonts.py; do
+  run_case "country native corpus gate: $country_path" \
+    "python3 scripts/country_profile/validate_country_profile_data.py" "$country_path" --ci-only --digest-already-passed
+done
+
 run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'

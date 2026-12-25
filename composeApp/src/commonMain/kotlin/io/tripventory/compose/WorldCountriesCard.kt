@@ -346,6 +346,15 @@ internal fun WorldCountriesCard(
                                 }
                                 if (country.visited) Icon(Icons.Filled.Check, contentDescription = strings.text(UiText.VISITED), tint = MaterialTheme.colorScheme.primary)
                             }
+                            val openCountryProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
+                            if (openCountryProfile != null) {
+                                androidx.compose.material3.TextButton(
+                                    onClick = { openCountryProfile(country.mapKey) },
+                                    modifier = Modifier.testTag("world-country-open-profile"),
+                                ) {
+                                    Text(strings.text(UiTextCountryProfile.OPEN_PROFILE))
+                                }
+                            }
                             if (!isCountedByCurrentDefinitions) {
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),

@@ -88,10 +88,17 @@ need_art_registry=false
 need_approved_art=false
 need_catalogue_i18n=false
 need_experience_validator=false
+need_country_profile_validator=false
 need_coordinate_evidence=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
+  # Add the scoped country catalogue/font evidence check without suppressing the
+  # normal backend/Compose selector for the same path.
+  case "$f" in
+    backend/src/main/resources/catalogue/country-profile/*|scripts/country_profile/*|composeApp/src/commonMain/composeResources/font/cp_native_*|composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryNativeFontCoverage.kt|composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license.txt|docs/legal/COUNTRY_NATIVE_FONTS*)
+      need_country_profile_validator=true ;;
+  esac
   case "$f" in
     scripts/data/coordinate-provenance.json)
       need_coordinate_evidence=true
@@ -253,6 +260,9 @@ if $need_coordinate_evidence; then
   for pattern in test_data_doctor.py test_validate_coordinate_provenance.py test_import_gnis_coordinates.py test_import_tigerweb_park_coordinates.py; do
     steps+=("python3 -m unittest discover -s scripts/tests -p $pattern")
   done
+fi
+if $need_country_profile_validator; then
+  steps+=("python3 scripts/country_profile/validate_country_profile_data.py")
 fi
 if $need_experience_validator; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_validate_experience_intelligence.py")
