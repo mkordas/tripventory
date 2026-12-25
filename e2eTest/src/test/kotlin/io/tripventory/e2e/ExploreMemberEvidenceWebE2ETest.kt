@@ -106,8 +106,9 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.url().contains("#/explore/$firstSightId") }
             val saveEdit = page.locator("#visit-edit-save")
             saveEdit.waitFor()
+            assertThat(saveEdit).isEnabled()
             val updateRes = page.waitForResponse({ res ->
-                res.request().method() == "PUT" && res.url().endsWith("/api/v1/visits/$firstVisitId")
+                res.request().method() == "PATCH" && res.url().endsWith("/api/v1/visits/$firstVisitId")
             }) {
                 saveEdit.clickComposeInMainList()
             }
@@ -157,8 +158,15 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                 )
             }
             page.navigate("$webBaseUrl/#/explore/visits")
+            page.waitForCondition { page.url().endsWith("#/explore/visits") }
             page.navigate("$webBaseUrl/#/explore/collections")
-            page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+            page.locator("#world-set-unesco-sights").waitFor()
+            val unavailableRes = page.waitForResponse({ res ->
+                res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
+            }) {
+                page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+            }
+            assertEquals(200, unavailableRes.status())
             page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
             val unavailable = page.locator("#evidence-sheet-unavailable")
             unavailable.waitFor()
