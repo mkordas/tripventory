@@ -15,7 +15,16 @@ if ! jq -e --arg repo "$repo" --arg id "$OLD_RUN" '
 # reservation to this PR using its immutable controller-uploaded plan artifact.
 # Missing/expired/unreadable or invalid evidence fails closed. Never execute it.
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-if ! timeout 20s gh run download "$OLD_RUN" --repo "$repo" --name pr-head-plan --dir "$work"; then
+# Bound the download on both macOS and Linux without GNU coreutils.
+if ! python3 -I -c '
+import subprocess
+import sys
+
+try:
+    subprocess.run(sys.argv[1:], timeout=20, check=True)
+except (OSError, subprocess.SubprocessError):
+    sys.exit(1)
+' gh run download "$OLD_RUN" --repo "$repo" --name pr-head-plan --dir "$work"; then
   echo "Prior screenshot plan unavailable; leaving run untouched."
   exit 0
 fi
