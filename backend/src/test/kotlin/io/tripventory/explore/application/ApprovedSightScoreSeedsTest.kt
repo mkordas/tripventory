@@ -14,7 +14,7 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(322, entries.size)
+        assertEquals(321, entries.size)
         listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
             val entry = byResearchId.getValue(slug)
             assertEquals("curated:$slug", entry.subjectId)
@@ -22,8 +22,8 @@ class ApprovedSightScoreSeedsTest {
         }
         val fourCorners = byResearchId.getValue("four-corners-monument")
         assertEquals(300, fourCorners.score.wow)
-        assertEquals("2026-12-21", fourCorners.reviewedOn)
-        assertEquals("Owner-approved standalone identity, v0.4 calibration anchor", fourCorners.reviewReference)
+        assertEquals("2026-12-24", fourCorners.reviewedOn)
+        assertEquals("TV-1034 rating guide v0.4 re-score", fourCorners.reviewReference)
         val priorities = io.tripventory.geography.infrastructure.jdbc.SightLinks.mapPriorities
         assertEquals(
             CuratedSightCatalogLoader.deterministicUuid("TRIPVENTORY_SIGHT:jungfrau"),
@@ -42,13 +42,30 @@ class ApprovedSightScoreSeedsTest {
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->
-            listOf("WOW:", "Unique:", "Story:", "Vibe:", "Adventure:").all { it in item.score.rationale }
+            item.reviewedOn == "2026-12-24" &&
+                item.reviewReference == "TV-1034 rating guide v0.4 re-score" &&
+                item.score.methodology == "0.4" &&
+                item.score.rationale.isNotBlank() &&
+                listOf("http", "v0.3", "Scale:", "Exclude ", "Fixed anchor:", "Intrinsic unchanged").none { it in item.score.rationale }
         })
         val acropolis = byResearchId.getValue("acropolis")
         assertEquals("unesco:404", acropolis.subjectId)
-        assertEquals(905, acropolis.score.atmosphere)
+        assertEquals(820, acropolis.score.atmosphere)
         assertEquals(995, acropolis.score.significance)
-        assertEquals(95, acropolis.score.displayedTenths())
+        assertEquals(92_150, acropolis.score.totalTenThousandths)
+        assertEquals(92, acropolis.score.displayedTenths())
+    }
+
+    @Test
+    fun `reviewed unknown keeps precise visitor geometry without publishing a score`() {
+        val subject = "sight:st-stanislaus-church-altos-de-chavon"
+        assertTrue(subject in OfficialSightPoints.explicitlyUnscoredSubjects)
+        assertTrue(ApprovedSightScoreSeeds.entries.none { it.subjectId == subject || it.researchId == "altos-de-chavon" })
+        val point = OfficialSightPoints.bySubjectId.getValue(subject)
+        assertEquals(18.42220, point.latitude)
+        assertEquals(-68.89005, point.longitude)
+        assertNull(point.canonicalIdentity)
+        assertNull(point.score)
     }
 
     @Test
@@ -167,9 +184,13 @@ class ApprovedSightScoreSeedsTest {
         for ((previousId, change) in replacement) {
             val subject = change.subjectId
             assertTrue(previousId !in activeIds, "Old broad subject still rated: $previousId")
-            val target = bySubject.getValue(subject)
+            val target = bySubject[subject]
             val point = OfficialSightPoints.bySubjectId[subject]
-            val countries = if (target.binding == null) {
+            if (target == null) {
+                assertTrue(subject in OfficialSightPoints.explicitlyUnscoredSubjects,
+                    "Missing reviewed replacement without explicit UNKNOWN: $subject")
+            }
+            val countries = if (target == null || target.binding == null) {
                 checkNotNull(point) { "Independent replacement for $previousId has no explicit visitor pin" }.countries.toSet()
             } else {
                 central[target.researchId].orEmpty()

@@ -10,8 +10,8 @@ import java.util.UUID
 
 /** Owner-approved editorial scores. Publication and canonical identity are separate decisions. */
 internal object ApprovedSightScoreSeeds {
-    const val REVIEWED_ON = "2026-12-18"
-    const val REVIEW_REFERENCE = "TV-902 owner-approved editorial batch"
+    const val REVIEWED_ON = "2026-12-24"
+    const val REVIEW_REFERENCE = "TV-1034 rating guide v0.4 re-score"
     private const val RESOURCE = "catalogue/approved-sight-score-seeds.tsv"
     private const val SHARD_DIR = "catalogue/sight-score-seeds"
     private const val HEADER = "place_key\tpreview_id_override\tdecision\twow\tuniqueness\tsignificance\tatmosphere\texperience\tsource\trationale"
@@ -63,7 +63,10 @@ internal object ApprovedSightScoreSeeds {
         }.toMap()
         return parse(promoted + anchorData.map { it.first }).mapIndexed { index, entry ->
             val meta = metadataByIndex[index] ?: return@mapIndexed entry
-            entry.copy(reviewedOn = meta.first, reviewReference = meta.second)
+            entry.copy(
+                reviewedOn = meta.first, reviewReference = meta.second,
+                score = entry.score.copy(methodology = PublishedScoreMethodology.forReviewReference(meta.second)),
+            )
         }
     }
 
@@ -132,6 +135,7 @@ internal object ApprovedSightScoreSeeds {
                 SightScore(
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
                     rationale = cells[9], source = cells[8], status = SightScoreStatus.REVIEWED,
+                    methodology = PublishedScoreMethodology.forReviewReference(REVIEW_REFERENCE),
                 ),
             )
         }

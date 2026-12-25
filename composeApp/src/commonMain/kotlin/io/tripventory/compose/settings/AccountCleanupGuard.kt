@@ -55,11 +55,13 @@ internal suspend fun cleanUpErasedAccount(
     report: (AccountCleanup) -> Unit,
     readCache: OfflineReadCache = OfflineReadCache(namespace = account),
     outbox: OfflineOutbox = OfflineOutbox(namespace = account),
+    eraseMotion: suspend () -> Unit = {},
     endSession: suspend () -> Unit,
 ) = runPostErasureCleanup(
     report,
     { AutoVisitRuntime.erase(account) },
     { readCache.clearAll() },
     { outbox.clear() },
+    eraseMotion,
     endSession,
 )
