@@ -4,6 +4,10 @@
 #   printf '%s\n' "$body" | scripts/check-pr-body.sh - --title "$title" --format-only
 #   scripts/check-pr-body.sh <body-file> --files <list>   (legacy format-only test fixtures)
 set -eu
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+  echo 'Usage: check-pr-body.sh <body-file|-> [--title TITLE] [--format-only | BASE [--head SHA]]'
+  exit 0
+fi
 body="${1:?usage: $0 <body-file> [<base-ref>] [--head <commit-sha>]}"
 shift
 umask 077

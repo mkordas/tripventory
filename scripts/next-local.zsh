@@ -33,6 +33,7 @@ cmd="${1-}"
 tier="${2-}"
 unset ticket fresh_claim
 research_deferred=0
+locked_ticket=""
 case "$cmd:$#" in
   /quit:1) exit 0 ;;
   /check:1) ;;
@@ -422,7 +423,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" TRIPVENTORY_SKIP_LOCAL_TICKET="$locked_ticket" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -568,6 +569,7 @@ done
 typeset -a opencode_write_paths=()
 if is_google_model "$local_model"; then
   opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.cache/tripventory/screenshots")
+  if is_research_route; then opencode_write_paths+=("$HOME/.cache/tripventory/public-sources"); fi
   for p in "${opencode_write_paths[@]}"; do
     mkdir -p -- "$p"
     [[ -d "$p" && -O "$p" && "${p:A}" == "$p" ]] || die "nieprawidłowy katalog runtime: $p"
@@ -612,7 +614,7 @@ if is_google_model "$local_model"; then
   config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
   checked_configs=("$visual_agent_config")
   if is_research_route; then
-    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script")
+    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script" "scripts/research-source.py")
   fi
   for config_path in "${checked_configs[@]}"; do
     expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
@@ -635,8 +637,18 @@ owner_lock="$coord/owner-${ticket}.lock"
 [[ ! -L "$owner_lock" && ( ! -e "$owner_lock" || ( -f "$owner_lock" && -O "$owner_lock" ) ) ]] ||
   die 'nieprawidłowa blokada właściciela ticketu.'
 : >> "$owner_lock"
-zsystem flock -t 0 -f owner_fd "$owner_lock" ||
-  die 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
+  print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+  if [[ "$cmd" == /next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
+    locked_ticket="$ticket"
+    print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
+    zsystem flock -u "$session_fd"
+    export GIT_CONFIG_COUNT="$original_git_config_count"
+    unset ticket run local_route
+    continue
+  fi
+  die 'nie ponawiam claimu.'
+fi
 if [[ -z "$branch" ]]; then
   [[ -n "${ticket-}" && -f "$selection/packet.md" && ! -L "$selection/packet.md" &&
      -f "$selection/runtime" && ! -L "$selection/runtime" &&
@@ -706,10 +718,10 @@ if [[ -f "$selection/packet.md" ]]; then
     prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
   fi
 fi
-prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge. Use the actual git rev-parse HEAD output for all evidence; never type a guessed SHA. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
+prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Publish only to the existing draft branch, without setting upstream. Report claim, tests, review and CI briefly. Do not merge. Use the actual git rev-parse HEAD output for all evidence; never type a guessed SHA. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
 prompt+=' Local completion gate (owner directive): after each pushed revision, finish independent review and wait for exact-HEAD CI using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --timeout 3600 --summary-only --retry-query-budget. On Mac do not use --once or finish merely because CI is queued/running. Start one long-running local shell call (set the shell tool timeout above 3600 seconds when supported); let the script sleep/back off silently, with no model polling, repeated status calls or token-generating progress. Only resume reasoning on the terminal result. Report genuine timeout, infrastructure, permission or ownership blockers; diagnose red CI once and fix actionable defects. Repeat on the newly pushed HEAD. Classify V0 only from the actual diff: no changed user-visible UI or interaction. For V1–V3 with vision use the combined wait below INSTEAD of the CI-only command.'
 if is_google_model "$local_model" || [[ "$local_model" == gpt-6.2-sol ]]; then
-  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. If a required view or real action is missing, fix the capture or registry and request the correct named evidence. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
+  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. Before push name all applicable registered checkpoints in Screenshots: (not auto); add --require-view <checkpoint> for each to the combined waiter and --recover-screenshots to request that exact selector once if publication is incomplete or missing. A web desktop viewport is not a native desktop capture. If a real action or native evidence is missing, fix the capture or registry or leave that gate PENDING. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
 else
   prompt+=' Text-only visual handoff: GLM cannot inspect images. For any applicable UI change, keep visual review PENDING and delegate to an available vision-capable reviewer; never download screenshots into this model or claim a visual pass. Continue independent code/test fixes and report the exact requested views/HEAD.'
 fi
@@ -733,8 +745,15 @@ fi
 if ! grep -Fq -- '--retry-query-budget' scripts/wait-ci.py; then
   prompt+=' This older worktree lacks --retry-query-budget: omit that option only; do not update the worktree automatically.'
 fi
-if [[ "$verify_mode" == ci-only ]]; then
-  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. If the shell backgrounds preflight, wait for that same process's terminal exit status and summary; never infer PASS from launch, elapsed time or a missing output, and do not start a duplicate. Keep it draft until required CI and review pass."
+if ! grep -Fq -- '--require-view' scripts/wait-ci.py; then
+  prompt+=' This older worktree lacks --require-view and --recover-screenshots; omit both flags, verify each required view manually and do not update automatically.'
+fi
+if [[ "$verify_mode" == ci-only && -f scripts/preflight-push.sh ]]; then
+  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing use bash scripts/preflight-push.sh $branch once; it runs preflight.sh --summary-only --ci-only and pushes only after terminal exit status and summary prove success for the exact unchanged HEAD. If it backgrounds, wait for that same process; never push separately or start a duplicate. Keep it draft until required CI and review pass."
+elif [[ "$verify_mode" == ci-only ]]; then
+  prompt+=" Verification: CI-only (older worktree). Run preflight.sh --summary-only --ci-only once and wait for its terminal exit; only if successful and HEAD unchanged push git push origin HEAD:refs/heads/$branch. No local Gradle/Playwright."
+else
+  prompt+=" Use git push origin HEAD:refs/heads/$branch only after required local verification succeeds."
 fi
 # The effort cap is a fresh dispatch/claim constraint, not a model-session override.
 unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
