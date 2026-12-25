@@ -1,6 +1,12 @@
 package io.tripventory.compose.motion.editorial
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -29,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -74,18 +81,76 @@ internal fun EditorialMotionStudioPanel(
     val controller = remember(api, accountNamespace, locale) {
         EditorialMotionStudioController(api, locale, strings)
     }
-    var scriptEditorExpanded by remember(accountNamespace) { mutableStateOf(false) }
+    var scriptEditorExpanded by remember(controller) { mutableStateOf(false) }
+    var deleteConfirmation by remember(controller) { mutableStateOf<Pair<String, String>?>(null) }
+    var templateConfirmation by remember(controller) { mutableStateOf(false) }
+    DisposableEffect(controller) { onDispose { controller.dispose() } }
+    if (!controller.denied) {
+        deleteConfirmation?.let { (id, topic) ->
+            DisableSelection {
+                AlertDialog(
+                    onDismissRequest = { deleteConfirmation = null },
+                    modifier = Modifier.testTag("editorial-delete-dialog"),
+                    title = { Text(strings.text(UiTextMotion.EDITORIAL_DELETE)) },
+                    text = { Text(strings.text("motion.editorial.delete_confirm", topic)) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = { deleteConfirmation = null; scope.launch { controller.deleteActiveProject(id) } },
+                            enabled = controller.canEdit,
+                            modifier = Modifier.testTag("editorial-delete-confirm"),
+                        ) { Text(strings.text(UiTextMotion.EDITORIAL_DELETE)) }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { deleteConfirmation = null },
+                            modifier = Modifier.testTag("editorial-delete-cancel"),
+                        ) { Text(strings.text("motion.editorial.cancel")) }
+                    },
+                )
+            }
+        }
+        if (templateConfirmation) {
+            DisableSelection {
+                AlertDialog(
+                    onDismissRequest = { templateConfirmation = false },
+                    modifier = Modifier.testTag("editorial-template-dialog"),
+                    title = { Text(strings.text("motion.editorial.convert_template")) },
+                    text = { Text(strings.text("motion.editorial.convert_confirm")) },
+                    confirmButton = {
+                        TextButton(
+                            onClick = { templateConfirmation = false; controller.convertToTemplate() },
+                            enabled = controller.canEdit,
+                            modifier = Modifier.testTag("editorial-template-confirm"),
+                        ) { Text(strings.text("motion.editorial.convert_template")) }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = { templateConfirmation = false },
+                            modifier = Modifier.testTag("editorial-template-cancel"),
+                        ) { Text(strings.text("motion.editorial.cancel")) }
+                    },
+                )
+            }
+        }
+    }
 
     LaunchedEffect(controller) {
         controller.loadProjects()
     }
     LaunchedEffect(controller.denied) {
-        if (controller.denied) onAccessDenied()
+        if (controller.denied) {
+            deleteConfirmation = null
+            templateConfirmation = false
+            scriptEditorExpanded = false
+            onAccessDenied()
+        }
     }
 
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
+    val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val authoringHeight = (windowHeight - 230.dp).coerceIn(280.dp, 760.dp)
     val fonts = collectorFontFamily()
     val env = remember(strings, measurer, density, direction, fonts) {
         MotionSceneEnvironment(
@@ -191,7 +256,7 @@ internal fun EditorialMotionStudioPanel(
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                modifier = Modifier.weight(1.15f),
+                modifier = Modifier.weight(1.15f).heightIn(max = authoringHeight).verticalScroll(rememberScrollState()).testTag("editorial-authoring-scroll"),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 // 1. Saved editorial projects
@@ -229,7 +294,7 @@ internal fun EditorialMotionStudioPanel(
                     if (controller.activeRevision != null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(
-                                onClick = { scope.launch { controller.deleteActiveProject() } },
+                                onClick = { controller.activeRevision?.let { deleteConfirmation = it.projectId to it.topicRef } },
                                 enabled = !controller.busy,
                                 modifier = Modifier.testTag("editorial-delete-project"),
                             ) { Text(strings.text(UiTextMotion.EDITORIAL_DELETE)) }
@@ -264,7 +329,7 @@ internal fun EditorialMotionStudioPanel(
                             value = controller.topicRef,
                             onValueChange = { controller.updateTopicRef(it) },
                             singleLine = true,
-                            enabled = !controller.busy,
+                            enabled = controller.canEdit && controller.activeRevision == null,
                             label = { Text(strings.text(UiTextMotion.EDITORIAL_TOPIC_LABEL)) },
                             modifier = Modifier.weight(1f).testTag("editorial-topic-ref"),
                         )
@@ -276,14 +341,14 @@ internal fun EditorialMotionStudioPanel(
                             icon = StatIcons.Straighten,
                             selected = controller.format == MotionFormat.STORY_9_16,
                             tag = "editorial-format-story",
-                            enabled = !controller.busy,
+                            enabled = controller.canEdit && !controller.customScriptMode,
                         ) { controller.updateFormat(MotionFormat.STORY_9_16) }
                         WrappedChip(
                             label = strings.text(UiTextWrapped.FORMAT_PORTRAIT),
                             icon = StatIcons.Explore,
                             selected = controller.format == MotionFormat.PORTRAIT_4_5,
                             tag = "editorial-format-portrait",
-                            enabled = !controller.busy,
+                            enabled = controller.canEdit && !controller.customScriptMode,
                         ) { controller.updateFormat(MotionFormat.PORTRAIT_4_5) }
                     }
 
@@ -297,7 +362,12 @@ internal fun EditorialMotionStudioPanel(
                     ) {
                         allSubjectChips.forEach { subject ->
                             WrappedChip(
-                                label = subject,
+                                label = when (subject) {
+                                    "set:benelux" -> "Benelux · $subject"
+                                    "airport:ZUDC" -> "Daocheng Yading · $subject"
+                                    "airport:SLLP" -> "El Alto · $subject"
+                                    else -> subject
+                                },
                                 icon = StatIcons.Public,
                                 selected = subject in controller.selectedSubjects,
                                 tag = "editorial-subject-${subject.replace(':', '-')}",
@@ -313,7 +383,7 @@ internal fun EditorialMotionStudioPanel(
                     ) {
                         OutlinedTextField(
                             value = controller.subjectDraft,
-                            onValueChange = { controller.subjectDraft = it },
+                            onValueChange = controller::updateSubjectDraft,
                             singleLine = true,
                             enabled = !controller.busy,
                             label = { Text(strings.text(UiTextMotion.EDITORIAL_SUBJECT_ADD_LABEL)) },
@@ -354,7 +424,7 @@ internal fun EditorialMotionStudioPanel(
                         value = controller.headline,
                         onValueChange = { controller.updateHeadline(it) },
                         singleLine = true,
-                        enabled = !controller.busy,
+                        enabled = controller.canEdit && !controller.customScriptMode,
                         label = { Text(strings.text(UiTextMotion.EDITORIAL_HEADLINE)) },
                         modifier = Modifier.fillMaxWidth().testTag("editorial-headline"),
                     )
@@ -362,7 +432,7 @@ internal fun EditorialMotionStudioPanel(
                         value = controller.subtitle,
                         onValueChange = { controller.updateSubtitle(it) },
                         singleLine = true,
-                        enabled = !controller.busy,
+                        enabled = controller.canEdit && !controller.customScriptMode,
                         label = { Text(strings.text(UiTextMotion.EDITORIAL_SUBHEADING)) },
                         modifier = Modifier.fillMaxWidth().testTag("editorial-subtitle"),
                     )
@@ -370,11 +440,20 @@ internal fun EditorialMotionStudioPanel(
                         value = controller.closing,
                         onValueChange = { controller.updateClosing(it) },
                         singleLine = true,
-                        enabled = !controller.busy,
+                        enabled = controller.canEdit && !controller.customScriptMode,
                         label = { Text(strings.text(UiTextMotion.EDITORIAL_CLOSING)) },
                         modifier = Modifier.fillMaxWidth().testTag("editorial-closing"),
                     )
 
+                    if (controller.customScriptMode) {
+                        OutlinedButton(
+                            onClick = { templateConfirmation = true },
+                            enabled = controller.canEdit,
+                            modifier = Modifier.testTag("editorial-template-convert"),
+                        ) {
+                            Text(strings.text("motion.editorial.convert_template"))
+                        }
+                    }
                     TextButton(
                         onClick = { scriptEditorExpanded = !scriptEditorExpanded },
                         modifier = Modifier.testTag("editorial-script-toggle"),
@@ -405,15 +484,13 @@ internal fun EditorialMotionStudioPanel(
                     ) {
                         OutlinedButton(
                             onClick = { scope.launch { controller.validateScript() } },
-                            enabled = !controller.busy && controller.selectedSubjects.isNotEmpty(),
+                            enabled = controller.canEdit && controller.hasCurrentFacts,
                             modifier = Modifier.testTag("editorial-validate"),
                         ) { Text(strings.text(UiTextMotion.EDITORIAL_VALIDATE)) }
 
                         Button(
                             onClick = { scope.launch { controller.saveProjectOrRevision() } },
-                            enabled = !controller.busy &&
-                                controller.approvedFactsHash != null &&
-                                EditorialMotionSubjectPolicy.isValidTopicRef(controller.topicRef),
+                            enabled = controller.canSave,
                             modifier = Modifier.testTag("editorial-save"),
                         ) {
                             Text(
@@ -484,7 +561,7 @@ internal fun EditorialMotionStudioPanel(
                         ) {
                             Checkbox(
                                 checked = controller.rightsConfirmed,
-                                onCheckedChange = { controller.rightsConfirmed = it },
+                                onCheckedChange = controller::confirmRights,
                                 enabled = !controller.busy && !controller.hasUnsavedChanges,
                                 modifier = Modifier.testTag("editorial-rights-confirm"),
                             )
@@ -514,7 +591,7 @@ internal fun EditorialMotionStudioPanel(
                             MotionCompositionPlayer(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
-                                showNoExportNote = false,
+                                showNoExportNote = true,
                             )
                         }
                         is EditorialPreviewPreparation.NeedsFacts -> {

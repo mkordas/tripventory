@@ -55,6 +55,9 @@ import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
 import io.tripventory.shared.domain.motion.MotionScriptDecoder
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -94,6 +97,10 @@ class EditorialMotionStudioTest {
         assertNull(controller.approvedFactsHash)
         assertTrue(controller.attributions.isEmpty())
         assertTrue(controller.scriptJson.isEmpty())
+        assertTrue(controller.topicRef.isEmpty())
+        assertTrue(controller.headline.isEmpty())
+        assertTrue(controller.selectedSubjects.isEmpty())
+        assertFalse(controller.loadFacts())
         assertFalse(controller.canApproveCurrentRevision)
     }
 
@@ -119,7 +126,7 @@ class EditorialMotionStudioTest {
         assertNull(rev1.manifestHash)
         assertFalse(controller.canApproveCurrentRevision, "approval requires explicit rights confirmation")
 
-        controller.rightsConfirmed = true
+        controller.confirmRights(true)
         assertTrue(controller.canApproveCurrentRevision)
         assertTrue(controller.approveCurrentRevision())
         val approvedRev1 = assertNotNull(controller.activeRevision)
@@ -143,13 +150,125 @@ class EditorialMotionStudioTest {
         assertEquals(2, controller.attributions.size)
         assertTrue(controller.attributions.all { it.sourceName == "OurAirports" })
         assertTrue(controller.saveProjectOrRevision())
-        controller.rightsConfirmed = true
+        controller.confirmRights(true)
         assertTrue(controller.approveCurrentRevision())
         assertNotNull(controller.activeRevision?.manifestHash)
 
         // Delete active project
-        assertTrue(controller.deleteActiveProject())
+        assertTrue(controller.deleteActiveProject(checkNotNull(controller.activeRevision).projectId))
         assertNull(controller.activeRevision)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `disposed editor ignores held response and rejects further calls and edits`() = runTest {
+        val fake = FakeEditorialTravelApi(allowOwner = true)
+        val gate = CompletableDeferred<Unit>()
+        fake.factGate = gate
+        val controller = EditorialMotionStudioController(fake, "en", en)
+        val pending = async { controller.loadFacts() }
+        runCurrent()
+        assertTrue(controller.busy)
+        assertFalse(controller.loadProjects())
+        controller.updateHeadline("must not change in flight")
+        controller.dispose()
+        gate.complete(Unit)
+        assertFalse(pending.await())
+        assertNull(controller.resolvedSnapshot)
+        assertTrue(controller.selectedSubjects.isEmpty())
+        assertTrue(controller.headline.isEmpty())
+        assertFalse(controller.loadProjects())
+        assertFalse(controller.busy)
+    }
+
+    @Test
+    fun `subject edits invalidate provenance and loaded portrait restores editable copy`() = runTest {
+        val fake = FakeEditorialTravelApi(allowOwner = true)
+        val controller = EditorialMotionStudioController(fake, "en", en)
+        controller.selectPreset(EditorialFixturePreset.BENELUX)
+        controller.updateFormat(MotionFormat.PORTRAIT_4_5)
+        controller.updateHeadline("My portrait title")
+        assertTrue(controller.loadFacts())
+        assertTrue(controller.saveProjectOrRevision())
+        val rev = assertNotNull(controller.activeRevision)
+        assertTrue(controller.openProject(rev.projectId))
+        assertEquals(MotionFormat.PORTRAIT_4_5, controller.format)
+        assertEquals("My portrait title", controller.headline)
+        assertFalse(controller.customScriptMode)
+        controller.updateHeadline("Updated")
+        assertTrue(controller.hasUnsavedChanges)
+        controller.confirmRights(true)
+        assertFalse(controller.approveCurrentRevision())
+        controller.toggleSubject("airport:ZUDC")
+        assertNull(controller.approvedFactsHash)
+        assertNull(controller.resolvedSnapshot)
+        assertFalse(controller.validateScript())
+        assertFalse(controller.saveProjectOrRevision())
+        assertTrue(controller.loadFacts())
+        assertTrue(controller.saveProjectOrRevision())
+        val saved = assertNotNull(controller.activeRevision)
+        assertFalse(controller.deleteActiveProject("wrong"))
+        assertTrue(controller.deleteActiveProject(saved.projectId))
+        assertTrue(controller.scriptJson.isEmpty())
+        assertTrue(controller.selectedSubjects.isEmpty())
+        assertNull(controller.resolvedSnapshot)
+        assertFalse(controller.saveProjectOrRevision())
+    }
+
+    @Test
+    fun `stale loaded revisions never expose rights until fresh facts then require renewed approval`() = runTest {
+        val fake = FakeEditorialTravelApi(true)
+        val controller = EditorialMotionStudioController(fake, "en", en)
+        controller.selectPreset(EditorialFixturePreset.BENELUX)
+        assertTrue(controller.loadFacts())
+        assertTrue(controller.saveProjectOrRevision())
+        val rev = assertNotNull(controller.activeRevision)
+        for (status in listOf(MotionRevisionStatus.FACTS_CHANGED, MotionRevisionStatus.RULES_CHANGED, MotionRevisionStatus.SUPERSEDED)) {
+            fake.readStatus = status
+            assertTrue(controller.openProject(rev.projectId))
+            assertEquals(status, controller.activeRevision?.status)
+            assertEquals(rev.script, controller.scriptJson)
+            assertNull(controller.resolvedSnapshot)
+            assertNull(controller.approvedFactsHash)
+            assertTrue(controller.attributions.isEmpty())
+            assertFalse(controller.hasCurrentFacts)
+            assertFalse(controller.canSave)
+            assertFalse(controller.validateScript())
+            assertFalse(controller.saveProjectOrRevision())
+            assertFalse(controller.approveCurrentRevision())
+        }
+        fake.readStatus = null
+        assertTrue(controller.loadFacts())
+        assertTrue(controller.hasCurrentFacts)
+        assertTrue(controller.attributions.isNotEmpty())
+        controller.convertToTemplate()
+        assertTrue(controller.canSave)
+        assertTrue(controller.saveProjectOrRevision())
+        assertEquals(2, controller.activeRevision?.revision)
+        assertFalse(controller.canApproveCurrentRevision)
+        controller.confirmRights(true)
+        assertTrue(controller.approveCurrentRevision())
+    }
+
+    @Test
+    fun `custom script edits are not silently replaced by template controls`() = runTest {
+        val controller = EditorialMotionStudioController(FakeEditorialTravelApi(true), "en", en)
+        controller.selectPreset(EditorialFixturePreset.BENELUX)
+        assertTrue(controller.loadFacts())
+        controller.updateCustomScript("")
+        assertFalse(controller.validateScript())
+        assertFalse(controller.saveProjectOrRevision())
+        assertTrue(controller.scriptJson.isEmpty())
+        controller.updateCustomScript("{custom draft}")
+        controller.updateHeadline("do not replace")
+        controller.updateFormat(MotionFormat.PORTRAIT_4_5)
+        assertEquals("{custom draft}", controller.scriptJson)
+        controller.toggleSubject("airport:ZUDC")
+        assertEquals("{custom draft}", controller.scriptJson)
+        assertNull(controller.resolvedSnapshot)
+        controller.convertToTemplate()
+        assertFalse(controller.customScriptMode)
+        assertTrue(controller.scriptJson != "{custom draft}")
     }
 
     @Test
@@ -331,6 +450,8 @@ internal fun fakeEditorialAttributions(subjects: Set<String>): List<MotionEditor
 private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDataApi {
     private val stored = linkedMapOf<String, MutableList<MotionEditorialProjectRevisionDto>>()
     private var nextId = 1
+    var factGate: CompletableDeferred<Unit>? = null
+    var readStatus: MotionRevisionStatus? = null
 
     private fun requireOwner() {
         if (!allowOwner) throw ApiCallException(403, "Product owner access required")
@@ -360,6 +481,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
 
     override suspend fun previewEditorialMotionFacts(request: MotionEditorialFactsRequestDto): MotionEditorialFactsResponseDto {
         requireOwner()
+        factGate?.await()
         val snapshot = fakeEditorialSnapshot(request.subjects, request.locale)
         val hash = MotionFactValidator.hash(snapshot)
         return MotionEditorialFactsResponseDto(
@@ -418,7 +540,8 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
 
     override suspend fun readEditorialMotionProject(projectId: String): MotionEditorialProjectRevisionDto {
         requireOwner()
-        return stored[projectId]?.last() ?: throw ApiCallException(404, "Not found")
+        val revision = stored[projectId]?.last() ?: throw ApiCallException(404, "Not found")
+        return readStatus?.let { revision.copy(status = it, attributions = emptyList(), manifestHash = null) } ?: revision
     }
 
     override suspend fun readEditorialMotionRevision(projectId: String, revision: Int): MotionEditorialProjectRevisionDto {

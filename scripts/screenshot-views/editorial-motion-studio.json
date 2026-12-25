@@ -7,7 +7,9 @@
     [
       "editorial-motion-studio-approved-wide",
       "desktop"
-    ]
+    ],
+    ["editorial-motion-studio-fact-wide", "desktop"],
+    ["editorial-motion-studio-credits-wide", "desktop"]
   ],
   "paths": [
     "composeApp/src/**/motion/editorial/**",

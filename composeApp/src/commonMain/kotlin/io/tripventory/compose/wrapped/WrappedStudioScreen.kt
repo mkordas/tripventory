@@ -131,7 +131,7 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
-    var studioTab by remember { mutableStateOf(WrappedStudioTab.CARDS) }
+    var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -230,16 +230,18 @@ internal fun WrappedStudioScreen(
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val isDesktopWidth = maxWidth >= 760.dp
-        var editorialAccess by remember(api, accountNamespace) { mutableStateOf(false) }
+        var editorialAccess by remember(api, accountNamespace, isDesktopWidth) { mutableStateOf(false) }
+        var editorialRevoked by remember(api, accountNamespace) { mutableStateOf(false) }
         LaunchedEffect(api, accountNamespace, isDesktopWidth) {
             editorialAccess = if (isDesktopWidth) {
                 cancellableRunCatching { api.editorialMotionAccess() }.getOrNull() == true
             } else {
                 false
             }
+            if (editorialAccess) editorialRevoked = false
         }
-        LaunchedEffect(isDesktopWidth) {
-            if (!isDesktopWidth && studioTab == WrappedStudioTab.EDITORIAL) {
+        LaunchedEffect(editorialAccess, isDesktopWidth) {
+            if ((!editorialAccess || !isDesktopWidth) && studioTab == WrappedStudioTab.EDITORIAL) {
                 studioTab = WrappedStudioTab.CARDS
             }
         }
@@ -299,6 +301,13 @@ internal fun WrappedStudioScreen(
                 }
             }
 
+            if (editorialRevoked) {
+                Text(
+                    strings.text(UiTextMotion.EDITORIAL_DENIED),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("editorial-denied").semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
             if (studioTab == WrappedStudioTab.CARDS) {
                 PeriodAndFormat()
                 val selectedYear = year
@@ -307,12 +316,12 @@ internal fun WrappedStudioScreen(
                 }
             }
 
-            if (studioTab == WrappedStudioTab.EDITORIAL) {
-                EditorialMotionStudioPanel(
+            if (studioTab == WrappedStudioTab.EDITORIAL && editorialAccess && isDesktopWidth) {
+                androidx.compose.runtime.key(api, accountNamespace, strings.language.code) { EditorialMotionStudioPanel(
                     api = api,
                     accountNamespace = accountNamespace,
-                    onAccessDenied = { editorialAccess = false },
-                )
+                    onAccessDenied = { editorialRevoked = true; editorialAccess = false; studioTab = WrappedStudioTab.CARDS },
+                ) }
             } else if (studioTab == WrappedStudioTab.VIDEO) {
                 WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,

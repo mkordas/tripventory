@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.google.gson.JsonObject
+import io.tripventory.shared.domain.motion.MotionFactValidator
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
@@ -14,8 +15,9 @@ import org.junit.jupiter.api.Test
 /**
  * TV-517: Verifies product-owner-only desktop Editorial Reel Studio in Compose Wasm:
  * - Ordinary signed-in user sees zero editorial controls against the real backend.
- * - Configured owner exercises both sourced public fixtures, live local vector playback,
+ * - Mocked owner HTTP fixture exercises both sourced public fixtures, live local vector playback,
  *   provenance review & approval, and fail-closed data clearing on a denied 403 response.
+ * Real owner authorization and persistence are covered separately by MotionEditorialProjectIntegrationTest.
  */
 class EditorialMotionWebE2ETest : WebE2ESupport() {
 
@@ -35,19 +37,22 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#wrapped-tab-video")).isVisible()
         assertThat(page.locator("#wrapped-tab-editorial")).hasCount(0)
         assertThat(page.locator("#editorial-studio")).hasCount(0)
+        assertThat(page.locator("#editorial-denied")).hasCount(0)
     }
 
     @Test
     @Tag("smoke")
-    fun `configured owner authors previews and approves both sourced public fixtures and clears on 403`() = withFailureArtifact {
+    fun `mock owner authors previews and approves both sourced public fixtures and clears on 403`() = withFailureArtifact {
         var allowOwner = true
         var savedProjectId: String? = null
+        var deleteCalls = 0
         var savedTopic = "benelux"
         var savedRevision = 0
         var savedApproved = false
         var savedScript = ""
         var savedSubjects = listOf("set:benelux")
         var savedFactsJson = ""
+        var savedFactsHash = ""
         var savedAttrsJson = "[]"
         val hash64 = "a".repeat(64)
         val manifest64 = "b".repeat(64)
@@ -72,7 +77,8 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             }
             val snapshot = """{"facts":[${facts.joinToString(",")}],"locale":"$locale","privacy":{"preset":"AGGREGATE","showDates":false,"showIdentifiers":false,"showNames":true},"purpose":"EDITORIAL_PUBLIC","schemaVersion":1}"""
             val attrsJson = "[${attrs.joinToString(",")}]"
-            val response = """{"snapshot":$snapshot,"factsHash":"$hash64","approvedFactsHash":"$hash64","timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","attributions":$attrsJson,"excluded":[]}"""
+            val factsHash = MotionFactValidator.hash(MotionFactValidator.decodeCanonical(snapshot))
+            val response = """{"snapshot":$snapshot,"factsHash":"$factsHash","approvedFactsHash":"$hash64","timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","attributions":$attrsJson,"excluded":[]}"""
             return Triple(response, snapshot, attrsJson)
         }
 
@@ -83,7 +89,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             val approvedAtField = if (savedApproved) "\"2026-12-25T00:05:00Z\"" else "null"
             val scriptEscaped = com.google.gson.Gson().toJson(savedScript)
             val factsEscaped = com.google.gson.Gson().toJson(savedFactsJson)
-            return """{"projectId":"$id","topicRef":"$savedTopic","revision":$savedRevision,"currentRevision":$savedRevision,"status":"CURRENT","approved":$savedApproved,"approvedAt":$approvedAtField,"createdAt":"2026-12-25T00:00:00Z","script":$scriptEscaped,"scriptHash":"$hash64","facts":$factsEscaped,"factsHash":"$hash64","approvedFactsHash":"$hash64","factSubjects":[$subjectsJson],"timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","manifestHash":$manifestField,"attributions":$savedAttrsJson}"""
+            return """{"projectId":"$id","topicRef":"$savedTopic","revision":$savedRevision,"currentRevision":$savedRevision,"status":"CURRENT","approved":$savedApproved,"approvedAt":$approvedAtField,"createdAt":"2026-12-25T00:00:00Z","script":$scriptEscaped,"scriptHash":"$hash64","facts":$factsEscaped,"factsHash":"$savedFactsHash","approvedFactsHash":"$hash64","factSubjects":[$subjectsJson],"timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","manifestHash":$manifestField,"attributions":$savedAttrsJson}"""
         }
 
         val routePattern = "**/api/v1/motion/editorial/projects**"
@@ -113,6 +119,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                     val (resp, snap, attrs) = fixtureFactsPayload(subjects, locale)
                     savedSubjects = subjects
                     savedFactsJson = snap
+                    savedFactsHash = MotionFactValidator.hash(MotionFactValidator.decodeCanonical(snap))
                     savedAttrsJson = attrs
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(resp))
                 }
@@ -127,6 +134,11 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                     savedRevision = 1
                     savedApproved = false
                     route.fulfill(Route.FulfillOptions().setStatus(201).setContentType("application/json").setBody(revisionJson()))
+                }
+                method == "DELETE" && url.endsWith("/projects/${savedProjectId}") -> {
+                    deleteCalls++
+                    savedProjectId = null
+                    route.fulfill(Route.FulfillOptions().setStatus(204))
                 }
                 url.endsWith("/approve") && method == "POST" -> {
                     savedApproved = true
@@ -144,35 +156,144 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             page.locator("#wrapped-tab-editorial").clickComposeInMainList()
             page.locator("#editorial-studio").waitFor()
 
+            fun revealAuthoring(tag: String): com.microsoft.playwright.options.BoundingBox {
+                val target = page.locator("#$tag")
+                val pane = page.locator("#editorial-authoring-scroll")
+                target.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+                val deadline = System.nanoTime() + 15_000_000_000L
+                val viewport = requireNotNull(page.viewportSize())
+                fun same(a: com.microsoft.playwright.options.BoundingBox, b: com.microsoft.playwright.options.BoundingBox) =
+                    kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
+                        kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+                fun fits(t: com.microsoft.playwright.options.BoundingBox, bounds: com.microsoft.playwright.options.BoundingBox) =
+                    t.width > 0 && t.height > 0 && t.x >= bounds.x && t.x + t.width <= bounds.x + bounds.width &&
+                        t.y >= bounds.y && t.y + t.height <= bounds.y + bounds.height &&
+                        t.x >= 0 && t.y >= 0 && t.x + t.width <= viewport.width && t.y + t.height <= viewport.height - 16
+                while (System.nanoTime() < deadline) {
+                    val bounds = requireNotNull(pane.boundingBox())
+                    val t = target.boundingBox()
+                    if (t != null && fits(t, bounds)) {
+                        val stableSince = System.nanoTime()
+                        while (System.nanoTime() < deadline) {
+                            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                            val currentPane = pane.boundingBox()
+                            val currentTarget = target.boundingBox()
+                            if (currentPane == null || currentTarget == null || !fits(currentTarget, currentPane) ||
+                                !same(bounds, currentPane) || !same(t, currentTarget)
+                            ) break
+                            if (System.nanoTime() - stableSince >= 350_000_000L) return currentTarget
+                        }
+                        continue
+                    }
+                    val insideY = (bounds.y + bounds.height / 2).coerceIn(20.0, viewport.height - 20.0)
+                    page.mouse().move(bounds.x + bounds.width / 2, insideY)
+                    page.mouse().wheel(0.0, if (t != null && t.y < maxOf(bounds.y, 0.0)) -350.0 else 350.0)
+                    runCatching {
+                        page.waitForCondition(
+                            {
+                                val next = target.boundingBox()
+                                val nextPane = pane.boundingBox()
+                                (next != null && (t == null || !same(t, next))) ||
+                                    (nextPane != null && !same(bounds, nextPane))
+                            },
+                            com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(650.0),
+                        )
+                    }
+                }
+                error("Could not reach authoring control: $tag")
+            }
+            fun clickAuthoring(tag: String) {
+                val t = revealAuthoring(tag)
+                page.mouse().click(t.x + t.width / 2, t.y + t.height / 2)
+            }
+
             // Fixture 1: Benelux — load public facts and verify live vector preview + provenance
-            page.locator("#editorial-load-facts").clickComposeInMainList()
+            clickAuthoring("editorial-load-facts")
             page.locator("#motion-v2-player").waitFor()
             assertThat(page.locator("#motion-preview")).isVisible()
             assertThat(page.locator("#editorial-provenance")).containsText("Benelux Union")
 
             // Fixture 2: High-altitude airports — switch fixture, load facts, play vector preview
-            page.locator("#editorial-preset-airports").clickComposeInMainList()
+            clickAuthoring("editorial-preset-airports")
             assertThat(page.locator("#editorial-provenance")).containsText("OurAirports")
             page.locator("#motion-play").clickComposeInMainList()
             page.locator("#motion-pause").waitFor()
             page.locator("#motion-pause").clickComposeInMainList()
             captureEvidence("editorial-motion-studio-wide", stable = true)
 
+            // Real modal pointer actions: cancel custom conversion preserves the entered draft,
+            // then confirm explicitly replaces it with the template and restores preview.
+            clickAuthoring("editorial-script-toggle")
+            revealAuthoring("editorial-script-json")
+            page.fillCompose("Custom script", "custom draft", testTagOverride = "editorial-script-json")
+            clickAuthoring("editorial-template-convert")
+            assertThat(page.locator("#editorial-template-dialog")).isVisible()
+            page.locator("#editorial-template-cancel").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#editorial-template-dialog")).hasCount(0)
+            val customField = page.locator("#editorial-script-json")
+            if (customField.evaluate("element => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement") == true) {
+                assertThat(customField).hasValue("custom draft")
+            } else {
+                assertThat(customField).containsText("custom draft")
+            }
+            clickAuthoring("editorial-template-convert")
+            page.locator("#editorial-template-confirm").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#editorial-template-dialog")).hasCount(0)
+            assertThat(page.locator("#editorial-template-convert")).hasCount(0)
+            assertThat(page.locator("#motion-preview")).isVisible()
+            clickAuthoring("editorial-script-toggle")
+
             // Save project, confirm source & rights, approve provenance
-            page.locator("#editorial-save").clickComposeInMainList()
+            clickAuthoring("editorial-save")
             page.locator("#editorial-revision-status").waitFor()
             assertThat(page.locator("#editorial-revision-status")).containsText("Unapproved")
-            page.locator("#editorial-rights-confirm").clickComposeInMainList()
-            page.locator("#editorial-approve").clickComposeInMainList()
+            clickAuthoring("editorial-rights-confirm")
+            clickAuthoring("editorial-approve")
             page.locator("#editorial-manifest-hash").waitFor()
             assertThat(page.locator("#editorial-revision-status")).containsText("Approved")
+            val canvas = requireNotNull(page.locator("#motion-preview").boundingBox())
+            val approval = revealAuthoring("editorial-manifest-hash")
+            val viewport = requireNotNull(page.viewportSize())
+            assertTrue(canvas.y >= 0 && canvas.y + canvas.height <= viewport.height.toDouble())
+            assertTrue(approval.y >= 0 && approval.y + approval.height <= viewport.height.toDouble())
             captureEvidence("editorial-motion-studio-approved-wide", stable = true)
+            page.locator("#motion-details-toggle").clickComposeInMainList()
+            page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.39)
+            assertThat(page.locator("#motion-scene-details")).containsText("Daocheng Yading")
+            captureEvidence("editorial-motion-studio-fact-wide", stable = true)
+            page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.91)
+            assertThat(page.locator("#motion-scene-details")).containsText("OurAirports")
+            captureEvidence("editorial-motion-studio-credits-wide", stable = true)
+            // Cancel is non-destructive; only confirmation makes one DELETE request.
+            clickAuthoring("editorial-delete-project")
+            assertThat(page.locator("#editorial-delete-dialog")).containsText("high-altitude-airports")
+            page.locator("#editorial-delete-cancel").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#editorial-delete-dialog")).hasCount(0)
+            assertEquals(0, deleteCalls)
+            assertThat(page.locator("#editorial-revision-status")).containsText("Approved")
+            clickAuthoring("editorial-delete-project")
+            page.locator("#editorial-delete-confirm").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#editorial-delete-dialog")).hasCount(0)
+            assertThat(page.locator("#editorial-revision-status")).hasCount(0)
+            assertEquals(1, deleteCalls)
+            assertThat(page.locator("#motion-v2-player")).hasCount(0)
+            page.setViewportSize(600, 800)
+            assertThat(page.locator("#wrapped-tab-editorial")).hasCount(0)
+            assertThat(page.locator("#editorial-studio")).hasCount(0)
+            page.setViewportSize(1440, 1000)
+            page.locator("#wrapped-tab-editorial").clickComposeInMainList()
+            page.locator("#editorial-studio").waitFor()
+
+            clickAuthoring("editorial-load-facts")
+            assertThat(page.locator("#motion-preview")).isVisible()
 
             // Mid-session 403 denial must clear all project data and show zero project controls
             allowOwner = false
             allowedConsoleErrorFragments.add("403")
             page.locator("#editorial-refresh").clickComposeInMainList()
-            page.locator("#editorial-denied").waitFor()
+            assertThat(page.locator("#editorial-denied")).isVisible()
+            assertThat(page.locator("#wrapped-tab-editorial")).hasCount(0)
+            assertThat(page.locator("#editorial-studio")).hasCount(0)
             assertThat(page.locator("#editorial-projects-card")).hasCount(0)
             assertThat(page.locator("#editorial-provenance")).hasCount(0)
             assertThat(page.locator("#motion-v2-player")).hasCount(0)
