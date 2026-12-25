@@ -38,6 +38,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
 export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
+export TRIPVENTORY_BACKLOG_SCRIPT_ROOT="$root"
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   tid="${2:-}"
@@ -57,6 +58,8 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   # Claim needs the worktree and refs, not opportunistic repo-wide maintenance.
   claim_transport -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
   claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
+  # Native OAuth proof must describe the exact authoritative claim revision.
+  export TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION="$claim_base"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
   trap 'rm -rf "$base_docs"' EXIT
@@ -413,17 +416,17 @@ if local_model_policy not in (None, "astra"):
     sys.stderr.write("Invalid TRIPVENTORY_LOCAL_MODEL_POLICY.\n")
     sys.exit(2)
 
-# A private launcher option, not a global recommendation change. Existing
-# explicit recommendations/floors win; never add a security or rating slot.
-LOCAL_ASTRA_MED = {
+# Shared MED Astra eligibility applies to portable and local clients.
+# Existing explicit model floors and security recommendations remain binding.
+ASTRA_MED = {
     "mech": "low", "code-low": "low", "code": "low", "ops": "low",
     "ui-lite": "medium", "ui": "medium", "research": "medium", "source-research": "medium",
 }
 LOCAL_ASTRA_HIGH = {"code", "ops", "ui-lite", "ui", "research", "source-research", "art"}
 
 
-def local_astra_rating_medium(it, model_id, effort):
-    return (local_model_policy == "astra" and it["tier"] == "med"
+def astra_rating_medium(it, model_id, effort):
+    return (it["tier"] == "med"
             and model_id == "gpt-6.3-astra" and effort == "medium")
 
 
@@ -435,27 +438,34 @@ def model_slots(it):
         override_model, override_effort = it["override"]
         slots = [("override", override_model, override_effort)] + [
             s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
-    if local_model_policy == "astra":
-        model_id, effort = None, None
-        if it["tier"] == "med" and it["profile"] in LOCAL_ASTRA_MED:
-            model_id, effort = "gpt-6.3-astra", LOCAL_ASTRA_MED[it["profile"]]
-            # A stronger explicit preference for a different client signals
-            # complexity. Use Medium rather than the bounded Low slot.
-            if it.get("override") and it["override"][1] in {"high", "xhigh", "max"}:
-                effort = "medium"
-        elif it["tier"] == "high" and it["profile"] in LOCAL_ASTRA_HIGH:
-            model_id, effort = "gpt-6-astra", "high"
-        if model_id and models and model_id in models and not any(m["id"] == model_id for _, m, _ in slots):
-            slots.append(("economical", models[model_id], effort))
+    model_id, effort = None, None
+    if it["tier"] == "med" and it["profile"] in ASTRA_MED:
+        model_id, effort = "gpt-6.3-astra", ASTRA_MED[it["profile"]]
+    elif local_model_policy == "astra" and it["tier"] == "high" and it["profile"] in LOCAL_ASTRA_HIGH:
+        model_id, effort = "gpt-6-astra", "high"
+    if model_id and models and model_id in models and not any(m["id"] == model_id for _, m, _ in slots):
+        slots.append(("economical", models[model_id], effort))
+    if it["tier"] == "med" and it["profile"] not in {"secure", "secure-pinned"} and not place_rating(it):
+        # A visual requirement or a stronger cross-client recommendation is
+        # a Medium complexity signal; an explicit Astra High remains High.
+        medium = (bool(set(effective_needs(it)) & {"vision", "render", "web-research"})
+                  or it["profile"] in {"ui-lite", "ui", "art", "design", "review"}
+                  or (it["profile"] in ASTRA_MED and it.get("override")
+                      and it["override"][0]["id"] != "gpt-6.3-astra"
+                      and it["override"][1] in {"high", "xhigh", "max"}))
+        if medium:
+            slots = [(role, model, "medium" if model["id"] == "gpt-6.3-astra"
+                      and not effort_at_least(effort, "medium") else effort)
+                     for role, model, effort in slots]
     if place_rating(it):
         # Michał explicitly approved the Astra 6.3 Medium floor only for
-        # local MED ratings; stronger explicit effort remains binding.
+        # MED ratings; stronger explicit effort remains binding.
         slots = [(role, model, "medium" if role != "override" and
-                  local_astra_rating_medium(it, model["id"], "medium") else effort)
+                  astra_rating_medium(it, model["id"], "medium") else effort)
                  for role, model, effort in slots]
         slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
                  (slot[2] in ("high", "xhigh", "max") or
-                  local_astra_rating_medium(it, slot[1]["id"], slot[2]))]
+                  astra_rating_medium(it, slot[1]["id"], slot[2]))]
     return [(role, model, helium_effort_floor(it, model["id"], effort))
             for role, model, effort in slots]
 
@@ -579,8 +589,8 @@ def parse_run(it):
             it["run_errors"].append(f"unknown Run: clause {key or part}")
     if place_rating(it) and it["override"]:
         model_id, effort = it["override"][0]["id"], it["override"][1]
-        local_medium = local_astra_rating_medium(it, model_id, effort)
-        if model_id not in PLACE_RATING_MODELS or (effort not in ("high", "xhigh", "max") and not local_medium):
+        astra_medium = astra_rating_medium(it, model_id, effort)
+        if model_id not in PLACE_RATING_MODELS or (effort not in ("high", "xhigh", "max") and not astra_medium):
             it["run_errors"].append("place-rating override requires an approved strong model at its rating floor")
     if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
         # A per-ticket preference may strengthen an approved security slot, never
@@ -669,10 +679,14 @@ def slot_caps(model, route):
     return caps | base_caps if model == route_base == route_visual else caps
 
 
+native_exa_route = (local_model_policy == "astra"
+                    and os.environ.get("TRIPVENTORY_NATIVE_EXA_ROUTE") == "oauth")
+
+
 def routed_slot(it):
     """Return (model ID, capability route), even when one model serves multiple routes."""
     if not route_enabled:
-        return None, "base"
+        return None, "research" if native_exa_route and "web-research" in effective_needs(it) else "base"
     needs = set(effective_needs(it))
     eligible = {model["id"] for _, model, _ in fresh_model_slots(it)}
     # Respect an eligible, actually launchable ticket override first. Reuse the
@@ -755,12 +769,6 @@ def fixed_effort_for(model_id, it, floor):
     # on every route; a stronger explicit recommendation remains binding.
     if local_model_policy == "astra" and it["tier"] == "high" and model_id == "gpt-6-astra":
         return "high"
-    if local_model_policy == "astra" and it["tier"] == "med" and model_id == "gpt-6.3-astra":
-        # All UX/vision-render work is Medium minimum, not a downgrade of
-        # a higher binding slot or explicit override.
-        if set(effective_needs(it)) & {"vision", "render"} or it["profile"] in {"ui-lite", "ui", "art", "design", "review"}:
-            return "medium" if effort_at_least("medium", floor) else floor
-
     if fixed_effort is not None and (fixed_effort_model is None or fixed_effort_model == model_id):
         return fixed_effort
     if route_enabled and model_id == "gemini-helium":
@@ -769,7 +777,7 @@ def fixed_effort_for(model_id, it, floor):
 
 def caps_ok(it):
     needs = set(effective_needs(it))
-    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in needs:
+    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in needs and not native_exa_route:
         return False
     available = caps_for(it)
     if "web-research" in needs and not available:
@@ -796,10 +804,52 @@ def agent_slot(it):
 def model_ok(it):
     return agent_models is None or agent_slot(it) is not None
 
+def native_exa_proof_ok(it, model, effort):
+    # The trusted launcher writes this only after a successful exact-model
+    # search→fetch trace (or its bounded cache). A capability declaration
+    # alone is never permission to consume a new claim.
+    import runpy
+    from pathlib import Path
+    raw = os.environ.get("TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE")
+    if not native_exa_route or not raw:
+        return False
+    try:
+        # Use the same bounded schema validator as the positive cache, loaded
+        # only for this native path from the invoking script's repository.
+        root = Path(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"])
+        verifier = runpy.run_path(str(root / "scripts/research-preflight.py"))
+        payload = verifier["private_json"](Path(raw))
+        revision = os.environ.get("TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION", "")
+        if (not isinstance(payload, dict) or set(payload) != {"runtime", "ticket", "model", "effort", "revision", "evidence"}
+                or not re.fullmatch(r"[a-f0-9]{40}", revision)
+                or payload["revision"] != revision or payload["runtime"] != "codex-exa-oauth"
+                or payload["ticket"] != it["id"] or payload["model"] != model
+                or payload["effort"] != effort):
+            return False
+        evidence = payload["evidence"]
+        airport_work = bool(re.search(r"\bairport(s)?\b", it["title"], re.I)) or any("airport" in lane for lane in it["lanes"])
+        sample = None
+        bounds = verifier["COORDINATE_SHARDS"].get(it["id"])
+        if bounds:
+            # The launcher validated the sampled unresolved subjects before
+            # claim. On resume those subjects may now be verified, so retain
+            # range/uniqueness checks rather than recomputing a changed sample.
+            sample = {e["place_slug"] for e in evidence if isinstance(e, dict)
+                      and isinstance(e.get("place_slug"), str)
+                      and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["place_slug"])
+                      and bounds[0] <= e["place_slug"][0] <= bounds[1]}
+        return verifier["valid_cached_evidence"](evidence, distinct_hosts=airport_work,
+              sample=sample, max_age_days=None)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
+        return False
+
+
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
-    if local_model_policy == "astra" and it["tier"] != "low" and "web-research" in effective_needs(it):
-        return "native Astra web-research is not attested by the local preclaim evidence path"
+    if (local_model_policy == "astra" and it["tier"] != "low"
+            and "web-research" in effective_needs(it)
+            and not native_exa_proof_ok(it, claim_model, claim_effort)):
+        return "native Astra web-research requires exact OAuth Exa preclaim evidence"
     if not local_policy_slot_ok(it, claim_model, claim_effort):
         return "model/effort is outside the owner-local Astra policy; preserve security and rating floors"
     if not fresh_model_allowed(it, claim_model):
@@ -1519,7 +1569,7 @@ elif cmd == "--run-model":
         sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
         sys.exit(2)
     slot = agent_slot(by_id[tid])
-    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra") and not caps_ok(by_id[tid])):
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra" or (slot[1]["id"] == "gpt-6.3-astra" and agent_caps is not None)) and not caps_ok(by_id[tid])):
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")

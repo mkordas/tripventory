@@ -57,11 +57,9 @@ run_bl() {
 
 # Claim provenance is rendered from the authoritative parser, without GitHub writes. TV-117 has no Run: line,
 # so only label rules apply; profiled tickets add the compatibility gate tested further below.
-unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
-  TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID
-# Fixtures exercise their own model and capability combinations, not the caller's routing policy.
-unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL TRIPVENTORY_LOCAL_MODEL_POLICY
-unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+# Fixtures exercise their own model and capability combinations, not any
+# caller-owned launcher policy, known or newly introduced.
+for inherited in ${!TRIPVENTORY_@}; do unset "$inherited"; done
 unset CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT
 metadata="$(run_bl "" --claim-metadata TV-117)"
 [[ "$(printf '%s\n' "$metadata" | sed '$d')" == '## Claim metadata
@@ -464,7 +462,7 @@ GIT
     ! grep -Eq -- '-X (POST|PATCH|PUT)|--method|pr create' "$tmp/refuse-gh"
     [[ "$("$real_git" rev-parse HEAD)" == "$head_before" ]]
     [[ -z "$("$real_git" status --porcelain)" ]]
-    [[ "$("$real_git" ls-remote --heads origin | wc -l)" == 1 ]]
+    [[ "$("$real_git" ls-remote --heads origin | wc -l)" -eq 1 ]]
     [[ ! -e docs/implementation/status/TV-900.md ]]
 )
 
@@ -1020,7 +1018,7 @@ EOT
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
 )
-# Owner-local Astra policy leaves global profiles unchanged and never downgrades UX/security/rating.
+# Shared Astra MED eligibility and strict direct effort; local policy never downgrades security/rating.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
   export BACKLOG_FILE="$tmp/local-astra.md"
@@ -1060,7 +1058,18 @@ EOT
 - **Run:** code · Model: Gemini 4 Neon high · Why: demanding pinned implementation.
 EOT
   export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,render,web
-  if dispatch --run-model TV-811 >/dev/null 2>&1; then echo 'local slot leaked into global routing'; exit 1; fi
+  # Direct cloud has no Mac marker: same bounded eligibility, actual effort never promoted.
+  [[ "$(TRIPVENTORY_FIXED_EFFORT=low dispatch --run-model TV-811)" == 'gpt-6.3-astra low' ]]
+  [[ "$(TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-811)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-812)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-821)" == 'gpt-6.3-astra medium' ]]
+  for t in TV-812 TV-813 TV-814 TV-815 TV-816 TV-820 TV-821; do
+    if TRIPVENTORY_FIXED_EFFORT=low dispatch --run-model "$t" >/dev/null 2>&1; then echo "unsafe direct Astra Low: $t"; exit 1; fi
+  done
+  TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=low TRIPVENTORY_FIXED_EFFORT=low dispatch --claim-metadata TV-811 --direct >/dev/null
+  if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=low TRIPVENTORY_FIXED_EFFORT=low dispatch --claim-metadata TV-812 --direct >/dev/null 2>&1; then echo 'direct UX accepted Low effort'; exit 1; fi
+  [[ "$(TRIPVENTORY_CAPS=vision,render,web,web-research TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-820)" == 'gpt-6.3-astra medium' ]]
+  if TRIPVENTORY_CAPS=web,vision TRIPVENTORY_FIXED_EFFORT=medium dispatch --run-model TV-820 >/dev/null 2>&1; then echo 'direct rating accepted without source discovery'; exit 1; fi
   export TRIPVENTORY_LOCAL_MODEL_POLICY=astra
   [[ "$(dispatch --run-model TV-811)" == 'gpt-6.3-astra low' ]]
   [[ "$(dispatch --run-model TV-812)" == 'gpt-6.3-astra medium' ]]
@@ -1071,9 +1080,53 @@ EOT
   done
   if TRIPVENTORY_CAPS=vision,render,web,web-research dispatch --run-model TV-816 >/dev/null 2>&1; then echo 'native discovery bypass'; exit 1; fi
   # The explicitly approved local rating floor is Medium, but a declaration
-  # alone cannot attest Exa. Keep the actual claim blocked until the adapter.
+  # alone cannot attest Exa. Keep the actual claim blocked until the real adapter proof.
   [[ "$(dispatch TV-820)" == *'GPT-6.3 Astra · medium'* ]]
   if TRIPVENTORY_CAPS=vision,render,web,web-research dispatch --run-model TV-820 >/dev/null 2>&1; then echo 'rating bypassed native discovery'; exit 1; fi
+  (
+    export TRIPVENTORY_NATIVE_EXA_ROUTE=oauth TRIPVENTORY_CAPS=vision,render,web,web-research
+    [[ "$(dispatch --run-model TV-820)" == 'gpt-6.3-astra medium' ]]
+    [[ "$(dispatch --run-route TV-820)" == research ]]
+    [[ "$(dispatch --run-model TV-816)" == 'gpt-6.3-astra medium' ]]
+    export TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+    if dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo 'native claim without real proof'; exit 1; fi
+    export TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION=0123456789abcdef0123456789abcdef01234567
+    export TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE="$tmp/native-exa-proof.json"
+    python3 - <<'PYTHON'
+import datetime, json, os
+from pathlib import Path
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+p.write_text(json.dumps({"runtime":"codex-exa-oauth","ticket":"TV-820",
+ "model":"gpt-6.3-astra", "effort":"medium","revision":os.environ["TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION"],
+ "evidence":[{"url":f"https://authority{i}.example.org/","checked_source_text":f"Verified public source fact #{i}","checked_date":datetime.datetime.now(datetime.timezone.utc).date().isoformat()} for i in range(3)]}))
+p.chmod(0o600)
+PYTHON
+    dispatch --claim-metadata TV-820 --direct >/dev/null
+    for bad in private duplicate missing-date future-date extra-field; do
+      cp "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE" "$tmp/native-exa-good.json"
+      python3 - "$bad" <<'PYTHON'
+import json, os, sys
+from pathlib import Path
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+v = json.loads(p.read_text())
+kind = sys.argv[1]
+if kind == "private": v["evidence"][0]["url"] = "https://127.0.0.1/"
+elif kind == "duplicate": v["evidence"][0]["url"] = v["evidence"][1]["url"] + "#different"
+elif kind == "missing-date": del v["evidence"][0]["checked_date"]
+elif kind == "future-date": v["evidence"][0]["checked_date"] = "9999-12-31"
+elif kind == "extra-field": v["evidence"][0]["fake"] = "untrusted"
+p.write_text(json.dumps(v))
+PYTHON
+      if dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo "native claim accepted malformed proof ($bad)"; exit 1; fi
+      mv "$tmp/native-exa-good.json" "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"
+    done
+    if TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo 'native claim accepted stale base proof'; exit 1; fi
+    if TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo 'rating claimed Low'; exit 1; fi
+    if dispatch --claim-metadata TV-816 --direct >/dev/null 2>&1; then echo 'native claim accepted another ticket proof'; exit 1; fi
+    chmod 644 "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"
+    if dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo 'native proof not owner-only'; exit 1; fi
+  )
+
 
   TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-812 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata TV-813 --direct >/dev/null 2>&1; then echo 'UX accepted Low effort'; exit 1; fi
