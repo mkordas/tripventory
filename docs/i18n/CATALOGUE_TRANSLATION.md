@@ -14,6 +14,22 @@ For bulk copy, write one concise English description per item. A feature can als
 
 For ratings, maintain one stable key per subject, identity and field. A score-only change costs zero. An editor writes a publishable explanation once in English. Never pass a research TSV, raw calibration note, score vector or source URL to Google. The registered public-rationale-i18n root accepts shards with up to 1,200 characters per translation. TV-1164 connects approved explanations to the existing profile. TV-1163 covers shared offline presentation.
 
+## English-only requests
+
+For registered catalogues with a reviewed translation policy, add only the approved public English descriptions to `docs/i18n/requests/<registered directory name>/<shard>/en.properties`. Omit the shard for flat packs. Use stable keys within the unit’s approved prefixes. A new unit needs a policy once, as described below. Keep protected text and editorial translations out of the queue.
+
+Airport highlights use `docs/i18n/requests/airport-knowledge-i18n/<shard>/facts.tsv` instead. Use the header `iata`, `fact`, `en`, `source`, `verified_on` separated by tabs. Use an airport already present in the shard, ARCHITECTURE or SIGNATURE_AMENITY, a concise public description, the official HTTPS source and the verification date (YYYY-MM-DD). The publisher generates the localized key and the matching five-column fact. Only the description goes to Google.
+
+Run `python3 scripts/i18n/publish_requests.py` to validate and estimate unique characters offline. Review each source and the plan before merging. Leave shipped packs unchanged. A missing policy, stale manual value or unknown destination needs editorial review. The translator never guesses approval or replaces a manual translation.
+
+### Release setup
+
+The release workflow listens for merged requests and policy changes on main. It also supports manual dispatch on main. PR checks run only the offline tests. On a dedicated protected release machine the same operation is `python3 scripts/i18n/publish_requests.py --publish MAX_CHARS` with the project and temporary token described below.
+
+1. Restrict the catalogue-publisher environment and Google workload identity to this release workflow on protected main. Configure GCP_WORKLOAD_IDENTITY_PROVIDER, CATALOGUE_SERVICE_ACCOUNT and GOOGLE_CLOUD_PROJECT for a dedicated identity with Translation access and object access only to its private cache prefix. Set CATALOGUE_CACHE_PREFIX to a private gs://bucket/prefix without a trailing slash. Seed catalogue.sqlite3 there once from the publisher’s existing protected database, preserving spend. Never start a second ledger for the same project.
+2. Set a reviewed positive CATALOGUE_MAX_CHARS budget in the environment. Store CATALOGUE_PR_TOKEN as an environment secret for a dedicated bot restricted to branch writes and draft PR creation in this repository. Protect main from bot writes. Enable the repository variable CATALOGUE_PUBLISHER_ENABLED=true only after setup.
+3. On a cache miss the publisher requests only the missing translations. While attribution review is pending it retains cached results and the request. Once the surface is approved, merging the policy change triggers publication from cache. A draft PR contains the complete locale files, provenance, source fact changes and removal of fulfilled requests together. Review samples and normal checks before merging. After a failure inspect the cause and budget before manual dispatch. A missing database or interrupted upload leaves a lock at the cache prefix. Verify the owning run has stopped and reconcile actual usage and reservations before clearing that lock. Never delete or reset the ledger to retry.
+
 ## Per-feature setup
 
 Register a flat directory or sharded root and field cap in [catalogues.tsv](../../scripts/i18n/catalogues.tsv). In each participating directory alongside en.properties, put the following in translation-policy.json.
