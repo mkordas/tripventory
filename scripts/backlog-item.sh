@@ -44,13 +44,18 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
   OPEN_PRS_TEXT='' bash "$0" --check-env
+  # The packet's child environment does not survive in a later shell. Recheck
+  # effective fetch AND push destinations before any claim network or Git write.
+  python3 "$root/scripts/next-packet.py" --validate-claim-origin
+  export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
+  claim_transport() { python3 "$root/scripts/next-packet.py" --safe-claim-transport "$@"; }
   cd "$root"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Claim requires a clean tracked worktree and index." >&2
     exit 2
   fi
   # Claim needs the worktree and refs, not opportunistic repo-wide maintenance.
-  git -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
+  claim_transport -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
   claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
@@ -80,7 +85,7 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     *) branch="$lc-$branch" ;;
   esac
   git check-ref-format --branch "$branch" >/dev/null
-  if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+  if claim_transport ls-remote --exit-code --heads origin "refs/heads/$branch"; then
     echo "backlog-item.sh: branch $branch already exists on origin" >&2
     exit 4
   else
@@ -101,7 +106,7 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   git -c maintenance.auto=false -c gc.auto=0 commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   claim_head="$(git rev-parse HEAD)"
   # The exact remote ref is known. Do not write upstream config in the common Git directory.
-  if ! git -c maintenance.auto=false -c gc.auto=0 push -q origin "HEAD:refs/heads/$branch"; then
+  if ! claim_transport -c maintenance.auto=false -c gc.auto=0 push -q origin "HEAD:refs/heads/$branch"; then
     echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
     exit 3
   fi
@@ -141,7 +146,7 @@ $metadata" --jq .html_url)"; then
     if [ "$rc" = 4 ]; then
       gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
       # Withdraw our one-file marker only if the remote still points at our commit.
-      git -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
+      claim_transport -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
     else
       echo "Claim verification unavailable for $tid; inspect $url before starting work. Do not retry --claim." >&2
     fi
@@ -165,7 +170,12 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
-        heads="$(cd "$root" && git ls-remote --heads origin)" || exit 3
+        # Git transport errors can include authenticated remote URLs. Fail closed
+        # without forwarding the raw diagnostic to agent logs.
+        if ! heads="$(cd "$root" && git ls-remote --heads origin 2>/dev/null)"; then
+          echo "backlog-item.sh: cannot list origin branches; live dispatch blocked." >&2
+          exit 3
+        fi
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
 $(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
       elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then

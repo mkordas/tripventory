@@ -210,7 +210,7 @@ class ScreenshotSelectionTest(unittest.TestCase):
                                  ([name for name, _ in screens.VIEWS["flight-recovery"]], []))
 
     def test_road_discovery_requires_the_handoff_and_real_gpx_checkpoints(self):
-        names = ["flight-open-jaw-prompt-wide", "flight-open-jaw-draft-phone", "road-gpx-preview-phone"]
+        names = ["flight-open-jaw-prompt-wide", "flight-open-jaw-draft-phone", "road-gpx-preview-phone", "road-gpx-cancel-phone"]
         self.assertEqual(screens.select("discovery-road", [])[0], names)
         self.assertEqual(screens.select("discovery-road mobile", [])[0], names[1:])
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"

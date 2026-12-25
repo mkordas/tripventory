@@ -9,6 +9,7 @@ plugins {
 }
 
 val webOnly = providers.gradleProperty("tripventory.webOnly").map(String::toBoolean).getOrElse(false)
+val funnelWireTest = providers.gradleProperty("tripventory.funnelWireTest").map(String::toBoolean).getOrElse(false)
 val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreserveWebpack")
     .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
@@ -57,6 +58,13 @@ kotlin {
     if (!iosSimOnly && !jvmOnly) {
         wasmJs {
             browser {
+                if (funnelWireTest) {
+                    testTask {
+                        useKarma {
+                            useChromeHeadless()
+                        }
+                    }
+                }
                 if (webOnly) {
                     if (!webOnlyPreserveWebpack) {
                         commonWebpackConfig {
@@ -65,7 +73,7 @@ kotlin {
                         }
                     }
                     testTask {
-                        enabled = false
+                        enabled = funnelWireTest
                     }
                 }
             }
@@ -109,15 +117,15 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
         if (!webOnly && !iosSimOnly) {
             named("jvmTest").dependencies {
                 implementation(libs.kotlin.test.junit5)
-                implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.junit.jupiter.api)
                 runtimeOnly(libs.junit.jupiter.engine)
                 runtimeOnly(libs.junit.platform.launcher)
-                implementation(libs.ktor.client.mock)
                 implementation(libs.ktor.client.content.negotiation)
                 implementation(libs.ktor.client.serialization.json)
             }
