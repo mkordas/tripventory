@@ -14,7 +14,7 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
+  print -r -- 'Tripventory: next low | next med | next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
   print -r -- 'Codespace: start | update | resume | status | stop | backup | rollback | public | unshare | logs | diagnose | repair'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
@@ -38,6 +38,8 @@ case "${1-}" in
     set -- /demo "$@" ;;
 esac
 cmd="${1-}"
+# Older shell shortcuts may still pass the original slash form.
+[[ "$cmd" != /next ]] || cmd=next
 tier="${2-}"
 unset ticket fresh_claim
 research_deferred=0
@@ -59,7 +61,7 @@ case "$cmd:$#" in
   /ci:3|/wait:3)
     [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
     ;;
-  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
+  next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
   /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
   *) usage; exit 2 ;;
 esac
@@ -236,9 +238,9 @@ run_for() {
   read -r model effort <<< "$out"
   allowed_model "$1" "$model" || return 1
   [[ "$effort" == (low|medium|high|xhigh) ]] || return 1
-  if [[ "$cmd" == /next && "$model" == glm-5.3 && "$effort" != "$TRIPVENTORY_FIXED_EFFORT" ]]; then return 1; fi
+  if [[ "$cmd" == next && "$model" == glm-5.3 && "$effort" != "$TRIPVENTORY_FIXED_EFFORT" ]]; then return 1; fi
   allowed_policy_effort "$1" "$effort" || return 1
-  if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra && "$cmd" == /next && "$1" == high &&
+  if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra && "$cmd" == next && "$1" == high &&
         ( "$model" != gemini-4-neon || "$effort" != xhigh ) ]]; then return 1; fi
   print -r -- "$model $effort"
 }
@@ -257,7 +259,7 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
 fi
 if valid_tier "$tier"; then
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
-  if [[ "$cmd" == /next && "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra ]]; then
+  if [[ "$cmd" == next && "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra ]]; then
     export TRIPVENTORY_FIXED_EFFORT_MODEL="$(model_for "$tier")"
     case "$tier" in
       low) export TRIPVENTORY_FIXED_EFFORT=medium ;;
@@ -402,7 +404,7 @@ claim_pinned() {
   zsystem flock -t 45 -f claim_fd "$coord/claim.lock" || die 'inna sesja jeszcze sprawdza rezerwację; model nie został uruchomiony.'
   selection="$coord/${wd:t}"
   [[ -f "$selection/ticket" && "$(<"$selection/ticket")" == "$ticket" ]] ||
-    die 'ticket nie jest przypięty do tego uruchomienia /next.'
+    die 'ticket nie jest przypięty do tego uruchomienia next.'
   [[ ! -e "$selection/claim-attempted" ]] || die 'ten przebieg już próbował zarezerwować zadanie.'
   metadata="$(bash scripts/backlog-item.sh "$ticket")"
   printf '%s\n' "$metadata" | grep -Eq '^\*\*[A-Z_]+\*\* · (Low|Med|High) · ' ||
@@ -412,7 +414,7 @@ claim_pinned() {
     die 'ticket należy do innego poziomu.'
   runtime="$selection/runtime"
   [[ -f "$runtime" && -O "$runtime" && ! -L "$runtime" ]] ||
-    die 'brak danych uruchomienia do claimu; zacznij nowe /next.'
+    die 'brak danych uruchomienia do claimu; zacznij nowe next.'
   grep -Fq -- '--run-route' scripts/backlog-item.sh ||
     die 'starsza wersja selektora nie obsługuje aktualnej polityki routingu; nie zużyto próby claimu.'
   [[ "$(bash scripts/backlog-item.sh --run-route "$ticket")" == "$local_route" ]] ||
@@ -688,7 +690,7 @@ codex_go_med() {
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
 # No inference request or paid model call: verify the chosen provider and the
-# exact catalog entries. In /next and /resume use the same sandbox as execution.
+# exact catalog entries. In next and /resume use the same sandbox as execution.
 check_google_access() {
   local required="$1" auth_summary model_list model
   shift
@@ -1031,7 +1033,7 @@ owner_lock="$coord/owner-${ticket}.lock"
 : >> "$owner_lock"
 if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
   print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
-  if [[ "$cmd" == /next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
+  if [[ "$cmd" == next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
     locked_ticket="$ticket"
     print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
     zsystem flock -u "$session_fd"
@@ -1199,7 +1201,7 @@ PYTHON
     }
     if ! run_research_probe; then
       print -ru2 -- 'Model nie potwierdził web-research. Nie zużyto próby claimu.'
-      if [[ "$cmd" == /next && "$research_deferred" == 0 ]]; then
+      if [[ "$cmd" == next && "$research_deferred" == 0 ]]; then
         print -ru2 -- 'Pomijam research w tym przebiegu; szukam kolejnego zgodnego zadania.'
         print -ru2 -- "Niezarezerwowany worktree zachowany do /resume: $worktree"
         research_deferred=1
