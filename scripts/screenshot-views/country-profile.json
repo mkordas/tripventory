@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    ["country-profile-isl-phone", "mobile"],
+    ["country-profile-isl-wide", "desktop"],
+    ["country-profile-jpn-phone", "mobile"],
+    ["country-profile-jpn-native-phrase-phone", "mobile"],
+    ["country-profile-landing-phone", "mobile"],
+    ["country-profile-bgd-entry-phone", "mobile"],
+    ["country-profile-settings-phone", "mobile"],
+    ["country-profile-currency-phone", "mobile"],
+    ["country-profile-emergency-phone", "mobile"],
+    ["country-profile-settings-saved-phone", "mobile"],
+    ["country-profile-bgd-detail-phone", "mobile"],
+    ["country-profile-offline-currency-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/countryprofile/*.kt",
+    "composeApp/src/commonMain/composeResources/font/cp_native_*",
+    "composeApp/src/**/TravellerSettingsSection.kt",
+    "e2eTest/src/**/CountryProfileWebE2ETest.kt"
+  ]
+}

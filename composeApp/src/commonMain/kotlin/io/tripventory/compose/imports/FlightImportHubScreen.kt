@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,8 @@ import io.tripventory.shared.api.CsvRowDecisionDto
 import io.tripventory.shared.api.IcsCommitRequestDto
 import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.telemetry.FlightImportFunnelSession
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
@@ -90,7 +93,8 @@ fun FlightImportHubScreen(
     onOpenFlight: ((String) -> Unit)? = null,
     onFlightChanged: (() -> Unit)? = null,
     onCountryChanged: (() -> Unit)? = null,
-    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null,
+    funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
     var activeTab by remember(accountNamespace, flightApi != null) { mutableStateOf(FlightImportSourceTab.CSV) }
@@ -154,7 +158,8 @@ fun FlightImportHubScreen(
                 onFlightChanged = onFlightChanged,
                 discoveryNavigation = discoveryNavigation,
                 pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.CSV },
-                onPendingImportConsumed = { pendingImport = null }
+                onPendingImportConsumed = { pendingImport = null },
+                funnelTelemetry = funnelTelemetry
             )
             FlightImportSourceTab.ICS -> IcsFlightImportCard(
                 api = api,
@@ -162,7 +167,8 @@ fun FlightImportHubScreen(
                 airports = airports,
                 onFlightChanged = onFlightChanged,
                 pendingImport = pendingImport?.takeIf { it.kind == ImportSourceKind.ICS },
-                onPendingImportConsumed = { pendingImport = null }
+                onPendingImportConsumed = { pendingImport = null },
+                funnelTelemetry = funnelTelemetry
             )
             FlightImportSourceTab.COUNTRIES -> if (flightApi != null) {
                 CountryHistoryImportCard(
@@ -183,11 +189,14 @@ private fun IcsFlightImportCard(
     airports: Map<String, AirportSnapshotEntryDto>,
     onFlightChanged: (() -> Unit)?,
     pendingImport: PendingImportText? = null,
-    onPendingImportConsumed: () -> Unit = {}
+    onPendingImportConsumed: () -> Unit = {},
+    funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
+    val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
+    DisposableEffect(funnelSession) { onDispose { funnelSession.forget() } }
 
     var icsText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
@@ -231,13 +240,15 @@ private fun IcsFlightImportCard(
         }
     }
 
-    fun submitIcsPreview(text: String = icsText) {
+    fun submitIcsPreview(text: String = icsText, retry: Boolean = false) {
         if (busy || text != icsText) return
+        funnelSession.start(retry)
         passengerApproval = null
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
             cancellableRunCatching { api.previewFlightIcs(text) }
                 .onSuccess {
+                    funnelSession.bindPreview(it)
                     filter = CsvRowFilter.ALL
                     passengerName = it.passengerConfirmedName
                         ?: it.rows.firstNotNullOfOrNull { row -> row.passengerHint }.orEmpty()
@@ -317,6 +328,7 @@ private fun IcsFlightImportCard(
             cancellableRunCatching {
                 attempt.send(api::commitFlightIcs)
             }.onSuccess { committed ->
+                funnelSession.commitResult(committed)
                 applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                 onFlightChanged?.invoke()
                 if (committed.rows.any { it.state == "COMMITTED" }) {
@@ -326,6 +338,7 @@ private fun IcsFlightImportCard(
                     }
                 }
             }.onFailure {
+                funnelSession.commitAmbiguous()
                 importError = userFacingError(it, strings.text(UiTextAviation.IMPORT_FAILED))
                 retryAction = IcsRetryAction.Commit(attempt)
             }
@@ -369,6 +382,7 @@ private fun IcsFlightImportCard(
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
+                            funnelSession.dismiss()
                             preview = null; icsText = ""; message = null; importError = null; retryAction = null
                             passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
                             worldReveal = null; showWorldReveal = false
@@ -406,7 +420,7 @@ private fun IcsFlightImportCard(
                         actionTag = "flight-ics-retry",
                         onRetry = {
                             when (pendingRetry) {
-                                is IcsRetryAction.Preview -> submitIcsPreview(pendingRetry.text)
+                                is IcsRetryAction.Preview -> submitIcsPreview(pendingRetry.text, retry = true)
                                 is IcsRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
                                 is IcsRetryAction.Confirm -> submitPassengerConfirmation(
                                     pendingRetry.batchId,
@@ -423,6 +437,9 @@ private fun IcsFlightImportCard(
             }
 
             preview?.let { current ->
+                LaunchedEffect(current.batchId, current.rows, busy) {
+                    if (!busy) funnelSession.previewRendered(current)
+                }
                 val summary = remember(current) { summarizeCsvPreview(current) }
                 val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
 

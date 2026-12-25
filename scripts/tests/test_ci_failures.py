@@ -62,6 +62,21 @@ class RetryClassifierTest(unittest.TestCase):
             }):
                 self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
 
+    def test_expect_head_resolves_local_commit_once(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c",
+                            "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", "test"], check=True)
+            head = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+            with patch.dict(helper["CI"]["head_sha"].__globals__, {"ROOT": root}), \
+                 patch.dict(helper["main"].__globals__, {"repo_name": lambda: "repo/name"}) , \
+                 patch.dict(helper["main"].__globals__, {"inspect": lambda repo, ident, expected, logs:
+                     (0, []) if (repo, ident, expected, logs) == ("repo/name", 300, head, True) else (1, [])}), \
+                 patch("sys.argv", ["ci-failures.py", "300", "--expect-head", "HEAD", "--safe-logs"]):
+                self.assertEqual(0, helper["main"]())
+
     def test_compiler_log_extracts_only_repo_location(self):
         helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
         tracked = {"shared/src/commonMain/Foo.kt", "scripts/tests/test_import.py"}

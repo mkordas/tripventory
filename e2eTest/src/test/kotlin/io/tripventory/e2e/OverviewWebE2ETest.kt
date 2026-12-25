@@ -461,18 +461,44 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             assertTrue(shelfSettled(), "Rarest finds must be in the actual Overview viewport before clicking or capturing evidence")
         }
+        data class ShelfBounds(val id: String, val x: Double, val y: Double, val width: Double, val height: Double) {
+            val right get() = x + width
+            val bottom get() = y + height
+        }
+        // One browser evaluation samples the actual list, all cards in DOM order and
+        // the mobile dock from the same layout frame. Sequential boundingBox calls
+        // can straddle the Compose canvas wheel animation and invent a non-aligned row.
+        fun shelfFrame(): List<ShelfBounds> = (page.locator(
+            "#main-scroll-list, [id^='overview-rarest-find-'], #global-action-dock #global-quick-capture"
+        ).evaluateAll("""nodes => nodes.map(n => {
+            const r = n.getBoundingClientRect();
+            return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
+        })""") as List<*>).map { raw ->
+            val box = raw as Map<*, *>
+            ShelfBounds(box["id"] as String, (box["x"] as Number).toDouble(),
+                (box["y"] as Number).toDouble(), (box["width"] as Number).toDouble(),
+                (box["height"] as Number).toDouble())
+        }
+        fun cards(frame: List<ShelfBounds>) = frame.filter { it.id.startsWith("overview-rarest-find-") }
+
         revealShelf()
-        val ids = rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))") as List<*>
-        assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order")
-        val id = checkNotNull(first.getAttribute("id")).removePrefix("overview-rarest-find-")
-        val wideCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
-        assertEquals(3, wideCards.size)
-        assertTrue(wideCards.all { kotlin.math.abs(it.y - wideCards.first().y) <= 1.0 }, "Desktop trophies must share a row")
-        assertTrue(wideCards.all { kotlin.math.abs(it.height - wideCards.first().height) <= 1.0 }, "Desktop trophies must have equal heights")
+        first.scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        val wideFrame = shelfFrame()
+        val wideCards = cards(wideFrame)
+        val ids = wideCards.map { it.id.removePrefix("overview-rarest-find-") }
+        assertEquals(expectedIds, ids, "All three lifetime finds must be rendered in server rank order: $wideFrame")
+        assertEquals(3, wideCards.size, "Desktop trophy geometry: $wideFrame")
+        val wideViewport = wideFrame.single { it.id == "main-scroll-list" }
+        assertTrue(wideCards.all { kotlin.math.abs(it.y - wideCards.first().y) <= 1.0 }, "Desktop trophies must share a row: $wideFrame")
+        assertTrue(wideCards.all { kotlin.math.abs(it.height - wideCards.first().height) <= 1.0 }, "Desktop trophies must have equal heights: $wideFrame")
+        assertTrue(wideCards.all { it.height >= 87.0 && it.width > 0.0 && it.x >= wideViewport.x &&
+            it.right <= wideViewport.right && it.y >= wideViewport.y && it.bottom <= wideViewport.bottom },
+            "Desktop trophies must be fully visible inside the actual list: $wideFrame")
+        val id = ids.first()
         captureEvidence("rarest-finds-wide-dark")
-        // Coordinates have been verified in the viewport. A forced locator click would implicitly
-        // scroll the accessibility overlay without scrolling the Compose canvas.
-        val firstBounds = checkNotNull(first.boundingBox())
+        // Click the real canvas centre from the verified settled frame, never force
+        // the accessibility overlay to scroll or require extra space past list end.
+        val firstBounds = wideCards.first()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         page.locator("#entity-back").waitFor()
@@ -505,29 +531,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val phoneViewport = checkNotNull(list.boundingBox())
         page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
-        fun lastTrophyEntirelyVisible(): Boolean {
-            val viewport = list.boundingBox() ?: return false
-            val fab = capture.boundingBox() ?: return false
-            val last = rows.last().boundingBox() ?: return false
-            return last.height >= 87.0 && last.y >= viewport.y &&
-                last.y + last.height <= minOf(viewport.y + viewport.height, fab.y - 8.0)
-        }
         val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
         rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
-        page.waitForCondition { lastTrophyEntirelyVisible() }
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        assertTrue(lastTrophyEntirelyVisible(), "The whole last trophy must settle above the mobile dock")
-        val phoneCards = (0 until rows.count()).map { checkNotNull(rows.nth(it).boundingBox()) }
-        assertEquals(3, phoneCards.size)
-        assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column")
-        assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.y + above.height - 1.0 }, "Phone trophies must not overlap")
-        val fabBounds = checkNotNull(capture.boundingBox())
-        val viewportBounds = checkNotNull(list.boundingBox())
+        val phoneFrame = shelfFrame()
+        val phoneCards = cards(phoneFrame)
+        assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
+        assertEquals(expectedIds, phoneCards.map { it.id.removePrefix("overview-rarest-find-") }, "Phone lifetime finds retain server rank order: $phoneFrame")
+        assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column: $phoneFrame")
+        assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
+        val fabBounds = phoneFrame.single { it.id == "global-quick-capture" }
+        val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
         val lastCard = phoneCards.last()
-        assertTrue(lastCard.y >= viewportBounds.y && lastCard.y + lastCard.height <= viewportBounds.y + viewportBounds.height,
-            "The last trophy must be fully visible after scrolling")
-        assertTrue(lastCard.y + lastCard.height <= fabBounds.y - 8.0,
-            "The last trophy must clear the floating capture action by at least 8 px")
+        assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
+            "The last trophy must be fully visible after scrolling: $phoneFrame")
+        assertTrue(lastCard.bottom <= fabBounds.y - 8.0,
+            "The last trophy must clear the floating capture action by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
     }
 

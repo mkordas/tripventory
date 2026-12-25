@@ -46,6 +46,18 @@ class ExperienceValidatorTest(unittest.TestCase):
             )
         return root
 
+    def test_tsv_preserves_optional_tail_columns_and_rejects_stripped_or_padded_rows(self):
+        root = self._make_fixture()
+        path = root / "example.tsv"
+        header = ["name", "optional", "variant"]
+        path.write_text("name\toptional\tvariant\nalpha\t\t\n", encoding="utf-8")
+        self.assertEqual([["alpha", "", ""]], mod.read_tsv(path, header))
+        for row in ("alpha\t", "alpha \t\t", "alpha\t\t ", "alpha\t\t\t"):
+            with self.subTest(row=row):
+                path.write_text("name\toptional\tvariant\n" + row + "\n", encoding="utf-8")
+                with self.assertRaises(mod.ExperienceError):
+                    mod.read_tsv(path, header)
+
     def test_shipped_catalogue_validates_with_coverage_report(self):
         report = mod.validate(mod.CAT, today=datetime.datetime.now(datetime.timezone.utc).date())
         self.assertGreaterEqual(report["attractions_total"], 12)
