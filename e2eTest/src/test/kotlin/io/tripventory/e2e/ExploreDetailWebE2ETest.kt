@@ -1258,7 +1258,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.locator("#entity-no-visits").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
@@ -1400,7 +1400,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         assertThat(page.locator("#ink-in-moment")).isVisible()
