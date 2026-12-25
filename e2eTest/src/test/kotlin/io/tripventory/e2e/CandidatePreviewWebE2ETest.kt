@@ -323,12 +323,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             page.keyboard().insertText(query)
             assertThat(search).hasValue(query)
         }
-        searchWithCanvasInput("Acropolis")
+        // v0.4: Petra (9.7860) qualifies; Acropolis (9.2150) and Sinsheim (9.1075) do not.
+        searchWithCanvasInput("Petra")
         page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Acropolis")).first().waitFor()
+            .filter(Locator.FilterOptions().setHasText("Petra")).first().waitFor()
         searchWithCanvasInput("Technik Museum Sinsheim")
         val empty = page.locator("#explore-place-list #screen-state-empty")
-        assertThat(empty).isVisible() // Exact 9.1475 falls below 9.5; Acropolis (9.5425) qualifies.
+        assertThat(empty).isVisible() // Exact 9.1075 falls below 9.5.
         assertThat(page.locator("[id='explore-result-sight:technik-museum-sinsheim']")).hasCount(0)
         if (evidenceRequested("candidate-approved-score-filter")) {
             empty.scrollComposeInMainList()
