@@ -129,7 +129,7 @@ class WindowAdviceTest {
             destination = GeoPoint(43.6584, 7.2159),
         )
         val expected = advice(input, places)
-        val permuted = places.shuffled(seed = 42)
+        val permuted = places.reversed()
 
         assertEquals(expected, advice(input, permuted))
     }
