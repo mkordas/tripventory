@@ -134,6 +134,10 @@ class FlightIcsImportIntegrationTest {
 
         val committed = csvImports.commit(userId, preview.batchId)
         assertEquals(2, committed.rows.count { it.state == "COMMITTED" })
+        assertEquals(2, committed.newlyCommittedCount)
+        assertEquals(1, committed.newlyConfirmedActualCount)
+        assertEquals(0, csvImports.commit(userId, preview.batchId).newlyCommittedCount)
+        assertEquals(null, csvImports.readPreview(userId, preview.batchId).newlyCommittedCount)
     }
 
     @Test
@@ -196,8 +200,12 @@ class FlightIcsImportIntegrationTest {
             icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Different Traveler")
         }
         val committed = icsImports.commit(userId, preview.batchId, passengerConfirmed = true, passengerName = "Alex Traveler")
+        assertEquals(2, committed.newlyCommittedCount)
+        assertEquals(1, committed.newlyConfirmedActualCount)
         // Simulate the client losing the first response and retrying through the compact path.
-        icsImports.applyCommit(userId, preview.batchId, passengerConfirmed = true, passengerName = " Alex Traveler ")
+        val retried = icsImports.applyCommit(userId, preview.batchId, passengerConfirmed = true, passengerName = " Alex Traveler ")
+        assertEquals(0, retried.accepted + retried.pending)
+        assertEquals(0, icsImports.commit(userId, preview.batchId, true, "Alex Traveler").newlyCommittedCount)
         val replay = csvImports.readPreview(userId, preview.batchId)
         assertEquals(committed.rows, replay.rows)
         assertEquals("Alex Traveler", replay.passengerConfirmedName)

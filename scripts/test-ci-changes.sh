@@ -195,6 +195,9 @@ run_case "read-only worksheet generator" "false false false false false" $'scrip
 run_case "worksheet generator plus published catalogue" "true true false false false" $'scripts/bootstrap-experience-candidates.py\nbackend/src/main/resources/catalogue/sets/world-icons.tsv'
 run_case "worksheet generator plus unknown sibling" "true true true true false" $'scripts/bootstrap-experience-candidates.py\nscripts/bootstrap-other.py'
 run_case "combined narrow tooling inputs" "false false false false false" $'scripts/data/coordinate-provenance.json\nscripts/bootstrap-experience-candidates.py\nscripts/research-preflight.py'
+for helper in scripts/research-source.py scripts/tests/test_research_source.py scripts/preflight-push.sh scripts/tests/test_preflight_push.py; do
+  run_case "runner evidence helper: $helper" "false false false false false" "$helper"
+done
 run_case "research launcher config and probe" "false false false false false" $'.opencode/opencode.jsonc\n.opencode/agents/tripventory-research.md\n.opencode/agents/tripventory-research-probe.md\nscripts/research-preflight.py\nscripts/tests/test_research_preflight.py'
 run_case "research probe with real Web/native code" "true true true false true" $'scripts/research-preflight.py\ncomposeApp/src/commonMain/kotlin/App.kt'
 run_case "unknown research tooling sibling" "true true true true false" "scripts/research-preflight-extra.py"

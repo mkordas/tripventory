@@ -1,0 +1,386 @@
+{
+  "schemaVersion": "1",
+  "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+  "iata": "SAW",
+  "terminals": [
+    {
+      "id": "passenger-terminal",
+      "name": "Sabiha Gökçen passenger terminal (domestic and international areas)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-saw-kepler",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "terminal": "passenger-terminal",
+      "gateOrLandmark": "International departures mezzanine, beyond passport control",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-saw-hotel",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "terminal": "passenger-terminal",
+      "gateOrLandmark": "ISG Airport Hotel, adjacent to arrivals exit, about five-minute walk",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-saw-marmara",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "terminal": "passenger-terminal",
+      "gateOrLandmark": "International departures, near gate 205-B (confirm current airport signs)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-saw-bosphorus",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "terminal": "passenger-terminal",
+      "gateOrLandmark": "International departures, near gate 204-B (confirm current airport signs)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-saw-metro",
+      "airportId": "dcd1832f-4be7-3a52-80e4-7e92a2966f68",
+      "terminal": "passenger-terminal",
+      "gateOrLandmark": "M4 airport station: terminal, hotel or domestic CIP/car park entrances",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-saw-sleep",
+      "placeId": "p-saw-kepler",
+      "category": "HOTEL",
+      "operator": "Kepler Club",
+      "instructionKey": "saw.sleep",
+      "openingHours": "24 hours daily",
+      "amenities": [
+        "Sleeping pod",
+        "Shower",
+        "Locker",
+        "Family rooms"
+      ]
+    },
+    {
+      "id": "svc-saw-shower",
+      "placeId": "p-saw-kepler",
+      "category": "SHOWER",
+      "operator": "Kepler Club",
+      "instructionKey": "saw.shower"
+    },
+    {
+      "id": "svc-saw-hotel",
+      "placeId": "p-saw-hotel",
+      "category": "HOTEL",
+      "operator": "ISG Airport Hotel",
+      "instructionKey": "saw.hotel"
+    },
+    {
+      "id": "svc-saw-marmara",
+      "placeId": "p-saw-marmara",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Marmara Lounge",
+      "instructionKey": "saw.marmara",
+      "openingHours": "24 hours daily"
+    },
+    {
+      "id": "svc-saw-bosphorus",
+      "placeId": "p-saw-bosphorus",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Bosphorus Lounge",
+      "instructionKey": "saw.bosphorus",
+      "openingHours": "24 hours daily"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-saw-m4",
+      "origin": "p-saw-metro",
+      "destination": "Kadıköy (Asian-side centre; ferry and tram connections)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "M4 Kadıköy–Sabiha Gökçen Airport",
+          "direction": "Kadıköy via Ayrılık Çeşmesi"
+        }
+      ],
+      "instructionKey": "saw.m4"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-saw-sleep",
+      "serviceId": "svc-saw-sleep",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Check live hourly rate and eligibility before booking."
+    },
+    {
+      "id": "off-saw-shower",
+      "serviceId": "svc-saw-shower",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Standalone price not verified; no free shower assertion."
+    },
+    {
+      "id": "off-saw-hotel",
+      "serviceId": "svc-saw-hotel",
+      "priceType": "UNKNOWN",
+      "unit": "PER_ROOM",
+      "conditions": "Price and availability not independently verified."
+    },
+    {
+      "id": "off-saw-marmara",
+      "serviceId": "svc-saw-marmara",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Price and availability not independently verified."
+    },
+    {
+      "id": "off-saw-bosphorus",
+      "serviceId": "svc-saw-bosphorus",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Price and availability not independently verified."
+    },
+    {
+      "id": "off-saw-m4",
+      "journeyId": "jrn-saw-m4",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current fare and specific last airport departure not independently verified. Night Metro uses a separate tariff."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-saw-cabins",
+      "url": "https://www.sabihagokcen.aero/passengers-and-visitors/our-services/resting-units",
+      "publisher": "Istanbul Sabiha Gökçen Airport",
+      "locator": "Resting Units: international mezzanine after passport control; showers, lockers, family rooms",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-kepler",
+      "url": "https://www.keplerclub.com/en/locations/sabiha-gokcen-airport",
+      "publisher": "Kepler Club",
+      "locator": "SAW location: hourly stays, showers, QR access, 24-hour reception, access eligibility",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-hotel",
+      "url": "https://www.sabihagokcen.aero/passengers-and-visitors/passenger-guide/sabiha-gokcen-airport-hotel-en",
+      "publisher": "Istanbul Sabiha Gökçen Airport",
+      "locator": "Adjacent hotel, five-minute walk after leaving terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-metro",
+      "url": "https://www.sabihagokcen.aero/passengers-and-visitors/transport-and-parking/transportation/metro-en",
+      "publisher": "Istanbul Sabiha Gökçen Airport",
+      "locator": "M4 and three station entrances",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-m4",
+      "url": "https://www.metro.istanbul/en/Hatlarimiz/HatDetay?hat=M4",
+      "publisher": "Metro Istanbul",
+      "locator": "M4 route, operational hours and Kadıköy sea links",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-night",
+      "url": "https://www.metro.istanbul/en/content/Gece-Metrosu",
+      "publisher": "Metro Istanbul",
+      "locator": "Night Metro operating window and night tariff",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-lounges",
+      "url": "https://www.plazapremiumlounge.com/en-uk/find/europe/turkiye/istanbul/istanbul-sabiha-gokcen-international-airport",
+      "publisher": "Plaza Premium Lounge",
+      "locator": "Current SAW lounge directory: two named international lounges and hours; confirm gate signage",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-saw-faq",
+      "url": "https://www.sabihagokcen.aero/faq-frequently-asked-questions",
+      "publisher": "Istanbul Sabiha Gökçen Airport",
+      "locator": "Connecting flights: different airlines may require baggage retrieval and recheck",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-saw-sleep",
+      "fields": [
+        "category",
+        "placeId",
+        "operator",
+        "openingHours",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-saw-cabins",
+        "ev-saw-kepler"
+      ]
+    },
+    {
+      "subjectId": "svc-saw-shower",
+      "fields": [
+        "category",
+        "placeId",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-saw-cabins",
+        "ev-saw-kepler"
+      ]
+    },
+    {
+      "subjectId": "svc-saw-hotel",
+      "fields": [
+        "category",
+        "placeId",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-saw-hotel",
+        "ev-saw-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-saw-marmara",
+      "fields": [
+        "category",
+        "placeId",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-saw-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-saw-bosphorus",
+      "fields": [
+        "category",
+        "placeId",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-saw-lounges"
+      ]
+    },
+    {
+      "subjectId": "jrn-saw-m4",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-saw-metro",
+        "ev-saw-m4",
+        "ev-saw-night"
+      ]
+    }
+  ],
+  "copyEn": {
+    "saw.sleep": "Hourly private sleeping units in the international airside mezzanine, with lockers, shared showers and family rooms. Open 24 hours; access only if eligible for international departures, not a promise of early security access.",
+    "saw.shower": "Showers at Kepler; accommodation includes shower access, but standalone shower price is not verified. International airside eligibility applies.",
+    "saw.hotel": "Landside hotel next to the passenger terminal; leave the terminal and walk about five minutes. International connecting passengers must be eligible to enter Türkiye and return through departure controls.",
+    "saw.marmara": "International departures lounge; current provider directory lists 24-hour service near gate 205-B. Check current signage, admission and availability. No shower or access-price claim.",
+    "saw.bosphorus": "International departures lounge; current provider directory lists 24-hour service near gate 204-B. Check current signage, admission and availability. No shower or access-price claim.",
+    "saw.m4": "M4 connects SAW to Kadıköy; normal stated line operating hours 06:00–00:00. Night Metro lists M4 in the Friday morning to Sunday midnight operation; verify the exact airport stop and date. Use the airport station entrances from terminal, hotel or domestic CIP/car park. No exact last-train or fare guarantee."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "passenger-terminal"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "lounges",
+        "rail_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Named international airside and landside facilities; verified rail route; live prices and exact access conditions remain unknown."
+    },
+    {
+      "terminals": [
+        "passenger-terminal"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "rest_area",
+        "last_service"
+      ],
+      "status": "PARTIAL",
+      "note": "24-hour Kepler and two lounges; normal and weekend night metro windows verified, exact last station departures and general overnight access unverified."
+    },
+    {
+      "terminals": [
+        "passenger-terminal"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "PARTIAL",
+      "note": "Airport FAQ notes different airlines may require baggage reclaim/recheck; confirm baggage and border eligibility for each itinerary."
+    },
+    {
+      "terminals": [
+        "passenger-terminal"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit"
+      ],
+      "topics": [
+        "water_refill"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "No verified specific drinking-water refill point."
+    }
+  ]
+}

@@ -36,4 +36,6 @@ object UiTextAccount {
     const val DELETING = "account.deleting"
     const val DELETE_DONE = "account.delete_done"
     const val DELETE_FAILED = "account.delete_failed"
+    const val DELETE_LOCAL_CLEANUP_FAILED = "account.delete_local_cleanup_failed"
+    const val LOCAL_CLEANUP_UNVERIFIED = "account.local_cleanup_unverified"
 }

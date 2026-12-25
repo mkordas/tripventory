@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "1",
+  "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+  "iata": "FRA",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (Concourses A, B, C, Z)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-fra-t1-shower-a50",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "concourse": "A",
+      "gateOrLandmark": "Near Gate A50 (airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fra-t1-shower-z50",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "concourse": "Z",
+      "gateOrLandmark": "Near Gate Z50 (airside)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fra-t1-napcabs",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "gateOrLandmark": "9 napcabs in secure area of Terminal 1",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-fra-t1-rail",
+      "airportId": "aa136066-ddfd-305a-b7c4-49398181aa60",
+      "terminal": "t1",
+      "gateOrLandmark": "Frankfurt Airport Regional Station (S-Bahn)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-fra-shower-a50",
+      "placeId": "p-fra-t1-shower-a50",
+      "category": "SHOWER",
+      "operator": "Fraport",
+      "amenities": [
+        "towel",
+        "floor_mat",
+        "hairdryer",
+        "gel",
+        "shampoo"
+      ],
+      "instructionKey": "fra.shower.paid"
+    },
+    {
+      "id": "svc-fra-shower-z50",
+      "placeId": "p-fra-t1-shower-z50",
+      "category": "SHOWER",
+      "operator": "Fraport",
+      "amenities": [
+        "towel",
+        "floor_mat",
+        "hairdryer",
+        "gel",
+        "shampoo"
+      ],
+      "instructionKey": "fra.shower.paid"
+    },
+    {
+      "id": "svc-fra-napcabs",
+      "placeId": "p-fra-t1-napcabs",
+      "category": "REST_AREA",
+      "operator": "napcabs",
+      "amenities": [
+        "bed",
+        "air_conditioning",
+        "alarm",
+        "usb"
+      ],
+      "instructionKey": "fra.rest.napcabs"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-fra-sbahn",
+      "origin": "p-fra-t1-rail",
+      "destination": "Frankfurt Hauptbahnhof",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "S-Bahn",
+          "direction": "To Frankfurt Hbf",
+          "rideMinutes": 12
+        }
+      ],
+      "instructionKey": "fra.rail.sbahn"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-fra-shower-a50",
+      "serviceId": "svc-fra-shower-a50",
+      "priceType": "FIXED",
+      "amount": "15.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "EUR 15 (or USD 18) including towel, floor mat, hairdryer, shower gel and shampoo."
+    },
+    {
+      "id": "off-fra-shower-z50",
+      "serviceId": "svc-fra-shower-z50",
+      "priceType": "FIXED",
+      "amount": "15.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "EUR 15 (or USD 18) including towel, floor mat, hairdryer, shower gel and shampoo."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-fra-shower-a50",
+      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-1.html",
+      "publisher": "Fraport AG",
+      "locator": "Shower near Gate A50 (price & amenities)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-shower-z50",
+      "url": "https://www.frankfurt-airport.com/en/locations/d/duschen/dusche-4.html",
+      "publisher": "Fraport AG",
+      "locator": "Shower near Gate Z50 (price & amenities)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-fra-napcabs",
+      "url": "https://www.frankfurt-airport.com/en/travel-planning/hotels/napcabs-airport.html",
+      "publisher": "Fraport AG",
+      "locator": "napcabs Terminal 1",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-fra-train",
+      "url": "https://www.frankfurt-airport.com/en/transport-and-parking/to-and-from-the-airport/travel-by-train.html",
+      "publisher": "Fraport AG",
+      "locator": "Travel by train",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-fra-shower-a50",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-a50"
+      ]
+    },
+    {
+      "subjectId": "off-fra-shower-a50",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-a50"
+      ]
+    },
+    {
+      "subjectId": "svc-fra-shower-z50",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-z50"
+      ]
+    },
+    {
+      "subjectId": "off-fra-shower-z50",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-fra-shower-z50"
+      ]
+    },
+    {
+      "subjectId": "svc-fra-napcabs",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-fra-napcabs"
+      ]
+    },
+    {
+      "subjectId": "jrn-fra-sbahn",
+      "fields": [
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-fra-train"
+      ]
+    }
+  ],
+  "copyEn": {
+    "fra.shower.paid": "Public airside shower in T1 (EUR 15 / USD 18) including towel, mat, hairdryer, gel and shampoo.",
+    "fra.rest.napcabs": "Nine paid napcabs in Terminal 1 secure area with bed, A/C, alarm and USB.",
+    "fra.rail.sbahn": "S-Bahn regional train connects Frankfurt Airport to city centre (~12 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "shower",
+        "rest_area",
+        "rail_to_city"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

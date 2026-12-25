@@ -2,6 +2,7 @@ package io.tripventory.visits
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.UserTimelineLock
+import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.visits.application.AutoVisitCommitService
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.application.VisitTimelineService
@@ -41,6 +42,9 @@ class VisitTimelineIntegrationTest {
 
     @Autowired
     private lateinit var autoVisits: AutoVisitCommitService
+
+    @Autowired
+    private lateinit var liveMoments: LiveMomentRecorder
 
     private val userId = UUID.fromString("33333333-3333-4333-8333-333333333333")
     private val otherUserId = UUID.fromString("44444444-4444-4444-8444-444444444444")
@@ -98,7 +102,7 @@ class VisitTimelineIntegrationTest {
                 return super.getConnection()
             }
         }
-        val service = VisitEpisodeService(JdbcTemplate(countedSource), timelineLock, autoVisits)
+        val service = VisitEpisodeService(JdbcTemplate(countedSource), timelineLock, autoVisits, liveMoments)
         val listed = service.listWithNames(userId, "fr;q=0.1, ga-IE;q=1.0")
         assertEquals(1, databaseReads, "visit list must not resolve a name with one additional query per row")
         assertEquals(listOf(repeated, canonicalFallback, englishFallback, fallback, first), listed.map { it.episode.id })

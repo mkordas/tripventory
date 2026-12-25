@@ -9,6 +9,18 @@ internal object OfficialSightPoints {
     private val countryPattern = Regex("[A-Z]{3}")
     private val categories = setOf("LANDMARK", "NATURAL_SITE", "MIXED_SITE", "CAVE", "CANYON", "WATERFALL", "PEAK")
 
+    /** Reviewed UNKNOWN outcomes retain exact visitor geometry without entering the scored ranking. */
+    val explicitlyUnscoredSubjects: Set<String> by lazy {
+        val lines = CatalogueShards.readTable(
+            "catalogue/official-sight-unscored.tsv", "catalogue/sight-unscored", "subject_id",
+        ) { it }
+        val subjects = lines.drop(1)
+        require(subjects.all(idPattern::matches) && subjects.distinct().size == subjects.size) {
+            "Invalid or duplicate explicitly unscored visitor subject"
+        }
+        subjects.toSet()
+    }
+
     val bySubjectId: Map<String, CandidatePreviewPlaceDto> by lazy {
         val rows = parse(
             CatalogueShards.readTable(
@@ -16,7 +28,9 @@ internal object OfficialSightPoints {
             ) { it.substringBefore('\t') },
         )
         val scoredSubjects = ApprovedSightScoreSeeds.entries.mapTo(hashSetOf()) { it.subjectId }
-        require(rows.keys.all { it in scoredSubjects }) { "Official visitor point has no corresponding editorial score" }
+        require(rows.keys - scoredSubjects == explicitlyUnscoredSubjects) {
+            "Official visitor point must have an editorial score or an explicit reviewed UNKNOWN outcome"
+        }
         rows
     }
 

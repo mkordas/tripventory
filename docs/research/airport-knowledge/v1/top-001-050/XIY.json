@@ -1,0 +1,390 @@
+{
+  "schemaVersion": "1",
+  "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+  "iata": "XIY",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5 (opened 2025-02-20; Airport T5 metro station)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-xiy-metro-t5",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "t5",
+      "level": "B1",
+      "gateOrLandmark": "Metro Line 14 Airport (T5) Station on east side of T5 (concourse in GTC 1F transfer lobby, platform B1)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-xiy-wifi",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-xiy-t2-wrong-terminal",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "t2",
+      "gateOrLandmark": "Information desk inside door 222",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-xiy-t3-wrong-terminal",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "t3",
+      "gateOrLandmark": "Information desk inside door 323",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-xiy-t5-wrong-terminal",
+      "airportId": "590ec60b-94bd-3fa3-844a-a8390c129c52",
+      "terminal": "t5",
+      "gateOrLandmark": "Information desk inside door 533",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-xiy-wifi",
+      "placeId": "p-xiy-wifi",
+      "category": "WIFI",
+      "operator": "Xi'an Xianyang International Airport",
+      "instructionKey": "xiy.wifi.v1"
+    },
+    {
+      "id": "svc-xiy-t2-shuttle",
+      "placeId": "p-xiy-t2-wrong-terminal",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Xi’an Xianyang International Airport",
+      "instructionKey": "xiy.shuttle.t2"
+    },
+    {
+      "id": "svc-xiy-t3-shuttle",
+      "placeId": "p-xiy-t3-wrong-terminal",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Xi’an Xianyang International Airport",
+      "instructionKey": "xiy.shuttle.t3"
+    },
+    {
+      "id": "svc-xiy-t5-shuttle",
+      "placeId": "p-xiy-t5-wrong-terminal",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Xi’an Xianyang International Airport",
+      "instructionKey": "xiy.shuttle.t5"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-xiy-line14",
+      "origin": "p-xiy-metro-t5",
+      "destination": "Xi'an North Railway Station (Metro Line 14)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Xi'an Metro Line 14",
+          "direction": "Airport West (station signs may say T1–T3) via Airport (T5) to Xi’an North Railway Station and Heshao"
+        }
+      ],
+      "instructionKey": "xiy.rail.line14"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-xiy-rail-unknown",
+      "journeyId": "jrn-xiy-line14",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Official distance-based Line 14 fare table not retrieved directly from xianrail.com."
+    },
+    {
+      "id": "off-xiy-t2-shuttle",
+      "serviceId": "svc-xiy-t2-shuttle",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Wrong-terminal passenger assistance; confirm current operation with information staff."
+    },
+    {
+      "id": "off-xiy-t3-shuttle",
+      "serviceId": "svc-xiy-t3-shuttle",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Wrong-terminal passenger assistance; confirm current operation with information staff."
+    },
+    {
+      "id": "off-xiy-t5-shuttle",
+      "serviceId": "svc-xiy-t5-shuttle",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "CNY",
+      "unit": "PER_PERSON",
+      "conditions": "Wrong-terminal passenger assistance; confirm current operation with information staff."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-xiy-t5-metro",
+      "url": "https://shx.chinadaily.com.cn/a/202502/17/WS67b295e4a310ff9bbd9f35a8.html",
+      "publisher": "China Daily Shaanxi",
+      "locator": "Metro Line 14 Airport (T5) Station opening (2025-02-18), GTC/B1 layout & first/last trains",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-wifi",
+      "url": "https://www.xxia.com/info/1029/1670.htm",
+      "publisher": "Xi'an Xianyang International Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-gov",
+      "url": "https://www.xixianxinqu.gov.cn/zmhd/hygq/hbjt/60db41d5f8fd1c0bdc365b61.html",
+      "publisher": "Xixian New Area Government",
+      "locator": "v1 fact source (CITY_RAIL_LINK)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-transfer",
+      "url": "https://www.xixianxinqu.gov.cn/zwgk/fdzdgknr/ggjd/cgjt/1892481399452139521.html",
+      "publisher": "Xixian New Area Government",
+      "locator": "20 February 2025 T5 guide, wrong-terminal assistance at doors 222, 323, 533",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-xiy-opening",
+      "url": "https://www.xixianxinqu.gov.cn/xwzx/tzgg/1889306024130240514.html",
+      "publisher": "Xixian New Area Government",
+      "locator": "T5 opening notice, international and regional flight relocation, free shuttle",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-xiy-line14",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-xiy-t5-metro",
+        "ev-xiy-gov"
+      ]
+    },
+    {
+      "subjectId": "svc-xiy-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-xiy-wifi"
+      ]
+    },
+    {
+      "subjectId": "p-xiy-t2-wrong-terminal",
+      "fields": [
+        "terminal",
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    },
+    {
+      "subjectId": "svc-xiy-t2-shuttle",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer",
+        "ev-xiy-opening"
+      ]
+    },
+    {
+      "subjectId": "off-xiy-t2-shuttle",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-xiy-t3-wrong-terminal",
+      "fields": [
+        "terminal",
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    },
+    {
+      "subjectId": "svc-xiy-t3-shuttle",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer",
+        "ev-xiy-opening"
+      ]
+    },
+    {
+      "subjectId": "off-xiy-t3-shuttle",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    },
+    {
+      "subjectId": "p-xiy-t5-wrong-terminal",
+      "fields": [
+        "terminal",
+        "gateOrLandmark"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    },
+    {
+      "subjectId": "svc-xiy-t5-shuttle",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer",
+        "ev-xiy-opening"
+      ]
+    },
+    {
+      "subjectId": "off-xiy-t5-shuttle",
+      "fields": [
+        "priceType",
+        "conditions",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-xiy-transfer"
+      ]
+    }
+  ],
+  "copyEn": {
+    "xiy.wifi.v1": "Free airport Wi-Fi confirmed by official airport source.",
+    "xiy.rail.line14": "Line 14 links Airport West and Airport (T5) with Xi’an North Railway Station. At T5 follow the GTC concourse and metro signs. Opening-era schedules from February 2025 are not proof of today’s first/last train; check current timetable and fare. Do not infer active T1 passenger service from the Airport West station label.",
+    "xiy.shuttle.t2": "The airport opening guide identifies the information desk just inside door 222 for free transfer assistance when you arrive at the wrong terminal. Ask staff for the current shuttle; check security, baggage and onward gate independently.",
+    "xiy.shuttle.t3": "The airport opening guide identifies the information desk just inside door 323 for free transfer assistance when you arrive at the wrong terminal. Ask staff for the current shuttle; check security, baggage and onward gate independently.",
+    "xiy.shuttle.t5": "The airport opening guide identifies the information desk just inside door 533 for free transfer assistance when you arrive at the wrong terminal. Ask staff for the current shuttle; check security, baggage and onward gate independently."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city",
+        "last_service"
+      ],
+      "status": "PARTIAL",
+      "note": "Line 14 and T5 station layout confirmed from the 2025 opening. Current first/last departure and fare not independently verified."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "wifi",
+        "water_refill",
+        "shower",
+        "rest_area",
+        "lounges",
+        "last_service"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Free Wi-Fi confirmed by v1 official source; terminal-level amenities and overnight policy not yet verified."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t5"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "PARTIAL",
+      "note": "Free wrong-terminal shuttle assistance published at the three desks in 2025; verify current schedule and different airside transfer conditions."
+    }
+  ]
+}

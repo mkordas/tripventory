@@ -170,6 +170,11 @@ class ReleaseGraphTest(unittest.TestCase):
         )
         self.assertEqual(contradictions, [], "a release dependency is also declared optional")
 
+    def test_optional_work_uses_priority_not_deferred_state(self):
+        declared = parse_backlog(BACKLOG.read_text(encoding="utf-8"), status_dir=Path("/nonexistent"))
+        deferred = sorted(t for t, item in declared.items() if item["status"] == "DEFERRED")
+        self.assertEqual(deferred, [], "Use PLANNED/P2 for defined optional development; retain genuine prerequisites and release gates")
+
     def test_every_open_p0_ticket_is_released_or_declared_outside(self):
         undeclared = sorted(
             t for t, v in self.tickets.items()

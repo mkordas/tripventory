@@ -5,6 +5,7 @@ import io.tripventory.compose.DeviceLocationError
 import io.tripventory.compose.explore.canReacquire
 import io.tripventory.shared.api.FlightTrackPointDto
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.shared.flight.journey.FlightJourneyPhase
 import io.tripventory.shared.flight.journey.PositionSource
 import io.tripventory.shared.marginalia.DistanceUnit
 import io.tripventory.shared.api.FlightJourneyDto
@@ -18,6 +19,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FlightJourneyStateTest {
+    @Test
+    fun `journey header describes replay without changing the historical phase`() {
+        for (phase in FlightJourneyPhase.entries) {
+            assertEquals(phaseLabelKey(phase), journeyHeaderLabelKey(phase, isReplaying = false))
+            assertEquals(UiTextFlightJourney.REPLAY, journeyHeaderLabelKey(phase, isReplaying = true))
+        }
+    }
+
     @Test
     fun `historical solar layer never substitutes the current flight evaluation instant`() {
         val evaluated = "2026-12-23T12:00:00Z"

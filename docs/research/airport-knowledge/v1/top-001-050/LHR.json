@@ -1,0 +1,402 @@
+{
+  "schemaVersion": "1",
+  "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+  "iata": "LHR",
+  "terminals": [
+    { "id": "t2", "name": "Terminal 2", "active": true },
+    { "id": "t3", "name": "Terminal 3", "active": true },
+    { "id": "t4", "name": "Terminal 4", "active": true },
+    { "id": "t5", "name": "Terminal 5", "active": true }
+  ],
+  "places": [
+    {
+      "id": "p-t23-rail-station",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t2",
+      "concourse": "Central",
+      "level": "Underground",
+      "gateOrLandmark": "Heathrow Terminals 2 & 3 Rail Station (pedestrian subway between T2 and T3)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t4-rail-station",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t4",
+      "level": "Basement",
+      "gateOrLandmark": "Heathrow Terminal 4 Rail Station (below T4 Arrivals)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t5-rail-station",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t5",
+      "level": "Basement",
+      "gateOrLandmark": "Heathrow Terminal 5 Rail Station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t2-ppl",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t2",
+      "gateOrLandmark": "Plaza Premium Lounge (departure lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t3-regus-landside",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t3",
+      "gateOrLandmark": "Regus Express Business Lounge (check-in public area)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t4-dep-lounges",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t4",
+      "gateOrLandmark": "Plaza Premium, SkyTeam and The House (departure lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-t5-ppl",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t5",
+      "gateOrLandmark": "Plaza Premium Lounge (departure lounge)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-all-water-fountains",
+      "airportId": "61f8349e-b398-3766-a210-d18864ec77b7",
+      "terminal": "t2",
+      "gateOrLandmark": "Most toilets across T2, T3, T4, T5 (100+ fountains)",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-water-all",
+      "placeId": "p-all-water-fountains",
+      "category": "WATER_REFILL",
+      "operator": "Heathrow Airport Limited",
+      "eligibility": "All passengers across Heathrow's four terminals",
+      "instructionKey": "lhr.water.over_100"
+    },
+    {
+      "id": "svc-shower-t2-ppl",
+      "placeId": "p-t2-ppl",
+      "category": "SHOWER",
+      "operator": "Plaza Premium Lounge",
+      "eligibility": "Paid lounge entry required (fees apply)",
+      "instructionKey": "lhr.shower.paid_lounge"
+    },
+    {
+      "id": "svc-shower-t3-regus",
+      "placeId": "p-t3-regus-landside",
+      "category": "SHOWER",
+      "operator": "Regus Express Business Lounge",
+      "eligibility": "Landside check-in public area; fees apply",
+      "instructionKey": "lhr.shower.t3_landside"
+    },
+    {
+      "id": "svc-shower-t4-lounges",
+      "placeId": "p-t4-dep-lounges",
+      "category": "SHOWER",
+      "operator": "Plaza Premium / SkyTeam / The House",
+      "eligibility": "Airside departure lounge; fees or eligibility apply",
+      "instructionKey": "lhr.shower.paid_lounge"
+    },
+    {
+      "id": "svc-shower-t5-ppl",
+      "placeId": "p-t5-ppl",
+      "category": "SHOWER",
+      "operator": "Plaza Premium Lounge",
+      "eligibility": "Paid lounge entry required (fees apply)",
+      "instructionKey": "lhr.shower.paid_lounge"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-hex-t23-paddington",
+      "origin": "p-t23-rail-station",
+      "destination": "London Paddington",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Heathrow Express",
+          "direction": "To London Paddington (non-stop)",
+          "rideMinutes": 15,
+          "transfers": 0
+        }
+      ],
+      "frequency": "Every 15 minutes",
+      "calendar": "First from Paddington 04:34 Mon-Sat / 04:55 Sun. No service 2026-12-25 to 2026-12-30 (engineering works).",
+      "lastService": "23:57 from T5",
+      "ticketRules": "Contactless, Oyster, app or ticket machine. Advance £10 fare requires 30+ days advance purchase.",
+      "boardingPoint": "Heathrow Terminals 2 & 3 Rail Station",
+      "instructionKey": "lhr.rail.hex_t23"
+    },
+    {
+      "id": "jrn-hex-t5-paddington",
+      "origin": "p-t5-rail-station",
+      "destination": "London Paddington",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Heathrow Express",
+          "direction": "To London Paddington via T2&3",
+          "rideMinutes": 20,
+          "transfers": 0
+        }
+      ],
+      "frequency": "Every 15 minutes",
+      "calendar": "No service 2026-12-25 to 2026-12-30 (engineering works).",
+      "lastService": "23:57",
+      "ticketRules": "Same fares as T2&3. Do not treat T5 total time as 15 minutes (15 min + 5 min from T5).",
+      "boardingPoint": "Heathrow Terminal 5 Rail Station (basement)",
+      "instructionKey": "lhr.rail.hex_t5"
+    },
+    {
+      "id": "jrn-hex-t4-paddington",
+      "origin": "p-t4-rail-station",
+      "destination": "London Paddington",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Free transfer train",
+          "direction": "T4 to T2&3",
+          "rideMinutes": 4,
+          "transfers": 0
+        },
+        {
+          "line": "Heathrow Express",
+          "direction": "T2&3 to London Paddington",
+          "rideMinutes": 15,
+          "transfers": 1
+        }
+      ],
+      "frequency": "Every 15 minutes",
+      "calendar": "No service 2026-12-25 to 2026-12-30 (engineering works).",
+      "ticketRules": "Requires change at Terminals 2 & 3 onto Heathrow Express.",
+      "boardingPoint": "Heathrow Terminal 4 Rail Station (below Arrivals)",
+      "instructionKey": "lhr.rail.hex_t4"
+    },
+    {
+      "id": "jrn-elizabeth-t23-central",
+      "origin": "p-t23-rail-station",
+      "destination": "Central London (Zone 1 / Paddington)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Elizabeth line",
+          "direction": "To Abbey Wood / Shenfield via Paddington",
+          "rideMinutes": 27,
+          "transfers": 0
+        }
+      ],
+      "frequency": "6 trains per hour from T2&3",
+      "calendar": "First T2&3 05:21 Mon-Sat / 05:54 Sun; last 00:12 daily. No service 2026-12-25 to 2026-12-30 (engineering works).",
+      "lastService": "00:12",
+      "ticketRules": "Oyster, contactless or single ticket. Travelcard Zone 6.",
+      "boardingPoint": "Heathrow Terminals 2 & 3 Rail Station",
+      "instructionKey": "lhr.rail.elizabeth"
+    },
+    {
+      "id": "jrn-elizabeth-t4-central",
+      "origin": "p-t4-rail-station",
+      "destination": "Central London (Zone 1 / Paddington)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Elizabeth line",
+          "direction": "Direct to Abbey Wood via Canary Wharf",
+          "transfers": 0
+        }
+      ],
+      "frequency": "4 trains per hour from T4",
+      "calendar": "First T4 05:30 Mon-Sat / 06:03 Sun; last 23:47 daily. No service 2026-12-25 to 2026-12-30.",
+      "lastService": "23:47",
+      "ticketRules": "Oyster, contactless or single ticket. Travelcard Zone 6.",
+      "boardingPoint": "Heathrow Terminal 4 Rail Station",
+      "instructionKey": "lhr.rail.elizabeth"
+    },
+    {
+      "id": "jrn-elizabeth-t5-central",
+      "origin": "p-t5-rail-station",
+      "destination": "Central London (Zone 1 / Paddington)",
+      "modes": ["RAIL"],
+      "legs": [
+        {
+          "line": "Elizabeth line",
+          "direction": "Direct to Shenfield via Stratford",
+          "transfers": 0
+        }
+      ],
+      "frequency": "2 trains per hour from T5",
+      "calendar": "First T5 05:15 Mon-Sat / 05:49 Sun; last 00:07 daily. No service 2026-12-25 to 2026-12-30.",
+      "lastService": "00:07",
+      "ticketRules": "Oyster, contactless or single ticket. Travelcard Zone 6.",
+      "boardingPoint": "Heathrow Terminal 5 Rail Station",
+      "instructionKey": "lhr.rail.elizabeth"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-hex-single-walkup",
+      "journeyId": "jrn-hex-t23-paddington",
+      "priceType": "FIXED",
+      "amount": "26.00",
+      "currency": "GBP",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "Walk-up / contactless / Oyster / app",
+      "conditions": "Standard Class single; children 15 and under free with paying adult."
+    },
+    {
+      "id": "off-hex-advance-30d",
+      "journeyId": "jrn-hex-t23-paddington",
+      "priceType": "FROM",
+      "amount": "10.00",
+      "currency": "GBP",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "Online advance booking",
+      "conditions": "Requires booking at least 30 days in advance. Not valid for same-day arrival comparisons."
+    },
+    {
+      "id": "off-elizabeth-zone1",
+      "journeyId": "jrn-elizabeth-t23-central",
+      "priceType": "FROM",
+      "amount": "13.90",
+      "currency": "GBP",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "Contactless / Oyster / station ticket machine",
+      "conditions": "Journeys starting, ending or going through Zone 1."
+    },
+    {
+      "id": "off-shower-t2-ppl-paid",
+      "serviceId": "svc-shower-t2-ppl",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Fees apply (not free); exact shower-only fee not published on Heathrow page."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-lhr-facilities",
+      "url": "https://www.heathrow.com/at-the-airport/terminal-facilities/toilets-and-showers",
+      "publisher": "Heathrow Airport Limited",
+      "locator": "Water fountains & Showers sections",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-lhr-hex",
+      "url": "https://www.heathrow.com/transport-and-directions/by-rail-or-train/heathrow-express",
+      "publisher": "Heathrow Airport Limited",
+      "locator": "Tickets & fares, timetable, Where to catch Heathrow Express",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-lhr-elizabeth",
+      "url": "https://www.heathrow.com/transport-and-directions/by-rail-or-train/elizabeth-line",
+      "publisher": "Heathrow Airport Limited",
+      "locator": "Ticket and fares & First and last trains tables",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-lhr-works",
+      "url": "https://www.heathrow.com/",
+      "publisher": "Heathrow Airport Limited",
+      "locator": "Planned engineering works notice (25-30 Dec 2026)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "validFrom": "2026-12-25",
+      "validTo": "2026-12-30",
+      "reviewDue": "2026-12-31"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-water-all",
+      "fields": ["placeId", "eligibility"],
+      "evidenceIds": ["ev-lhr-facilities"]
+    },
+    {
+      "subjectId": "svc-shower-t2-ppl",
+      "fields": ["placeId", "operator", "eligibility"],
+      "evidenceIds": ["ev-lhr-facilities"]
+    },
+    {
+      "subjectId": "svc-shower-t3-regus",
+      "fields": ["placeId", "operator", "eligibility"],
+      "evidenceIds": ["ev-lhr-facilities"]
+    },
+    {
+      "subjectId": "jrn-hex-t23-paddington",
+      "fields": ["legs", "frequency", "lastService", "ticketRules"],
+      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+    },
+    {
+      "subjectId": "jrn-hex-t5-paddington",
+      "fields": ["legs", "frequency", "lastService"],
+      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+    },
+    {
+      "subjectId": "jrn-hex-t4-paddington",
+      "fields": ["legs", "frequency", "ticketRules"],
+      "evidenceIds": ["ev-lhr-hex", "ev-lhr-works"]
+    },
+    {
+      "subjectId": "off-hex-single-walkup",
+      "fields": ["amount", "currency", "conditions"],
+      "evidenceIds": ["ev-lhr-hex"]
+    },
+    {
+      "subjectId": "off-hex-advance-30d",
+      "fields": ["amount", "currency", "conditions"],
+      "evidenceIds": ["ev-lhr-hex"]
+    },
+    {
+      "subjectId": "jrn-elizabeth-t23-central",
+      "fields": ["frequency", "calendar", "lastService"],
+      "evidenceIds": ["ev-lhr-elizabeth", "ev-lhr-works"]
+    },
+    {
+      "subjectId": "off-elizabeth-zone1",
+      "fields": ["amount", "currency", "conditions"],
+      "evidenceIds": ["ev-lhr-elizabeth"]
+    }
+  ],
+  "copyEn": {
+    "lhr.water.over_100": "Over 100 water refill fountains across T2, T3, T4 and T5, sign-posted at most toilets.",
+    "lhr.shower.paid_lounge": "Showers are inside paid airside lounges (fees apply); no free public shower listed.",
+    "lhr.shower.t3_landside": "Regus Express Business Lounge shower is in the public check-in area (landside), fees apply.",
+    "lhr.rail.hex_t23": "15 min non-stop from T2&3 to Paddington, every 15 min. Walk-up single £26; £10 requires 30+ days advance. No service 25-30 Dec 2026.",
+    "lhr.rail.hex_t5": "From T5: 5 min to T2&3 plus 15 min to Paddington (20 min total). No service 25-30 Dec 2026.",
+    "lhr.rail.hex_t4": "From T4: free 4 min transfer train to T2&3, then Heathrow Express (15 min) to Paddington. No service 25-30 Dec 2026.",
+    "lhr.rail.elizabeth": "Elizabeth line serves T2&3 (6 tph), T4 (4 tph) and T5 (2 tph) to Zone 1 from £13.90. No service 25-30 Dec 2026."
+  },
+  "coverage": [
+    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["city_arrival"], "topics": ["rail_to_city"], "status": "VERIFIED", "note": "Includes 25-30 Dec 2026 engineering closure notice." },
+    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["transit", "city_arrival"], "topics": ["water_refill", "shower"], "status": "VERIFIED" },
+    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["overnight"], "topics": ["rail_to_city"], "status": "PARTIAL", "note": "First/last trains verified; night bus/Piccadilly Night Tube schedules not yet extracted." },
+    { "terminals": ["t2", "t3", "t4", "t5"], "scenarios": ["transit"], "topics": ["terminal_transfer"], "status": "NO_PUBLIC_DETAIL", "note": "Interactive selector page did not expose static route times without form submission." }
+  ]
+}

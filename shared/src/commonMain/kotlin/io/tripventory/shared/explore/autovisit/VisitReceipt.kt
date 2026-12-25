@@ -10,6 +10,8 @@ data class VisitReceipt(
     val startedAtEpochMs: Long,
     val completedAtEpochMs: Long,
     val insideFixCount: Int,
+    /** Largest reported accuracy radius among the counted inside fixes. */
+    val worstAccuracyM: Double,
 ) {
     val receiptId: String
         get() = "$placeId:$profileVersion:$startedAtEpochMs:$completedAtEpochMs:$insideFixCount"

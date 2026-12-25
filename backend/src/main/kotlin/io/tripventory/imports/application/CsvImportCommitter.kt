@@ -123,7 +123,7 @@ class CsvImportCommitter(
                WHERE id = ? AND user_id = ?""".trimIndent(),
             batchId, batchId, batchId, batchId, batchId, userId
         )
-        if (!captureResult) return ConfirmedChangeDto()
+        if (!captureResult) return ConfirmedChangeDto(accepted = accepted, pending = pending)
         return confirmedChangeCapture.capture(
             userId = userId,
             baseline = baseline,

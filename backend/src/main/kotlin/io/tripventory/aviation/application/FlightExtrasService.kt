@@ -1,5 +1,6 @@
 package io.tripventory.aviation.application
 
+import io.tripventory.activities.application.ActivityTrashService
 import io.tripventory.common.NotFoundException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.ResultSetExtractor
@@ -9,7 +10,10 @@ import java.util.UUID
 
 /** Per-flight details that sit beside the flight itself: booking code, country-stay override and removal. */
 @Service
-class FlightExtrasService(private val jdbc: JdbcTemplate) {
+class FlightExtrasService(
+    private val jdbc: JdbcTemplate,
+    private val activityTrash: ActivityTrashService,
+) {
     @Transactional(readOnly = true)
     fun bookingCode(userId: UUID, flightId: UUID): String? {
         return jdbc.query(
@@ -65,12 +69,9 @@ class FlightExtrasService(private val jdbc: JdbcTemplate) {
     /** Soft delete, the same semantics as road trips: the flight leaves every list, statistic and country count. */
     @Transactional
     fun remove(userId: UUID, flightId: UUID) {
-        val updated = jdbc.update(
-            """UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED', row_version = row_version + 1, updated_at = now()
-                WHERE id = ? AND user_id = ? AND activity_type = 'FLIGHT' AND deleted_at IS NULL""",
-            flightId, userId
-        )
-        if (updated == 0) throw NotFoundException("Flight not found")
+        if (!activityTrash.softDelete(userId, flightId, expectedActivityType = "FLIGHT")) {
+            throw NotFoundException("Flight not found")
+        }
     }
 
     private fun requireOwned(userId: UUID, flightId: UUID) {

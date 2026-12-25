@@ -1,1 +1,6 @@
 * text=auto eol=lf
+
+# Only schema-validated experience shards: trailing tabs delimit absent optional fields.
+# validate-experience-intelligence.py still checks column count and trailing spaces.
+backend/src/main/resources/catalogue/experience-factors/*.tsv whitespace=-blank-at-eol
+backend/src/main/resources/catalogue/experience/*.tsv whitespace=-blank-at-eol

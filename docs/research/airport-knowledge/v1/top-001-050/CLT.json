@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+  "iata": "CLT",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal (Atrium & Concourses A-E)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-clt-minute-atrium",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "main",
+      "concourse": "Atrium",
+      "gateOrLandmark": "Minute Suites, Atrium",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-clt-minute-d",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "main",
+      "concourse": "D",
+      "gateOrLandmark": "Minute Suites, Concourse D",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-clt-club-a",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "main",
+      "concourse": "A Connector",
+      "gateOrLandmark": "The Club at CLT (A Connector)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-clt-centurion-de",
+      "airportId": "e84ebc45-b988-3983-87d6-96c236fbf496",
+      "terminal": "main",
+      "concourse": "D/E Connector",
+      "gateOrLandmark": "Amex Centurion Lounge (D/E Connector)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-clt-minute-atrium",
+      "placeId": "p-clt-minute-atrium",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "instructionKey": "clt.rest.minute_suites"
+    },
+    {
+      "id": "svc-clt-minute-d",
+      "placeId": "p-clt-minute-d",
+      "category": "REST_AREA",
+      "operator": "Minute Suites",
+      "instructionKey": "clt.rest.minute_suites"
+    },
+    {
+      "id": "svc-clt-club-a",
+      "placeId": "p-clt-club-a",
+      "category": "LOUNGE",
+      "operator": "The Club at CLT",
+      "instructionKey": "clt.lounge.club"
+    },
+    {
+      "id": "svc-clt-centurion",
+      "placeId": "p-clt-centurion-de",
+      "category": "LOUNGE",
+      "operator": "American Express Centurion Lounge",
+      "instructionKey": "clt.lounge.centurion"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-clt-faq",
+      "url": "https://www.cltairport.com/airport-info/accessibility/helpful-tips-faqs/",
+      "publisher": "Charlotte Douglas International Airport",
+      "locator": "Quiet Spaces & Minute Suites",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-clt-lounges",
+      "url": "https://www.cltairport.com/news/stories/item/more-lounges-elevated-comfort/",
+      "publisher": "Charlotte Douglas International Airport",
+      "locator": "More Lounges, Elevated Comfort",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-clt-minute-atrium",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-minute-d",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-club-a",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-clt-centurion",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-clt-lounges"
+      ]
+    }
+  ],
+  "copyEn": {
+    "clt.rest.minute_suites": "Paid private rooms by the hour (Minute Suites in Atrium and Concourse D).",
+    "clt.lounge.club": "The Club at CLT in the Concourse A Connector.",
+    "clt.lounge.centurion": "American Express Centurion Lounge at Concourse D/E Connector."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "lounges",
+        "rest_area"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "sensory_room"
+      ],
+      "status": "EXPLICIT_NO",
+      "note": "Official FAQ confirms CLT does not currently have a sensory room."
+    }
+  ]
+}

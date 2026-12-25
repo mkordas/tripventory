@@ -85,6 +85,17 @@ class LandingClassifierTest {
     }
 
     @Test
+    fun onward_scan_preserves_same_day_order_and_measured_stay() {
+        val arrival = timed("own", "X", "Y", 0, 60 * min)
+        val before = timed("before", "Y", "Z", 30 * min, 45 * min)
+        val onward = timed("onward", "Y", "W", 120 * min, 160 * min)
+        val later = timed("later", "Z", "Y", 180 * min, 200 * min)
+        val classifier = LandingClassifier(listOf(later, arrival, onward, before), 360)
+        assertEquals(LandingDecision(LandingClass.TRANSIT, 60 * min), classifier.decide(arrival))
+        assertEquals(LandingDecision(LandingClass.STAY, null), LandingClassifier(listOf(arrival, before), 360).decide(arrival))
+    }
+
+    @Test
     fun indexed_lookup_matches_a_naive_scan_on_seeded_data() {
         val random = kotlin.random.Random(371)
         val airports = listOf("X", "Y", "Z")

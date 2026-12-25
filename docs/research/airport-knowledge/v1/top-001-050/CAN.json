@@ -1,0 +1,997 @@
+{
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (closed for renovation)",
+      "active": false
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-can-t2-bus",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "East passenger station, bay 30",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-can-t3-bus",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "East passenger station, bay 60",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-gao-bus",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Transportation centre stop 74",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-metro",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Airport North station, T2 transport centre",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-can-rail",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "B2 transport centre, Baiyun Airport East intercity station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-deck",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Panoramic viewing platform before security",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-t2-pod",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Level 1 international arrivals, near gate 53",
+      "flow": "ARRIVALS",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-can-t3-land-pod",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Level 4 west domestic landside overnight rest area",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-t3-int-pod",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Level 4 international transfer passenger lounge",
+      "flow": "TRANSIT",
+      "securitySide": "UNKNOWN",
+      "borderSide": "INTERNATIONAL_TRANSIT",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-t2-lounge",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Level 4 behind international joint-inspection duty-free shop",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-can-t3-lounge",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "L32, after dedicated domestic VIP screening, opposite island K counter 16",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC",
+      "terminal": "t3"
+    },
+    {
+      "id": "p-can-wifi",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Terminal Wi-Fi network",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-can-hotel",
+      "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+      "gateOrLandmark": "Hilton Guangzhou Baiyun Airport, a short walk from T3",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t3"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-can-deck",
+      "placeId": "p-can-deck",
+      "category": "ATTRACTION",
+      "operator": "Baiyun Airport",
+      "instructionKey": "can.deck"
+    },
+    {
+      "id": "svc-can-t2-pod",
+      "placeId": "p-can-t2-pod",
+      "category": "REST_AREA",
+      "operator": "Baiyun Airport",
+      "instructionKey": "can.t2-pod",
+      "amenities": [
+        "Sleep cabin"
+      ],
+      "openingHours": "24 hours"
+    },
+    {
+      "id": "svc-can-t3-land-pod",
+      "placeId": "p-can-t3-land-pod",
+      "category": "REST_AREA",
+      "operator": "Baiyun Airport",
+      "instructionKey": "can.t3-land-pod",
+      "amenities": [
+        "Sleep cabin"
+      ],
+      "openingHours": "24 hours"
+    },
+    {
+      "id": "svc-can-t3-int-pod",
+      "placeId": "p-can-t3-int-pod",
+      "category": "REST_AREA",
+      "operator": "Baiyun Airport",
+      "instructionKey": "can.t3-int-pod",
+      "amenities": [
+        "Sleep cabin"
+      ],
+      "openingHours": "24 hours"
+    },
+    {
+      "id": "svc-can-t2-lounge",
+      "placeId": "p-can-t2-lounge",
+      "category": "LOUNGE",
+      "operator": "China Southern Pearl VIP",
+      "instructionKey": "can.t2-lounge",
+      "openingHours": "04:30 until last flight"
+    },
+    {
+      "id": "svc-can-t3-lounge",
+      "placeId": "p-can-t3-lounge",
+      "category": "LOUNGE",
+      "operator": "China Eastern Ruyi (L32)",
+      "instructionKey": "can.t3-lounge",
+      "openingHours": "05:00 until last flight"
+    },
+    {
+      "id": "svc-can-wifi",
+      "placeId": "p-can-wifi",
+      "category": "WIFI",
+      "operator": "Baiyun Airport",
+      "instructionKey": "can.wifi"
+    },
+    {
+      "id": "svc-can-hotel",
+      "placeId": "p-can-hotel",
+      "category": "HOTEL",
+      "operator": "Hilton Guangzhou Baiyun Airport",
+      "instructionKey": "can.hotel"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-can-t2-bus",
+      "origin": "p-can-t2-bus",
+      "destination": "T3",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal shuttle",
+          "direction": "T3"
+        }
+      ],
+      "instructionKey": "can.t2-bus",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-can-t3-bus",
+      "origin": "p-can-t3-bus",
+      "destination": "T2",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Terminal shuttle",
+          "direction": "T2"
+        }
+      ],
+      "instructionKey": "can.t3-bus",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-can-gao-bus",
+      "origin": "p-can-gao-bus",
+      "destination": "Gaozeng Metro station (Lines 3 and 9)",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "T3–Gaozeng",
+          "direction": "Gaozeng Exit B"
+        }
+      ],
+      "instructionKey": "can.gao-bus",
+      "calendar": "Daily T3 06:35–22:40; Gaozeng 06:15–23:15",
+      "frequency": "5–10 min depending on time"
+    },
+    {
+      "id": "jrn-can-metro",
+      "origin": "p-can-metro",
+      "destination": "Guangzhou Metro Line 3; transfer for destination",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Metro Line 3",
+          "direction": "Guangzhou"
+        }
+      ],
+      "instructionKey": "can.metro"
+    },
+    {
+      "id": "jrn-can-rail",
+      "origin": "p-can-rail",
+      "destination": "Guangzhou and Guangdong intercity destinations",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Guangdong Intercity",
+          "direction": "Destination-specific"
+        }
+      ],
+      "instructionKey": "can.rail"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-can-t2-bus",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Public T2–T3 terminal shuttle, not the Gaozeng metro feeder.",
+      "journeyId": "jrn-can-t2-bus",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-can-t3-bus",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Public T2–T3 terminal shuttle, not the Gaozeng metro feeder.",
+      "journeyId": "jrn-can-t3-bus",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-can-gao-bus",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Gaozeng feeder one-way fare; metro separate.",
+      "journeyId": "jrn-can-gao-bus",
+      "amount": "2.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-can-metro",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare depends on destination; no current verified amount.",
+      "journeyId": "jrn-can-metro"
+    },
+    {
+      "id": "off-can-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Current destination and date-specific fare not verified.",
+      "journeyId": "jrn-can-rail"
+    },
+    {
+      "id": "off-can-t2-pod",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Cabin rate and access unknown.",
+      "serviceId": "svc-can-t2-pod"
+    },
+    {
+      "id": "off-can-t3-land-pod",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Cabin rate and access unknown.",
+      "serviceId": "svc-can-t3-land-pod"
+    },
+    {
+      "id": "off-can-t3-int-pod",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Cabin rate and access unknown.",
+      "serviceId": "svc-can-t3-int-pod"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-can-closure",
+      "url": "https://www.eguangzhou.gov.cn/gzlatest/content/post_43024.html",
+      "publisher": "www.eguangzhou.gov.cn",
+      "locator": "9 May 2026 T1 closure, T3 check-in, Metro/airport shuttle",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-airlines",
+      "url": "https://www.baiyunairport.com/byairport-web/flight/airlines?urlKey=airlines",
+      "publisher": "www.baiyunairport.com",
+      "locator": "Current airline terminal assignments (CZ T2; CA/MU T3)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-terminal-bus",
+      "url": "https://www.baiyunairport.com/guide/terminals?urlKey=terminals_en",
+      "publisher": "www.baiyunairport.com",
+      "locator": "Current T2/T3 east transit centre bays 30 and 60, 24-hour loop",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-gaozeng",
+      "url": "https://www.lw.gov.cn/ywb/zx/content/mpost_10806782.html",
+      "publisher": "www.lw.gov.cn",
+      "locator": "May 11 2026 Gaozeng Exit B–T3 bus, 2 yuan, T3 bay 74, operating times",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-intercity",
+      "url": "https://www.eguangzhou.gov.cn/gzservice/content/post_40708.html",
+      "publisher": "www.eguangzhou.gov.cn",
+      "locator": "T2–T3 intercity train ~6 min, CNY 5 published January 2026; later T1 closure supersedes old assignments",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-deck",
+      "url": "https://kgw.gz.gov.cn/gkmlpt/content/10/10585/post_10585952.html",
+      "publisher": "kgw.gz.gov.cn",
+      "locator": "Public pre-security panoramic platform, airport mini-program timed booking system",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-02-24"
+    },
+    {
+      "id": "ev-can-sleep",
+      "url": "https://www.baiyunairport.com/airportFacility/restRoom?type=8",
+      "publisher": "www.baiyunairport.com",
+      "locator": "Current T2 gate 53 and T3 domestic landside west/international transfer hall sleep cabins, 24h; T2/T3 lounge locations",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-wifi",
+      "url": "https://www.baiyunairport.com/en/",
+      "publisher": "www.baiyunairport.com",
+      "locator": "Airport homepage footer AIRPORT-FREE-WIFI, 7 Dec 2026 notice",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-rail",
+      "url": "https://www.eguangzhou.gov.cn/gzservice/content/post_39563.html",
+      "publisher": "www.eguangzhou.gov.cn",
+      "locator": "T2 Airport North station and T3 East intercity station, transportation center B2",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-can-hotel",
+      "url": "https://www.eguangzhou.gov.cn/gzlatest/content/post_45761.html",
+      "publisher": "www.eguangzhou.gov.cn",
+      "locator": "October 2026 Hilton walk from T3 and complimentary shuttle to T2",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "t1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-can-closure"
+      ]
+    },
+    {
+      "subjectId": "t2",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-can-airlines",
+        "ev-can-terminal-bus"
+      ]
+    },
+    {
+      "subjectId": "t3",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-can-closure",
+        "ev-can-airlines"
+      ]
+    },
+    {
+      "subjectId": "p-can-t2-bus",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-terminal-bus"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-t2-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-can-terminal-bus"
+      ]
+    },
+    {
+      "subjectId": "off-can-t2-bus",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-can-intercity"
+      ]
+    },
+    {
+      "subjectId": "p-can-t3-bus",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-terminal-bus"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-t3-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-can-terminal-bus"
+      ]
+    },
+    {
+      "subjectId": "off-can-t3-bus",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-can-intercity"
+      ]
+    },
+    {
+      "subjectId": "p-can-gao-bus",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-gaozeng"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-gao-bus",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "calendar",
+        "frequency"
+      ],
+      "evidenceIds": [
+        "ev-can-gaozeng"
+      ]
+    },
+    {
+      "subjectId": "off-can-gao-bus",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-can-gaozeng"
+      ]
+    },
+    {
+      "subjectId": "p-can-metro",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-metro",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-can-rail",
+        "ev-can-closure"
+      ]
+    },
+    {
+      "subjectId": "off-can-metro",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-can-rail"
+      ]
+    },
+    {
+      "subjectId": "p-can-rail",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-rail"
+      ]
+    },
+    {
+      "subjectId": "jrn-can-rail",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-can-rail",
+        "ev-can-intercity"
+      ]
+    },
+    {
+      "subjectId": "off-can-rail",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-can-intercity"
+      ]
+    },
+    {
+      "subjectId": "p-can-deck",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-deck"
+      ]
+    },
+    {
+      "subjectId": "svc-can-deck",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-can-deck"
+      ]
+    },
+    {
+      "subjectId": "p-can-t2-pod",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "svc-can-t2-pod",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "off-can-t2-pod",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "p-can-t3-land-pod",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "svc-can-t3-land-pod",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "off-can-t3-land-pod",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "p-can-t3-int-pod",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "svc-can-t3-int-pod",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "amenities",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "off-can-t3-int-pod",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "p-can-t2-lounge",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "svc-can-t2-lounge",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "p-can-t3-lounge",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "svc-can-t3-lounge",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-can-sleep"
+      ]
+    },
+    {
+      "subjectId": "p-can-wifi",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-can-wifi"
+      ]
+    },
+    {
+      "subjectId": "svc-can-wifi",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-can-wifi"
+      ]
+    },
+    {
+      "subjectId": "p-can-hotel",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-can-hotel"
+      ]
+    },
+    {
+      "subjectId": "svc-can-hotel",
+      "fields": [
+        "placeId",
+        "category",
+        "operator"
+      ],
+      "evidenceIds": [
+        "ev-can-hotel"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "NOT_APPLICABLE",
+      "note": "T1 closed as of 7 May 2026; do not use old T1 airline/station instructions."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "terminal_transfer",
+        "rail_to_city",
+        "wifi",
+        "last_service"
+      ],
+      "status": "PARTIAL",
+      "note": "24h public terminal shuttle, city rail and separate Gaozeng feeder verified. Airside cross-terminal connection and exact last trains/fare not established."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "rest_area",
+        "lounges",
+        "transit_hotel"
+      ],
+      "status": "PARTIAL",
+      "note": "Three named 24h sleep cabin locations, two lounge locations and landside Hilton; current tariffs and access/eligibility unverified. No claim of airside hotel or unrestricted overnight permission."
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "water_refill",
+        "shower"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "No verified current exact locations or prices; no blanket claim."
+    }
+  ],
+  "schemaVersion": "1",
+  "airportId": "0c083e87-a9d7-3dae-b75d-41d7c55c64e6",
+  "iata": "CAN",
+  "copyEn": {
+    "can.t2-bus": "Use the public shuttle at bay 30. The airport lists the loop as 24-hour; verify the live timetable and allow time for immigration and re-screening if needed.",
+    "can.t3-bus": "Use the public shuttle at bay 60. The airport lists the loop as 24-hour; verify the live timetable and allow time for immigration and re-screening if needed.",
+    "can.gao-bus": "Board at stop 74 for Gaozeng, then take metro line 3 or 9. The 2-yuan published fare covers only the shuttle. T3 to Gaozeng 06:35–22:40, reverse 06:15–23:15; confirm your onward train.",
+    "can.metro": "From T2 use Airport North station. Airport South at closed T1 is not an airport boarding option. Check destination fare and last departure.",
+    "can.rail": "Use Baiyun Airport East station under T3. Trains also serve T2 Airport North; January 2026 published 5 yuan and 6 minutes between terminals, but recheck current tariff and departures.",
+    "can.deck": "Public open-air viewing platform near T3; no flight ticket required, but reserve a time slot in the AirportPass (机场通) WeChat mini-program. Verify current hours and booking.",
+    "can.t2-pod": "Listed sleep cabin at this location, open 24 hours. Current price, booking and access conditions not established; check operator before relying on it.",
+    "can.t3-land-pod": "Listed sleep cabin at this location, open 24 hours. Current price, booking and access conditions not established; check operator before relying on it.",
+    "can.t3-int-pod": "Listed sleep cabin at this location, open 24 hours. Current price, booking and access conditions not established; check operator before relying on it.",
+    "can.t2-lounge": "Airport lists this lounge at the stated location and hours. Access rules and paid entry are not verified; confirm entitlement.",
+    "can.t3-lounge": "Airport lists this lounge at the stated location and hours. Access rules and paid entry are not verified; confirm entitlement.",
+    "can.wifi": "Select AIRPORT-FREE-WIFI. Login method and exact coverage by terminal are not verified.",
+    "can.hotel": "Landside hotel, about five minutes on foot from T3 per October 2026 municipal guide; free shuttle to T2. Immigration if required, live booking and rate separate."
+  }
+}

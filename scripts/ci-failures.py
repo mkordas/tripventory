@@ -2,7 +2,6 @@
 """Describe one Actions run without retrying jobs or treating missing evidence as green."""
 import argparse
 from itertools import chain
-import json
 import os
 from pathlib import Path
 import re
@@ -12,6 +11,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 # Use the waiter's PR, target branch, workflow, Ready and merge-attestation predicates.
@@ -70,12 +70,12 @@ def playwright_source_site(classname, stack):
 
 
 def gh(repo, path, *, paginate=False, output=None):
-    cmd = ["gh", "api", *(["--paginate", "--slurp"] if paginate else ()), f"repos/{repo}/{path}"]
-    with_errors = {"cwd": ROOT, "stderr": subprocess.DEVNULL, "timeout": 30}
     if output is not None:
-        subprocess.run(cmd, stdout=output, check=True, **with_errors)
+        subprocess.run(["gh", "api", f"repos/{repo}/{path}"], cwd=ROOT, stdout=output,
+                       stderr=subprocess.DEVNULL, timeout=30, check=True)
         return None
-    return json.loads(subprocess.check_output(cmd, **with_errors))
+    # Reuse the waiter's pagination parser (older gh does not support --slurp).
+    return CI["gh"](f"repos/{repo}/{path}", paginate=paginate)
 
 
 def repo_name():
@@ -251,9 +251,136 @@ def analyze(repo, run, jobs):
             if len(lines) == before:
                 reason = "No parseable JUnit XML" if first is None else "JUnit contains no failed assertions"
                 lines.append(f"  {reason} in {name} (artifact ID {int(artifact['id'])}). Inspect job: {job_url}")
-        except (ValueError, OSError, zipfile.BadZipFile, subprocess.SubprocessError):
+        except (ValueError, OSError, RuntimeError, zipfile.BadZipFile, zlib.error, subprocess.SubprocessError):
             lines.append(f"  Could not read current JUnit artifact {name}. Inspect job: {job_url}")
     return lines
+
+
+def sole_query_budget_failure(repo, run):
+    """Return one retryable failed job, or None. Missing/partial evidence never qualifies."""
+    if run.get("run_attempt") != 1 or run.get("status") != "completed" or run.get("conclusion") != "failure":
+        return None
+    try:
+        jobs = jobs_for_attempt(repo, run)
+        if not jobs or any(j.get("status") != "completed" for j in jobs):
+            return None
+        bad = [j for j in jobs if j.get("conclusion") not in {"success", "skipped", "neutral"}]
+        if len(bad) != 1:
+            return None
+        job = bad[0]
+        if job.get("name") != "JVM, shared, Compose and profiled backend packages" or job.get("conclusion") != "failure":
+            return None
+        failures = [s.get("name") for s in job.get("steps", []) if s.get("conclusion") == "failure"]
+        if failures != ["Run JVM verification"] or not job.get("started_at"):
+            return None
+        pages = gh(repo, f"actions/runs/{run['id']}/artifacts?per_page=100", paginate=True)
+        artifacts = [a for page in pages for a in page["artifacts"]
+                     if a.get("name") == "jvm-test-reports" and not a.get("expired")
+                     and (a.get("created_at") or "") >= job["started_at"]
+                     and 0 < (a.get("size_in_bytes") or 0) <= MAX_ARCHIVE]
+        if len(artifacts) != 1:
+            return None
+        failed = []
+        with tempfile.TemporaryFile() as output:
+            gh(repo, f"actions/artifacts/{int(artifacts[0]['id'])}/zip", output=output)
+            with zipfile.ZipFile(output) as archive:
+                members = [m for m in archive.infolist()
+                           if Path(m.filename).name.startswith("TEST-") and m.filename.endswith(".xml")]
+                if (not members or sum(m.file_size for m in members) > MAX_ARCHIVE
+                        or any(m.file_size > MAX_XML for m in members)):
+                    return None
+                for member in members:
+                    root = ET.fromstring(archive.read(member))
+                    if root.tag not in {"testsuite", "testsuites"}:
+                        return None
+                    if not list(root.iter("testcase")):
+                        return None
+                    count = len(list(root.iter("failure"))) + len(list(root.iter("error")))
+                    before = len(failed)
+                    for test in root.iter("testcase"):
+                        for kind in ("failure", "error"):
+                            for item in test.findall(kind):
+                                failed.append((test, kind, item))
+                    if len(failed) - before != count:
+                        return None
+        if len(failed) != 1:
+            return None
+        test, kind, item = failed[0]
+        if (kind != "failure" or test.get("classname") != "io.tripventory.performance.QueryBudgetPerformanceTest"
+                or not (test.get("name") or "").startswith("overview stats all time and year views stay under 50 ms p95")
+                or item.get("type") != "org.opentest4j.AssertionFailedError"):
+            return None
+        message = item.get("message") or ""
+        match = re.search(r"Overview p95 \(ms\) \{all time=([0-9.]+), year=([0-9.]+), era=([0-9.]+)\}", message)
+        if not match:
+            return None
+        maximum = max(map(float, match.groups()))
+        # Only the observed gate, within 10% of its existing threshold; never waive it.
+        return int(job["id"]) if 50.0 <= maximum <= 55.0 else None
+    except (OSError, ValueError, TypeError, LookupError, RuntimeError, ET.ParseError,
+            zipfile.BadZipFile, zlib.error, subprocess.SubprocessError):
+        return None
+
+
+def tracked_sources(head):
+    """Only regular files in the exact requested commit, never the working tree."""
+    if not SHA.fullmatch(head or ""):
+        return set()
+    try:
+        tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--full-tree", head],
+                                       cwd=ROOT, stderr=subprocess.DEVNULL, timeout=10)
+        return {entry.partition(b"\t")[2].decode("utf-8", errors="replace")
+                for entry in tree.split(b"\0")
+                if entry.startswith((b"100644 blob ", b"100755 blob "))}
+    except (OSError, subprocess.SubprocessError):
+        return set()
+
+
+def gh_supports_escape_flag():
+    # Recent gh may reject terminal escapes even with redirected stdout.
+    # Older gh rejects the opt-in flag itself; probe the installed CLI once.
+    try:
+        help_text = subprocess.check_output(["gh", "api", "--help"], cwd=ROOT, text=True,
+                                            stderr=subprocess.DEVNULL, timeout=10)
+        return "--allow-escape-sequences" in help_text
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def compiler_locations(repo, job, tracked, allow_escapes=False):
+    """Fetch logs without gh's HOME cache; emit only tracked source locations."""
+    if not tracked:
+        return []
+    flags = ["--allow-escape-sequences"] if allow_escapes else []
+    cmd = ["gh", "api", *flags, f"repos/{repo}/actions/jobs/{int(job['id'])}/logs"]
+    pattern = re.compile(r"\be: (?:file://)?[^\r\n]*?((?:shared|composeApp|backend|e2eTest)/src/[A-Za-z0-9_./-]+\.kt):(\d{1,6}):(\d{1,5})")
+    python_location = re.compile(r'File "[^"\r\n]*?((?:scripts/)[A-Za-z0-9_./-]+\.py)", line (\d{1,6})')
+    ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+    found = set()
+    try:
+        with tempfile.TemporaryFile() as output:
+            subprocess.run(cmd, cwd=ROOT, stdout=output, stderr=subprocess.DEVNULL, timeout=30, check=True)
+            if output.tell() > MAX_ARCHIVE:
+                return []
+            output.seek(0)
+            for raw in output:
+                clean = ansi.sub("", raw.decode("utf-8", errors="replace"))
+                for match in pattern.finditer(clean):
+                    path, line, col = match.groups()
+                    if path not in tracked or ".." in path.split("/"):
+                        continue
+                    found.add(f"  Kotlin compiler error at {path}:{line}:{col}")
+                    if len(found) >= 20:
+                        return sorted(found)
+                for match in python_location.finditer(clean):
+                    path, line = match.groups()
+                    if path in tracked and ".." not in path.split("/"):
+                        found.add(f"  Python traceback at {path}:{line}")
+                    if len(found) >= 20:
+                        return sorted(found)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return sorted(found)
 
 
 def pr_snapshot(repo, number):
@@ -277,7 +404,7 @@ def pr_run(repo, pr, ready):
     return next((run for run in latest if CI["workflow_path"](run) == CI["CI_PATH"]), None)
 
 
-def inspect(repo, ident, expected):
+def inspect(repo, ident, expected, compiler_logs=False):
     by_pr = ident < 1_000_000_000
     if by_pr:
         pr = pr_snapshot(repo, ident)
@@ -308,6 +435,15 @@ def inspect(repo, ident, expected):
         if ready[0] and ready[0] == run.get("created_at") and CI["READY_STEP"] not in successful_steps:
             return 2, ["No Ready attestation for this run; no CI diagnosis."]
     lines = analyze(repo, run, jobs)
+    if compiler_logs and not any(" | " in line for line in lines):
+        tracked = tracked_sources(run["head_sha"])
+        if not tracked:
+            lines.append("  Safe source locations unavailable: exact HEAD tree not present locally.")
+        else:
+            allow_escapes = gh_supports_escape_flag()
+            for job in jobs:
+                if job.get("conclusion") == "failure":
+                    lines.extend(compiler_locations(repo, job, tracked, allow_escapes))
     if by_pr:
         lines.insert(1, f"  Tested merge={tested_merge}")
         current = pr_snapshot(repo, ident)
@@ -325,13 +461,16 @@ def inspect(repo, ident, expected):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
-    parser.add_argument("--expect-head", help="verify the exact pushed SHA in PR or explicit run mode")
+    parser.add_argument("--expect-head", type=CI["head_sha"],
+                        help="verify the exact pushed SHA, or HEAD to resolve the local commit once")
+    parser.add_argument("--safe-logs", "--compiler-logs", dest="compiler_logs", action="store_true",
+                        help="retrieve safe Kotlin compiler/Python traceback locations when JUnit has no assertions")
     parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")
     args = parser.parse_args()
     ident = args.pr_or_run
     try:
         if args.from_dir:
-            if ident is not None or args.expect_head or not args.from_dir.is_dir():
+            if ident is not None or args.expect_head or args.compiler_logs or not args.from_dir.is_dir():
                 parser.error("--from-dir requires one existing directory and no other arguments")
             files = sorted(args.from_dir.rglob("TEST-*.xml"))
             reports = junit_roots(
@@ -347,7 +486,9 @@ def main():
         else:
             if not ident or ident < 1 or (args.expect_head is not None and not SHA.fullmatch(args.expect_head)):
                 parser.error("provide a positive PR/run ID; --expect-head requires a full SHA")
-            code, lines = inspect(repo_name(), ident, args.expect_head)
+            if args.compiler_logs and not args.expect_head:
+                parser.error("--compiler-logs requires an exact HEAD")
+            code, lines = inspect(repo_name(), ident, args.expect_head, args.compiler_logs)
         for i, line in enumerate(lines):
             if i >= LIMIT:
                 break

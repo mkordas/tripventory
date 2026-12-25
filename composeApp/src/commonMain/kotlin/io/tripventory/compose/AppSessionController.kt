@@ -32,6 +32,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -271,7 +272,15 @@ internal class AppSessionController(
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
-            readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), flights)
+            val serializer = ListSerializer(DateOnlyFlightDto.serializer())
+            val changed = cachedDateOnlyFlightsOrNull() != flights
+            val stored = readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights)
+            // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
+            // Publish the refreshed date only after the changed cache generation has finished flushing.
+            // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
+            if (changed && stored == LocalWriteResult.Stored) {
+                readCache.confirmsPersisted(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights)
+            }
             dateOnlyHistoryKnown = true
         }
         _state.update { current ->
@@ -428,12 +437,13 @@ internal class AppSessionController(
         updateBriefingAccess()
     }
 
-    suspend fun performOfflineSync() {
-        val summary = syncOffline()
+    suspend fun performOfflineSync(explicitManualFlightId: String? = null): SyncSummary {
+        val summary = if (explicitManualFlightId == null) syncOffline() else offlineSync.syncOnce(explicitManualFlightId)
         refreshPendingMutations()
-        if (summary.applied > 0 || summary.conflicts > 0) onOfflineSynced()
+        if (summary.applied > 0 || summary.conflicts > 0 || summary.discarded > 0) onOfflineSynced()
         _syncMessage.value = syncMessage(summary).render(strings())
         runLoads(reloadsAfterSync(summary))
+        return summary
     }
 
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {

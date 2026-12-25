@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+  "iata": "GRU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (International)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gru-w-lounge-t3",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "t3",
+      "gateOrLandmark": "W Lounge, Terminal 3 international departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-gru-amex-t3",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "t3",
+      "gateOrLandmark": "American Express Lounge, Terminal 3 mezzanine",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-gru-nomad-t3",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "t3",
+      "gateOrLandmark": "Nomad Lounge, Terminal 3 near Gate 303",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-gru-cptm-shuttle",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "t1",
+      "gateOrLandmark": "CPTM rail shuttle stop serving T1, T2 and T3",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-gru-wifi",
+      "airportId": "fd5d2e53-cc2e-3b89-a2c2-8c1b65bd5ccb",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gru-w-lounge",
+      "placeId": "p-gru-w-lounge-t3",
+      "category": "LOUNGE",
+      "operator": "W Lounge",
+      "hours": "24/7",
+      "instructionKey": "gru.lounge.w"
+    },
+    {
+      "id": "svc-gru-amex",
+      "placeId": "p-gru-amex-t3",
+      "category": "LOUNGE",
+      "operator": "American Express",
+      "hours": "11:00-02:00",
+      "instructionKey": "gru.lounge.amex"
+    },
+    {
+      "id": "svc-gru-nomad",
+      "placeId": "p-gru-nomad-t3",
+      "category": "LOUNGE",
+      "operator": "Nomad Lounge",
+      "hours": "24/7",
+      "instructionKey": "gru.lounge.nomad"
+    },
+    {
+      "id": "svc-gru-wifi",
+      "placeId": "p-gru-wifi",
+      "category": "WIFI",
+      "operator": "GRU Airport",
+      "instructionKey": "gru.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-gru-city-rail",
+      "origin": "p-gru-cptm-shuttle",
+      "destination": "Sao Paulo (via CPTM Aeroporto-Guarulhos station)",
+      "modes": [
+        "BUS",
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "GRU-CPTM shuttle bus",
+          "direction": "T1/T2/T3 <-> CPTM Station"
+        },
+        {
+          "line": "CPTM Line 13-Jade",
+          "direction": "To Sao Paulo"
+        }
+      ],
+      "instructionKey": "gru.rail.city_link"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-gru-rail-unknown",
+      "journeyId": "jrn-gru-city-rail",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Fare not extracted in this pass."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-gru-train",
+      "url": "https://www.gru.com.br/en/passenger/to-from-gru-airport/train",
+      "publisher": "GRU Airport",
+      "locator": "Train / CPTM shuttle connection",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-gru-lounges",
+      "url": "https://www.gru.com.br/en/passenger/discover-gru/relax/vip-lounges",
+      "publisher": "GRU Airport",
+      "locator": "Discover GRU - Relax - VIP Lounges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-gru-wifi",
+      "url": "https://www.gru.com.br/en/passenger/discover-gru/services-and-facilities/wifi",
+      "publisher": "GRU Airport",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-gru-city-rail",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-gru-train"]
+    },
+    {
+      "subjectId": "svc-gru-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-gru-wifi"]
+    },
+    {
+      "subjectId": "svc-gru-w-lounge",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-gru-lounges"]
+    },
+    {
+      "subjectId": "svc-gru-amex",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-gru-lounges"]
+    },
+    {
+      "subjectId": "svc-gru-nomad",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-gru-lounges"]
+    }
+  ],
+  "copyEn": {
+    "gru.lounge.w": "W Premium Lounge in Terminal 3 international departures near gates 323-324 (walk-in BRL 320.00 / 3h; shower extra; confirm hours/access).",
+    "gru.lounge.amex": "W Premium Lounge 5th Avenue (Amex) in Terminal 3 international departures between Havaianas and Heineken (confirm eligibility and hours).",
+    "gru.lounge.nomad": "Nomad Lounge in Terminal 3 near Gate 303 (open 24/7; Nomad Pass access).",
+    "gru.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "gru.rail.city_link": "CPTM rail shuttle connects T1, T2 and T3 with CPTM station for rail access to Sao Paulo."
+  },
+  "coverage": [
+    {
+      "terminals": ["t3"],
+      "scenarios": ["transit", "overnight"],
+      "topics": ["lounges"],
+      "status": "PARTIAL",
+      "note": "Three T3 international airside lounges and hours catalogued (two 24/7); access pricing pending dedicated lounge page."
+    },
+    {
+      "terminals": ["t1", "t2", "t3"],
+      "scenarios": ["city_arrival"],
+      "topics": ["rail_to_city"],
+      "status": "PARTIAL",
+      "note": "CPTM shuttle connection confirmed; exact fares and last train times pending."
+    },
+    {
+      "terminals": ["t1", "t2", "t3"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "shower", "rest_area"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Not yet verified in official GRU pages."
+    }
+  ]
+}

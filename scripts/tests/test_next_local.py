@@ -103,6 +103,40 @@ class PortableWorkflowTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("zsh"), "local launcher requires zsh")
 class LocalLauncherTest(unittest.TestCase):
+    def test_ticket_owner_lock_blocks_second_writer_before_claim(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            blocked = self.launch("/next", "med")
+            self.assertNotEqual(0, blocked.returncode)
+            self.assertIn("prawo zapisu", blocked.stderr)
+            self.assertFalse(any(line.startswith("claim ") for line in self.events()))
+        finally:
+            holder.communicate("\n", timeout=5)
+        self.assertEqual(0, holder.returncode)
+        resumed = self.launch("/next", "med")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+
+    def test_preclaim_local_lock_selects_another_ticket_without_model_probe(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("/next", "med", FALLBACK_TICKET="1")
+            self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertEqual(1, self.events().count("claim TV-28"))
+        finally:
+            holder.communicate("\n", timeout=5)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -118,6 +152,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
         self.write(".agents/skills/next/SKILL.md", "# Fixture\n")
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
+        self.write("scripts/preflight-push.sh", "# Current helper fixture\n")
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
@@ -130,10 +165,14 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
+                   " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
+                   " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 # TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL fixture markers for the mixed-capability dispatcher.
 if [[ $1 == --run-route ]]; then
+  if [[ $2 == TV-28 ]]; then echo base; exit; fi
   if [[ -n ${RUN_ROUTE:-} ]]; then printf '%s\n' "$RUN_ROUTE"
   elif [[ ${RUN_MODEL:-} == gemini-* ]]; then printf 'visual\n'
   else printf 'base\n'; fi
@@ -142,6 +181,7 @@ fi
 if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
+  if [[ $2 == TV-28 ]]; then echo "glm-5.3 ${TRIPVENTORY_FIXED_EFFORT}"; exit; fi
   printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS ${TRIPVENTORY_FIXED_EFFORT:-medium}}"
   exit
 fi
@@ -157,7 +197,7 @@ if [[ $1 == --claim ]]; then
   fi
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
-  git switch -q -c tv-27-example
+  git switch -q -c "${2,,}-example"
   exit
 fi
 case "$TRIPVENTORY_MODELS" in
@@ -204,8 +244,14 @@ printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENT
         opencode.write_text("""#!/bin/bash
 case "$1" in
   --version) echo "${OPENCODE_VERSION:-2.6.5}";;
-  auth) [[ ${ULTRA_OFFLINE:-} != 1 ]] || exit 1; echo 'Google AI Ultra plan';;
-  models) printf 'google-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-helium\\n';;
+  auth) if [[ ${ULTRA_OFFLINE:-} != 1 ]]; then echo 'Google AI Ultra plan'; fi
+        if [[ ${API_ONLINE:-} == 1 ]]; then echo 'Gemini API key'; fi
+        [[ ${ULTRA_OFFLINE:-} != 1 || ${API_ONLINE:-} == 1 ]];;
+  models) printf 'google-ai-plan/gemini-4-neon\\ngoogle-ai-plan/gemini-helium\\n'
+          if [[ ${API_ONLINE:-} == 1 ]]; then
+            printf 'google/gemini-4-neon\\n'
+            if [[ ${API_HELIUM_MISSING:-} != 1 ]]; then printf 'google/gemini-helium\\n'; fi
+          fi;;
   run) if [[ "$4" == tripventory-research-probe ]]; then
     printf 'research-probe %s\\n' "$6" >> "$EVENTS"
     [[ ${PROBE_OFFLINE:-} != 1 ]] || exit 1
@@ -221,7 +267,7 @@ for i in range(3):
 PROBE
     exit
   fi
-  printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt";;
+  printf 'visual %s %s %s %s %s %s %s caps=%s models=%s route=%s\\n' "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$TRIPVENTORY_CAPS" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_ROUTE_BASE_MODEL-unset}" >> "$EVENTS"; printf '%s\\n' "$8" > "$EVENTS.prompt"; [[ -z ${OPENCODE_RUN_RC:-} ]] || exit "$OPENCODE_RUN_RC";;
   *) exit 99;;
 esac
 """)
@@ -247,7 +293,17 @@ esac
         return subprocess.run(
             ["zsh", "-fc", """
              gh() {
-               if [[ $2 == user ]]; then print mkordas; elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"; else print true; fi
+               if [[ $2 == user ]]; then
+                 print mkordas
+               elif [[ $2 == view && "$*" == *headRefOid* ]]; then
+                 local is_draft="${RESUME_DRAFT:-true}"
+                 [[ ! -f "$EVENTS.draft" ]] || is_draft=true
+                 print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
+               elif [[ $2 == ready ]]; then
+                 [[ $4 == --undo ]] || return 1
+                 : > "$EVENTS.draft"
+               elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
+               else print true; fi
              }
              git() {
                if [[ $3 == fetch ]]; then return 0; fi
@@ -335,7 +391,7 @@ esac
         self.assertIn("do not request tool permission escalation", model)
         self.assertNotIn("stopping on uncertainty or unresolved decisions", model)
         self.assertIn("preflight.sh --summary-only --ci-only", model)
-        self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
+        self.assertIn("bash scripts/preflight-push.sh tv-27-example", model)
         self.assertIn("--ask-for-approval never", model)
         self.assertIn('default_permissions="tripventory-local"', model)
         self.assertNotIn("--add-dir", model)
@@ -384,7 +440,8 @@ esac
         self.assertIn("--model google-ai-plan/gemini-4-neon#xhigh", self.events()[-1])
         prompt = self.log.with_name(self.log.name + ".prompt").read_text()
         self.assertIn('Visual completion gate', prompt)
-        self.assertIn('--require-workflow "PR screenshot requests"', prompt)
+        self.assertIn('--wait-screenshots --timeout 3600 --summary-only', prompt)
+        self.assertIn('Local completion gate', prompt)
         self.assertIn('premium 10/10', prompt)
 
     def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
@@ -392,6 +449,11 @@ esac
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
         self.assertIn(' exec Execute only TV-27', self.events()[-1])
+        self.assertIn('Local completion gate', self.events()[-1])
+        self.assertIn('--timeout 3600 --summary-only', self.events()[-1])
+        self.assertIn('do not use --once', self.events()[-1])
+        self.assertNotIn('--wait-screenshots', self.events()[-1])
+        self.assertIn('never download screenshots', self.events()[-1])
         self.assertNotIn('--no-alt-screen', self.events()[-1])
         self.assertIn('model_reasoning_effort="high"', self.events()[-1])
         worktree, = self.root.iterdir()
@@ -439,7 +501,7 @@ esac
         (self.root.parent / "helium-research.enabled").write_text("exa\n")
         for path in (".opencode/agents/tripventory-research.md",
                      ".opencode/agents/tripventory-research-probe.md",
-                     ".opencode/opencode.jsonc", "scripts/research-preflight.py"):
+                     ".opencode/opencode.jsonc", "scripts/research-preflight.py", "scripts/research-source.py"):
             self.write(path, (LAUNCHER.parents[1] / path).read_text())
             self.git("add", path)
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "research fixture")
@@ -451,6 +513,7 @@ esac
                                     ("med", "gemini-4-neon", "high"), ("high", "gemini-4-neon", "xhigh")):
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
+                shutil.rmtree(self.coord / "research-cache", ignore_errors=True)
                 result = self.launch("/next", tier, FIXTURE_TIER=tier.title(),
                                      RUN_MODEL=f"{model} {effort}", RUN_ROUTE="research")
                 self.assertEqual(0, result.returncode, result.stderr)
@@ -460,6 +523,9 @@ esac
                 self.assertIn(f"provenance opencode:{model}:{tier}:{effort}:unset", events)
                 self.assertIn(f"--agent tripventory-research --model google-ai-plan/{model}#{effort}", events[-1])
                 self.assertIn(f"caps=vision,render,web,web-research models={model} route=unset", events[-1])
+                prompt = Path(str(self.log) + ".prompt").read_text()
+                self.assertIn("never print Set-Cookie", prompt)
+                self.assertIn("terminal exit status and summary", prompt)
                 worktree, = self.root.iterdir()
                 resumed = self.launch("/resume", tier, str(worktree), TRIPVENTORY_VERIFY_MODE="local")
                 self.assertEqual(0, resumed.returncode, resumed.stderr)
@@ -467,6 +533,114 @@ esac
                 self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
                 self.git("worktree", "remove", str(worktree))
                 self.git("branch", "-D", "tv-27-example")
+
+    def test_google_execution_failure_preserves_claim_and_prints_exact_resume(self):
+        self.enable_research()
+        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             OPENCODE_RUN_RC="7")
+        self.assertEqual(7, result.returncode, result.stderr)
+        self.assertIn("Claim TV-27 i worktree zachowane", result.stderr)
+        self.assertIn("tripventory /resume med", result.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        worktree, = self.root.iterdir()
+        self.assertIn(worktree.name, result.stderr)
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+
+    def enable_api(self):
+        marker = self.root.parent / "gemini-api.enabled"
+        marker.write_text("google\n")
+        marker.chmod(0o600)
+        return marker
+
+    def test_api_only_visual_and_high_use_explicit_metered_provider(self):
+        self.enable_visual()
+        (self.root.parent / "google-ai-ultra.enabled").unlink()
+        self.enable_api()
+        checked = self.launch("/check", API_ONLINE="1", ULTRA_OFFLINE="1")
+        self.assertEqual(0, checked.returncode, checked.stderr)
+        self.assertIn("HIGH → Neon XHigh / Gemini API (metered)", checked.stdout)
+        self.assertFalse(self.log.exists(), "check must not call inference or claim")
+        started = self.launch("/next", "high", RUN_MODEL="gemini-4-neon xhigh",
+                              API_ONLINE="1", ULTRA_OFFLINE="1")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn("--model google/gemini-4-neon#xhigh", self.events()[-1])
+        self.assertNotIn("google-ai-plan/", self.events()[-1])
+
+    def test_ultra_failure_resume_switches_only_explicit_transport(self):
+        self.enable_research()
+        failed = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             OPENCODE_RUN_RC="7")
+        self.assertEqual(7, failed.returncode, failed.stderr)
+        self.assertIn("--model google-ai-plan/gemini-helium#medium", self.events()[-1])
+        worktree, = self.root.iterdir()
+        runtime = self.coord / worktree.name / "runtime"
+        pinned = runtime.read_bytes()
+        self.enable_api()
+        resumed = self.launch("/resume", "med", str(worktree), API_ONLINE="1", ULTRA_OFFLINE="1",
+                              TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("--agent tripventory-research --model google/gemini-helium#medium", self.events()[-1])
+        self.assertEqual(pinned, runtime.read_bytes())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+        self.assertIn("caps=vision,render,web,web-research models=gemini-helium", self.events()[-1])
+        (self.root.parent / "gemini-api.enabled").unlink()
+        reverted = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, reverted.returncode, reverted.stderr)
+        self.assertIn("--model google-ai-plan/gemini-helium#medium", self.events()[-1])
+        self.assertEqual(pinned, runtime.read_bytes())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_api_marker_does_not_change_glm_route(self):
+        self.enable_visual()
+        self.enable_api()
+        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", API_ONLINE="1")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("--profile go --model glm-5.3", self.events()[-1])
+        self.assertFalse(any("research-probe " in e or "google/" in e for e in self.events()))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_api_research_probe_and_execution_use_same_provider(self):
+        self.enable_research()
+        self.enable_api()
+        started = self.launch("/next", "low", FIXTURE_TIER="Low", RUN_MODEL="gemini-helium medium",
+                              RUN_ROUTE="research", API_ONLINE="1")
+        self.assertEqual(0, started.returncode, started.stderr)
+        events = self.events()
+        self.assertLess(events.index("research-probe google/gemini-helium#medium"), events.index("claim TV-27"))
+        self.assertIn("--agent tripventory-research --model google/gemini-helium#medium", events[-1])
+        self.assertNotIn("google-ai-plan/", events[-1])
+
+    def test_api_missing_auth_or_model_does_not_fall_back_to_ultra(self):
+        self.enable_visual()
+        self.enable_api()
+        for env in ({}, {"API_ONLINE": "1", "API_HELIUM_MISSING": "1"}):
+            result = self.launch("/next", "low", FIXTURE_TIER="Low",
+                                 RUN_MODEL="gemini-helium high", **env)
+            self.assertNotEqual(0, result.returncode)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertFalse(any("visual run" in event for event in self.events()))
+
+    def test_invalid_api_marker_fails_closed(self):
+        self.enable_visual()
+        marker = self.enable_api()
+        marker.chmod(0o644)
+        result = self.launch("/check", API_ONLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("gemini-api.enabled", result.stderr)
+        marker.chmod(0o600)
+        marker.write_text("other\n")
+        self.assertNotEqual(0, self.launch("/check", API_ONLINE="1").returncode)
+        marker.unlink()
+        target = marker.with_name("marker-target")
+        target.write_text("google\n")
+        target.chmod(0o600)
+        marker.symlink_to(target)
+        self.assertNotEqual(0, self.launch("/check", API_ONLINE="1").returncode)
+        self.assertFalse(self.log.exists())
 
     def test_helium_old_opencode_fails_closed(self):
         self.enable_research()
@@ -484,10 +658,25 @@ esac
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertNotIn("claim TV-27", self.events())
 
+    def test_failed_research_selects_next_compatible_ticket_and_caches_failure(self):
+        self.enable_research()
+        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             FIXTURE_TIER="Low", PROBE_OFFLINE="1", FALLBACK_TICKET="1")
+        self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+        self.assertNotIn("claim TV-27", self.events())
+        self.assertEqual(1, self.events().count("claim TV-28"))
+        self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+        # A separate invocation of the identical failed probe must not call the model again.
+        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             PROBE_OFFLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("cache", result.stderr)
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+
     def test_visual_routes_launch_exact_provider_and_resume_without_claim(self):
         self.enable_visual()
-        for tier, model, effort in (("low", "gemini-helium", "medium"),
-                                    ("med", "gemini-helium", "medium"),
+        for tier, model, effort in (("low", "gemini-helium", "high"),
                                     ("med", "gemini-helium", "high"),
                                     ("med", "gemini-4-neon", "medium"),
                                     ("med", "gemini-4-neon", "xhigh"),
@@ -506,7 +695,9 @@ esac
                 self.assertIn("smallest concrete missing owner decision or evidence", prompt)
                 self.assertIn("do not request tool permission escalation", prompt)
                 self.assertIn("never invent evidence", prompt)
-                self.assertIn('--require-workflow "PR screenshot requests"', prompt)
+                self.assertIn('--wait-screenshots --timeout 3600 --summary-only', prompt)
+                self.assertIn('Local completion gate', prompt)
+                self.assertIn('no model polling', prompt)
                 self.assertIn('premium 10/10', prompt)
                 self.assertIn('even beyond the narrow ticket', prompt)
                 self.assertIn('scripts/screenshots.sh', prompt)
@@ -642,6 +833,73 @@ esac
         self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(["packet --next med"], self.events())
+
+    def test_resume_ready_restores_draft_before_model(self):
+        self.assertEqual(0, self.launch("/next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              RESUME_DRAFT="false")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_wait_is_model_free_and_bounded(self):
+        result = self.launch("/wait", "300", "A" * 40)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertEqual(["ci 300 --expect-head " + "a" * 40 + " --timeout 3600 --summary-only"], self.events())
+        self.assertIn("STATUS PENDING", result.stdout)
+
+    def test_resume_refuses_independent_remote_head(self):
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD="a" * 40)
+        self.assertNotEqual(0, resumed.returncode)
+        self.assertIn("zdalny HEAD claimu zmienił się", resumed.stderr)
+        self.assertEqual(before, self.events())
+
+    def test_resume_repairs_protected_main_files_before_model(self):
+        self.write("shared.txt", "base\n")
+        self.git("add", "shared.txt")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        def feature_git(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+        (worktree / "shared.txt").write_text("feature\n")
+        feature_git("add", "shared.txt")
+        feature_git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "feature")
+        remote_head = feature_git("rev-parse", "HEAD")
+        self.write("shared.txt", "main\n")
+        self.write(".agents/skills/next/SKILL.md", "# Updated canonical skill\n")
+        self.git("add", "shared.txt", ".agents")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "main changes")
+        main = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
+        self.assertEqual(remote_head, feature_git("rev-parse", "HEAD"))
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual("shared.txt", feature_git("diff", "--name-only", "--diff-filter=U"))
+        self.assertEqual("# Updated canonical skill\n", (worktree / ".agents/skills/next/SKILL.md").read_text())
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        again = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                            REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, again.returncode, again.stderr)
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        (worktree / ".agents/skills/next/SKILL.md").write_text("unexpected change\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertIn("nie zachowuje chronionych plików", denied.stderr)
 
     def test_resume_refuses_unverified_pr_without_reclaiming(self):
         started = self.launch("/next", "med")
@@ -783,6 +1041,10 @@ esac
         self.assertFalse(self.log.exists())
 
     def test_ci_is_model_free_and_diagnoses_only_a_failed_snapshot(self):
+        # A broken paid-provider marker cannot prevent model-free diagnostics.
+        marker = self.enable_api()
+        marker.chmod(0o644)
+        self.assertEqual(0, self.launch("/quit").returncode)
         sha = "a" * 40
         self.write("scripts/next-workflow.sh", "exit 57  # unreviewed working tree\n")
         result = self.launch("/ci", "300", sha, TRIPVENTORY_CODEX_BIN="/nonexistent")

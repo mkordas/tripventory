@@ -17,7 +17,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -28,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.ManualCityEquivalent
@@ -42,7 +46,9 @@ import io.tripventory.shared.api.GpxPreviewDto
 import io.tripventory.shared.api.HistoricalCityStopRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
 
 /** User-confirmed cities (in route order, consecutive repeats collapsed) and distinct landmark IDs from a GPX preview. */
@@ -89,19 +95,28 @@ internal fun buildGpxImportSelection(
 internal suspend fun saveGpxImportSelection(
     roadTripApi: RoadTripApi,
     travelDataApi: TravelDataApi,
-    selection: GpxImportSelection
+    selection: GpxImportSelection,
+    onConfirmedRecord: () -> Unit = {},
 ): GpxImportSaveResult {
     val tripId = if (selection.cityStopIds.isNotEmpty()) {
         roadTripApi.createHistorical(
             HistoricalRoadTripRequestDto(cityStops = selection.cityStopIds.mapIndexed { index, cityId ->
                 HistoricalCityStopRequestDto(cityId, visitTargetId = selection.cityVisitTargets[index])
             })
-        ).id
+        ).id.also { onConfirmedRecord() }
     } else null
     selection.landmarkEntityIds.forEach { landmarkId ->
         travelDataApi.createVisit(CreateVisitRequestDto(geoEntityId = landmarkId, precision = "UNKNOWN"))
+        onConfirmedRecord()
     }
     return GpxImportSaveResult(createdTripId = tripId, savedLandmarkCount = selection.landmarkEntityIds.size)
+}
+
+/** Explicit dismissal ends the attempt without guessing whether an ambiguous response committed. */
+internal fun dismissGpxPreview(controller: FunnelTelemetryController?, attempt: Long?, ambiguousCommit: Boolean) {
+    if (attempt == null) return
+    if (!ambiguousCommit) controller?.onImportPreviewAbandoned(attempt, explicitUserDismissal = true)
+    controller?.forgetImportAttempt(attempt)
 }
 
 internal fun formatLandmarkDistance(distanceKm: Double, strings: UiStrings): String =
@@ -125,14 +140,20 @@ internal fun RoadTripGpxImportPanel(
     onOpenEntity: ((String) -> Unit)? = null,
     gpsAvailable: Boolean = true,
     accountNamespace: String = "",
+    funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val scope = rememberCoroutineScope()
+    var importAttempt by remember(funnelTelemetry, api, accountNamespace) { mutableStateOf<Long?>(null) }
+    DisposableEffect(funnelTelemetry, api, accountNamespace) {
+        onDispose { importAttempt?.let { funnelTelemetry?.forgetImportAttempt(it) } }
+    }
     var fileName by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
     var preview by remember(api, accountNamespace) { mutableStateOf<GpxPreviewDto?>(null) }
     var errorMessage by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
     var serverError by remember(api, accountNamespace) { mutableStateOf<UserFacingError?>(null) }
     var statusMessage by remember(api, accountNamespace) { mutableStateOf<String?>(null) }
     var busy by remember(api, accountNamespace) { mutableStateOf(false) }
+    var ambiguousCommit by remember(api, accountNamespace) { mutableStateOf(false) }
     // One slot per suggestion: the confirmed city id, or null while the user has not confirmed any.
     val chosenCities = remember(api, accountNamespace) { emptyList<String?>().toMutableStateList() }
     val chosenLandmarks = remember(api, accountNamespace) { emptyList<String>().toMutableStateList() }
@@ -140,7 +161,12 @@ internal fun RoadTripGpxImportPanel(
     val undated = remember { CheckInDates("UNKNOWN", null, null) }
 
     val openFile = rememberOpenTextFile(acceptExtensions = listOf("gpx", "xml")) { picked ->
-        if (picked == null) return@rememberOpenTextFile
+        if (picked == null || !scope.isActive || busy) return@rememberOpenTextFile
+        importAttempt?.let { funnelTelemetry?.forgetImportAttempt(it) }
+        importAttempt = funnelTelemetry?.takeIf { it.isSendingActive }?.beginImportAttempt()
+        val attempt = importAttempt
+        ambiguousCommit = false
+        preview = null // never attribute the previous staged result to a newly picked file
         fileName = picked.name
         errorMessage = null
         statusMessage = null
@@ -156,6 +182,8 @@ internal fun RoadTripGpxImportPanel(
                 }
                 .onFailure {
                     preview = null
+                    attempt?.let { funnelTelemetry?.forgetImportAttempt(it) }
+                    if (importAttempt == attempt) importAttempt = null
                     serverError = null
                     errorMessage = strings.text(UiTextWorld.ROAD_GPX_ERROR)
                 }
@@ -187,7 +215,16 @@ internal fun RoadTripGpxImportPanel(
             preview?.let { result ->
                 Text(strings.text(UiTextWorld.ROAD_GPX_POINTS, result.pointCount), style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("road-trip-gpx-points"))
                 result.warnings.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Text(strings.text(UiTextWorld.ROAD_GPX_PICK), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    strings.text(UiTextWorld.ROAD_GPX_PICK),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.onGloballyPositioned { coordinates ->
+                        val reviewable = result.suggestions.any { it.candidateCities.isNotEmpty() || it.candidateLandmarks.isNotEmpty() }
+                        if (preview === result && !coordinates.boundsInWindow().isEmpty && reviewable) {
+                            importAttempt?.let { funnelTelemetry?.onImportPreviewShown(it, hasReviewableRows = true) }
+                        }
+                    }
+                )
                 result.suggestions.forEachIndexed { index, suggestion ->
                     val label = when (suggestion.kind) {
                         "START" -> strings.text(UiTextWorld.ROAD_GPX_START)
@@ -293,8 +330,14 @@ internal fun RoadTripGpxImportPanel(
                         busy = true
                         errorMessage = null
                         statusMessage = null
+                        val attempt = importAttempt
                         scope.launch {
-                            runCatching { saveGpxImportSelection(api, travelDataApi, selection) }
+                            runCatching {
+                                saveGpxImportSelection(api, travelDataApi, selection) {
+                                    // Count the first newly committed record, including partial success.
+                                    attempt?.let { funnelTelemetry?.onImportCommitSucceeded(it, 1, confirmedActualTravelRecords = 1) }
+                                }
+                            }
                                 .onSuccess { saved ->
                                     if (saved.savedLandmarkCount > 0) onLandmarksSaved()
                                     if (saved.createdTripId != null) {
@@ -307,12 +350,29 @@ internal fun RoadTripGpxImportPanel(
                                         statusMessage = strings.text(UiTextWorld.ROAD_GPX_LANDMARKS_SAVED, saved.savedLandmarkCount)
                                     }
                                 }
-                                .onFailure { failure -> userFacingError(failure, strings.text(UiTextWorld.ROAD_GPX_ERROR)).let { serverError = it; errorMessage = it.message } }
+                                .onFailure { failure ->
+                                    // A timeout may have committed even without an acknowledgement. Do not count it as abandonment.
+                                    ambiguousCommit = true
+                                    userFacingError(failure, strings.text(UiTextWorld.ROAD_GPX_ERROR)).let { serverError = it; errorMessage = it.message }
+                                }
                             busy = false
                         }
                     },
                     modifier = Modifier.testTag("road-trip-gpx-create")
                 ) { Text(strings.text(UiTextWorld.ROAD_GPX_CREATE)) }
+                TextButton(enabled = !busy, onClick = {
+                    dismissGpxPreview(funnelTelemetry, importAttempt, ambiguousCommit)
+                    importAttempt = null
+                    preview = null
+                    fileName = null
+                    chosenCities.clear()
+                    choices.clear()
+                    chosenLandmarks.clear()
+                    statusMessage = null
+                    errorMessage = null
+                    serverError = null
+                    ambiguousCommit = false
+                }, modifier = Modifier.testTag("road-trip-gpx-cancel")) { Text(strings.text("common.cancel")) }
             }
             statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-gpx-status")) }
             errorMessage?.let { message ->

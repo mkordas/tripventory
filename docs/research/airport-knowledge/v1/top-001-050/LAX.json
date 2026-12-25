@@ -1,0 +1,162 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bbcf1f02-cfaf-3697-a580-cd4cf6d1bc35",
+  "iata": "LAX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "tb",
+      "name": "Tom Bradley International Terminal (Terminal B)",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5",
+      "active": true
+    },
+    {
+      "id": "t6",
+      "name": "Terminal 6",
+      "active": true
+    },
+    {
+      "id": "t7",
+      "name": "Terminal 7",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lax-arrivals-curb",
+      "airportId": "bbcf1f02-cfaf-3697-a580-cd4cf6d1bc35",
+      "terminal": "tb",
+      "level": "Lower / Arrivals",
+      "gateOrLandmark": "Pink pillars, inside curb outside baggage claim (all terminals)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-lax-flyaway-union",
+      "origin": "p-lax-arrivals-curb",
+      "destination": "Los Angeles Union Station",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "LAX FlyAway (Union Station)",
+          "direction": "Nonstop to Union Station"
+        }
+      ],
+      "instructionKey": "lax.bus.flyaway"
+    },
+    {
+      "id": "jrn-lax-metro",
+      "origin": "p-lax-arrivals-curb",
+      "destination": "Los Angeles Metro Rail",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "LA Metro",
+          "direction": "LAX Metro Transit Center"
+        }
+      ],
+      "instructionKey": "lax.rail.metro"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lax-flyaway",
+      "url": "https://shuttles.flylax.com/flyaway",
+      "publisher": "Los Angeles World Airports",
+      "locator": "FlyAway routes",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-lax-metro",
+      "url": "https://www.metro.net/destinations/lax/",
+      "publisher": "LA Metro",
+      "locator": "LAX destinations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-lax-flyaway-union",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-lax-flyaway"
+      ]
+    },
+    {
+      "subjectId": "jrn-lax-metro",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-lax-metro"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lax.bus.flyaway": "Official LAX FlyAway buses serve Union Station and Van Nuys from all terminals.",
+    "lax.rail.metro": "LA Metro rail connection serves LAX (shuttle/station access)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "tb",
+        "t4",
+        "t5",
+        "t6",
+        "t7"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city",
+        "bus_to_city"
+      ],
+      "status": "PARTIAL",
+      "note": "Routes confirmed; current single fares and late-night headways pending."
+    }
+  ]
+}

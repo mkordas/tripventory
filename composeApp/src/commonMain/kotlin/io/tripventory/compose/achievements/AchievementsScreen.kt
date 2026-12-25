@@ -65,13 +65,15 @@ import kotlinx.serialization.builtins.serializer
 @Composable
 internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false,
     onWrappedVisibilityChanged: (Boolean) -> Unit = {},
+    onWrappedOpenedByUser: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    exportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged, placeCatalogue)
+            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController)
     }
 }
 
@@ -87,7 +89,9 @@ private fun AccountAchievementsScreen(
     airportCatalogue: AirportOfflineCatalogue?, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?,
     journey: io.tripventory.shared.domain.wrapped.WrappedRange?, worldmark: Boolean,
     onWrappedVisibilityChanged: (Boolean) -> Unit,
+    onWrappedOpenedByUser: () -> Unit,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
+    exportController: io.tripventory.compose.motion.export.WrappedMotionExportController?,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -145,7 +149,9 @@ private fun AccountAchievementsScreen(
         WrappedStudioScreen(
             it, api, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
             initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null,
-            placeCatalogue = placeCatalogue
+            placeCatalogue = placeCatalogue,
+            accountNamespace = accountNamespace,
+            hostExportController = exportController,
         )
         return
     }
@@ -175,7 +181,7 @@ private fun AccountAchievementsScreen(
                         preparingWrapped = true
                         wrappedFailed = false
                         cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
-                            .onSuccess { wrapped = it }
+                            .onSuccess { wrapped = it; onWrappedOpenedByUser() }
                             .onFailure { wrappedFailed = true }
                         preparingWrapped = false
                     }

@@ -58,6 +58,8 @@ internal data class WrappedMotionStory(
     val mapCountries: List<WrappedMotionCountry> = emptyList(),
     // Render-only facts may refer to local catalogue projections. Never use this for export or serialization.
     val renderSnapshot: MotionFactSnapshot = preview.snapshot,
+    // Undecorated planner script for TV-513/TV-515 server authorization (preview decorations are local-only).
+    val plannerScript: MotionScript? = plan?.script,
 ) {
     val script: MotionScript? get() = plan?.script
     val fallback: Boolean get() = plan?.fallback == true
@@ -105,7 +107,8 @@ internal object WrappedMotionAssembler {
         // local story occupy render slots, leaving bounded room for presentation-only flags and rankings.
         val used = plan?.script?.scenes.orEmpty().flatMap { it.factRefList }.toSet()
         val base = WrappedMotionStory(preview, plan, timeline,
-            renderSnapshot = preview.snapshot.copy(facts = preview.snapshot.facts.filter { it.id in used }))
+            renderSnapshot = preview.snapshot.copy(facts = preview.snapshot.facts.filter { it.id in used }),
+            plannerScript = plan?.script)
         val original = if (year != null && year < currentYear)
             withYearComparison(base, input, year) else base
         return withGeography(withTravelModes(original, input, year), input, atlasAvailable, atlasKeys)

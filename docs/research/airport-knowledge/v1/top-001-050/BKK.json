@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+  "iata": "BKK",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal (Concourses A-G)",
+      "active": true
+    },
+    {
+      "id": "sat1",
+      "name": "SAT-1 Satellite Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bkk-miracle-hotel",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "main",
+      "concourse": "Concourse G / A area",
+      "gateOrLandmark": "Miracle Transit Hotel (airside transit)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-bkk-miracle-d5",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "main",
+      "concourse": "Concourse D",
+      "level": "3F",
+      "gateOrLandmark": "Miracle Lounge opposite Gate D5",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bkk-miracle-sat1",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "sat1",
+      "gateOrLandmark": "Miracle First Class Lounge, SAT-1",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-bkk-arl",
+      "airportId": "a77ea5ca-dc47-390c-90f9-1ac4741588a2",
+      "terminal": "main",
+      "gateOrLandmark": "Airport Rail Link station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bkk-transit-hotel",
+      "placeId": "p-bkk-miracle-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "Miracle Transit Hotel",
+      "eligibility": "Bookable for 6 to 12 hour blocks inside airside transit",
+      "instructionKey": "bkk.hotel.miracle"
+    },
+    {
+      "id": "svc-bkk-lounge-d5",
+      "placeId": "p-bkk-miracle-d5",
+      "category": "LOUNGE",
+      "operator": "Miracle Lounge",
+      "hours": "24 hours daily",
+      "instructionKey": "bkk.lounge.miracle"
+    },
+    {
+      "id": "svc-bkk-lounge-sat1",
+      "placeId": "p-bkk-miracle-sat1",
+      "category": "LOUNGE",
+      "operator": "Miracle First Class Lounge",
+      "hours": "24 hours daily",
+      "instructionKey": "bkk.lounge.miracle"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-bkk-arl",
+      "origin": "p-bkk-arl",
+      "destination": "Central Bangkok (Phaya Thai)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Airport Rail Link",
+          "direction": "To Bangkok city"
+        }
+      ],
+      "instructionKey": "bkk.rail.arl"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-bkk-miracle-app",
+      "serviceId": "svc-bkk-lounge-d5",
+      "priceType": "FIXED",
+      "amount": "1800",
+      "currency": "THB",
+      "unit": "PER_PERSON",
+      "conditions": "Listed regular 2h rate (app promo THB 1,300); confirm current fee at lounge."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-bkk-hotel",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/884",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Miracle Transit Hotel",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bkk-lounges",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/facility/detail/230",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Miracle Lounge locations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-bkk-rail",
+      "url": "https://suvarnabhumi.airportthai.co.th/service/airport-guide/detail/Transportation_BKK",
+      "publisher": "Airports of Thailand (BKK)",
+      "locator": "Transportation guide",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bkk-transit-hotel",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-bkk-hotel"
+      ]
+    },
+    {
+      "subjectId": "svc-bkk-lounge-d5",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-bkk-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-bkk-lounge-sat1",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-bkk-lounges"
+      ]
+    },
+    {
+      "subjectId": "jrn-bkk-arl",
+      "fields": [
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-bkk-rail"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bkk.hotel.miracle": "Airside Miracle Transit Hotel bookable in 6-12 hour stays.",
+    "bkk.lounge.miracle": "24h international Miracle Lounge (10 airside locations across Concourses A, C, D, F, G and SAT-1).",
+    "bkk.rail.arl": "Airport Rail Link connects Suvarnabhumi to Bangkok."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main",
+        "sat1"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "transit_hotel",
+        "lounges"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

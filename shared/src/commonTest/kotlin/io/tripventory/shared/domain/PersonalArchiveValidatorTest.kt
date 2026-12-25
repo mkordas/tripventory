@@ -7,6 +7,8 @@ import io.tripventory.shared.api.ArchiveCountsDto
 import io.tripventory.shared.api.ArchiveCountryCountingOptionsDto
 import io.tripventory.shared.api.ArchiveFlightDto
 import io.tripventory.shared.api.ArchiveFlightStayOverrideDto
+import io.tripventory.shared.api.ArchiveMotionProjectDto
+import io.tripventory.shared.api.ArchiveMotionRevisionDto
 import io.tripventory.shared.api.ArchiveOverridesDto
 import io.tripventory.shared.api.ArchiveProvenanceDto
 import io.tripventory.shared.api.ArchiveRoadTripDto
@@ -175,6 +177,29 @@ class PersonalArchiveValidatorTest {
         val codes = result.errors.map { it.code }.toSet()
         assertTrue("INVALID_COORDINATES" in codes)
         assertTrue("SELF_RELATION" in codes)
+    }
+
+    @Test
+    fun motionProjectsNeedUniqueIdsCompleteRevisionsAndMatchingHashes() {
+        // SHA-256 of "{}".
+        val hash = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        fun revision(number: Int) = ArchiveMotionRevisionDto(
+            revision = number, createdAt = "2026-04-10T08:00:00Z", script = "{}", scriptHash = hash, facts = "{}", factsHash = hash,
+            approvedFactsHash = "0".repeat(64), timeZonePolicy = "zone", rulesVersion = "rules", catalogueVersion = "catalogue-2026.12"
+        )
+        val project = ArchiveMotionProjectDto("project", "2026-04-10T08:00:00Z", "2026-04-10T08:00:00Z", listOf(revision(1), revision(2)))
+        fun codes(vararg projects: ArchiveMotionProjectDto): Set<String> {
+            val sample = sampleArchive()
+            val counts = sample.account.counts.copy(motionProjects = projects.size)
+            val archive = sample.copy(motionProjects = projects.toList(), account = sample.account.copy(counts = counts))
+            return PersonalArchiveValidator.validateJson(PersonalArchiveValidator.encodeJson(archive)).errors.map { it.code }.toSet()
+        }
+        assertEquals(emptySet(), codes(project))
+        assertEquals(setOf("INVALID_MOTION_PROJECT"), codes(project, project))
+        assertEquals(setOf("INVALID_MOTION_REVISION"), codes(project.copy(revisions = emptyList())))
+        assertEquals(setOf("INVALID_MOTION_REVISION"), codes(project.copy(revisions = listOf(revision(1), revision(3)))))
+        assertEquals(setOf("MOTION_HASH_MISMATCH"), codes(project.copy(revisions = listOf(revision(1).copy(script = "{ }")))))
+        assertEquals(setOf("MOTION_HASH_MISMATCH"), codes(project.copy(revisions = listOf(revision(1).copy(facts = "[]")))))
     }
 
     @Test

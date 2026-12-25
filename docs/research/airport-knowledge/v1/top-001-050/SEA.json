@@ -1,0 +1,380 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+  "iata": "SEA",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal (Concourses A-D & Central Terminal)",
+      "active": true
+    },
+    {
+      "id": "n",
+      "name": "N Concourse (North Satellite)",
+      "active": true
+    },
+    {
+      "id": "s",
+      "name": "S Concourse (South Satellite)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sea-club-a12",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "concourse": "A",
+      "gateOrLandmark": "The Club at SEA, A Concourse near Gate A12",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-club-s10",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "s",
+      "concourse": "S",
+      "gateOrLandmark": "The Club at SEA, S Concourse mezzanine above Gate S10",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-centurion",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "concourse": "Central Terminal",
+      "gateOrLandmark": "The Centurion Lounge, mezzanine (entrance near Central Terminal elevator)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-uso",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "gateOrLandmark": "USO lounge, mezzanine above Checkpoint 4",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-link-station",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "gateOrLandmark": "SeaTac/Airport Link light rail station via 4th-floor parking garage skybridge",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-water_refill",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Bottle-filling stations (exact gate list not yet extracted)",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-wifi",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Terminal-wide free Wi-Fi",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-play-a1",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "concourse": "A",
+      "gateOrLandmark": "Children's play area across from Gate A1",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-sea-play-d25",
+      "airportId": "bd4e3bc4-fb3f-3932-90e4-e927a5b98d08",
+      "terminal": "main",
+      "concourse": "D",
+      "gateOrLandmark": "Children's play area near Gate D25 in D Annex",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sea-club-a12",
+      "placeId": "p-sea-club-a12",
+      "category": "LOUNGE",
+      "operator": "The Club at SEA",
+      "hours": "05:00-00:00 daily",
+      "instructionKey": "sea.lounge.club_a12"
+    },
+    {
+      "id": "svc-sea-club-s10",
+      "placeId": "p-sea-club-s10",
+      "category": "LOUNGE",
+      "operator": "The Club at SEA",
+      "hours": "06:00-00:00 daily",
+      "instructionKey": "sea.lounge.club_s10"
+    },
+    {
+      "id": "svc-sea-centurion",
+      "placeId": "p-sea-centurion",
+      "category": "LOUNGE",
+      "operator": "American Express",
+      "instructionKey": "sea.lounge.centurion"
+    },
+    {
+      "id": "svc-sea-uso",
+      "placeId": "p-sea-uso",
+      "category": "LOUNGE",
+      "operator": "USO",
+      "hours": "Sun 08:00-20:00; Mon/Wed/Sat 08:00-04:00; Tue/Thu/Fri 08:00-00:00",
+      "instructionKey": "sea.lounge.uso"
+    },
+    {
+      "id": "svc-sea-water",
+      "placeId": "p-sea-water_refill",
+      "category": "WATER_REFILL",
+      "operator": "Port of Seattle",
+      "instructionKey": "sea.water_refill.v1"
+    },
+    {
+      "id": "svc-sea-wifi",
+      "placeId": "p-sea-wifi",
+      "category": "WIFI",
+      "operator": "Port of Seattle",
+      "instructionKey": "sea.wifi.v1"
+    },
+    {
+      "id": "svc-sea-play-a1",
+      "placeId": "p-sea-play-a1",
+      "category": "FAMILY",
+      "operator": "Port of Seattle",
+      "hours": "24/7",
+      "instructionKey": "sea.family.play_area"
+    },
+    {
+      "id": "svc-sea-play-d25",
+      "placeId": "p-sea-play-d25",
+      "category": "FAMILY",
+      "operator": "Port of Seattle",
+      "hours": "24/7",
+      "instructionKey": "sea.family.play_area"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sea-link-downtown",
+      "origin": "p-sea-link-station",
+      "destination": "Downtown Seattle (Westlake / Stadium)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Sound Transit Link Light Rail (1 Line)",
+          "direction": "Northbound to downtown Seattle",
+          "rideMinutes": 38
+        }
+      ],
+      "frequencyMinutes": 10,
+      "instructionKey": "sea.rail.link"
+    },
+    {
+      "id": "jrn-sea-night-bus",
+      "origin": "p-sea-link-station",
+      "destination": "Downtown Seattle (overnight replacement)",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Sound Transit Night Bus (Intl Blvd & S 176th Bay 1)",
+          "direction": "Overnight after last Link train"
+        }
+      ],
+      "frequencyMinutes": 30,
+      "instructionKey": "sea.bus.night"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-sea-link-adult",
+      "journeyId": "jrn-sea-link-downtown",
+      "priceType": "FIXED",
+      "amount": "3.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Flat adult fare; pay by tap credit/debit card or ORCA card."
+    },
+    {
+      "id": "off-sea-club-daypass",
+      "serviceId": "svc-sea-club-a12",
+      "priceType": "FIXED",
+      "amount": "50.00",
+      "currency": "USD",
+      "unit": "PER_PERSON",
+      "conditions": "Day pass rate cited in Port of Seattle blog (2025-03-25); confirm current rate before purchase."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-sea-lounges",
+      "url": "https://www.portseattle.org/services-amenities/airport-lounges",
+      "publisher": "Port of Seattle",
+      "locator": "Lounges at SEA",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-link",
+      "url": "https://www.portseattle.org/page/public-transit-link-light-rail",
+      "publisher": "Port of Seattle",
+      "locator": "Public Transit - Link Light Rail",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-soundtransit",
+      "url": "https://www.soundtransit.org/ride-with-us/how-to-pay/fares",
+      "publisher": "Sound Transit",
+      "locator": "Link light rail fares ($3.00 adult flat fare)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-water",
+      "url": "https://www.portseattle.org/services-amenities/liquids-disposal-and-water-filling-stations",
+      "publisher": "Port of Seattle",
+      "locator": "v1 fact source (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-wifi",
+      "url": "https://www.portseattle.org/flySEAapp",
+      "publisher": "Port of Seattle",
+      "locator": "v1 fact source (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-sea-parents",
+      "url": "https://www.portseattle.org/blog/pro-tips-traveling-parents",
+      "publisher": "Port of Seattle",
+      "locator": "Pro Tips from Traveling Parents (2025-03-25)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sea-club-a12",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-sea-lounges"]
+    },
+    {
+      "subjectId": "svc-sea-club-s10",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-sea-lounges"]
+    },
+    {
+      "subjectId": "svc-sea-centurion",
+      "fields": ["placeId"],
+      "evidenceIds": ["ev-sea-lounges"]
+    },
+    {
+      "subjectId": "svc-sea-uso",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-sea-lounges"]
+    },
+    {
+      "subjectId": "jrn-sea-link-downtown",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-sea-link"]
+    },
+    {
+      "subjectId": "off-sea-link-adult",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-sea-link", "ev-sea-soundtransit"]
+    },
+    {
+      "subjectId": "jrn-sea-night-bus",
+      "fields": ["origin", "modes", "legs"],
+      "evidenceIds": ["ev-sea-link"]
+    },
+    {
+      "subjectId": "svc-sea-water",
+      "fields": ["category"],
+      "evidenceIds": ["ev-sea-water"]
+    },
+    {
+      "subjectId": "svc-sea-wifi",
+      "fields": ["category"],
+      "evidenceIds": ["ev-sea-wifi"]
+    },
+    {
+      "subjectId": "svc-sea-play-a1",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-sea-parents"]
+    },
+    {
+      "subjectId": "svc-sea-play-d25",
+      "fields": ["placeId", "hours"],
+      "evidenceIds": ["ev-sea-parents"]
+    },
+    {
+      "subjectId": "off-sea-club-daypass",
+      "fields": ["priceType", "amount", "currency"],
+      "evidenceIds": ["ev-sea-parents"]
+    }
+  ],
+  "copyEn": {
+    "sea.lounge.club_a12": "The Club at SEA near Gate A12 (open 05:00-00:00 daily). Complimentary Wi-Fi, snacks, beverages and bar service.",
+    "sea.lounge.club_s10": "The Club at SEA on the S Concourse mezzanine above Gate S10 (open 06:00-00:00 daily). Complimentary Wi-Fi, snacks, beverages and bar service.",
+    "sea.lounge.centurion": "The Centurion Lounge on the Central Terminal mezzanine (entrance near Central Terminal elevator). Check eligibility and hours with Amex.",
+    "sea.lounge.uso": "USO lounge on mezzanine above Checkpoint 4 for eligible military personnel and families.",
+    "sea.water_refill.v1": "Drinking-water refill stations confirmed by Port of Seattle; exact gate-by-gate positions pending detailed pass.",
+    "sea.wifi.v1": "Free airport Wi-Fi confirmed by official source.",
+    "sea.family.play_area": "Free 24/7 children's play area with hand sanitizer and wipes.",
+    "sea.rail.link": "Link light rail runs ~38 min to downtown Seattle (every 8-15 min; $3 adult fare via tap card or ORCA). Free Train-to-Plane shuttle operates 05:00-00:00 from the 4th-floor skybridge.",
+    "sea.bus.night": "After the last Link train, Sound Transit Night Bus runs every 30 min from Intl Blvd & S 176th Bay 1."
+  },
+  "coverage": [
+    {
+      "terminals": ["main", "s"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["lounges", "rail_to_city", "family"],
+      "status": "VERIFIED",
+      "note": "Official Port of Seattle lounge locations/hours, Link light rail fare/travel time, night bus and 24/7 play areas verified."
+    },
+    {
+      "terminals": ["main", "s", "n"],
+      "scenarios": ["overnight"],
+      "topics": ["last_service"],
+      "status": "PARTIAL",
+      "note": "Overnight Sound Transit Night Bus (every 30 min after last train) and 05:00-00:00 Train-to-Plane shuttle verified; exact last train clock times pending."
+    },
+    {
+      "terminals": ["main", "n", "s"],
+      "scenarios": ["city_arrival", "transit"],
+      "topics": ["water_refill", "shower", "rest_area"],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Exact gate-level water refill list, public showers and airside rest policy not yet verified."
+    }
+  ]
+}
