@@ -547,6 +547,19 @@ abstract class WebE2ESupport {
         )
     }
 
+    /** Open imports only after the history hydration can no longer move the action. */
+    protected fun Page.openFlightImport() {
+        waitForReadyFlightHistory()
+        locator("#open-flight-import").clickComposeInMainList()
+        locator("#flight-import-back").waitFor()
+    }
+
+    /** The caller proves the actual tools destination, which may be composed lazily. */
+    protected fun Page.openAirportTools() {
+        waitForReadyFlightHistory()
+        locator("#flight-airport-tools").clickComposeInMainList()
+    }
+
     /** Open the capture editor from an initialized, real flight-history screen. */
     protected fun Page.openFlightEditor() {
         waitForReadyFlightHistory()
