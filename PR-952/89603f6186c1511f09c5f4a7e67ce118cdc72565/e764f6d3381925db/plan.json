@@ -1,0 +1,38 @@
+{
+  "pr": 952,
+  "head": "89603f6186c1511f09c5f4a7e67ce118cdc72565",
+  "revision": "89603f6186c1511f09c5f4a7e67ce118cdc72565",
+  "spec": "auto",
+  "views": [
+    "airport-copy-iata-wide",
+    "airport-copy-iata-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "airport-details-phone",
+    "airport-directory-empty-phone",
+    "airport-local-time-wide",
+    "airport-local-time-phone",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-details-phone": "mobile",
+    "airport-copy-iata-wide": "desktop",
+    "airport-copy-iata-phone": "mobile",
+    "airport-directory-empty-phone": "mobile",
+    "airport-local-time-wide": "desktop",
+    "airport-local-time-phone": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile"
+  },
+  "key": "e764f6d3381925db"
+}
