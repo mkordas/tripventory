@@ -108,6 +108,12 @@ class AeroDataBoxConfiguration {
     ): FlightSearchProvider = AeroDataBoxFlightSearchProvider(client, airports, metrics, properties.routeWindowHours)
 
     @Bean
+    @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["journey-only"], havingValue = "false", matchIfMissing = true)
+    fun aeroDataBoxDetailTimes(client: AeroDataBoxClient, airports: AirportCatalogService):
+        io.tripventory.aviation.application.FlightDetailTimesProvider =
+        AeroDataBoxDetailTimes(client) { code -> airports.requireByIataCode(code).timeZoneId?.let(java.time.ZoneId::of) }
+
+    @Bean
     fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =
         AeroDataBoxAirportFlightBoardProvider(client)
 
