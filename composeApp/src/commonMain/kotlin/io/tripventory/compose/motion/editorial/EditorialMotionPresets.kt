@@ -145,14 +145,18 @@ internal object EditorialMotionScriptBuilder {
             .joinToString(" · ")
             .take(140)
 
+        val facts = snapshot?.facts.orEmpty().take(6)
+        val hookFrames = if (facts.isEmpty()) 330 else 210
+        val creditsFrames = if (facts.isEmpty()) 300 else 210
+
         val scenes = buildList {
-            // Scene 1: Opening hook (authored copy, 150 frames = 2.5s @ 60 fps)
+            // Scene 1: Opening hook (authored copy, CUT transition as first scene)
             add(
                 MotionCompositionScene(
                     id = "hook",
-                    frames = 150,
-                    transition = MotionTransition.FADE,
-                    transitionFrames = 18,
+                    frames = hookFrames,
+                    transition = MotionTransition.CUT,
+                    transitionFrames = 0,
                     background = MotionColor.SURFACE,
                     nodes = buildList {
                         add(
@@ -188,17 +192,16 @@ internal object EditorialMotionScriptBuilder {
                 )
             )
 
-            // Scene 2..N: Public catalogue facts (180 frames = 3.0s each)
-            val facts = snapshot?.facts.orEmpty().take(6)
+            // Scene 2..N: Public catalogue facts (240 frames = 4.0s each)
             facts.forEachIndexed { index, fact ->
                 add(factScene(index, fact, attributionByFact[fact.id]))
             }
 
-            // Closing scene: Authored closing + pinned public credits (150 frames = 2.5s)
+            // Closing scene: Authored closing + pinned public credits
             add(
                 MotionCompositionScene(
                     id = "credits",
-                    frames = 150,
+                    frames = creditsFrames,
                     transition = MotionTransition.FADE,
                     transitionFrames = 18,
                     background = MotionColor.SURFACE,
@@ -270,7 +273,7 @@ internal object EditorialMotionScriptBuilder {
         )
         return MotionCompositionScene(
             id = "fact${index + 1}",
-            frames = 180,
+            frames = 240,
             transition = MotionTransition.FADE,
             transitionFrames = 18,
             background = MotionColor.SURFACE,
