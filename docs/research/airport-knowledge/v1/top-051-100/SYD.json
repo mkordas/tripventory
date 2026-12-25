@@ -1,0 +1,371 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+  "iata": "SYD",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "T1 International",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "T2 Domestic",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "T3 Domestic",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-syd-wifi",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-rail",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-shower",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside shower facility",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-lounge",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-t1-shower-landside",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t1",
+      "level": "L3",
+      "gateOrLandmark": "T1 International Level 3 before security",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-t1-shower-g31",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t1",
+      "gateOrLandmark": "T1 International airside near Gate 31 (also Gate 51; Gate 24 male only)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-syd-t2-ppl",
+      "airportId": "ee574344-0e31-3777-bc75-373a163e6a3b",
+      "terminal": "t2",
+      "gateOrLandmark": "T2 Domestic opposite Gate 49, Pier B",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-syd-wifi",
+      "placeId": "p-syd-wifi",
+      "category": "WIFI",
+      "operator": "Sydney Airport Corporation",
+      "instructionKey": "syd.wifi.v1"
+    },
+    {
+      "id": "svc-syd-shower",
+      "placeId": "p-syd-shower",
+      "category": "SHOWER",
+      "operator": "Sydney Airport Corporation",
+      "instructionKey": "syd.shower.v1"
+    },
+    {
+      "id": "svc-syd-lounge",
+      "placeId": "p-syd-lounge",
+      "category": "LOUNGE",
+      "operator": "Sydney Airport Corporation",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "syd.lounge.v1"
+    },
+    {
+      "id": "svc-syd-t1-shower-landside",
+      "placeId": "p-syd-t1-shower-landside",
+      "category": "SHOWER",
+      "operator": "Sydney Airport",
+      "instructionKey": "syd.shower.t1_landside"
+    },
+    {
+      "id": "svc-syd-t1-shower-airside",
+      "placeId": "p-syd-t1-shower-g31",
+      "category": "SHOWER",
+      "operator": "Sydney Airport",
+      "instructionKey": "syd.shower.t1_airside"
+    },
+    {
+      "id": "svc-syd-t2-ppl",
+      "placeId": "p-syd-t2-ppl",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium",
+      "hours": "05:30-20:00",
+      "eligibility": "Walk-ins accepted",
+      "instructionKey": "syd.lounge.t2_ppl"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-syd-city-rail",
+      "origin": "p-syd-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "syd.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 13,
+          "direction": "SYD to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-syd-t2-ppl-lite",
+      "serviceId": "svc-syd-t2-ppl",
+      "priceType": "FIXED",
+      "amount": "29.00",
+      "currency": "AUD",
+      "unit": "PER_PERSON",
+      "conditions": "1-hour Lite package (excl. alcohol); Standard 2h AUD 54; shower-only 30 min AUD 19."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-syd-1",
+      "url": "https://www.sydneyairport.com.au/info-sheet/contact-us-faq",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-syd-2",
+      "url": "https://www.sydneyairport.com.au/info-sheet/transport-options",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-syd-3",
+      "url": "https://www.sydneyairport.com.au/info-sheet/T1-facilities-and-services",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-syd-4",
+      "url": "https://www.sydneyairport.com.au/info-sheet/lounges",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-syd-t1",
+      "url": "https://www.sydneyairport.com.au/info-sheet/T1-facilities-and-services",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "T1 landside L3 shower before security; airside Gates 31, 51, 24 (male only)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-syd-lounges",
+      "url": "https://www.sydneyairport.com.au/info-sheet/lounges",
+      "publisher": "Sydney Airport Corporation",
+      "locator": "Plaza Premium T2 opp Gate 49 shower only $19 AUD / lounge from $29 AUD",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-syd-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-syd-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-syd-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-syd-2"
+      ]
+    },
+    {
+      "subjectId": "svc-syd-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-syd-3"
+      ]
+    },
+    {
+      "subjectId": "svc-syd-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-syd-4"
+      ]
+    },
+    {
+      "subjectId": "svc-syd-t1-shower-landside",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-syd-t1"
+      ]
+    },
+    {
+      "subjectId": "svc-syd-t1-shower-airside",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-syd-t1"
+      ]
+    },
+    {
+      "subjectId": "svc-syd-t2-ppl",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-syd-lounges"
+      ]
+    },
+    {
+      "subjectId": "off-syd-t2-ppl-lite",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-syd-lounges"
+      ]
+    }
+  ],
+  "copyEn": {
+    "syd.wifi.v1": "Free Wi-Fi is available in passenger areas at SYD.",
+    "syd.rail.city": "Direct rail link connects SYD to the city center (~13 min).",
+    "syd.shower.v1": "Airside shower facilities are available at SYD; check eligibility and fee.",
+    "syd.lounge.v1": "Pay-per-use lounge access is available at SYD.",
+    "syd.shower.t1_landside": "Public showers on Level 3 of T1 International before security (bring own supplies).",
+    "syd.shower.t1_airside": "Airside showers in T1 International near Gate 31, Gate 51, and Gate 24 (male only); bring own supplies.",
+    "syd.lounge.t2_ppl": "Plaza Premium T2 Domestic opposite Gate 49 (05:30-20:00); from AUD 29 (1h Lite) or AUD 19 shower-only."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

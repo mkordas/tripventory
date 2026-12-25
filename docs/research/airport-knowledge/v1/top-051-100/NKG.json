@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5edf4650-818b-3188-8555-11ce8d89be78",
+  "iata": "NKG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nkg-rail",
+      "airportId": "5edf4650-818b-3188-8555-11ce8d89be78",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-nkg-city-rail",
+      "origin": "p-nkg-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "nkg.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 28,
+          "direction": "NKG to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-nkg-1",
+      "url": "https://www.nanjing.gov.cn/xxgkn/jytabljggk/2023njytabl/shirddbjy/202312/t20231205_4115312.html",
+      "publisher": "Nanjing Municipal Transport Bureau",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-nkg-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-nkg-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nkg.rail.city": "Direct rail link connects NKG to the city center (~28 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

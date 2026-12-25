@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2dcc2856-ea86-3ed5-831b-1a45f80e6895",
+  "iata": "BOG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bog-wifi",
+      "airportId": "2dcc2856-ea86-3ed5-831b-1a45f80e6895",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bog-sleep",
+      "airportId": "2dcc2856-ea86-3ed5-831b-1a45f80e6895",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside rest / sleeping pods",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bog-wifi",
+      "placeId": "p-bog-wifi",
+      "category": "WIFI",
+      "operator": "OPAIN S.A. (El Dorado Airport)",
+      "instructionKey": "bog.wifi.v1"
+    },
+    {
+      "id": "svc-bog-sleep",
+      "placeId": "p-bog-sleep",
+      "category": "SLEEP_AREA",
+      "operator": "OPAIN S.A. (El Dorado Airport)",
+      "instructionKey": "bog.sleep.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bog-1",
+      "url": "https://eldorado.aero/en/servicios/internet-wifi",
+      "publisher": "OPAIN S.A. (El Dorado Airport)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-bog-2",
+      "url": "https://eldorado.aero/en/servicios/habitaciones-de-descanso",
+      "publisher": "OPAIN S.A. (El Dorado Airport)",
+      "locator": "Official airside sleep area (AIRSIDE_SLEEP_AREA)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bog-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bog-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bog-sleep",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bog-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bog.wifi.v1": "Free Wi-Fi is available in passenger areas at BOG.",
+    "bog.sleep.v1": "Airside sleeping area or rest pods are available at BOG."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

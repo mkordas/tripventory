@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0ca87929-6da7-35a8-98bb-dc1c5848f179",
+  "iata": "TAO",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tao-rail",
+      "airportId": "0ca87929-6da7-35a8-98bb-dc1c5848f179",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-tao-city-rail",
+      "origin": "p-tao-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "tao.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 40,
+          "direction": "TAO to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tao-1",
+      "url": "https://www.qingdao.gov.cn/zwgk/zdgk/zdlyzt/zdly/gzgqxx/qyyy/202610/t20261013_10752263.shtml",
+      "publisher": "Qingdao Municipal Government",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tao-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tao-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tao.rail.city": "Direct rail link connects TAO to the city center (~40 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

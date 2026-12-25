@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1",
+  "airportId": "030f67b7-eff5-3715-bb1a-7cd14db1033f",
+  "iata": "SGN",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (Domestic)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (International)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (Domestic)",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sgn-1",
+      "url": "https://en.baochinhphu.vn/long-thanh-intl-airport-set-for-commercial-launch-by-late-2026-111260330102151795.htm",
+      "publisher": "Government Portal of Viet Nam",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=NO)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "EXPLICIT_NO",
+      "notes": "No direct operational airport rail/metro link verified on official source."
+    }
+  ]
+}

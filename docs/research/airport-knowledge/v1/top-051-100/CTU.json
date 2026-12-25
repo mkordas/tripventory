@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0334337d-1500-3b96-8d84-9db61de88b17",
+  "iata": "CTU",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ctu-wifi",
+      "airportId": "0334337d-1500-3b96-8d84-9db61de88b17",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ctu-rail",
+      "airportId": "0334337d-1500-3b96-8d84-9db61de88b17",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ctu-shower",
+      "airportId": "0334337d-1500-3b96-8d84-9db61de88b17",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside shower facility",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ctu-wifi",
+      "placeId": "p-ctu-wifi",
+      "category": "WIFI",
+      "operator": "Chengdu Shuangliu International Airport",
+      "instructionKey": "ctu.wifi.v1"
+    },
+    {
+      "id": "svc-ctu-shower",
+      "placeId": "p-ctu-shower",
+      "category": "SHOWER",
+      "operator": "Chengdu Shuangliu International Airport",
+      "instructionKey": "ctu.shower.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ctu-city-rail",
+      "origin": "p-ctu-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ctu.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ctu-1",
+      "url": "https://www.cdairport.com/guide2.aspx?t=13",
+      "publisher": "Chengdu Shuangliu International Airport",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ctu-2",
+      "url": "https://www.cdairport.com/traffic3.aspx?t=36",
+      "publisher": "Chengdu Shuangliu International Airport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ctu-3",
+      "url": "https://www.cdairport.com/en/rest_area.aspx?t=152",
+      "publisher": "Chengdu Shuangliu International Airport",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ctu-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ctu-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ctu-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-ctu-2"
+      ]
+    },
+    {
+      "subjectId": "svc-ctu-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ctu-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ctu.wifi.v1": "Free Wi-Fi is available in passenger areas at CTU.",
+    "ctu.rail.city": "Direct rail or metro link connects CTU to the city rail network.",
+    "ctu.shower.v1": "Airside shower facilities are available at CTU; check eligibility and fee."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

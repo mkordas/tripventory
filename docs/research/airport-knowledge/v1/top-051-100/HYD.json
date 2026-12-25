@@ -1,0 +1,170 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
+  "iata": "HYD",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Integrated Passenger Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hyd-shower",
+      "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside shower facility",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hyd-lounge",
+      "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hyd-lodge",
+      "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
+      "terminal": "t1",
+      "gateOrLandmark": "Public Transport Center (PTC) Building, free shuttle every 10 min",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hyd-shower",
+      "placeId": "p-hyd-shower",
+      "category": "SHOWER",
+      "operator": "GMR Hyderabad International Airport",
+      "instructionKey": "hyd.shower.v1"
+    },
+    {
+      "id": "svc-hyd-lounge",
+      "placeId": "p-hyd-lounge",
+      "category": "LOUNGE",
+      "operator": "GMR Hyderabad International Airport",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "hyd.lounge.v1"
+    },
+    {
+      "id": "svc-hyd-lodge-shower",
+      "placeId": "p-hyd-lodge",
+      "category": "SHOWER",
+      "operator": "Airport Lodge",
+      "instructionKey": "hyd.shower.lodge"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-hyd-lodge-shower",
+      "serviceId": "svc-hyd-lodge-shower",
+      "priceType": "FIXED",
+      "amount": "120.00",
+      "currency": "INR",
+      "unit": "PER_USE",
+      "conditions": "30 minutes, exclusive of applicable taxes."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-hyd-1",
+      "url": "https://www.hyderabad.aero/travellers/conveniences-relax",
+      "publisher": "GMR Hyderabad International Airport",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-hyd-lodge",
+      "url": "https://www.hyderabad.aero/travellers/conveniences-relax",
+      "publisher": "GMR Hyderabad International Airport",
+      "locator": "Airport Lodge PTC Building shower INR 120 / 30 min; dorms & rooms",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hyd-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hyd-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hyd-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-hyd-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hyd-lodge-shower",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hyd-lodge"
+      ]
+    },
+    {
+      "subjectId": "off-hyd-lodge-shower",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-hyd-lodge"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hyd.shower.v1": "Airside shower facilities are available at HYD; check eligibility and fee.",
+    "hyd.lounge.v1": "Pay-per-use lounge access is available at HYD.",
+    "hyd.shower.lodge": "Airport Lodge at Public Transport Center (landside): 30-min shower INR 120 + tax."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

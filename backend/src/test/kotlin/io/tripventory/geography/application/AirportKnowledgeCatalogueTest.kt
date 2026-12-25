@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class AirportKnowledgeCatalogueTest {
     private val header = AirportKnowledgeCatalogue.HEADER
     private val activeIata = setOf("SIN", "CDG")
-    private val AS_OF: LocalDate = LocalDate.of(2026, 12, 24)
+    private val AS_OF: LocalDate = LocalDate.of(2026, 12, 25)
     private val changiCodes = setOf(
         AirportFactCode.PAY_PER_USE_LOUNGE, AirportFactCode.CITY_RAIL_LINK,
         AirportFactCode.AIRSIDE_SLEEP_AREA, AirportFactCode.AIRSIDE_TRANSIT_HOTEL,

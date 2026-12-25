@@ -1,0 +1,339 @@
+{
+  "schemaVersion": "1",
+  "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+  "iata": "OSL",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-osl-wifi",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-osl-rail",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "main",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-osl-water",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-osl-lounge",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "main",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-osl-lounge-intl",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "main",
+      "gateOrLandmark": "One floor up by Gate E2 (International)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-osl-lounge-dom",
+      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
+      "terminal": "main",
+      "gateOrLandmark": "Up the stairs by Gate A15 (Domestic)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-osl-wifi",
+      "placeId": "p-osl-wifi",
+      "category": "WIFI",
+      "operator": "Avinor AS (Oslo Airport)",
+      "instructionKey": "osl.wifi.v1"
+    },
+    {
+      "id": "svc-osl-water",
+      "placeId": "p-osl-water",
+      "category": "WATER_REFILL",
+      "operator": "Avinor AS (Oslo Airport)",
+      "instructionKey": "osl.water.v1"
+    },
+    {
+      "id": "svc-osl-lounge",
+      "placeId": "p-osl-lounge",
+      "category": "LOUNGE",
+      "operator": "Avinor AS (Oslo Airport)",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "osl.lounge.v1"
+    },
+    {
+      "id": "svc-osl-lounge-intl",
+      "placeId": "p-osl-lounge-intl",
+      "category": "LOUNGE",
+      "operator": "Avinor OSL",
+      "hours": "05:15-20:30",
+      "eligibility": "Paid / eligible cards (18+ unless accompanied)",
+      "instructionKey": "osl.lounge.intl"
+    },
+    {
+      "id": "svc-osl-lounge-dom",
+      "placeId": "p-osl-lounge-dom",
+      "category": "LOUNGE",
+      "operator": "Avinor OSL",
+      "hours": "Mon-Fri 07:00-20:00",
+      "eligibility": "Paid / eligible cards (18+ unless accompanied)",
+      "instructionKey": "osl.lounge.dom"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-osl-city-rail",
+      "origin": "p-osl-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "osl.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 20,
+          "direction": "OSL to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-osl-lounge-intl",
+      "serviceId": "svc-osl-lounge-intl",
+      "priceType": "FIXED",
+      "amount": "495.00",
+      "currency": "NOK",
+      "unit": "PER_PERSON",
+      "conditions": "From 3h before departure, subject to availability."
+    },
+    {
+      "id": "off-osl-lounge-dom",
+      "serviceId": "svc-osl-lounge-dom",
+      "priceType": "FIXED",
+      "amount": "445.00",
+      "currency": "NOK",
+      "unit": "PER_PERSON",
+      "conditions": "Up to 3h before departure (NOK 700 for 3-5h; NOK 850 for >5h)."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-osl-1",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor AS (Oslo Airport)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-osl-2",
+      "url": "https://www.avinor.no/en/airport/oslo/info/public-transportation/",
+      "publisher": "Avinor AS (Oslo Airport)",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-osl-3",
+      "url": "https://www.avinor.no/en/practical-info/travel-with-children/",
+      "publisher": "Avinor AS (Oslo Airport)",
+      "locator": "Official water refill information (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-osl-4",
+      "url": "https://www.avinor.no/en/airport/oslo/info/lounge/",
+      "publisher": "Avinor AS (Oslo Airport)",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-osl-lounge",
+      "url": "https://www.avinor.no/en/airport/oslo/info/lounge/",
+      "publisher": "Avinor AS (Oslo Airport)",
+      "locator": "OSL Lounge International E2 NOK 495; Domestic A15 NOK 445",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-osl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-osl-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-osl-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-osl-2"
+      ]
+    },
+    {
+      "subjectId": "svc-osl-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-osl-3"
+      ]
+    },
+    {
+      "subjectId": "svc-osl-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-osl-4"
+      ]
+    },
+    {
+      "subjectId": "svc-osl-lounge-intl",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-osl-lounge"
+      ]
+    },
+    {
+      "subjectId": "off-osl-lounge-intl",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-osl-lounge"
+      ]
+    },
+    {
+      "subjectId": "svc-osl-lounge-dom",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-osl-lounge"
+      ]
+    },
+    {
+      "subjectId": "off-osl-lounge-dom",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-osl-lounge"
+      ]
+    }
+  ],
+  "copyEn": {
+    "osl.wifi.v1": "Free Wi-Fi is available in passenger areas at OSL.",
+    "osl.rail.city": "Direct rail link connects OSL to the city center (~20 min).",
+    "osl.water.v1": "Free drinking water bottle refill stations are available at OSL; exact gate locations vary.",
+    "osl.lounge.v1": "Pay-per-use lounge access is available at OSL.",
+    "osl.lounge.intl": "OSL Lounge International by Gate E2 (05:15-20:30); NOK 495 for up to 3h.",
+    "osl.lounge.dom": "OSL Lounge Domestic by Gate A15; NOK 445 for up to 3h before departure."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

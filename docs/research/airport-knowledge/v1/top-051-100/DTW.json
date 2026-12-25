@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
+  "iata": "DTW",
+  "terminals": [
+    {
+      "id": "mcnamara",
+      "name": "McNamara Terminal",
+      "active": true
+    },
+    {
+      "id": "evans",
+      "name": "Evans Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dtw-wifi",
+      "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dtw-water",
+      "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dtw-water-a34",
+      "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
+      "terminal": "mcnamara",
+      "gateOrLandmark": "McNamara Terminal near Gates A34, A50, and Central Link entrance; Evans near D8, D10, D17, D23, D26",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dtw-wifi",
+      "placeId": "p-dtw-wifi",
+      "category": "WIFI",
+      "operator": "Wayne County Airport Authority",
+      "instructionKey": "dtw.wifi.v1"
+    },
+    {
+      "id": "svc-dtw-water",
+      "placeId": "p-dtw-water",
+      "category": "WATER_REFILL",
+      "operator": "Wayne County Airport Authority",
+      "instructionKey": "dtw.water.v1"
+    },
+    {
+      "id": "svc-dtw-water-a34",
+      "placeId": "p-dtw-water-a34",
+      "category": "WATER_REFILL",
+      "operator": "Wayne County Airport Authority",
+      "instructionKey": "dtw.water.exact"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-dtw-water-a34",
+      "serviceId": "svc-dtw-water-a34",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "USD",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-dtw-1",
+      "url": "https://www.metroairport.com/services/wifi-and-charging/",
+      "publisher": "Wayne County Airport Authority",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-dtw-2",
+      "url": "https://www.metroairport.com/are-there-bottle-refill-stations-secured-area",
+      "publisher": "Wayne County Airport Authority",
+      "locator": "Official water refill information (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-dtw-water",
+      "url": "https://www.metroairport.com/are-there-bottle-refill-stations-secured-area",
+      "publisher": "Wayne County Airport Authority",
+      "locator": "Exact Evans (D8/D10/D17/D23/D26) and McNamara (A34/A50) refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dtw-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dtw-1"
+      ]
+    },
+    {
+      "subjectId": "svc-dtw-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dtw-2"
+      ]
+    },
+    {
+      "subjectId": "svc-dtw-water-a34",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-dtw-water"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dtw.wifi.v1": "Free Wi-Fi is available in passenger areas at DTW.",
+    "dtw.water.v1": "Free drinking water bottle refill stations are available at DTW; exact gate locations vary.",
+    "dtw.water.exact": "Water bottle refill stations at McNamara Gates A34, A50, Central Link entrance, and Evans Gates D8, D10, D17, D23, D26."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "mcnamara",
+        "evans"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "mcnamara",
+        "evans"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

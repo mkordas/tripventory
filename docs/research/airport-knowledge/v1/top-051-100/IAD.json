@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b70b9a38-3f8b-3f6b-b4a8-90fbbf549f7c",
+  "iata": "IAD",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Main Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-iad-wifi",
+      "airportId": "b70b9a38-3f8b-3f6b-b4a8-90fbbf549f7c",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-iad-rail",
+      "airportId": "b70b9a38-3f8b-3f6b-b4a8-90fbbf549f7c",
+      "terminal": "main",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-iad-wifi",
+      "placeId": "p-iad-wifi",
+      "category": "WIFI",
+      "operator": "Metropolitan Washington Airports Authority",
+      "instructionKey": "iad.wifi.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-iad-city-rail",
+      "origin": "p-iad-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "iad.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-iad-1",
+      "url": "https://www.flydulles.com/upgraded-wi-fi-dulles-international",
+      "publisher": "Metropolitan Washington Airports Authority",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-iad-2",
+      "url": "https://www.flydulles.com/parking-transportation/silver-line-metrorail/silver-line-faqs",
+      "publisher": "Metropolitan Washington Airports Authority",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-iad-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-iad-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-iad-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-iad-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "iad.wifi.v1": "Free Wi-Fi is available in passenger areas at IAD.",
+    "iad.rail.city": "Direct rail or metro link connects IAD to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

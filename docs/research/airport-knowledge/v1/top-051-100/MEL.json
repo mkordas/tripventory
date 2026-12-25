@@ -1,0 +1,327 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+  "iata": "MEL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (Qantas Domestic)",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (International)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (Domestic)",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4 (Domestic)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mel-wifi",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mel-water",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mel-shower",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside shower facility",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mel-lounge",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mel-t2-water-g5",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "t2",
+      "level": "L1",
+      "gateOrLandmark": "T2 Level 1 after security between Gates 5 and 7",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mel-t2-shower-air",
+      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
+      "terminal": "t2",
+      "gateOrLandmark": "T2 International Departures after security near Lotte Duty Free",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mel-wifi",
+      "placeId": "p-mel-wifi",
+      "category": "WIFI",
+      "operator": "Melbourne Airport (APAM)",
+      "instructionKey": "mel.wifi.v1"
+    },
+    {
+      "id": "svc-mel-water",
+      "placeId": "p-mel-water",
+      "category": "WATER_REFILL",
+      "operator": "Melbourne Airport (APAM)",
+      "instructionKey": "mel.water.v1"
+    },
+    {
+      "id": "svc-mel-shower",
+      "placeId": "p-mel-shower",
+      "category": "SHOWER",
+      "operator": "Melbourne Airport (APAM)",
+      "instructionKey": "mel.shower.v1"
+    },
+    {
+      "id": "svc-mel-lounge",
+      "placeId": "p-mel-lounge",
+      "category": "LOUNGE",
+      "operator": "Melbourne Airport (APAM)",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "mel.lounge.v1"
+    },
+    {
+      "id": "svc-mel-t2-water-g5",
+      "placeId": "p-mel-t2-water-g5",
+      "category": "WATER_REFILL",
+      "operator": "Melbourne Airport",
+      "instructionKey": "mel.water.t2_g5"
+    },
+    {
+      "id": "svc-mel-t2-shower-air",
+      "placeId": "p-mel-t2-shower-air",
+      "category": "SHOWER",
+      "operator": "Melbourne Airport",
+      "instructionKey": "mel.shower.t2_air"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-mel-t2-water-g5",
+      "serviceId": "svc-mel-t2-water-g5",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "AUD",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-mel-1",
+      "url": "https://www.melbourneairport.com.au/facilities-services",
+      "publisher": "Melbourne Airport (APAM)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mel-2",
+      "url": "https://www.melbourneairport.com.au/why-a-train-to-melbourne-airport-is-not-yet-an-option-and-what-to-do-instead",
+      "publisher": "Melbourne Airport (APAM)",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=NO)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mel-3",
+      "url": "https://www.melbourneairport.com.au/open-access-lounges",
+      "publisher": "Melbourne Airport (APAM)",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-mel-fac",
+      "url": "https://www.melbourneairport.com.au/facilities-services",
+      "publisher": "Melbourne Airport (APAM)",
+      "locator": "T1-T4 water fountains & T2 shower locations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mel-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mel-1"
+      ]
+    },
+    {
+      "subjectId": "svc-mel-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mel-1"
+      ]
+    },
+    {
+      "subjectId": "svc-mel-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mel-1"
+      ]
+    },
+    {
+      "subjectId": "svc-mel-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-mel-3"
+      ]
+    },
+    {
+      "subjectId": "svc-mel-t2-water-g5",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mel-fac"
+      ]
+    },
+    {
+      "subjectId": "svc-mel-t2-shower-air",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mel-fac"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mel.wifi.v1": "Free Wi-Fi is available in passenger areas at MEL.",
+    "mel.water.v1": "Free drinking water bottle refill stations are available at MEL; exact gate locations vary.",
+    "mel.shower.v1": "Airside shower facilities are available at MEL; check eligibility and fee.",
+    "mel.lounge.v1": "Pay-per-use lounge access is available at MEL.",
+    "mel.water.t2_g5": "Filtered drinking water fountain at T2 Level 1 after security between Gates 5 & 7 (plus multiple T1-T4 points).",
+    "mel.shower.t2_air": "T2 International Departures showers near Lotte Duty Free (airside) and near Grill'd (landside); no towel rental."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "EXPLICIT_NO",
+      "notes": "No direct operational airport rail/metro link verified on official source."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

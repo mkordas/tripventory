@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1",
+  "airportId": "55155f84-cdef-3838-a4ae-87859b00c662",
+  "iata": "BOS",
+  "terminals": [
+    {
+      "id": "a",
+      "name": "Terminal A",
+      "active": true
+    },
+    {
+      "id": "b",
+      "name": "Terminal B",
+      "active": true
+    },
+    {
+      "id": "c",
+      "name": "Terminal C",
+      "active": true
+    },
+    {
+      "id": "e",
+      "name": "Terminal E",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bos-rail",
+      "airportId": "55155f84-cdef-3838-a4ae-87859b00c662",
+      "terminal": "a",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-bos-city-rail",
+      "origin": "p-bos-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "bos.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bos-1",
+      "url": "https://www.mbta.com/destinations/logan-airport",
+      "publisher": "Massachusetts Bay Transportation Authority",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-bos-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-bos-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bos.rail.city": "Direct rail or metro link connects BOS to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

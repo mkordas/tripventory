@@ -57,7 +57,7 @@ class AirportKnowledgeIntegrationTest {
     class FixedClock {
         @Bean
         @Primary
-        fun fixedClock(): Clock = Clock.fixed(LocalDate.of(2026, 12, 24).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+        fun fixedClock(): Clock = Clock.fixed(LocalDate.of(2026, 12, 25).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
     }
 
     private val changi = UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))

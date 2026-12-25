@@ -1,0 +1,349 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+  "iata": "KIX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "aeroplaza",
+      "name": "Aeroplaza",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-kix-wifi",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kix-rail",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kix-shower",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside shower facility",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kix-lounge",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-kix-t1-shower",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "t1",
+      "level": "2F",
+      "gateOrLandmark": "Terminal 1 2F after security (international gate area near Gate 22)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-kix-nodoka",
+      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
+      "terminal": "aeroplaza",
+      "level": "2F",
+      "gateOrLandmark": "Aeroplaza 2F before security",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-kix-wifi",
+      "placeId": "p-kix-wifi",
+      "category": "WIFI",
+      "operator": "Kansai Airports",
+      "instructionKey": "kix.wifi.v1"
+    },
+    {
+      "id": "svc-kix-shower",
+      "placeId": "p-kix-shower",
+      "category": "SHOWER",
+      "operator": "Kansai Airports",
+      "instructionKey": "kix.shower.v1"
+    },
+    {
+      "id": "svc-kix-lounge",
+      "placeId": "p-kix-lounge",
+      "category": "LOUNGE",
+      "operator": "Kansai Airports",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "kix.lounge.v1"
+    },
+    {
+      "id": "svc-kix-t1-shower",
+      "placeId": "p-kix-t1-shower",
+      "category": "SHOWER",
+      "operator": "Kansai Airports",
+      "hours": "07:00-23:00",
+      "instructionKey": "kix.shower.t1"
+    },
+    {
+      "id": "svc-kix-nodoka-shower",
+      "placeId": "p-kix-nodoka",
+      "category": "SHOWER",
+      "operator": "KIX Airport Cafe Lounge NODOKA",
+      "hours": "24/7",
+      "instructionKey": "kix.shower.nodoka"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-kix-city-rail",
+      "origin": "p-kix-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "kix.rail.city"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-kix-t1-shower",
+      "serviceId": "svc-kix-t1-shower",
+      "priceType": "FIXED",
+      "amount": "800",
+      "currency": "JPY",
+      "unit": "PER_USE",
+      "conditions": "15 minutes; shampoo, conditioner, and body soap provided."
+    },
+    {
+      "id": "off-kix-nodoka-shower",
+      "serviceId": "svc-kix-nodoka-shower",
+      "priceType": "FIXED",
+      "amount": "1400",
+      "currency": "JPY",
+      "unit": "PER_USE",
+      "conditions": "40 minutes; includes amenity set."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-kix-1",
+      "url": "https://www.kansai-airport.or.jp/en/taxonomy/term/4756",
+      "publisher": "Kansai Airports",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-kix-2",
+      "url": "https://www.kansai-airport.or.jp/en/access/from-airport/train",
+      "publisher": "Kansai Airports",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-kix-3",
+      "url": "https://www.kansai-airport.or.jp/en/service/relax/shower",
+      "publisher": "Kansai Airports",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-kix-4",
+      "url": "https://www.kansai-airport.or.jp/en/service/lounge/walk-in-lounge",
+      "publisher": "Kansai Airports",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-kix-shower",
+      "url": "https://www.kansai-airport.or.jp/en/service/relax/shower",
+      "publisher": "Kansai Airports",
+      "locator": "T1 2F international gate area JPY 800/15 min; NODOKA Aeroplaza 2F 24h JPY 1400/40 min",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-kix-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-kix-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-kix-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-kix-2"
+      ]
+    },
+    {
+      "subjectId": "svc-kix-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-kix-3"
+      ]
+    },
+    {
+      "subjectId": "svc-kix-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-kix-4"
+      ]
+    },
+    {
+      "subjectId": "svc-kix-t1-shower",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-kix-shower"
+      ]
+    },
+    {
+      "subjectId": "off-kix-t1-shower",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-kix-shower"
+      ]
+    },
+    {
+      "subjectId": "svc-kix-nodoka-shower",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-kix-shower"
+      ]
+    },
+    {
+      "subjectId": "off-kix-nodoka-shower",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-kix-shower"
+      ]
+    }
+  ],
+  "copyEn": {
+    "kix.wifi.v1": "Free Wi-Fi is available in passenger areas at KIX.",
+    "kix.rail.city": "Direct rail or metro link connects KIX to the city rail network.",
+    "kix.shower.v1": "Airside shower facilities are available at KIX; check eligibility and fee.",
+    "kix.lounge.v1": "Pay-per-use lounge access is available at KIX.",
+    "kix.shower.t1": "T1 2F airside international shower rooms (07:00-23:00); JPY 800 per 15 min.",
+    "kix.shower.nodoka": "KIX Airport Cafe Lounge NODOKA (Aeroplaza 2F landside, 24h); shower JPY 1,400 per 40 min."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "aeroplaza"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "aeroplaza"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "aeroplaza"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "aeroplaza"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}
