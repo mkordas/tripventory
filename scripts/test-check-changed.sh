@@ -207,6 +207,10 @@ else
   fail=1
 fi
 
+run_case "exact screenshot controller batch retains contract tests in CI only" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
+  $'docs/architecture/SCREENSHOT_REGISTRY.md\nscripts/pr-screenshots.py\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py' --ci-only --digest-already-passed
+
 run_case "screenshot contract test edit runs contract tests" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
