@@ -351,7 +351,11 @@ class HereNowIntegrationTest {
         assertEquals(200, response.statusCode(), response.body())
         val moment = json(response)["moment"]
         assertEquals("RECORDED", moment["status"].asString())
-        assertEquals(emptyList<String>(), stringArray(moment["sharedWithCircles"]))
+        // The wire codec may omit the DTO's default empty list. An explicit array
+        // must also be empty; malformed or nonempty recipients must fail this test.
+        val recipients = moment.path("sharedWithCircles")
+        assertTrue(recipients.isMissingNode || recipients.isArray)
+        assertEquals(emptyList<String>(), stringArray(recipients))
         assertFalse(sharingCircles.mayReachCircle(user, circle, io.tripventory.shared.livemoments.LiveMomentKind.AT_ATTRACTION, observed))
     }
 

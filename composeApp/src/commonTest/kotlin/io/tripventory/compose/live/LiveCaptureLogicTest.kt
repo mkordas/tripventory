@@ -267,7 +267,7 @@ class LiveCaptureLogicTest {
         }
         assertTrue(flightLiveWindowActions(flight.copy(departureZone = "Not/AZone", scheduledDepartureLocal = "2026-07-24"),
             summer, "Europe/Warsaw", browserClock).visible)
-        assertEquals(listOf("Not/AZone", "Europe/Warsaw"), browserCalls)
+        assertEquals(listOf<String?>("Not/AZone", "Europe/Warsaw"), browserCalls)
     }
 
     @Test
