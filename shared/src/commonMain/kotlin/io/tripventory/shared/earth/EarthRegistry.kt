@@ -228,7 +228,9 @@ object EarthRegistry {
                     now = now,
                 )
             }
-            .filterIsInstance<Pair<EarthImagerySource, EarthImageryDecision.Allowed>>()
+            .mapNotNull { (source, decision) ->
+                if (decision is EarthImageryDecision.Allowed) source to decision else null
+            }
             .sortedWith(
                 compareBy<Pair<EarthImagerySource, EarthImageryDecision.Allowed>> { it.second.descriptor.nativeMetersPerPixel }
                     .thenByDescending { it.second.descriptor.acquisitionInterval.orEmpty() }
