@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:screenshot-exact-reuse": {
+      "owner": "dot-E-screenshot-0648",
+      "expectedHead": "4367d07b0a23f1f6bb863f6b799a63aa6495747a",
+      "baseHead": "4367d07b0a23f1f6bb863f6b799a63aa6495747a",
+      "leaseUntil": "2026-12-25T05:53:06.655Z"
+    }
+  }
 }
