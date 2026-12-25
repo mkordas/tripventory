@@ -293,7 +293,7 @@ object ManualFlightPlanner {
     }
 
     /** Offsets under which [local] is a real wall-clock time in [zone]; two for a repeated hour, none for a skipped one. Larger offset (earlier instant) first. */
-    private fun validOffsets(local: LocalDateTime, zone: TimeZone): List<UtcOffset> {
+    fun validOffsets(local: LocalDateTime, zone: TimeZone): List<UtcOffset> {
         val guess = local.toInstant(UtcOffset.ZERO)
         return listOf(zone.offsetAt(guess - 1.days), zone.offsetAt(guess + 1.days)).distinct()
             .filter { local.toInstant(it).toLocalDateTime(zone) == local }

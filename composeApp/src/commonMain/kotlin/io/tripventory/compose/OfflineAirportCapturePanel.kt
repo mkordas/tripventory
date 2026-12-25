@@ -235,7 +235,7 @@ private fun AirportVisitForm(catalogue: AirportOfflineCatalogue, onSave: (Airpor
 }
 
 @Composable
-private fun LocalAirportPicker(
+internal fun LocalAirportPicker(
     label: String,
     selected: AirportSnapshotEntryDto?,
     onSelected: (AirportSnapshotEntryDto?) -> Unit,
@@ -243,6 +243,7 @@ private fun LocalAirportPicker(
     tag: String
 ) {
     val strings = LocalUiStrings.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     LaunchedEffect(query, selected) {
@@ -254,7 +255,7 @@ private fun LocalAirportPicker(
                 Text(label, style = MaterialTheme.typography.labelSmall)
                 Text(airportTitle(strings, selected), fontWeight = FontWeight.SemiBold)
             }
-            TextButton(onClick = { onSelected(null); query = "" }) { Text(strings.text(UiTextAviation.MF_CLEAR)) }
+            TextButton(onClick = { focus.clearFocus(force = true); onSelected(null); query = "" }) { Text(strings.text(UiTextAviation.MF_CLEAR)) }
         }
     } else {
         OutlinedTextField(
@@ -263,7 +264,7 @@ private fun LocalAirportPicker(
             placeholder = { Text(strings.text(UiTextAviation.MF_SEARCH_HINT)) }
         )
         results.forEach { airport ->
-            TextButton(onClick = { onSelected(airport) }, modifier = Modifier.fillMaxWidth().testTag("$tag-result-${airport.iataCode}")) {
+            TextButton(onClick = { focus.clearFocus(force = true); onSelected(airport) }, modifier = Modifier.fillMaxWidth().testTag("$tag-result-${airport.iataCode}")) {
                 Column(Modifier.fillMaxWidth()) {
                     Text(airportTitle(strings, airport), fontWeight = FontWeight.SemiBold)
                     Text(

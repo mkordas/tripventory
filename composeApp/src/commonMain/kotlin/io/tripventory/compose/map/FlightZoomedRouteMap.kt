@@ -1,6 +1,20 @@
 package io.tripventory.compose.map
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,29 +78,43 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val land = if (dark) Color(0xFF34465E) else Color(0xFFD7DEE8)
     val ocean = if (dark) Color(0xFF091321) else Color(0xFFEAF4FB)
     val palette = rememberFlightRoutePalette()
+    var globe by remember(map) { mutableStateOf(false) }
+    val globeLabel = LocalUiStrings.current.text(UiTextFlightJourney.VIEW_GLOBE) + " 3D"
+    if (globe) FlightRouteGlobe(map, description) { globe = false }
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val contentWidth = maxWidth
         val height = if (hero) 244.dp else (contentWidth * 0.62f).coerceIn(220.dp, 380.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { contentWidth.toPx() }.coerceAtLeast(1f)
         val heightPx = with(density) { height.toPx() }.coerceAtLeast(1f)
-        val viewport = remember(map, widthPx, heightPx) {
-            FlightRouteViewport.fit(map.airports.values.toList(), widthPx, heightPx)
-        }
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
+        val safeHeight = heightPx - with(density) { 42.dp.toPx() }
+        val fitted = remember(map, widthPx, safeHeight) {
+            FlightRouteViewport.fit(map.airports.values.toList(), widthPx, safeHeight)
+        }
+        var viewport by remember(fitted) { mutableStateOf(fitted) }
+        fun adjust(factor: Float, pan: Offset = Offset.Zero) {
+            viewport = viewport.adjusted(factor, pan, widthPx, heightPx, safeHeight)
+        }
+        val transform = rememberTransformableState { zoom, pan, _ -> adjust(zoom, pan) }
         val atlas = remember(allRings, widthPx) { buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, baseHeight) }
         val border = MaterialTheme.colorScheme.onSurfaceVariant
         Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(16.dp)).testTag("flight-detail-map")) {
-            Canvas(Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(ocean).semantics { contentDescription = description }) {
+            Canvas(Modifier.matchParentSize()
+                .background(Brush.verticalGradient(listOf(Color(0xFF112E49), ocean)))
+                .semantics { contentDescription = description }
+                .clickable(onClickLabel = globeLabel) { globe = true }
+                .transformable(transform, canPan = { viewport.zoom > fitted.zoom + .01f })) {
                 clipRect {
                     withTransform({
                         translate(viewport.translateX, viewport.translateY)
                         scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
+                            val terrain = Brush.verticalGradient(listOf(land, Color(0xFF345865), land))
                             atlas.rings.forEach {
-                                drawPath(it.path, land)
-                                drawPath(it.path, border.copy(alpha = 0.48f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
+                                drawPath(it.path, terrain)
+                                drawPath(it.path, border.copy(alpha = 0.34f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
                             drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
                             drawSingleFlightDirection(map, palette, 1f / viewport.zoom)
@@ -104,12 +132,13 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
             val labelWidth = 56.dp * fontScale
             val positions = with(density) {
                 flightEndpointLabelPositions(
-                    points.map { it.second }, widthPx, heightPx, labelWidth.toPx(),
+                    points.map { it.second }, widthPx, safeHeight, labelWidth.toPx(),
                     (32.dp * fontScale).toPx(), 8.dp.toPx()
                 )
             }
             positions.forEachIndexed { index, position ->
-                val iata = points[index].first
+                val (iata, point) = points[index]
+                if (point.x !in 0f..widthPx || point.y !in 0f..heightPx) return@forEachIndexed
                 Surface(
                     modifier = Modifier.offset(
                         x = with(density) { position.x.toDp() },
@@ -121,6 +150,17 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     Text(iata, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 }
             }
+            Surface(onClick = { globe = true },
+                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).testTag("flight-map-3d"),
+                shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f)) {
+                Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(TripventoryIcons.Public, globeLabel, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.primary)
+                    Text("3D", Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            FlightMapZoom("flight-map-zoom", onZoom = { adjust(it.toFloat()) }, reset = { viewport = fitted },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                canZoomOut = viewport.zoom > 1f, canZoomIn = viewport.zoom < 80f)
         }
     } }
 }

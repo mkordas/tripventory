@@ -335,7 +335,6 @@ object UiTextAviation {
     const val FLIGHTD_OVERRIDE_TRANSIT = "flightd.override_transit"
     const val FLIGHTD_OVERRIDE_AUTO = "flightd.override_auto"
     const val FLIGHTD_POTENTIAL_TITLE = "flightd.potential_title"
-    const val FLIGHTD_POTENTIAL_NOTE = "flightd.potential_note"
     const val FLIGHTD_POTENTIAL_UNAVAILABLE = "flightd.potential_unavailable"
     const val FLIGHTD_POTENTIAL_STALE = "flightd.potential_stale"
     const val FLIGHTD_POTENTIAL_NONE = "flightd.potential_none"

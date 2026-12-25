@@ -1,0 +1,223 @@
+package io.tripventory.compose
+
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.resources.readBundledResourceBytes
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.FlightPotentialBriefingDto
+import io.tripventory.shared.domain.FlightDistanceCalculator
+import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.flight.FlightRouteGeometry
+import kotlin.math.*
+import kotlinx.coroutines.sync.withLock
+
+internal fun routeMarks(
+    from: GeoCoordinate?, to: GeoCoordinate?, km: Double?, elevation: Int?, departureHour: Int?,
+    briefing: FlightPotentialBriefingDto? = null,
+): List<String> = buildList {
+    when {
+        km == null || km <= 0 -> Unit
+        km < 250 -> add("hop")
+        km < 1500 -> add("short")
+        km >= 12000 -> add("ultra")
+        km >= 4000 -> add("long")
+    }
+    val arc = if (from != null && to != null) FlightRouteGeometry.greatCircle(from, to, 0.25) else emptyList()
+    val unique = arc.size > 2
+    if (briefing != null) {
+        if (briefing.crossesEquator.state == "KNOWN" && briefing.crossesEquator.value == true) add("equator")
+        if (briefing.crossesDateLine.state == "KNOWN" && briefing.crossesDateLine.value == true) add("dateline")
+    } else if (unique && from != null && to != null) {
+        if (from.latitude * to.latitude < 0) add("equator")
+        if (abs(from.longitude - to.longitude) > 180 && max(abs(from.longitude), abs(to.longitude)) < 180) add("dateline")
+    }
+    if (unique && from != null && to != null) {
+        if (from.longitude * to.longitude < 0 && abs(from.longitude - to.longitude) < 180) add("meridian")
+        val north = arc.maxOf { it.latitude }
+        val south = arc.minOf { it.latitude }
+        fun crosses(line: Double) = south < line && north > line
+        if (crosses(66.56)) add("arctic")
+        if (crosses(-66.56)) add("antarctic")
+        if (crosses(23.44)) add("cancer")
+        if (crosses(-23.44)) add("capricorn")
+    }
+    if (elevation != null && elevation >= 2000) add("high")
+    if (elevation != null && elevation < 0) add("low")
+    when (departureHour) {
+        in 5..6 -> add("early")
+        in 0..4, in 22..23 -> add("night")
+        else -> Unit
+    }
+}
+
+/** Only unambiguous IATA or ICAO equipment codes from the saved segment. */
+internal fun aircraftMark(code: String?): String? = when (code?.trim()?.uppercase()) {
+    "747", "741", "742", "743", "744", "748", "74H", "74J", "74M", "74R", "74L", "B741", "B742", "B743", "B744", "B748", "B74S" -> "jumbo"
+    "380", "388", "A388" -> "super"
+    "787", "788", "789", "78X", "B788", "B789", "B78X" -> "dream"
+    "777", "772", "773", "77L", "77W", "77X", "B772", "B773", "B77L", "B77W" -> "triple"
+    "350", "359", "35K", "A359", "A35K" -> "mask"
+    "7M7", "7M8", "7M9", "7MJ", "B37M", "B38M", "B39M", "B3XM" -> "split"
+    "32N", "A20N" -> "neo"
+    "AT4", "AT5", "AT6", "AT7", "ATR", "AT43", "AT44", "AT45", "AT46", "AT72", "AT73", "AT75", "AT76" -> "atr"
+    "DH1", "DH2", "DH3", "DH4", "DH8", "DH8A", "DH8B", "DH8C", "DH8D" -> "dash"
+    "E70", "E75", "E90", "E95", "290", "295", "E170", "E75L", "E75S", "E190", "E195", "E290", "E295" -> "ejets"
+    "221", "223", "BCS1", "BCS3" -> "maple"
+    else -> null
+}
+
+internal fun segmentMarks(
+    flight: SavedFlightOption, traits: List<String>, specialApproach: Boolean,
+): List<String> = buildList {
+    aircraftMark(flight.aircraftTypeCode)?.let { add(it) }
+    if ("SHORT_RUNWAY" in traits) add("runway")
+    if ("UNUSUAL_SURFACE" in traits) add("surface")
+    if (specialApproach || "SPECIAL_APPROACH" in traits) add("approach")
+
+    // Compare local calendar dates, never infer an elapsed duration from them.
+    if (flight.isCoarseHistorical) return@buildList
+    val actual = !flight.dateOnly && (flight.status == "COMPLETED" || flight.status == "DIVERTED")
+    val departure = if (actual) flight.actualDepartureLocal else flight.scheduledDepartureLocal
+    val arrival = if (actual) flight.actualArrivalLocal else flight.scheduledArrivalLocal
+    fun day(value: String?) = value?.let { runCatching { kotlinx.datetime.LocalDate.parse(it.take(10)) }.getOrNull() }
+    val start = day(departure)
+    val end = day(arrival)
+    if (start?.toString()?.endsWith("-02-29") == true) add("leap")
+    if (start != null && end != null) {
+        if (end < start) add("yesterday")
+        if (end.year == start.year + 1 && start.monthNumber == 12 && end.monthNumber == 1) add("newyear")
+    }
+    if (!flight.dateOnly && end != null && arrival?.substringAfter('T', "")?.take(5) == "00:00") add("midnight")
+}
+
+@Composable
+internal fun FlightRouteMarks(
+    flight: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
+    briefing: FlightPotentialBriefingDto? = null,
+) {
+    val flown = flight.status == "COMPLETED" || flight.status == "DIVERTED"
+    val origin = airports[flight.originIata]
+    val destination = airports[if (flight.status == "DIVERTED") flight.actualDestinationIata else flight.destinationIata]
+    val from = GeoCoordinate.fromNullable(origin?.latitude, origin?.longitude)
+    val to = GeoCoordinate.fromNullable(destination?.latitude, destination?.longitude)
+    val km = if (briefing != null) briefing.distanceKilometers.value?.takeIf { briefing.distanceKilometers.state == "KNOWN" }
+        else if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null
+    val hour = (if (flown) flight.actualDepartureLocal else flight.scheduledDepartureLocal)
+        ?.substringAfter('T', "")?.take(2)?.toIntOrNull()
+    val marks = remember(from, to, km, destination, flight, briefing) {
+        val approach = briefing?.destinationSpecialApproach
+        routeMarks(from, to, km, destination?.elevationMeters, hour, briefing) +
+            segmentMarks(flight, destination?.aviationTraits.orEmpty(), approach?.state == "KNOWN" && !approach.value.isNullOrBlank())
+    }
+    if (km == null && marks.isEmpty()) return
+    if (flown) {
+        FlightDetailPanel(title = strings.text("flightd.after_landing")) {
+            RouteArtwork(flight.id, km, marks, strings, flown)
+        }
+    } else {
+        RouteArtwork(flight.id, km, marks, strings, flown)
+    }
+}
+
+private data class MarkPaths(val base: Path, val detail: Path, val silhouette: Boolean)
+
+private object FlightMarkArtwork {
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var cached: Map<String, MarkPaths>? = null
+
+    suspend fun load(): Map<String, MarkPaths> = lock.withLock {
+        cached?.let { return@withLock it }
+        val raw = readBundledResourceBytes("files/flight-marks.tsv").decodeToString()
+        raw.lineSequence().filter { it.isNotBlank() }.mapNotNull { row ->
+            // One malformed path must not prevent the rest of the sheet from rendering.
+            runCatching {
+                val fields = row.split('\t')
+                val (id, base, accent) = fields
+                val silhouette = fields.getOrNull(3) == "silhouette"
+                fun layer(data: String) = PathParser().parsePathString(data).toPath().apply {
+                    if (silhouette) fillType = PathFillType.EvenOdd
+                }
+                id to MarkPaths(layer(base), layer(accent), silhouette)
+            }.getOrNull()
+        }.toMap().also { cached = it }
+    }
+}
+
+@Composable
+private fun RouteArtwork(flightId: String, km: Double?, marks: List<String>, strings: UiStrings, flown: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    var info by remember(flightId) { mutableStateOf(false) }
+    if (km != null || marks.any { it in setOf("arctic", "antarctic", "meridian", "equator", "dateline", "cancer", "capricorn") }) {
+        Surface(onClick = { info = !info }, shape = MaterialTheme.shapes.medium,
+            color = colors.primary.copy(alpha = .08f), modifier = Modifier.fillMaxWidth().testTag("flight-briefing-distance")) {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(TripventoryIcons.Public, null, tint = colors.primary, modifier = Modifier.size(30.dp))
+                Text(km?.let { strings.decimal(it, decimals = 0) + " km" } ?: strings.text(UiTextAviation.FLIGHTD_BRIEFING_CROSSING_LABEL),
+                    Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                Icon(androidx.compose.material.icons.Icons.Filled.Info, strings.text("flightd.route_info"), tint = colors.primary)
+            }
+        }
+        if (info) Text(strings.text("flightd.route_info"), Modifier.testTag("flight-distance-info"),
+            style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    }
+    if (marks.isEmpty()) return
+    val paths by produceState<Map<String, MarkPaths>>(emptyMap()) {
+        value = cancellableRunCatching { FlightMarkArtwork.load() }.getOrDefault(emptyMap())
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = (maxWidth.value / (100 * LocalDensity.current.fontScale)).toInt().coerceIn(1, 4)
+        val markWidth = maxWidth / columns
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            marks.chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    group.forEach { id ->
+                        Column(Modifier.width(markWidth).testTag("flight-mark-$id"), horizontalAlignment = Alignment.CenterHorizontally) {
+                            val tint = if (flown) colors.primary else colors.onSurfaceVariant
+                            val accent = if (flown) colors.tertiary else colors.primary.copy(alpha = .72f)
+                            val artwork = paths[id]
+                            if (artwork == null) {
+                                Icon(TripventoryIcons.Flight, null, Modifier.size(64.dp).padding(16.dp), tint = tint)
+                            } else Canvas(Modifier.size(64.dp)) {
+                                val r = size.width / 2
+                                drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (flown) .28f else .10f), Color.Transparent)))
+                                drawCircle(tint.copy(alpha = .36f), r * .86f, style = Stroke(1.dp.toPx(),
+                                    pathEffect = if (flown) null else PathEffect.dashPathEffect(floatArrayOf(r*.15f,r*.10f))))
+                                val (base, detail) = artwork
+                                // Aircraft use a 64-unit filled silhouette with cutouts for windows and engine intakes.
+                                if (artwork.silhouette) {
+                                    translate(r * .27f, r * .27f) {
+                                        scale(r * 1.46f / 64, pivot = Offset.Zero) {
+                                            drawPath(base, tint)
+                                            drawPath(detail, if (flown) accent else colors.primary)
+                                        }
+                                    }
+                                } else translate(r*.47f, r*.47f) {
+                                    scale(r*1.06f/24, pivot = Offset.Zero) {
+                                        val pen = Stroke(1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                                        drawPath(base, tint, style = pen)
+                                        drawPath(detail, accent, style = pen)
+                                    }
+                                }
+                            }
+                            Text(strings.text("flightd.mark_$id"), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

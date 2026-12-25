@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    ["flight-marks-wide", "desktop"],
+    ["flight-marks-phone", "mobile"],
+    ["flight-after-wide", "desktop"],
+    ["flight-after-phone", "mobile"],
+    ["flight-map-globe", "desktop"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightRouteGlobe.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightRouteMarks.kt",
+    "composeApp/src/commonMain/composeResources/files/flight-marks.tsv"
+  ]
+}
