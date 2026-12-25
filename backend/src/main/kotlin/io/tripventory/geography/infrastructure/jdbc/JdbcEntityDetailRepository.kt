@@ -88,6 +88,8 @@ class JdbcEntityDetailRepository(
         val ambiguous = countrySides.map { it.id }.takeIf { it.size > 1 }.orEmpty().toSet()
         val cascade = ancestors.filter { it.id !in ambiguous }.map { EntityCascadeDto(it.id, it.entityType, it.name, it.id in collected) }
 
+        val countryAncestorIds = ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) }
+        val visibleCity = base.type == "CITY" && extras.isCuratedCity(id, base.canonicalName, countryAncestorIds)
         // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
         val rarity: CardRarity? = when (base.type) {
             "ATTRACTION" -> {
@@ -96,7 +98,7 @@ class JdbcEntityDetailRepository(
                     ?.let { CardRarity(it.tier, if (language.baseTag == "pl") PolishRarityEvidence.place(inputs, it.basis) else it.because) }
             }
             "TERRITORIAL_UNIT" -> extras.countryRarity(id, language.baseTag)
-            "CITY" -> extras.cityRarity(id, base.canonicalName, ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.map { UUID.fromString(it.id) }, language.baseTag)
+            "CITY" -> extras.cityRarity(id, base.canonicalName, countryAncestorIds, language.baseTag)
             "AIRPORT" -> extras.airportRarity(id, base.lifecycle, language.baseTag)
             else -> null
         }
@@ -114,6 +116,7 @@ class JdbcEntityDetailRepository(
             sightParents = links[SightLinkKind.PARENT].orEmpty(),
             sightParts = links[SightLinkKind.PART].orEmpty(),
             relatedSights = links[SightLinkKind.RELATED].orEmpty(),
+            visibleCity = visibleCity,
             id = id.toString(), entityType = base.type, name = base.name, lifecycleStatus = base.lifecycle,
             categoryCode = base.categoryCode, latitude = base.latitude, longitude = base.longitude,
             rarityTier = rarity?.tier?.name, rarityBecause = rarity?.because, rarityEstimated = rarity?.estimated == true,

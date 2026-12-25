@@ -77,6 +77,12 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals(401, get("/api/v1/sharing/circles").statusCode())
         assertEquals(401, delete("/api/v1/live/moments/${UUID.randomUUID()}").statusCode())
         assertEquals(401, delete("/api/v1/live/moments/${UUID.randomUUID()}", "wrong-issuer-token").statusCode())
+        val hereNowBody = """{"placeId":"${UUID.randomUUID()}","observedAt":"2026-12-24T12:00:00Z","deviceZone":"UTC","clientMutationId":"${UUID.randomUUID()}"}"""
+        val flightLiveBody = """{"state":"LANDED","observedAt":"2026-12-24T12:00:00Z","clientMutationId":"${UUID.randomUUID()}"}"""
+        assertEquals(401, post("/api/v1/live/here-now", hereNowBody).statusCode())
+        assertEquals(401, post("/api/v1/live/here-now", hereNowBody, bearerToken = "wrong-issuer-token").statusCode())
+        assertEquals(401, post("/api/v1/flights/${UUID.randomUUID()}/live-state", flightLiveBody).statusCode())
+        assertEquals(401, post("/api/v1/flights/${UUID.randomUUID()}/live-state", flightLiveBody, bearerToken = "wrong-issuer-token").statusCode())
 
         val wrongIssuer = get("/api/v1/flights", "wrong-issuer-token")
         assertEquals(401, wrongIssuer.statusCode())
@@ -102,6 +108,8 @@ class ProductionOidcSecurityIntegrationTest {
         assertEquals("[]", first.body())
         assertEquals("[]", second.body())
         assertEquals(404, delete("/api/v1/live/moments/${UUID.randomUUID()}", "user-a-token").statusCode())
+        assertEquals(404, post("/api/v1/live/here-now", hereNowBody, bearerToken = "user-a-token").statusCode())
+        assertEquals(404, post("/api/v1/flights/${UUID.randomUUID()}/live-state", flightLiveBody, bearerToken = "user-a-token").statusCode())
 
         val preflightAllowed = http.send(
             HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/flights/statistics"))

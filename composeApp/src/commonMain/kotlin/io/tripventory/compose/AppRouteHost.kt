@@ -644,6 +644,10 @@ internal fun AppRouteHost(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
+                            onFlightLiveUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
                     }

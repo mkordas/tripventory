@@ -1556,7 +1556,10 @@ echo 'OK capability-first and reservation reconciliation tests passed'
 
 # Exercise the owner-only mutation against throwaway Git refs (not GitHub).
 (
-  recovery="$tmp/closed-recovery"
+  # Exercise a symlinked temp directory even on Linux (macOS /var -> /private/var).
+  mkdir -p "$tmp/closed-recovery"
+  ln -s "$tmp/closed-recovery" "$tmp/recovery-link"
+  recovery="$tmp/recovery-link"
   mkdir -p "$recovery/bin" "$recovery/work/scripts" "$recovery/work/docs/implementation/status" "$recovery/work/docs/agent"
   recovery="$(cd "$recovery" && pwd -P)"
   git init -q --bare --initial-branch=main "$recovery/origin"
@@ -1580,7 +1583,7 @@ echo 'OK capability-first and reservation reconciliation tests passed'
   export RECOVERY_ROOT="$recovery" RECOVERY_HEAD="$head" RECOVERY_REAL_GIT="$(command -v git)"
   cat > "$recovery/bin/git" <<'GIT'
 #!/usr/bin/env bash
-if [[ "${1-}" == -C && "${2-}" == "$RECOVERY_ROOT/work" && "${3-}" == remote && "${4-}" == get-url ]]; then
+if [[ "${1-}" == -C && "${2-}" -ef "$RECOVERY_ROOT/work" && "${3-}" == remote && "${4-}" == get-url ]]; then
   [[ "$("$RECOVERY_REAL_GIT" -C "$2" config --get remote.origin.url)" == "$RECOVERY_ROOT/origin" ]] || exit 95
   printf '%s\n' 'https://github.com/mkordas/tripventory.git'
   exit

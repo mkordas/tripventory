@@ -25,6 +25,7 @@ object UiTextAviation {
     const val FLIGHT_SOURCE_PROVIDER = "flight.source_provider"
     const val FLIGHT_SOURCE_CSV_IMPORT = "flight.source_csv_import"
     const val FLIGHT_SOURCE_MANUAL_USER = "flight.source_manual_user"
+    const val FLIGHT_SOURCE_USER_LIVE_LANDED = "flight.source_user_live_landed"
     const val FLIGHT_DETAIL_CORRECTED_AT = "flight.detail_corrected_at"
     const val ACTUAL_DEPARTURE = "flight.actual_departure"
     const val ACTUAL_ARRIVAL = "flight.actual_arrival"

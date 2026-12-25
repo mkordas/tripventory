@@ -102,6 +102,7 @@ internal fun EntityCardRouteContent(
                 navigate(AppRoute.Explore())
             },
             onChanged = onChanged,
+            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
         )
     }
 }
