@@ -134,6 +134,26 @@ class AbuseLimitFilterRateLimitTest {
             ),
         )
 
+        // Malformed rightmost hop must stop traversal fail-closed rather than trusting a spoofed left hop.
+        assertEquals(
+            "10.0.0.1",
+            ClientAddressNormalizer.resolveClientIdentity(
+                remoteAddr = "10.0.0.1",
+                forwardedHeaders = Collections.enumeration(listOf("192.0.2.99, unknown")),
+                normalizedTrustedProxies = trusted,
+            ),
+        )
+
+        // Comma-flooded header stops within bounded segments and falls back safely.
+        assertEquals(
+            "10.0.0.1",
+            ClientAddressNormalizer.resolveClientIdentity(
+                remoteAddr = "10.0.0.1",
+                forwardedHeaders = Collections.enumeration(listOf("192.0.2.99" + ",".repeat(500))),
+                normalizedTrustedProxies = trusted,
+            ),
+        )
+
         // Missing remoteAddr fails closed to a conservative shared bucket instead of bypassing limits.
         assertEquals(
             ClientAddressNormalizer.UNKNOWN_CLIENT_IDENTITY,

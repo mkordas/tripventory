@@ -38,23 +38,24 @@ internal object ClientAddressNormalizer {
         if (headerValues.isEmpty()) return normalizedRemote
 
         // Scan from the rightmost header and rightmost hop so a client prepending many forged XFF entries
-        // cannot push the proxy-appended peer address beyond the bounded hop budget.
-        var inspectedHops = 0
+        // cannot push the proxy-appended peer address beyond the bounded hop budget. Only step leftward
+        // past verified trusted proxies; any malformed or unparseable hop stops traversal fail-closed.
+        var inspectedSegments = 0
         for (headerIndex in headerValues.lastIndex downTo 0) {
             val header = headerValues[headerIndex]
             var end = header.length
-            while (end > 0 && inspectedHops < MAX_XFF_HOPS) {
+            while (end > 0 && inspectedSegments < MAX_XFF_HOPS) {
                 val comma = header.lastIndexOf(',', end - 1)
                 val tokenStart = comma + 1
                 val tokenEnd = end
                 end = comma
+                inspectedSegments++
 
-                val trimmedToken = extractTrimmedBounded(header, tokenStart, tokenEnd) ?: continue
-                inspectedHops++
-                val candidate = parseIpLiteralOrNull(trimmedToken) ?: continue
+                val trimmedToken = extractTrimmedBounded(header, tokenStart, tokenEnd) ?: return normalizedRemote
+                val candidate = parseIpLiteralOrNull(trimmedToken) ?: return normalizedRemote
                 if (candidate !in normalizedTrustedProxies) return candidate
             }
-            if (inspectedHops >= MAX_XFF_HOPS) break
+            if (inspectedSegments >= MAX_XFF_HOPS) break
         }
         return normalizedRemote
     }
