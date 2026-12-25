@@ -116,6 +116,14 @@ interface TravelDataApi {
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     /** ETag-versioned offline snapshot of World Sets, Capitals, and core cities (`GET /api/v1/places/snapshot`, TV-261). */
     suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
+    suspend fun flightImportRows(
+        source: io.tripventory.compose.imports.ImportSourceKind,
+        batchId: String,
+        state: String?,
+        cursor: Int,
+        limit: Int,
+    ): io.tripventory.shared.api.CsvImportRowPageDto = throw UnsupportedOperationException("Import paging unavailable")
+
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -296,6 +304,22 @@ class KtorTravelDataApi(
         } catch (error: RedirectResponseException) {
             if (error.response.status == HttpStatusCode.NotModified) PlaceSnapshotFetch.NotModified else throw error
         }
+    }
+
+    override suspend fun flightImportRows(
+        source: io.tripventory.compose.imports.ImportSourceKind,
+        batchId: String,
+        state: String?,
+        cursor: Int,
+        limit: Int,
+    ): io.tripventory.shared.api.CsvImportRowPageDto = call { token ->
+        val kind = source.name.lowercase()
+        http.get("$baseUrl/api/v1/imports/flights/$kind/$batchId/rows") {
+            auth(token)
+            state?.let { parameter("state", it) }
+            parameter("cursor", cursor)
+            parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto = call { token ->

@@ -301,6 +301,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     fun `failed ICS revocation stays blocked after a row review returns old consent`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var confirmations = 0
+        var reviewState = "REQUIRES_REVIEW"
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/rows?*") { route ->
+            route.passengerPreview(false, reviewState)
+        }
         page.route("**/api/v1/imports/flights/ics/preview") { route -> route.passengerPreview(false, "REQUIRES_REVIEW") }
         page.route("**/api/v1/imports/flights/ics/passenger-batch/confirm-passenger") { route ->
             if (++confirmations == 2) route.problem("Passenger confirmation could not be revoked.")
@@ -308,7 +312,8 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }
         page.route("**/api/v1/imports/flights/ics/passenger-batch/review") { route ->
             // The failed revocation left the previous passenger flag in the server's preview.
-            route.passengerPreview(true, "SKIPPED")
+            reviewState = "SKIPPED"
+            route.passengerPreview(true, reviewState)
         }
 
         page.navigate("$webBaseUrl/#/flights")
