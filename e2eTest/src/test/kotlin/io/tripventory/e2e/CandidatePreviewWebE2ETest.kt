@@ -316,7 +316,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val search = page.locator("#explore-omni-search")
             // Use the Compose viewport for the pointer hit; a DOM auto-scroll can
             // shift the backing input behind the sticky filters after framing it.
-            search.scrollComposeInMainList(verticalInset = 140.0)
+            // Applying the score filter and replacing the results can reflow the list
+            // after its first stable frames. Keep the sticky-header clearance while it settles.
+            search.scrollComposeInMainList(verticalInset = 140.0, minimumStableMillis = 350L)
             search.clickComposeInMainList()
             page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
             page.keyboard().press("ControlOrMeta+A")
