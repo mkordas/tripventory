@@ -791,7 +791,10 @@ abstract class WebE2ESupport {
                 'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
                 'motion-settings-toggle', 'motion-keyboard', 'flight-airport-tools-focused',
                 'record-airport-north-focused', 'record-airport-south-focused',
-                'record-observed-highest-focused', 'record-observed-lowest-focused'
+                'record-observed-highest-focused', 'record-observed-lowest-focused',
+                'record-place-north-focused', 'record-place-south-focused',
+                'record-place-highest-focused', 'origin-airport-field', 'destination-airport-field',
+                'personal-records-data-settled', 'personal-records-data-loading'
             ]);
             const knownFamilies = [
                 'explore-filter-status', 'explore-filter-category', 'explore-filter-rarity',
@@ -814,20 +817,28 @@ abstract class WebE2ESupport {
             }
             const findMarked = '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]';
             const selected = [];
+            const recordFocus = [];
+            const recordState = [];
             const walker = root => document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
             const stack = [walker(document)];
             let visited = 0;
-            while (stack.length && selected.length < 12 && visited < 2048) {
+            while (stack.length && visited < 2048) {
                 const node = stack[stack.length - 1].nextNode();
                 if (!node) { stack.pop(); continue; }
                 visited++;
-                if (node.matches(findMarked)) {
+                if (knownIds.has(node.id) && node.id.endsWith('-focused') && recordFocus.length < 12) {
+                    recordFocus.push(describe(node));
+                }
+                if (node.id === 'personal-records-data-settled' || node.id === 'personal-records-data-loading') {
+                    if (recordState.length < 2) recordState.push(node.id);
+                }
+                if (selected.length < 12 && node.matches(findMarked)) {
                     const control = describe(node);
                     if (control.id !== null) selected.push(control);
                 }
                 if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
             }
-            return JSON.stringify({ focus: describe(focus), selected });
+            return JSON.stringify({ focus: describe(focus), selected, recordFocus, recordState });
         }
         """.trimIndent(),
     ) as String

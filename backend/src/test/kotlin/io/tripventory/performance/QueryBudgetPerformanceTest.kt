@@ -121,7 +121,18 @@ class QueryBudgetPerformanceTest {
         report("overview.era.p95", era)
         val overviewP95 = mapOf("all time" to p95(allTime), "year" to p95(year), "era" to p95(era))
         val overviewP50 = mapOf("all time" to percentile(allTime, 0.50), "year" to percentile(year, 0.50), "era" to percentile(era, 0.50))
-        assertLatencyBudget(overviewP95.values.all { it < 50.0 }, "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50")
+        val withinBudget = overviewP95.values.all { it < 50.0 }
+        val message = "Overview p95 (ms) $overviewP95; p50 (ms) $overviewP50"
+        withOverviewFailureDiagnostics(
+            withinBudget = withinBudget,
+            pairedBenchmark = System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true",
+            diagnose = {
+                reportOverviewFailurePhases { shape, observer ->
+                    overview.stats(userId, "UTC", shape.year, "en", through = shape.through, phaseObserver = observer)
+                }
+            },
+            assertBudget = { assertLatencyBudget(withinBudget, message) },
+        )
     }
 
     @Test
