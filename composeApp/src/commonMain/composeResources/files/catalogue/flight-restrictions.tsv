@@ -61,8 +61,8 @@ from	through	scope	regions	effect	source
 2021-06-05	-	BY	EU	partial	EU-2021-907
 2023-08-07	2023-09-03	ALL	NE	avoid	Niger-closure
 2023-09-24	2024-08-06	FR	NE	avoid	Niger-France
-2025-04-24	?	IN	PK	selective	India-Pakistan
-2025-04-30	?	PK	IN	selective	India-Pakistan
+2025-04-24	-	IN	PK,HIMALAYA	avoid	India-Pakistan
+2025-04-30	-	PK	IN,HIMALAYA	avoid	India-Pakistan
 2021-08-16	?	ALL	AF	partial	Kabul-ATC-disruption
 2023-04-15	?	ALL	SD	partial	Sudan-closure
 2024-04-13	2024-04-14	ALL	JO,IL,IQ	partial	overnight-closures

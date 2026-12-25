@@ -24,7 +24,9 @@ private fun GeoCoordinate.vector(): Vector {
     return Vector(cos(a) * cos(b), cos(a) * sin(b), sin(a))
 }
 
-internal data class Airspace(val centre: GeoCoordinate, val coreKm: Double, val radiusKm: Double)
+internal data class Airspace(
+    val centre: GeoCoordinate, val coreKm: Double, val radiusKm: Double, val longBypass: Boolean = false
+)
 
 // Both kinds of edge are h + u cos(t) + v sin(t), with t in [0, sweep].
 private class Arc(val h: Vector, val u: Vector, val v: Vector, val sweep: Double, val rim: Int? = null) {
@@ -32,6 +34,10 @@ private class Arc(val h: Vector, val u: Vector, val v: Vector, val sweep: Double
     fun at(t: Double) = h + u * cos(t) + v * sin(t)
     fun heading(t: Double) = (v * cos(t) + u * -sin(t)).unit()
     fun reverse() = Arc(h, at(sweep) + h * -1.0, heading(sweep) * -u.length(), sweep, rim)
+
+    // Integral of (eastward heading × cos latitude) over the arc, i.e. ∫(x dy − y dx).
+    // This stays continuous across the date line and goes to zero at the pole.
+    fun eastward() = h.cross(at(sweep) + at(0.0) * -1.0).z + u.cross(v).z * sweep
 
     fun enters(cap: Cap): Boolean {
         val x = u.dot(cap.c)
@@ -61,8 +67,6 @@ private fun line(a: Vector, b: Vector): Arc? {
 
 private class Node(val point: Vector) {
     val edges = mutableListOf<Edge>()
-    var cost = Double.POSITIVE_INFINITY
-    var previous: Edge? = null
     fun connect(other: Node, arc: Arc) {
         edges.add(Edge(this, other, arc))
         other.edges.add(Edge(other, this, arc.reverse()))
@@ -72,6 +76,7 @@ private class Node(val point: Vector) {
 private class Edge(val from: Node, val to: Node, val arc: Arc)
 
 private class Cap(space: Airspace) {
+    val longBypass = space.longBypass
     val c = space.centre.vector()
     val sinR = sin(space.radiusKm / EARTH_KM)
     val cosR = cos(space.radiusKm / EARTH_KM)
@@ -125,24 +130,26 @@ private fun connectTangents(a: Cap, b: Cap, caps: List<Cap>) {
     }
 }
 
-private fun shortest(start: Node, end: Node, limit: Double): List<Arc>? {
-    start.cost = 0.0
+private fun shortest(start: Node, end: Node, limit: Double, wind: Double = 0.0): List<Arc>? {
+    val costs = mutableMapOf(start to 0.0)
+    val previous = mutableMapOf<Node, Edge>()
     val frontier = linkedSetOf(start)
     while (frontier.isNotEmpty()) {
-        val node = frontier.minBy { it.cost }
+        val node = frontier.minBy(costs::getValue)
         frontier.remove(node)
         if (node == end) break
         for (edge in node.edges) {
-            val cost = node.cost + edge.arc.length
-            if (cost < edge.to.cost && cost <= limit) {
-                edge.to.previous = edge
-                edge.to.cost = cost
+            val bias = if (wind == 0.0) 0.0 else wind * edge.arc.eastward()
+            val cost = costs.getValue(node) + edge.arc.length - bias
+            if (cost < (costs[edge.to] ?: Double.POSITIVE_INFINITY) && cost <= limit) {
+                previous[edge.to] = edge
+                costs[edge.to] = cost
                 frontier.add(edge.to)
             }
         }
     }
-    if (end.previous == null) return null
-    return generateSequence(end.previous) { it.from.previous }.map { it.arc }.toList().asReversed()
+    if (previous[end] == null) return null
+    return generateSequence(previous[end]) { previous[it.from] }.map { it.arc }.toList().asReversed()
 }
 
 private fun List<Arc>.valid(): Boolean {
@@ -176,7 +183,8 @@ private fun List<Arc>.valid(): Boolean {
 
 /** Null preserves the existing great circle. All costs and intervals are in radians. */
 internal fun sphericalDetour(
-    origin: GeoCoordinate, destination: GeoCoordinate, active: List<Airspace>, uncertain: List<Airspace>
+    origin: GeoCoordinate, destination: GeoCoordinate, active: List<Airspace>, uncertain: List<Airspace>,
+    wind: Double = 0.0
 ): List<GeoCoordinate>? {
     val a = origin.vector()
     val b = destination.vector()
@@ -191,7 +199,9 @@ internal fun sphericalDetour(
         covered = max(covered, end)
     }
     if (evidence <= EPS) return null
-    val limit = direct.length + min(evidence, direct.length / 2)
+    // A long barrier can require backtracking even for a relatively short crossing.
+    val longBypass = obstacles.any { it.longBypass && direct.coreInterval(it) != null }
+    val limit = direct.length + min(if (longBypass) 2 * evidence else evidence, direct.length / 2)
     // Triangle inequality excludes distant caps from every path within the budget.
     val caps = obstacles.filter { cap ->
         fun distance(p: Vector) = acos(p.dot(cap.c).coerceIn(-1.0, 1.0))
@@ -203,8 +213,20 @@ internal fun sphericalDetour(
     val objects = caps + start + end
     for (i in caps.indices) for (j in i + 1 until objects.size) connectTangents(objects[i], objects[j], caps)
     caps.forEachIndexed { index, cap -> cap.connectRim(index, caps) }
-    val path = shortest(start.contacts.single(), end.contacts.single(), limit) ?: return null
-    if (!path.valid() || uncertain.map(::Cap).any { cap -> path.any { it.enters(cap) } }) return null
+    val source = start.contacts.single()
+    val target = end.contacts.single()
+    val baseline = shortest(source, target, limit) ?: return null
+    val veto = uncertain.map(::Cap)
+    fun List<Arc>.clear() = valid() && veto.none { cap -> any { it.enters(cap) } }
+    if (!baseline.clear()) return null
+    // Only switch between genuinely different corridors when their lengths are close.
+    val path = if (wind == 0.0) baseline else {
+        val polar = Cap(Airspace(GeoCoordinate(90.0, 0.0), 0.0, 15 * DEG * EARTH_KM))
+        shortest(source, target, Double.POSITIVE_INFINITY, wind)?.takeIf {
+            it.any { arc -> arc.enters(polar) } != baseline.any { arc -> arc.enters(polar) } &&
+                it.sumOf(Arc::length) <= min(limit, baseline.sumOf(Arc::length) * 1.06) && it.clear()
+        } ?: baseline
+    }
     return buildList {
         add(origin)
         for (arc in path) {

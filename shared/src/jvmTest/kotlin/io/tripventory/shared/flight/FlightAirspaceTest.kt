@@ -14,6 +14,9 @@ class FlightAirspaceTest {
         files.resolve("flight-restrictions.tsv").readText()
     )
     private val airports = mapOf(
+        "VNO" to GeoCoordinate(54.63, 25.29), "RMO" to GeoCoordinate(46.93, 28.93),
+        "KHI" to GeoCoordinate(24.91, 67.16), "LHE" to GeoCoordinate(31.52, 74.4),
+        "KUL" to GeoCoordinate(2.745, 101.71),
         "WAW" to GeoCoordinate(52.17, 20.97), "HND" to GeoCoordinate(35.55, 139.78),
         "HEL" to GeoCoordinate(60.32, 24.96), "LHR" to GeoCoordinate(51.47, -0.45),
         "PEK" to GeoCoordinate(40.08, 116.6), "JFK" to GeoCoordinate(40.64, -73.78),
@@ -48,25 +51,84 @@ class FlightAirspaceTest {
     }
 
     @Test fun bothSidesOfRussiaAndAntimeridian() {
-        fun checkRoute(a: String, b: String, code: String, expectedKm: Double): List<GeoCoordinate> {
+        fun checkRoute(a: String, b: String, code: String, expectedKm: Double, symmetric: Boolean = true): List<GeoCoordinate> {
             val segments = routes(flight(a, b, code)).single().segments
             val points = segments.flatten()
             assertEquals(airports[a], points.first())
             assertEquals(airports[b], points.last())
             assertEquals(expectedKm, points.zipWithNext(::greatCircleKm).sum(), 2.0)
             for (piece in segments) assertTrue(piece.zipWithNext().all { (x,y) -> abs(x.longitude - y.longitude) <= 180 })
-            assertEquals(points.asReversed(), routes(flight(b, a, code)).single().segments.flatten())
+            if (symmetric) assertEquals(points.asReversed(), routes(flight(b, a, code)).single().segments.flatten())
             return points
         }
-        assertTrue(checkRoute("HEL", "HND", "AY", 10830.0).any { it.latitude > 85 })
-        assertTrue(checkRoute("WAW", "HND", "LO", 10425.0).none { it.latitude > 53 })
+        assertTrue(checkRoute("HND", "HEL", "AY", 10830.0, symmetric = false).any { it.latitude > 85 })
+        assertTrue(checkRoute("WAW", "HND", "LO", 10423.0).none { it.latitude > 53 })
         checkRoute("JFK", "HND", "AA", 10960.0)
         checkRoute("WAW", "BKK", "LO", 8637.0)
-        checkRoute("WAW", "TBS", "LO", 2457.0)
+        checkRoute("WAW", "TBS", "LO", 2455.0)
         checkRoute("LHR", "DEL", "BA", 6885.0)
-        checkRoute("HEL", "DEL", "AY", 6612.0)
+        checkRoute("HEL", "DEL", "AY", 6611.0)
         checkRoute("CDG", "PVG", "AF", 10172.0)
         checkRoute("FRA", "ICN", "LH", 9754.0)
+    }
+
+    @Test fun prevailingWindsOnlyBreakCloseCorridorChoices() {
+        for ((airport, code) in listOf("HEL" to "AY", "LHR" to "BA")) {
+            val east = flight(airport, "HND", code)
+            val west = flight("HND", airport, code)
+            val pair = routes(east, west, east)
+            assertEquals(2, pair.size)
+            val outbound = pair.single { it.flightCount == 2 }.segments.flatten()
+            val inbound = pair.single { it.flightCount == 1 }.segments.flatten()
+            assertTrue(outbound.any { it.longitude in 35.0..55.0 && it.latitude < 45 })
+            assertTrue(inbound.any { it.latitude > 85 })
+            assertEquals(pair.toSet(), routes(west, east, east).toSet())
+            val old = LocalDate(2021, 3, 1)
+            assertEquals(2, routes(east.copy(departureDate = old), west.copy(departureDate = old)).single().flightCount)
+        }
+        val warsaw = routes(flight("WAW", "HND", "LO"), flight("HND", "WAW", "LOT")).single()
+        assertEquals(2, warsaw.flightCount)
+        assertTrue(warsaw.segments.flatten().none { it.latitude > 53 })
+    }
+
+    @Test fun nearbyAirportsAndLongDetoursStayOutsideRestrictedEnvelopes() {
+        for (input in listOf(
+            flight("HEL", "TBS", "AY"), flight("HEL", "BKK", "AY"), flight("HEL", "DXB", "AY"),
+            flight("VNO", "DEL", "LO"), flight("VNO", "HND", "LO"), flight("RMO", "LHR", "BA")
+        )) {
+            val dated = input.copy(departureDate = LocalDate(2025, 5, 10))
+            val path = routes(dated).single().segments.flatten()
+            val direct = greatCircleKm(path.first(), path.last())
+            assertTrue(path.zipWithNext(::greatCircleKm).sum() <= direct * 1.5)
+            assertClear(dated, path)
+        }
+    }
+
+    private fun assertClear(input: FlightRouteInput, path: List<GeoCoordinate>) {
+        val policy = model.profile(input)
+        files.resolve("flight-airspace.tsv").readLines().drop(1).forEach { line ->
+            val row = line.split('\t')
+            if (row[0] in policy.active || row[0] in policy.guard) {
+                val centre = GeoCoordinate(row[2].toDouble(), row[3].toDouble())
+                assertTrue(path.all { greatCircleKm(it, centre) >= row[5].toDouble() - 0.01 }, "$input enters ${row[1]}")
+            }
+        }
+    }
+
+    @Test fun bilateralClosuresChangeOnlyAffectedOperatorsOnTheirRespectiveDates() {
+        fun check(input: FlightRouteInput, region: String, day: Int) {
+            val before = input.copy(departureDate = LocalDate(2025, 4, day - 1))
+            val after = input.copy(departureDate = LocalDate(2025, 4, day))
+            assertFalse(region in model.profile(before).active)
+            assertTrue(region in model.profile(after).active)
+            for (code in listOf("CA", null)) assertFalse(region in model.profile(after.copy(operatorCode = code)).active)
+            val path = routes(after).single().segments.flatten()
+            assertNotEquals(routes(before).single().segments.flatten(), path)
+            assertClear(after, path)
+        }
+        check(flight("LHR", "DEL", "AIC"), "PK", 24)
+        check(flight("KHI", "BKK", "PK"), "IN", 30)
+        check(flight("LHE", "KUL", "PIA"), "IN", 30)
     }
 
     @Test fun unaffectedRoutes() {

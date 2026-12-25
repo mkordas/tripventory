@@ -153,22 +153,25 @@ object FlightRouteMapBuilder {
             val destination = (if (flight.status == "DIVERTED") flight.actualDestinationIata ?: flight.destinationIata else flight.destinationIata)
                 .trim().uppercase()
             if (origin == destination) continue
-            if (coordinateOf(origin) == null || coordinateOf(destination) == null) {
+            val from = coordinateOf(origin)
+            val to = coordinateOf(destination)
+            if (from == null || to == null) {
                 unplottable++
                 continue
             }
             // Predict once per policy and pair. Merge identical paths even across eras and operators.
             val key = Key(minOf(origin, destination), maxOf(origin, destination), style)
-            val profile = airspace?.profile(flight) ?: FlightAirspace.Profile()
+            val profile = airspace?.profile(flight, from, to, origin != key.a) ?: FlightAirspace.Profile()
             val lookup = key to profile
             if (lookup !in predictions) {
-                predictions[lookup] = airspace?.predict(coordinateOf(key.a)!!, coordinateOf(key.b)!!, profile)
+                predictions[lookup] = if (origin == key.a) airspace?.predict(from, to, profile)
+                    else airspace?.predict(to, from, profile)
             }
             val path = predictions[lookup]
             val id = key to path
             val old = routes[id]
             routes[id] = if (old != null) old.copy(flightCount = old.flightCount + 1) else {
-                val segments = if (path == null) FlightRouteGeometry.segments(coordinateOf(origin)!!, coordinateOf(destination)!!)
+                val segments = if (path == null) FlightRouteGeometry.segments(from, to)
                     else FlightRouteGeometry.split(if (origin == key.a) path else path.asReversed())
                 FlightRoute(origin, destination, style, 1, segments)
             }

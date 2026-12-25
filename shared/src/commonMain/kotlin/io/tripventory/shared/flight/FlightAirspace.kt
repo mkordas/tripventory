@@ -21,8 +21,18 @@ class FlightAirspace private constructor(
     internal data class Profile(
         val active: Set<String> = emptySet(),
         val guard: Set<String> = emptySet(),
-        val uncertain: Set<String> = emptySet()
+        val uncertain: Set<String> = emptySet(),
+        val wind: Double = 0.0
     )
+
+    // The graph uses canonical endpoint order. Reverse the wind for a reversed traversal.
+    internal fun profile(input: FlightRouteInput, a: GeoCoordinate, b: GeoCoordinate, reversed: Boolean): Profile {
+        val policy = profile(input)
+        fun GeoCoordinate.europe() = latitude in 35.0..72.0 && longitude in -15.0..35.0
+        fun GeoCoordinate.northeastAsia() = latitude in 30.0..46.0 && longitude in 125.0..146.0
+        if ("RU" !in policy.active || !(a.europe() && b.northeastAsia() || b.europe() && a.northeastAsia())) return policy
+        return policy.copy(wind = if (reversed) -0.10 else 0.10)
+    }
 
     internal fun profile(input: FlightRouteInput): Profile {
         val date = input.departureDate ?: return Profile()
@@ -53,7 +63,7 @@ class FlightAirspace private constructor(
         if (profile.active.isEmpty()) return null
         val active = profile.active.flatMap(regions::getValue)
         val guard = profile.guard.flatMap(regions::getValue).map { it.copy(coreKm = 0.0) }
-        return sphericalDetour(a, b, active + guard, profile.uncertain.flatMap(regions::getValue))
+        return sphericalDetour(a, b, active + guard, profile.uncertain.flatMap(regions::getValue), profile.wind)
     }
 
     private val firstRussianRestriction = operators.values.mapNotNull { it.avoidsRussiaFrom }.min()
@@ -66,7 +76,7 @@ class FlightAirspace private constructor(
                 val core = it[4].toDouble()
                 val radius = it[5].toDouble()
                 require(radius in 1.0..9000.0 && core >= 0 && core < radius)
-                Airspace(centre, core, radius)
+                Airspace(centre, core, radius, longBypass = it[0] in setOf("RU", "PK", "IN"))
             }
             val operators = mutableMapOf<String, Operator>()
             for ((day, scope, codes) in rows(carriers)) {
