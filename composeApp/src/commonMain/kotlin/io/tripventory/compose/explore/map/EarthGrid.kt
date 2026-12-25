@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore.map
 
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -11,7 +12,10 @@ import kotlin.math.pow
  *
  * Coordinates are in EPSG:3857 metres. Regional matrices may clip the standard global
  * rows and columns, but their origin, resolution and tile geometry must remain compatible
- * with the camera's Web Mercator projection.
+ * with the camera's Web Mercator projection. [TileKey] contains this matrix's coordinates,
+ * not a complete cache identity: a caller must also retain [id] and the provider/layer/
+ * edition tuple. In particular, slippy-map parent addresses are not inferred for a 512px
+ * or regional matrix.
  */
 internal data class EarthGrid(
     val id: String,
@@ -27,22 +31,19 @@ internal data class EarthGrid(
     val resolution: Double,
     val tileSizePx: Int,
 ) {
+    // Constructor and data-class copy obey the same compatibility gate as fromWmts.
     init {
-        require(id.isNotBlank())
-        require(level in OSM_MIN_TILE_ZOOM..OSM_MAX_TILE_ZOOM)
-        require(matrixWidth > 0 && matrixHeight > 0)
-        require(minColumn in 0 until matrixWidth)
-        require(maxColumn in minColumn until matrixWidth)
-        require(minRow in 0 until matrixHeight)
-        require(maxRow in minRow until matrixHeight)
-        require(originX.isFinite() && originY.isFinite())
-        require(resolution.isFinite() && resolution > 0.0)
-        require(tileSizePx > 0)
+        require(isCompatible(id, level, matrixWidth, matrixHeight, minColumn, maxColumn,
+            minRow, maxRow, originX, originY, resolution, tileSizePx)) {
+            "Incompatible Web-Mercator tile matrix"
+        }
     }
 
+    private val standardPixels = STANDARD_TILE_PX.toLong() * (1 shl level)
+    private val canonicalLastIndex = (standardPixels + tileSizePx - 1L) / tileSizePx - 1L
     private val global: Boolean =
-        matrixWidth.toLong() * tileSizePx == STANDARD_TILE_PX.toLong() * (1 shl level) &&
-            matrixHeight.toLong() * tileSizePx == STANDARD_TILE_PX.toLong() * (1 shl level) &&
+        matrixWidth.toLong() * tileSizePx == standardPixels &&
+            matrixHeight.toLong() * tileSizePx == standardPixels &&
             minColumn == 0 && maxColumn == matrixWidth - 1 &&
             minRow == 0 && maxRow == matrixHeight - 1
 
@@ -51,32 +52,44 @@ internal data class EarthGrid(
 
         val x = projectedX(point.lon)
         val y = projectedY(point.lat)
-        var column = floor((x - originX) / tileSpan).toInt()
-        var row = floor((originY - y) / tileSpan).toInt()
+        var column = floor((x - originX) / tileSpan).toLong()
+        var row = floor((originY - y) / tileSpan).toLong()
+
+        // Exact world edges must survive accepted origin/resolution rounding. A
+        // partial matrix still has to contain the resulting canonical index; do
+        // not clamp an out-of-region point to its local first/last row or column.
+        if (point.lat >= Geodesic.MAX_MERCATOR_LAT) row = 0L
+        if (point.lat <= -Geodesic.MAX_MERCATOR_LAT) row = canonicalLastIndex
+        if (point.lon == -180.0) column = 0L
+        if (point.lon == 180.0) column = if (global) 0L else canonicalLastIndex
 
         if (global) {
-            column = ((column % matrixWidth) + matrixWidth) % matrixWidth
-            row = row.coerceIn(0, matrixHeight - 1)
+            column = wrapColumn(column).toLong()
+            row = row.coerceIn(0L, matrixHeight.toLong() - 1L)
         } else {
-            if (column !in minColumn..maxColumn || row !in minRow..maxRow) return null
+            if (column !in minColumn.toLong()..maxColumn.toLong() ||
+                row !in minRow.toLong()..maxRow.toLong()
+            ) return null
         }
-        return TileKey(level, column, row)
+        return TileKey(level, column.toInt(), row.toInt())
     }
 
     fun visibleTiles(
         camera: MapCameraState,
         maxTiles: Int = MAX_VISIBLE_TILES,
     ): List<PlacedTile> {
-        if (camera.integerZoom != level || maxTiles <= 0) return emptyList()
+        val limit = maxTiles.coerceAtMost(MAX_VISIBLE_TILES)
+        if (camera.integerZoom != level || limit <= 0) return emptyList()
 
         val viewport = camera.viewportSize
         if (viewport.width <= 0 || viewport.height <= 0) return emptyList()
 
         val worldSize = camera.worldSizePx
-        if (worldSize <= 0.0) return emptyList()
+        if (!worldSize.isFinite() || worldSize <= 0.0) return emptyList()
 
         val metersPerPixel = WEB_MERCATOR_EXTENT_M * 2.0 / worldSize
         val tileScreenSize = tileSpan / metersPerPixel
+        if (!tileScreenSize.isFinite() || tileScreenSize <= 0.0) return emptyList()
         val centerX = projectedX(camera.center.lon)
         val centerY = projectedY(camera.center.lat)
         val west = centerX - viewport.width * 0.5 * metersPerPixel
@@ -84,47 +97,62 @@ internal data class EarthGrid(
         val north = centerY + viewport.height * 0.5 * metersPerPixel
         val south = centerY - viewport.height * 0.5 * metersPerPixel
 
-        var firstColumn = floor((west - originX) / tileSpan).toInt()
-        var lastColumn = (ceil((east - originX) / tileSpan).toInt() - 1)
-        val firstRow = floor((originY - north) / tileSpan).toInt().coerceAtLeast(minRow)
-        val lastRow = (ceil((originY - south) / tileSpan).toInt() - 1).coerceAtMost(maxRow)
+        // Unwrapped columns may exceed Int bounds for a very wide viewport. The
+        // bounded matrix address is converted to Int only after wrapping/clipping.
+        var firstColumn = floor((west - originX) / tileSpan).toLong()
+        var lastColumn = ceil((east - originX) / tileSpan).toLong() - 1L
+        val firstRow = floor((originY - north) / tileSpan).toLong().coerceAtLeast(minRow.toLong())
+        val lastRow = (ceil((originY - south) / tileSpan).toLong() - 1L).coerceAtMost(maxRow.toLong())
 
         if (!global) {
-            firstColumn = firstColumn.coerceAtLeast(minColumn)
-            lastColumn = lastColumn.coerceAtMost(maxColumn)
+            firstColumn = firstColumn.coerceAtLeast(minColumn.toLong())
+            lastColumn = lastColumn.coerceAtMost(maxColumn.toLong())
         }
         if (firstColumn > lastColumn || firstRow > lastRow) return emptyList()
+
+        val columns = lastColumn - firstColumn + 1L
+        val rows = lastRow - firstRow + 1L
+        // Preserve row-major placement for viewports already within budget.
+        // For larger ones, no tile outside the nearest 'limit' columns (or rows)
+        // can be among the nearest 'limit' positions: keeping that same row
+        // (column) supplies at least 'limit' equally close or closer candidates.
+        // This bounds allocation/work to limit², including tiny tiles and repeated worlds.
+        val fits = columns <= limit.toLong() && rows <= limit.toLong() / columns
+        val visibleColumns: Iterable<Long> = if (fits) firstColumn..lastColumn else
+            nearestIndices(firstColumn, lastColumn, (centerX - originX) / tileSpan - 0.5, limit)
+        val visibleRows: Iterable<Long> = if (fits) firstRow..lastRow else
+            nearestIndices(firstRow, lastRow, (originY - centerY) / tileSpan - 0.5, limit)
 
         val originScreenX = (originX - centerX) / metersPerPixel + viewport.width * 0.5
         val originScreenY = (centerY - originY) / metersPerPixel + viewport.height * 0.5
         val result = ArrayList<PlacedTile>()
-        for (row in firstRow..lastRow) {
-            for (column in firstColumn..lastColumn) {
-                val wrappedColumn = if (global) {
-                    ((column % matrixWidth) + matrixWidth) % matrixWidth
-                } else {
-                    column
-                }
+        for (row in visibleRows) {
+            for (column in visibleColumns) {
+                val wrappedColumn = if (global) wrapColumn(column) else column.toInt()
                 result += PlacedTile(
-                    key = TileKey(level, wrappedColumn, row),
+                    key = TileKey(level, wrappedColumn, row.toInt()),
                     left = originScreenX + column * tileScreenSize,
                     top = originScreenY + row * tileScreenSize,
                     sizePx = tileScreenSize,
                 )
             }
         }
-        if (result.size > maxTiles) {
+        if (!fits) {
             val mx = viewport.width * 0.5
             val my = viewport.height * 0.5
-            result.sortBy { tile ->
+            // Explicit row/column tie-break matches the original row-major ordering.
+            result.sortWith(compareBy<PlacedTile> { tile ->
                 val dx = tile.left + tile.sizePx / 2.0 - mx
                 val dy = tile.top + tile.sizePx / 2.0 - my
                 dx * dx + dy * dy
-            }
-            return result.subList(0, maxTiles).toList()
+            }.thenBy { it.top }.thenBy { it.left })
+            return result.take(limit)
         }
         return result
     }
+
+    private fun wrapColumn(column: Long): Int =
+        (((column % matrixWidth.toLong()) + matrixWidth) % matrixWidth).toInt()
 
     private val tileSpan: Double
         get() = resolution * tileSizePx
@@ -141,6 +169,39 @@ internal data class EarthGrid(
         private const val ORIGIN_TOLERANCE_M: Double = 1e-5
         private const val RESOLUTION_TOLERANCE: Double = 1e-9
 
+        private fun isCompatible(
+            id: String,
+            level: Int,
+            matrixWidth: Int,
+            matrixHeight: Int,
+            minColumn: Int,
+            maxColumn: Int,
+            minRow: Int,
+            maxRow: Int,
+            originX: Double,
+            originY: Double,
+            resolution: Double,
+            tileSizePx: Int,
+        ): Boolean {
+            if (id.isBlank()) return false
+            if (level !in OSM_MIN_TILE_ZOOM..OSM_MAX_TILE_ZOOM) return false
+            if (matrixWidth <= 0 || matrixHeight <= 0 || tileSizePx <= 0) return false
+            if (minColumn !in 0 until matrixWidth || maxColumn !in minColumn until matrixWidth) return false
+            if (minRow !in 0 until matrixHeight || maxRow !in minRow until matrixHeight) return false
+            if (!originX.isFinite() || !originY.isFinite()) return false
+            if (!resolution.isFinite() || resolution <= 0.0) return false
+
+            val standardResolution = WEB_MERCATOR_EXTENT_M * 2.0 /
+                (STANDARD_TILE_PX * 2.0.pow(level))
+            if (abs(originX + WEB_MERCATOR_EXTENT_M) > ORIGIN_TOLERANCE_M) return false
+            if (abs(originY - WEB_MERCATOR_EXTENT_M) > ORIGIN_TOLERANCE_M) return false
+            if (abs(resolution - standardResolution) > standardResolution * RESOLUTION_TOLERANCE) return false
+            val standardPixels = STANDARD_TILE_PX.toLong() * (1 shl level)
+            if (matrixWidth.toLong() * tileSizePx > standardPixels) return false
+            if (matrixHeight.toLong() * tileSizePx > standardPixels) return false
+            return true
+        }
+
         fun fromWmts(
             id: String,
             level: Int,
@@ -155,37 +216,31 @@ internal data class EarthGrid(
             resolution: Double,
             tileSizePx: Int,
         ): EarthGrid? {
-            if (id.isBlank()) return null
-            if (level !in OSM_MIN_TILE_ZOOM..OSM_MAX_TILE_ZOOM) return null
-            if (matrixWidth <= 0 || matrixHeight <= 0 || tileSizePx <= 0) return null
-            if (minColumn !in 0 until matrixWidth || maxColumn !in minColumn until matrixWidth) return null
-            if (minRow !in 0 until matrixHeight || maxRow !in minRow until matrixHeight) return null
-            if (!originX.isFinite() || !originY.isFinite()) return null
-            if (!resolution.isFinite() || resolution <= 0.0) return null
-
-            val standardResolution = WEB_MERCATOR_EXTENT_M * 2.0 /
-                (STANDARD_TILE_PX * 2.0.pow(level))
-            if (abs(originX + WEB_MERCATOR_EXTENT_M) > ORIGIN_TOLERANCE_M) return null
-            if (abs(originY - WEB_MERCATOR_EXTENT_M) > ORIGIN_TOLERANCE_M) return null
-            if (abs(resolution - standardResolution) > standardResolution * RESOLUTION_TOLERANCE) return null
-            val standardPixels = STANDARD_TILE_PX.toLong() * (1 shl level)
-            if (matrixWidth.toLong() * tileSizePx > standardPixels) return null
-            if (matrixHeight.toLong() * tileSizePx > standardPixels) return null
-
-            return EarthGrid(
-                id = id,
-                level = level,
-                matrixWidth = matrixWidth,
-                matrixHeight = matrixHeight,
-                minColumn = minColumn,
-                maxColumn = maxColumn,
-                minRow = minRow,
-                maxRow = maxRow,
-                originX = originX,
-                originY = originY,
-                resolution = resolution,
-                tileSizePx = tileSizePx,
-            )
+            if (!isCompatible(id, level, matrixWidth, matrixHeight, minColumn, maxColumn,
+                    minRow, maxRow, originX, originY, resolution, tileSizePx)
+            ) return null
+            return EarthGrid(id, level, matrixWidth, matrixHeight, minColumn, maxColumn,
+                minRow, maxRow, originX, originY, resolution, tileSizePx)
         }
     }
+}
+
+/** At most 'limit' indices nearest to the continuous centre, lower index first on ties. */
+private fun nearestIndices(first: Long, last: Long, center: Double, limit: Int): List<Long> {
+    val lower = floor(center).toLong()
+    var left = lower.coerceAtMost(last)
+    var right = (lower + 1L).coerceAtLeast(first)
+    val result = ArrayList<Long>(limit)
+    while (result.size < limit && (left >= first || right <= last)) {
+        if (left >= first &&
+            (right > last || abs(center - left) <= abs(right - center))
+        ) {
+            result += left
+            left--
+        } else {
+            result += right
+            right++
+        }
+    }
+    return result
 }

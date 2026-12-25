@@ -5,6 +5,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -163,5 +164,94 @@ class EarthGridTest {
                 tileSizePx = 512,
             ),
         )
+    }
+
+    @Test
+    fun budgetedPlacementsMatchBruteForceWithDeterministicTies() {
+        val grid = globalGrid(tileSizePx = 64)!!
+        val camera = camera(GeoPoint(0.0, 0.0))
+        val expected = (0 until 8).flatMap { row -> (0 until 8).map { col ->
+            PlacedTile(TileKey(1, col, row), col * 64.0, row * 64.0, 64.0)
+        } }.sortedWith(compareBy<PlacedTile> { tile ->
+            val dx = tile.left + tile.sizePx / 2.0 - 256.0
+            val dy = tile.top + tile.sizePx / 2.0 - 256.0
+            dx * dx + dy * dy
+        }.thenBy { it.top }.thenBy { it.left })
+        val nearest = grid.visibleTiles(camera, maxTiles = 5)
+        assertEquals(expected.take(5).map { it.key }, nearest.map { it.key })
+        nearest.zip(expected.take(5)).forEach { (actual, reference) ->
+            assertEquals(reference.left, actual.left, 1e-9)
+            assertEquals(reference.top, actual.top, 1e-9)
+            assertEquals(reference.sizePx, actual.sizePx, 1e-9)
+        }
+        assertEquals(expected.take(MAX_VISIBLE_TILES).map { it.key },
+            grid.visibleTiles(camera, maxTiles = Int.MAX_VALUE).map { it.key })
+        assertTrue(grid.visibleTiles(camera, maxTiles = 0).isEmpty())
+        assertTrue(grid.visibleTiles(camera, maxTiles = -1).isEmpty())
+    }
+
+    @Test
+    fun tinyCompatibleTilesAndExtremeViewportStillReturnOnlyNearestBudget() {
+        val grid = globalGrid(tileSizePx = 1)!!
+        val camera = camera(GeoPoint(0.0, 0.0), IntSize(Int.MAX_VALUE, Int.MAX_VALUE), density = 0.5f)
+        val tiles = grid.visibleTiles(camera, maxTiles = Int.MAX_VALUE)
+        assertEquals(MAX_VISIBLE_TILES, tiles.size)
+        assertEquals(TileKey(1, 255, 255), tiles.first().key)
+        assertEquals(0.5, tiles.first().sizePx, 1e-9)
+        assertEquals(tiles.first(), grid.visibleTiles(camera, maxTiles = 1).single())
+        assertTrue(tiles.all { it.key.x in 0..511 && it.key.y in 0..511 })
+        assertEquals(tiles.size, tiles.map { it.left to it.top }.distinct().size)
+    }
+
+    @Test
+    fun exactRegionalWorldEdgesClipNumericalToleranceWithoutInventingCoverage() {
+        val regional = EarthGrid.fromWmts(
+            id = "rounded-southeast",
+            level = 1,
+            matrixWidth = 2,
+            matrixHeight = 2,
+            minColumn = 1,
+            maxColumn = 1,
+            minRow = 1,
+            maxRow = 1,
+            originX = originX - 0.000005,
+            originY = originY + 0.000005,
+            resolution = levelOneResolution * (1.0 - 5e-10),
+            tileSizePx = 256,
+        )!!
+        assertEquals(TileKey(1, 1, 1), regional.tileAt(GeoPoint(-90.0, 180.0)))
+        assertNull(regional.tileAt(GeoPoint(-90.0, -180.0)))
+        assertNull(regional.tileAt(GeoPoint(90.0, 180.0)))
+        val northwest = regional.copy(
+            id = "rounded-northwest",
+            minColumn = 0, maxColumn = 0, minRow = 0, maxRow = 0,
+            originX = originX + 0.000005, originY = originY - 0.000005,
+        )
+        assertEquals(TileKey(1, 0, 0), northwest.tileAt(GeoPoint(90.0, -180.0)))
+        assertNull(northwest.tileAt(GeoPoint(90.0, 180.0)))
+        val global = regional.copy(minColumn = 0, maxColumn = 1, minRow = 0, maxRow = 1)
+        assertEquals(TileKey(1, 0, 1), global.tileAt(GeoPoint(-90.0, 180.0)))
+        assertEquals(TileKey(1, 0, 0), global.tileAt(GeoPoint(90.0, -180.0)))
+
+        val partial = EarthGrid.fromWmts("partial", 1, 1, 1, 0, 0, 0, 0,
+            originX, originY, levelOneResolution, 300)!!
+        assertNull(partial.tileAt(GeoPoint(-90.0, 180.0)))
+    }
+
+    @Test
+    fun incompatibleConstructionAndCopyFailClosedLikeFactory() {
+        val grid = globalGrid()!!
+        assertFailsWith<IllegalArgumentException> { grid.copy(originX = 0.0) }
+        assertFailsWith<IllegalArgumentException> { grid.copy(resolution = Double.NaN) }
+        assertFailsWith<IllegalArgumentException> { grid.copy(matrixWidth = 3, maxColumn = 2) }
+        assertFailsWith<IllegalArgumentException> { grid.copy(minRow = 2) }
+        assertFailsWith<IllegalArgumentException> { grid.copy(tileSizePx = 0) }
+        assertFailsWith<IllegalArgumentException> {
+            EarthGrid("bad-direct", 1, 2, 2, 0, 1, 0, 1, 0.0, originY, levelOneResolution, 256)
+        }
+        // Numeric tile addresses alone do not identify provider matrices.
+        val otherMatrix = grid.copy(id = "a-different-matrix")
+        assertEquals(grid.tileAt(GeoPoint(0.0, 0.0)), otherMatrix.tileAt(GeoPoint(0.0, 0.0)))
+        assertTrue(grid.id != otherMatrix.id)
     }
 }
