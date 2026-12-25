@@ -1,7 +1,7 @@
 {
   "pr": 1009,
-  "head": "b4fadef0ab70eac644e5b935b3c9efc1a84eef18",
-  "revision": "b4fadef0ab70eac644e5b935b3c9efc1a84eef18",
+  "head": "4778be7ecfaf44ea5e2818a1d120765fadd77e0c",
+  "revision": "4778be7ecfaf44ea5e2818a1d120765fadd77e0c",
   "spec": "signature-eiffel-ghost-detail-dark, signature-eiffel-inked-detail-dark, signature-taj-mahal-ghost-detail-dark, signature-taj-mahal-inked-detail-dark",
   "views": [
     "signature-eiffel-ghost-detail-dark",
@@ -16,5 +16,5 @@
     "signature-taj-mahal-ghost-detail-dark": "desktop",
     "signature-taj-mahal-inked-detail-dark": "desktop"
   },
-  "key": "3fca97fc4ced9743"
+  "key": "0c928c3298a9ad3c"
 }
