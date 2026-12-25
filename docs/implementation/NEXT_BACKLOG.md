@@ -3961,24 +3961,27 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 ### TV-1018 - Verify sight coordinates, slugs a–f
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/a-f, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
-- **Contract:** `scripts/data/coordinate-provenance.json` (301 records; 296 `UNVERIFIED`), data-doctor `COORDINATE_VERIFICATION`.
-- **Spec:** For slugs a–f (86 records): compare with the official site, UNESCO WHC page or Wikidata P625 with its reference; set `VERIFIED` with source and distance, or correct the canonical coordinate with evidence. Flag > 2 km differences for review instead of silently moving pins.
-- **Accept:** Shard fully `VERIFIED` or listed for review; `COORDINATE_EVIDENCE_MATCH` stays green.
+- **Contract:** `scripts/data/coordinate-provenance.json` (301 records; derive current statuses from the inventory), data-doctor `COORDINATE_VERIFICATION`.
+- **Spec:** For slugs a–f (86 records): compare with the official site, UNESCO WHC page or Wikidata P625 with its underlying reference. Record `SOURCE_MATCHED` only after reviewing identity, point role, datum, licence and source distance; reserve `VERIFIED` for final human reviewer sign-off. Flag > 2 km differences and ambiguous, inaccessible or unreferenced evidence for review; leave those records `UNVERIFIED`; only correct a canonical pin with reviewed source evidence and matching point role, never silently. Preserve any already matched or verified records unless evidence requires a reviewed correction.
+- **Accept:** Every shard record is either already matched/verified, newly `SOURCE_MATCHED`, or explicitly unresolved with candidate evidence or reason; `COORDINATE_EVIDENCE_MATCH` stays green. The final human-verification release gate is unchanged.
 - **Evidence:** Before claim, find and open authoritative sources for three in-scope places without supplied URLs. Record what point each source describes and the source URL. A source for a surrounding region, visitor centre or other feature is not evidence for the named point. Missing or inaccessible references stay unresolved; never substitute search snippets. Applies to TV-1018–TV-1020.
+- **Execution:** After claim, prepare once: `work=$(mktemp -d) && python3 scripts/coordinate-research.py inventory a-f --output "$work/inventory.tsv" && printf 'Scratch: %s\n' "$work"`. Retain the printed path (use it explicitly in later shell calls); read consecutive 20-row slices (first `sed -n '2,21p' "$work/inventory.tsv"`), not full sidecar/catalogue dumps. After creating the explicit slug→QID mapping and caching batched public responses, run `python3 scripts/coordinate-research.py wikidata "$work/mapping.json" "$work/response.json" --output "$work/candidates.jsonl"`; for other sources use `python3 scripts/coordinate-research.py compare "$work/points.json" --output "$work/distances.jsonl"`. Review new output in batches. Review actual references and semantics before writing evidence; these tools never approve or edit records.
 - **Verify:** `python3 scripts/data-doctor.py --json`.
 
 ### TV-1019 - Verify sight coordinates, slugs g–o
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/g-o, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
-- **Spec:** TV-1018 rules for slugs g–o (111 records).
+- **Spec:** TV-1018 rules (automated `SOURCE_MATCHED`, human-only `VERIFIED`; unresolved stays `UNVERIFIED`) for slugs g–o (111 records).
 - **Accept:** As TV-1018 for this shard.
+- **Execution:** After claim, prepare once: `work=$(mktemp -d) && python3 scripts/coordinate-research.py inventory g-o --output "$work/inventory.tsv" && printf 'Scratch: %s\n' "$work"`. Retain the printed path (use it explicitly in later shell calls); read consecutive 20-row slices (first `sed -n '2,21p' "$work/inventory.tsv"`), not full sidecar/catalogue dumps. After creating the explicit slug→QID mapping and caching batched public responses, run `python3 scripts/coordinate-research.py wikidata "$work/mapping.json" "$work/response.json" --output "$work/candidates.jsonl"`; for other sources use `python3 scripts/coordinate-research.py compare "$work/points.json" --output "$work/distances.jsonl"`. Review new output in batches. Review actual references and semantics before writing evidence; these tools never approve or edit records. Reuse the evidence method from `docs/implementation/status/TV-1018.md` once if present; never repeat that shard or assume its conclusions apply.
 - **Verify:** As TV-1018.
 
 ### TV-1020 - Verify sight coordinates, slugs p–z
 **PLANNED** · Low · M · P1 · Depends: none · Lanes: data/coordinates/p-z, file/coordinate-provenance
 - **Run:** source-research · Needs: web-research · Why: discover and inspect authoritative coordinates and their underlying references; a known-URL fetch is not sufficient.
-- **Spec:** TV-1018 rules for slugs p–z (104 records).
+- **Spec:** TV-1018 rules (automated `SOURCE_MATCHED`, human-only `VERIFIED`; unresolved stays `UNVERIFIED`) for slugs p–z (104 records).
 - **Accept:** As TV-1018 for this shard.
+- **Execution:** After claim, prepare once: `work=$(mktemp -d) && python3 scripts/coordinate-research.py inventory p-z --output "$work/inventory.tsv" && printf 'Scratch: %s\n' "$work"`. Retain the printed path (use it explicitly in later shell calls); read consecutive 20-row slices (first `sed -n '2,21p' "$work/inventory.tsv"`), not full sidecar/catalogue dumps. After creating the explicit slug→QID mapping and caching batched public responses, run `python3 scripts/coordinate-research.py wikidata "$work/mapping.json" "$work/response.json" --output "$work/candidates.jsonl"`; for other sources use `python3 scripts/coordinate-research.py compare "$work/points.json" --output "$work/distances.jsonl"`. Review new output in batches. Review actual references and semantics before writing evidence; these tools never approve or edit records. Reuse the evidence method from `docs/implementation/status/TV-1018.md` once if present; never repeat that shard or assume its conclusions apply.
 - **Verify:** As TV-1018.
 
 ### TV-1021 - Make Settings a full-screen destination organized by user goals
