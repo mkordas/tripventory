@@ -158,9 +158,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                         .setBody(body),
                 )
             }
-            page.navigate("$webBaseUrl/#/explore/visits")
-            page.waitForCondition { page.url().endsWith("#/explore/visits") }
-            page.navigate("$webBaseUrl/#/explore/collections")
+            page.reload()
             page.locator("#world-set-unesco-sights").waitFor()
             val unavailableRes = page.waitForResponse({ res ->
                 res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
