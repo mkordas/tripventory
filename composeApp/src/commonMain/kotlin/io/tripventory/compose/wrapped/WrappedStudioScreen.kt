@@ -80,6 +80,7 @@ import io.tripventory.compose.platformCopyTextConfirmed
 import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
+import io.tripventory.compose.motion.editorial.EditorialMotionStudioPanel
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
@@ -106,6 +107,7 @@ import kotlinx.coroutines.launch
 internal fun WrappedStudioScreen(
     input: WrappedInput, api: TravelDataApi, onBack: () -> Unit, initialRange: WrappedRange? = null, initialKind: WrappedSlideKind? = null,
     placeCatalogue: PlaceOfflineCatalogue? = null,
+    accountNamespace: String = "local",
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -154,7 +156,7 @@ internal fun WrappedStudioScreen(
     }
     val rawSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && range == null)) emptyList()
+        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && range == null)) emptyList()
         else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }
@@ -223,71 +225,100 @@ internal fun WrappedStudioScreen(
         } else Groups()
     }
 
-    Column(
-        // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
-        Modifier.fillMaxWidth().testTag("wrapped-studio")
-            .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
-                    (sharingMenuExpanded || shareLinkPanelVisible)
-                ) {
-                    sharingMenuExpanded = false
-                    shareLinkPanelVisible = false
-                    true
-                } else false
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val isDesktopWidth = maxWidth >= 760.dp
+        var editorialAccess by remember(api, accountNamespace) { mutableStateOf(false) }
+        LaunchedEffect(api, accountNamespace, isDesktopWidth) {
+            editorialAccess = if (isDesktopWidth) {
+                cancellableRunCatching { api.editorialMotionAccess() }.getOrNull() == true
+            } else {
+                false
             }
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                if (typing) return@onKeyEvent false
-                if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
-                if (slides.isEmpty()) return@onKeyEvent false
-                when (event.key) {
-                    Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
-                    Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
-                    Key.MoveHome -> { go(0); true }
-                    Key.MoveEnd -> { go(slides.size - 1); true }
-                    else -> false
-                }
-            }
-            .focusRequester(focus).focusable(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
         }
-        if (studioTab == WrappedStudioTab.CARDS) {
-            Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
-        }
-        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
-            WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
-                focusManager.clearFocus(force = true)
-                typing = false
+        LaunchedEffect(isDesktopWidth) {
+            if (!isDesktopWidth && studioTab == WrappedStudioTab.EDITORIAL) {
                 studioTab = WrappedStudioTab.CARDS
             }
-            WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
-                focusManager.clearFocus(force = true)
-                typing = false
-                studioTab = WrappedStudioTab.VIDEO
-            }
         }
 
-        if (studioTab == WrappedStudioTab.CARDS) {
-            PeriodAndFormat()
-            val selectedYear = year
-            if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
-                WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+        Column(
+            // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
+            Modifier.fillMaxWidth().testTag("wrapped-studio")
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                        (sharingMenuExpanded || shareLinkPanelVisible)
+                    ) {
+                        sharingMenuExpanded = false
+                        shareLinkPanelVisible = false
+                        true
+                    } else false
+                }
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    if (typing) return@onKeyEvent false
+                    if (studioTab != WrappedStudioTab.CARDS) return@onKeyEvent false
+                    if (slides.isEmpty()) return@onKeyEvent false
+                    when (event.key) {
+                        Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
+                        Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
+                        Key.MoveHome -> { go(0); true }
+                        Key.MoveEnd -> { go(slides.size - 1); true }
+                        else -> false
+                    }
+                }
+                .focusRequester(focus).focusable(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
             }
-        }
+            if (studioTab == WrappedStudioTab.CARDS) {
+                Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
+            }
+            WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
+                WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
+                    focusManager.clearFocus(force = true)
+                    typing = false
+                    studioTab = WrappedStudioTab.CARDS
+                }
+                WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                    focusManager.clearFocus(force = true)
+                    typing = false
+                    studioTab = WrappedStudioTab.VIDEO
+                }
+                if (editorialAccess && isDesktopWidth) {
+                    WrappedChip(strings.text(UiTextMotion.TAB_EDITORIAL), StatIcons.Shield, studioTab == WrappedStudioTab.EDITORIAL, "wrapped-tab-editorial") {
+                        focusManager.clearFocus(force = true)
+                        typing = false
+                        studioTab = WrappedStudioTab.EDITORIAL
+                    }
+                }
+            }
 
-        if (studioTab == WrappedStudioTab.VIDEO) {
-            WrappedVideoPanel(
-                input = input, year = year, format = format, rangeMode = rangeMode,
-                explorerRankEnabled = false,
-                preferences = videoPreferences,
-                onPreferencesChange = { videoPreferences = it },
-                settings = { PeriodAndFormat() },
-            )
-        } else if (slides.isEmpty()) {
+            if (studioTab == WrappedStudioTab.CARDS) {
+                PeriodAndFormat()
+                val selectedYear = year
+                if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
+                    WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+                }
+            }
+
+            if (studioTab == WrappedStudioTab.EDITORIAL) {
+                EditorialMotionStudioPanel(
+                    api = api,
+                    accountNamespace = accountNamespace,
+                    onAccessDenied = { editorialAccess = false },
+                )
+            } else if (studioTab == WrappedStudioTab.VIDEO) {
+                WrappedVideoPanel(
+                    input = input, year = year, format = format, rangeMode = rangeMode,
+                    explorerRankEnabled = false,
+                    preferences = videoPreferences,
+                    onPreferencesChange = { videoPreferences = it },
+                    settings = { PeriodAndFormat() },
+                )
+            } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]
@@ -589,6 +620,7 @@ internal fun WrappedStudioScreen(
                     }
                 }
             }
+        }
         }
     }
 }

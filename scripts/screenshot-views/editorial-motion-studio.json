@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    [
+      "editorial-motion-studio-wide",
+      "desktop"
+    ],
+    [
+      "editorial-motion-studio-approved-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/motion/editorial/**",
+    "e2eTest/src/**/EditorialMotionWebE2ETest.kt"
+  ]
+}

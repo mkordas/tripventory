@@ -81,6 +81,15 @@ import io.tripventory.shared.api.ExploreStateFetch
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.api.WantMutationResultDto
+import io.tripventory.shared.api.ApproveEditorialMotionRevisionRequestDto
+import io.tripventory.shared.api.CreateEditorialMotionProjectRequestDto
+import io.tripventory.shared.api.MotionEditorialFactsRequestDto
+import io.tripventory.shared.api.MotionEditorialFactsResponseDto
+import io.tripventory.shared.api.MotionEditorialProjectRevisionDto
+import io.tripventory.shared.api.MotionEditorialProjectsResponseDto
+import io.tripventory.shared.api.MotionScriptValidationDto
+import io.tripventory.shared.api.ReviseEditorialMotionProjectRequestDto
+import io.tripventory.shared.api.ValidateEditorialMotionScriptRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
@@ -200,6 +209,30 @@ interface TravelDataApi {
     /** Revokes an active external AI assistant connection (`DELETE /api/v1/connect/assistants/{id}`). */
     suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto =
         throw UnsupportedOperationException("Connected AI assistants not configured")
+    /** Server-verified UI visibility hint for owner-only editorial Studio (`GET /api/v1/motion/editorial/projects/access`); never grants access on its own. */
+    suspend fun editorialMotionAccess(): Boolean = false
+    suspend fun listEditorialMotionProjects(): MotionEditorialProjectsResponseDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun previewEditorialMotionFacts(request: MotionEditorialFactsRequestDto): MotionEditorialFactsResponseDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun validateEditorialMotionScript(request: ValidateEditorialMotionScriptRequestDto): MotionScriptValidationDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun readEditorialMotionProject(projectId: String): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun readEditorialMotionRevision(projectId: String, revision: Int): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun reviseEditorialMotionProject(projectId: String, request: ReviseEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun approveEditorialMotionRevision(
+        projectId: String,
+        revision: Int,
+        request: ApproveEditorialMotionRevisionRequestDto,
+    ): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun deleteEditorialMotionProject(projectId: String): Unit =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
 }
 
 class KtorTravelDataApi(
@@ -646,6 +679,64 @@ class KtorTravelDataApi(
 
     override suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto = call { token ->
         http.delete("$baseUrl/api/v1/connect/assistants/$connectionId") { auth(token) }.body()
+    }
+
+    override suspend fun editorialMotionAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/access") { auth(token) }.body()
+    }
+
+    override suspend fun listEditorialMotionProjects(): MotionEditorialProjectsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects") { auth(token) }.body()
+    }
+
+    override suspend fun previewEditorialMotionFacts(request: MotionEditorialFactsRequestDto): MotionEditorialFactsResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/facts") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun validateEditorialMotionScript(request: ValidateEditorialMotionScriptRequestDto): MotionScriptValidationDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/validate") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun readEditorialMotionProject(projectId: String): MotionEditorialProjectRevisionDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }.body()
+    }
+
+    override suspend fun readEditorialMotionRevision(projectId: String, revision: Int): MotionEditorialProjectRevisionDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions/$revision") { auth(token) }.body()
+    }
+
+    override suspend fun reviseEditorialMotionProject(
+        projectId: String,
+        request: ReviseEditorialMotionProjectRequestDto,
+    ): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun approveEditorialMotionRevision(
+        projectId: String,
+        revision: Int,
+        request: ApproveEditorialMotionRevisionRequestDto,
+    ): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions/$revision/approve") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun deleteEditorialMotionProject(projectId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }
+        Unit
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.auth(token: String?, preferredLanguage: String = languageTag) {
