@@ -182,6 +182,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         }
         member("AIRPORTS-0", "FRA").clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#entity-name")).containsText("Frankfurt Airport")
+        assertThat(page.locator("#entity-no-visits")).containsText("No visits logged manually.")
         assertTrue(page.url().contains("?overviewRoot="))
         captureEvidence("worldmark-airport-detail-phone-dark", stable = true)
         returnToWorldmark()
