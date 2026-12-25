@@ -109,6 +109,7 @@ internal fun WrappedStudioScreen(
     placeCatalogue: PlaceOfflineCatalogue? = null,
     accountNamespace: String = "local",
     exportEnvironment: WrappedMotionExportEnvironment? = null,
+    hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -290,8 +291,8 @@ internal fun WrappedStudioScreen(
                 onPreferencesChange = { videoPreferences = it },
                 settings = { PeriodAndFormat() },
                 accountNamespace = accountNamespace,
-                api = api,
                 exportEnvironment = exportEnvironment,
+                hostExportController = hostExportController,
                 saveExportFile = saveFile,
             )
         } else if (slides.isEmpty()) {

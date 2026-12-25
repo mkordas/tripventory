@@ -90,8 +90,28 @@ class WrappedMotionExportJvmTest {
             val readyAgain = assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
             assertTrue(Files.isRegularFile(storeRoot.resolve("published").resolve(readyAgain.artifactId).resolve("video.mp4")))
 
-            controller.onAccountDeletedOrLoggedOut()
-            assertFalse(Files.exists(storeRoot.resolve("published").resolve(readyAgain.artifactId)))
+            // App lifetime closure releases the real exclusive lock, preserving valid output.
+            controller.close().join()
+            assertTrue(Files.isRegularFile(storeRoot.resolve("published").resolve(readyAgain.artifactId).resolve("video.mp4")))
+            val reopened = JvmMotionArtifactStore.open(storeRoot)
+            try {
+                assertTrue(reopened.list().any { it.id == readyAgain.artifactId })
+                val nextHost = WrappedMotionExportController(
+                    scope = this,
+                    environment = WrappedMotionExportEnvironment(
+                        bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { reopened }, "jvm-test-device"),
+                        authority = authority,
+                        nowMs = { now },
+                    ),
+                )
+                nextHost.syncAccount("desktop-owner")
+                // Root erasure works without mounting a Wrapped panel.
+                nextHost.onAccountDeletedOrLoggedOut()
+                assertFalse(Files.exists(storeRoot.resolve("published").resolve(readyAgain.artifactId)))
+                nextHost.close().join()
+            } finally {
+                reopened.close()
+            }
         } finally {
             store.close()
         }

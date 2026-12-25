@@ -149,9 +149,13 @@ internal fun localExportPin(serverManifestHash: String, rendererVersion: String,
     MotionFactIds.derive("motion-local-export", "$serverManifestHash|$rendererVersion|legacy=$acceptLegacyResample")
 
 internal class TravelDataMotionExportAuthority(
-    private val api: TravelDataApi,
+    private val apiProvider: () -> TravelDataApi,
 ) : MotionExportAuthority {
-    override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult =
+    constructor(api: TravelDataApi) : this({ api })
+
+    override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult = checkOwnerDesktopAccess(apiProvider())
+
+    private suspend fun checkOwnerDesktopAccess(api: TravelDataApi): MotionOwnerAccessResult =
         cancellableRunCatching { api.motionExportOwnerAccess() }.fold(
             onSuccess = { allowed -> if (allowed) MotionOwnerAccessResult.Authorized else MotionOwnerAccessResult.Denied },
             onFailure = { MotionOwnerAccessResult.Offline },
@@ -162,7 +166,8 @@ internal class TravelDataMotionExportAuthority(
         locale: String,
         script: MotionScript,
     ): MotionRevisionAuthorizationResult {
-        val owner = checkOwnerDesktopAccess()
+        val api = apiProvider()
+        val owner = checkOwnerDesktopAccess(api)
         if (owner is MotionOwnerAccessResult.Denied) return MotionRevisionAuthorizationResult.Unauthorized
         if (owner is MotionOwnerAccessResult.Offline) return MotionRevisionAuthorizationResult.Offline
 
@@ -191,12 +196,15 @@ internal class TravelDataMotionExportAuthority(
         }
         // Always read back right before export so freshness is confirmed against current travel data.
         return bindRequestedMotionRevision(
-            revalidateRevision(created.projectId, created.revision), scriptHash, facts.privacySnapshotHash,
+            revalidateRevision(api, created.projectId, created.revision), scriptHash, facts.privacySnapshotHash,
         )
     }
 
-    override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult {
-        when (checkOwnerDesktopAccess()) {
+    override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult =
+        revalidateRevision(apiProvider(), projectId, revision)
+
+    private suspend fun revalidateRevision(api: TravelDataApi, projectId: String, revision: Int): MotionRevisionAuthorizationResult {
+        when (checkOwnerDesktopAccess(api)) {
             MotionOwnerAccessResult.Denied -> return MotionRevisionAuthorizationResult.Unauthorized
             MotionOwnerAccessResult.Offline -> return MotionRevisionAuthorizationResult.Offline
             MotionOwnerAccessResult.Authorized -> Unit

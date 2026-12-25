@@ -84,6 +84,7 @@ import kotlinx.coroutines.CoroutineScope
 @Composable
 internal fun AppRouteHost(
     accountNamespace: String,
+    motionExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     activeAircraftTypeApi: AircraftTypeApi,
     activeAirportDirectoryApi: AirportDirectoryApi,
     activeFlightApi: FlightApi,
@@ -304,6 +305,7 @@ internal fun AppRouteHost(
                     googleAccount = googleAccount,
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
+                            motionExportController?.onAccountDeletedOrLoggedOut()
                             googleAuthProvider.signOut()
                             googleAccount = null
                         }
@@ -325,6 +327,7 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
+                        motionExportController?.onAccountDeletedOrLoggedOut()
                         readCache.clearAll()
                         for (mutation in offlineOutbox.pending()) {
                             offlineOutbox.remove(mutation.clientMutationId)
@@ -469,6 +472,7 @@ internal fun AppRouteHost(
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
                                         scope.launch {
+                                            motionExportController?.onAccountDeletedOrLoggedOut()
                                             googleAuthProvider.signOut()
                                             googleAccount = null
                                         }
@@ -841,6 +845,7 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
+                            exportController = motionExportController,
                             onWrappedVisibilityChanged = { wrappedStudioOpen = it }
                         )
                     }

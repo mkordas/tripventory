@@ -67,11 +67,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.platformMotionExportBridge
 import io.tripventory.compose.rememberSaveBinaryFile
-import io.tripventory.compose.motion.export.TravelDataMotionExportAuthority
 import io.tripventory.compose.motion.export.WrappedMotionExportController
 import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
 import io.tripventory.compose.motion.export.WrappedMotionExportPanel
@@ -150,8 +147,8 @@ internal fun WrappedVideoPanel(
     onPreferencesChange: (WrappedVideoPreferences) -> Unit,
     settings: @Composable () -> Unit,
     accountNamespace: String = "local",
-    api: TravelDataApi? = null,
     exportEnvironment: WrappedMotionExportEnvironment? = null,
+    hostExportController: WrappedMotionExportController? = null,
     saveExportFile: ((fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean)? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -190,23 +187,23 @@ internal fun WrappedVideoPanel(
     val exportScope = rememberCoroutineScope()
     val defaultSaveFile = rememberSaveBinaryFile()
     val effectiveSaveFile = saveExportFile ?: defaultSaveFile
-    val resolvedExportEnv = remember(exportEnvironment, api) {
-        exportEnvironment ?: api?.let {
-            WrappedMotionExportEnvironment(
-                bridge = platformMotionExportBridge(),
-                authority = TravelDataMotionExportAuthority(it),
-            )
-        }
+    // The production host owns the store for the entire app session. A standalone
+    // synthetic environment remains available for isolated UI/controller tests.
+    val localExportController = remember(exportEnvironment, hostExportController) {
+        if (hostExportController == null) exportEnvironment?.let { WrappedMotionExportController(exportScope, it) }
+        else null
     }
-    val exportController = remember(resolvedExportEnv) {
-        resolvedExportEnv?.let { WrappedMotionExportController(exportScope, it) }
-    }
+    val exportController = hostExportController ?: localExportController
     val exportState = exportController?.state?.collectAsState()?.value
-    LaunchedEffect(exportController, accountNamespace) {
-        exportController?.syncAccount(accountNamespace)
+        ?.takeIf { exportController?.belongsToAccount(accountNamespace) == true }
+    LaunchedEffect(localExportController, accountNamespace) {
+        localExportController?.syncAccount(accountNamespace)
     }
-    DisposableEffect(exportController) {
-        onDispose { exportController?.cancelRender() }
+    DisposableEffect(exportController, localExportController) {
+        onDispose {
+            if (localExportController != null) localExportController.close()
+            else exportController?.cancelRender()
+        }
     }
     LaunchedEffect(exportController, accountNamespace, story, motionFormat, year, locale) {
         exportController?.updateSelection(story, motionFormat, year, locale)

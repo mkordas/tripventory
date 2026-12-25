@@ -45,9 +45,11 @@ internal class MotionArtifactLifecycle(
     private var session: Session? = null
     private var jobState: MotionJobState? = null
     private var pending: Pending? = null
+    private var closed = false
     private val accountsToPurge = mutableSetOf<MotionJobScope>()
 
     suspend fun activate(accountId: String): Session = lock.withLock {
+        if (closed) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
         require(accountId.isNotBlank())
         val scope = MotionJobScope(accountId, deviceId)
         session?.let { current ->
@@ -69,11 +71,25 @@ internal class MotionArtifactLifecycle(
     }
 
     suspend fun logout(current: Session) = lock.withLock {
+        if (closed) return@withLock
         if (session === current) revoke(current)
         if (current.scope in accountsToPurge) {
             store.recover()
             store.list().filter { it.scope == current.scope }.forEach { store.delete(it.id) }
             accountsToPurge.remove(current.scope)
+        }
+    }
+
+    /** Close only the exclusive store lease, retaining committed unexpired owner artifacts. */
+    suspend fun close() = lock.withLock {
+        if (closed) return@withLock
+        closed = true
+        session = null
+        jobState = null
+        try {
+            discardPending()
+        } finally {
+            store.close()
         }
     }
 

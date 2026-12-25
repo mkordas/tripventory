@@ -46,6 +46,9 @@ class WrappedMotionExportControllerTest {
 
     private class InMemoryArtifactStore : MotionArtifactStore {
         private var seq = 0
+        var closeCalls = 0
+            private set
+        override fun close() { closeCalls++ }
         val staged = mutableMapOf<String, MutableMap<MotionArtifactPart, ByteArray>>()
         val published = mutableMapOf<String, Pair<MotionArtifact, Map<MotionArtifactPart, ByteArray>>>()
 
@@ -566,6 +569,52 @@ class WrappedMotionExportControllerTest {
         assertIs<MotionRevisionAuthorizationResult.Superseded>(
             verifyAuthorizedRevision(wanted.copy(currentRevision = wanted.revision + 1)),
         )
+    }
+
+    @Test
+    fun appOwnedStoreSurvivesNavigationAndClosesOnceButPurgesOnOffscreenIdentityChange() = runTest {
+        val store = InMemoryArtifactStore()
+        var openCalls = 0
+        val bridge = PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), {
+            openCalls++
+            store
+        })
+        val authority = FakeAuthority()
+        val host = WrappedMotionExportController(this, WrappedMotionExportEnvironment(bridge, authority))
+        host.syncAccount("owner-A")
+        val story = sampleStory()
+        host.updateSelection(story, MotionFormat.STORY_9_16)
+        host.setLegacyResampleAccepted(true)
+        host.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertTrue(host.belongsToAccount("owner-A"))
+        assertFalse(host.belongsToAccount("owner-B"))
+        val ready = assertIs<WrappedMotionExportJobPhase.Ready>(host.state.value.phase)
+
+        // Leaving Wrapped only cancels an active render; the app host remains alive.
+        host.cancelRender()
+        assertEquals(ready, host.state.value.phase)
+        assertEquals(1, openCalls)
+        assertEquals(1, store.published.size)
+        assertEquals(0, store.closeCalls)
+
+        // Closing the app normally releases its exclusive lease without erasing valid files.
+        host.close().join()
+        host.close().join()
+        assertEquals(1, store.closeCalls)
+        assertEquals(1, store.published.size)
+        assertFalse(host.belongsToAccount("owner-A"))
+
+        // Cold start plus a different, non-owner account reconciles previous files.
+        val nextHost = WrappedMotionExportController(this, WrappedMotionExportEnvironment(
+            bridge, FakeAuthority(ownerAccess = MotionOwnerAccessResult.Denied),
+        ))
+        nextHost.syncAccount("owner-B")
+        assertTrue(store.published.isEmpty())
+        assertFalse(nextHost.state.value.visible)
+        assertEquals(2, openCalls)
+        nextHost.close().join()
+        assertEquals(2, store.closeCalls)
     }
 
     companion object {

@@ -198,6 +198,23 @@ fun App(
         googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
         googleAuthRestoring = false
     }
+    // One device export/store owner survives all route and sign-in branches.
+    val motionApi = rememberUpdatedState(activeTravelDataApi)
+    val motionExportController = remember(scope) {
+        io.tripventory.compose.motion.export.WrappedMotionExportController(
+            scope,
+            io.tripventory.compose.motion.export.WrappedMotionExportEnvironment(
+                bridge = platformMotionExportBridge(),
+                authority = io.tripventory.compose.motion.export.TravelDataMotionExportAuthority { motionApi.value },
+            ),
+        )
+    }
+    DisposableEffect(motionExportController) { onDispose { motionExportController.close() } }
+    val motionAccount = if (googleAuthProvider != null) googleAccount?.subject
+        else previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring) {
+        if (!googleAuthRestoring) motionExportController.syncAccount(motionAccount)
+    }
     if (googleAuthProvider != null && googleAccount == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
         TripventoryTheme {
@@ -474,6 +491,7 @@ fun App(
 
     AppRouteHost(
         accountNamespace = accountNamespace,
+        motionExportController = motionExportController,
         activeAircraftTypeApi = activeAircraftTypeApi,
         activeAirportDirectoryApi = activeAirportDirectoryApi,
         activeFlightApi = activeFlightApi,
