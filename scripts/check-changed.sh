@@ -87,10 +87,14 @@ need_art_registry=false
 need_approved_art=false
 need_catalogue_i18n=false
 need_experience_validator=false
+need_coordinate_evidence=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
+    scripts/data/coordinate-provenance.json)
+      need_coordinate_evidence=true
+      ;;
     backend/src/main/resources/catalogue/experience*|scripts/validate-experience-intelligence.py|scripts/tests/test_validate_experience_intelligence.py)
       need_experience_validator=true
       need_backend=true
@@ -238,6 +242,13 @@ if [ "$gradle_modules" -ge 2 ]; then
 fi
 
 steps=()
+if $need_coordinate_evidence; then
+  steps+=("python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json")
+  steps+=("python3 scripts/validate-coordinate-provenance.py")
+  for pattern in test_data_doctor.py test_validate_coordinate_provenance.py test_import_gnis_coordinates.py test_import_tigerweb_park_coordinates.py; do
+    steps+=("python3 -m unittest discover -s scripts/tests -p $pattern")
+  done
+fi
 if $need_experience_validator; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_validate_experience_intelligence.py")
   steps+=("python3 scripts/validate-experience-intelligence.py --summary")
