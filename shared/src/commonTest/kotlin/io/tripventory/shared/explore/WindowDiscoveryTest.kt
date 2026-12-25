@@ -37,7 +37,7 @@ class WindowDiscoveryTest {
         val natural = place.copy(
             id = "natural",
             lat = 0.0,
-            lon = 0.5391,
+            lon = 0.5392,
             unescoKind = UnescoKind.NATURAL,
         )
         val index = ExploreIndex(listOf(natural))
@@ -50,7 +50,7 @@ class WindowDiscoveryTest {
         assertEquals(WindowSide.AHEAD, atBoundary.side)
         assertEquals(600, atBoundary.secondsToClosest)
 
-        val pastBoundary = ExploreIndex(listOf(natural.copy(id = "past-boundary", lon = 0.54)))
+        val pastBoundary = ExploreIndex(listOf(natural.copy(id = "past-boundary", lon = 0.5401)))
             .windowViews(origin, 90.0, 100.0, 10_000.0, null)
             .single()
         assertEquals(WindowSide.AHEAD, pastBoundary.side)
