@@ -156,9 +156,14 @@ internal fun WrappedStudioScreen(
             } } + input.videoFlightCountsByYear?.keys.orEmpty())
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
+    // The local studio can have fewer activities than the server's logbook.
+    val enoughForJourney = remember(input, range) {
+        range != null && input.flights.count { range.contains(it.span) } +
+            input.trips.count { range.contains(it.span) } + input.places.count { range.contains(it.span) } >= 2
+    }
     val rawSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && range == null)) emptyList()
+        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && !enoughForJourney)) emptyList()
         else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }

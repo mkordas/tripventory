@@ -642,7 +642,7 @@ abstract class WebE2ESupport {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
-            "Search a place you visited" -> "road-trip-city-search"
+            "Find a place" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
             "Search a city, attraction or place", "Where have you been?" -> "visit-place-search"

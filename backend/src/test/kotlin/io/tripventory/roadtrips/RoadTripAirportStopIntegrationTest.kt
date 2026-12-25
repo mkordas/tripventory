@@ -65,11 +65,24 @@ class RoadTripAirportStopIntegrationTest {
         assertEquals("Paris", stops.getValue(paris).cityName)
         val polish = roadTrips.get(userId, trip.id, languageTag = "pl-PL")
         assertEquals(listOf(krakow, paris), polish.cityStops.map { it.geoEntityId })
+        assertTrue((polish.distanceKm ?: 0.0) in 1200.0..1400.0)
+        assertTrue(polish.cityStops.first().latitude != null)
         assertEquals("Paryż", polish.cityStops.single { it.geoEntityId == paris }.cityName)
     }
 
     @Test
-    fun `a stop that is neither a city nor an airport is still refused`() {
+    fun `an attraction retains its own id and type alongside an airport`() {
+        val attraction = geoId("SELECT id FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE' ORDER BY id LIMIT 1")
+        val airport = geoId("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'KRK'")
+        val trip = roadTrips.createHistorical(userId, null, null, null,
+            listOf(HistoricalCityStopInput(airport), HistoricalCityStopInput(attraction)), null, TravelMode.CAR)
+        val stops = roadTrips.get(userId, trip.id).cityStops
+        assertEquals(listOf(airport, attraction), stops.map { it.geoEntityId })
+        assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.entityType })
+    }
+
+    @Test
+    fun `a country is still refused as a stop`() {
         val country = geoId("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' AND canonical_name = 'Poland'")
         assertThrows(IllegalArgumentException::class.java) {
             roadTrips.createHistorical(

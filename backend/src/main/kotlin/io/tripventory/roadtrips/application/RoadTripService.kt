@@ -49,7 +49,8 @@ data class RoadTripCityStop(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val countryCodes: List<String> = emptyList(),
-    val visitTargetId: UUID? = null
+    val visitTargetId: UUID? = null,
+    val entityType: String = "CITY"
 )
 
 data class RoadTripTrackPoint(
@@ -108,8 +109,8 @@ internal fun flagToken(code: String?): String? = regionalFlagEmoji(code) ?: code
 
 data class TrackAppendResult(val accepted: Int, val alreadyStored: Int, val lastSequenceNo: Long?)
 
-/** Entity types a road trip stop may reference: cities, and airports for a trip between airports (TV-289). */
-private val ROAD_TRIP_STOP_TYPES = setOf("CITY", "AIRPORT")
+/** Route stops retain their canonical place identity. Visit credit is resolved independently. */
+private val ROAD_TRIP_STOP_TYPES = setOf("CITY", "AIRPORT", "ATTRACTION")
 
 @Service
 class RoadTripService(
@@ -134,7 +135,7 @@ class RoadTripService(
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
-        val cityRows = loadAndRequireCities(cityStops)
+        val cityRows = loadAndRequireStops(cityStops)
         require(cityStops.none { it.stopId != null }) { "New trip stops cannot reference existing stops" }
         val resolvedStops = resolveVisitTargets(cityStops, startsOn)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
@@ -172,7 +173,7 @@ class RoadTripService(
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
-        val cityRows = loadAndRequireCities(cityStops)
+        val cityRows = loadAndRequireStops(cityStops)
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
         val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
         timelineLock.lock(userId)
@@ -232,10 +233,10 @@ class RoadTripService(
         }
     }
 
-    private fun loadAndRequireCities(cityStops: List<HistoricalCityStopInput>): Map<UUID, String> {
+    private fun loadAndRequireStops(cityStops: List<HistoricalCityStopInput>): Map<UUID, String> {
         val rows = repository.findEntityTypesAndNames(cityStops.map { it.geoEntityId })
         // Airports are allowed as stops (TV-289, a trip between airports starts or ends there); they never count as a city (see the derivation queries).
-        require(cityStops.all { rows[it.geoEntityId]?.first in ROAD_TRIP_STOP_TYPES }) { "Every road trip stop must reference a canonical city or airport" }
+        require(cityStops.all { rows[it.geoEntityId]?.first in ROAD_TRIP_STOP_TYPES }) { "Every road trip stop must reference a canonical city, airport or attraction" }
         return rows.mapValues { it.value.second }
     }
 

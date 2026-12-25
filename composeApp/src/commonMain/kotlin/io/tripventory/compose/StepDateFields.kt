@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,14 +72,10 @@ private fun StepDateHeader(
         border = BorderStroke(if (open) 1.5.dp else 1.dp, if (open) scheme.primary else scheme.outline),
         modifier = modifier.fillMaxWidth().testTag(tag)
     ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(label, style = MaterialTheme.typography.labelSmall, color = if (open) scheme.primary else scheme.onSurfaceVariant)
-                Text(
-                    summary ?: "–", style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (summary != null) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (summary != null) scheme.onSurface else scheme.onSurfaceVariant
-                )
+                Text(label, style = if (summary == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, color = if (open) scheme.primary else scheme.onSurfaceVariant)
+                if (summary != null) Text(summary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             }
             Icon(Icons.Default.DateRange, contentDescription = null, tint = if (open) scheme.primary else scheme.onSurfaceVariant)
         }
@@ -128,7 +125,7 @@ internal fun StepDateField(
 @Composable
 internal fun StepDateRangeField(
     from: String, to: String, onChange: (from: String, to: String) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
-    allowFuture: Boolean = false
+    allowFuture: Boolean = false, onOpen: () -> Unit = {}
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -144,7 +141,7 @@ internal fun StepDateRangeField(
         else -> "${strings.date(from)} – ${strings.date(to)}"
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StepDateHeader(label, summary, tag, open, Modifier) { focus.clearFocus(force = true); open = !open }
+        StepDateHeader(label, summary, tag, open, Modifier) { focus.clearFocus(force = true); open = !open; if (open) onOpen() }
         if (open) {
             WhenPicker(
                 pick, { next ->
@@ -155,7 +152,7 @@ internal fun StepDateRangeField(
                 },
                 latestSelectable(today, allowFuture), tag, showToday = false, showEnd = true
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            if (pick.start != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = { focus.clearFocus(force = true); open = false }, modifier = Modifier.testTag("$tag-done")) { Text(strings.text(UiText.COMMON_OK)) }
             }
         }
