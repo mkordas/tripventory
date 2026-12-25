@@ -119,16 +119,20 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             TextButton(
                 onClick = { focus.clearFocus(force = true); expanded = true },
-                modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().testTag("home-sights-browse-all"),
+                modifier = Modifier.fillMaxWidth().testTag("home-sights-browse-all"),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.textButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 )
             ) {
                 val title: @Composable () -> Unit = {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         if (lifetimeOutsidePeriod) {
                             Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)

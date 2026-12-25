@@ -562,6 +562,8 @@ internal fun AppRouteHost(
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
                         OverviewTravelCard(
+                            historyFlights = historyFlights,
+                            onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
                             api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                             accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
                             airportCatalogueRefreshPending = airportCatalogueRefreshPending,

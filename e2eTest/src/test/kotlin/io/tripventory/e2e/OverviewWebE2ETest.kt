@@ -285,14 +285,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
             viewport.y + viewport.height <= action.y - 7.0 &&
                 action.width in 48.0..64.0 && action.height in 48.0..64.0
         }
-        val eraEnd = page.locator("#overview-era-all-time")
-        val eraHint = page.locator("#overview-era-hint")
-        eraEnd.waitFor()
-        eraHint.waitFor()
+        val period = page.locator("#atlas-period")
+        val slider = page.locator("#overview-era-slider")
+        period.waitFor()
+        slider.waitFor()
         page.waitForCondition {
-            val end = eraEnd.boundingBox() ?: return@waitForCondition false
-            val hint = eraHint.boundingBox() ?: return@waitForCondition false
-            end.height <= 36.0 && end.width >= 80.0 && hint.y >= end.y + end.height - 1.0 && hint.height <= 60.0
+            val label = period.boundingBox() ?: return@waitForCondition false
+            val track = slider.boundingBox() ?: return@waitForCondition false
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            track.width >= 80.0 && track.x >= label.x + label.width - 1 &&
+                track.y + track.height <= viewport.y + viewport.height && label.y >= viewport.y
         }
         captureEvidence("overview-polish-phone")
         page.locator("#navigation-explore").clickCompose()
@@ -670,7 +672,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Time in the air").waitFor()
         page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#atlas-period").clickCompose()
+        page.locator("#overview-stats-year-2020").clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Flights by month · 2020").waitFor()
     }
@@ -863,8 +866,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 
-        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
-        landmarks.and(page.locator("[aria-selected=true]")).waitFor()
+        page.locator("#atlas-layers").clickCompose()
+        val landmarks = page.locator("#atlas-layer-SIGHTS")
+        assertThat(landmarks).containsText("Collected landmarks")
+        assertThat(landmarks).hasAttribute("aria-selected", "true")
+        page.keyboard().press("Escape")
+        landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         canvas.scrollComposeInMainList()
@@ -872,8 +879,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         // Stonehenge is BRIEFED without bundled art. Its built-in catalogue anchor
         // (51.1789, -1.8262) projects to (0.49577, 0.20000) on the Robinson world view.
-        // Click 14 dp east: outside the old 9 dp fallback target but inside 18 dp.
-        val x = map.x + map.width * 0.49577 + 14.0
+        // The small world-scale ring opens the full emblem on selection.
+        val x = map.x + map.width * 0.49577
         val y = map.y + map.height * 0.20000
         assertTrue(x in viewport.x..(viewport.x + viewport.width) && y in viewport.y..(viewport.y + viewport.height),
             "Stonehenge must be inside the actual map scroll viewport")
