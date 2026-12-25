@@ -47,11 +47,18 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextEvidence
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.api.EntitySetDto
+import io.tripventory.shared.api.EvidenceTargetDto
+import io.tripventory.shared.api.MemberEvidenceItemDto
 import io.tripventory.shared.api.SetMemberDto
 import io.tripventory.shared.api.SetProgressDto
+import io.tripventory.shared.domain.AppRoute
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
 
 /**
  * "In sets" block of the Entity Card (TV-336): each chip shows k/N from one progress call and opens that set's
@@ -67,6 +74,8 @@ internal fun EntitySetsSection(
     browseMemory: SetBrowseMemory,
     onOpenEntity: (String) -> Unit,
     onShowOnMap: (Set<String>) -> Unit,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -125,6 +134,8 @@ internal fun EntitySetsSection(
             onShowOnMap = onShowOnMap,
             onEditionChanged = { stale = true; refresh++ },
             onClose = { focus.clearFocus(force = true); openId = null; browseMemory.put(currentEntityId, null) },
+            evidenceReturnMemory = evidenceReturnMemory,
+            onOpenEvidenceTarget = onOpenEvidenceTarget,
         )
     }
 }
@@ -145,15 +156,52 @@ private fun SetMembersPanel(
     onShowOnMap: (Set<String>) -> Unit,
     onEditionChanged: () -> Unit,
     onClose: () -> Unit,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
     val saved = remember(api, collectionId, currentEntityId) { browseMemory.get(currentEntityId)?.takeIf { it.collectionId == collectionId } }
     var filter by remember(api, collectionId, currentEntityId) { mutableStateOf(saved?.filter ?: SetMemberFilter.ALL) }
     var restore by remember(api, collectionId, currentEntityId) { mutableStateOf(saved) }
     // A generation owns both initial and subsequent requests. Replacing it cancels any in-flight page.
     val generation = remember(api, currentEntityId, collectionId, filter, reloadKey, progress?.editionToken) { mutableStateOf(SetMemberState()) }
     var state by generation
+    var evidenceOpenId by remember(collectionId, currentEntityId) { mutableStateOf<String?>(null) }
+    var evidenceByEntity by remember(api, collectionId, reloadKey) { mutableStateOf<Map<String, MemberEvidenceItemDto>>(emptyMap()) }
+    var evidenceLoading by remember(api, collectionId) { mutableStateOf(false) }
+    var evidenceFailed by remember(api, collectionId) { mutableStateOf(false) }
+    var evidenceRetry by remember(collectionId) { mutableStateOf(0) }
+    var otherSourcesExpandedFor by remember(collectionId, reloadKey) { mutableStateOf<Set<String>>(emptySet()) }
+    var loadingOthersFor by remember(collectionId) { mutableStateOf<String?>(null) }
+    var receiptOpen by remember(collectionId) { mutableStateOf(false) }
+
+    LaunchedEffect(collectionId, evidenceReturnMemory) {
+        val restored = evidenceReturnMemory?.consumeRestoreForSet(collectionId) ?: return@LaunchedEffect
+        evidenceOpenId = restored
+    }
+
+    val collectedMemberIds = remember(state.members) {
+        state.members.filter { it.visited }.map { it.geoEntityId }.distinct().take(50)
+    }
+    LaunchedEffect(api, collectionId, collectedMemberIds, reloadKey, evidenceRetry) {
+        val missing = collectedMemberIds.filter { it !in evidenceByEntity }
+        if (missing.isEmpty()) return@LaunchedEffect
+        evidenceLoading = true
+        evidenceFailed = false
+        try {
+            val response = api.memberEvidence(missing)
+            currentCoroutineContext().ensureActive()
+            evidenceByEntity = evidenceByEntity + response.items.associateBy { it.geoEntityId }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+            evidenceFailed = true
+        }
+        evidenceLoading = false
+    }
 
     LaunchedEffect(generation, state.request) {
         val requested = state
@@ -225,9 +273,36 @@ private fun SetMembersPanel(
                 WorldSetProgressBar((collected.toFloat() / total).coerceIn(0f, 1f), MaterialTheme.colorScheme.tertiary)
             }
             if (total != null && total > 0 && collected == total) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(StatIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
-                    Text(strings.text(UiTextEntity.SET_COMPLETE), color = MaterialTheme.colorScheme.tertiary)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Icon(StatIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary)
+                        Text(strings.text(UiTextEntity.SET_COMPLETE), color = MaterialTheme.colorScheme.tertiary)
+                    }
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); receiptOpen = !receiptOpen },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("entity-set-receipt"),
+                    ) {
+                        Text(strings.text(UiTextEvidence.RECEIPT_OPEN))
+                    }
+                }
+                if (receiptOpen) {
+                    SetCompletionReceiptSheet(
+                        api = api,
+                        collectionId = collectionId,
+                        setTitle = name,
+                        reloadKey = reloadKey,
+                        onOpenTarget = { target ->
+                            onOpenEvidenceTarget?.invoke(
+                                target,
+                                EvidenceReturnContext(AppRoute.EntityCard(currentEntityId), setId = collectionId),
+                            )
+                        },
+                        onClose = { receiptOpen = false },
+                    )
                 }
             }
             if (state.loaded && state.members.isEmpty() && !state.failed && !(filter == SetMemberFilter.MISSING && total != null && total > 0 && collected == total)) {
@@ -241,6 +316,10 @@ private fun SetMembersPanel(
             }
             if (state.members.isNotEmpty()) {
                 val openMember: (String) -> Unit = { id -> focus.clearFocus(force = true); onOpenEntity(id) }
+                val toggleEvidence: (String) -> Unit = { id ->
+                    focus.clearFocus(force = true)
+                    evidenceOpenId = if (evidenceOpenId == id) null else id
+                }
                 key(generation) {
                     if (state.members.size <= SET_TILE_PREVIEW) {
                         LaunchedEffect(state.members.size) {
@@ -248,7 +327,14 @@ private fun SetMembersPanel(
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             state.members.forEach { m ->
-                                MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), m.geoEntityId == currentEntityId, openMember)
+                                MemberTile(
+                                    m,
+                                    strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING),
+                                    m.geoEntityId == currentEntityId,
+                                    openMember,
+                                    evidenceOpen = m.geoEntityId == evidenceOpenId,
+                                    onToggleEvidence = if (m.visited) ({ toggleEvidence(m.geoEntityId) }) else null,
+                                )
                             }
                         }
                     } else {
@@ -264,9 +350,61 @@ private fun SetMembersPanel(
                         }
                         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp).testTag("entity-set-member-list"), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(state.members, key = { it.geoEntityId }) { m ->
-                                MemberTile(m, strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING), m.geoEntityId == currentEntityId, openMember)
+                                MemberTile(
+                                    m,
+                                    strings.text(if (m.visited) UiTextEntity.SET_FILTER_COLLECTED else UiTextEntity.SET_FILTER_MISSING),
+                                    m.geoEntityId == currentEntityId,
+                                    openMember,
+                                    evidenceOpen = m.geoEntityId == evidenceOpenId,
+                                    onToggleEvidence = if (m.visited) ({ toggleEvidence(m.geoEntityId) }) else null,
+                                )
                             }
                         }
+                    }
+                }
+                evidenceOpenId?.let { activeId ->
+                    val member = state.members.firstOrNull { it.geoEntityId == activeId }
+                    if (member != null) {
+                        MemberEvidenceSheet(
+                            memberName = member.name,
+                            entityId = activeId,
+                            evidence = evidenceByEntity[activeId],
+                            loading = evidenceLoading && evidenceByEntity[activeId] == null,
+                            failed = evidenceFailed && evidenceByEntity[activeId] == null,
+                            otherSourcesExpanded = activeId in otherSourcesExpandedFor,
+                            loadingOthers = loadingOthersFor == activeId,
+                            onLoadOtherSources = {
+                                otherSourcesExpandedFor = otherSourcesExpandedFor + activeId
+                                if (evidenceByEntity[activeId]?.otherSources.isNullOrEmpty()) {
+                                    scope.launch {
+                                        loadingOthersFor = activeId
+                                        try {
+                                            val detailed = api.memberEvidence(listOf(activeId), includeOtherSources = true)
+                                            detailed.items.firstOrNull { it.geoEntityId == activeId }?.let { updated ->
+                                                evidenceByEntity = evidenceByEntity + (activeId to updated)
+                                            }
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            // Keep existing primary evidence visible if loading alternates fails.
+                                        }
+                                        if (loadingOthersFor == activeId) loadingOthersFor = null
+                                    }
+                                }
+                            },
+                            onRetry = { evidenceRetry++ },
+                            onOpenTarget = { target ->
+                                onOpenEvidenceTarget?.invoke(
+                                    target,
+                                    EvidenceReturnContext(
+                                        returnRoute = AppRoute.EntityCard(currentEntityId),
+                                        setId = collectionId,
+                                        memberEntityId = activeId,
+                                    ),
+                                )
+                            },
+                            onClose = { evidenceOpenId = null },
+                        )
                     }
                 }
             }
@@ -299,19 +437,58 @@ private const val PAGE_SIZE = 24
 
 /** A member tile; wraps so large text grows the tile instead of clipping it. */
 @Composable
-private fun MemberTile(member: SetMemberDto, stateLabel: String, current: Boolean, onOpenEntity: (String) -> Unit) {
+private fun MemberTile(
+    member: SetMemberDto,
+    stateLabel: String,
+    current: Boolean,
+    onOpenEntity: (String) -> Unit,
+    evidenceOpen: Boolean = false,
+    onToggleEvidence: (() -> Unit)? = null,
+) {
+    val strings = LocalUiStrings.current
     val accent = if (member.visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = accent.copy(alpha = if (member.visited) 0.14f else 0.05f),
         border = BorderStroke(if (current) 2.dp else 1.dp, if (current) MaterialTheme.colorScheme.tertiary else accent.copy(alpha = 0.4f)),
-        modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = !current, role = Role.Button) { onOpenEntity(member.geoEntityId) }.testTag(if (member.visited) "entity-set-member-collected" else "entity-set-member-missing")
-            .semantics { contentDescription = "${member.name}, $stateLabel" },
+        modifier = Modifier.heightIn(min = 48.dp),
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(entityTypeIcon(member.entityType), contentDescription = null, modifier = Modifier.size(20.dp), tint = accent)
-            Text(member.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, fill = false))
-            if (member.visited) Icon(StatIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = accent)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.heightIn(min = 48.dp)
+                    .clickable(enabled = !current, role = Role.Button) { onOpenEntity(member.geoEntityId) }
+                    .testTag(if (member.visited) "entity-set-member-collected" else "entity-set-member-missing")
+                    .semantics { contentDescription = "${member.name}, $stateLabel" }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(entityTypeIcon(member.entityType), contentDescription = null, modifier = Modifier.size(20.dp), tint = accent)
+                Text(member.name, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, fill = false))
+                if (member.visited && onToggleEvidence == null) {
+                    Icon(StatIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp), tint = accent)
+                }
+            }
+            if (member.visited && onToggleEvidence != null) {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (evidenceOpen) MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                    else MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                    modifier = Modifier.padding(end = 6.dp).heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .clickable(role = Role.Button, onClick = onToggleEvidence)
+                        .testTag("entity-set-member-evidence-${member.geoEntityId}"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(StatIcons.Check, contentDescription = null, modifier = Modifier.size(15.dp), tint = accent)
+                        Text(strings.text(UiTextEvidence.WHY_IT_COUNTS), style = MaterialTheme.typography.labelSmall, color = accent)
+                    }
+                }
+            }
         }
     }
 }

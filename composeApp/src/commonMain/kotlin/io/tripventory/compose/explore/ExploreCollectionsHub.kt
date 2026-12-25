@@ -96,6 +96,8 @@ internal fun ExploreCollectionsHub(
     onBrowseSystemSet: (String, SetMemberFilter) -> Unit,
     onShowHuntOnMap: (Set<String>) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -539,6 +541,11 @@ internal fun ExploreCollectionsHub(
                                 onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
                                     personalInterests = toggleExperienceInterest(personalInterests, preset, null, exploreStore)
                                 } else null,
+                                api = api,
+                                evidenceReloadKey = setsReload + countryPrefsVersion,
+                                evidenceReturnMemory = evidenceReturnMemory,
+                                onOpenEvidenceTarget = onOpenEvidenceTarget,
+                                returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
                             )
                         }
                     }
@@ -556,6 +563,11 @@ internal fun ExploreCollectionsHub(
                                         onOpenMember = onOpenEntity,
                                         countriesByName = countriesByName,
                                         modifier = Modifier.weight(1f),
+                                        api = api,
+                                        evidenceReloadKey = setsReload + countryPrefsVersion,
+                                        evidenceReturnMemory = evidenceReturnMemory,
+                                        onOpenEvidenceTarget = onOpenEvidenceTarget,
+                                        returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
                                     )
                                 }
                             }
@@ -629,6 +641,8 @@ internal fun ExploreCollectionsHub(
                 if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                 if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
             },
+            evidenceReturnMemory = evidenceReturnMemory,
+            onOpenEvidenceTarget = onOpenEvidenceTarget,
         )
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)

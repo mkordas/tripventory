@@ -204,6 +204,14 @@ internal fun AppRouteHost(
         refreshKey = showQuickCapture
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
+    val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
+    val openEvidenceTarget: (io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit = { target, context ->
+        val destination = io.tripventory.compose.explore.run { target.toAppRoute() }
+        if (destination != null) {
+            evidenceReturnMemory.recordNavigation(destination, context)
+            navigate(destination)
+        }
+    }
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -606,7 +614,7 @@ internal fun AppRouteHost(
                                 hasPendingBriefingCorrection(pendingMutations, detail.flightId),
                             canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
-                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
+                            onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
@@ -778,7 +786,7 @@ internal fun AppRouteHost(
                     item {
                         RoadTripDetailPage(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
-                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
+                            onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
@@ -860,6 +868,10 @@ internal fun AppRouteHost(
                             compactDetail = chrome.focusedNarrowDetail,
                             api = entityDetailApi, accountNamespace = accountNamespace, entityId = card.entityId,
                             focusBackOnArrival = card.fromFlightRecords && expandedLayout,
+                            focusChecklist = card.focusChecklist,
+                            focusVisitId = card.focusVisitId,
+                            evidenceReturnMemory = evidenceReturnMemory,
+                            onOpenEvidenceTarget = openEvidenceTarget,
                             exploreStore = exploreStore,
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
@@ -872,15 +884,20 @@ internal fun AppRouteHost(
                                 else -> logbookMemory.backLabel(card, strings)
                             },
                             onBack = {
-                                val parent = setBrowseMemory.backFrom(card.entityId)
-                                val root = card.overviewRoot
-                                navigate(parent?.let { card.copy(entityId = it) }
-                                    ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
-                                    ?: when {
-                                        root != null -> AppRoute.Overview
-                                        card.fromFlightRecords -> AppRoute.Flights
-                                        else -> logbookMemory.backFrom(card, AppRoute.Explore())
-                                    })
+                                val evidenceReturn = evidenceReturnMemory.consumeBackFrom(card)
+                                if (evidenceReturn != null) {
+                                    navigate(evidenceReturn)
+                                } else {
+                                    val parent = setBrowseMemory.backFrom(card.entityId)
+                                    val root = card.overviewRoot
+                                    navigate(parent?.let { card.copy(entityId = it) }
+                                        ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
+                                        ?: when {
+                                            root != null -> AppRoute.Overview
+                                            card.fromFlightRecords -> AppRoute.Flights
+                                            else -> logbookMemory.backFrom(card, AppRoute.Explore())
+                                        })
+                                }
                             },
                             onOpenEntity = { id ->
                                 if (id != card.entityId) {
@@ -962,6 +979,8 @@ internal fun AppRouteHost(
                             albumCode = albumRoute?.code,
                             onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
                             onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
+                            evidenceReturnMemory = evidenceReturnMemory,
+                            onOpenEvidenceTarget = openEvidenceTarget,
                         ) { controller.refreshPendingMutations() }
                     }
                 }

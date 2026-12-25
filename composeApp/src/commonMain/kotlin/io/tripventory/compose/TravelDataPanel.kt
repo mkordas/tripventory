@@ -196,6 +196,8 @@ internal fun CollectionsCard(
     sightScores: Map<String, io.tripventory.shared.api.SightScore> = emptyMap(),
     canBrowseSystemSet: (String) -> Boolean = { false },
     onBrowseSystemSet: ((String, io.tripventory.compose.explore.SetMemberFilter) -> Unit)? = null,
+    evidenceReturnMemory: io.tripventory.compose.explore.EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -231,6 +233,7 @@ internal fun CollectionsCard(
     var memberSummaries by remember(accountNamespace, selectedCollection) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     val defaultTimingMonth = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber }
     var selectedTimingMonth by remember(accountNamespace, selectedCollection) { mutableStateOf<Int?>(defaultTimingMonth) }
+    var receiptOpen by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     LaunchedEffect(strings.language.code) { message = null }
 
     suspend fun refreshCollections() {
@@ -380,6 +383,14 @@ internal fun CollectionsCard(
                         showArrow = true,
                         modifier = Modifier.weight(1f).testTag("collection-picker")
                     )
+                    if (selected.memberCount > 0 && selected.visitedCount == selected.memberCount && !choosing) {
+                        TextButton(
+                            onClick = { focus.clearFocus(force = true); receiptOpen = !receiptOpen },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("collection-receipt-${selected.id}"),
+                        ) {
+                            Text(strings.text(UiTextEvidence.RECEIPT_OPEN))
+                        }
+                    }
                     if (editable && !choosing && (selected.memberCount > 0 || editingMembers)) {
                         FilledTonalButton(
                             onClick = {
@@ -397,6 +408,24 @@ internal fun CollectionsCard(
                                 modifier = Modifier.padding(start = 4.dp))
                         }
                     }
+                }
+                if (receiptOpen && selected.memberCount > 0 && selected.visitedCount == selected.memberCount) {
+                    io.tripventory.compose.explore.SetCompletionReceiptSheet(
+                        api = api,
+                        collectionId = selected.id,
+                        setTitle = selected.nameKey?.let { key -> strings.text(key).takeIf { it != key } } ?: selected.name,
+                        reloadKey = memberReload,
+                        onOpenTarget = { target ->
+                            onOpenEvidenceTarget?.invoke(
+                                target,
+                                io.tripventory.compose.explore.EvidenceReturnContext(
+                                    returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
+                                    setId = selected.id,
+                                ),
+                            )
+                        },
+                        onClose = { receiptOpen = false },
+                    )
                 }
             }
             if (selected == null || choosing) {
