@@ -598,7 +598,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
-                            compactDetail = chrome.focusedNarrowDetail,
+                            airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
@@ -632,6 +632,10 @@ internal fun AppRouteHost(
                                 navigateTo(AppDestination.ROAD_TRIPS)
                             },
                             onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onFlightLiveUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
@@ -893,7 +897,8 @@ internal fun AppRouteHost(
                                     .openHuntLens(ids)
                                 navigate(AppRoute.Explore())
                             },
-                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
                         )
                     }
                 }

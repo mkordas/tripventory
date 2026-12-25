@@ -61,7 +61,8 @@ internal data class FlightCompletionInput(
     val actualArrivalLocal: String,
     val actualArrivalOffset: String,
     val aircraftRegistration: String,
-    val actualDestinationIata: String
+    val actualDestinationIata: String,
+    val arrivalZone: String
 )
 
 internal fun AirportDto.toOption(): AirportOption? = iataCode

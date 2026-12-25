@@ -2,6 +2,7 @@ package io.tripventory.compose.achievements
 
 import io.tripventory.shared.api.AchievementFamilyDto
 import io.tripventory.shared.api.AchievementTierDto
+import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.domain.RarityTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -14,6 +15,22 @@ class AchievementsLogicTest {
             AchievementTierDto(it, threshold = it.ordinal + 1, unlocked = unlockedUpTo != null && it <= unlockedUpTo)
         }
     )
+
+    @Test
+    fun `a place checklist requires a complete edition consistent with the achievement`() {
+        val places = listOf("a", "b").mapIndexed { index, id ->
+            SightCatalogItemDto(id, id, index + 1, "LANDMARK", id, visited = index == 0)
+        }
+        val badge = family("world_icons", RarityTier.COMMON).copy(
+            setId = "WORLD_ICONS_250", total = 2, collected = 1,
+            tiers = listOf(AchievementTierDto(RarityTier.COMMON, 1, true, listOf("a"))),
+        )
+        assertEquals(listOf(true, false), matchingSights(badge, places).map { it.collected })
+        assertTrue(matchingSights(badge, places.take(1)).isEmpty())
+        assertTrue(matchingSights(badge, places.map { it.copy(visited = !it.visited) }).isEmpty())
+        assertTrue(matchingSights(badge, listOf(places.first(), places.first())).isEmpty())
+        assertTrue(matchingSights(badge.copy(setId = "UNESCO_SITES"), places).isEmpty())
+    }
 
     @Test
     fun `vault keeps only epic or better families grouped by domain best tier first`() {

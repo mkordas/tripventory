@@ -454,8 +454,8 @@ internal class AppSessionController(
         val request = FlightCorrectionRequestDto(
             expectedVersion = flight.rowVersion,
             status = status,
-            actualDeparture = FlightMomentInputDto(input.actualDepartureLocal, flight.departureZone, input.actualDepartureOffset),
-            actualArrival = FlightMomentInputDto(input.actualArrivalLocal, flight.arrivalZone, input.actualArrivalOffset),
+            actualDeparture = FlightMomentInputDto(input.actualDepartureLocal, flight.actualDepartureZone ?: flight.departureZone, input.actualDepartureOffset),
+            actualArrival = FlightMomentInputDto(input.actualArrivalLocal, input.arrivalZone, input.actualArrivalOffset),
             actualAircraftRegistration = input.aircraftRegistration.takeIf(String::isNotBlank),
             actualDestinationIata = input.actualDestinationIata.takeIf(String::isNotBlank)
         )

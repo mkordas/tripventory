@@ -48,13 +48,29 @@ The second source makes advice work offline for a flight the user never prepared
 
 | Sight | Range |
 |---|---|
+| Canonical Top City (daylight or unknown clock) | 60 km |
 | Category `PEAK` or `VOLCANO` | 120 km |
-| UNESCO `NATURAL` or `MIXED`, or category `ISLAND` or `PARK` | 90 km |
-| Everything else | 30 km |
+| Explicitly reviewed large, identifiable landform | 90 km |
+| Explicitly reviewed large urban ensemble | 30 km |
+| Unknown extent or no aerially identifiable feature | Ineligible |
+
+A ground rating, popularity, UNESCO `NATURAL`/`MIXED` status or a broad category never establishes aerial visibility. In particular Škocjan Caves, narrow Antelope slot canyon, Hol Chan underwater reserve and unreviewed small islands are excluded. The initial bounded identity policy below is keyed to the existing canonical UUID, never a translated name, guessed shape or a new entity; the source establishes feature identity/type/scale, not actual in-flight visibility. Add further identities only with the same evidence; omissions are deliberately conservative.
+
+| Reviewed feature | Canonical identity | Evidence |
+|---|---|---|
+| Swiss Tectonic Arena Sardona | UNESCO 1179 | [Property](https://whc.unesco.org/en/list/1179/); golden landform |
+| Monte San Giorgio | UNESCO 1090 | [Property](https://whc.unesco.org/en/list/1090/); golden mountain |
+| Fann Mountains | `curated:fann-mountains` | [Tentative list 2107](https://whc.unesco.org/en/tentativelists/2107/), existing shortlist and standalone catalogue mountain landform |
+| Jostedalsbreen | `curated:jostedalsbreen` | [Nordfjord](https://www.nordfjord.no/en/jostedalsbreen), existing shortlist and catalogue large ice cap |
+| Grand Canyon | `curated:grand-canyon` linked to UNESCO 75 | [Property](https://whc.unesco.org/en/list/75/), reviewed UNESCO-to-curated mapping; large gorge |
+| Namib | `curated:namib` | Existing World Icons catalogue desert with towering red dunes; distinct from UNESCO 1430 Namib Sand Sea |
+| Haleakalā | `curated:haleakala-national-park` | [NPS geodiversity atlas](https://www.nps.gov/articles/nps-geodiversity-atlas-haleakala-national-park.htm), large shield volcano |
+| Ivrea industrial city | UNESCO 1538 | [Property](https://whc.unesco.org/en/list/1538/); golden urban ensemble |
+| Nice winter resort town | UNESCO 1635 | [Property](https://whc.unesco.org/en/list/1635/); golden urban ensemble |
 
 **Eligibility.** A pass counts for the left or right window only when it is interior, at least 10 km to the side and closer than its range. A closer pass is hidden under the aircraft: list it as "Below", outside both scores. A pass at a path end is not listed.
 
-**Side score.** Each eligible sight scores `weight × (1 − distance / range)`. Weight is 3 for `prominence` ≤ 250 (World Icons), 2 for < 1000 and 1 otherwise. A side's score is the sum of its best five sights, ordered by score, then distance along the path, then ID. When the clock is known, only sights where the Sun is up at the time of the pass count. List the others separately as passed in the dark. Without a clock count all and say that daylight is unknown.
+**Side score.** Each eligible sight scores `weight × (1 − distance / range)`. Weight is 3 for Top Cities or `prominence` ≤ 250 (World Icons), 2 for < 1000 and 1 otherwise. A side's score is the sum of its best five sights, ordered by score, then distance along the path, then ID. When the clock is known, only sights where the Sun is up at the time of the pass count. List the others separately as passed in the dark. Without a clock count all and say that daylight is unknown.
 
 **Verdict.** Both scores zero: no daylight recommendation. If the dark list is nonempty with known UTC bounds, distinguish known sights passed in darkness from a genuinely empty catalogue. Gap ≤ 15% of the larger score: comparable. Otherwise the larger side leads, and its certainty comes from repeating the score with the whole route moved 10 km left and 10 km right, keeping `h` and range fixed:
 
@@ -80,6 +96,8 @@ A verdict’s strength describes stability under the model’s ±10 km shifts, n
 | Nice | 43.70169, 7.27231 | CITY_SITE · CULTURAL · 2600 | 3.3 km left | Below |
 
 Left 0.48, right 8.44. Moved 10 km left 0.70 / 7.44, moved 10 km right 1.36 / 3.80. Verdict: right, `FIRM`. The reverse flight gives left with the same numbers. These coordinates belong to the fixture; a catalogue correction does not change it.
+
+**City lights.** Use only active, mappable canonical `CITY` rows from the offline snapshot belonging to `NATIONAL_CAPITALS` or `WORLD_TOP_CITIES_250`, deduplicated by canonical ID. The established daylight (including unknown-clock) Top City score uses weight 3 as before; capitals-only are not ordinary daylight candidates. Dark cities never vote in daylight and are not duplicated in the dark-attraction list. Only known-dark city passes are eligible for City lights, with the same interior/10 km rule, 60 km maximum and horizon cap. List at most three globally ranked cities, separately from daylight sights. Score weight is always 1; the same best-five-per-side, 15% gap and ±10 km route checks apply independently. Supply a separate night recommendation only when no ordinary daylight/unknown-clock eligible sight votes. A directional dawn/dusk recommendation continues to use the Sun rule and is not overridden by cities. No clock means no city lights or night recommendation. The list is not proof of actual illuminated buildings, weather or visibility.
 
 **Sun.** TV-1203 establishes the pure daylight predicate from the existing `horizonEvents` formula; TV-1208 consumes it immediately and TV-1268 switches the live wrapper to the same helper only after its owning branch is resolved. A sight is in daylight when the Sun is up at the sight at the time of its pass (ground horizon, not the aircraft altitude); invalid coordinates are unknown, not darkness. For sunrise and sunset seen from the aircraft, evaluate the moving position and assumed height every 5 minutes, then bisect each change to ≤ 1 minute. Return the approximate time and the side of the Sun. Report glare on a side while the Sun is 0–25° high there. Suppress all clock labels without valid UTC bounds. No weather or visibility guarantees.
 

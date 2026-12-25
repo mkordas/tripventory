@@ -1,6 +1,8 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.*
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -363,18 +365,14 @@ internal fun FlightPotentialCard(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.testTag("flight-potential-heading").semantics { heading() }
             )
-            Text(
-                strings.text(UiTextAviation.FLIGHTD_POTENTIAL_NOTE),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            var expanded by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
             potential?.briefing?.let { briefing ->
-                FlightBriefingContent(briefing, strings, flight.aircraftTypeCode)
+                FlightBriefingContent(briefing, strings, flight, airports)
             }
             when {
                 loading -> LoadingState(tag = "flight-potential-loading")
                 unavailable -> {
-                    cached?.let { FlightBriefingContent(it, strings, flight.aircraftTypeCode, isCached = true) }
+                    cached?.let { FlightBriefingContent(it, strings, flight, airports, isCached = true) }
                     RetryState(
                         error = UserFacingError(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE)),
                         onRetry = { reload++ },
@@ -390,13 +388,14 @@ internal fun FlightPotentialCard(
                 )
                 else -> {
                     val rows = potential?.variants.orEmpty().flatMap(::flightPotentialRows)
-                    if (rows.isEmpty()) {
-                        Text(
-                            strings.text(UiTextAviation.FLIGHTD_POTENTIAL_NONE),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.testTag("flight-potential-none")
-                        )
-                    } else {
+                    if (rows.isNotEmpty() || potential?.variants.orEmpty().any { it.truncated }) {
+                        OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().testTag("flight-potential-toggle")) {
+                            Icon(TripventoryIcons.Trophy, null, Modifier.size(18.dp))
+                            Text(strings.text("flightd.progress"), Modifier.padding(horizontal = 10.dp))
+                            Text(if (expanded) "−" else "+")
+                        }
+                    }
+                    if (expanded) {
                         potential?.variants?.forEachIndexed { variantIndex, variant ->
                             if (variantIndex > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             Text(
@@ -410,7 +409,7 @@ internal fun FlightPotentialCard(
                             }
                         }
                     }
-                    if (potential?.variants.orEmpty().any { it.truncated }) {
+                    if (expanded && potential?.variants.orEmpty().any { it.truncated }) {
                         ScreenStateNotice(
                             strings.text(UiTextAviation.FLIGHTD_POTENTIAL_TRUNCATED),
                             modifier = Modifier.testTag("flight-potential-truncated")
@@ -424,7 +423,7 @@ internal fun FlightPotentialCard(
 
 /** Offline history exposes only the last briefing; speculative scenario totals are never replayed. */
 @Composable
-internal fun CachedFlightBriefingCard(flight: SavedFlightOption, cache: OfflineReadCache?, strings: UiStrings) {
+internal fun CachedFlightBriefingCard(flight: SavedFlightOption, cache: OfflineReadCache?, strings: UiStrings, airports: Map<String, AirportSnapshotEntryDto>) {
     val briefing = remember(cache, flight.id, flight.rowVersion, flight.status) {
         cachedFlightBriefing(cache, flight)
     } ?: return
@@ -436,7 +435,7 @@ internal fun CachedFlightBriefingCard(flight: SavedFlightOption, cache: OfflineR
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(strings.text(UiTextAviation.FLIGHTD_POTENTIAL_TITLE), style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-            FlightBriefingContent(briefing, strings, flight.aircraftTypeCode, isCached = true)
+            FlightBriefingContent(briefing, strings, flight, airports, isCached = true)
         }
     }
 }
@@ -465,101 +464,35 @@ internal fun flightBriefingMetrics(briefing: FlightPotentialBriefingDto, strings
 }
 
 @Composable
-private fun FlightBriefingContent(briefing: FlightPotentialBriefingDto, strings: UiStrings, aircraft: String?, isCached: Boolean = false) {
-    if (isCached) ScreenStateNotice(strings.text(UiTextAviation.FLIGHTD_BRIEFING_CACHED), modifier = Modifier.testTag("flight-briefing-cached-notice"))
-    val metrics = flightBriefingMetrics(briefing, strings)
-    val rows = flightPotentialBriefingRows(briefing, strings, aircraft)
-    val destination = rows.filter { it.kind in setOf(
-        FlightPotentialBriefingRowKind.DESTINATION_RARITY,
-        FlightPotentialBriefingRowKind.DESTINATION_PASSENGERS,
-        FlightPotentialBriefingRowKind.DESTINATION_SPECIAL_APPROACH,
-    ) }
-    val milestones = rows.filter { it.kind in setOf(
-        FlightPotentialBriefingRowKind.FIRST_AIRCRAFT_TYPE,
-        FlightPotentialBriefingRowKind.FIRST_COUNTRY,
-        FlightPotentialBriefingRowKind.FIRST_AIRPORT,
-    ) }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val inline = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 268f
-        if (inline) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightBriefingMetricTile(metrics[0], "distance", Modifier.weight(1f).fillMaxHeight())
-                FlightBriefingMetricTile(metrics[1], "duration", Modifier.weight(1f).fillMaxHeight())
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FlightBriefingMetricTile(metrics[0], "distance", Modifier.fillMaxWidth())
-                FlightBriefingMetricTile(metrics[1], "duration", Modifier.fillMaxWidth())
-            }
-        }
-    }
-    Column(
-        Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        rows.filter { it.kind == FlightPotentialBriefingRowKind.CLOCK_CHANGE || it.kind == FlightPotentialBriefingRowKind.CROSSING }
-            .forEach { FlightBriefingFact(it) }
-    }
-    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_DESTINATION_SECTION), destination, briefing, aircraft, strings)
-    FlightBriefingFactGroup(strings.text(UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION), milestones, briefing, aircraft, strings)
-    Text(
-        flightBriefingLoadedAtText(briefing, strings),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag("flight-briefing-loaded-at")
-    )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-}
-
-@Composable
-private fun FlightBriefingMetricTile(metric: FlightBriefingMetric, tag: String, modifier: Modifier) {
-    Surface(
-        modifier = modifier.testTag("flight-briefing-$tag"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(metric.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(metric.value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            metric.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-    }
-}
-
-@Composable
-private fun FlightBriefingFactGroup(
-    title: String, rows: List<FlightPotentialBriefingRow>, briefing: FlightPotentialBriefingDto,
-    aircraft: String?, strings: UiStrings,
+private fun FlightBriefingContent(
+    briefing: FlightPotentialBriefingDto, strings: UiStrings, flight: SavedFlightOption,
+    airports: Map<String, AirportSnapshotEntryDto>, isCached: Boolean = false,
 ) {
-    if (rows.isEmpty()) return
-    val known = rows.filter { briefingUnavailableLabel(it, briefing, aircraft, strings) == null }
-    val missing = rows.mapNotNull { briefingUnavailableLabel(it, briefing, aircraft, strings) }
-
-    @Composable
-    fun Facts(modifier: Modifier) {
-        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-            known.forEach { row ->
-                FlightBriefingFact(row, emphasized = isConfirmedFirst(row.kind, briefing, aircraft))
+    if (isCached) ScreenStateNotice(strings.text(UiTextAviation.FLIGHTD_BRIEFING_CACHED), modifier = Modifier.testTag("flight-briefing-cached-notice"))
+    FlightRouteMarks(flight, airports, strings, briefing)
+    val aircraft = flight.aircraftTypeCode
+    val milestones = buildList {
+        fun first(value: FlightPotentialBriefingValueDto<Boolean>, title: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+            when {
+                value.state == "KNOWN" && value.value == true -> add(title to icon)
+                value.state == "CONDITIONAL" -> add(strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_CONDITIONAL, title) to icon)
             }
-            if (missing.isNotEmpty()) Text(
-                strings.text(UiTextAviation.FLIGHTD_BRIEFING_MISSING, missing.joinToString(" · ")),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
+        if (!aircraft.isNullOrBlank()) first(briefing.firstAircraftType,
+            strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRCRAFT, aircraft), TripventoryIcons.Flight)
+        first(briefing.firstCountry, strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_COUNTRY), TripventoryIcons.Public)
+        first(briefing.firstAirport, strings.text(UiTextAviation.FLIGHTD_BRIEFING_FIRST_AIRPORT), TripventoryIcons.MyLocation)
     }
-
-    // Give actual insights a card; a section containing only unavailable data stays compact.
-    if (known.isEmpty()) {
-        Facts(Modifier.fillMaxWidth().padding(horizontal = 4.dp))
-    } else {
-        Surface(
-            Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-        ) {
-            Facts(Modifier.padding(12.dp))
+    if (milestones.isNotEmpty()) {
+        Text(strings.text(UiTextAviation.FLIGHTD_BRIEFING_MILESTONES_SECTION),
+            style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("flight-milestones"))
+        milestones.forEach { (title, icon) ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.tertiary.copy(alpha = .12f)) {
+                    Icon(icon, null, Modifier.padding(10.dp).size(22.dp), tint = MaterialTheme.colorScheme.tertiary)
+                }
+                Text(title, style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }
@@ -597,24 +530,6 @@ internal fun isConfirmedFirst(kind: FlightPotentialBriefingRowKind, briefing: Fl
         else -> null
     }
     return value?.state == "KNOWN" && value.value == true
-}
-
-@Composable
-private fun FlightBriefingFact(row: FlightPotentialBriefingRow, emphasized: Boolean = false) {
-    Row(
-        modifier = Modifier.fillMaxWidth().testTag("flight-briefing-${row.kind.name.lowercase()}"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            row.text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (emphasized) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-        )
-        row.rarity?.let { RarityBadge(it) }
-    }
 }
 
 @Composable
