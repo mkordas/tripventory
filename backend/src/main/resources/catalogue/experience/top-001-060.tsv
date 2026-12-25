@@ -2,8 +2,8 @@ place_key	best_months	avoid_months	best_time_of_day	typical_duration_min	reliabi
 curated:machu-picchu	5-9				WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.machupicchu.gob.pe/circuits-and-routes/?lang=en|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8A-RM-528-2023-MC.pdf|https://www.machupicchu.gob.pe/wp-content/uploads/2024/05/1-8E-RM-207-2024-MC.pdf|https://www.peru.travel/es/inspirate/turismo-sostenible-las-cuatro-joyas-naturales-de-peru-que-debes-conocer	2026-12-24		
 curated:petra	3-5,9-11				CONSISTENT	WORLD_JOURNEY				https://www.visitpetra.jo/PDF/Trails_2025.pdf|https://visitpetra.jo/en/FAQS	2026-12-24		
 curated:petra					CONSISTENT					https://visitpetra.jo/en/Trail/1	2026-12-24	main-trail	EXTENDED_ROUTE
-curated:angkor-wat			OPENING		CONSISTENT	WORLD_JOURNEY				https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24		
-curated:angkor-wat			OPENING							https://www.angkorenterprise.gov.kh/en/available-tickets	2026-12-24	day-pass	STANDARD_ENTRY
+curated:angkor-wat			OPENING		CONSISTENT	WORLD_JOURNEY				https://www.angkorenterprise.gov.kh/en/available-tickets|https://www.angkorenterprise.gov.kh/en/group-help-center/6837c62019ea3a8905440140/help-center?id=682d4cc694e04eb3eb8fc946	2026-12-25		
+curated:angkor-wat			OPENING							https://www.angkorenterprise.gov.kh/en/available-tickets|https://www.angkorenterprise.gov.kh/en/group-help-center/6837c62019ea3a8905440140/help-center?id=682d4cc694e04eb3eb8fc946	2026-12-25	day-pass	STANDARD_ENTRY
 curated:iguazu-falls					WEATHER_DEPENDENT	WORLD_JOURNEY				https://iguazuargentina.com/planifica-tu-visita/faqs/|https://cataratasdoiguacu.com.br/ajuda-e-cuidados/informacoes-gerais/	2026-12-24		
 curated:grand-canyon					WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.nps.gov/grca/planyourvisit/fees.htm|https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24		
 curated:grand-canyon		6-8			WEATHER_DEPENDENT					https://www.nps.gov/grca/planyourvisit/basicinfo.htm	2026-12-24	inner-canyon	EXTENDED_ROUTE
@@ -15,13 +15,13 @@ curated:torres-del-paine	12-2				WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.
 curated:torres-del-paine	12-2				WEATHER_DEPENDENT					https://chile.travel/en/blog/torres-del-paine-how-to-get-there-and-where-to-stay-to-enjoy-its-landscapes/	2026-12-24	multi-day-circuit	EXTENDED_ROUTE
 curated:ha-long-bay	4-6,9-10	7-8			WEATHER_DEPENDENT	WORLD_JOURNEY				https://halongbay.com.vn/en/p/58-muc-phi-tham-quan-vinh-ha-long|https://vietnam.travel/things-to-do/weather-and-climate-vietnam/	2026-12-24		
 curated:big-ben					CONSISTENT	WORTH_A_STOP				https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/|https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/getting-ready/	2026-12-24		
-curated:big-ben				90-90						https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/	2026-12-24	tower-tour	SUMMIT_OR_CLIMB
+curated:big-ben				90-90						https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/|https://www.parliament.uk/visiting/visiting-and-tours/big-ben-tour/getting-ready/before-your-big-ben-tour/	2026-12-25	standard-tower-tour	SUMMIT_OR_CLIMB
 curated:tower-of-london			AFTERNOON		CONSISTENT	MAJOR_DETOUR				https://www.hrp.org.uk/tower-of-london/visit/faqs/|https://www.hrp.org.uk/tower-of-london/visit/opening-and-closing-times/	2026-12-24		
 curated:stonehenge					WEATHER_DEPENDENT	WORTH_A_STOP				https://www.english-heritage.org.uk/visit/places/stonehenge/plan-your-visit/questions-and-answers/|https://www.english-heritage.org.uk/visit/places/stonehenge/prices-and-opening-times	2026-12-24		
 curated:louvre					CONSISTENT	WORLD_JOURNEY				https://www.louvre.fr/en/visit/hours-admission/tickets-and-prices|https://contact.louvre.fr/hc/en-gb/articles/12837462851229-Is-the-reservation-mandatory-Can-I-buy-tickets-at-the-ticket-offices-on-the-same-day	2026-12-24		
 curated:notre-dame-paris					CONSISTENT	MAJOR_DETOUR				https://resa.notredamedeparis.fr/en/tickets	2026-12-24		
 curated:mont-saint-michel					WEATHER_DEPENDENT	WORLD_JOURNEY				https://www.abbaye-mont-saint-michel.fr/en/visit/visitors-with-disabilities/|https://abbaye-mont-saint-michel.monuments-nationaux.fr/en/visit/visits-and-activities	2026-12-24		
-curated:mont-saint-michel				45-90						https://abbaye-mont-saint-michel.monuments-nationaux.fr/en/visit/practical-information	2026-12-24	abbey	STANDARD_ENTRY
+curated:mont-saint-michel				45-90						https://abbaye-mont-saint-michel.monuments-nationaux.fr/en/visit/practical-information|https://abbaye-mont-saint-michel.monuments-nationaux.fr/en/visit/visits-and-activities	2026-12-25	abbey	STANDARD_ENTRY
 curated:mont-saint-michel					WEATHER_DEPENDENT					https://abbaye-mont-saint-michel.monuments-nationaux.fr/en/visit/practical-information	2026-12-24	village	EXTERIOR_VIEW
 curated:versailles					CONSISTENT	MAJOR_DETOUR				https://en.chateauversailles.fr/rules-visit|https://en.chateauversailles.fr/plan-your-visit/practical-information|https://en.chateauversailles.fr/passport-timed-entry	2026-12-24		
 curated:versailles					CONSISTENT					https://en.chateauversailles.fr/plan-your-visit	2026-12-24	palace	STANDARD_ENTRY
@@ -35,6 +35,7 @@ curated:st-peters-basilica					CONSISTENT					https://www.basilicasanpietro.va/e
 curated:leaning-tower-pisa					CONSISTENT	WORTH_A_STOP				https://www.opapisa.it/en/informations/faq/	2026-12-24		
 curated:pompeii					CONSISTENT	WORLD_JOURNEY				https://pompeiisites.org/en/visiting-info/timetables-and-tickets/|https://pompeiisites.org/en/visiting-info/regulations-for-visitors/	2026-12-24		
 curated:doges-palace					CONSISTENT	MAJOR_DETOUR				https://palazzoducale.visitmuve.it/en/visitor-information/	2026-12-24		
+curated:doges-palace					CONSISTENT					https://palazzoducale.visitmuve.it/en/visitor-information/services-accessibility/	2026-12-25	secret-itineraries	SPECIAL_ACCESS
 curated:duomo-florence					CONSISTENT	WORLD_JOURNEY				https://duomo.firenze.it/en/discover/cathedral/	2026-12-24		
 curated:duomo-florence					CONSISTENT					https://duomo.firenze.it/en/discover/dome	2026-12-24	dome-climb	SUMMIT_OR_CLIMB
 curated:alhambra					CONSISTENT	WORLD_JOURNEY				https://www.alhambra-patronato.es/en/visit/opening-hours-and-prices	2026-12-24		
@@ -42,10 +43,10 @@ curated:alhambra					CONSISTENT					https://www.alhambra-patronato.es/en/visit/f
 curated:park-guell					CONSISTENT	MAJOR_DETOUR				https://parkguell.barcelona/en/planning-your-visit/prices-and-times	2026-12-24		
 curated:mezquita-cordoba					CONSISTENT	MAJOR_DETOUR				https://www.mezquita-catedraldecordoba.es/en/organiza-la-visita/normativa/	2026-12-24		
 curated:mezquita-cordoba				30-30						https://tickets.mezquita-catedraldecordoba.es/en/458-web-individual/2334-bell-tower/info	2026-12-24	bell-tower	SUMMIT_OR_CLIMB
-curated:belem-tower					CONSISTENT	WORTH_A_STOP				https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno|https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-24		
-curated:pena-palace			AFTERNOON		WEATHER_DEPENDENT	MAJOR_DETOUR				https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24		
+curated:belem-tower					WEATHER_DEPENDENT	WORTH_A_STOP				https://mosteirojeronimos.torrebelem.gov.pt/en/regulamento-interno|https://mosteirojeronimos.torrebelem.gov.pt/en/visitar	2026-12-25		
+curated:pena-palace					WEATHER_DEPENDENT	MAJOR_DETOUR				https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/|https://www.parquesdesintra.pt/en/plan-your-visit/faqs/	2026-12-25		
 curated:pena-palace			AFTERNOON							https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-24	palace-interior	STANDARD_ENTRY
-curated:pena-palace					WEATHER_DEPENDENT					https://www.parquesdesintra.pt/en/parks-monuments/park-and-national-palace-of-pena/visit-to-the-park/	2026-12-24	park-terraces	EXTERIOR_VIEW
+curated:pena-palace			MORNING		WEATHER_DEPENDENT					https://www.parquesdesintra.pt/en/parks-monuments/park-and-national-palace-of-pena/visit-to-the-park/|https://www.parquesdesintra.pt/en/plan-your-visit/faqs/|https://www.parquesdesintra.pt/en/plan-your-visit/tickets-palace-of-pena/	2026-12-25	park-terraces	EXTERIOR_VIEW
 curated:hagia-sophia					CONSISTENT	WORLD_JOURNEY				https://basin.ktb.gov.tr/TR-364045/ayasofya-i-kebir-camiinde-yeni-duzenleme-15-ocakta-basliyor.html	2026-12-24		
 curated:blue-mosque					CONSISTENT	MAJOR_DETOUR				https://goturkiye.com/istanbul/blue-mosque	2026-12-24		
 curated:blue-mosque			NIGHT							https://goturkiye.com/istanbul/blue-mosque	2026-12-24	illuminated-exterior	EXTERIOR_VIEW
@@ -53,11 +54,13 @@ curated:ephesus					CONSISTENT	MAJOR_DETOUR				https://muze.gov.tr/muze-detay?Di
 curated:ephesus					CONSISTENT					https://muze.gov.tr/muze-detay?DistId=EFS&SectionId=EFS02&lang=en	2026-12-24	terrace-houses	SPECIAL_ACCESS
 curated:cappadocia-fairy-chimneys	9-10				SEASONAL	WORLD_JOURNEY				https://goturkiye.com/branding/press-releases/autumn-brings-out-the-best-of-cappadocia	2026-12-24		
 curated:cappadocia-fairy-chimneys			DAWN		WEATHER_DEPENDENT					https://goturkiye.com/culturaljourneys/hot-air-balloon	2026-12-24	balloon-view	SPECIAL_ACCESS
-curated:cappadocia-fairy-chimneys	9-10				WEATHER_DEPENDENT					https://goturkiye.com/routes/cappadocia-hiking-route-4-day-autumn-itinerary	2026-12-24	valley-hiking	EXTENDED_ROUTE
+curated:cappadocia-fairy-chimneys	9-10				WEATHER_DEPENDENT					https://goturkiye.com/routes/cappadocia-hiking-route-4-day-autumn-itinerary|https://goturkiye.com/branding/press-releases/autumn-brings-out-the-best-of-cappadocia	2026-12-25	valley-hiking	EXTENDED_ROUTE
 curated:kremlin-red-square					CONSISTENT	MAJOR_DETOUR				https://kreml.ru/en/tickets|https://whc.unesco.org/en/list/545/	2026-12-24		
 curated:kremlin-red-square					CONSISTENT					https://kreml.ru/en/tickets	2026-12-24	kremlin-museums	STANDARD_ENTRY
+curated:kremlin-red-square					CONSISTENT					https://kreml.ru/en/tickets	2026-12-25	armoury-chamber	SPECIAL_ACCESS
 curated:hermitage-winter-palace					CONSISTENT	WORLD_JOURNEY				https://hermitagemuseum.org/visitus?http=&lng=en	2026-12-24		
 curated:prague-castle					CONSISTENT	MAJOR_DETOUR				https://www.hrad.cz/en/prague-castle-for-visitors/opening-hours|https://www.hrad.cz/en/prague-castle-for-visitors/tickets|https://www.hrad.cz/en/prague-castle-for-visitors	2026-12-24		
+curated:prague-castle					CONSISTENT					https://www.hrad.cz/en/prague-castle-for-visitors/tickets	2026-12-25	historical-interiors	STANDARD_ENTRY
 curated:charles-bridge			DAWN		CONSISTENT	MAJOR_DETOUR				https://www.visitczechia.com/en-us/news/2026/07/n-charles-bridge-660-years|https://www.visitczechia.com/en-us/things-to-do/places/landmarks/urban-architecture/c-prague-charles-bridge-and-bridge-towers	2026-12-24		
 curated:wawel-castle				120-300	CONSISTENT	MAJOR_DETOUR				https://wawel.krakow.pl/en/strona/2356-faq|https://wawel.krakow.pl/en/regulations-for-the-ticket-sales-and-exhibition-tours-at-the-wawel-royal-castle	2026-12-24		
 curated:wieliczka-salt-mine					CONSISTENT	MAJOR_DETOUR				https://www.wieliczka-saltmine.com/individual-tourist/useful-information/important-information/tourist-route	2026-12-24		
@@ -76,7 +79,7 @@ curated:abu-simbel					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/e
 curated:karnak-luxor					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/karnak/|https://egymonuments.com/en/locations/details/KarnakTemple	2026-12-25		
 curated:valley-of-the-kings					CONSISTENT	WORLD_JOURNEY				https://egymonuments.gov.eg/en/archaeological-sites/valley-of-the-kings/|https://egymonuments.com/en/locations/details/ValleyOfKings|https://www.egymonuments.com/book-date/13	2026-12-25		
 curated:valley-of-the-kings					CONSISTENT					https://egymonuments.gov.eg/en/monuments/tomb-of-tutankhamun	2026-12-24	tutankhamun-tomb	SPECIAL_ACCESS
-curated:masada					CONSISTENT	MAJOR_DETOUR				https://en.parks.org.il/article/booking-visits-to-nature-parks-authority-sites/	2026-12-24		
+curated:masada					CONSISTENT	MAJOR_DETOUR				https://en.parks.org.il/article/booking-visits-to-nature-parks-authority-sites/|https://en.parks.org.il/reserve-park/masada-national-park/	2026-12-25		
 curated:masada			DAWN		WEATHER_DEPENDENT					https://en.parks.org.il/reserve-park/masada-national-park/	2026-12-24	snake-path	EXTENDED_ROUTE
 curated:western-wall-jerusalem					CONSISTENT	WORLD_JOURNEY				https://thekotel.org/en/visitor_information/directions/	2026-12-24		
 curated:burj-khalifa					CONSISTENT	MAJOR_DETOUR				https://www.visitdubai.com/en/places-to-visit/burj-khalifa	2026-12-24		
