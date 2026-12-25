@@ -152,29 +152,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
                 focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
+                // Resolve the locator again after each frame. Compose may replace the
+                // shadow DOM node while the same control stays focused during scrolling.
+                var previous = focused.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))
+                var still = 0
+                for (frame in 1..60) {
+                    page.evaluate("() => new Promise(requestAnimationFrame)")
+                    val current = focused.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))
+                    still = if (current != null && previous != null &&
+                        current.x == previous.x && current.y == previous.y) still + 1 else 0
+                    if (still >= 4) return
+                    previous = current
+                }
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            // The accessibility tree can lag actual focus during a scroll or reflow.
-            // Check the same focused node across frames before sending Enter or Tab.
-            val stable = page.evaluate("""
-                async id => {
-                    const tile = document.getElementById(id);
-                    if (!tile) return false;
-                    let previous = tile.getBoundingClientRect();
-                    let still = 0;
-                    for (let frame = 0; frame < 60; frame++) {
-                        await new Promise(requestAnimationFrame);
-                        if (!tile.isConnected || tile.id !== id) return false;
-                        const next = tile.getBoundingClientRect();
-                        still = next.top === previous.top && next.left === previous.left ? still + 1 : 0;
-                        if (still >= 4 && next.width > 0 && next.height > 0) return true;
-                        previous = next;
-                    }
-                    return false;
-                }
-            """.trimIndent(), "$tag-focused") == true
-            if (stable && focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
