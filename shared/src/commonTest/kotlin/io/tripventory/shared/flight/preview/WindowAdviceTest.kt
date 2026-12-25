@@ -43,6 +43,43 @@ class WindowAdviceTest {
         assertEquals(7.44, scores.movedLeft.right, 0.01)
         assertEquals(1.36, scores.movedRight.left, 0.01)
         assertEquals(3.80, scores.movedRight.right, 0.01)
+        val goldenScoreById = scores.sightScores.associateBy { it.placeId }
+        assertGoldenSight(
+            result.rightSights.associateBy { it.place.id }.getValue("Eiger"),
+            expectedOffsetMeters = 16_000.0,
+            expectedScore = 2.60,
+            actualScore = goldenScoreById.getValue("Eiger").score,
+        )
+        assertGoldenSight(
+            result.rightSights.associateBy { it.place.id }.getValue("Jungfrau"),
+            expectedOffsetMeters = 18_100.0,
+            expectedScore = 2.55,
+            actualScore = goldenScoreById.getValue("Jungfrau").score,
+        )
+        assertGoldenSight(
+            result.rightSights.associateBy { it.place.id }.getValue("Matterhorn"),
+            expectedOffsetMeters = 26_100.0,
+            expectedScore = 2.35,
+            actualScore = goldenScoreById.getValue("Matterhorn").score,
+        )
+        assertGoldenSight(
+            result.rightSights.associateBy { it.place.id }.getValue("Mont Blanc"),
+            expectedOffsetMeters = 82_100.0,
+            expectedScore = 0.95,
+            actualScore = goldenScoreById.getValue("Mont Blanc").score,
+        )
+        assertGoldenSight(
+            result.leftSights.associateBy { it.place.id }.getValue("Sardona"),
+            expectedOffsetMeters = 66_500.0,
+            expectedScore = 0.26,
+            actualScore = goldenScoreById.getValue("Sardona").score,
+        )
+        assertGoldenSight(
+            result.leftSights.associateBy { it.place.id }.getValue("Monte San Giorgio"),
+            expectedOffsetMeters = 70_500.0,
+            expectedScore = 0.22,
+            actualScore = goldenScoreById.getValue("Monte San Giorgio").score,
+        )
         assertTrue(result.rightSights.all { it.approximatePassUtc != null })
         assertEquals(false, result.daylightKnown)
 
@@ -370,6 +407,16 @@ class WindowAdviceTest {
     private fun knownBounds() = PreviewUtcBounds(
         Instant.parse("2026-12-24T23:30:00Z"), Instant.parse("2026-12-25T01:30:00Z"),
     )
+
+    private fun assertGoldenSight(
+        sight: WindowAdviceSight,
+        expectedOffsetMeters: Double,
+        expectedScore: Double,
+        actualScore: Double,
+    ) {
+        assertEquals(expectedOffsetMeters, kotlin.math.abs(sight.pass.pass.sideOffsetMeters), 100.0)
+        assertEquals(expectedScore, actualScore, 0.01)
+    }
 
     private fun advice(
         input: PreviewInput,

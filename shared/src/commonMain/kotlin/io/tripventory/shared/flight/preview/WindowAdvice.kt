@@ -46,10 +46,17 @@ data class WindowAdviceResult(
 
 internal data class WindowSideScores(val left: Double, val right: Double)
 
+internal data class WindowSightScore(
+    val placeId: String,
+    val side: WindowAdviceSide,
+    val score: Double,
+)
+
 internal data class WindowAdviceScores(
     val nominal: WindowSideScores,
     val movedLeft: WindowSideScores,
     val movedRight: WindowSideScores,
+    val sightScores: List<WindowSightScore>,
 )
 
 /**
@@ -196,6 +203,10 @@ private fun windowAdviceScores(evaluated: List<EvaluatedSight>): WindowAdviceSco
         nominal = sideScores(sight(0.0)),
         movedLeft = sideScores(sight(MOVE_METERS)),
         movedRight = sideScores(sight(-MOVE_METERS)),
+        sightScores = evaluated
+            .filter { it.isEligible && it.inDaylight != false }
+            .sortedWith(sightOrder)
+            .map { WindowSightScore(it.sight.place.id, it.side, it.score) },
     )
 }
 
