@@ -70,8 +70,8 @@ class JdbcIpRateLimiter(
     }
 
     /**
-     * Periodically deletes buckets whose tokens have fully refilled back to capacity so hashed client
-     * identifiers are never retained beyond their active rate-limit window.
+     * Deletes fully refilled buckets in bounded batches. Expiry makes a row eligible for
+     * removal, but the sweep may lag during a backlog or downtime.
      */
     @Scheduled(initialDelay = 60_000L, fixedDelay = 60_000L)
     fun purgeExpiredBuckets(): Int {
@@ -134,6 +134,23 @@ class JdbcIpRateLimiter(
         }
 
         if (trackedBuckets < maxBuckets) {
+            // We cannot identify past overflow users without retaining more per-IP state. Seed
+            // every newly available slot from any active overflow debt under the scope lock.
+            // The upsert below then charges one token or denies without resetting the balance.
+            namedJdbc.update(
+                """
+                INSERT INTO abuse_rate_limit_bucket (scope, identity_hash, tokens_scaled, last_refill_ms, expires_at)
+                SELECT scope, :identityHash, tokens_scaled, last_refill_ms, expires_at
+                FROM abuse_rate_limit_bucket
+                WHERE scope = :scope AND identity_hash = :overflowKey
+                  AND expires_at > to_timestamp(CAST($nowMsSql AS DOUBLE PRECISION) / 1000)
+                ON CONFLICT (scope, identity_hash) DO NOTHING
+                """.trimIndent(),
+                baseTimeParams()
+                    .addValue("scope", scopeKey, Types.VARCHAR)
+                    .addValue("identityHash", identityHash, Types.VARCHAR)
+                    .addValue("overflowKey", OVERFLOW_BUCKET_KEY, Types.VARCHAR),
+            )
             if (tryUpsertBucket(scopeKey, identityHash, capacityScaled, refillRate, maxRefillMs)) {
                 return 0L
             }

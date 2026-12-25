@@ -234,6 +234,35 @@ class DurableIpRateLimitIntegrationTest {
     }
 
     @Test
+    fun `reclaiming a dedicated slot preserves overflow debt and refills independently across replicas`() {
+        val clock = MutableClock(Instant.parse("2099-01-01T00:00:00Z"))
+        val bounded = properties.copy(maxBucketsPerScope = 1)
+        val first = newLimiterInstance(customProperties = bounded, clock = clock)
+        val second = newLimiterInstance(customProperties = bounded, clock = clock)
+        val scope = AbuseLimitScope.AUTH_SESSIONS
+        val limits = AbuseLimitProperties.IpBucketLimits(capacity = 2, refillPerMinute = 1)
+        fun client(n: Int) = TokenBucketIpLimiter.hashClientIdentity(scope.storageKey, "192.0.2.$n", bounded.hashKey)
+
+        assertNull(first.tryConsume(scope, client(1), limits))
+        clock.advance(Duration.ofSeconds(50))
+        repeat(2) { assertNull(second.tryConsume(scope, client(2), limits)) }
+
+        // At t=60 the original slot expires, but the overflow client is still 50s short of a token.
+        clock.advance(Duration.ofSeconds(10))
+        assertEquals(50L, first.tryConsume(scope, client(2), limits))
+        assertEquals(50L, second.tryConsume(scope, client(2), limits))
+        assertEquals(2, bucketRowCount(scope))
+
+        // At t=110 both the promoted client and the shared bucket have earned exactly one token.
+        clock.advance(Duration.ofSeconds(50))
+        assertNull(second.tryConsume(scope, client(2), limits))
+        assertEquals(60L, first.tryConsume(scope, client(2), limits))
+        assertNull(first.tryConsume(scope, client(3), limits))
+        assertEquals(60L, second.tryConsume(scope, client(3), limits))
+        assertEquals(2, bucketRowCount(scope))
+    }
+
+    @Test
     fun `high-cardinality IP churn stays strictly bounded and recovers after expiry`() {
         val clock = MutableClock(Instant.parse("2026-12-25T16:00:00Z"))
         val boundedProps = properties.copy(maxBucketsPerScope = 3)
