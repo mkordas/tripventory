@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.FilePayload
@@ -50,6 +51,24 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText("This file is too large to import", com.microsoft.playwright.Page.GetByTextOptions()
             .setExact(false))).isVisible()
         assertEquals(0, requests)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun savedTimedCsvRowOpensItsOwnFlight() = withFailureArtifact {
+        val header = "flight_number,origin_iata,destination_iata,scheduled_departure_local,scheduled_departure_zone," +
+            "scheduled_departure_offset,scheduled_arrival_local,scheduled_arrival_zone,scheduled_arrival_offset"
+        val row = "LO601,KRK,FRA,2025-08-01T08:00,Europe/Warsaw,+02:00,2025-08-01T09:40,Europe/Berlin,+02:00"
+        choose("$header\r\n$row")
+        page.locator("#flight-csv-commit").clickComposeInMainList()
+        val open = page.locator("#import-flight-2")
+        open.waitFor()
+        assertThat(page.locator("#import-outcome")).containsText("Timed, awaiting confirmation: 1")
+        assertThat(page.locator("#flight-csv-open-reveal")).hasCount(0)
+        open.clickComposeInMainList()
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText("LO601", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertTrue(listOf("LO601", "KRK", "FRA", "flight_number").none { it in page.url() })
     }
 
     private fun choose(text: String) {
