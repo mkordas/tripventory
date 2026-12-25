@@ -1,6 +1,11 @@
 package io.tripventory.shared.earth
 
 import io.tripventory.shared.explore.GeoBounds
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan
+import kotlin.math.cos
+import kotlin.math.sinh
 import kotlin.time.Instant
 
 enum class EarthImageryEndpoint(
@@ -8,24 +13,28 @@ enum class EarthImageryEndpoint(
     private val layer: String,
     private val matrixOrder: String,
     private val networkDestination: String,
+    internal val maximumMatrixZoom: Int,
 ) {
     NASA_GIBS(
         sourceId = "nasa-gibs-blue-marble",
         layer = "BlueMarble_NextGeneration",
         matrixOrder = "GoogleMapsCompatible_Level8",
         networkDestination = "gibs.earthdata.nasa.gov",
+        maximumMatrixZoom = 8,
     ),
     GUGIK_WMTS(
         sourceId = "gugik-orto-standard",
         layer = "ORTOFOTOMAPA",
         matrixOrder = "EPSG:3857",
         networkDestination = "mapy.geoportal.gov.pl",
+        maximumMatrixZoom = 19,
     ),
     PNOA_WMTS(
         sourceId = "ign-pnoa-ma",
         layer = "OI.OrthoimageCoverage",
         matrixOrder = "EPSG:3857",
         networkDestination = "www.ign.es",
+        maximumMatrixZoom = 19,
     );
 
     internal fun matches(descriptor: EarthImageryDescriptor): Boolean =
@@ -34,44 +43,43 @@ enum class EarthImageryEndpoint(
             descriptor.matrixOrder == matrixOrder &&
             descriptor.networkDestination == networkDestination
 
-    internal fun tileUrl(request: EarthImageryRequest): String = when (this) {
-        NASA_GIBS -> buildString {
-            append("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/")
-            append(layer)
-            append("/default/")
-            append(matrixOrder)
-            append('/')
-            append(request.zoom)
-            append('/')
-            append(request.y)
-            append('/')
-            append(request.x)
-            append(".jpeg")
-        }
-        GUGIK_WMTS -> wmtsKvpUrl(
-            baseUrl = "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution",
-            request = request,
-        )
-        PNOA_WMTS -> wmtsKvpUrl(
-            baseUrl = "https://www.ign.es/wmts/pnoa-ma",
-            request = request,
-        )
-    }
+    /** Exact advertised matrix identifier, distinct from the matrix set. */
+    internal fun matrixId(zoom: Int): String? =
+        if (zoom !in 0..maximumMatrixZoom) null
+        else if (this == GUGIK_WMTS) "EPSG:3857:$zoom" else zoom.toString()
 
-    private fun wmtsKvpUrl(baseUrl: String, request: EarthImageryRequest): String = buildString {
-        append(baseUrl)
-        append("?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=")
-        append(layer)
-        append("&STYLE=default&TILEMATRIXSET=")
-        append(matrixOrder)
-        append("&TILEMATRIX=")
-        append(request.zoom)
-        append("&TILEROW=")
-        append(request.y)
-        append("&TILECOL=")
-        append(request.x)
-        append("&FORMAT=image/jpeg")
+    internal fun supportsTile(tile: EarthImageryTile): Boolean {
+        if (matrixId(tile.zoom) == null || tile.density != "1x") return false
+        if (this != GUGIK_WMTS) return true
+        // Only levels with exact clipped matrix limits in the review are known.
+        // This provider remains disabled; do not infer missing regional limits.
+        val (cols, rows) = when (tile.zoom) {
+            0 -> 0L..0L to 0L..0L
+            1 -> 1L..1L to 0L..0L
+            17 -> 70_565L..74_530L to 41_531L..45_061L
+            18 -> 141_131L..149_061L to 83_063L..90_122L
+            19 -> 282_263L..298_123L to 166_126L..180_245L
+            else -> return false
+        }
+        return tile.x in cols && tile.y in rows
     }
+}
+
+/** Only an issued selection can reach this private URL builder. */
+private fun buildTileUrl(endpoint: EarthImageryEndpoint, request: EarthImageryRequest): String {
+    val matrixId = requireNotNull(endpoint.matrixId(request.zoom))
+    if (endpoint == EarthImageryEndpoint.NASA_GIBS) {
+        return "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/" +
+            "${request.layer}/default/${request.matrix}/$matrixId/${request.y}/${request.x}.jpeg"
+    }
+    val base = when (endpoint) {
+        EarthImageryEndpoint.GUGIK_WMTS -> "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution"
+        EarthImageryEndpoint.PNOA_WMTS -> "https://www.ign.es/wmts/pnoa-ma"
+        EarthImageryEndpoint.NASA_GIBS -> error("NASA uses REST")
+    }
+    return "$base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${request.layer}" +
+        "&STYLE=default&TILEMATRIXSET=${request.matrix}&TILEMATRIX=$matrixId" +
+        "&TILEROW=${request.y}&TILECOL=${request.x}&FORMAT=image/jpeg"
 }
 
 data class EarthImageryTile(
@@ -104,23 +112,29 @@ data class EarthImagerySource(
     init {
         require(minimumZoom >= 0)
         require(maximumZoom >= minimumZoom)
-        require(maximumZoom <= EarthImageryTile.MAX_ZOOM)
+        require(maximumZoom <= endpoint.maximumMatrixZoom)
         require(endpoint.matches(descriptor))
         require(descriptor.crs == "EPSG:3857")
     }
 }
 
 sealed interface EarthImagerySelection {
-    data class Online(
-        val endpoint: EarthImageryEndpoint,
-        val decision: EarthImageryDecision.Allowed,
-    ) : EarthImagerySelection
+    /** Read-only view of a registry-issued authorization; not a constructible/copyable data class. */
+    sealed interface Online : EarthImagerySelection {
+        val endpoint: EarthImageryEndpoint
+        val decision: EarthImageryDecision.Allowed
+    }
 
     data object InstalledArt : EarthImagerySelection
 }
 
+private class AuthorizedOnline(
+    override val endpoint: EarthImageryEndpoint,
+    override val decision: EarthImageryDecision.Allowed,
+) : EarthImagerySelection.Online
+
 object EarthRegistry {
-    val reviewed: List<EarthImagerySource> = listOf(
+    private val reviewedSources: List<EarthImagerySource> = listOf(
         EarthImagerySource(
             descriptor = EarthImageryDescriptor(
                 sourceId = "nasa-gibs-blue-marble",
@@ -179,7 +193,7 @@ object EarthRegistry {
         EarthImagerySource(
             descriptor = EarthImageryDescriptor(
                 sourceId = "ign-pnoa-ma",
-                edition = "2026-02-16",
+                edition = "review-2026-12-25",
                 authoritativeUrl = "https://www.ign.es/wmts/pnoa-ma?request=GetCapabilities&service=WMTS",
                 accessedAt = Instant.parse("2026-12-25T00:00:00Z"),
                 layer = "OI.OrthoimageCoverage",
@@ -187,8 +201,8 @@ object EarthRegistry {
                 matrixOrder = "EPSG:3857",
                 coverage = GeoBounds(38.27, -0.57, 38.36, -0.47),
                 nativeMetersPerPixel = 0.25,
-                acquisitionInterval = "2024-06",
-                credit = "PNOA 2024 CC-BY 4.0 scne.es",
+                acquisitionInterval = null, // June 2024 verified only at the two researched points.
+                credit = "CC BY 4.0 scne.es",
                 networkDestination = "www.ign.es",
                 attributionRequired = true,
                 rateLimit = "Unknown",
@@ -201,7 +215,9 @@ object EarthRegistry {
                     region = EarthImageryPermissionStatus.DENIED,
                     modifiedVideo = EarthImageryPermissionStatus.DENIED,
                 ),
-                editionExpiresAt = Instant.DISTANT_FUTURE,
+                // Viewing rights are documented, but the mutable live edition has no proven
+                // validity end. Fail closed until an explicit reviewed expiry is established.
+                editionExpiresAt = null,
             ),
             endpoint = EarthImageryEndpoint.PNOA_WMTS,
             minimumZoom = 0,
@@ -209,43 +225,74 @@ object EarthRegistry {
         ),
     )
 
+    /** Copy for inspection; callers cannot mutate the canonical allowlist. */
+    val reviewed: List<EarthImagerySource> get() = reviewedSources.toList()
+
     fun select(
         use: EarthImageryUse,
         requestedArea: GeoBounds,
         tile: EarthImageryTile,
         now: Instant,
-        sources: List<EarthImagerySource> = reviewed,
+    ): EarthImagerySelection = selectFromSources(use, requestedArea, tile, now, reviewedSources)
+
+    /** Test seam for synthetic overlapping descriptors; not exposed to the Compose loader. */
+    internal fun selectFromSources(
+        use: EarthImageryUse,
+        requestedArea: GeoBounds,
+        tile: EarthImageryTile,
+        now: Instant,
+        sources: List<EarthImagerySource>,
     ): EarthImagerySelection {
+        // All reviewed online grids have at most level 19; reject before any arithmetic.
+        if (tile.zoom > 19 || tile.density != "1x") return EarthImagerySelection.InstalledArt
+        val footprint = tileFootprint(tile)
+        val centerLatitude = (footprint.south + footprint.north) / 2.0
+        val edgeLatitude = maxOf(abs(footprint.south), abs(footprint.north))
         val selected = sources.asSequence()
-            .filter { tile.zoom in it.minimumZoom..it.maximumZoom }
-            .filter { !isOverzoom(it.descriptor.nativeMetersPerPixel, tile.zoom) }
-            .map { source ->
-                source to EarthPolicy.resolve(
-                    descriptor = source.descriptor,
-                    request = request(source, tile),
-                    use = use,
-                    requestedArea = requestedArea,
-                    now = now,
-                )
-            }
-            .mapNotNull { (source, decision) ->
-                if (decision is EarthImageryDecision.Allowed) source to decision else null
+            .filter { tile.zoom in it.minimumZoom..it.maximumZoom && it.endpoint.supportsTile(tile) }
+            .filter { now >= it.descriptor.accessedAt && !isOverzoom(it, tile.zoom, edgeLatitude) }
+            .mapNotNull { source ->
+                val request = request(source, tile)
+                // First validate the caller's visible area, then the actual tile's complete
+                // network footprint. A small authorized viewport is not a tile authorization.
+                val areaDecision = EarthPolicy.resolve(source.descriptor, request, use, requestedArea, now)
+                if (areaDecision !is EarthImageryDecision.Allowed) return@mapNotNull null
+                if (!footprint.intersects(requestedArea)) return@mapNotNull null
+                val decision = EarthPolicy.resolve(source.descriptor, request, use, footprint, now)
+                    as? EarthImageryDecision.Allowed ?: return@mapNotNull null
+                source to decision
             }
             .sortedWith(
-                compareBy<Pair<EarthImagerySource, EarthImageryDecision.Allowed>> { it.second.descriptor.nativeMetersPerPixel }
+                compareBy<Pair<EarthImagerySource, EarthImageryDecision.Allowed>> {
+                    nativeGroundMetersPerPixel(it.first, centerLatitude)
+                }
                     .thenByDescending { it.second.descriptor.acquisitionInterval.orEmpty() }
                     .thenBy { it.second.descriptor.sourceId },
             )
             .firstOrNull()
 
         return selected?.let { (source, decision) ->
-            EarthImagerySelection.Online(source.endpoint, decision)
+            AuthorizedOnline(source.endpoint, decision)
         } ?: EarthImagerySelection.InstalledArt
     }
 
-    fun tileUrl(selection: EarthImagerySelection.Online): String {
-        require(selection.endpoint.matches(selection.decision.descriptor))
-        return selection.endpoint.tileUrl(selection.decision.request)
+    /** Recheck expiry when consumed; a retained selection cannot outlive its reviewed edition. */
+    fun tileUrl(selection: EarthImagerySelection.Online, now: Instant): String? {
+        val issued = selection as? AuthorizedOnline ?: return null
+        val descriptor = issued.decision.descriptor
+        val expiry = descriptor.editionExpiresAt ?: return null
+        if (now < descriptor.accessedAt || now >= expiry) return null
+        return buildTileUrl(issued.endpoint, issued.decision.request)
+    }
+
+    /** These reviewed Web Mercator grids use the global origin/256px numbering.
+     * Regional limits are checked before this calculation; no regional coordinate is rebased.
+     */
+    private fun tileFootprint(tile: EarthImageryTile): GeoBounds {
+        val count = (1L shl tile.zoom).toDouble()
+        fun longitude(col: Long) = col / count * 360.0 - 180.0
+        fun latitude(row: Long) = atan(sinh(PI * (1.0 - 2.0 * row / count))) * 180.0 / PI
+        return GeoBounds(latitude(tile.y + 1), longitude(tile.x), latitude(tile.y), longitude(tile.x + 1))
     }
 
     private fun request(source: EarthImagerySource, tile: EarthImageryTile): EarthImageryRequest =
@@ -261,8 +308,18 @@ object EarthRegistry {
             style = tile.style,
         )
 
-    private fun isOverzoom(nativeMetersPerPixel: Double, zoom: Int): Boolean {
-        val requestedMetersPerPixel = 40_075_016.686 / (256.0 * (1L shl zoom))
-        return requestedMetersPerPixel * 2.0 < nativeMetersPerPixel
+    // NASA/GUGiK reports state projected equatorial scale; PNOA states ground
+    // resolution in Alicante. Normalize them before comparing different sources.
+    private fun nativeGroundMetersPerPixel(source: EarthImagerySource, latitude: Double): Double =
+        source.descriptor.nativeMetersPerPixel * if (source.endpoint == EarthImageryEndpoint.PNOA_WMTS) {
+            1.0
+        } else {
+            cos(latitude * PI / 180.0)
+        }
+
+    private fun isOverzoom(source: EarthImagerySource, zoom: Int, latitude: Double): Boolean {
+        val requestedGroundMetersPerPixel =
+            40_075_016.686 / (256.0 * (1L shl zoom)) * cos(latitude * PI / 180.0)
+        return requestedGroundMetersPerPixel * 2.0 < nativeGroundMetersPerPixel(source, latitude)
     }
 }
