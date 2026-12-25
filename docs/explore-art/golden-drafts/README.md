@@ -1,5 +1,11 @@
 # Golden studies · owner review
 
+For the revised 17 drawings use the current [PR #992](https://github.com/mkordas/tripventory/pull/992) Actions artifacts. Match the HEAD SHA. The pilot sheet contains 21 drafts and the production sheet contains the three controls. Compare the waterfall pair, the two terrace landscapes and the caldera silhouette in ghost first. Check that the cave bridge still spans its canyon at 24 dp.
+
+## Historical AppKit round · 4fcf1f0
+
+The PNGs below preserve the original comparison and its key. They predate the redraw.
+
 Start with the unlabelled 48 px icons. Record uncertain matches by row and column before opening the key. This informal comparison cannot count as the independent five-choice G4 test.
 
 ![Four rows of six shuffled studies](blind.png)

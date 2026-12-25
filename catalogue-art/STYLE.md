@@ -32,6 +32,12 @@ Use paths or basic shapes with token classes. Prefer closed fills. Allowed strok
 
 The JVM authoring ceilings per source are **60 paths, 1,200 commands and 8 KiB**. The low-level default stays 6 KiB. Compiled chunks stay below 512 KB. Require 70–92% measured bounding-box occupancy and legibility at 24 dp. A 32 × 32 silhouette IoU above 0.85 needs independent pair review with visible ICON distinctions. Use the [quality gates](../docs/architecture/EXPLORE_ARCHITECTURE.md#quality-gates) for actual measurements and review.
 
+## Depth and recognition
+
+Use Dubrovnik for overlapping roofs behind walls, the Colosseum for an architectural volume and Matterhorn for uneven changes of slope. At PLATE, separate the foreground, the landmark and its setting by value and occlusion where the brief supports all three. Keep the focal silhouette clear. A solitary building can stand alone. Avoid repeating equal triangles for natural rock or evenly spaced slits for water.
+
+Draw the 24 dp subject first with accent enabled and detail hidden. Compare it with the closest sibling in ghost before adding colour. Keep a bridge connected to both walls, stairs visibly stepped and a river narrower than the canyon. At ICON, add material cues such as carved recesses, alternating ledges or reflected water. At PLATE, check that distant scenery stays behind the silhouette. Use vegetation, boats and architectural motifs only when the brief supports them.
+
 ## Compare at size
 
 These [study sheets](../docs/explore-art/golden-drafts/README.md) illustrate decisions to test. They carry no production approval.

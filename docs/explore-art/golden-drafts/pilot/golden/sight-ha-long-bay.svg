@@ -6,12 +6,18 @@
   <g id="subject">
     <path class="t-ink" d="M6 69L9 57 11 34 18 27 25 32 27 54 32 63 34 68ZM33 68L38 53 39 25 45 14 54 11 61 22 60 39 64 53 62 68ZM67 70L70 57 74 40 82 34 87 45 86 55 91 70Z"/>
     <path class="t-shade" d="M17 31L24 36 25 56 30 67 17 61ZM46 21L54 19 58 30 55 46 60 64 49 59 46 43ZM81 39L86 47 84 60 89 69 78 65Z"/>
-    <path class="t-a1" d="M5 66L24 68 52 64 90 68V75L62 78 36 74 5 77Z"/>
+    <path class="t-a1" d="M5 60L24 63 52 59 90 63V77L66 83 39 80 6 84Z"/>
+    <path class="t-shade" d="M6 61L18 58 30 59 25 64 12 65ZM36 58L60 55 62 61 40 63Z"/>
   </g>
   <g id="detail">
     <path class="t-light" d="M12 60L15 41 15 56 20 64ZM40 58L43 31 46 50 43 63ZM71 65L78 46 75 64Z"/>
-    <path class="t-ink" d="M8 70H33L20 72H8ZM48 72H83L63 74H49Z"/>
+    <path class="t-ink" d="M8 68H33L20 70H8ZM70 67H88L79 69H70Z"/>
     <path class="t-foliage" d="M9 44L12 31 18 29 17 38ZM54 17L61 24 60 39 55 32Z"/>
+    <path class="t-mid" d="M11 41L17 36 15 55 20 62 10 57ZM40 29L48 21 45 49 49 57 39 54ZM70 56L79 42 76 59Z"/>
+    <path class="t-foliage" d="M10 50L14 44 15 50 19 47 21 51 16 55ZM49 21L59 19 60 32 56 28 53 36ZM75 47L82 39 87 48 81 46Z"/>
+    <path class="t-light" d="M9 75L30 73 21 76ZM38 81L66 78 59 81ZM68 73L89 71 77 75Z"/>
+    <path class="t-paper" d="M48 68L70 68 65 72 53 72Z"/>
+    <path class="t-ink" d="M58 67V51Q68 56 67 65ZM56 55V66H50Z"/>
   </g>
   <g id="accent">
     <path class="t-a2" d="M8 37L13 28 20 25 27 34 21 33 17 38ZM38 30L42 16 49 9 56 12 62 24 52 21 47 27ZM71 49L74 39 82 32 88 45 81 41 79 46Z"/>
