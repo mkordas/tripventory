@@ -34,7 +34,7 @@ These are optional for the first release. `scripts/tests/test_release_graph.py` 
 - CI speed-ups and import refactors (TV-1004, TV-1073–TV-1078, TV-1087, TV-1088). They make the release cheaper to reach, but a slow CI does not block it.
 - Art shards beyond the featured edition.
 - Motion and video (including TV-1189 physical mobile playback qualification; optional for the first product release).
-- Every `DEFERRED` ticket.
+- Optional P2 work outside TV-1070’s dependency closure; it may be developed before R0.
 
 ### Active P0 work outside the release
 
@@ -62,7 +62,7 @@ Finishing TV-1070 makes Tripventory production-ready. It does not finish the dif
   - accessibility and locales
   - the Explore art edition
   TV-1070's dependency closure is the exact list, and `test_release_graph.py` keeps it complete.
-- **Full product vision.** The release plus every group under "Not release blockers" that is not `DEFERRED`:
+- **Full product vision.** The release plus every group under "Not release blockers", including optional P2 work:
   - Live Moments with the private trail map and automatic arrival moments (target 1.1)
   - one v0.4 ranking for attractions and one for airports, visit-capable world sights and editions
   - guides for 480 places, airport knowledge for 200 airports, Crown Jewels and airport scores on the Passport
@@ -74,7 +74,7 @@ Finishing TV-1070 makes Tripventory production-ready. It does not finish the dif
   - email and SMS delivery (TV-1064)
   - the identity list of promoted world sights (TV-1095, approved by merging it)
   - the video codec licence (TV-547)
-- **Progress.** Report the release as the open tickets in TV-1070's closure, and the vision as the open, non-deferred tickets of the groups above. Neither count includes `DEFERRED` work.
+- **Progress.** Report the release as the open tickets in TV-1070's closure, and the vision as the open tickets of the groups above, including optional P2 work. Release scope is independent of scheduling priority.
 
 ## Security and abuse
 
