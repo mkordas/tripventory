@@ -61,7 +61,7 @@ internal class AtlasControls {
 internal fun AtlasButton(icon: ImageVector, label: String, tag: String, click: () -> Unit) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(label) } }, state = rememberTooltipState()
+        tooltip = { DisableSelection { PlainTooltip { Text(label) } } }, state = rememberTooltipState()
     ) {
         IconButton(onClick = click, modifier = Modifier.size(48.dp).testTag(tag)) {
             Icon(icon, label, Modifier.size(20.dp))
@@ -70,7 +70,9 @@ internal fun AtlasButton(icon: ImageVector, label: String, tag: String, click: (
 }
 
 @Composable
-internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) {
+// The header also lives in the fullscreen dialog and hosts tooltips. Their text
+// must never join the parent page's SelectionRegistrar across layout roots.
+internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) = DisableSelection {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var open by remember { mutableStateOf(false) }
@@ -105,8 +107,6 @@ internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) {
                     strings.text(if (controls.full) UiTextWorld.COUNTRY_CLOSE else UiTextWorld.ATLAS_FULL),
                     "atlas-full") { focus.clearFocus(force = true); controls.full = !controls.full }
             }
-            // Keep the switches in the map's layout tree. A separate popup breaks
-            // focus coordinate conversion on Wasm when a layer changes the canvas.
             if (open) {
                 FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly) {
