@@ -505,7 +505,7 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
-    val overviewRefreshKey = listOf(state.savedFlights.size, pendingMutations.size, pendingMutations.map { it.state }, overviewVisitRevision)
+    val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
         accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
@@ -632,7 +632,8 @@ fun App(
     }
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
-        airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS
+        airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
+            (route == AppRoute.Overview && state.savedFlights.isNotEmpty())
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {

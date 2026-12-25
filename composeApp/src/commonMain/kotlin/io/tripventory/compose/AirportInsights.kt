@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,8 +42,12 @@ internal fun rememberFlightRouteMap(
     /** Draws only the flights that departed in this year or earlier (Overview Era scrubber); null draws every year. */
     throughYear: Int? = null
 ): FlightRouteMap? {
-    var routeMap by remember { mutableStateOf<FlightRouteMap?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey, year, throughYear) {
+    val revision by catalogue.revision.collectAsState()
+    // Reuse the catalogue and parsed log while scrubbing. A catalogue refresh can finish after first paint.
+    var build by remember(catalogue, readCache, outbox) {
+        mutableStateOf<((Int?, Int?) -> FlightRouteMap)?>(null)
+    }
+    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey) {
         // One entry per IATA code; an active airport wins over a closed one that used the same code.
         val byIata = catalogue.all()
             .filter { it.iataCode.isNotBlank() }
@@ -79,9 +84,12 @@ internal fun rememberFlightRouteMap(
                     airlineDepartureDate(f.departureSpanEnd))
             }
         val airspace = RouteAirspace.load()
-        routeMap = FlightRouteMapBuilder.build(synced + dateOnly + queued, airspace = airspace, labelOf = { labels[it] }, year = year, throughYear = throughYear) { coordinates[it] }
+        val inputs = synced + dateOnly + queued
+        build = { single, through ->
+            FlightRouteMapBuilder.build(inputs, airspace = airspace, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
+        }
     }
-    return routeMap
+    return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
 }
 
 /** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
