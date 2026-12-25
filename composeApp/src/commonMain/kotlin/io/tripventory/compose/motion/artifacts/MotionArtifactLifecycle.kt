@@ -45,9 +45,11 @@ internal class MotionArtifactLifecycle(
     private var session: Session? = null
     private var jobState: MotionJobState? = null
     private var pending: Pending? = null
+    private var closed = false
     private val accountsToPurge = mutableSetOf<MotionJobScope>()
 
     suspend fun activate(accountId: String): Session = lock.withLock {
+        if (closed) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
         require(accountId.isNotBlank())
         val scope = MotionJobScope(accountId, deviceId)
         session?.let { current ->
@@ -69,11 +71,37 @@ internal class MotionArtifactLifecycle(
     }
 
     suspend fun logout(current: Session) = lock.withLock {
-        if (session === current) revoke(current)
-        if (current.scope in accountsToPurge) {
-            store.recover()
-            store.list().filter { it.scope == current.scope }.forEach { store.delete(it.id) }
-            accountsToPurge.remove(current.scope)
+        if (closed) return@withLock
+        if (session === current || current.scope in accountsToPurge) purgeScope(current.scope)
+    }
+
+    /** Explicit erasure can run before any session has been activated on a cold start. */
+    suspend fun purgeAccount(accountId: String) = lock.withLock {
+        if (closed) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
+        require(accountId.isNotBlank())
+        purgeScope(MotionJobScope(accountId, deviceId))
+    }
+
+    private fun purgeScope(scope: MotionJobScope) {
+        accountsToPurge += scope
+        session?.takeIf { it.scope == scope }?.let(::revoke)
+        // Cold interrupted staging is not readable. Do not recover another
+        // live account's stage if a caller is purging an old scope.
+        if (pending == null) store.recover()
+        store.list().filter { it.scope == scope }.forEach { store.delete(it.id) }
+        accountsToPurge.remove(scope)
+    }
+
+    /** Close only the exclusive store lease, retaining committed unexpired owner artifacts. */
+    suspend fun close() = lock.withLock {
+        if (closed) return@withLock
+        closed = true
+        session = null
+        jobState = null
+        try {
+            discardPending()
+        } finally {
+            store.close()
         }
     }
 

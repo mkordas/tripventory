@@ -12,7 +12,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `empty airport search gives guidance and another query can find Krakow`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         page.locator("#airport-search").scrollComposeInMainList()
         val empty = page.locator("#airport-search-empty")
         assertThat(empty).hasCount(0)
@@ -48,7 +48,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             else route.resume()
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         page.locator("#airport-search").scrollComposeInMainList()
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").clickComposeInMainList()

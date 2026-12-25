@@ -62,6 +62,7 @@ data class ReplayFrame(
  * historical trajectory replay, and solar terminator illumination geometry.
  */
 object FlightJourneyEngine {
+    private const val ANTIPODAL_THRESHOLD_RADIANS = 1e-6
     const val HOLDING_MIN_POINTS = 6
     const val HOLDING_CUMULATIVE_TURN_DEG = 300.0
     const val HOLDING_MAX_RADIUS_KM = 45.0
@@ -98,6 +99,31 @@ object FlightJourneyEngine {
     }
 
     /**
+     * Resolve only ambiguous preview legs using the same deterministic midpoint as the
+     * existing antipodal interpolator. The two minor arcs meet at that midpoint and
+     * terminate at the actual endpoint, even for near-antipodes. Ordinary legs and
+     * contiguous part boundaries are unchanged.
+     */
+    internal fun resolveAmbiguousPreviewPath(points: List<GeoPoint>): List<GeoPoint> {
+        if (points.size < 2 || points.any { !it.isValid }) return points
+        var expanded: MutableList<GeoPoint>? = null
+        for (i in 0 until points.lastIndex) {
+            val from = points[i]
+            val to = points[i + 1]
+            val a = unitVector(GeoCoordinate(from.lat, from.lon))
+            val b = unitVector(GeoCoordinate(to.lat, to.lon))
+            val angle = acos((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).coerceIn(-1.0, 1.0))
+            if (PI - angle < ANTIPODAL_THRESHOLD_RADIANS) {
+                val midpoint = interpolatePoint(a, b, angle, 0.5)
+                val target = expanded ?: points.subList(0, i + 1).toMutableList().also { expanded = it }
+                target.add(GeoPoint(midpoint.latitude, midpoint.longitude))
+            }
+            expanded?.add(to)
+        }
+        return expanded ?: points
+    }
+
+    /**
      * Great-circle position and forward true heading at [fraction] in `[0.0, 1.0]`
      * from [origin] to [destination]. Safe across the antimeridian (±180°) and antipodes.
      */
@@ -114,7 +140,7 @@ object FlightJourneyEngine {
         val angle = acos(dot)
         if (angle < 1e-9) return origin to 0.0
         if (f <= 0.0) {
-            return if (PI - angle < 1e-6) {
+            return if (PI - angle < ANTIPODAL_THRESHOLD_RADIANS) {
                 val next = interpolatePoint(a, b, angle, 0.001)
                 origin to bearingDegrees(origin, next)
             } else origin to bearingDegrees(origin, destination)
@@ -455,7 +481,7 @@ object FlightJourneyEngine {
         val x: Double
         val y: Double
         val z: Double
-        if (PI - angle < 1e-6) {
+        if (PI - angle < ANTIPODAL_THRESHOLD_RADIANS) {
             // Antipodal points: pick a deterministic unit vector orthogonal to [a] and slerp through it.
             val ax = a[0]; val ay = a[1]; val az = a[2]
             val rx = if (abs(ax) < 0.9) 1.0 else 0.0
