@@ -9,6 +9,7 @@ import subprocess
 import sys
 from textwrap import dedent
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -48,6 +49,66 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_bounded_wait_lock_is_cross_process_and_exact_head(self):
+        opts = SimpleNamespace(pr=27, once=False, expect_head=HEAD)
+        with tempfile.TemporaryDirectory() as root, patch.object(ci, "WAIT_LOCK_ROOT", Path(root)), \
+             patch.object(ci, "wait", return_value=0) as wait, patch.object(ci, "show") as show:
+            self.assertEqual(0, ci.exclusive_wait("mkordas/tripventory", opts))
+            lock, = Path(root).glob("tripventory-ci-waits-*/*")
+            child = subprocess.Popen([sys.executable, "-c",
+                "import fcntl,sys; f=open(sys.argv[1],'r+'); fcntl.flock(f,fcntl.LOCK_EX); print('ready',flush=True); input()",
+                str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            try:
+                self.assertEqual("ready", child.stdout.readline().strip())
+                self.assertEqual(2, ci.exclusive_wait("MKORDAS/tripventory", opts))
+                wait.assert_called_once()
+                self.assertIn("already owns", " ".join(show.call_args.args[1]))
+                self.assertEqual(0, ci.exclusive_wait("mkordas/tripventory", SimpleNamespace(pr=27, once=False, expect_head=BASE)))
+                self.assertEqual(0, ci.exclusive_wait("mkordas/tripventory", SimpleNamespace(pr=27, once=True, expect_head=HEAD)))
+            finally:
+                child.communicate("\n", timeout=5)
+            self.assertEqual(0, ci.exclusive_wait("mkordas/tripventory", opts))
+
+    def test_interrupted_wait_releases_lock_without_traceback(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(ci, "WAIT_LOCK_ROOT", Path(root)), \
+             patch.dict(os.environ, {"GITHUB_REPOSITORY": "mkordas/tripventory"}), \
+             patch.object(sys, "argv", ["wait-ci.py", "27", "--expect-head", HEAD]), \
+             patch.object(ci, "wait", side_effect=[KeyboardInterrupt, 0]), patch.object(ci, "show") as show:
+            self.assertEqual(130, ci.main())
+            self.assertIn("interrupted", " ".join(show.call_args.args[1]))
+            self.assertEqual(0, ci.main())
+
+    def test_sigterm_reaps_inflight_gh_and_emits_terminal_status(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = Path(root)
+            pid_file = directory / "pid"
+            gh = directory / "gh"
+            gh.write_text("#!/usr/bin/env python3\nimport os,time\nfrom pathlib import Path\n"
+                          "Path(os.environ['FAKE_GH_PID']).write_text(str(os.getpid()))\ntime.sleep(60)\n")
+            gh.chmod(0o700)
+            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", FAKE_GH_PID=str(pid_file),
+                       GITHUB_REPOSITORY="synthetic/wait-test")
+            process = subprocess.Popen([sys.executable, "-I", str(ROOT / "scripts/wait-ci.py"),
+                str(os.getpid()), "--expect-head", HEAD, "--timeout", "60", "--summary-only"],
+                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            try:
+                deadline = time.monotonic() + 5
+                while not pid_file.exists() and time.monotonic() < deadline:
+                    time.sleep(.02)
+                self.assertTrue(pid_file.exists(), "fake gh did not start")
+                pid = int(pid_file.read_text())
+                process.terminate()
+                out, err = process.communicate(timeout=5)
+                self.assertEqual(130, process.returncode, out + err)
+                self.assertIn("CI wait interrupted", out)
+                self.assertNotIn("Traceback", err)
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.communicate(timeout=5)
+
     def test_head_resolution_and_narrow_retry(self):
         with patch.object(ci.subprocess, "check_output", return_value=HEAD + "\n") as git:
             self.assertEqual(HEAD, ci.head_sha("HEAD"))
@@ -225,6 +286,27 @@ class WaitCiTest(unittest.TestCase):
                 clock.side_effect = [0, 2, 2, 2, 2]
                 self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
                 show.assert_called_once()
+
+    def test_gh_retries_only_read_timeouts_once(self):
+        timed_out = subprocess.TimeoutExpired(["gh", "api"], 30)
+        with patch.object(ci.time, "sleep") as pause, \
+             patch.object(ci.subprocess, "check_output", side_effect=[timed_out, '{"number":27}']) as gh:
+            self.assertEqual({"number": 27}, ci.gh("repos/mkordas/tripventory/pulls/27"))
+            self.assertEqual(2, gh.call_count)
+            self.assertEqual(gh.call_args_list[0], gh.call_args_list[1])
+            pause.assert_called_once_with(2)
+        with patch.object(ci.time, "sleep"), \
+             patch.object(ci.subprocess, "check_output", side_effect=timed_out) as gh:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                ci.gh("example")
+            self.assertEqual(2, gh.call_count)
+        for error in (subprocess.CalledProcessError(1, ["gh", "api"]), OSError("denied")):
+            with patch.object(ci.time, "sleep") as pause, \
+                 patch.object(ci.subprocess, "check_output", side_effect=error) as gh:
+                with self.assertRaises(type(error)):
+                    ci.gh("example")
+                gh.assert_called_once()
+                pause.assert_not_called()
 
     def test_paginated_gh_does_not_require_slurp_or_line_delimiters(self):
         replies = [pages(run(0)), pages(*green()[1:])]

@@ -197,7 +197,7 @@ if [[ $1 == --claim ]]; then
   fi
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
-  git switch -q -c "${2,,}-example"
+  git switch -q -c "$(printf '%s' "$2" | LC_ALL=C tr '[:upper:]' '[:lower:]')-example"
   exit
 fi
 case "$TRIPVENTORY_MODELS" in
@@ -306,7 +306,12 @@ esac
                else print true; fi
              }
              git() {
-               if [[ $3 == fetch ]]; then return 0; fi
+               if [[ $3 == fetch ]]; then
+                 local actual="$(command git -C "$2" rev-parse --verify refs/remotes/origin/main)"
+                 local fetch_file="$(command git -C "$2" rev-parse --path-format=absolute --git-path FETCH_HEAD)"
+                 printf '%s\t\tbranch main\n' "${FETCH_HEAD_OVERRIDE:-$actual}" > "$fetch_file"
+                 return 0
+               fi
                if [[ ${DENY_GIT_METADATA:-} == 1 && "$*" == "rev-parse --absolute-git-dir" ]]; then
                  print /nonexistent-tripventory-worktree-for-test/metadata
                  return
@@ -343,15 +348,25 @@ esac
         self.assertEqual("STATUS PENDING", result.stdout.strip())
         self.assertNotIn("wrong-newer-workflow", result.stdout)
 
-    def test_changed_runner_after_fetch_stops_before_selection_or_claim(self):
+    def test_changed_runner_after_fetch_restarts_verified_runner_once_before_claim(self):
         self.write("scripts/next-local.zsh", "# earlier runner\n")
         pinned = self.commit_workflow_fixture("Earlier runner")
-        self.write("scripts/next-local.zsh", "# newer runner\n")
+        self.write("scripts/next-local.zsh",
+                   'print -r -- "$TRIPVENTORY_BOOTSTRAP_SHA|$TRIPVENTORY_BOOTSTRAP_RESTARTED|$TRIPVENTORY_CAPS|$*"\n')
         newer = self.commit_workflow_fixture("Change runner")
         self.git("update-ref", "refs/remotes/origin/main", newer)
-        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
-        self.assertNotEqual(0, result.returncode, result.stdout)
-        self.assertIn("uruchom ponownie", result.stderr)
+        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned, TRIPVENTORY_CAPS="vision")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn(f"{newer}|1|vision|/next med", result.stdout)
+        self.assertIn("wznawiam wybór raz", result.stderr)
+        repeated = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
+                               TRIPVENTORY_BOOTSTRAP_RESTARTED="1")
+        self.assertNotEqual(0, repeated.returncode)
+        self.assertIn("uruchom ponownie", repeated.stderr)
+        mismatched = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
+                                 FETCH_HEAD_OVERRIDE=pinned)
+        self.assertNotEqual(0, mismatched.returncode)
+        self.assertIn("origin/main zmienił się", mismatched.stderr)
         self.assertEqual([], list(self.root.iterdir()))
         self.assertFalse(self.log.exists())
 
@@ -862,7 +877,8 @@ esac
 
     def test_resume_repairs_protected_main_files_before_model(self):
         self.write("shared.txt", "base\n")
-        self.git("add", "shared.txt")
+        self.write("old retained.txt", "ancestor\n")
+        self.git("add", "shared.txt", "old retained.txt")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         first = self.launch("/next", "med")
@@ -872,16 +888,53 @@ esac
             return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
         (worktree / "shared.txt").write_text("feature\n")
         feature_git("add", "shared.txt")
+        feature_git("rm", "old retained.txt")
         feature_git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "feature")
         remote_head = feature_git("rev-parse", "HEAD")
         self.write("shared.txt", "main\n")
         self.write(".agents/skills/next/SKILL.md", "# Updated canonical skill\n")
-        self.git("add", "shared.txt", ".agents")
+        self.write("new main file.txt", "incoming\n")
+        self.git("add", "shared.txt", ".agents", "new main file.txt")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "main changes")
         main = self.git("rev-parse", "HEAD")
         self.git("update-ref", "refs/remotes/origin/main", main)
+        # Simulate the aborted old sandbox merge leaving a main file behind.
+        residue = worktree / "new main file.txt"
+        residue.write_text("incoming\n")
+        private = worktree / "private.txt"
+        private.write_text("not from main\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode, denied.stdout)
+        self.assertEqual("incoming\n", residue.read_text())
+        self.assertEqual("not from main\n", private.read_text())
+        self.assertEqual([], list((self.coord / worktree.name).glob("merge-residue-*")))
+        private.unlink()
+        old_path = worktree / "old retained.txt"
+        old_path.write_text("ancestor\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertEqual("ancestor\n", old_path.read_text())
+        self.assertEqual("incoming\n", residue.read_text())
+        old_path.unlink()
+        residue.write_text("user-edited incoming\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertEqual("user-edited incoming\n", residue.read_text())
+        residue.write_text("incoming\n")
+        residue.chmod(0o755)
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertTrue(residue.stat().st_mode & 0o100)
+        residue.chmod(0o644)
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
                               REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        backup, = (self.coord / worktree.name).glob("merge-residue-*")
+        self.assertEqual("incoming\n", (backup / residue.name).read_text())
+        self.assertEqual("incoming\n", residue.read_text())
         self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
         self.assertEqual(remote_head, feature_git("rev-parse", "HEAD"))
         self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
@@ -900,6 +953,30 @@ esac
                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
         self.assertNotEqual(0, denied.returncode)
         self.assertIn("nie zachowuje chronionych plików", denied.stderr)
+
+    def test_resume_repairs_known_bash_fixture_without_a_remote_merge_conflict(self):
+        self.write("scripts/tests/test_next_local.py", 'git switch -q -c "$' + '{2,,}-example"\n')
+        self.write("scripts/preflight.py", "# --ci-only\n")
+        for name in ("check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            self.write("scripts/" + name, "# TRIPVENTORY_VERIFY_MODE\n")
+        self.write(".agents/skills/next/SKILL.md", "# TRIPVENTORY_VERIFY_MODE=ci-only\n")
+        self.git("add", "scripts", ".agents")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "old Bash fixture")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree, = self.root.iterdir()
+        remote = subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip()
+        fixed = """git switch -q -c "$(printf '%s' "$2" | LC_ALL=C tr '[:upper:]' '[:lower:]')-example"\n"""
+        self.write("scripts/tests/test_next_local.py", fixed)
+        main = self.commit_workflow_fixture("portable fixture")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        resumed = self.launch("/resume", "med", str(worktree), REMOTE_HEAD=remote)
+        self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
+        self.assertEqual(main, subprocess.check_output(
+            ["git", "-C", str(worktree), "rev-parse", "MERGE_HEAD"], text=True).strip())
+        self.assertEqual(fixed, (worktree / "scripts/tests/test_next_local.py").read_text())
+        self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_resume_refuses_unverified_pr_without_reclaiming(self):
         started = self.launch("/next", "med")
