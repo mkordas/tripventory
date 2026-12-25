@@ -54,7 +54,10 @@ object FlightRouteGeometry {
      * whole world. Each piece stays inside [-180, 180]; neighbouring pieces meet at the crossing latitude on both edges.
      */
     fun segments(origin: GeoCoordinate, destination: GeoCoordinate, maxStepDegrees: Double = 2.0): List<List<GeoCoordinate>> {
-        val points = greatCircle(origin, destination, maxStepDegrees)
+        return split(greatCircle(origin, destination, maxStepDegrees))
+    }
+
+    internal fun split(points: List<GeoCoordinate>): List<List<GeoCoordinate>> {
         val result = mutableListOf<MutableList<GeoCoordinate>>()
         var current = mutableListOf(points.first())
         for (i in 1 until points.size) {
@@ -64,7 +67,7 @@ object FlightRouteGeometry {
                 val eastward = previous.longitude > 0.0 // +170 -> -170 means moving east across +180
                 val unwrapped = if (eastward) next.longitude + 360.0 else next.longitude - 360.0
                 val edge = if (eastward) 180.0 else -180.0
-                val t = (edge - previous.longitude) / (unwrapped - previous.longitude)
+                val t = if (unwrapped == previous.longitude) 0.0 else (edge - previous.longitude) / (unwrapped - previous.longitude)
                 val latitude = previous.latitude + t * (next.latitude - previous.latitude)
                 current.add(GeoCoordinate(latitude, edge))
                 result.add(current)
@@ -96,7 +99,10 @@ data class FlightRouteInput(
     val destinationIata: String,
     val actualDestinationIata: String? = null,
     /** Calendar year of the departure (see [FlightYear]); null when unknown, which only a map of all years still draws. */
-    val departureYear: Int? = null
+    val departureYear: Int? = null,
+    val departureDate: kotlinx.datetime.LocalDate? = null,
+    val operatorCode: String? = null,
+    val departureSpanEnd: kotlinx.datetime.LocalDate? = null
 )
 
 data class FlightRoute(
@@ -127,10 +133,12 @@ object FlightRouteMapBuilder {
         labelOf: (String) -> String? = { null },
         year: Int? = null,
         throughYear: Int? = null,
+        airspace: FlightAirspace? = null,
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
-        val counts = linkedMapOf<Key, Pair<Pair<String, String>, Int>>()
+        val predictions = mutableMapOf<Pair<Key, FlightAirspace.Profile>, List<GeoCoordinate>?>()
+        val routes = linkedMapOf<Pair<Key, List<GeoCoordinate>?>, FlightRoute>()
         var unplottable = 0
         for (flight in flights) {
             if (year != null && flight.departureYear != year) continue
@@ -149,19 +157,25 @@ object FlightRouteMapBuilder {
                 unplottable++
                 continue
             }
-            // One line per airport pair and style, whichever direction was flown, so repeats are counted, not stacked.
+            // Predict once per policy and pair. Merge identical paths even across eras and operators.
             val key = Key(minOf(origin, destination), maxOf(origin, destination), style)
-            val existing = counts[key]
-            counts[key] = (existing?.first ?: (origin to destination)) to ((existing?.second ?: 0) + 1)
-        }
-        val routes = counts.entries
-            .map { (key, value) ->
-                val (origin, destination) = value.first
-                FlightRoute(origin, destination, key.style, value.second, FlightRouteGeometry.segments(coordinateOf(origin)!!, coordinateOf(destination)!!))
+            val profile = airspace?.profile(flight) ?: FlightAirspace.Profile()
+            val lookup = key to profile
+            if (lookup !in predictions) {
+                predictions[lookup] = airspace?.predict(coordinateOf(key.a)!!, coordinateOf(key.b)!!, profile)
             }
-            .sortedWith(compareBy({ it.style }, { it.originIata }, { it.destinationIata }))
-        val airports = routes.flatMap { listOf(it.originIata, it.destinationIata) }.distinct().associateWith { coordinateOf(it)!! }
+            val path = predictions[lookup]
+            val id = key to path
+            val old = routes[id]
+            routes[id] = if (old != null) old.copy(flightCount = old.flightCount + 1) else {
+                val segments = if (path == null) FlightRouteGeometry.segments(coordinateOf(origin)!!, coordinateOf(destination)!!)
+                    else FlightRouteGeometry.split(if (origin == key.a) path else path.asReversed())
+                FlightRoute(origin, destination, style, 1, segments)
+            }
+        }
+        val sorted = routes.values.sortedWith(compareBy({ it.style }, { it.originIata }, { it.destinationIata }))
+        val airports = sorted.flatMap { listOf(it.originIata, it.destinationIata) }.distinct().associateWith { coordinateOf(it)!! }
         val labels = airports.keys.mapNotNull { iata -> labelOf(iata)?.let { iata to it } }.toMap()
-        return FlightRouteMap(routes, airports, unplottable, labels)
+        return FlightRouteMap(sorted, airports, unplottable, labels)
     }
 }

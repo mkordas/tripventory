@@ -1,12 +1,35 @@
 package io.tripventory.compose.map
 
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.flight.FlightRoute
+import io.tripventory.shared.flight.FlightRouteMap
+import io.tripventory.shared.flight.FlightRouteStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class AntimeridianUnwrapTest {
     private fun at(lat: Double, lon: Double) = GeoCoordinate(lat, lon)
+
+    @Test
+    fun detailMapKeepsBothBeringCrossingsContinuousAndLabelsAligned() {
+        val hel = at(60.32, 24.96)
+        val hnd = at(35.55, 139.78)
+        val pieces = listOf(
+            listOf(hel, at(85.0, 120.0), at(80.0, 180.0)),
+            listOf(at(80.0, -180.0), at(66.0, -169.0), at(60.0, -180.0)),
+            listOf(at(60.0, 180.0), hnd)
+        )
+        val route = FlightRoute("HEL", "HND", FlightRouteStyle.COMPLETED, 1, pieces)
+        val map = FlightRouteMap(listOf(route), mapOf("HEL" to hel, "HND" to hnd), 0)
+        val (centre, drawing) = centreFlightMap(map)
+        val path = drawing.routes.single().segments.single()
+        assertEquals(hel.longitude, path.first().longitude + centre, 1e-8)
+        assertEquals(drawing.airports["HEL"], path.first())
+        assertEquals(drawing.airports["HND"], path.last())
+        assertTrue(path.zipWithNext().all { (a, b) -> kotlin.math.abs(a.longitude - b.longitude) < 100.0 })
+        assertEquals(3, map.routes.single().segments.size)
+    }
 
     @Test
     fun routeOverTheAntimeridianBecomesOneContinuousLine() {

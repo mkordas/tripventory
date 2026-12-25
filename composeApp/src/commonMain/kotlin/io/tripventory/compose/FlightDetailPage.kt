@@ -174,9 +174,14 @@ internal fun FlightDetailPage(
         val departureLocal = flight.actualDepartureLocal ?: flight.scheduledDepartureLocal
         val arrivalLocal = flight.actualArrivalLocal ?: flight.scheduledArrivalLocal
 
-        val routeMap = remember(flight.id, flight.status, origin, destination, flight.actualDestinationIata, airports) {
+        var airspace by remember { mutableStateOf(RouteAirspace.current) }
+        LaunchedEffect(Unit) { airspace = RouteAirspace.load() }
+        val routeMap = remember(flight, airspace, airports) {
             FlightRouteMapBuilder.build(
-                listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata)),
+                listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata,
+                    departureDate = airlineDepartureDate(departureLocal ?: flight.departureSpanStart),
+                    operatorCode = flight.routeOperatorCode, departureSpanEnd = airlineDepartureDate(flight.departureSpanEnd))),
+                airspace = airspace,
                 labelOf = { code -> airports[code]?.let { "${it.cityName ?: it.name} ($code)" } },
                 coordinateOf = { code -> airports[code]?.let { a -> if (a.latitude != null && a.longitude != null) GeoCoordinate(a.latitude!!, a.longitude!!) else null } }
             )

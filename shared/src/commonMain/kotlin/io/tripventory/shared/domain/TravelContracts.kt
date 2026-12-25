@@ -244,6 +244,8 @@ data class SavedFlightOption(
     val departureSpanStart: String? = null,
     /** Closed inclusive span end for `MONTH`/`YEAR` flights; null for exact-day/timed flights. */
     val departureSpanEnd: String? = null,
+    /** Separate from the marketing brand, used only to estimate the map path. */
+    val routeOperatorCode: String? = null,
 ) {
     val isCoarseHistorical: Boolean get() = timePrecision == "MONTH" || timePrecision == "YEAR"
 }
