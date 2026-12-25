@@ -43,13 +43,16 @@ internal fun FlightMapZoom(
     }
 }
 
-/** Only an airport-to-airport arc is known here, including after landing. */
+/** Keep the flat map estimate, joining its paired date-line points on the globe. */
 internal fun flightRouteGlobeScene(map: FlightRouteMap): GlobeScene {
     val route = map.routes.single()
     val from = map.airports.getValue(route.originIata)
     val to = map.airports.getValue(route.destinationIata)
+    val points = route.segments.flatMapIndexed { index, segment ->
+        if (index == 0) segment else segment.drop(1)
+    }.ifEmpty { FlightRouteGeometry.greatCircle(from, to) }
     return GlobeScene(
-        routes = listOf(GlobeRoute(FlightRouteGeometry.greatCircle(from, to).map(GlobeVector::of), GlobeRouteKind.ESTIMATED)),
+        routes = listOf(GlobeRoute(points.map(GlobeVector::of), GlobeRouteKind.ESTIMATED)),
         markers = listOf(
             GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, route.originIata),
             GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION, route.destinationIata),

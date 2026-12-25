@@ -64,18 +64,29 @@ internal fun rememberFlightRouteMap(
                 val departure = it.actualDeparture ?: it.flight.scheduledDeparture
                 FlightRouteInput(
                     it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata,
-                    FlightYear.ofLocal(departure.localDateTime)
+                    FlightYear.ofLocal(departure.localDateTime), airlineDepartureDate(departure.localDateTime), it.flight.routeOperator()
                 )
             }
         // Untimed historical flights (TV-277/TV-1141) have no times; their route and year come from their recorded date or span.
         val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
-            .map { FlightRouteInput(it.status, it.originIata, it.destinationIata, it.actualDestinationIata, (it.departureDate ?: it.departureSpanStart)?.let(FlightYear::ofLocal)) }
+            .map {
+                val date = it.departureDate ?: it.departureSpanStart
+                FlightRouteInput(it.status, it.originIata, it.destinationIata, it.actualDestinationIata,
+                    date?.let(FlightYear::ofLocal), airlineDepartureDate(date), airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()),
+                    airlineDepartureDate(it.departureSpanEnd))
+            }
         val queued = outbox.pending().filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
             .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
-            .map { f: ManualFlightDto -> FlightRouteInput(f.status, f.originIata, f.destinationIata, null, (f.departure?.localDateTime ?: f.departureSpanStart)?.let(FlightYear::ofLocal)) }
+            .map { f: ManualFlightDto ->
+                val date = f.departure?.localDateTime ?: f.departureSpanStart
+                FlightRouteInput(f.status, f.originIata, f.destinationIata, null,
+                    date?.let(FlightYear::ofLocal), airlineDepartureDate(date), airlineBrandCode(f.carrierCode, f.flightNumber.orEmpty()),
+                    airlineDepartureDate(f.departureSpanEnd))
+            }
+        val airspace = RouteAirspace.load()
         val inputs = synced + dateOnly + queued
         build = { single, through ->
-            FlightRouteMapBuilder.build(inputs, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
+            FlightRouteMapBuilder.build(inputs, airspace = airspace, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
         }
     }
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }

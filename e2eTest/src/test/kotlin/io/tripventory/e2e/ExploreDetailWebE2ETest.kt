@@ -1258,7 +1258,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.locator("#entity-no-visits").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
@@ -1291,13 +1291,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         context.waitFor()
         assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
         // Rarity provenance is still accessible, but must not clutter the default card.
+        // The centered header shifts when live sharing becomes available.
         assertEquals(0, page.locator("#entity-because").count())
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor()
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         // Both country sides can be ticked; confirming stays disabled until at least one is.
         val sides = page.locator("[id^='checkin-side-']")
@@ -1399,7 +1400,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         assertThat(page.locator("#ink-in-moment")).isVisible()

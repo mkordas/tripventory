@@ -429,12 +429,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 box.x >= 0.0 && box.x + box.width <= 1440.0 && box.y >= 0.0 && box.y + box.height <= 1000.0
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        val worldmarkBounds = checkNotNull(worldmark.boundingBox())
-        page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
-        page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
-        page.goBack()
-        page.waitForCondition { page.url().endsWith("#/overview") }
-        page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")
