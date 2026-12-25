@@ -15,7 +15,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         withFailureArtifact {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             page.navigate("$webBaseUrl/#/flights")
-            page.locator("#flight-airport-tools").clickComposeInMainList()
+            page.openAirportTools()
             page.locator("#flight-history-header").waitFor()
             page.locator("#airport-search").scrollComposeInMainList()
             page.fillCompose("Search airports", "EPKK")
@@ -78,7 +78,7 @@ class AirportCopyIataWebE2ETest : WebE2ESupport() {
         assumeTrue(context.browser()?.browserType()?.name() == "chromium", "touch hold uses Chromium DevTools input")
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         page.locator("#flight-history-header").waitFor()
         page.locator("#airport-search").scrollComposeInMainList()
         page.fillCompose("Search airports", "EPKK")

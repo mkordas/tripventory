@@ -144,16 +144,16 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertEquals(200, catalogue.statusCode())
         val places = JsonParser.parseString(catalogue.body()).asJsonObject.getAsJsonArray("places")
 
-        fun recordVisit(scoreSource: String, date: String): String {
-            val matches = places.map { it.asJsonObject }.filter { entry ->
-                val explore = entry.get("explore")?.takeIf { it.isJsonObject }?.asJsonObject
-                val published = explore?.get("publishedScore")?.takeIf { it.isJsonObject }?.asJsonObject
-                val score = published?.get("score")?.takeIf { it.isJsonObject }?.asJsonObject
-                score?.get("source")?.asString == scoreSource
-            }
-            assertEquals(1, matches.size, "Expected one published catalogue place for $scoreSource")
+        fun recordVisit(id: String, expectedTotal: Int, date: String): String {
+            val matches = places.map { it.asJsonObject }.filter { it.get("geoEntityId").asString == id }
+            assertEquals(1, matches.size, "Expected one canonical catalogue place for $id")
             val place = matches.single()
-            val id = place.get("geoEntityId").asString
+            val score = place.getAsJsonObject("explore").getAsJsonObject("publishedScore").getAsJsonObject("score")
+            assertEquals("REVIEWED", score.get("status").asString)
+            assertEquals("0.4", score.get("methodology").asString)
+            val actualTotal = listOf("wow" to 30, "uniqueness" to 25, "significance" to 20, "atmosphere" to 15, "experience" to 10)
+                .sumOf { (criterion, weight) -> score.get(criterion).asInt * weight }
+            assertEquals(expectedTotal, actualTotal, "Exact v0.4 catalogue score for $id")
             val visit = backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(
@@ -164,8 +164,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
             return place.get("name").asString
         }
 
-        val matterhorn = recordVisit("catalogue:matterhorn", "2025-06-15")
-        val acropolis = recordVisit("https://whc.unesco.org/en/list/404/", "2020-05-01")
+        val matterhorn = recordVisit("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e", 91200, "2025-06-15")
+        val acropolis = recordVisit("405c2e5e-5f5b-6fda-8945-b7ce9916b96f", 92150, "2020-05-01")
         page.navigate("$webBaseUrl/#/explore/visits")
         val visitRows = page.locator("[id^='visit-timeline-entry-']")
         assertThat(visitRows.filter(Locator.FilterOptions().setHasText(matterhorn))).hasCount(1)
@@ -183,15 +183,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
         }
 
         selectYear(2025)
-        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.1/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
         summary.scrollComposeIntoView(bottomInset = 112.0)
         capture()
         selectYear(2020)
-        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.5/10")
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.2/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
         selectYear(2025)
-        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.3/10")
+        assertThat(summary).containsText("Average catalogue Tripventory Score: 9.1/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
         page.locator("#wrapped-tab-video").clickComposeInMainList()
         assertThat(page.locator("#wrapped-tab-video[aria-selected=true]")).isVisible()

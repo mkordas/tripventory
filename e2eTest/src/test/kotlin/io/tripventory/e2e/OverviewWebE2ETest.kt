@@ -104,7 +104,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-mark-visited").clickCompose(bottomInset = inset)
         assertThat(page.locator("#entity-visit-choice")).containsText("Lower Antelope Canyon")
         followSightLink("entity-visit-parts", "Upper Antelope Canyon", "77331bbe-47d2-a72f-362f-925a2e4af3d1", inset)
-        assertThat(page.locator("#entity-hero-score")).containsText("9.3")
+        assertThat(page.locator("#entity-hero-score")).containsText("8.2")
         val sibling = page.locator("#entity-related-sights")
         assertThat(sibling).containsText("Lower Antelope Canyon")
         sibling.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 300)

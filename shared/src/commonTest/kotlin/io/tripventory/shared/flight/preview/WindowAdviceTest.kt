@@ -141,8 +141,8 @@ class WindowAdviceTest {
             natural("left"),
         )
         val encounters = listOf(
-            syntheticEncounter("right", -10_000.0),
-            syntheticEncounter("left", 22_000.0),
+            syntheticEncounter("right", 10_000.0),
+            syntheticEncounter("left", -22_000.0),
         )
         val byId = places.associateBy { it.id }
         val result = windowAdvice(input, encounters, byId)

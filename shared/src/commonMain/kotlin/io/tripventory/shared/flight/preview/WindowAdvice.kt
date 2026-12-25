@@ -152,7 +152,7 @@ internal fun windowAdviceScores(
     placesById: Map<String, ExplorePlace>,
     inDaylight: ((WindowAdviceSight) -> Boolean?)? = null,
 ): WindowAdviceScores {
-    return windowAdviceScores(evaluateSights(input, encounters, placesById, inDaylight))
+    return windowAdviceScores(evaluateSights(input, encounters, placesById, inDaylight), includeSightEvidence = true)
 }
 
 private fun evaluateSights(
@@ -183,7 +183,10 @@ private fun evaluateSights(
     }
 }
 
-private fun windowAdviceScores(evaluated: List<EvaluatedSight>): WindowAdviceScores {
+private fun windowAdviceScores(
+    evaluated: List<EvaluatedSight>,
+    includeSightEvidence: Boolean = false,
+): WindowAdviceScores {
     val sight = { shiftMeters: Double ->
         evaluated.mapNotNull { sight ->
             if (sight.inDaylight == false) return@mapNotNull null
@@ -203,10 +206,12 @@ private fun windowAdviceScores(evaluated: List<EvaluatedSight>): WindowAdviceSco
         nominal = sideScores(sight(0.0)),
         movedLeft = sideScores(sight(MOVE_METERS)),
         movedRight = sideScores(sight(-MOVE_METERS)),
-        sightScores = evaluated
+        // Per-sight diagnostics are only needed by the internal test entry point.
+        sightScores = if (includeSightEvidence) evaluated
             .filter { it.isEligible && it.inDaylight != false }
             .sortedWith(sightOrder)
-            .map { WindowSightScore(it.sight.place.id, it.side, it.score) },
+            .map { WindowSightScore(it.sight.place.id, it.side, it.score) }
+        else emptyList(),
     )
 }
 

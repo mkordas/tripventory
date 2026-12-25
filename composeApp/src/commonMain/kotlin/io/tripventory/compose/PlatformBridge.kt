@@ -76,3 +76,6 @@ expect suspend fun platformCopyTextConfirmed(text: String): Boolean?
 /** Optional native writer that marks a private booking code as sensitive in the system clipboard. */
 @androidx.compose.runtime.Composable
 internal expect fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)?
+
+/** Platform local desktop motion export capability and artifact store bridge (TV-515; no cloud fallback). */
+internal expect fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge

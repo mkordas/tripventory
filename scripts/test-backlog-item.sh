@@ -474,6 +474,34 @@ fi
 grep -Fq 'No ready unclaimed tickets for med.' "$tmp/blocked"
 [[ -z "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --wave med)" ]]
 
+# Optional P2 development is dispatchable, but does not displace higher-priority
+# eligible work. Even the direct claim path must respect real dependencies.
+cat >"$BACKLOG_FILE" <<'EOT'
+<!-- active-sprint-next: TV-991 -->
+### TV-991 - Sprint work
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/sprint
+- **Run:** code · Why: fixture.
+
+### TV-990 - Higher priority outside sprint
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/high
+- **Run:** code · Why: fixture.
+
+### TV-993 - Optional development
+**PLANNED** · Med · S · P2 · Depends: none · Lanes: feature/optional
+- **Run:** code · Why: fixture.
+
+### TV-994 - Optional work with real dependency
+**PLANNED** · Med · S · P2 · Depends: TV-993 · Lanes: feature/dependent
+- **Run:** code · Why: fixture.
+EOT
+[[ "$(dispatch --next med)" == *TV-991* ]]
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med)" == *TV-990* ]]
+[[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next med)" == *TV-993* ]]
+dispatch --claimable TV-993
+if dispatch --claimable TV-994; then
+    echo 'Optional ticket bypassed its dependency'; exit 1
+fi
+
 # Sprint capacity wins even when two narrower non-sprint tickets could yield a larger wave.
 cat >"$BACKLOG_FILE" <<'EOT'
 <!-- active-sprint-next: TV-995 -->
@@ -1304,12 +1332,15 @@ EOT
   cat >"$tmp/reservation-bin/gh" <<'EOT'
 #!/usr/bin/env bash
 [[ ${DENY_MERGED_LOOKUP:-0} == 0 ]] || exit 1
-printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\n' "$MERGED_FIXTURE_SHA"
+printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\t%s\n' "$MERGED_FIXTURE_SHA" "${CLOSED_FIXTURE_STATE:-merged}"
 EOT
   chmod +x "$tmp/reservation-bin/gh"
   export PATH="$tmp/reservation-bin:$PATH"
   export OPEN_PRS_TEXT="branch tv-4-merged $sha"
   select_fixture --claimable TV-3
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-3 >/dev/null 2>&1; then echo "FAIL released closed unmerged writer"; exit 1; fi
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4 >/dev/null 2>&1; then echo "FAIL automatically reclaimed closed PR"; exit 1; fi
+  select_fixture --doctor --summary-only | grep -q "Backlog validation PASS"
   select_fixture --explain-tier low | grep -q 'possible abandoned claim: no open PR or live branch'
   if select_fixture --claimable TV-4 >/dev/null 2>&1; then echo 'FAIL reclaimed merged ticket'; exit 1; fi
   export OPEN_PRS_TEXT="branch tv-4-merged bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"

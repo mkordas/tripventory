@@ -114,6 +114,36 @@ class ExploreIndexPassesAlongTest {
     }
 
     @Test
+    fun equivalentEndpointAliasesDoNotAddRouteDistanceOrChangeClosestPass() {
+        val cases = listOf(
+            listOf(GeoPoint(0.0, 179.0), GeoPoint(0.0, 180.0), GeoPoint(0.0, -180.0)),
+            listOf(GeoPoint(89.0, 0.0), GeoPoint(90.0, 0.0), GeoPoint(90.0, 120.0)),
+            listOf(GeoPoint(0.0, -1.0), GeoPoint(0.0, 0.0), GeoPoint(0.0, 1e-13)),
+        )
+        for (route in cases) {
+            val terminal = route[1]
+            val index = ExploreIndex(listOf(place("terminal", terminal.lat, terminal.lon)))
+            val ordinary = index.passesAlong(route.dropLast(1), 130_000.0).single()
+            val aliased = index.passesAlong(route, 130_000.0).single()
+            assertEquals(ordinary.distanceAlongMeters, aliased.distanceAlongMeters, 1e-6)
+            assertEquals(ordinary.isInterior, aliased.isInterior)
+            assertEquals(ordinary.sideOffsetMeters, aliased.sideOffsetMeters, 1e-6)
+        }
+    }
+
+    @Test
+    fun ordinaryLegacyCorridorKeepsTheOriginalHitShapeAndOrdering() {
+        val index = ExploreIndex(listOf(place("east", 0.4, 0.1), place("west", 0.3, -0.2)))
+        val route = listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 0.0))
+        val legacy = index.along(route, 130_000.0)
+        val passes = index.passesAlong(route, 130_000.0).map {
+            Hit(it.placeId, it.distanceMeters, it.initialBearingDegrees, it.matchedPoint)
+        }
+        assertEquals(passes, legacy)
+        assertEquals(index.within(route.first(), 130_000.0), index.along(listOf(route.first()), 130_000.0))
+    }
+
+    @Test
     fun tiedComponentsChooseEarlierPassRegardlessOfCatalogueOrder() {
         val early = GeoPoint(0.0, 0.2)
         val late = GeoPoint(0.0, 0.5)
