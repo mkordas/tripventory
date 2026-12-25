@@ -727,16 +727,18 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-counter-complete")).isVisible()
         assertThat(counter).containsText("Inked ")
         val before = counter.textContent()
-        // This is a virtualized LazyColumn: mounted prefetch rows can appear/disappear
-        // as card art loads, even without changing the model. Compare a fixed, fully
-        // visible ordered prefix; ExploreViewModelTest checks the entire result instead.
-        fun visibleDesktopResultIdentities(): List<String> {
-            var visible = emptyList<String>()
+        // A virtualized LazyColumn may mount a different number of prefetch rows.
+        // Check a fixed visible prefix with the actual Compose accessibility root;
+        // document.getElementById cannot find semantics inside its shadow root.
+        // The ViewModel test verifies the entire logical result independently.
+        fun settledDesktopResultIdentities(): List<String> {
+            var snapshot = emptyList<String>()
+            var unchangedSince = 0L
             page.waitForCondition {
-                visible = (page.locator("#explore-place-list [id^='explore-result-']")
+                val rows = (page.locator("#explore-place-list [id^='explore-result-']")
                     .evaluateAll("""rows => {
                         const first = rows.slice(0, 3);
-                        const list = document.getElementById('explore-place-list');
+                        const list = first[0]?.closest('[id="explore-place-list"]');
                         if (!list || first.length !== 3) return [];
                         const clip = list.getBoundingClientRect();
                         const fits = first.every(row => {
@@ -751,11 +753,21 @@ class UnescoWebE2ETest : WebE2ESupport() {
                     }""".trimIndent()) as List<*>).map {
                     (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
                 }
-                visible.size == 3
+                if (rows.size != 3 || rows.toSet().size != 3) {
+                    snapshot = emptyList()
+                    unchangedSince = 0L
+                    false
+                } else {
+                    if (rows != snapshot) {
+                        snapshot = rows
+                        unchangedSince = System.nanoTime()
+                    }
+                    System.nanoTime() - unchangedSince >= 350_000_000L
+                }
             }
-            return visible
+            return snapshot
         }
-        val rowsBefore = visibleDesktopResultIdentities()
+        val rowsBefore = settledDesktopResultIdentities()
         assertEquals(3, rowsBefore.size)
         assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
@@ -779,13 +791,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-airport-layer"))
             .hasAccessibleName(Pattern.compile("Commercial airport context \\([1-9][0-9,]*\\)", Pattern.CASE_INSENSITIVE))
         assertEquals(before, counter.textContent())
-        assertEquals(rowsBefore, visibleDesktopResultIdentities())
+        assertEquals(rowsBefore, settledDesktopResultIdentities())
         assertThat(page.locator("#explore-density-show-pins")).isVisible()
         page.locator("#explore-density-show-pins").clickCompose()
         assertThat(page.locator("#explore-density-layer")).isHidden()
         pins.first().waitFor()
         assertEquals(before, counter.textContent())
-        assertEquals(rowsBefore, visibleDesktopResultIdentities())
+        assertEquals(rowsBefore, settledDesktopResultIdentities())
         density.clickComposeInMainList()
         assertThat(page.locator("#explore-density-layer")).isVisible()
         captureEvidence("explore-density-airports-wide")
