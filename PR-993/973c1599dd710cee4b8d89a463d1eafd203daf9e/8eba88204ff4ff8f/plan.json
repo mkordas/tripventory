@@ -1,0 +1,28 @@
+{
+  "pr": 993,
+  "head": "973c1599dd710cee4b8d89a463d1eafd203daf9e",
+  "revision": "973c1599dd710cee4b8d89a463d1eafd203daf9e",
+  "spec": "flight-import-review-wide, flight-import-review-phone, flight-import-result-wide, flight-import-result-phone, flight-import-passenger-wide, flight-import-passenger-phone, flight-csv-retry-wide, flight-ics-retry-phone",
+  "views": [
+    "flight-import-review-wide",
+    "flight-import-review-phone",
+    "flight-import-result-wide",
+    "flight-import-result-phone",
+    "flight-import-passenger-wide",
+    "flight-import-passenger-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-import-review-wide": "desktop",
+    "flight-import-review-phone": "mobile",
+    "flight-import-result-wide": "desktop",
+    "flight-import-result-phone": "mobile",
+    "flight-import-passenger-wide": "desktop",
+    "flight-import-passenger-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile"
+  },
+  "key": "8eba88204ff4ff8f"
+}
