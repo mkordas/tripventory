@@ -1,6 +1,7 @@
 package io.tripventory.shared.countryprofile
 
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -97,5 +98,39 @@ class MentalFxEngineTest {
         assertEquals(1234.5, MentalFxEngine.parseLocalizedAmount("1,234.50"))
         assertEquals(100000.0, MentalFxEngine.parseLocalizedAmount("100\u00A0000"))
         assertNull(MentalFxEngine.parseLocalizedAmount("abc"))
+    }
+
+    @Test
+    fun `pocket instructions are in the direction of local spending and preserve the original rate`() {
+        for ((currency, rate, divisor) in listOf(
+            Triple("ISK", 0.032686, 30.0), Triple("BDT", 0.033165, 30.0),
+            Triple("JPY", 0.025678, 40.0), Triple("THB", 1.0 / 3, 3.0),
+        )) {
+            val hint = MentalFxEngine.evaluate(currency, "PLN", rate)
+            assertEquals(FxShortcutOp.DIVIDE, hint.op)
+            assertEquals(divisor, hint.factor)
+            assertEquals(rate, hint.rate)
+        }
+        assertEquals(9.81, MentalFxEngine.convert(300.0, 0.032686, "PLN"))
+        assertEquals(300.0, MentalFxEngine.evaluate("PLN", "XYZ", 301.0).factor)
+        assertEquals(4.5, MentalFxEngine.evaluate("EUR", "PLN", 4.4388).factor)
+        assertEquals(FxShortcutOp.ANCHOR, MentalFxEngine.evaluate("AAA", "BBB", 1.30).op)
+        assertEquals("USD", TravellerSettingsDto().migrateLegacyCurrency("USD").referenceCurrency)
+        assertEquals("EUR", TravellerSettingsDto(referenceCurrency = "EUR", updatedAt = "saved")
+            .migrateLegacyCurrency("USD").referenceCurrency)
+    }
+
+    @Test
+    fun `rounded examples stay in bounds across currency scales`() {
+        for (exponent in -8..8) for (step in 10..99) {
+            val rate = step / 10.0 * 10.0.pow(exponent)
+            val hint = MentalFxEngine.evaluate("AAA", "BBB", rate)
+            val effective = checkNotNull(hint.exampleHomeApprox) / checkNotNull(hint.exampleLocal)
+            assertTrue(abs(effective / rate - 1.0) <= 0.05000001)
+            if (hint.op == FxShortcutOp.DIVIDE || hint.op == FxShortcutOp.MULTIPLY) {
+                assertTrue(checkNotNull(hint.factor) > 1.0)
+                assertEquals(rate < 1, hint.op == FxShortcutOp.DIVIDE)
+            }
+        }
     }
 }

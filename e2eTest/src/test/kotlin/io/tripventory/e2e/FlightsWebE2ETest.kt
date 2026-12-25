@@ -1741,7 +1741,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val flightTotal = page.locator("#flight-history-total")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
         // The phone's history layout moves this link during its first composition.
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.locator("#flight-airport-tools").clickComposeInMainList(minimumStableMillis = 350L)
         val search = page.locator("#airport-search")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
         // On the phone this field sits below the long Flights list. Frame the

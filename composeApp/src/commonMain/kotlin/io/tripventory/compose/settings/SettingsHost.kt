@@ -859,7 +859,18 @@ private fun SettingsGroupDetail(
                     onUpdateConstraints = onUpdatePersonalConstraints,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                TravellerSettingsSection(api = api)
+                TravellerSettingsSection(
+                    api = api,
+                    legacyCurrency = personalConstraints.admissionCurrency,
+                    onHomeCurrency = { currency ->
+                        if (currency != personalConstraints.admissionCurrency) {
+                            // A budget is denominated. Never silently turn 30 USD into 30 PLN.
+                            onUpdatePersonalConstraints(personalConstraints.copy(
+                                admissionCurrency = currency, admissionBudgetMajor = null,
+                            ))
+                        }
+                    },
+                )
             }
 
             SettingsGroup.PRIVACY -> {
@@ -1009,7 +1020,6 @@ private fun PersonalFitSettingsSection(
     onUpdateConstraints: (ExperienceFitConstraints) -> Unit,
 ) {
     val focus = LocalFocusManager.current
-    val currencies = listOf("USD", "EUR", "GBP")
     val timeOptions = listOf(60, 120, 240, 480)
     val budgetOptions = listOf(0L, 15L, 30L, 60L)
     val activeCurrency = constraints.admissionCurrency
@@ -1027,28 +1037,6 @@ private fun PersonalFitSettingsSection(
         )
         ExperienceInterestGrid(interests, onToggleInterest)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                strings.text(UiTextSettings.PERSONAL_FIT_CURRENCY),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Segments(
-                options = currencies.map { it.lowercase() to it },
-                selected = activeCurrency?.lowercase(),
-                prefix = "settings-fit-currency",
-                minimum = 64,
-            ) { raw ->
-                val code = raw.uppercase()
-                if (activeCurrency == code) {
-                    focus.clearFocus(force = true)
-                    onUpdateConstraints(constraints.copy(admissionCurrency = null, admissionBudgetMajor = null))
-                } else {
-                    onUpdateConstraints(constraints.copy(admissionCurrency = code))
-                }
-            }
-        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 strings.text(UiTextExperience.AVAILABLE_TIME),
@@ -1070,7 +1058,7 @@ private fun PersonalFitSettingsSection(
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                strings.text(UiTextExperience.ADMISSION_BUDGET),
+                strings.text(UiTextExperience.ADMISSION_BUDGET) + (activeCurrency?.let { " · $it" } ?: ""),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,

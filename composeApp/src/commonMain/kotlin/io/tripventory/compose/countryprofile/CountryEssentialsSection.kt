@@ -442,21 +442,13 @@ internal fun CountryEssentialsSection(
             }
         }
 
-        // Key phrases + emergency numbers
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!arrival) Text(
-                    text = strings.text(UiTextCountryProfile.EMERGENCY_TITLE),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                if (!arrival) EmergencyNumbersSummary(ess.emergency)
-                if (ess.phrases.isNotEmpty()) {
-                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+        if (ess.phrases.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = strings.text(UiTextCountryProfile.PHRASES_TITLE),
                         style = MaterialTheme.typography.titleSmall,
@@ -474,6 +466,7 @@ internal fun CountryEssentialsSection(
                 }
             }
         }
+        if (!arrival) EmergencyNumbersSummary(ess.emergency)
     }
 }
 
@@ -535,7 +528,10 @@ internal fun FxPocketCard(
     onToggleExpand: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    var inputText by remember(localCode) { mutableStateOf("100") }
+    val hint = fxHint?.takeIf { it.freshness == FxFreshness.FRESH || it.freshness == FxFreshness.DATED }
+    val example = hint?.exampleLocal?.toLong()
+    var inputText by remember(localCode, homeCode, example) { mutableStateOf((example ?: 100L).toString()) }
+    fun number(value: Double): String = strings.decimal(value, if (value % 1.0 == 0.0) 0 else 1)
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -565,29 +561,31 @@ internal fun FxPocketCard(
                         else -> listOfNotNull(
                             if (fxHint.freshness == FxFreshness.DATED) strings.text(UiTextCountryProfile.FX_DATED) else null,
                             fxHint.provider?.takeIf { it.startsWith("NBP") }?.substringBefore(' '), fxHint.publicationDate,
-                            if (fxHint.nearParityCue && fxHint.op != FxShortcutOp.ONE_TO_ONE) strings.text(UiTextCountryProfile.FX_NEAR_PARITY) else null,
                         ).joinToString(" · ")
                     }
-                    Text(cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (cue.isNotEmpty()) Text(cue, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                fxHint?.rate?.takeIf { fxHint.freshness == FxFreshness.FRESH || fxHint.freshness == FxFreshness.DATED }?.let { rate ->
-                    val amount = when {
-                        rate < 0.01 -> 1000
-                        rate < 0.1 -> 100
-                        rate < 1 -> 10
-                        else -> 1
+                if (hint != null && hint.op != FxShortcutOp.NONE) {
+                    val factor = hint.factor?.let { number(it) }
+                    val instruction = when (hint.op) {
+                        FxShortcutOp.DIVIDE -> strings.text("cp.fx.divide", factor)
+                        FxShortcutOp.MULTIPLY -> strings.text("cp.fx.multiply", factor)
+                        FxShortcutOp.ONE_TO_ONE -> "≈ 1 : 1"
+                        else -> strings.text("cp.fx.remember")
                     }
-                    val label = "$amount $localCode ≈\n${strings.decimal(amount * rate, 2)} $homeCode"
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Column(Modifier.weight(1.25f), horizontalAlignment = Alignment.End) {
+                        Text(instruction, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.testTag("cp-fx-rule"))
+                        if (example != null && hint.exampleHomeApprox != null) {
+                            Text("${strings.integer(example)} $localCode ≈ ${number(checkNotNull(hint.exampleHomeApprox))} $homeCode",
+                                textAlign = TextAlign.End, style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                 }
             }
 
-            if (expanded && fxHint?.rate != null && fxHint.freshness in setOf(FxFreshness.FRESH, FxFreshness.DATED)) {
+            if (expanded && hint?.rate != null) {
                 OutlinedTextField(
                     value = inputText,
                     onValueChange = { inputText = it },
@@ -596,9 +594,9 @@ internal fun FxPocketCard(
                     modifier = Modifier.fillMaxWidth().testTag("cp-fx-input"),
                 )
                 val parsed = MentalFxEngine.parseLocalizedAmount(inputText)
-                val converted = parsed?.let { MentalFxEngine.convert(it, fxHint.rate!!, homeCode) }
+                val converted = parsed?.let { MentalFxEngine.convert(it, checkNotNull(hint.rate), homeCode) }
                 Text(
-                    text = if (converted != null) "≈ $converted $homeCode" else "—",
+                    text = if (converted != null) "≈ ${strings.decimal(converted, SupportedFiatCurrencies.decimalsOf(homeCode))} $homeCode" else "—",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF48B591),
@@ -707,10 +705,10 @@ internal fun EmergencyNumbersSummary(raw: EmergencyNumbersDto) {
         numbers.fire?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
     )
     var showSource by remember(raw) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clickable { showSource = !showSource }.testTag("cp-emergency-numbers")) {
+    Column(Modifier.fillMaxWidth().clickable { showSource = !showSource }.testTag("cp-emergency-numbers").heightIn(min = 48.dp).padding(vertical = 14.dp)) {
         Text(
             text = if (entries.isEmpty()) strings.text("cp.emergency.unverified") else entries.joinToString("  ·  ") + "   ›",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelMedium,
             color = if (entries.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFFFB96D),
         )
         if (showSource) entries.forEach { entry ->

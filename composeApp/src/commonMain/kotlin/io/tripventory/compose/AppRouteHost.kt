@@ -902,6 +902,7 @@ internal fun AppRouteHost(
                         io.tripventory.compose.countryprofile.CountryProfileScreen(
                             api = activeTravelDataApi,
                             countryKey = cpRoute.countryKey,
+                            legacyCurrency = exploreStore.experienceFitConstraints().admissionCurrency,
                             initialSection = cpRoute.section,
                             onBack = { navigate(AppRoute.Explore("countries")) },
                             onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },

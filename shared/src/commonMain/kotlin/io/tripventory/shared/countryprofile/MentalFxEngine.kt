@@ -60,9 +60,10 @@ object MentalFxEngine {
     const val FRESH_HOURS = 72L
     const val SUPPRESS_HOURS = 168L // 7 days
 
+    // Integer operations first. Half steps are useful for small multipliers such as EUR → PLN.
     private val BASE_FACTORS = doubleArrayOf(
-        1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0,
-        12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 75.0, 100.0
+        1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5,
+        11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 22.0, 24.0, 26.0, 28.0, 32.0, 34.0, 36.0, 38.0,
     )
 
     private val ANCHOR_MANTISSAS = doubleArrayOf(1.0, 2.0, 5.0, 10.0)
@@ -147,7 +148,7 @@ object MentalFxEngine {
         }
 
         val best = chooseBestShortcut(rateHomePerLocal)
-        val anchors = buildAnchors(local, home, rateHomePerLocal)
+        val anchors = if (best.op == FxShortcutOp.NONE) emptyList() else buildAnchors(home, rateHomePerLocal)
         val exLocal = best.exampleLocal
         val exExact = exLocal * rateHomePerLocal
         val exApprox = when (best.op) {
@@ -246,106 +247,53 @@ object MentalFxEngine {
             )
         }
 
+        // Use only factors above one. Never ask someone to divide by 0.003 or multiply by 0.00025.
+        val divide = r < 1.0
+        val magnitude = if (divide) 1.0 / r else r
+        val exponent = floor(log10(magnitude)).toInt()
         val candidates = mutableListOf<Candidate>()
-        val exp = floor(log10(r)).toInt()
-
-        // Generate multiply candidates: a ~= r
-        for (p in (exp - 1)..(exp + 1)) {
-            val scale = 10.0.pow(p)
-            for (b in BASE_FACTORS) {
-                val a = b * scale
-                if (a <= 0.0 || !a.isFinite()) continue
-                val err = abs(a / r - 1.0)
-                if (err <= 0.05) {
-                    val cost = factorCost(b, p, isDivide = false)
-                    val exLocal = niceExampleForMultiply(a)
-                    val label = "× ${formatCompactFactor(a)}"
-                    candidates += Candidate(FxShortcutOp.MULTIPLY, a, label, exLocal, exLocal * a, err, cost)
+        for (power in maxOf(0, exponent - 1)..minOf(12, exponent + 1)) {
+            val scale = 10.0.pow(power)
+            for (base in BASE_FACTORS) {
+                val factor = base * scale
+                if (factor <= 1.0 || (divide && factor != round(factor))) continue
+                val approx = if (divide) 1.0 / factor else factor
+                val error = abs(approx / r - 1.0)
+                if (error > 0.05) continue
+                val cost = when {
+                    factor != round(factor) -> 4
+                    base <= 5 && base == round(base) -> 0
+                    base > 10 -> 2
+                    base == round(base) || base == 2.5 -> 1
+                    else -> 2
                 }
-            }
-        }
-
-        // Generate divide candidates: 1/d ~= r  <=>  d ~= 1/r
-        val inv = 1.0 / r
-        val invExp = floor(log10(inv)).toInt()
-        for (p in (invExp - 1)..(invExp + 1)) {
-            val scale = 10.0.pow(p)
-            for (b in BASE_FACTORS) {
-                val d = b * scale
-                if (d <= 0.0 || !d.isFinite()) continue
-                val a = 1.0 / d
-                val err = abs(a / r - 1.0)
-                if (err <= 0.05) {
-                    val cost = factorCost(b, p, isDivide = true)
-                    val exLocal = niceExampleForDivide(d)
-                    val label = "÷ ${formatCompactFactor(d)}"
-                    candidates += Candidate(FxShortcutOp.DIVIDE, d, label, exLocal, exLocal / d, err, cost)
-                }
-            }
-        }
-
-        // Prefer single natural op within 3% error.
-        val tight = candidates.filter { it.error <= 0.03 }
-        if (tight.isNotEmpty()) {
-            return tight.minWith(compareBy<Candidate> { it.cost }.thenBy { it.error }.thenBy { it.factor })
-        }
-
-        // Allow up to 5% single op ONLY if it is genuinely simple (cost <= 30), else try anchor <= 3%.
-        val simpleRelaxed = candidates.filter { it.error <= 0.05 && it.cost <= 30 }
-        val anchor = findBestAnchor(r)
-        if (simpleRelaxed.isNotEmpty()) {
-            val bestSimple = simpleRelaxed.minWith(compareBy<Candidate> { it.cost }.thenBy { it.error }.thenBy { it.factor })
-            if (anchor == null || bestSimple.cost <= 20) return bestSimple
-        }
-        if (anchor != null) return anchor
-
-        return candidates.minWithOrNull(compareBy<Candidate> { it.cost }.thenBy { it.error }.thenBy { it.factor })
-            ?: Candidate(
-                op = FxShortcutOp.ANCHOR,
-                factor = 10.0,
-                symbolLabel = "10 → ${formatCompactFactor(round(10.0 * r))}",
-                exampleLocal = 10.0,
-                anchorHome = round(10.0 * r),
-                error = abs(round(10.0 * r) / (10.0 * r) - 1.0),
-                cost = 99,
-            )
-    }
-
-    private fun findBestAnchor(r: Double): Candidate? {
-        val bases = listOf(1.0, 10.0, 100.0, 1000.0, 10_000.0, 100_000.0)
-        for (local in bases) {
-            val exact = local * r
-            if (exact < 1.0) continue
-            val rounded = round(exact)
-            if (rounded <= 0.0) continue
-            val err = abs(rounded / exact - 1.0)
-            if (err <= 0.03) {
-                return Candidate(
-                    op = FxShortcutOp.ANCHOR,
-                    factor = local,
-                    symbolLabel = "${formatCompactFactor(local)} ≈ ${formatCompactFactor(rounded)}",
-                    exampleLocal = local,
-                    anchorHome = rounded,
-                    error = err,
-                    cost = 40,
+                val amount = if (divide) niceExampleForDivide(factor) else niceExampleForMultiply(factor)
+                candidates += Candidate(
+                    if (divide) FxShortcutOp.DIVIDE else FxShortcutOp.MULTIPLY,
+                    factor, (if (divide) "÷ " else "× ") + formatCompactFactor(factor),
+                    amount, amount * approx, error, cost,
                 )
             }
         }
-        return null
-    }
+        // Prefer a round factor in the same accuracy band. At 3–5% only use simple operations.
+        val best = candidates.filter { it.error <= 0.03 || it.cost <= 1 }
+            .minWithOrNull(compareBy<Candidate> { it.error > 0.03 }.thenBy { it.cost }.thenBy { it.error })
+        if (best != null) return best
 
-    private fun factorCost(base: Double, power: Int, isDivide: Boolean): Int {
-        val baseCost = when (base.toInt()) {
-            2, 3, 4, 5, 10 -> 10
-            6, 8, 20, 25, 50, 100 -> 20
-            7, 9, 12, 15, 30, 40, 75 -> 30
-            else -> 40
+        // e.g. 10 local ≈ 13 home is easier than multiplying by 1.3. Never present an unsafe fallback.
+        for (power in 0..14) {
+            val local = 10.0.pow(power)
+            val exact = local * r
+            if (exact < 1.0 || !exact.isFinite() || exact > 1e15) continue
+            val unit = 10.0.pow(maxOf(0, floor(log10(exact)).toInt() - 2))
+            val rounded = round(exact / unit) * unit
+            val error = abs(rounded / exact - 1.0)
+            if (error <= 0.03) return Candidate(
+                FxShortcutOp.ANCHOR, local, "${formatCompactFactor(local)} ≈ ${formatCompactFactor(rounded)}",
+                local, rounded, error, 0,
+            )
         }
-        val powerPenalty = if (power == 0) 0 else abs(power) * 4
-        val opPenalty = if (isDivide) 1 else 0
-        // Slight preference for integers >= 2 over tiny decimals like 0.25 (use ÷ 4 instead of × 0.25)
-        val tinyPenalty = if (power < 0) 25 else 0
-        return baseCost + powerPenalty + opPenalty + tinyPenalty
+        return Candidate(FxShortcutOp.NONE, 1.0, "", 1.0, r, 0.0, 0)
     }
 
     private fun niceExampleForMultiply(factor: Double): Double = when {
@@ -356,7 +304,7 @@ object MentalFxEngine {
     }
 
     private fun niceExampleForDivide(divisor: Double): Double = when {
-        divisor >= 1000.0 -> divisor * 25.0
+        divisor >= 1000.0 && (divisor * 25.0) % 100_000.0 == 0.0 -> divisor * 25.0
         divisor >= 100.0 -> divisor * 10.0
         divisor == 4.0 -> 80.0
         divisor == 3.0 -> 90.0
@@ -365,7 +313,7 @@ object MentalFxEngine {
         else -> (divisor * 10.0).roundToLong().coerceAtLeast(10L).toDouble()
     }
 
-    private fun buildAnchors(local: String, home: String, r: Double): List<Pair<Double, Double>> {
+    private fun buildAnchors(home: String, r: Double): List<Pair<Double, Double>> {
         val targetHome = if (SupportedFiatCurrencies.decimalsOf(home) == 0) 1000.0 else 50.0
         val roughLocal = (targetHome / r).coerceAtLeast(1.0)
         val exp = floor(log10(roughLocal)).toInt()

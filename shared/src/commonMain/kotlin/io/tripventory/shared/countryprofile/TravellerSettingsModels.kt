@@ -119,7 +119,7 @@ data class TravellerSettingsDto(
      */
     fun migrateLegacyCurrency(legacyCurrency: String?): TravellerSettingsDto {
         val norm = legacyCurrency?.trim()?.uppercase()?.takeIf { SupportedFiatCurrencies.isSupported(it) } ?: return this
-        if (explicitCurrencyChosen || migratedFromFitCurrency != null) return this
+        if (updatedAt != null || explicitCurrencyChosen || migratedFromFitCurrency != null) return this
         return copy(
             referenceCurrency = norm,
             explicitCurrencyChosen = true,

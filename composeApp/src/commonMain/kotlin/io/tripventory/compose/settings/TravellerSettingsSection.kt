@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,11 +54,14 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun TravellerSettingsSection(
     api: TravelDataApi,
+    legacyCurrency: String?,
+    onHomeCurrency: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var settings by remember { mutableStateOf(TravellerSettingsDto()) }
+    val syncCurrency by rememberUpdatedState(onHomeCurrency)
+    var settings by remember(api) { mutableStateOf(TravellerSettingsDto()) }
     var savedBanner by remember { mutableStateOf(false) }
 
     val directory = travellerDirectory()
@@ -70,7 +74,11 @@ internal fun TravellerSettingsSection(
     LaunchedEffect(api, attempt) {
         failed = false
         cancellableRunCatching { api.getTravellerSettings() }
-            .onSuccess { settings = it ?: TravellerSettingsDto(); ready = true }
+            .onSuccess {
+                settings = (it ?: TravellerSettingsDto()).migrateLegacyCurrency(legacyCurrency)
+                syncCurrency(settings.referenceCurrency)
+                ready = true
+            }
             .onFailure { failed = true }
     }
     fun change(next: TravellerSettingsDto) {
@@ -225,6 +233,7 @@ internal fun TravellerSettingsSection(
                             cancellableRunCatching { api.updateTravellerSettings(settings) }
                                 .onSuccess {
                                     settings = it
+                                    syncCurrency(it.referenceCurrency)
                                     savedBanner = true
                                 }.onFailure { failed = true }
                             saving = false

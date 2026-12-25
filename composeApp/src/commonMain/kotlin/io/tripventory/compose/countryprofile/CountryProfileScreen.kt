@@ -78,6 +78,7 @@ import kotlinx.coroutines.launch
 internal fun CountryProfileScreen(
     api: TravelDataApi,
     countryKey: String,
+    legacyCurrency: String?,
     initialSection: String?,
     onBack: () -> Unit,
     onOpenCountry: (String) -> Unit,
@@ -103,7 +104,7 @@ internal fun CountryProfileScreen(
         fxHint = null
         traveller = TravellerSettingsDto()
         cancellableRunCatching { api.getTravellerSettings() }
-            .onSuccess { if (it != null) traveller = it }
+            .onSuccess { traveller = (it ?: TravellerSettingsDto()).migrateLegacyCurrency(legacyCurrency) }
         cancellableRunCatching {
             cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()
                 ?: bundledArrival(countryKey)?.copy(dataVersion = "offline")
@@ -508,13 +509,8 @@ private fun CountryLandingView(
                 color = Color(0xFF879CF3),
             )
             if (profile.dataVersion == "offline") Text(strings.text("cp.guide.offline"))
-            EmergencyNumbersSummary(profile.essentials.emergency)
             CountryEssentialsSection(profile, traveller, fxHint, { _, _ -> }, arrival = true)
-            Text(
-                text = strings.text("cp.landing.reference"),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            EmergencyNumbersSummary(profile.essentials.emergency)
         }
     }
 }

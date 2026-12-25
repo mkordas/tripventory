@@ -67,7 +67,12 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
         assertThat(page.locator("#cp-tabs")).hasCount(0)
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
+        assertThat(page.locator("#cp-fx-rule")).hasText("Divide by 30")
+        assertThat(page.locator("#cp-fx-card")).containsText("300 ISK ≈ 10 PLN")
         captureEvidence("country-profile-landing-phone")
+        page.locator("#cp-fx-card").clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-fx-card")).containsText("9.81 PLN")
+        page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0)
         page.locator("#cp-emergency-numbers").clickCompose()
         assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
 
@@ -96,6 +101,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     fun `citizenship enables conditional Dhaka advice only after saving`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/settings/personal-fit")
         val traveller = page.locator("#traveller-settings-section")
+        assertThat(page.locator("#settings-fit-currency-usd")).hasCount(0)
+        assertThat(page.locator("#ts-field-currency")).containsText("Home currency")
         val home = page.locator("#ts-field-home")
         home.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
         page.locator("#ts-home-POL").clickCompose(requireWholeBounds = true)
