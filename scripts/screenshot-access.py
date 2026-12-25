@@ -19,6 +19,7 @@ KEY = re.compile(r"[0-9a-f]{16}")
 VIEW = re.compile(r"[a-z0-9][a-z0-9-]{0,99}")
 SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
 LIMIT = 20 * 1024 * 1024
+RECEIPT_LIMIT = 2 * 1024 * 1024
 TTL = 30 * 86400
 ROOT = Path(__file__).resolve().parent
 ERRORS = (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError, subprocess.SubprocessError)
@@ -73,6 +74,11 @@ def evidence(snapshot, comments, repo, pr):
     selections = re.findall(r"(?m)^<!-- pr-screenshot-selection: ([0-9a-f]{64}) -->$", body)
     targets = re.findall(r"(?m)^<!-- pr-screenshot-target: ([0-9a-f]{16}) -->$", body)
     runs = re.findall(r"(?m)^<!-- pr-screenshot-run: ([0-9]+) -->$", body)
+    if "spec_sha256" in m:
+        spec = selector(snapshot.get("body"))
+        if "spec" in m or m.pop("spec_sha256") != hashlib.sha256(spec.encode()).hexdigest():
+            return dict(result, status="stale")
+        m["spec"] = spec
     if (m["schema"] != 1 or m["pr"] != pr or m["head"] != head or m["spec"] != selector(snapshot.get("body"))
             or selections != [m["selection"]] or len(targets) != 1 or len(runs) != 1
             or not KEY.fullmatch(m["key"]) or not SHA.fullmatch(m["revision"])
@@ -413,8 +419,8 @@ def review_delta(args, manifest, views):
     if manifest["status"] != "ready":
         return views, []
     with args.since_review.open(encoding="utf-8") as file:
-        payload = file.read(16001)
-    if len(payload) > 16000:
+        payload = file.read(RECEIPT_LIMIT + 1)
+    if len(payload) > RECEIPT_LIMIT:
         raise ValueError("review receipt is too large")
     previous = json.loads(payload)
     if not isinstance(previous, dict) or type(previous.get("views")) is not dict:

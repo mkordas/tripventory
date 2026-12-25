@@ -92,11 +92,15 @@ manifest() {
       printf '%s\t%s\n' "$view" "$(sha256sum "$dir/$view.png" | cut -d' ' -f1)"
     done | jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries')"
   fi
-  jq -c --arg commit "$commit" --arg source "$source_mode" --arg revision "$revision" \
+  # Long explicit lists can repeat every checkpoint ID in the comment.
+  local spec_hash
+  spec_hash="$(jq -jr .spec "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
+  jq -c --arg spec_hash "$spec_hash" --arg commit "$commit" --arg source "$source_mode" --arg revision "$revision" \
     --arg selection "$selection_key" --argjson hashes "$hashes" \
     '{schema: 1, pr, head, spec, key, selection: $selection, source: $source, revision: $revision,
       commit: (if $commit == "" then null else $commit end), unmapped: (.unmapped | length),
-      views: [.views[] as $id | {id: $id, viewport: .viewports[$id], sha256: $hashes[$id]}]}' "$dir/plan.json"
+      views: [.views[] as $id | {id: $id, viewport: .viewports[$id], sha256: $hashes[$id]}]}
+     | if (.spec | length) > 4096 then del(.spec) | .spec_sha256 = $spec_hash else . end' "$dir/plan.json"
 }
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
 if [[ "$source_mode" == merge ]]; then

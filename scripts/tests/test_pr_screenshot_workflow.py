@@ -384,7 +384,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotIn('"PATCH"', self.log.read_text())
 
 
-    def publish_selection(self, groups, count):
+    def publish_selection(self, groups, count, explicit=False):
         # Actual trusted publisher, real Git objects and PNGs; fake API only.
         remote = self.root / "evidence.git"
         subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
@@ -400,9 +400,10 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         }) for group in range(groups)}
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/OverflowScreen.kt"}]
         self.data["pr"].update(changed_files=1, body="Screenshots: auto")
-        directory = self.command("/screenshots auto")
-        plan = json.loads((directory / "plan.json").read_text())
         expected = [f"overflow-{group}-phone-{i}" for group in range(groups) for i in range(count)]
+        spec = ", ".join(expected) if explicit else "auto"
+        directory = self.command("/screenshots " + spec)
+        plan = json.loads((directory / "plan.json").read_text())
         self.assertEqual(plan["views"], expected)
         self.assertEqual(plan["unmapped"], [])
         for index, view in enumerate(plan["views"]):
@@ -416,6 +417,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         prefix = "<!-- pr-screenshot-manifest: "
         index = json.loads(next(line[len(prefix):-4] for line in comment["body"].splitlines() if line.startswith(prefix)))
         self.assertEqual([v["id"] for v in index["views"]], expected)
+        if explicit:
+            self.assertEqual(index["spec_sha256"], hashlib.sha256(spec.encode()).hexdigest())
+            self.assertNotIn("spec", index)
         return comment["body"], index
 
     def test_automatic_selection_publishes_all_thirteen_views(self):
@@ -424,7 +428,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
             self.assertIn(f"![{view['id']}]", body)
 
     def test_large_gallery_links_to_all_originals_at_the_evidence_commit(self):
-        body, index = self.publish_selection(groups=7, count=30)
+        body, index = self.publish_selection(groups=7, count=30, explicit=True)
         self.assertLess(len(body), 65536)
         self.assertNotIn("![", body)
         self.assertIn(f"[View all 210 screenshots](https://github.com/owner/repo/tree/{index['commit']}/"
