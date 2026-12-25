@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:wasm-maintenance-fixtures": {
+      "owner": "dot-F-20261225T1423-wasm",
+      "expectedHead": "2813c3544d3271ccdd2b8ce7cfd7433f562727a0",
+      "baseHead": "43d96eac894479b9266851dcb423b4c096d1b045",
+      "leaseUntil": "2026-12-25T14:29:30.691Z"
+    }
+  }
 }
