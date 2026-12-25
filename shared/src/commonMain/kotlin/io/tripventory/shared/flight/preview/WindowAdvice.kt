@@ -1,8 +1,12 @@
 package io.tripventory.shared.flight.preview
 
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
 import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.UnescoKind
+import io.tripventory.shared.explore.isSunUp
 import kotlinx.datetime.Instant
 import kotlin.math.abs
 import kotlin.math.asin
@@ -12,11 +16,39 @@ import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+private const val TOP_CITIES = "WORLD_TOP_CITIES_250"
+
+/** Build once per offline catalogue revision. Explore itself only indexes attractions. */
+class WindowAdviceCatalogue(attractions: List<ExplorePlace>, rows: List<PlaceSnapshotEntryDto>) {
+    private val byId = buildMap<String, ExplorePlace> {
+        for (place in attractions) {
+            if (catalogueRangeMeters(place) != null) put(place.id, place)
+        }
+        for (row in rows) {
+            if (row.entityType != "CITY" || row.lifecycleStatus != "ACTIVE" || TOP_CITIES !in row.worldSetCodes) continue
+            val city = ExplorePlace(
+                id = row.geoEntityId, name = row.name, lat = row.latitude, lon = row.longitude,
+                categoryCode = null, unescoKind = null, rarity = null, prominence = 1_000,
+                countryIso3 = listOfNotNull(row.countryIso3), setCodes = row.worldSetCodes,
+                artKey = null, componentCount = 0, componentPoints = emptyList(),
+                autoVisit = AutoVisitMode.OFF, canRecordVisit = false,
+            )
+            if (city.isMappable) put(city.id, city)
+        }
+    }
+    private val encounters = PreviewEncounters(ExploreIndex(byId.values.toList()))
+
+    fun advice(input: PreviewInput): WindowAdviceResult =
+        windowAdvice(input, encounters.closestPasses(input), byId)
+}
+
 enum class WindowAdviceVerdict { FIRM, LIKELY, DEPENDS, COMPARABLE, NO_SIGHTS }
 
 enum class WindowAdviceSide { LEFT, RIGHT, NONE }
 
 enum class WindowAdviceReason {
+    SUNRISE,
+    SUNSET,
     ESTIMATED_ROUTE,
     PLANNED_ROUTE,
     DEPENDS_ON_ROUTE,
@@ -42,6 +74,8 @@ data class WindowAdviceResult(
     val darkSights: List<WindowAdviceSight>,
     val reason: WindowAdviceReason,
     val daylightKnown: Boolean,
+    val sunEvents: List<PreviewSunEvent> = emptyList(),
+    val nightCitySights: List<WindowAdviceSight> = emptyList(),
 )
 
 internal data class WindowSideScores(val left: Double, val right: Double)
@@ -74,16 +108,19 @@ fun windowAdvice(
     val evaluated = evaluateSights(input, encounters, placesById, inDaylight)
     // Unknown daylight is not darkness. Preserve the no-clock advice model for
     // unknown sights, but never claim all relevant daylight is known.
-    val daylight = evaluated.filter { it.inDaylight != false }
-    val dark = evaluated.filter { it.isEligible && it.inDaylight == false }
+    val visible = evaluated.filter { it.canBeSeen }
+    val nightCities = visible.filter { it.isEligible && it.inDaylight == false }
+        .sortedWith(sightOrder).map { it.sight }
+    val events = PreviewSun.along(input)?.sunriseSunsetEvents.orEmpty()
+    val dark = evaluated.filter { it.isEligible && !it.canBeSeen }
     val below = evaluated.filter { it.distanceMeters < MINIMUM_SIDE_METERS }
-    val daylightKnown = input.utcBounds != null && inDaylight != null &&
+    val daylightKnown = input.utcBounds != null &&
         evaluated.filter { it.canContributeUnderAnyShift }.all { it.inDaylight != null }
-    val left = daylight
+    val left = visible
         .filter { it.isEligible && it.side == WindowAdviceSide.LEFT }
         .sortedWith(sightOrder)
         .map { it.sight }
-    val right = daylight
+    val right = visible
         .filter { it.isEligible && it.side == WindowAdviceSide.RIGHT }
         .sortedWith(sightOrder)
         .map { it.sight }
@@ -95,6 +132,28 @@ fun windowAdvice(
         scores.nominal.left > scores.nominal.right -> WindowAdviceSide.LEFT
         scores.nominal.right > scores.nominal.left -> WindowAdviceSide.RIGHT
         else -> WindowAdviceSide.NONE
+    }
+
+    // Only break a close call when every directional event favours one window.
+    val comparable = gap <= COMPARABLE_GAP_RATIO * largerScore + SCORE_TOLERANCE
+    val solarSide = events.mapNotNull { it.windowSide }.distinct().singleOrNull()
+    if (comparable && solarSide != null) {
+        val event = events.first { it.windowSide == solarSide }
+        return WindowAdviceResult(
+            verdict = WindowAdviceVerdict.LIKELY,
+            side = when (solarSide) {
+                PreviewSunWindowSide.LEFT -> WindowAdviceSide.LEFT
+                PreviewSunWindowSide.RIGHT -> WindowAdviceSide.RIGHT
+            },
+            leftSights = left,
+            rightSights = right,
+            belowSights = below.sortedWith(sightOrder).map { it.sight },
+            darkSights = dark.sortedWith(sightOrder).map { it.sight },
+            reason = if (event.rising) WindowAdviceReason.SUNRISE else WindowAdviceReason.SUNSET,
+            daylightKnown = daylightKnown,
+            sunEvents = events,
+            nightCitySights = nightCities,
+        )
     }
 
     if (largerScore == 0.0) {
@@ -111,11 +170,12 @@ fun windowAdvice(
                 WindowAdviceReason.NO_KNOWN_SIGHTS
             },
             daylightKnown = daylightKnown,
+            sunEvents = events,
         )
     }
 
     val verdict = when {
-        gap <= COMPARABLE_GAP_RATIO * largerScore + SCORE_TOLERANCE -> WindowAdviceVerdict.COMPARABLE
+        comparable -> WindowAdviceVerdict.COMPARABLE
         movedRouteKeepsSide(scores.movedLeft, side) &&
             movedRouteKeepsSide(scores.movedRight, side) -> WindowAdviceVerdict.FIRM
         movedRouteReversesSide(scores.movedLeft, side) ||
@@ -136,13 +196,15 @@ fun windowAdvice(
     }
     return WindowAdviceResult(
         verdict = verdict,
-        side = side,
+        side = if (comparable) WindowAdviceSide.NONE else side,
         leftSights = left,
         rightSights = right,
         belowSights = below.sortedWith(sightOrder).map { it.sight },
         darkSights = dark.sortedWith(sightOrder).map { it.sight },
         reason = reason,
         daylightKnown = daylightKnown,
+        sunEvents = events,
+        nightCitySights = nightCities,
     )
 }
 
@@ -165,15 +227,20 @@ private fun evaluateSights(
     return encounters.mapNotNull { encounter ->
         if (!encounter.pass.isInterior) return@mapNotNull null
         val place = placesById[encounter.pass.placeId] ?: return@mapNotNull null
+        val catalogueRange = catalogueRangeMeters(place) ?: return@mapNotNull null
         val along = route.distanceFromStart(encounter)
         val fraction = route.distanceFraction(along)
-        val range = min(catalogueRangeMeters(place), Geodesic.horizonMeters(route.assumedHeightMeters(along)))
+        val range = min(catalogueRange, Geodesic.horizonMeters(route.assumedHeightMeters(along)))
         val distance = encounter.pass.distanceMeters
         val sight = WindowAdviceSight(place, encounter, route.approximatePassUtc(fraction), fraction)
         EvaluatedSight(
             sight = sight,
             distanceAlongRouteMeters = along,
-            inDaylight = if (input.utcBounds != null) inDaylight?.invoke(sight) else null,
+            inDaylight = when {
+                sight.approximatePassUtc == null -> null
+                inDaylight != null -> inDaylight(sight)
+                else -> isSunUp(encounter.pass.matchedPoint, sight.approximatePassUtc.toEpochMilliseconds())
+            },
             side = if (encounter.pass.sideOffsetMeters < 0.0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT,
             sideOffsetMeters = encounter.pass.sideOffsetMeters,
             distanceMeters = distance,
@@ -189,7 +256,7 @@ private fun windowAdviceScores(
 ): WindowAdviceScores {
     val sight = { shiftMeters: Double ->
         evaluated.mapNotNull { sight ->
-            if (sight.inDaylight == false) return@mapNotNull null
+            if (!sight.canBeSeen) return@mapNotNull null
             val offset = sight.sideOffsetMeters + shiftMeters
             val distance = if (shiftMeters == 0.0) sight.distanceMeters else sight.distanceAtOffset(offset)
             val range = sight.effectiveRangeMeters
@@ -208,7 +275,7 @@ private fun windowAdviceScores(
         movedRight = sideScores(sight(-MOVE_METERS)),
         // Per-sight diagnostics are only needed by the internal test entry point.
         sightScores = if (includeSightEvidence) evaluated
-            .filter { it.isEligible && it.inDaylight != false }
+            .filter { it.isEligible && it.canBeSeen }
             .sortedWith(sightOrder)
             .map { WindowSightScore(it.sight.place.id, it.side, it.score) }
         else emptyList(),
@@ -225,14 +292,14 @@ private fun sideScores(sights: List<EvaluatedSight>): WindowSideScores {
 }
 
 private fun movedRouteKeepsSide(scores: WindowSideScores, side: WindowAdviceSide): Boolean = when (side) {
-    WindowAdviceSide.LEFT -> scores.left > scores.right
-    WindowAdviceSide.RIGHT -> scores.right > scores.left
+    WindowAdviceSide.LEFT -> scores.left > scores.right + SCORE_TOLERANCE
+    WindowAdviceSide.RIGHT -> scores.right > scores.left + SCORE_TOLERANCE
     WindowAdviceSide.NONE -> false
 }
 
 private fun movedRouteReversesSide(scores: WindowSideScores, side: WindowAdviceSide): Boolean = when (side) {
-    WindowAdviceSide.LEFT -> scores.right > scores.left
-    WindowAdviceSide.RIGHT -> scores.left > scores.right
+    WindowAdviceSide.LEFT -> scores.right > scores.left + SCORE_TOLERANCE
+    WindowAdviceSide.RIGHT -> scores.left > scores.right + SCORE_TOLERANCE
     WindowAdviceSide.NONE -> false
 }
 
@@ -258,6 +325,9 @@ private data class EvaluatedSight(
     val effectiveRangeMeters: Double,
     val score: Double,
 ) {
+    val canBeSeen: Boolean
+        get() = inDaylight != false || sight.place.isTopCity
+
     val isEligible: Boolean
         get() = eligibleDistance(sideOffsetMeters, distanceMeters)
 
@@ -288,18 +358,25 @@ private data class EvaluatedSight(
     private fun haversine(angle: Double): Double = sin(angle / 2.0).let { it * it }
 }
 
-private fun catalogueRangeMeters(place: ExplorePlace): Double = when {
+private val ExplorePlace.isTopCity: Boolean
+    get() = TOP_CITIES in setCodes
+
+// Prominence ranks sights, but does not establish that a building is visible from cruise.
+private fun catalogueRangeMeters(place: ExplorePlace): Double? = when {
+    place.isTopCity -> 60_000.0
     place.categoryCode.equals("PEAK", ignoreCase = true) ||
         place.categoryCode.equals("VOLCANO", ignoreCase = true) -> 120_000.0
     place.unescoKind == UnescoKind.NATURAL ||
         place.unescoKind == UnescoKind.MIXED ||
         place.categoryCode.equals("ISLAND", ignoreCase = true) ||
         place.categoryCode.equals("PARK", ignoreCase = true) -> 90_000.0
-    else -> 30_000.0
+    place.categoryCode.equals("CITY_SITE", ignoreCase = true) -> 30_000.0
+    else -> null
 }
 
 private val ExplorePlace.weight: Int
     get() = when {
+        isTopCity -> 3
         prominence <= 250 -> 3
         prominence < 1_000 -> 2
         else -> 1

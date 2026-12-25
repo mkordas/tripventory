@@ -1,5 +1,6 @@
 package io.tripventory.shared.flight.preview
 
+import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.explore.AutoVisitMode
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExplorePlace
@@ -81,7 +82,7 @@ class WindowAdviceTest {
             actualScore = goldenScoreById.getValue("Monte San Giorgio").score,
         )
         assertTrue(result.rightSights.all { it.approximatePassUtc != null })
-        assertEquals(false, result.daylightKnown)
+        assertTrue(result.daylightKnown)
 
         val reverseInput = previewInput(input.destination.point, input.origin.point)
         val reverse = advice(reverseInput, places)
@@ -402,6 +403,58 @@ class WindowAdviceTest {
         assertTrue(scores.movedRight.right in 0.12..0.14)
         assertEquals(0.0, scores.movedLeft.left)
         assertEquals(0.0, scores.movedRight.left)
+    }
+
+    @Test
+    fun shiftedTieDoesNotBecomeAWinFromRoundoff() {
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0))
+        val places = listOf(peak("peak", -24_000.0, 1_000), natural("park", 35_500.0))
+        for (sign in listOf(1.0, -1.0)) {
+            val hits = listOf(
+                syntheticEncounter("peak", sign * 24_000.0),
+                syntheticEncounter("park", -sign * 35_500.0),
+            )
+            val result = windowAdvice(input, hits, places.associateBy { it.id })
+            assertEquals(WindowAdviceVerdict.LIKELY, result.verdict)
+        }
+    }
+
+    @Test
+    fun topCityLightsSurviveNightWhileSmallSightsNeverVote() {
+        val city = PlaceSnapshotEntryDto(
+            geoEntityId = "metro", entityType = "CITY", name = "Metro",
+            latitude = -0.25, longitude = 10.0, worldSetCodes = listOf("WORLD_TOP_CITIES_250"),
+        )
+        val small = place("museum", 0.12, "MUSEUM", 1, UnescoKind.CULTURAL, lon = 10.0)
+        val rows = listOf(city, city.copy(geoEntityId = "village", worldSetCodes = emptyList()),
+            city.copy(geoEntityId = "retired", lifecycleStatus = "INACTIVE"))
+        val catalogue = WindowAdviceCatalogue(listOf(small, peak("ridge", 25_000.0, 1)), rows)
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0), knownBounds())
+        val result = catalogue.advice(input)
+        assertEquals(WindowAdviceSide.RIGHT, result.side)
+        assertEquals(listOf("metro"), result.nightCitySights.map { it.place.id })
+        assertEquals(listOf("ridge"), result.darkSights.map { it.place.id })
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, advice(input.copy(utcBounds = null), listOf(small)).verdict)
+    }
+
+    @Test
+    fun dawnAndDuskCanDecideAnOtherwiseEmptyRoute() {
+        for (morning in listOf(true, false)) {
+            val hour = if (morning) "05" else "17"
+            val end = if (morning) "07" else "19"
+            val input = previewInput(
+                GeoPoint(-5.0, 0.0), GeoPoint(5.0, 0.0),
+                PreviewUtcBounds(
+                    Instant.parse("2026-03-20T${hour}:00:00Z"),
+                    Instant.parse("2026-03-20T${end}:00:00Z"),
+                ),
+            )
+            val result = windowAdvice(input, emptyList(), emptyMap())
+            assertEquals(morning, result.sunEvents.single().rising)
+            assertEquals(if (morning) WindowAdviceSide.RIGHT else WindowAdviceSide.LEFT, result.side)
+            assertEquals(if (morning) WindowAdviceReason.SUNRISE else WindowAdviceReason.SUNSET, result.reason)
+            assertEquals(WindowAdviceVerdict.LIKELY, result.verdict)
+        }
     }
 
     private fun knownBounds() = PreviewUtcBounds(
