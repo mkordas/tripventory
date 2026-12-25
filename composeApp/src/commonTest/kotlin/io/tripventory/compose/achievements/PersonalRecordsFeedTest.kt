@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.focus.FocusRequester
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
 import io.tripventory.shared.api.AchievementElevationSiteDto
@@ -19,9 +20,24 @@ import io.tripventory.shared.domain.records.RecordEntry
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
+    @Test
+    fun `record focus requesters survive hydration and reordering without exposing removed actions`() {
+        val cache = mutableMapOf<String, FocusRequester>()
+        val initial = recordFocusRequesters(listOf("airport-north", "airport-south"), cache)
+        val expanded = recordFocusRequesters(listOf("airport-north", "place-north", "airport-south", "observed-highest"), cache)
+        assertSame(initial["airport-north"], expanded["airport-north"])
+        assertSame(initial["airport-south"], expanded["airport-south"])
+        assertEquals(listOf("airport-north", "place-north", "airport-south", "observed-highest"), expanded.keys.toList())
+        val reduced = recordFocusRequesters(listOf("observed-highest", "airport-north"), cache)
+        assertEquals(listOf("observed-highest", "airport-north"), reduced.keys.toList())
+        assertSame(initial["airport-north"], reduced["airport-north"])
+        assertSame(expanded["observed-highest"], reduced["observed-highest"])
+    }
+
     @Test
     fun `record keyboard order includes only real canonical links in displayed order`() {
         val place = "11111111-2222-4333-8444-555555555555"

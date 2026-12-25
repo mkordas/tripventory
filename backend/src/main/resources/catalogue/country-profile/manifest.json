@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 3,
+  "reviewedAt": "2026-12-24",
+  "canonicalDestinations": 270,
+  "curatedFullProfiles": 54,
+  "referenceProfiles270": 216,
+  "files": [
+    "essentials-core.tsv",
+    "entry-pl.tsv",
+    "atlas-indicators.tsv",
+    "scores-v1.tsv",
+    "seasonality.tsv",
+    "phrases.tsv"
+  ],
+  "fieldStats": {
+    "destination_score": {
+      "verified": 266,
+      "notApplicable": 4,
+      "unknown": 0
+    },
+    "power_verified": {
+      "verified": 173,
+      "notApplicable": 0,
+      "unknown": 97
+    },
+    "seasonality": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "phrases": {
+      "verified": 263,
+      "notApplicable": 7,
+      "unknown": 0
+    },
+    "time_zone_iana": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "currency_iso4217": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "calling_prefix": {
+      "verified": 266,
+      "notApplicable": 4,
+      "unknown": 0
+    },
+    "emergency_numbers": {
+      "verified": 257,
+      "notApplicable": 7,
+      "unknown": 6
+    },
+    "atlas_area": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "atlas_highest_point": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "headlines_facts": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "population_repo": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    },
+    "safety_repo": {
+      "verified": 173,
+      "notApplicable": 0,
+      "unknown": 97
+    },
+    "tap_water": {
+      "verified": 240,
+      "notApplicable": 7,
+      "unknown": 23
+    },
+    "power_sockets": {
+      "verified": 264,
+      "notApplicable": 6,
+      "unknown": 0
+    },
+    "card_cash": {
+      "verified": 263,
+      "notApplicable": 7,
+      "unknown": 0
+    },
+    "driving_side": {
+      "verified": 261,
+      "notApplicable": 9,
+      "unknown": 0
+    },
+    "entry_pl": {
+      "verified": 116,
+      "notApplicable": 0,
+      "unknown": 154
+    },
+    "languages": {
+      "verified": 267,
+      "notApplicable": 3,
+      "unknown": 0
+    },
+    "english_band": {
+      "verified": 264,
+      "notApplicable": 6,
+      "unknown": 0
+    },
+    "measurement_units": {
+      "verified": 270,
+      "notApplicable": 0,
+      "unknown": 0
+    }
+  },
+  "scoreVersion": "v1.0",
+  "fxProvider": "https://api.frankfurter.dev/v2/rates",
+  "mfaReference": "https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych"
+}

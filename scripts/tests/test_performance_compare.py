@@ -175,11 +175,40 @@ class ScopeTest(unittest.TestCase):
 
     def test_backlog_tooling_does_not_launch_runtime_benchmarks(self):
         paths = ["AGENTS.md", "scripts/backlog-item.sh", "scripts/test-backlog-item.sh",
-                 "docs/implementation/NEXT_BACKLOG.md"]
+                 "docs/implementation/NEXT_BACKLOG.md", "docs/product/PRODUCTION_READINESS.md",
+                 "scripts/tests/test_release_graph.py"]
         self.assertEqual(set(), perf.select_benchmarks(paths))
         self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
         self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/backlog-item-unknown.sh"]))
+
+    def test_coordinate_evidence_only_does_not_run_product_benchmarks(self):
+        ledger = "scripts/data/coordinate-provenance.json"
+        paths = [ledger, "docs/implementation/status/TV-1020.md"]
+        for exact in ([ledger], paths):
+            self.assertEqual(set(), perf.select_benchmarks(exact))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["scripts/data/coordinate-provenance-extra.json"]))
+
+    def test_exact_runner_maintenance_diff_does_not_run_product_benchmarks(self):
+        paths = [
+            ".agents/skills/next/SKILL.md", "docs/agent/LOCAL_NEXT.md", "docs/agent/MODEL_GUIDE.md",
+            "scripts/backlog-item.sh", "scripts/check-changed.sh", "scripts/next-local.zsh",
+            "scripts/next-packet.py", "scripts/next-workflow.sh", "scripts/preflight-push.sh",
+            "scripts/test-backlog-item.sh", "scripts/test-check-changed.sh", "scripts/test-claim-integration.sh",
+            "scripts/tests/test_next_local.py", "scripts/tests/test_next_packet.py",
+            "scripts/tests/test_preflight_push.py",
+        ]
+        self.assertEqual(set(), perf.select_benchmarks(paths))
+        self.assertEqual({"backend"}, perf.select_benchmarks(paths + ["backend/src/main/Query.kt"]))
+        self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + ["shared/src/commonMain/Index.kt"]))
+        for unknown in (
+            "scripts/check-changed-extra.sh", "scripts/test-check-changed-extra.sh", "scripts/next-packet-extra.py",
+            "scripts/preflight-push-extra.sh", "scripts/tests/test_preflight_push_extra.py",
+        ):
+            with self.subTest(unknown=unknown):
+                self.assertEqual(set(perf.BENCHMARKS), perf.select_benchmarks(paths + [unknown]))
 
     def test_preflight_only_does_not_run_product_benchmarks(self):
         paths = ["scripts/preflight.py", "scripts/tests/test_preflight.py"]

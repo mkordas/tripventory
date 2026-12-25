@@ -315,7 +315,7 @@ unavailable 2 '' --doctor
     real_git="$(command -v git)"
     claim_repo="$tmp/claim-repo"
     mkdir -p "$claim_repo/scripts" "$claim_repo/docs/implementation/status" "$claim_repo/docs/agent" "$tmp/fake-bin"
-    cp "$root/scripts/backlog-item.sh" "$claim_repo/scripts/"
+    cp "$root/scripts/backlog-item.sh" "$root/scripts/next-packet.py" "$claim_repo/scripts/"
     cat >"$claim_repo/docs/implementation/NEXT_BACKLOG.md" <<'BACKLOG'
 ### TV-900 - Claim base fixture
 **PLANNED** · Med · S
@@ -346,6 +346,20 @@ GUIDE
     advanced="$("$real_git" rev-parse HEAD)"
     cat >"$tmp/fake-bin/git" <<'GIT'
 #!/usr/bin/env bash
+# The test transport is a throwaway local bare repo; emulate the canonical URL
+# for its identity probe only. All other operations still use real local Git.
+if [[ "$1" == -C && "$3" == remote && "$4" == get-url ]]; then
+  if [[ "$5" == --push ]]; then
+    printf '%s\n' "${PUSH_ORIGIN_FIXTURE:-https://github.com/mkordas/tripventory.git}"
+  else
+    printf '%s\n' "${FETCH_ORIGIN_FIXTURE:-https://github.com/mkordas/tripventory.git}"
+  fi
+  exit 0
+fi
+if [[ "${ASSERT_NO_NETWORK:-0}" == 1 ]]; then
+  printf 'unexpected git action\n' >>"$NETWORK_CALLS"
+  exit 91
+fi
 case "$1" in
 archive)
   "$REAL_GIT" "$@" || exit
@@ -359,11 +373,36 @@ switch)
 *) exec "$REAL_GIT" "$@" ;;
 esac
 GIT
-    printf '#!/usr/bin/env bash\nexit 0\n' >"$tmp/fake-bin/gh"
+    cat >"$tmp/fake-bin/gh" <<'GH'
+#!/usr/bin/env bash
+[[ "$GH_HOST" == github.com && "$GH_REPO" == github.com/mkordas/tripventory &&
+   "$GITHUB_REPOSITORY" == mkordas/tripventory ]] || exit 92
+if [[ "${ASSERT_NO_NETWORK:-0}" == 1 ]]; then
+  printf 'unexpected gh action\n' >>"$NETWORK_CALLS"
+  exit 91
+fi
+exit 0
+GH
     chmod +x "$tmp/fake-bin/"*
+    : >"$tmp/identity-network"
+    for mode in --claim --claim-direct; do
+      for side in FETCH_ORIGIN_FIXTURE PUSH_ORIGIN_FIXTURE; do
+        rc=0
+        env -u OPEN_PRS_TEXT -u SKIP_GH -u BACKLOG_FILE -u STATUS_DIR \
+          REAL_GIT="$real_git" ASSERT_NO_NETWORK=1 NETWORK_CALLS="$tmp/identity-network" \
+          "$side=https://FIXTURE_SECRET@github.com/other/tripventory.git" \
+          TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
+          PATH="$tmp/fake-bin:$PATH" bash -x scripts/backlog-item.sh "$mode" TV-900 \
+          >"$tmp/identity-out" 2>"$tmp/identity-err" || rc=$?
+        [[ "$rc" == 3 && ! -s "$tmp/identity-network" && ! -s "$tmp/identity-out" ]]
+        grep -Fq 'Claim requires canonical Tripventory fetch and push origin' "$tmp/identity-err"
+        ! grep -Fq 'FIXTURE_SECRET' "$tmp/identity-err"
+      done
+    done
     rc=0
     env -u OPEN_PRS_TEXT -u SKIP_GH -u BACKLOG_FILE -u STATUS_DIR \
       REAL_GIT="$real_git" ADVANCED_SHA="$advanced" SWITCH_BASE="$tmp/switch-base" \
+      GH_HOST=foreign.example GH_REPO=other/repo GITHUB_REPOSITORY=other/repo \
       TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
       PATH="$tmp/fake-bin:$PATH" bash scripts/backlog-item.sh --claim TV-900 || rc=$?
     [[ "$rc" == 79 && "$(<"$tmp/switch-base")" == "$pinned" ]]
@@ -376,7 +415,7 @@ GIT
     real_git="$(command -v git)"
     refuse_repo="$tmp/refuse-repo"
     mkdir -p "$refuse_repo/scripts" "$refuse_repo/docs/implementation/status" "$refuse_repo/docs/agent" "$tmp/refuse-bin"
-    cp "$root/scripts/backlog-item.sh" "$refuse_repo/scripts/"
+    cp "$root/scripts/backlog-item.sh" "$root/scripts/next-packet.py" "$refuse_repo/scripts/"
     printf '%s\n' '### TV-900 - Refused claim fixture' '**PLANNED** · Med · S' \
       '- **Run:** code · Why: only the recommended models may claim.' >"$refuse_repo/docs/implementation/NEXT_BACKLOG.md"
     cat >"$refuse_repo/docs/agent/MODEL_GUIDE.md" <<'GUIDE'
@@ -400,6 +439,12 @@ GUIDE
     head_before="$("$real_git" rev-parse HEAD)"
     cat >"$tmp/refuse-bin/git" <<'GIT'
 #!/usr/bin/env bash
+# The test transport is a throwaway local bare repo; emulate the canonical URL
+# for its identity probe only. All other operations still use real local Git.
+if [[ "$1" == -C && "$3" == remote && "$4" == get-url ]]; then
+  printf '%s\n' 'https://github.com/mkordas/tripventory.git'
+  exit 0
+fi
 case "$1" in
 switch|checkout|commit|push|branch|worktree|update-ref|tag|reset|merge) printf 'git %s\n' "$*" >>"$WRITES" ;;
 esac
@@ -473,6 +518,34 @@ if OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next m
 fi
 grep -Fq 'No ready unclaimed tickets for med.' "$tmp/blocked"
 [[ -z "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --wave med)" ]]
+
+# Optional P2 development is dispatchable, but does not displace higher-priority
+# eligible work. Even the direct claim path must respect real dependencies.
+cat >"$BACKLOG_FILE" <<'EOT'
+<!-- active-sprint-next: TV-991 -->
+### TV-991 - Sprint work
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/sprint
+- **Run:** code · Why: fixture.
+
+### TV-990 - Higher priority outside sprint
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/high
+- **Run:** code · Why: fixture.
+
+### TV-993 - Optional development
+**PLANNED** · Med · S · P2 · Depends: none · Lanes: feature/optional
+- **Run:** code · Why: fixture.
+
+### TV-994 - Optional work with real dependency
+**PLANNED** · Med · S · P2 · Depends: TV-993 · Lanes: feature/dependent
+- **Run:** code · Why: fixture.
+EOT
+[[ "$(dispatch --next med)" == *TV-991* ]]
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med)" == *TV-990* ]]
+[[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next med)" == *TV-993* ]]
+dispatch --claimable TV-993
+if dispatch --claimable TV-994; then
+    echo 'Optional ticket bypassed its dependency'; exit 1
+fi
 
 # Sprint capacity wins even when two narrower non-sprint tickets could yield a larger wave.
 cat >"$BACKLOG_FILE" <<'EOT'
@@ -1304,12 +1377,15 @@ EOT
   cat >"$tmp/reservation-bin/gh" <<'EOT'
 #!/usr/bin/env bash
 [[ ${DENY_MERGED_LOOKUP:-0} == 0 ]] || exit 1
-printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\n' "$MERGED_FIXTURE_SHA"
+printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\t%s\n' "$MERGED_FIXTURE_SHA" "${CLOSED_FIXTURE_STATE:-merged}"
 EOT
   chmod +x "$tmp/reservation-bin/gh"
   export PATH="$tmp/reservation-bin:$PATH"
   export OPEN_PRS_TEXT="branch tv-4-merged $sha"
   select_fixture --claimable TV-3
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-3 >/dev/null 2>&1; then echo "FAIL released closed unmerged writer"; exit 1; fi
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4 >/dev/null 2>&1; then echo "FAIL automatically reclaimed closed PR"; exit 1; fi
+  select_fixture --doctor --summary-only | grep -q "Backlog validation PASS"
   select_fixture --explain-tier low | grep -q 'possible abandoned claim: no open PR or live branch'
   if select_fixture --claimable TV-4 >/dev/null 2>&1; then echo 'FAIL reclaimed merged ticket'; exit 1; fi
   export OPEN_PRS_TEXT="branch tv-4-merged bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"

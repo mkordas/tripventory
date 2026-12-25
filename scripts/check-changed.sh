@@ -78,6 +78,7 @@ need_local_next_tests=false
 need_research_preflight_tests=false
 need_ci_failure_tests=false
 need_preflight_tests=false
+need_performance_tests=false
 need_screenshot_tests=false
 need_screenshot_registry=false
 need_web_launcher_tests=false
@@ -87,10 +88,17 @@ need_art_registry=false
 need_approved_art=false
 need_catalogue_i18n=false
 need_experience_validator=false
+need_country_profile_validator=false
 need_coordinate_evidence=false
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
+  # Add the scoped country catalogue/font evidence check without suppressing the
+  # normal backend/Compose selector for the same path.
+  case "$f" in
+    backend/src/main/resources/catalogue/country-profile/*|scripts/country_profile/*|composeApp/src/commonMain/composeResources/font/cp_native_*|composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryNativeFontCoverage.kt|composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license.txt|docs/legal/COUNTRY_NATIVE_FONTS*)
+      need_country_profile_validator=true ;;
+  esac
   case "$f" in
     scripts/data/coordinate-provenance.json)
       need_coordinate_evidence=true
@@ -106,7 +114,7 @@ while IFS= read -r f; do
       ;;
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/pr-checks.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml)
       ;;
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py)
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/test-claim-integration.sh|scripts/next-workflow.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py)
       need_digest=true
       ;;
     scripts/owner-decision-doctor.py)
@@ -133,6 +141,10 @@ while IFS= read -r f; do
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
       need_preflight_tests=true
+      ;;
+    # The performance workflow owns these exact Python inputs; exercise its policy locally.
+    scripts/performance_compare.py|scripts/tests/test_performance_compare.py)
+      need_performance_tests=true
       ;;
     scripts/place-art.sh)
       need_compose_art=true
@@ -250,6 +262,9 @@ if $need_coordinate_evidence; then
     steps+=("python3 -m unittest discover -s scripts/tests -p $pattern")
   done
 fi
+if $need_country_profile_validator; then
+  steps+=("python3 scripts/country_profile/validate_country_profile_data.py")
+fi
 if $need_experience_validator; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_validate_experience_intelligence.py")
   steps+=("python3 scripts/validate-experience-intelligence.py --summary")
@@ -287,6 +302,9 @@ if ! $digest_already_passed && $need_research_preflight_tests; then
 fi
 if ! $digest_already_passed && $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
+fi
+if $need_performance_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'")
 fi
 if $need_screenshot_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")

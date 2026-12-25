@@ -7,6 +7,11 @@ on:
       - 'docs/i18n/requests/**'
       - '**/translation-policy.json'
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check identity, cache and plan without translation or publication
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,7 +22,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && vars.CATALOGUE_PUBLISHER_ENABLED == 'true'
+    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main' && (vars.CATALOGUE_PUBLISHER_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.check_only))
     environment: catalogue-publisher
     runs-on: ubuntu-24.04
     permissions:
@@ -39,6 +44,7 @@ jobs:
       - name: Fill the publisher cache and stage approved packs
         env:
           GOOGLE_CLOUD_PROJECT: ${{ vars.GOOGLE_CLOUD_PROJECT }}
+          CHECK_ONLY: ${{ inputs.check_only || false }}
           STORE: ${{ vars.CATALOGUE_CACHE_PREFIX }}
           LIMIT: ${{ vars.CATALOGUE_MAX_CHARS }}
         run: |
@@ -47,9 +53,11 @@ jobs:
           [[ "$STORE" =~ ^gs://[a-z0-9._-]+/[a-zA-Z0-9/_-]+$ ]]
           db="$HOME/.cache/tripventory/catalogue.sqlite3"
           mkdir -p "$(dirname "$db")"
-          # A killed publisher leaves a lock. Never silently reset a spend ledger.
-          echo "$GITHUB_RUN_ID" > "$RUNNER_TEMP/lock"
-          gcloud storage cp --if-generation-match=0 "$RUNNER_TEMP/lock" "$STORE/lock"
+          if [[ "$CHECK_ONLY" != true ]]; then
+            # A killed publisher leaves a lock. Never silently reset a spend ledger.
+            echo "$GITHUB_RUN_ID" > "$RUNNER_TEMP/lock"
+            gcloud storage cp --if-generation-match=0 "$RUNNER_TEMP/lock" "$STORE/lock"
+          fi
           gcloud storage cp "$STORE/catalogue.sqlite3" "$db"
           python3 - "$db" <<'PYTHON'
           import sqlite3, sys
@@ -57,6 +65,16 @@ jobs:
               db.execute("SELECT project, month, chars FROM spend LIMIT 1")
               db.execute("SELECT id, value FROM translations LIMIT 1")
           PYTHON
+          if [[ "$CHECK_ONLY" == true ]]; then
+            python3 scripts/i18n/publish_requests.py
+            gcloud auth print-access-token >/dev/null
+            probe="$STORE/probe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            echo probe > "$RUNNER_TEMP/probe"
+            gcloud storage cp --if-generation-match=0 "$RUNNER_TEMP/probe" "$probe"
+            gcloud storage rm "$probe"
+            echo "Cache read/write verified. No translation or publication requested."
+            exit 0
+          fi
           token=$(gcloud auth print-access-token)
           echo "::add-mask::$token"
           status=0
@@ -67,6 +85,7 @@ jobs:
           if (( status != 0 )); then exit "$status"; fi
           python3 scripts/i18n/catalogue_i18n.py --check
       - name: Propose completed packs for review
+        if: ${{ !inputs.check_only }}
         env:
           GH_TOKEN: ${{ secrets.CATALOGUE_PR_TOKEN }}
         run: |

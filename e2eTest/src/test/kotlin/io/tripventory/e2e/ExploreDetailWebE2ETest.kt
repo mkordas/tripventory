@@ -601,6 +601,48 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `responsive Explore keeps one native search owner across repeated layout changes`() = withFailureArtifact {
+        resetDemoTravelData()
+        val search = page.locator("#explore-omni-search")
+        page.setViewportSize(1440, 1000)
+        page.navigate("$webBaseUrl/#/explore")
+        var previousQuery: String? = null
+        for ((width, height, query) in listOf(
+            Triple(1440, 1000, "Sagrada"),
+            Triple(390, 844, "Matterhorn"),
+            Triple(1100, 900, "Sagrada"),
+            Triple(1440, 1000, "Matterhorn"),
+            Triple(390, 844, "Sagrada"),
+        )) {
+            page.setViewportSize(width, height)
+            val phoneToolbar = page.locator("#explore-phone-toolbar")
+            if (width == 390) assertThat(phoneToolbar).isVisible()
+            if (width == 1440) assertThat(phoneToolbar).hasCount(0)
+            assertThat(search).hasCount(1)
+            assertThat(search).isVisible()
+            assertThat(search).isEnabled()
+            assertThat(search).hasAttribute("aria-label", "Search sights and UNESCO places")
+            previousQuery?.let { assertThat(search).hasValue(it) }
+            // No .first(), retry or arbitrary delay: the actual pointer/keyboard
+            // helper must always resolve exactly one native editor during resize.
+            page.fillCompose("Search sights and UNESCO places", query)
+            assertThat(search).hasCount(1)
+            assertThat(search).hasValue(query)
+            previousQuery = query
+            if (query == "Matterhorn") {
+                // The curated catalogue has a canonical entity ID; use the already
+                // proven art marker rather than inventing a list-row identity.
+                assertThat(page.locator("#explore-map-art-sight-matterhorn")).isVisible()
+            } else {
+                val basilica = page.locator("[id='explore-result-sight:sagrada-familia'], " +
+                    "[id^='explore-result-sight:sagrada-familia-art-ready-']")
+                assertThat(basilica).containsText("Sagrada Família Basilica")
+            }
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `phone expanded Explore results expose the first place above navigation and open it`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
@@ -1256,9 +1298,21 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-sheet").waitFor()
         // Both country sides can be ticked; confirming stays disabled until at least one is.
         val sides = page.locator("[id^='checkin-side-']")
-        sides.nth(0).clickCompose()
-        sides.nth(1).clickCompose()
-        page.locator("#checkin-confirm").clickCompose()
+        assertThat(sides).hasCount(2)
+        val selectedSideIds = (0..1).map { index ->
+            val side = sides.nth(index)
+            side.clickCompose()
+            assertThat(side).hasAttribute("aria-checked", "true")
+            checkNotNull(side.getAttribute("id")).removePrefix("checkin-side-")
+        }.toSet()
+        assertEquals(2, selectedSideIds.size)
+        val created = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+        ) { page.locator("#checkin-confirm").clickCompose() }
+        assertEquals(201, created.status(), "Marking both sides must create one visit")
+        val receipt = com.google.gson.JsonParser.parseString(created.text()).asJsonObject
+        val visitId = receipt.get("id").asString
+        val entityId = receipt.get("geoEntityId").asString
         page.getByText("Marked as visited").waitFor()
         page.locator("#entity-place-art-ready-inked").waitFor()
         continueInkInMoment()
@@ -1271,13 +1325,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
         captureEvidence("signature-matterhorn-detail-map-phone-dark")
         page.setViewportSize(1440, 1000)
-        // One visit that lists both countries, not one visit per country.
-        page.locator("#entity-visit-sides").waitFor()
-        assertEquals(1, page.locator("#entity-visit").count())
-        org.junit.jupiter.api.Assertions.assertTrue(page.locator("#entity-visit-sides").innerText().contains(" · "))
+        // The narrow-to-wide composition briefly replaces the accessibility tree. Wait for the
+        // exact saved row to settle in the actual canvas list before asserting its count/content.
+        val editVisit = page.locator("#entity-visit-edit-$visitId")
+        editVisit.scrollComposeInMainList(minimumStableMillis = 250L)
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        val visitSides = page.locator("#entity-visit-sides")
+        assertThat(visitSides).containsText("Italy")
+        assertThat(visitSides).containsText("Switzerland")
+        assertThat(visitSides).containsText(" · ")
 
         // Editing opens inline (a dialog broke Compose Web's focus restore after the reload) and saving leaves no page error.
-        page.locator("[id^='entity-visit-edit-']").first().clickCompose()
+        editVisit.clickComposeInMainList(minimumStableMillis = 250L)
         page.locator("#visit-edit-sheet").waitFor()
         // The visit and its countries load asynchronously; the pre-ticked country list means everything is ready to save.
         page.getByText("Tick every country this visit counts for.").waitFor()
@@ -1288,6 +1347,17 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.getByText("No date will be recorded for this visit.").waitFor()
         page.locator("#visit-edit-save").clickCompose()
         page.getByText("Visit updated").waitFor()
+        // Verify persisted, account-scoped detail (not a transient DOM count or optimistic overlay).
+        val detail = httpClient.send(
+            backendRequest("/api/v1/entities/$entityId").timeout(Duration.ofSeconds(10)).GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, detail.statusCode())
+        val persisted = com.google.gson.JsonParser.parseString(detail.body()).asJsonObject.getAsJsonArray("visits")
+        assertEquals(1, persisted.size(), "A border sight must remain one visit after editing")
+        val stored = persisted.single().asJsonObject
+        assertEquals(visitId, stored.get("id").asString)
+        assertEquals(selectedSideIds, stored.getAsJsonArray("countrySideIds").map { it.asString }.toSet())
     }
 
     @Test

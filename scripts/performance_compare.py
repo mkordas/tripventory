@@ -61,6 +61,16 @@ NON_BENCHMARK_FILES = frozenset({
     ".github/workflows/top-1000-research.yml",
     "scripts/backlog-item.sh",
     "scripts/test-backlog-item.sh",
+    # The release graph test reads documentation/status only, not the measured application.
+    "scripts/tests/test_release_graph.py",
+    # This provenance sidecar is validated by CI/data doctor; canonical runtime pins are separate.
+    "scripts/data/coordinate-provenance.json",
+    # Local dispatcher/publisher and their regression fixtures are not Gradle benchmark inputs.
+    "scripts/check-changed.sh",
+    "scripts/test-check-changed.sh",
+    "scripts/next-packet.py",
+    "scripts/preflight-push.sh",
+    "scripts/tests/test_preflight_push.py",
     "scripts/next-local.zsh",
     "scripts/next-workflow.sh",
     "scripts/preflight.py",

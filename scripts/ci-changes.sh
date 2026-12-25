@@ -22,7 +22,7 @@ while IFS= read -r f; do
     docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm-profiled discovers packet contract tests
     scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm-profiled
     # Exact launcher research wiring is verified by the mandatory PR checks and its real config tests.
-    .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py) ;;
+    .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py) ;;
     # The read-only worksheet generator is covered by the required context digest; it cannot publish runtime data.
     scripts/bootstrap-experience-candidates.py|scripts/tests/test_bootstrap_experience_candidates.py) ;;
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
@@ -54,8 +54,10 @@ while IFS= read -r f; do
     scripts/ci-workflow-lint-needed.sh) ;; # required changes job exercises the actual selector
     .github/workflows/gradle-dependency-snapshot.yml) ;; # changes job runs actionlint; the workflow submits from main only
     .github/workflows/wasm-build-comparison.yml) ;; # manual-only diagnostics, syntax covered by the required changes job
-    # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
-    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/cancel-superseded-screenshot.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
+    # Screenshot controller/selection and reuse have exact contract tests in the changes job;
+    # normal browser smoke does not invoke them. Keep rendering and registry changes conservative.
+    scripts/pr-screenshots.py|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh) ;;
+    scripts/publish-evidence.sh|scripts/cancel-superseded-screenshot.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
     # These pure shell fixtures run via Python discovery in verify-jvm-profiled. The
     # scripts under test keep their own JVM/Web rules below.

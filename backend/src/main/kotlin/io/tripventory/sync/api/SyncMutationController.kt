@@ -7,6 +7,7 @@ import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.sync.application.SyncVisitPayload
 import io.tripventory.sync.application.SyncRoadTripTrackPayload
 import jakarta.validation.Valid
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -17,27 +18,33 @@ import java.util.UUID
 @RequestMapping("/api/v1/sync/mutations")
 class SyncMutationController(private val sync: SyncMutationService, private val currentUser: CurrentUserProvider) {
     @PostMapping
-    fun apply(@Valid @RequestBody request: SyncMutationRequest) = sync.apply(
-        currentUser.requireUserId(), SyncMutationCommand(
-            request.clientMutationId,
-            request.mutationType,
-            request.flightId,
-            request.providerCode,
-            request.candidateId,
-            request.flightCorrection,
-            request.manualFlight,
-            request.visit,
-            request.roadTripTrackAppend,
-            request.countryPreferences,
-            request.tripHistoricalUpsert,
-            request.visitUpdate,
-            request.activitySoftDelete,
-            request.activityRestore,
-            request.collectionMember,
-            request.wantMutation,
-            request.autoVisitConsent,
-        )
-    )
+    fun apply(@Valid @RequestBody request: SyncMutationRequest): ResponseEntity<tools.jackson.databind.JsonNode> {
+        var newActualManualFlight = false
+        val result = sync.apply(
+            currentUser.requireUserId(), SyncMutationCommand(
+                request.clientMutationId,
+                request.mutationType,
+                request.flightId,
+                request.providerCode,
+                request.candidateId,
+                request.flightCorrection,
+                request.manualFlight,
+                request.visit,
+                request.roadTripTrackAppend,
+                request.countryPreferences,
+                request.tripHistoricalUpsert,
+                request.visitUpdate,
+                request.activitySoftDelete,
+                request.activityRestore,
+                request.collectionMember,
+                request.wantMutation,
+                request.autoVisitConsent,
+            )
+        ) { newActualManualFlight = true }
+        val response = ResponseEntity.ok()
+        if (newActualManualFlight) response.header("X-Tripventory-New-Actual-Flight", "true")
+        return response.body(result)
+    }
 }
 
 data class SyncMutationRequest(

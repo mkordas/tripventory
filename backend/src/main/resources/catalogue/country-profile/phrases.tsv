@@ -1,0 +1,1053 @@
+map_key	phrase_key	native_text	transliteration	lang_code	is_rtl	reviewed_at
+ABKHAZIA	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+ABKHAZIA	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+ABKHAZIA	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+ABKHAZIA	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+ABW	hello	Bon dia	bohn DEE-ah	pap	false	2026-12-24
+ABW	thanks	Danki	DAHN-kee	pap	false	2026-12-24
+ABW	how_much	Kuanto e ta kosta?	KWAHN-toh eh tah KOH-stah	pap	false	2026-12-24
+ABW	help	Yudansa!	yoo-DAHN-sah	pap	false	2026-12-24
+AFG	hello	سلام	salaam	fa	true	2026-12-24
+AFG	thanks	ممنون	mamnoon	fa	true	2026-12-24
+AFG	how_much	چند است؟	chand ast?	fa	true	2026-12-24
+AFG	help	کمک!	komak!	fa	true	2026-12-24
+AGO	hello	Olá	oh-LAH	pt	false	2026-12-24
+AGO	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+AGO	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+AGO	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+AIA	hello	Hello		en	false	2026-12-24
+AIA	thanks	Thank you		en	false	2026-12-24
+AIA	how_much	How much is this?		en	false	2026-12-24
+AIA	help	Help!		en	false	2026-12-24
+ALA	hello	Hej	hey	sv	false	2026-12-24
+ALA	thanks	Tack	tahk	sv	false	2026-12-24
+ALA	how_much	Hur mycket kostar det?	hoor MOO-keh KOH-star deh	sv	false	2026-12-24
+ALA	help	Hjälp!	yelp	sv	false	2026-12-24
+ALB	hello	Përshëndetje	pur-shuhn-DET-yeh	sq	false	2026-12-24
+ALB	thanks	Faleminderit	fah-leh-meen-DEH-reet	sq	false	2026-12-24
+ALB	how_much	Sa kushton?	sah koosh-TOHN	sq	false	2026-12-24
+ALB	help	Ndihmë!	NDEEH-muh	sq	false	2026-12-24
+ALDERNEY	hello	Hello		en	false	2026-12-24
+ALDERNEY	thanks	Thank you		en	false	2026-12-24
+ALDERNEY	how_much	How much is this?		en	false	2026-12-24
+ALDERNEY	help	Help!		en	false	2026-12-24
+AND	hello	Hola / Bon dia	bohn DEE-ah	ca	false	2026-12-24
+AND	thanks	Gràcies	GRAH-syehs	ca	false	2026-12-24
+AND	how_much	Quant costa?	kwahn KOH-stah	ca	false	2026-12-24
+AND	help	Ajuda!	ah-ZHOO-dah	ca	false	2026-12-24
+ARE	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+ARE	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+ARE	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+ARE	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ARG	hello	Hola	OH-lah	es	false	2026-12-24
+ARG	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+ARG	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+ARG	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+ARM	hello	Բարև	barev	hy	false	2026-12-24
+ARM	thanks	Շնորհակալություն	shnorhakalutyun	hy	false	2026-12-24
+ARM	how_much	Սա ի՞նչ արժե	sa inch arzhe?	hy	false	2026-12-24
+ARM	help	Օգնեցեք։	ognetsek!	hy	false	2026-12-24
+ASCENSION_ISLAND	hello	Hello		en	false	2026-12-24
+ASCENSION_ISLAND	thanks	Thank you		en	false	2026-12-24
+ASCENSION_ISLAND	how_much	How much is this?		en	false	2026-12-24
+ASCENSION_ISLAND	help	Help!		en	false	2026-12-24
+ASM	hello	Talofa	tah-LOH-fah	sm	false	2026-12-24
+ASM	thanks	Fa'afetai	fah-ah-feh-TIE	sm	false	2026-12-24
+ASM	how_much	E fia le tau?	eh fee-ah leh tow	sm	false	2026-12-24
+ASM	help	Fesoasoani!	feh-soh-ah-soh-ah-nee	sm	false	2026-12-24
+ATG	hello	Hello		en	false	2026-12-24
+ATG	thanks	Thank you		en	false	2026-12-24
+ATG	how_much	How much is this?		en	false	2026-12-24
+ATG	help	Help!		en	false	2026-12-24
+AUS	hello	Hello		en	false	2026-12-24
+AUS	thanks	Thank you		en	false	2026-12-24
+AUS	how_much	How much is this?		en	false	2026-12-24
+AUS	help	Help!		en	false	2026-12-24
+AUT	hello	Hallo	HAH-loh	de	false	2026-12-24
+AUT	thanks	Danke	DAHN-keh	de	false	2026-12-24
+AUT	how_much	Was kostet das?	vahs KOH-stet dahs	de	false	2026-12-24
+AUT	help	Hilfe!	HIL-feh	de	false	2026-12-24
+AZE	hello	Salam	sah-LAHM	az	false	2026-12-24
+AZE	thanks	Təşəkkür edirəm	teh-shek-koor	az	false	2026-12-24
+AZE	how_much	Bu neçəyədir?	boo neh-cheh-YEH-dir	az	false	2026-12-24
+AZE	help	Kömək edin!	kuh-mek eh-deen	az	false	2026-12-24
+BDI	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+BDI	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+BDI	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+BDI	help	Au secours !	oh skoor	fr	false	2026-12-24
+BEL	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+BEL	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+BEL	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+BEL	help	Au secours !	oh skoor	fr	false	2026-12-24
+BEN	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+BEN	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+BEN	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+BEN	help	Au secours !	oh skoor	fr	false	2026-12-24
+BES	hello	Hallo	HAH-loh	nl	false	2026-12-24
+BES	thanks	Dank u wel	dahnk yoo vel	nl	false	2026-12-24
+BES	how_much	Hoeveel kost dit?	HOO-vayl kohst dit	nl	false	2026-12-24
+BES	help	Help!	help	nl	false	2026-12-24
+BFA	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+BFA	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+BFA	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+BFA	help	Au secours !	oh skoor	fr	false	2026-12-24
+BGD	hello	নমস্কার / আসসালামু আলাইকুম	nomoshkar	bn	false	2026-12-24
+BGD	thanks	ধন্যবাদ	dhonnobad	bn	false	2026-12-24
+BGD	how_much	এটার দাম কত?	etar dam koto?	bn	false	2026-12-24
+BGD	help	সাহায্য!	shahajjo!	bn	false	2026-12-24
+BGR	hello	Здравейте	zdrah-VEY-teh	bg	false	2026-12-24
+BGR	thanks	Благодаря	blah-goh-dah-RYAH	bg	false	2026-12-24
+BGR	how_much	Колко струва?	KOHL-koh STROO-vah	bg	false	2026-12-24
+BGR	help	Помощ!	POH-mosht	bg	false	2026-12-24
+BHR	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+BHR	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+BHR	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+BHR	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+BHS	hello	Hello		en	false	2026-12-24
+BHS	thanks	Thank you		en	false	2026-12-24
+BHS	how_much	How much is this?		en	false	2026-12-24
+BHS	help	Help!		en	false	2026-12-24
+BIH	hello	Dobar dan	DOH-bar dahn	hr	false	2026-12-24
+BIH	thanks	Hvala	HVAH-lah	hr	false	2026-12-24
+BIH	how_much	Koliko košta?	KOH-lee-koh KOHSH-tah	hr	false	2026-12-24
+BIH	help	Upomoć!	oo-POH-moch	hr	false	2026-12-24
+BLM	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+BLM	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+BLM	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+BLM	help	Au secours !	oh skoor	fr	false	2026-12-24
+BLR	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+BLR	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+BLR	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+BLR	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+BLZ	hello	Hello		en	false	2026-12-24
+BLZ	thanks	Thank you		en	false	2026-12-24
+BLZ	how_much	How much is this?		en	false	2026-12-24
+BLZ	help	Help!		en	false	2026-12-24
+BMU	hello	Hello		en	false	2026-12-24
+BMU	thanks	Thank you		en	false	2026-12-24
+BMU	how_much	How much is this?		en	false	2026-12-24
+BMU	help	Help!		en	false	2026-12-24
+BOL	hello	Hola	OH-lah	es	false	2026-12-24
+BOL	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+BOL	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+BOL	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+BONAIRE	hello	Bon dia	bohn DEE-ah	pap	false	2026-12-24
+BONAIRE	thanks	Danki	DAHN-kee	pap	false	2026-12-24
+BONAIRE	how_much	Kuanto e ta kosta?	KWAHN-toh eh tah KOH-stah	pap	false	2026-12-24
+BONAIRE	help	Yudansa!	yoo-DAHN-sah	pap	false	2026-12-24
+BRA	hello	Olá	oh-LAH	pt	false	2026-12-24
+BRA	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+BRA	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+BRA	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+BRB	hello	Hello		en	false	2026-12-24
+BRB	thanks	Thank you		en	false	2026-12-24
+BRB	how_much	How much is this?		en	false	2026-12-24
+BRB	help	Help!		en	false	2026-12-24
+BRN	hello	Helo / Selamat sejahtera	HEH-loh	ms	false	2026-12-24
+BRN	thanks	Terima kasih	teh-REE-mah KAH-seeh	ms	false	2026-12-24
+BRN	how_much	Berapa harganya?	beh-RAH-pah har-GAH-nya	ms	false	2026-12-24
+BRN	help	Tolong!	TOH-long	ms	false	2026-12-24
+BTN	hello	ཀུ་ཟུ་བཟང་པོ་ལགས།	kuzuzangpo la	dz	false	2026-12-24
+BTN	thanks	བཀའ་དྲིན་ཆེ།	kadrinche	dz	false	2026-12-24
+BTN	how_much	ཨ་ནི་གོང་ག་དེ་ཅི་སྨོ?	ani gong gade chi mo?	dz	false	2026-12-24
+BTN	help	གྲོགས་རམ་འབད་གནང་།	drog-ram bay nang!	dz	false	2026-12-24
+BWA	hello	Hello		en	false	2026-12-24
+BWA	thanks	Thank you		en	false	2026-12-24
+BWA	how_much	How much is this?		en	false	2026-12-24
+BWA	help	Help!		en	false	2026-12-24
+CAF	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+CAF	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+CAF	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+CAF	help	Au secours !	oh skoor	fr	false	2026-12-24
+CAN	hello	Hello		en	false	2026-12-24
+CAN	thanks	Thank you		en	false	2026-12-24
+CAN	how_much	How much is this?		en	false	2026-12-24
+CAN	help	Help!		en	false	2026-12-24
+CCK	hello	Hello		en	false	2026-12-24
+CCK	thanks	Thank you		en	false	2026-12-24
+CCK	how_much	How much is this?		en	false	2026-12-24
+CCK	help	Help!		en	false	2026-12-24
+CHE	hello	Hallo	HAH-loh	de	false	2026-12-24
+CHE	thanks	Danke	DAHN-keh	de	false	2026-12-24
+CHE	how_much	Was kostet das?	vahs KOH-stet dahs	de	false	2026-12-24
+CHE	help	Hilfe!	HIL-feh	de	false	2026-12-24
+CHL	hello	Hola	OH-lah	es	false	2026-12-24
+CHL	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+CHL	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+CHL	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+CHN	hello	你好	nǐ hǎo	zh	false	2026-12-24
+CHN	thanks	谢谢	xièxie	zh	false	2026-12-24
+CHN	how_much	多少钱？	duōshao qián?	zh	false	2026-12-24
+CHN	help	救命！	jiùmìng!	zh	false	2026-12-24
+CIV	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+CIV	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+CIV	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+CIV	help	Au secours !	oh skoor	fr	false	2026-12-24
+CMR	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+CMR	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+CMR	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+CMR	help	Au secours !	oh skoor	fr	false	2026-12-24
+COD	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+COD	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+COD	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+COD	help	Au secours !	oh skoor	fr	false	2026-12-24
+COG	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+COG	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+COG	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+COG	help	Au secours !	oh skoor	fr	false	2026-12-24
+COK	hello	Hello		en	false	2026-12-24
+COK	thanks	Thank you		en	false	2026-12-24
+COK	how_much	How much is this?		en	false	2026-12-24
+COK	help	Help!		en	false	2026-12-24
+COL	hello	Hola	OH-lah	es	false	2026-12-24
+COL	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+COL	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+COL	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+COM	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+COM	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+COM	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+COM	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+CPV	hello	Olá	oh-LAH	pt	false	2026-12-24
+CPV	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+CPV	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+CPV	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+CRI	hello	Hola	OH-lah	es	false	2026-12-24
+CRI	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+CRI	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+CRI	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+CUB	hello	Hola	OH-lah	es	false	2026-12-24
+CUB	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+CUB	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+CUB	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+CUW	hello	Bon dia	bohn DEE-ah	pap	false	2026-12-24
+CUW	thanks	Danki	DAHN-kee	pap	false	2026-12-24
+CUW	how_much	Kuanto e ta kosta?	KWAHN-toh eh tah KOH-stah	pap	false	2026-12-24
+CUW	help	Yudansa!	yoo-DAHN-sah	pap	false	2026-12-24
+CXR	hello	Hello		en	false	2026-12-24
+CXR	thanks	Thank you		en	false	2026-12-24
+CXR	how_much	How much is this?		en	false	2026-12-24
+CXR	help	Help!		en	false	2026-12-24
+CYM	hello	Hello		en	false	2026-12-24
+CYM	thanks	Thank you		en	false	2026-12-24
+CYM	how_much	How much is this?		en	false	2026-12-24
+CYM	help	Help!		en	false	2026-12-24
+CYP	hello	Γεια σας	yah sahs	el	false	2026-12-24
+CYP	thanks	Ευχαριστώ	ef-hah-ree-STOH	el	false	2026-12-24
+CYP	how_much	Πόσο κοστίζει;	POH-soh koh-STEE-zee	el	false	2026-12-24
+CYP	help	Βοήθεια!	voh-EE-thee-ah	el	false	2026-12-24
+CZE	hello	Dobrý den	DOH-bree dehn	cs	false	2026-12-24
+CZE	thanks	Děkuji	DYEH-koo-yee	cs	false	2026-12-24
+CZE	how_much	Kolik to stojí?	KOH-lik toh STOH-yee	cs	false	2026-12-24
+CZE	help	Pomoc!	POH-mohts	cs	false	2026-12-24
+DEU	hello	Hallo	HAH-loh	de	false	2026-12-24
+DEU	thanks	Danke	DAHN-keh	de	false	2026-12-24
+DEU	how_much	Was kostet das?	vahs KOH-stet dahs	de	false	2026-12-24
+DEU	help	Hilfe!	HIL-feh	de	false	2026-12-24
+DJI	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+DJI	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+DJI	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+DJI	help	Au secours !	oh skoor	fr	false	2026-12-24
+DMA	hello	Hello		en	false	2026-12-24
+DMA	thanks	Thank you		en	false	2026-12-24
+DMA	how_much	How much is this?		en	false	2026-12-24
+DMA	help	Help!		en	false	2026-12-24
+DNK	hello	Hej	hi	da	false	2026-12-24
+DNK	thanks	Tak	tahk	da	false	2026-12-24
+DNK	how_much	Hvor meget koster det?	vor MY-edh KOH-ster deh	da	false	2026-12-24
+DNK	help	Hjælp!	yelp	da	false	2026-12-24
+DOM	hello	Hola	OH-lah	es	false	2026-12-24
+DOM	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+DOM	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+DOM	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+DZA	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+DZA	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+DZA	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+DZA	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ECU	hello	Hola	OH-lah	es	false	2026-12-24
+ECU	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+ECU	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+ECU	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+EGY	greeting	أهلاً	AH-lan	ar	true	2026-12-24
+EGY	thanks	شكراً	SHUK-ran	ar	true	2026-12-24
+EGY	price	بكام ده؟	bi-KAAM dah	ar	true	2026-12-24
+EGY	help	ساعدني!	saa-ID-nee	ar	true	2026-12-24
+ENGLAND	hello	Hello		en	false	2026-12-24
+ENGLAND	thanks	Thank you		en	false	2026-12-24
+ENGLAND	how_much	How much is this?		en	false	2026-12-24
+ENGLAND	help	Help!		en	false	2026-12-24
+ERI	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+ERI	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+ERI	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+ERI	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ESH	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+ESH	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+ESH	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+ESH	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ESP	hello	Hola	OH-lah	es	false	2026-12-24
+ESP	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+ESP	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+ESP	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+EST	hello	Tere	TEH-reh	et	false	2026-12-24
+EST	thanks	Aitäh	eye-TAH	et	false	2026-12-24
+EST	how_much	Kui palju see maksab?	kwee PAHL-yoo seh MAHK-sahb	et	false	2026-12-24
+EST	help	Appi!	AHP-pee	et	false	2026-12-24
+ETH	hello	ሰላም	selam	am	false	2026-12-24
+ETH	thanks	አመሰግናለሁ	ameseginalehu	am	false	2026-12-24
+ETH	how_much	ይህ ስንት ነው?	yih sint new?	am	false	2026-12-24
+ETH	help	እርዳታ!	irdata!	am	false	2026-12-24
+FIN	hello	Hei / Moi	hey	fi	false	2026-12-24
+FIN	thanks	Kiitos	KEE-tohs	fi	false	2026-12-24
+FIN	how_much	Paljonko tämä maksaa?	PAHL-yohn-koh TAH-mah MAHK-sah	fi	false	2026-12-24
+FIN	help	Apua!	AH-poo-ah	fi	false	2026-12-24
+FJI	hello	Bula	BOO-lah	fj	false	2026-12-24
+FJI	thanks	Vinaka	vee-NAH-kah	fj	false	2026-12-24
+FJI	how_much	E vica oqo?	eh VEE-thah oh-NGGOH	fj	false	2026-12-24
+FJI	help	Veivuke!	vay-VOO-keh	fj	false	2026-12-24
+FLK	hello	Hello		en	false	2026-12-24
+FLK	thanks	Thank you		en	false	2026-12-24
+FLK	how_much	How much is this?		en	false	2026-12-24
+FLK	help	Help!		en	false	2026-12-24
+FRA	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+FRA	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+FRA	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+FRA	help	Au secours !	oh skoor	fr	false	2026-12-24
+FRO	hello	Hej	hi	da	false	2026-12-24
+FRO	thanks	Tak	tahk	da	false	2026-12-24
+FRO	how_much	Hvor meget koster det?	vor MY-edh KOH-ster deh	da	false	2026-12-24
+FRO	help	Hjælp!	yelp	da	false	2026-12-24
+FSM	hello	Hello		en	false	2026-12-24
+FSM	thanks	Thank you		en	false	2026-12-24
+FSM	how_much	How much is this?		en	false	2026-12-24
+FSM	help	Help!		en	false	2026-12-24
+GAB	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+GAB	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+GAB	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+GAB	help	Au secours !	oh skoor	fr	false	2026-12-24
+GBR	greeting	Hello	he-LOH	en	false	2026-12-24
+GBR	thanks	Thank you	thank you	en	false	2026-12-24
+GBR	price	How much is it?	how much is it	en	false	2026-12-24
+GBR	help	Help!	help	en	false	2026-12-24
+GEO	hello	გამარჯობა	gamarjoba	ka	false	2026-12-24
+GEO	thanks	მადლობა	madloba	ka	false	2026-12-24
+GEO	how_much	რა ღირს?	ra ghirs?	ka	false	2026-12-24
+GEO	help	დამეხმარეთ!	damekhmaret!	ka	false	2026-12-24
+GGY	hello	Hello		en	false	2026-12-24
+GGY	thanks	Thank you		en	false	2026-12-24
+GGY	how_much	How much is this?		en	false	2026-12-24
+GGY	help	Help!		en	false	2026-12-24
+GHA	hello	Hello		en	false	2026-12-24
+GHA	thanks	Thank you		en	false	2026-12-24
+GHA	how_much	How much is this?		en	false	2026-12-24
+GHA	help	Help!		en	false	2026-12-24
+GIB	hello	Hello		en	false	2026-12-24
+GIB	thanks	Thank you		en	false	2026-12-24
+GIB	how_much	How much is this?		en	false	2026-12-24
+GIB	help	Help!		en	false	2026-12-24
+GIN	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+GIN	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+GIN	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+GIN	help	Au secours !	oh skoor	fr	false	2026-12-24
+GLP	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+GLP	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+GLP	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+GLP	help	Au secours !	oh skoor	fr	false	2026-12-24
+GMB	hello	Hello		en	false	2026-12-24
+GMB	thanks	Thank you		en	false	2026-12-24
+GMB	how_much	How much is this?		en	false	2026-12-24
+GMB	help	Help!		en	false	2026-12-24
+GNB	hello	Olá	oh-LAH	pt	false	2026-12-24
+GNB	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+GNB	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+GNB	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+GNQ	hello	Hola	OH-lah	es	false	2026-12-24
+GNQ	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+GNQ	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+GNQ	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+GRC	hello	Γεια σας	yah sahs	el	false	2026-12-24
+GRC	thanks	Ευχαριστώ	ef-hah-ree-STOH	el	false	2026-12-24
+GRC	how_much	Πόσο κοστίζει;	POH-soh koh-STEE-zee	el	false	2026-12-24
+GRC	help	Βοήθεια!	voh-EE-thee-ah	el	false	2026-12-24
+GRD	hello	Hello		en	false	2026-12-24
+GRD	thanks	Thank you		en	false	2026-12-24
+GRD	how_much	How much is this?		en	false	2026-12-24
+GRD	help	Help!		en	false	2026-12-24
+GRL	hello	Aluu	ah-LOO	kl	false	2026-12-24
+GRL	thanks	Qujanaq	koo-YAH-nahk	kl	false	2026-12-24
+GRL	how_much	Una qanoq akeqarpa?	oo-nah kah-nohk	kl	false	2026-12-24
+GRL	help	Ikiorsi!	ee-kyor-see	kl	false	2026-12-24
+GTM	hello	Hola	OH-lah	es	false	2026-12-24
+GTM	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+GTM	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+GTM	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+GUERNSEY_ISLAND	hello	Hello		en	false	2026-12-24
+GUERNSEY_ISLAND	thanks	Thank you		en	false	2026-12-24
+GUERNSEY_ISLAND	how_much	How much is this?		en	false	2026-12-24
+GUERNSEY_ISLAND	help	Help!		en	false	2026-12-24
+GUF	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+GUF	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+GUF	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+GUF	help	Au secours !	oh skoor	fr	false	2026-12-24
+GUM	hello	Hello		en	false	2026-12-24
+GUM	thanks	Thank you		en	false	2026-12-24
+GUM	how_much	How much is this?		en	false	2026-12-24
+GUM	help	Help!		en	false	2026-12-24
+GUY	hello	Hello		en	false	2026-12-24
+GUY	thanks	Thank you		en	false	2026-12-24
+GUY	how_much	How much is this?		en	false	2026-12-24
+GUY	help	Help!		en	false	2026-12-24
+HKG	hello	你好	nǐ hǎo	zh	false	2026-12-24
+HKG	thanks	谢谢	xièxie	zh	false	2026-12-24
+HKG	how_much	多少钱？	duōshao qián?	zh	false	2026-12-24
+HKG	help	救命！	jiùmìng!	zh	false	2026-12-24
+HND	hello	Hola	OH-lah	es	false	2026-12-24
+HND	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+HND	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+HND	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+HRV	hello	Dobar dan	DOH-bar dahn	hr	false	2026-12-24
+HRV	thanks	Hvala	HVAH-lah	hr	false	2026-12-24
+HRV	how_much	Koliko košta?	KOH-lee-koh KOHSH-tah	hr	false	2026-12-24
+HRV	help	Upomoć!	oo-POH-moch	hr	false	2026-12-24
+HTI	hello	Bonjou	bohn-ZHOO	ht	false	2026-12-24
+HTI	thanks	Mèsi	meh-SEE	ht	false	2026-12-24
+HTI	how_much	Konbyen sa koute?	kohn-BYEN sah koo-teh	ht	false	2026-12-24
+HTI	help	Ede mwen!	eh-deh mwen	ht	false	2026-12-24
+HUN	hello	Jó napot	yoh NAH-poht	hu	false	2026-12-24
+HUN	thanks	Köszönöm	KUH-suh-nuhm	hu	false	2026-12-24
+HUN	how_much	Mennyibe kerül?	MEHN-nyee-beh KEH-rool	hu	false	2026-12-24
+HUN	help	Segítség!	SHEH-geet-shayg	hu	false	2026-12-24
+IDN	hello	Halo	HAH-loh	id	false	2026-12-24
+IDN	thanks	Terima kasih	teh-REE-mah KAH-seeh	id	false	2026-12-24
+IDN	how_much	Berapa harganya?	beh-RAH-pah har-GAH-nya	id	false	2026-12-24
+IDN	help	Tolong!	TOH-long	id	false	2026-12-24
+IMN	hello	Hello		en	false	2026-12-24
+IMN	thanks	Thank you		en	false	2026-12-24
+IMN	how_much	How much is this?		en	false	2026-12-24
+IMN	help	Help!		en	false	2026-12-24
+IND	hello	नमस्ते	namaste	hi	false	2026-12-24
+IND	thanks	धन्यवाद	dhanyavaad	hi	false	2026-12-24
+IND	how_much	यह कितने का है?	yah kitne kaa hai?	hi	false	2026-12-24
+IND	help	मदद!	madad!	hi	false	2026-12-24
+IRL	hello	Hello		en	false	2026-12-24
+IRL	thanks	Thank you		en	false	2026-12-24
+IRL	how_much	How much is this?		en	false	2026-12-24
+IRL	help	Help!		en	false	2026-12-24
+IRN	hello	سلام	salaam	fa	true	2026-12-24
+IRN	thanks	ممنون	mamnoon	fa	true	2026-12-24
+IRN	how_much	چند است؟	chand ast?	fa	true	2026-12-24
+IRN	help	کمک!	komak!	fa	true	2026-12-24
+IRQ	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+IRQ	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+IRQ	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+IRQ	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ISL	greeting	Góðan daginn	GOH-than DAH-yin	is	false	2026-12-24
+ISL	thanks	Takk fyrir	tahk FI-rir	is	false	2026-12-24
+ISL	price	Hvað kostar þetta?	kvath KOS-tar THEH-ta	is	false	2026-12-24
+ISL	help	Hjálp!	hyowlp	is	false	2026-12-24
+ISR	hello	שלום	shalom	he	true	2026-12-24
+ISR	thanks	תודה	toda	he	true	2026-12-24
+ISR	how_much	כמה זה עולה?	kama ze ole?	he	true	2026-12-24
+ISR	help	הצילו!	hatzilu!	he	true	2026-12-24
+ITA	hello	Ciao / Salve	CHOW	it	false	2026-12-24
+ITA	thanks	Grazie	GRAH-tsyeh	it	false	2026-12-24
+ITA	how_much	Quanto costa?	KWAHN-toh KOH-stah	it	false	2026-12-24
+ITA	help	Aiuto!	ah-YOO-toh	it	false	2026-12-24
+JAM	hello	Hello		en	false	2026-12-24
+JAM	thanks	Thank you		en	false	2026-12-24
+JAM	how_much	How much is this?		en	false	2026-12-24
+JAM	help	Help!		en	false	2026-12-24
+JAN_MAYEN	hello	Hei	hey	no	false	2026-12-24
+JAN_MAYEN	thanks	Takk	tahk	no	false	2026-12-24
+JAN_MAYEN	how_much	Hvor mye koster det?	voor MEE-eh KOH-ster deh	no	false	2026-12-24
+JAN_MAYEN	help	Hjelp!	yelp	no	false	2026-12-24
+JEY	hello	Hello		en	false	2026-12-24
+JEY	thanks	Thank you		en	false	2026-12-24
+JEY	how_much	How much is this?		en	false	2026-12-24
+JEY	help	Help!		en	false	2026-12-24
+JOR	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+JOR	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+JOR	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+JOR	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+JPN	greeting	こんにちは	ko-n-ni-chi-wa	ja	false	2026-12-24
+JPN	thanks	ありがとうございます	a-ri-ga-tou go-za-i-ma-su	ja	false	2026-12-24
+JPN	price	いくらですか？	i-ku-ra de-su ka	ja	false	2026-12-24
+JPN	help	助けてください	ta-su-ke-te ku-da-sa-i	ja	false	2026-12-24
+KAZ	hello	Сәлеметсіз бе	sälemetsiz be	kk	false	2026-12-24
+KAZ	thanks	Рахмет	rakhmet	kk	false	2026-12-24
+KAZ	how_much	Бұл қанша тұрады?	bul qansha turady?	kk	false	2026-12-24
+KAZ	help	Көмектесіңіз!	kömektesiñiz!	kk	false	2026-12-24
+KEN	hello	Jambo / Habari	JAHM-boh	sw	false	2026-12-24
+KEN	thanks	Asante	ah-SAHN-teh	sw	false	2026-12-24
+KEN	how_much	Bei gani?	bay GAH-nee	sw	false	2026-12-24
+KEN	help	Nisaidie!	nee-sye-DEE-eh	sw	false	2026-12-24
+KGZ	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+KGZ	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+KGZ	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+KGZ	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+KHM	hello	សួស្តី	suostei	km	false	2026-12-24
+KHM	thanks	អរគុណ	arkun	km	false	2026-12-24
+KHM	how_much	នេះតម្លៃប៉ុន្មាន?	nih tamlai ponman?	km	false	2026-12-24
+KHM	help	ជួយផង!	chuoy phong!	km	false	2026-12-24
+KIR	hello	Hello		en	false	2026-12-24
+KIR	thanks	Thank you		en	false	2026-12-24
+KIR	how_much	How much is this?		en	false	2026-12-24
+KIR	help	Help!		en	false	2026-12-24
+KNA	hello	Hello		en	false	2026-12-24
+KNA	thanks	Thank you		en	false	2026-12-24
+KNA	how_much	How much is this?		en	false	2026-12-24
+KNA	help	Help!		en	false	2026-12-24
+KOR	hello	안녕하세요	annyeonghaseyo	ko	false	2026-12-24
+KOR	thanks	감사합니다	gamsahamnida	ko	false	2026-12-24
+KOR	how_much	얼마예요?	eolmayeyo?	ko	false	2026-12-24
+KOR	help	도와주세요!	dowajuseyo!	ko	false	2026-12-24
+KOSOVO	hello	Përshëndetje	pur-shuhn-DET-yeh	sq	false	2026-12-24
+KOSOVO	thanks	Faleminderit	fah-leh-meen-DEH-reet	sq	false	2026-12-24
+KOSOVO	how_much	Sa kushton?	sah koosh-TOHN	sq	false	2026-12-24
+KOSOVO	help	Ndihmë!	NDEEH-muh	sq	false	2026-12-24
+KWT	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+KWT	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+KWT	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+KWT	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+LAO	hello	ສະບາຍດີ	sabaidee	lo	false	2026-12-24
+LAO	thanks	ຂອບໃຈ	khop chai	lo	false	2026-12-24
+LAO	how_much	ນີ້ລາຄາເທົ່າໃດ?	nee la-kha thao-dai?	lo	false	2026-12-24
+LAO	help	ຊ່ວຍແດ່!	suai dae!	lo	false	2026-12-24
+LBN	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+LBN	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+LBN	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+LBN	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+LBR	hello	Hello		en	false	2026-12-24
+LBR	thanks	Thank you		en	false	2026-12-24
+LBR	how_much	How much is this?		en	false	2026-12-24
+LBR	help	Help!		en	false	2026-12-24
+LBY	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+LBY	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+LBY	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+LBY	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+LCA	hello	Hello		en	false	2026-12-24
+LCA	thanks	Thank you		en	false	2026-12-24
+LCA	how_much	How much is this?		en	false	2026-12-24
+LCA	help	Help!		en	false	2026-12-24
+LIE	hello	Hallo	HAH-loh	de	false	2026-12-24
+LIE	thanks	Danke	DAHN-keh	de	false	2026-12-24
+LIE	how_much	Was kostet das?	vahs KOH-stet dahs	de	false	2026-12-24
+LIE	help	Hilfe!	HIL-feh	de	false	2026-12-24
+LKA	hello	ආයුබෝවන්	ayubowan	si	false	2026-12-24
+LKA	thanks	ස්තූතියි	stuti	si	false	2026-12-24
+LKA	how_much	මේක කීයද?	meka kiyada?	si	false	2026-12-24
+LKA	help	උදව්!	udaw!	si	false	2026-12-24
+LSO	hello	Hello		en	false	2026-12-24
+LSO	thanks	Thank you		en	false	2026-12-24
+LSO	how_much	How much is this?		en	false	2026-12-24
+LSO	help	Help!		en	false	2026-12-24
+LTU	hello	Labas	LAH-bahs	lt	false	2026-12-24
+LTU	thanks	Ačiū	AH-choo	lt	false	2026-12-24
+LTU	how_much	Kiek tai kainuoja?	kyek tye kai-NWOH-yah	lt	false	2026-12-24
+LTU	help	Padėkite!	pah-DEH-kee-teh	lt	false	2026-12-24
+LUX	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+LUX	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+LUX	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+LUX	help	Au secours !	oh skoor	fr	false	2026-12-24
+LVA	hello	Sveiki	SVAY-kee	lv	false	2026-12-24
+LVA	thanks	Paldies	PAHL-dyes	lv	false	2026-12-24
+LVA	how_much	Cik tas maksā?	tsik tahs MAHK-sah	lv	false	2026-12-24
+LVA	help	Palīgā!	PAH-lee-gah	lv	false	2026-12-24
+MAC	hello	你好	nǐ hǎo	zh	false	2026-12-24
+MAC	thanks	谢谢	xièxie	zh	false	2026-12-24
+MAC	how_much	多少钱？	duōshao qián?	zh	false	2026-12-24
+MAC	help	救命！	jiùmìng!	zh	false	2026-12-24
+MAF	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+MAF	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+MAF	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+MAF	help	Au secours !	oh skoor	fr	false	2026-12-24
+MAR	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+MAR	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+MAR	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+MAR	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+MCO	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+MCO	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+MCO	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+MCO	help	Au secours !	oh skoor	fr	false	2026-12-24
+MDA	hello	Bună ziua	BOO-nuh ZEE-wah	ro	false	2026-12-24
+MDA	thanks	Mulțumesc	mool-tsoo-MESK	ro	false	2026-12-24
+MDA	how_much	Cât costă?	kuht KOH-stuh	ro	false	2026-12-24
+MDA	help	Ajutor!	ah-zhoo-TOR	ro	false	2026-12-24
+MDG	hello	Salama	sah-LAH-mah	mg	false	2026-12-24
+MDG	thanks	Misaotra	mee-SOW-trah	mg	false	2026-12-24
+MDG	how_much	Ohatrinona ity?	oo-ah-TREE-noo-nah EE-tee	mg	false	2026-12-24
+MDG	help	Vonjeo!	von-JEH-oo	mg	false	2026-12-24
+MDV	hello	އައްސަލާމު ޢަލައިކުމް	assalamu alaikum	dv	true	2026-12-24
+MDV	thanks	ޝުކުރިއްޔާ	shukuriyya	dv	true	2026-12-24
+MDV	how_much	މީގެ އަގަކީ ކޮބާ؟	meege agakee kobaa?	dv	true	2026-12-24
+MDV	help	އެހީ!	ehee!	dv	true	2026-12-24
+MEX	hello	Hola	OH-lah	es	false	2026-12-24
+MEX	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+MEX	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+MEX	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+MHL	hello	Hello		en	false	2026-12-24
+MHL	thanks	Thank you		en	false	2026-12-24
+MHL	how_much	How much is this?		en	false	2026-12-24
+MHL	help	Help!		en	false	2026-12-24
+MKD	hello	Здраво	zdravo	mk	false	2026-12-24
+MKD	thanks	Благодарам	blagodaram	mk	false	2026-12-24
+MKD	how_much	Колку чини?	kolku chini?	mk	false	2026-12-24
+MKD	help	Помош!	pomosh!	mk	false	2026-12-24
+MLI	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+MLI	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+MLI	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+MLI	help	Au secours !	oh skoor	fr	false	2026-12-24
+MLT	hello	Merħba / Bongu	mehr-BAH	mt	false	2026-12-24
+MLT	thanks	Grazzi	GRAH-tsee	mt	false	2026-12-24
+MLT	how_much	Kemm jiswa dan?	kehm yees-wah dahn	mt	false	2026-12-24
+MLT	help	Għajnuna!	eye-NOO-nah	mt	false	2026-12-24
+MMR	hello	မင်္ဂလာပါ	mingalaba	my	false	2026-12-24
+MMR	thanks	ကျေးဇူးတင်ပါတယ်	chezu tinba de	my	false	2026-12-24
+MMR	how_much	ဒါဘယ်လောက်လဲ?	da ba laut lae?	my	false	2026-12-24
+MMR	help	ကူညီပါ!	ku nyi ba!	my	false	2026-12-24
+MNE	hello	Добар дан	dobar dan	sr	false	2026-12-24
+MNE	thanks	Хвала	hvala	sr	false	2026-12-24
+MNE	how_much	Колико кошта?	koliko košta?	sr	false	2026-12-24
+MNE	help	Упомоћ!	upomoć!	sr	false	2026-12-24
+MNG	hello	Сайн байна уу	sain bain uu	mn	false	2026-12-24
+MNG	thanks	Баярлалаа	bayarlalaa	mn	false	2026-12-24
+MNG	how_much	Энэ ямар үнэтэй вэ?	ene yamar ünetei ve?	mn	false	2026-12-24
+MNG	help	Туслаарай!	tuslaarai!	mn	false	2026-12-24
+MNP	hello	Hello		en	false	2026-12-24
+MNP	thanks	Thank you		en	false	2026-12-24
+MNP	how_much	How much is this?		en	false	2026-12-24
+MNP	help	Help!		en	false	2026-12-24
+MOZ	hello	Olá	oh-LAH	pt	false	2026-12-24
+MOZ	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+MOZ	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+MOZ	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+MRT	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+MRT	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+MRT	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+MRT	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+MSR	hello	Hello		en	false	2026-12-24
+MSR	thanks	Thank you		en	false	2026-12-24
+MSR	how_much	How much is this?		en	false	2026-12-24
+MSR	help	Help!		en	false	2026-12-24
+MTQ	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+MTQ	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+MTQ	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+MTQ	help	Au secours !	oh skoor	fr	false	2026-12-24
+MUS	hello	Hello		en	false	2026-12-24
+MUS	thanks	Thank you		en	false	2026-12-24
+MUS	how_much	How much is this?		en	false	2026-12-24
+MUS	help	Help!		en	false	2026-12-24
+MWI	hello	Hello		en	false	2026-12-24
+MWI	thanks	Thank you		en	false	2026-12-24
+MWI	how_much	How much is this?		en	false	2026-12-24
+MWI	help	Help!		en	false	2026-12-24
+MYS	hello	Helo / Selamat sejahtera	HEH-loh	ms	false	2026-12-24
+MYS	thanks	Terima kasih	teh-REE-mah KAH-seeh	ms	false	2026-12-24
+MYS	how_much	Berapa harganya?	beh-RAH-pah har-GAH-nya	ms	false	2026-12-24
+MYS	help	Tolong!	TOH-long	ms	false	2026-12-24
+MYT	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+MYT	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+MYT	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+MYT	help	Au secours !	oh skoor	fr	false	2026-12-24
+NAM	greeting	Good day	good day	en	false	2026-12-24
+NAM	thanks	Thank you	thank you	en	false	2026-12-24
+NAM	price	How much is this?	how much is this	en	false	2026-12-24
+NAM	help	Help!	help	en	false	2026-12-24
+NCL	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+NCL	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+NCL	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+NCL	help	Au secours !	oh skoor	fr	false	2026-12-24
+NER	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+NER	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+NER	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+NER	help	Au secours !	oh skoor	fr	false	2026-12-24
+NFK	hello	Hello		en	false	2026-12-24
+NFK	thanks	Thank you		en	false	2026-12-24
+NFK	how_much	How much is this?		en	false	2026-12-24
+NFK	help	Help!		en	false	2026-12-24
+NGA	hello	Hello		en	false	2026-12-24
+NGA	thanks	Thank you		en	false	2026-12-24
+NGA	how_much	How much is this?		en	false	2026-12-24
+NGA	help	Help!		en	false	2026-12-24
+NIC	hello	Hola	OH-lah	es	false	2026-12-24
+NIC	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+NIC	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+NIC	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+NIU	hello	Hello		en	false	2026-12-24
+NIU	thanks	Thank you		en	false	2026-12-24
+NIU	how_much	How much is this?		en	false	2026-12-24
+NIU	help	Help!		en	false	2026-12-24
+NLD	hello	Hallo	HAH-loh	nl	false	2026-12-24
+NLD	thanks	Dank u wel	dahnk yoo vel	nl	false	2026-12-24
+NLD	how_much	Hoeveel kost dit?	HOO-vayl kohst dit	nl	false	2026-12-24
+NLD	help	Help!	help	nl	false	2026-12-24
+NOR	hello	Hei	hey	no	false	2026-12-24
+NOR	thanks	Takk	tahk	no	false	2026-12-24
+NOR	how_much	Hvor mye koster det?	voor MEE-eh KOH-ster deh	no	false	2026-12-24
+NOR	help	Hjelp!	yelp	no	false	2026-12-24
+NORTHERN_CYPRUS	hello	Merhaba	mehr-hah-BAH	tr	false	2026-12-24
+NORTHERN_CYPRUS	thanks	Teşekkür ederim	teh-shek-koor eh-deh-REEM	tr	false	2026-12-24
+NORTHERN_CYPRUS	how_much	Bu ne kadar?	boo neh kah-DAHR	tr	false	2026-12-24
+NORTHERN_CYPRUS	help	İmdat!	eem-DAHT	tr	false	2026-12-24
+NORTHERN_IRELAND	hello	Hello		en	false	2026-12-24
+NORTHERN_IRELAND	thanks	Thank you		en	false	2026-12-24
+NORTHERN_IRELAND	how_much	How much is this?		en	false	2026-12-24
+NORTHERN_IRELAND	help	Help!		en	false	2026-12-24
+NPL	hello	नमस्ते	namaste	ne	false	2026-12-24
+NPL	thanks	धन्यवाद	dhanyabaad	ne	false	2026-12-24
+NPL	how_much	यसको कति हो?	yasko kati ho?	ne	false	2026-12-24
+NPL	help	मद्दत!	maddat!	ne	false	2026-12-24
+NRU	hello	Hello		en	false	2026-12-24
+NRU	thanks	Thank you		en	false	2026-12-24
+NRU	how_much	How much is this?		en	false	2026-12-24
+NRU	help	Help!		en	false	2026-12-24
+NZL	hello	Hello		en	false	2026-12-24
+NZL	thanks	Thank you		en	false	2026-12-24
+NZL	how_much	How much is this?		en	false	2026-12-24
+NZL	help	Help!		en	false	2026-12-24
+OMN	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+OMN	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+OMN	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+OMN	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+PAK	hello	السلام علیکم	assalam-o-alaikum	ur	true	2026-12-24
+PAK	thanks	شکریہ	shukriya	ur	true	2026-12-24
+PAK	how_much	اس کی قیمت کیا ہے؟	is ki qeemat kya hai?	ur	true	2026-12-24
+PAK	help	مدد!	madad!	ur	true	2026-12-24
+PAN	hello	Hola	OH-lah	es	false	2026-12-24
+PAN	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+PAN	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+PAN	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+PCN	hello	Hello		en	false	2026-12-24
+PCN	thanks	Thank you		en	false	2026-12-24
+PCN	how_much	How much is this?		en	false	2026-12-24
+PCN	help	Help!		en	false	2026-12-24
+PER	hello	Hola	OH-lah	es	false	2026-12-24
+PER	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+PER	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+PER	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+PHL	hello	Kamusta	kah-moos-TAH	tl	false	2026-12-24
+PHL	thanks	Salamat	sah-LAH-maht	tl	false	2026-12-24
+PHL	how_much	Magkano ito?	mahg-KAH-noh ee-TOH	tl	false	2026-12-24
+PHL	help	Tulong!	TOO-long	tl	false	2026-12-24
+PLW	hello	Hello		en	false	2026-12-24
+PLW	thanks	Thank you		en	false	2026-12-24
+PLW	how_much	How much is this?		en	false	2026-12-24
+PLW	help	Help!		en	false	2026-12-24
+PNG	hello	Halo / Apinun	HAH-loh	tpi	false	2026-12-24
+PNG	thanks	Tenkyu	TEHN-kyoo	tpi	false	2026-12-24
+PNG	how_much	Hamas long em?	hah-mahs long em	tpi	false	2026-12-24
+PNG	help	Halivim mi!	hah-lee-veem mee	tpi	false	2026-12-24
+POL	greeting	Dzień dobry	jen DOH-bri	pl	false	2026-12-24
+POL	thanks	Dziękuję	jen-KOO-yeh	pl	false	2026-12-24
+POL	price	Ile to kosztuje?	EE-leh toh kosh-TOO-yeh	pl	false	2026-12-24
+POL	help	Pomocy!	poh-MOH-tsi	pl	false	2026-12-24
+PRI	hello	Hola	OH-lah	es	false	2026-12-24
+PRI	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+PRI	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+PRI	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+PRK	hello	안녕하세요	annyeonghaseyo	ko	false	2026-12-24
+PRK	thanks	감사합니다	gamsahamnida	ko	false	2026-12-24
+PRK	how_much	얼마예요?	eolmayeyo?	ko	false	2026-12-24
+PRK	help	도와주세요!	dowajuseyo!	ko	false	2026-12-24
+PRT	hello	Olá	oh-LAH	pt	false	2026-12-24
+PRT	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+PRT	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+PRT	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+PRY	hello	Hola	OH-lah	es	false	2026-12-24
+PRY	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+PRY	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+PRY	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+PSE	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+PSE	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+PSE	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+PSE	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+PYF	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+PYF	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+PYF	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+PYF	help	Au secours !	oh skoor	fr	false	2026-12-24
+QAT	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+QAT	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+QAT	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+QAT	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+REU	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+REU	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+REU	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+REU	help	Au secours !	oh skoor	fr	false	2026-12-24
+ROU	hello	Bună ziua	BOO-nuh ZEE-wah	ro	false	2026-12-24
+ROU	thanks	Mulțumesc	mool-tsoo-MESK	ro	false	2026-12-24
+ROU	how_much	Cât costă?	kuht KOH-stuh	ro	false	2026-12-24
+ROU	help	Ajutor!	ah-zhoo-TOR	ro	false	2026-12-24
+RUS	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+RUS	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+RUS	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+RUS	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+RWA	hello	Jambo / Habari	JAHM-boh	sw	false	2026-12-24
+RWA	thanks	Asante	ah-SAHN-teh	sw	false	2026-12-24
+RWA	how_much	Bei gani?	bay GAH-nee	sw	false	2026-12-24
+RWA	help	Nisaidie!	nee-sye-DEE-eh	sw	false	2026-12-24
+SABA	hello	Hello		en	false	2026-12-24
+SABA	thanks	Thank you		en	false	2026-12-24
+SABA	how_much	How much is this?		en	false	2026-12-24
+SABA	help	Help!		en	false	2026-12-24
+SAINT_HELENA_ISLAND	hello	Hello		en	false	2026-12-24
+SAINT_HELENA_ISLAND	thanks	Thank you		en	false	2026-12-24
+SAINT_HELENA_ISLAND	how_much	How much is this?		en	false	2026-12-24
+SAINT_HELENA_ISLAND	help	Help!		en	false	2026-12-24
+SARK	hello	Hello		en	false	2026-12-24
+SARK	thanks	Thank you		en	false	2026-12-24
+SARK	how_much	How much is this?		en	false	2026-12-24
+SARK	help	Help!		en	false	2026-12-24
+SAU	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+SAU	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+SAU	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+SAU	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+SCOTLAND	hello	Hello		en	false	2026-12-24
+SCOTLAND	thanks	Thank you		en	false	2026-12-24
+SCOTLAND	how_much	How much is this?		en	false	2026-12-24
+SCOTLAND	help	Help!		en	false	2026-12-24
+SDN	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+SDN	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+SDN	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+SDN	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+SEN	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+SEN	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+SEN	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+SEN	help	Au secours !	oh skoor	fr	false	2026-12-24
+SGP	hello	Hello		en	false	2026-12-24
+SGP	thanks	Thank you		en	false	2026-12-24
+SGP	how_much	How much is this?		en	false	2026-12-24
+SGP	help	Help!		en	false	2026-12-24
+SHN	hello	Hello		en	false	2026-12-24
+SHN	thanks	Thank you		en	false	2026-12-24
+SHN	how_much	How much is this?		en	false	2026-12-24
+SHN	help	Help!		en	false	2026-12-24
+SINT_EUSTATIUS	hello	Hello		en	false	2026-12-24
+SINT_EUSTATIUS	thanks	Thank you		en	false	2026-12-24
+SINT_EUSTATIUS	how_much	How much is this?		en	false	2026-12-24
+SINT_EUSTATIUS	help	Help!		en	false	2026-12-24
+SJM	hello	Hei	hey	no	false	2026-12-24
+SJM	thanks	Takk	tahk	no	false	2026-12-24
+SJM	how_much	Hvor mye koster det?	voor MEE-eh KOH-ster deh	no	false	2026-12-24
+SJM	help	Hjelp!	yelp	no	false	2026-12-24
+SLB	hello	Hello		en	false	2026-12-24
+SLB	thanks	Thank you		en	false	2026-12-24
+SLB	how_much	How much is this?		en	false	2026-12-24
+SLB	help	Help!		en	false	2026-12-24
+SLE	hello	Hello		en	false	2026-12-24
+SLE	thanks	Thank you		en	false	2026-12-24
+SLE	how_much	How much is this?		en	false	2026-12-24
+SLE	help	Help!		en	false	2026-12-24
+SLV	hello	Hola	OH-lah	es	false	2026-12-24
+SLV	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+SLV	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+SLV	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+SMR	hello	Ciao / Salve	CHOW	it	false	2026-12-24
+SMR	thanks	Grazie	GRAH-tsyeh	it	false	2026-12-24
+SMR	how_much	Quanto costa?	KWAHN-toh KOH-stah	it	false	2026-12-24
+SMR	help	Aiuto!	ah-YOO-toh	it	false	2026-12-24
+SOM	hello	Salaan / Iska warran	sah-LAHN	so	false	2026-12-24
+SOM	thanks	Mahadsanid	mah-hahd-sah-need	so	false	2026-12-24
+SOM	how_much	Waa immisa?	wah eem-mee-sah	so	false	2026-12-24
+SOM	help	I caawi!	ee ah-wee	so	false	2026-12-24
+SOMALILAND	hello	Salaan / Iska warran	sah-LAHN	so	false	2026-12-24
+SOMALILAND	thanks	Mahadsanid	mah-hahd-sah-need	so	false	2026-12-24
+SOMALILAND	how_much	Waa immisa?	wah eem-mee-sah	so	false	2026-12-24
+SOMALILAND	help	I caawi!	ee ah-wee	so	false	2026-12-24
+SOUTH_OSSETIA	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+SOUTH_OSSETIA	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+SOUTH_OSSETIA	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+SOUTH_OSSETIA	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+SPM	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+SPM	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+SPM	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+SPM	help	Au secours !	oh skoor	fr	false	2026-12-24
+SRB	hello	Добар дан	dobar dan	sr	false	2026-12-24
+SRB	thanks	Хвала	hvala	sr	false	2026-12-24
+SRB	how_much	Колико кошта?	koliko košta?	sr	false	2026-12-24
+SRB	help	Упомоћ!	upomoć!	sr	false	2026-12-24
+SSD	hello	Hello		en	false	2026-12-24
+SSD	thanks	Thank you		en	false	2026-12-24
+SSD	how_much	How much is this?		en	false	2026-12-24
+SSD	help	Help!		en	false	2026-12-24
+STP	hello	Olá	oh-LAH	pt	false	2026-12-24
+STP	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+STP	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+STP	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+SUR	hello	Hallo	HAH-loh	nl	false	2026-12-24
+SUR	thanks	Dank u wel	dahnk yoo vel	nl	false	2026-12-24
+SUR	how_much	Hoeveel kost dit?	HOO-vayl kohst dit	nl	false	2026-12-24
+SUR	help	Help!	help	nl	false	2026-12-24
+SVALBARD	hello	Hei	hey	no	false	2026-12-24
+SVALBARD	thanks	Takk	tahk	no	false	2026-12-24
+SVALBARD	how_much	Hvor mye koster det?	voor MEE-eh KOH-ster deh	no	false	2026-12-24
+SVALBARD	help	Hjelp!	yelp	no	false	2026-12-24
+SVK	hello	Dobrý deň	DOH-bree deny	sk	false	2026-12-24
+SVK	thanks	Ďakujem	DYAH-koo-yehm	sk	false	2026-12-24
+SVK	how_much	Koľko to stojí?	KOHL-koh toh STOH-yee	sk	false	2026-12-24
+SVK	help	Pomoc!	POH-mohts	sk	false	2026-12-24
+SVN	hello	Dober dan	DOH-ber dahn	sl	false	2026-12-24
+SVN	thanks	Hvala	HVAH-lah	sl	false	2026-12-24
+SVN	how_much	Koliko stane?	KOH-lee-koh STAH-neh	sl	false	2026-12-24
+SVN	help	Na pomoč!	nah POH-moch	sl	false	2026-12-24
+SWE	hello	Hej	hey	sv	false	2026-12-24
+SWE	thanks	Tack	tahk	sv	false	2026-12-24
+SWE	how_much	Hur mycket kostar det?	hoor MOO-keh KOH-star deh	sv	false	2026-12-24
+SWE	help	Hjälp!	yelp	sv	false	2026-12-24
+SWZ	hello	Hello		en	false	2026-12-24
+SWZ	thanks	Thank you		en	false	2026-12-24
+SWZ	how_much	How much is this?		en	false	2026-12-24
+SWZ	help	Help!		en	false	2026-12-24
+SXM	hello	Hello		en	false	2026-12-24
+SXM	thanks	Thank you		en	false	2026-12-24
+SXM	how_much	How much is this?		en	false	2026-12-24
+SXM	help	Help!		en	false	2026-12-24
+SYC	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+SYC	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+SYC	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+SYC	help	Au secours !	oh skoor	fr	false	2026-12-24
+SYR	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+SYR	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+SYR	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+SYR	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+TCA	hello	Hello		en	false	2026-12-24
+TCA	thanks	Thank you		en	false	2026-12-24
+TCA	how_much	How much is this?		en	false	2026-12-24
+TCA	help	Help!		en	false	2026-12-24
+TCD	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+TCD	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+TCD	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+TCD	help	Au secours !	oh skoor	fr	false	2026-12-24
+TGO	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+TGO	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+TGO	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+TGO	help	Au secours !	oh skoor	fr	false	2026-12-24
+THA	hello	สวัสดี	sa-wat-dee	th	false	2026-12-24
+THA	thanks	ขอบคุณ	khop-khun	th	false	2026-12-24
+THA	how_much	เท่าไหร่?	thao-rai?	th	false	2026-12-24
+THA	help	ช่วยด้วย!	chuai duai!	th	false	2026-12-24
+TJK	hello	سلام	salaam	fa	true	2026-12-24
+TJK	thanks	ممنون	mamnoon	fa	true	2026-12-24
+TJK	how_much	چند است؟	chand ast?	fa	true	2026-12-24
+TJK	help	کمک!	komak!	fa	true	2026-12-24
+TKL	hello	Hello		en	false	2026-12-24
+TKL	thanks	Thank you		en	false	2026-12-24
+TKL	how_much	How much is this?		en	false	2026-12-24
+TKL	help	Help!		en	false	2026-12-24
+TKM	hello	Merhaba	mehr-hah-BAH	tr	false	2026-12-24
+TKM	thanks	Teşekkür ederim	teh-shek-koor eh-deh-REEM	tr	false	2026-12-24
+TKM	how_much	Bu ne kadar?	boo neh kah-DAHR	tr	false	2026-12-24
+TKM	help	İmdat!	eem-DAHT	tr	false	2026-12-24
+TLS	hello	Olá	oh-LAH	pt	false	2026-12-24
+TLS	thanks	Obrigado / Obrigada	oh-bree-GAH-doo	pt	false	2026-12-24
+TLS	how_much	Quanto custa?	KWAHN-too KOOS-tah	pt	false	2026-12-24
+TLS	help	Socorro!	soh-KOH-hoo	pt	false	2026-12-24
+TON	hello	Mālō e lelei	MAH-loh eh leh-LAY	to	false	2026-12-24
+TON	thanks	Mālō 'aupito	MAH-loh ow-PEE-toh	to	false	2026-12-24
+TON	how_much	Ko e fiha eni?	koh eh FEE-hah eh-nee	to	false	2026-12-24
+TON	help	Tokoni!	toh-KOH-nee	to	false	2026-12-24
+TRANSNISTRIA	hello	Здравствуйте	ZDRAHST-vuy-tyeh	ru	false	2026-12-24
+TRANSNISTRIA	thanks	Спасибо	spah-SEE-bah	ru	false	2026-12-24
+TRANSNISTRIA	how_much	Сколько это стоит?	SKOHL-kah EH-tah STOH-eet	ru	false	2026-12-24
+TRANSNISTRIA	help	Помогите!	pah-mah-GEE-tyeh	ru	false	2026-12-24
+TRISTAN_DA_CUNHA	hello	Hello		en	false	2026-12-24
+TRISTAN_DA_CUNHA	thanks	Thank you		en	false	2026-12-24
+TRISTAN_DA_CUNHA	how_much	How much is this?		en	false	2026-12-24
+TRISTAN_DA_CUNHA	help	Help!		en	false	2026-12-24
+TTO	hello	Hello		en	false	2026-12-24
+TTO	thanks	Thank you		en	false	2026-12-24
+TTO	how_much	How much is this?		en	false	2026-12-24
+TTO	help	Help!		en	false	2026-12-24
+TUN	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+TUN	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+TUN	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+TUN	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+TUR	hello	Merhaba	mehr-hah-BAH	tr	false	2026-12-24
+TUR	thanks	Teşekkür ederim	teh-shek-koor eh-deh-REEM	tr	false	2026-12-24
+TUR	how_much	Bu ne kadar?	boo neh kah-DAHR	tr	false	2026-12-24
+TUR	help	İmdat!	eem-DAHT	tr	false	2026-12-24
+TUV	hello	Hello		en	false	2026-12-24
+TUV	thanks	Thank you		en	false	2026-12-24
+TUV	how_much	How much is this?		en	false	2026-12-24
+TUV	help	Help!		en	false	2026-12-24
+TWN	hello	你好	nǐ hǎo	zh	false	2026-12-24
+TWN	thanks	谢谢	xièxie	zh	false	2026-12-24
+TWN	how_much	多少钱？	duōshao qián?	zh	false	2026-12-24
+TWN	help	救命！	jiùmìng!	zh	false	2026-12-24
+TZA	hello	Jambo / Habari	JAHM-boh	sw	false	2026-12-24
+TZA	thanks	Asante	ah-SAHN-teh	sw	false	2026-12-24
+TZA	how_much	Bei gani?	bay GAH-nee	sw	false	2026-12-24
+TZA	help	Nisaidie!	nee-sye-DEE-eh	sw	false	2026-12-24
+UGA	hello	Hello		en	false	2026-12-24
+UGA	thanks	Thank you		en	false	2026-12-24
+UGA	how_much	How much is this?		en	false	2026-12-24
+UGA	help	Help!		en	false	2026-12-24
+UKR	hello	Добрий день	DOB-riy den	uk	false	2026-12-24
+UKR	thanks	Дякую	DYAH-koo-yoo	uk	false	2026-12-24
+UKR	how_much	Скільки це коштує?	SKEEL-kih tseh KOHSH-too-yeh	uk	false	2026-12-24
+UKR	help	Допоможіть!	doh-poh-moh-ZHEET	uk	false	2026-12-24
+URY	hello	Hola	OH-lah	es	false	2026-12-24
+URY	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+URY	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+URY	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+USA	hello	Hello		en	false	2026-12-24
+USA	thanks	Thank you		en	false	2026-12-24
+USA	how_much	How much is this?		en	false	2026-12-24
+USA	help	Help!		en	false	2026-12-24
+UZB	hello	Salom	sah-LOHM	uz	false	2026-12-24
+UZB	thanks	Rahmat	rahk-MAHT	uz	false	2026-12-24
+UZB	how_much	Bu qancha turadi?	boo kahn-chah too-rah-dee	uz	false	2026-12-24
+UZB	help	Yordam bering!	yor-dahm beh-ring	uz	false	2026-12-24
+VAT	hello	Ciao / Salve	CHOW	it	false	2026-12-24
+VAT	thanks	Grazie	GRAH-tsyeh	it	false	2026-12-24
+VAT	how_much	Quanto costa?	KWAHN-toh KOH-stah	it	false	2026-12-24
+VAT	help	Aiuto!	ah-YOO-toh	it	false	2026-12-24
+VCT	hello	Hello		en	false	2026-12-24
+VCT	thanks	Thank you		en	false	2026-12-24
+VCT	how_much	How much is this?		en	false	2026-12-24
+VCT	help	Help!		en	false	2026-12-24
+VEN	hello	Hola	OH-lah	es	false	2026-12-24
+VEN	thanks	Gracias	GRAH-syahs	es	false	2026-12-24
+VEN	how_much	¿Cuánto cuesta?	KWAHN-toh KWES-tah	es	false	2026-12-24
+VEN	help	¡Ayuda!	ah-YOO-dah	es	false	2026-12-24
+VGB	hello	Hello		en	false	2026-12-24
+VGB	thanks	Thank you		en	false	2026-12-24
+VGB	how_much	How much is this?		en	false	2026-12-24
+VGB	help	Help!		en	false	2026-12-24
+VIR	hello	Hello		en	false	2026-12-24
+VIR	thanks	Thank you		en	false	2026-12-24
+VIR	how_much	How much is this?		en	false	2026-12-24
+VIR	help	Help!		en	false	2026-12-24
+VNM	hello	Xin chào	sin chow	vi	false	2026-12-24
+VNM	thanks	Cảm ơn	kahm uhn	vi	false	2026-12-24
+VNM	how_much	Bao nhiêu tiền?	bow nyew tyen	vi	false	2026-12-24
+VNM	help	Cứu tôi!	koo toy	vi	false	2026-12-24
+VUT	hello	Halo	HAH-loh	bi	false	2026-12-24
+VUT	thanks	Tangkyu	TAHNG-kyoo	bi	false	2026-12-24
+VUT	how_much	Hamas long hemia?	hah-mahs long HEH-mee-ah	bi	false	2026-12-24
+VUT	help	Help!	help	bi	false	2026-12-24
+WALES	hello	Hello		en	false	2026-12-24
+WALES	thanks	Thank you		en	false	2026-12-24
+WALES	how_much	How much is this?		en	false	2026-12-24
+WALES	help	Help!		en	false	2026-12-24
+WLF	hello	Bonjour	bohn-ZHOOR	fr	false	2026-12-24
+WLF	thanks	Merci	mehr-SEE	fr	false	2026-12-24
+WLF	how_much	Combien ça coûte ?	kohm-BYEN sah KOOT	fr	false	2026-12-24
+WLF	help	Au secours !	oh skoor	fr	false	2026-12-24
+WSM	hello	Talofa	tah-LOH-fah	sm	false	2026-12-24
+WSM	thanks	Fa'afetai	fah-ah-feh-TIE	sm	false	2026-12-24
+WSM	how_much	E fia le tau?	eh fee-ah leh tow	sm	false	2026-12-24
+WSM	help	Fesoasoani!	feh-soh-ah-soh-ah-nee	sm	false	2026-12-24
+YEM	hello	مرحبا	mar-ha-ba	ar	true	2026-12-24
+YEM	thanks	شكرا	shuk-ran	ar	true	2026-12-24
+YEM	how_much	بكم هذا؟	bi-kam ha-dha?	ar	true	2026-12-24
+YEM	help	النجدة!	an-naj-da!	ar	true	2026-12-24
+ZAF	hello	Sawubona	sah-woo-BOH-nah	zu	false	2026-12-24
+ZAF	thanks	Ngiyabonga	ngee-yah-BOHNG-ah	zu	false	2026-12-24
+ZAF	how_much	Malini lokhu?	mah-LEE-nee LOH-koo	zu	false	2026-12-24
+ZAF	help	Ngisize!	ngee-SEE-zeh	zu	false	2026-12-24
+ZMB	hello	Hello		en	false	2026-12-24
+ZMB	thanks	Thank you		en	false	2026-12-24
+ZMB	how_much	How much is this?		en	false	2026-12-24
+ZMB	help	Help!		en	false	2026-12-24
+ZWE	hello	Hello		en	false	2026-12-24
+ZWE	thanks	Thank you		en	false	2026-12-24
+ZWE	how_much	How much is this?		en	false	2026-12-24
+ZWE	help	Help!		en	false	2026-12-24

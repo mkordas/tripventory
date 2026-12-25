@@ -639,7 +639,10 @@ data class CsvImportPreviewDto(
     val sourceSchema: String = CsvSourceSchema.NATIVE,
     val requiresPassengerConfirmation: Boolean = false,
     val passengerConfirmed: Boolean = false,
-    val passengerConfirmedName: String? = null
+    val passengerConfirmedName: String? = null,
+    /** Present only for the actual commit response; null on older servers or restored previews. */
+    val newlyCommittedCount: Int? = null,
+    val newlyConfirmedActualCount: Int? = null,
 )
 
 /**

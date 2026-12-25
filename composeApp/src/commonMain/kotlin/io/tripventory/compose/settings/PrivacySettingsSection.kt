@@ -61,7 +61,8 @@ import kotlinx.coroutines.launch
 fun PrivacySettingsSection(
     api: TravelDataApi,
     modifier: Modifier = Modifier,
-    showSectionTitle: Boolean = true
+    showSectionTitle: Boolean = true,
+    onShareSnapshotCreated: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -212,6 +213,7 @@ fun PrivacySettingsSection(
                                     )
                                 }.onSuccess { created ->
                                     newlyCreated = created
+                                    onShareSnapshotCreated()
                                     runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
                                 }.onFailure {
                                     errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
@@ -245,6 +247,7 @@ fun PrivacySettingsSection(
                                     )
                                 }.onSuccess { created ->
                                     newlyCreated = created
+                                    onShareSnapshotCreated()
                                     runCatching { api.getPrivacySettings() }.onSuccess { settings = it }
                                 }.onFailure {
                                     errorMessage = strings.text(UiTextPrivacy.CREATE_LINK_FAILED)
