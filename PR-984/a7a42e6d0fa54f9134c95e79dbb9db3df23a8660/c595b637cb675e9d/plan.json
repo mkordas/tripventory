@@ -1,0 +1,28 @@
+{
+  "pr": 984,
+  "head": "a7a42e6d0fa54f9134c95e79dbb9db3df23a8660",
+  "revision": "a7a42e6d0fa54f9134c95e79dbb9db3df23a8660",
+  "spec": "explore-evidence-sheet-wide, explore-evidence-sheet-phone, explore-evidence-receipt-wide, explore-evidence-receipt-phone, explore-evidence-incomplete-wide, explore-evidence-incomplete-phone, explore-evidence-return-wide, explore-evidence-return-phone",
+  "views": [
+    "explore-evidence-sheet-wide",
+    "explore-evidence-sheet-phone",
+    "explore-evidence-receipt-wide",
+    "explore-evidence-receipt-phone",
+    "explore-evidence-incomplete-wide",
+    "explore-evidence-incomplete-phone",
+    "explore-evidence-return-wide",
+    "explore-evidence-return-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-evidence-sheet-wide": "desktop",
+    "explore-evidence-sheet-phone": "mobile",
+    "explore-evidence-receipt-wide": "desktop",
+    "explore-evidence-receipt-phone": "mobile",
+    "explore-evidence-incomplete-wide": "desktop",
+    "explore-evidence-incomplete-phone": "mobile",
+    "explore-evidence-return-wide": "desktop",
+    "explore-evidence-return-phone": "mobile"
+  },
+  "key": "c595b637cb675e9d"
+}
