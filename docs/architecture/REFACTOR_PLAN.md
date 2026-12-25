@@ -139,9 +139,8 @@ Evidence (`gh api .../actions/runs`, 2026-12-07):
   Shared/common Compose application changes → JVM + web + Android (iOS nightly, owner decision
   2026-12-14); explicit shared/Compose `iosMain` and `iosApp` → JVM + iOS.
   `androidMain`/`androidApp` → JVM + Android for Compose/Android; `wasmJsMain`/`e2eTest` → JVM + web
-  for Compose/E2E. Screenshot manifests, planner, publisher, requester, bundle reuse and
-  the dedicated screenshot workflow → web smoke + unconditional screenshot contract tests;
-  screenshot contract test-only changes → unconditional contract tests. Mixed changes union flags.
+  for Compose/E2E. Screenshot manifests, publisher, renderer and dedicated workflow → web smoke + unconditional screenshot contract tests;
+  isolated planner, request and bundle-reuse scripts and their contract-test-only changes → unconditional screenshot contract tests (ordinary product smoke does not execute this control plane). Mixed changes union flags.
   The named check-help and demo-option shell fixtures run through the JVM job’s Python
   discovery; changes to their production scripts still select JVM + web. Unknown scripts
   retain the full-matrix fallback.
