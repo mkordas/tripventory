@@ -696,12 +696,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Complete the flight and verify flown distance updates in Overview
         page.locator("#navigation-overview").clickCompose()
         page.locator("#navigation-flights").clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
-        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T06:35:00")
-        page.fillCompose("Actual departure UTC offset", "+02:00")
-        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T08:10:00")
-        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        page.locator("#flight-actual-toggle").clickCompose()
+        for ((end, steps) in listOf(
+            "departure" to listOf("local", "hour-6", "tens-30", "minute-35"),
+            "arrival" to listOf("local", "hour-8", "tens-10", "minute-10"),
+        )) {
+            for (step in steps) page.locator("#flight-actual-$end-$step").clickCompose()
+        }
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save as completed")).clickCompose()
         page.getByText("Flight correction saved").waitFor()
@@ -805,7 +806,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
@@ -857,7 +859,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()

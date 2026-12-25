@@ -289,7 +289,7 @@ class FlightPotentialPresentationTest {
     fun `potential copy exists in all seven locales`() {
         val keys = listOf(
             UiTextAviation.FLIGHTD_POTENTIAL_TITLE,
-            UiTextAviation.FLIGHTD_POTENTIAL_NOTE,
+            "flightd.route_info", "flightd.progress", "flightd.diversion", "flightd.other_airport",
             UiTextAviation.FLIGHTD_POTENTIAL_UNAVAILABLE,
             UiTextAviation.FLIGHTD_POTENTIAL_STALE,
             UiTextAviation.FLIGHTD_POTENTIAL_NONE,

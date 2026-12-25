@@ -598,7 +598,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
-                            compactDetail = chrome.focusedNarrowDetail,
+                            airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
