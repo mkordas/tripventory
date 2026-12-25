@@ -32,11 +32,7 @@ if (( ! $# )); then
   args=( ${=request} )
   set -- "${args[@]}"
 fi
-# Owner preview is explicit. Never treat a typo in a tier as a deployment.
-case "${1-}" in
-  start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair)
-    set -- /demo "$@" ;;
-esac
+owner_action=0
 cmd="${1-}"
 # Older shell shortcuts may still pass the original slash form.
 [[ "$cmd" != /next ]] || cmd=next
@@ -47,15 +43,11 @@ idle_revision=""
 locked_ticket=""
 sync_pending=0
 case "$cmd:$#" in
-  /demo:*)
+  start:*|update:*|stop:*|resume:*|status:*|backup:*|rollback:*|public:*|unshare:*|logs:*|diagnose:*|repair:*)
+    owner_action=1
     tier=''
-    shift
-    (( $# )) || set -- start
-    case "$1" in
-      start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair|-h|--help) ;;
-      *) usage; exit 2 ;;
-    esac
     ;;
+  --help:1|-h:1) usage; exit 0 ;;
   /quit:1) exit 0 ;;
   /check:1) ;;
   /ci:3|/wait:3)
@@ -101,7 +93,7 @@ file_mode() {
   else /usr/bin/stat -c %a -- "$1"; fi
 }
 policy_marker="$base/local-model-policy"
-if [[ "$cmd" != (/ci|/wait|/demo) && ( -e "$policy_marker" || -L "$policy_marker" ) ]]; then
+if [[ "$owner_action" == 0 && "$cmd" != (/ci|/wait) && ( -e "$policy_marker" || -L "$policy_marker" ) ]]; then
   [[ -f "$policy_marker" && -O "$policy_marker" && ! -L "$policy_marker" &&
      "$(file_mode "$policy_marker")" == 600 && "$(<"$policy_marker")" == astra ]] ||
     die 'Nieprawidłowy local-model-policy. Wymagany własny zwykły plik 600, treść astra.'
@@ -113,7 +105,7 @@ api_marker="$base/gemini-api.enabled"
 google_provider=google-ai-plan
 google_label='Google AI Ultra'
 google_auth_label='Google AI Ultra plan'
-if [[ "$cmd" != (/ci|/wait|/demo) && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
+if [[ "$owner_action" == 0 && "$cmd" != (/ci|/wait) && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
   [[ -f "$api_marker" && -O "$api_marker" && ! -L "$api_marker" &&
      "$(file_mode "$api_marker")" == 600 && "$(<"$api_marker")" == google ]] ||
     die 'Nieprawidłowy gemini-api.enabled. Wymagany własny zwykły plik 600, treść google; nie zmieniam dostawcy.'
@@ -188,7 +180,7 @@ check_native_exa() {
   effective_servers="$(native_exa_registry "${native_exa_args[@]}")" || return 1
   [[ -z "$effective_servers" ]]
 }
-if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low && "$cmd" != (/ci|/wait|/demo) &&
+if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low && "$owner_action" == 0 && "$cmd" != (/ci|/wait) &&
       ( -e "$native_exa_marker" || -L "$native_exa_marker" ) ]]; then
   [[ -f "$native_exa_marker" && -O "$native_exa_marker" && ! -L "$native_exa_marker" &&
      "$(file_mode "$native_exa_marker")" == 600 && "$(<"$native_exa_marker")" == exa-oauth ]] ||
@@ -349,7 +341,7 @@ repo_local_git() {
   /usr/bin/env -i HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
 }
-if [[ "$cmd" == /demo ]]; then
+if (( owner_action )); then
   revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
   # Keep a versioned copy for the detached idle watcher after the shell exits.
   cache="$base/owner-launchers"

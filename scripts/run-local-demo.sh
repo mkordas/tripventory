@@ -33,7 +33,13 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Dispatch before local cleanup, PostgreSQL, tool installation or Gradle.
 if [[ "${1:-}" == --codespace ]]; then
   shift
-  exec /bin/sh "$ROOT_DIR/scripts/tripventory-bootstrap.sh" /demo "$@"
+  if [[ $# == 0 ]]; then set -- start; fi
+  case "$1" in
+    -h|--help) set -- start "$@" ;;
+    start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair) ;;
+    *) echo "Unknown Codespace action (try --codespace --help)" >&2; exit 2 ;;
+  esac
+  exec /bin/sh "$ROOT_DIR/scripts/tripventory-bootstrap.sh" "$@"
 fi
 
 FRESH=false

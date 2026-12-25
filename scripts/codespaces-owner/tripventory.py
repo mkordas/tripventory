@@ -1051,7 +1051,7 @@ def select_release(action, packet):
 
 
 def client():
-    p=argparse.ArgumentParser(prog='tripventory /demo',allow_abbrev=False,
+    p=argparse.ArgumentParser(prog='tripventory',allow_abbrev=False,
         description='Existing owner Codespace. Start uses main CI. Public --full allows anonymous edits and API usage.')
     p.add_argument('action',choices=['start','update','stop','backup','rollback','status','diagnose','logs','resume','public','unshare','repair'])
     p.add_argument('id',nargs='?')

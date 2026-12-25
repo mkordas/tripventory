@@ -1567,14 +1567,14 @@ class LocalBootstrapTest(unittest.TestCase):
         owner.write_text("raise SystemExit(98)\n")
         for args, forwarded in [
             (("start",), ["start"]),
-            (("/demo", "update", "--byair", "my file.json"), ["update", "--byair", "my file.json"]),
+            (("update", "--byair", "my file.json"), ["update", "--byair", "my file.json"]),
             (("status",), ["status"]),
             (("public", "--full"), ["public", "--full"]),
         ]:
             result = self.launch(*args)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), repr(forwarded))
-        for args in [("/demo", "_remote"), ("next", "demo"), ("/next", "demo"), ("next", "typo")]:
+        for args in [("/demo",), ("/demo", "start"), ("_remote",), ("next", "demo"), ("/next", "demo"), ("next", "typo")]:
             self.assertEqual(self.launch(*args).returncode, 2)
         env = {**isolated_tripventory_env(), "HOME": str(self.home)}
         prompt = subprocess.run(["sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh"))],
@@ -1583,11 +1583,17 @@ class LocalBootstrapTest(unittest.TestCase):
         self.assertIn("['stop']", prompt.stdout)
         self.assertIn("next low | next med | next high", prompt.stdout)
         self.assertNotIn("/next ", prompt.stdout)
+        self.assertNotIn("/demo", prompt.stdout)
         wrapper = ["bash", str(LAUNCHER.with_name("run-local-demo.sh"))]
-        for args, expected in [(["--codespace"], ["start"]), (["--codespace", "resume"], ["resume"])]:
+        for args, expected in [(["--codespace"], ["start"]), (["--codespace", "resume"], ["resume"]),
+                               (["--codespace", "--help"], ["start", "--help"])]:
             result = subprocess.run(wrapper + args, env=env, capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), repr(expected))
+        blocked = subprocess.run(wrapper + ["--codespace", "next", "med"], env=env,
+                                 capture_output=True, text=True, timeout=5)
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn("Unknown Codespace action", blocked.stderr)
         self.assertFalse((self.home / ".local" / "demo").exists())
 
     def test_runs_cached_trusted_ref_without_fetch_and_preserves_args(self):
