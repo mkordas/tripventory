@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 class TokenBucketIpLimiterTest {
@@ -38,30 +39,44 @@ class TokenBucketIpLimiterTest {
         val keyedAuthHash = TokenBucketIpLimiter.hashClientIdentity(
             AbuseLimitScope.AUTH_SESSIONS.storageKey,
             ip,
-            hashKey = "synth-hmac-pepper-01",
+            hashKey = "synthetic-hmac-pepper-01-not-a-real-key",
         )
         val otherKeyAuthHash = TokenBucketIpLimiter.hashClientIdentity(
             AbuseLimitScope.AUTH_SESSIONS.storageKey,
             ip,
-            hashKey = "synth-hmac-pepper-02",
+            hashKey = "synthetic-hmac-pepper-02-not-a-real-key",
         )
 
         assertEquals(64, authHash.length)
         assertEquals(64, keyedAuthHash.length)
         assertTrue(authHash.all { it in '0'..'9' || it in 'a'..'f' })
         assertTrue(keyedAuthHash.all { it in '0'..'9' || it in 'a'..'f' })
-        assertNotEquals(authHash, snapshotHash, "Different scopes must not share correlated hashes")
-        assertNotEquals(authHash, keyedAuthHash, "Keyed HMAC must differ from unkeyed digest")
+        assertNotEquals(authHash, snapshotHash, "Each unconfigured scope has its own aggregate bucket")
+        assertNotEquals(authHash, keyedAuthHash, "Keyed HMAC must differ from the shared scope bucket")
         assertNotEquals(keyedAuthHash, otherKeyAuthHash, "Different HMAC keys must produce distinct digests")
         assertEquals(
             keyedAuthHash,
-            TokenBucketIpLimiter.hashClientIdentity(AbuseLimitScope.AUTH_SESSIONS.storageKey, ip, "synth-hmac-pepper-01"),
+            TokenBucketIpLimiter.hashClientIdentity(AbuseLimitScope.AUTH_SESSIONS.storageKey, ip, "synthetic-hmac-pepper-01-not-a-real-key"),
         )
     }
 
     @Test
+    fun `missing key persists no address-derived identifiers and keeps scopes separate`() {
+        val scope = AbuseLimitScope.AUTH_SESSIONS.storageKey
+        val a = TokenBucketIpLimiter.hashClientIdentity(scope, "203.0.113.15")
+        val b = TokenBucketIpLimiter.hashClientIdentity(scope, "198.51.100.40")
+        assertEquals(a, b)
+        assertEquals(a, TokenBucketIpLimiter.hashClientIdentity(scope, "2001:db8::1", " "))
+        assertNotEquals(a, TokenBucketIpLimiter.hashClientIdentity(AbuseLimitScope.PUBLIC_SNAPSHOTS.storageKey, "203.0.113.15"))
+        val key = "synthetic-hmac-pepper-01-not-a-real-key"
+        assertNotEquals(TokenBucketIpLimiter.hashClientIdentity(scope, "203.0.113.15", key),
+            TokenBucketIpLimiter.hashClientIdentity(scope, "198.51.100.40", key))
+        assertThrows(IllegalArgumentException::class.java) { AbuseLimitProperties(hashKey = "short") }
+    }
+
+    @Test
     fun `AbuseLimitProperties toString redacts hashKey`() {
-        val secret = "synth-super-secret-pepper-999"
+        val secret = "synthetic-super-secret-pepper-999-not-real"
         val props = AbuseLimitProperties(hashKey = secret)
         val rendered = props.toString()
         assertFalse(rendered.contains(secret), "hashKey must never appear in toString()")

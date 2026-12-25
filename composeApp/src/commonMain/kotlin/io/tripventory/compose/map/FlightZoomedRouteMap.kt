@@ -69,9 +69,26 @@ internal suspend fun loadFlightRouteBasemap(
     emptyList()
 }
 
-/** The route of one flight, zoomed in so both airports and the great-circle arc fill the card. Offline, like the world map. */
+/** Centre a split single-flight view on the route so both Bering crossings stay continuous. */
+internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> {
+    val route = map.routes.singleOrNull() ?: return 0.0 to map
+    if (route.segments.size <= 1) return 0.0 to map
+    val points = unwrapLongitudes(route.segments.flatten())
+    val west = points.minOf { it.longitude }
+    val east = points.maxOf { it.longitude }
+    if (east - west >= 360.0) return 0.0 to map
+    val centre = (west + east) / 2
+    val path = points.map { GeoCoordinate(it.latitude, it.longitude - centre) }.distinct()
+    return centre to map.copy(
+        routes = listOf(route.copy(segments = listOf(path))),
+        airports = mapOf(route.originIata to path.first(), route.destinationIata to path.last())
+    )
+}
+
+/** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
 internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false) {
+    val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -90,14 +107,18 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
         val baseHeight = widthPx / WorldMapProjection.ASPECT_RATIO
         val safeHeight = heightPx - with(density) { 42.dp.toPx() }
         val fitted = remember(map, widthPx, safeHeight) {
-            FlightRouteViewport.fit(map.airports.values.toList(), widthPx, safeHeight)
+            FlightRouteViewport.fit(drawing.routes.flatMap { it.segments.flatten() }, widthPx, safeHeight)
         }
         var viewport by remember(fitted) { mutableStateOf(fitted) }
         fun adjust(factor: Float, pan: Offset = Offset.Zero) {
             viewport = viewport.adjusted(factor, pan, widthPx, heightPx, safeHeight)
         }
         val transform = rememberTransformableState { zoom, pan, _ -> adjust(zoom, pan) }
-        val atlas = remember(allRings, widthPx) { buildProjectedAtlas(WorldMapData.visibleRings(sourceRings = allRings), widthPx, baseHeight) }
+        val landRings = remember(allRings, widthPx, centre) {
+            val visible = WorldMapData.visibleRings(sourceRings = allRings)
+            val copies = if (centre == 0.0) listOf(0) else worldCopiesFor(centre - 180, centre + 180)
+            copies.flatMap { buildProjectedAtlas(visible, widthPx, baseHeight, 360.0 * it - centre).rings }
+        }
         val border = MaterialTheme.colorScheme.onSurfaceVariant
         Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(16.dp)).testTag("flight-detail-map")) {
             Canvas(Modifier.matchParentSize()
@@ -112,19 +133,19 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
                             val terrain = Brush.verticalGradient(listOf(land, Color(0xFF345865), land))
-                            atlas.rings.forEach {
+                            landRings.forEach {
                                 drawPath(it.path, terrain)
                                 drawPath(it.path, border.copy(alpha = 0.34f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
-                            drawFlightRoutes(map, palette, scale = 1f / viewport.zoom)
-                            drawSingleFlightDirection(map, palette, 1f / viewport.zoom)
+                            drawFlightRoutes(drawing, palette, scale = 1f / viewport.zoom)
+                            drawSingleFlightDirection(drawing, palette, 1f / viewport.zoom)
                         }
                     }
                 }
             }
             // Place labels next to the real projected endpoints; never fabricate a location.
             // Very short/overlapping routes keep their dots and omit the labels.
-            val points = map.airports.map { (iata, coordinate) ->
+            val points = drawing.airports.map { (iata, coordinate) ->
                 val (x, y) = WorldMapProjection.project(coordinate.longitude, coordinate.latitude)
                 iata to Offset(x * widthPx * viewport.zoom + viewport.translateX, y * baseHeight * viewport.zoom + viewport.translateY)
             }

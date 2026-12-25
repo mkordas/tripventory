@@ -55,6 +55,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import io.tripventory.compose.resources.Res
+import io.tripventory.compose.resources.atlas_flags
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -179,5 +181,10 @@ private fun FlagChip(dto: OverviewStatsCountryDto, item: CountryItemDto, index: 
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .testTag("overview-flag-${item.isoAlpha2 ?: item.mapKey}"),
         contentAlignment = Alignment.Center
-    ) { CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp)) }
+    ) {
+        // Skia/Wasm has no OS fallback for regional indicator pairs.
+        val font = org.jetbrains.compose.resources.Font(Res.font.atlas_flags)
+        CountryFlag(item, Modifier.size(width = 40.dp, height = 28.dp),
+            emojiFamily = remember(font) { androidx.compose.ui.text.font.FontFamily(font) })
+    }
 }

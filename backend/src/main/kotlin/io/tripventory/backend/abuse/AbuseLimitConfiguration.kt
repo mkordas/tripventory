@@ -1,6 +1,7 @@
 package io.tripventory.backend.abuse
 
 import io.tripventory.common.ApiExceptionHandler
+import org.slf4j.LoggerFactory
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.annotation.Bean
@@ -20,7 +21,14 @@ class AbuseLimitConfiguration {
         jdbc: JdbcTemplate,
         transactionManager: PlatformTransactionManager,
         properties: AbuseLimitProperties,
-    ): JdbcIpRateLimiter = JdbcIpRateLimiter(jdbc, transactionManager, properties)
+    ): JdbcIpRateLimiter {
+        if (properties.hashKey.isBlank()) {
+            LoggerFactory.getLogger(AbuseLimitConfiguration::class.java).warn(
+                "Abuse limit HMAC key is not configured; using a shared scope-wide limit without persisting address-derived identifiers. Configure the same deployment secret on every replica before public use.",
+            )
+        }
+        return JdbcIpRateLimiter(jdbc, transactionManager, properties)
+    }
 
     @Bean
     @Profile("!geonames-import")

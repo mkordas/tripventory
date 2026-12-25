@@ -639,7 +639,7 @@ def audit(root, as_of):
         return rows
     demo_places = demo_rows("demo-places", 9, 10)
     demo_extra = demo_rows("demo-extra-airports", 11)
-    demo_flights = demo_rows("demo-flights", 5)
+    demo_flights = demo_rows("demo-flights", 5, 6)
     demo_visits = demo_rows("demo-visits", 6)
     demo_roads = demo_rows("demo-road-trips", 8)
     cities = {r[0] for r in demo_places} | {"Kraków", "Frankfurt", "Paris"}
@@ -659,7 +659,8 @@ def audit(root, as_of):
             datetime.date.fromisoformat(row[0])
         datetime.time.fromisoformat(row[1])
         record("DEMO_FLIGHT", row[2] in available_airports and row[3] in available_airports and
-               row[2] != row[3] and bool(row[4]), str(row))
+               row[2] != row[3] and bool(row[4]) and
+               (len(row) == 5 or bool(re.fullmatch(r"[A-Z0-9]{2,4}", row[5]))), str(row))
     for row in demo_visits:
         record("DEMO_VISIT", (row[0] == "C" and row[1] in (iso2 | operational | special_keys)) or
                (row[0] == "K" and row[1] in cities), str(row))

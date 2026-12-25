@@ -80,6 +80,15 @@ class LocalDemoDataTest {
     }
 
     @Test
+    fun bothDemoProfilesIncludeSeveralFlownAircraftTypes() {
+        for (flights in listOf(LocalDemoData.flights(), LocalDemoData.previewFlights())) {
+            val types = flights.filter { it.departureDate(today) < today }.mapNotNull { it.aircraftType }.toSet()
+            assertTrue(types.size >= 4)
+            assertTrue(types.all { it.matches(Regex("[A-Z0-9]{3,4}")) })
+        }
+    }
+
+    @Test
     fun flightsReferenceKnownAirportsAndNeverOverlapOrTeleport() {
         val flights = LocalDemoData.flights()
         assertTrue(flights.size >= 90)

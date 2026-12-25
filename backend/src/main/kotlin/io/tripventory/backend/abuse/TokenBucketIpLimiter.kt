@@ -55,7 +55,8 @@ class TokenBucketIpLimiter(
 
         /**
          * Derives a 64-char lowercase hex bucket key isolated to [scope].
-         * When [hashKey] is configured, uses HMAC-SHA256 so persisted hashes resist offline IPv4 reversal.
+         * Only a configured deployment key may hash an address. Without a key, a conservative shared
+         * scope bucket carries no address-derived information and cannot be reversed to an IP.
          */
         fun hashClientIdentity(scope: String, normalizedAddress: String, hashKey: String = ""): String {
             val message = "$scope\u0000$normalizedAddress".encodeToByteArray()
@@ -64,7 +65,7 @@ class TokenBucketIpLimiter(
                 mac.init(SecretKeySpec(hashKey.encodeToByteArray(), "HmacSHA256"))
                 mac.doFinal(message)
             } else {
-                MessageDigest.getInstance("SHA-256").digest(message)
+                MessageDigest.getInstance("SHA-256").digest("$scope\u0000unkeyed-scope".encodeToByteArray())
             }
             return HEX.formatHex(bytes)
         }

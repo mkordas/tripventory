@@ -75,6 +75,7 @@ class LocalDemoDataSeeder(
             ) {
                 seedPolishDemoCityNames(jdbc)
                 seedExtraAirports()
+                seedAircraftTypes(demoFlights)
                 log.info("Local demo data ready: reused {} flights, {} visits, {} road trips", existingFlights, existingVisits, existingTrips)
                 return
             }
@@ -85,6 +86,7 @@ class LocalDemoDataSeeder(
         seedPolishDemoCityNames(jdbc)
         seedExtraAirports()
         val flightCount = seedFlights(places, demoFlights)
+        seedAircraftTypes(demoFlights)
         val visitCount = seedVisits(cityIds, demoVisits)
         val tripCount = seedRoadTrips(cityIds, demoTrips)
         log.info("Local demo data ready: {} places, {} flights, {} visits, {} road trips", places.size, flightCount, visitCount, tripCount)
@@ -186,6 +188,23 @@ class LocalDemoDataSeeder(
         }
     }
 
+    private fun demoFlightId(flight: DemoFlight): UUID =
+        UUID.nameUUIDFromBytes("LOCAL_DEMO:FLIGHT:${flight.date}:${flight.origin}:${flight.destination}".toByteArray())
+
+    // Only enrich the named local fixtures. Never replace a recorded type or touch a removed flight.
+    private fun seedAircraftTypes(fixtures: List<DemoFlight>) {
+        fixtures.forEach { flight ->
+            val type = flight.aircraftType ?: return@forEach
+            jdbc.update(
+                """UPDATE flight_activity f SET aircraft_type_code = ?
+                   WHERE f.user_id = ? AND f.provider_code = ? AND f.provider_candidate_id = ?
+                     AND f.aircraft_type_code IS NULL AND f.flight_status = 'COMPLETED'
+                     AND EXISTS (SELECT 1 FROM activity a WHERE a.id = f.activity_id AND a.deleted_at IS NULL)""",
+                type, userId, ManualFlightService.PROVIDER_CODE, demoFlightId(flight).toString()
+            )
+        }
+    }
+
     private fun seedFlights(places: List<DemoPlace>, demoFlights: List<DemoFlight>): Int {
         val byIata = places.filter { it.iata != null }.associateBy { it.iata!! } + fixtureAirports
         val today = LocalDate.now(clock)
@@ -203,7 +222,7 @@ class LocalDemoDataSeeder(
                 val result = flights.create(
                     userId,
                     ManualFlightCommand(
-                        UUID.nameUUIDFromBytes("LOCAL_DEMO:FLIGHT:${flight.date}:${flight.origin}:${flight.destination}".toByteArray()),
+                        demoFlightId(flight),
                         flight.flightNumber, flight.origin, flight.destination,
                         ManualFlightMoment(departure.toString().take(16)), ManualFlightMoment(arrival.toString().take(16)), status
                     )

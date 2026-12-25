@@ -183,7 +183,7 @@ class AbuseLimitFilterRateLimitTest {
             authSessions = AbuseLimitProperties.IpBucketLimits(capacity = 2, refillPerMinute = 2),
             publicSnapshots = AbuseLimitProperties.IpBucketLimits(capacity = 2, refillPerMinute = 2),
             trustedProxies = listOf("::1"),
-            hashKey = "synth-filter-test-key",
+            hashKey = "synthetic-filter-test-key-not-a-real-secret",
         )
         val filter = AbuseLimitFilter(properties, rejectingLimiter, problems, objectMapper)
 

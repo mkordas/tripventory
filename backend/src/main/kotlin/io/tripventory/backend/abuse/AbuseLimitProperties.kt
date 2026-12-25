@@ -12,7 +12,7 @@ data class AbuseLimitProperties(
     val trustedProxies: List<String> = emptyList(),
     /** Maximum active per-IP buckets stored per scope before unseen clients share the scope's overflow bucket. */
     val maxBucketsPerScope: Int = 10_000,
-    /** Optional deployment-wide HMAC-SHA256 secret used to key persisted client identity hashes; never logged. */
+    /** Deployment-wide HMAC-SHA256 secret required for per-client buckets; blank uses one conservative scope bucket. */
     val hashKey: String = "",
 ) {
     data class AiParseLimits(
@@ -37,6 +37,7 @@ data class AbuseLimitProperties(
     init {
         require(aiParse.perUserDaily in 1..100_000) { "Per-user daily AI parse quota must be between 1 and 100_000" }
         require(aiParse.globalDaily in 0..10_000_000) { "Global daily AI parse cap must be between 0 and 10_000_000" }
+        require(hashKey.isBlank() || hashKey.encodeToByteArray().size >= 32) { "Abuse limit HMAC key requires at least 32 bytes" }
         require(maxBucketsPerScope in 1..1_000_000) { "Max IP buckets per scope must be between 1 and 1_000_000" }
     }
 
