@@ -344,6 +344,53 @@ def pr_snapshot(repo, pr, head):
 BUNDLE_ARTIFACTS = {"web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"}
 
 
+def matching_ci_run(run, repo, pr, head):
+    return (type(run.get("id")) is int and run["id"] > 0
+            and type(run.get("run_attempt")) is int and run["run_attempt"] > 0
+            and run.get("head_sha") == head and run.get("event") == "pull_request"
+            and (run.get("path") or "").split("@", 1)[0] == ".github/workflows/ci.yml"
+            and (run.get("repository") or {}).get("full_name") == repo
+            and (run.get("head_repository") or {}).get("full_name") == repo
+            and any(p.get("number") == pr for p in run.get("pull_requests", [])))
+
+
+def bundle_identity(probe, repo, run, attempt):
+    """Only a successful exact-attempt producer can authorize its immutable artifacts."""
+    jobs = probe(f"repos/{repo}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
+    if type(jobs.get("total_count")) is not int or jobs["total_count"] != len(jobs["jobs"]):
+        return None
+    producers = [job for job in jobs["jobs"] if job.get("name") == "Build web E2E bundle"]
+    if len(producers) != 1:
+        return None
+    job = producers[0]
+    started, completed = job.get("started_at") or "", job.get("completed_at") or ""
+    timestamp = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"
+    if (type(job.get("id")) is not int or job["id"] <= 0
+            or job.get("run_id") != run or ("run_attempt" in job and job["run_attempt"] != attempt)
+            or job.get("status") != "completed" or job.get("conclusion") != "success"
+            or not re.fullmatch(timestamp, started) or not re.fullmatch(timestamp, completed)
+            or started > completed):
+        return None
+    listing = probe(f"repos/{repo}/actions/runs/{run}/artifacts?per_page=100")
+    if type(listing.get("total_count")) is not int or listing["total_count"] != len(listing["artifacts"]):
+        return None
+    artifacts = {}
+    for artifact in listing["artifacts"]:
+        name = artifact.get("name")
+        if name not in BUNDLE_ARTIFACTS:
+            continue
+        created = artifact.get("created_at") or ""
+        if (name in artifacts or artifact.get("expired") is not False
+                or type(artifact.get("id")) is not int or artifact["id"] <= 0
+                or type(artifact.get("size_in_bytes")) is not int or artifact["size_in_bytes"] <= 0
+                or not re.fullmatch(timestamp, created) or not started <= created <= completed):
+            return None
+        artifacts[name] = artifact["id"]
+    if set(artifacts) != BUNDLE_ARTIFACTS or len(set(artifacts.values())) != len(artifacts):
+        return None
+    return {"job": job["id"], "artifacts": artifacts}
+
+
 def ready_merge(repo, pr, head, snapshot):
     """One bounded, opportunistic lookup. Never poll for mergeability or a build."""
     revision = snapshot.get("merge_commit_sha") or ""
@@ -362,26 +409,22 @@ def ready_merge(repo, pr, head, snapshot):
         base_data = probe(f"repos/{repo}/git/ref/heads/{quote(base_ref, safe='')}")
         base = base_data["object"]["sha"]
         if (base_data["ref"] != "refs/heads/" + base_ref or base_data["object"]["type"] != "commit"
-                or not re.fullmatch(r"[0-9a-f]{40}", base) or snapshot["base"]["sha"] != base):
+                or not re.fullmatch(r"[0-9a-f]{40}", base)):
             return None
         commit = probe(f"repos/{repo}/git/commits/{revision}")
         if commit["sha"] != revision or [p["sha"] for p in commit["parents"]] != [base, head]:
             return None
         runs = probe(f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={head}&per_page=3")
         for run in runs["workflow_runs"][:3]:
-            run_id = run["id"]
-            if (type(run_id) is not int or run_id <= 0 or run.get("head_sha") != head
-                    or run.get("event") != "pull_request"
-                    or not any(p.get("number") == pr and (p.get("base") or {}).get("sha") == base
-                               for p in run.get("pull_requests", []))):
+            # PR and run payload base SHAs can lag behind the tested synthetic
+            # merge. The live base and immutable ordered parents are authoritative.
+            if not matching_ci_run(run, repo, pr, head):
                 continue
-            listing = probe(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")
-            ready = {a["name"] for a in listing["artifacts"] if a.get("expired") is False
-                     and isinstance(a.get("size_in_bytes"), int) and a["size_in_bytes"] > 0}
-            if BUNDLE_ARTIFACTS <= ready:
-                # The renderer still verifies the revision manifest before using any bundle.
-                return {"revision": revision, "base": base, "run": run_id}
-    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+            run_id, attempt = run["id"], run["run_attempt"]
+            identity = bundle_identity(probe, repo, run_id, attempt)
+            if identity is not None:
+                return {"revision": revision, "base": base, "run": run_id, "attempt": attempt, **identity}
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError) as error:
         print(f"Optional merge cache unavailable; using HEAD: {error}", file=sys.stderr)
     return None
 
@@ -460,9 +503,28 @@ def selected_source(plan, mode):
         raise ValueError("Merge source was not authorized by the trusted request.")
     candidate = plan["merge"]
     if (not all(re.fullmatch(r"[0-9a-f]{40}", candidate[k]) for k in ("revision", "base"))
-            or candidate["revision"] == plan["head"] or type(candidate["run"]) is not int or candidate["run"] <= 0):
+            or candidate["revision"] == plan["head"] or type(candidate["run"]) is not int or candidate["run"] <= 0
+            or type(candidate.get("attempt")) is not int or candidate["attempt"] <= 0
+            or type(candidate.get("job")) is not int or candidate["job"] <= 0
+            or not isinstance(candidate.get("artifacts"), dict) or set(candidate["artifacts"]) != BUNDLE_ARTIFACTS
+            or any(type(a) is not int or a <= 0 for a in candidate["artifacts"].values())
+            or len(set(candidate["artifacts"].values())) != len(BUNDLE_ARTIFACTS)):
         raise ValueError("Invalid trusted merge source.")
     return candidate
+
+
+def verify_merge_bundle(repo, pr, head, run, revision, directory, digest):
+    plan = read_plan(directory, digest)
+    candidate = selected_source(plan, "merge")
+    if (plan["pr"], plan["head"], plan["revision"], candidate["run"], candidate["revision"]) != (pr, head, head, run, revision):
+        raise ValueError("Bundle does not match the trusted plan.")
+    def probe(endpoint):
+        return gh(endpoint, timeout=15)
+    metadata = probe(f"repos/{repo}/actions/runs/{run}")
+    if not matching_ci_run(metadata, repo, pr, head) or (metadata["id"], metadata["run_attempt"]) != (run, candidate["attempt"]):
+        raise ValueError("Reserved CI run/attempt changed; falling back to HEAD.")
+    if bundle_identity(probe, repo, run, candidate["attempt"]) != {key: candidate[key] for key in ("job", "artifacts")}:
+        raise ValueError("Reserved CI producer/artifacts changed; falling back to HEAD.")
 
 
 def check_head_plan(repo, pr, head, directory, digest, mode="head", metadata_only=False):
@@ -802,6 +864,14 @@ def main():
     cmd.add_argument("--digest", required=True)
     cmd.add_argument("--run", required=True)
     cmd.add_argument("command", nargs=argparse.REMAINDER)
+    cmd = sub.add_parser("verify-merge-bundle")
+    cmd.add_argument("--repo", required=True)
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--run", required=True, type=int)
+    cmd.add_argument("--revision", required=True)
+    cmd.add_argument("--dir", required=True, type=Path)
+    cmd.add_argument("--digest", required=True)
     cmd = sub.add_parser("verify-captures")
     cmd.add_argument("--dir", required=True, type=Path)
     cmd.add_argument("--digest", required=True)
@@ -855,6 +925,8 @@ def main():
     elif args.action == "run-current":
         command = args.command[1:] if args.command[:1] == ["--"] else args.command
         return run_current(args.repo, args.pr, args.head, args.dir, args.digest, args.run, command)
+    elif args.action == "verify-merge-bundle":
+        verify_merge_bundle(args.repo, args.pr, args.head, args.run, args.revision, args.dir, args.digest)
     elif args.action == "verify-captures":
         validate_files(args.dir, read_plan(args.dir, args.digest))
     else:
