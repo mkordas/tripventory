@@ -40,7 +40,9 @@ Draw the 24 dp subject first with accent enabled and detail hidden. Compare it w
 
 ## Compare at size
 
-These [study sheets](../docs/explore-art/golden-drafts/README.md) illustrate decisions to test. They carry no production approval.
+Use the [cloud renderer](../docs/explore-art/GOLDEN_SET_EXECUTION.md#execution-order) on the exact revision under review. Compare both surfaces at all three sizes. Judge Iguazú by its curved stepped drops and Victoria by its long lip above a narrow gorge. Reject identical vertical strips or mist that erases the lip. For Škocjan, preserve the bridge against an irregular vault even in ghost.
+
+The [historical studies](../docs/explore-art/golden-drafts/README.md) below illustrate earlier choices only. They predate the revisions and carry no production approval.
 
 | Look at | Do | Avoid |
 | --- | --- | --- |
