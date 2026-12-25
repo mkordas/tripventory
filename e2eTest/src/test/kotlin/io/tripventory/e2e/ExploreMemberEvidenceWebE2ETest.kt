@@ -117,13 +117,16 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.url().endsWith("#/explore/collections") }
             val restoredSheet = page.locator("#evidence-sheet")
             restoredSheet.waitFor()
+            val restoredOpenSource = page.locator("#evidence-open-source")
+            restoredOpenSource.waitFor()
             assertThat(restoredSheet).containsText(firstSightName)
+            restoredOpenSource.scrollComposeIntoView()
             captureResponsiveEvidence(
                 "explore-evidence-return-wide",
                 "explore-evidence-return-phone",
                 restoredSheet,
                 phoneBottomInset = 112.0,
-                phoneFrame = page.locator("#evidence-open-source"),
+                phoneFrame = restoredOpenSource,
             )
             page.locator("#evidence-sheet-close").clickComposeInMainList()
 
