@@ -126,8 +126,16 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     "$lc"-*) ;;
     *) branch="$lc-$branch" ;;
   esac
-  if [ "$#" = 2 ] && printf '%s\n' "$ticket_spec" | grep -Fq -- "- **Resume merged claim:** \`$branch\` @ "; then
-    branch="$branch-resume-${claim_base:0:8}"
+  # Only an admitted continuation may use a new name. Never move or delete
+  # an earlier worktree. Remote ownership is still checked before and after push.
+  if [ "$#" = 2 ] && [ -f "$base_docs/docs/implementation/status/$tid.md" ]; then
+    stem="$branch-resume-${claim_base:0:8}"
+    branch="$stem"
+    index=1
+    while git show-ref --verify --quiet "refs/heads/$branch"; do
+      index=$((index + 1))
+      branch="$stem-$index"
+    done
   fi
   git check-ref-format --branch "$branch" >/dev/null
   if claim_transport ls-remote --exit-code --heads origin "refs/heads/$branch"; then
@@ -143,6 +151,10 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
       exit 2
     fi
   else
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      echo "Local branch $branch exists; preserving the existing worktree." >&2
+      exit 4
+    fi
     git switch --quiet -c "$branch" "$claim_base"
   fi
   mkdir -p "$STATUS_DIR"
@@ -1050,24 +1062,33 @@ def status_problems(text, ticket_id):
             problems.append(f"line {number}: PENDING without a named external dependency")
     return problems
 
+# A status override returning a ticket to the queue needs a reviewed gap.
+# Ordinary backlog-only PLANNED tickets have never been claimed.
+remaining_acceptance = {}
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
     if not os.path.isfile(p):
         return None
     with open(p, encoding="utf-8") as f:
-        for ln in f:
-            m = re.match(r"^\*\*Status:\*\*\s*(.+)$", ln.strip())
-            if m:
-                raw = m.group(1).strip()
-                head = re.split(r"\s*\(", raw, maxsplit=1)[0].strip()
-                return head or raw
-    return None
+        text = f.read()
+    statuses = re.findall(r"^\*\*Status:\*\*[ \t]*([^\n]+)", text, re.M)
+    if len(statuses) != 1:
+        return "INVALID"
+    head = statuses[0].split("(", 1)[0].strip()
+    if head == "PLANNED":
+        gaps = re.findall(r"^\*\*Remaining acceptance:\*\* #([1-9][0-9]*) @ ([0-9a-f]{40}) — (\S[^\n]*)$", text, re.M)
+        if len(gaps) == 1:
+            remaining_acceptance[tid] = gaps[0]
+    return head or "INVALID"
 
+unreviewed = set()
 for it in items:
     override = status_from_file(it["id"])
     if override:
         it["status"] = override
         it["status_override"] = override
+        if override == "PLANNED" and it["id"] not in remaining_acceptance:
+            unreviewed.add(it["id"])
 
 by_id = {it["id"]: it for it in items}
 focus_lines = [line for line in lines if line.lstrip().startswith("<!-- active-sprint-next:")]
@@ -1239,7 +1260,7 @@ def ready_items(tier=""):
     for it in items:
         if it["status"] != "PLANNED":
             continue
-        if it["id"] in claimed_ids or it["id"] in merged_branches or it["id"] in closed_branches:
+        if it["id"] in unreviewed or it["id"] in claimed_ids or it["id"] in merged_branches or it["id"] in closed_branches:
             continue
         if not all(is_implemented(d) for d in it["depends"]):
             continue
@@ -1332,6 +1353,8 @@ def explain_tier(tier, output=sys.stderr, compact=False):
         reasons = []
         if it["status"] != "PLANNED":
             reasons.append(f"backlog state {it['status']} (not automatically selectable)")
+        if tid in unreviewed:
+            reasons.append("review prior acceptance before dispatch; missing PR, head or remaining scope")
         if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET"):
             reasons.append("local owner lock unavailable in this invocation")
         if tid in claimed_ids:
@@ -1481,6 +1504,8 @@ def doctor():
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
         return 2
+    if unreviewed - claimed_ids:
+        print("warning missing reviewed acceptance: " + ",".join(sorted(unreviewed - claimed_ids)), file=sys.stderr)
     if "--summary-only" in args[1:]:
         print(f"Backlog validation PASS ({len(items)} tickets); branch-only reservations={len(branch_only - pr_claims)}; reconciled={len(stale_branches)}.")
         return 0
@@ -1556,6 +1581,9 @@ def print_item(it):
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
         if it["status_override"] == "PLANNED":
+            if it["id"] in remaining_acceptance:
+                pr, sha, gap = remaining_acceptance[it["id"]]
+                print(f"Remaining acceptance after #{pr} @ {sha}: {gap}")
             print(f"*(Resume: read docs/implementation/status/{it['id']}.md for previous evidence before changing code; "
                   "after claim follow its immutable previous-status link. Verify existing acceptance evidence first; "
                   "do not reimplement delivered work.)*")

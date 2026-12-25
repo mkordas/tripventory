@@ -22,7 +22,7 @@ git config user.email "claim-test@example.invalid"
 git config commit.gpgsign false
 mkdir -p scripts docs/implementation/status "$tmp/bin"
 cp "$root/scripts/backlog-item.sh" "$root/scripts/next-packet.py" scripts/
-printf '**Status:** PLANNED\n' >docs/implementation/status/TV-900.md
+printf '**Status:** PLANNED\n**Remaining acceptance:** #81 @ %040d — Exercise the claim fixture.\n' 1 >docs/implementation/status/TV-900.md
 cat >docs/implementation/NEXT_BACKLOG.md <<'EOF'
 ### TV-900 - Claim integration
 **PLANNED** · Med · S · Lanes: test/claim
