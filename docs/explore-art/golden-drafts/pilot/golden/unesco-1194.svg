@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="olive,forest">
+  <g id="backdrop">
+    <path class="t-light" d="M6 56L14 38 32 24 49 33 67 18 89 42V69H6Z"/>
+    <path class="t-foliage" d="M8 57Q31 26 53 40Q69 24 88 38V64H8Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-ink" d="M5 49Q32 17 58 31Q73 39 90 39V71Q72 90 43 80Q23 70 5 75Z"/>
+    <path class="t-a1" d="M5 48Q31 20 57 34Q70 42 90 39V45Q68 52 48 41Q31 33 5 54Z"/>
+    <path class="t-shade" d="M5 61Q33 40 47 50Q66 61 90 49V56Q61 71 42 56Q30 49 5 66Z"/>
+    <path class="t-a2" d="M5 69Q23 57 39 62Q61 77 90 60V69Q65 86 38 70Q25 65 5 75Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M7 79Q18 71 31 76Q50 84 61 84Q39 85 28 80Q20 76 7 79Z"/>
+    <path class="t-mid" d="M30 26Q47 21 67 32L87 42Q69 37 59 32Q46 25 30 26Z"/>
+    <path class="t-paper" d="M72 42Q63 46 58 47L53 52 44 54 40 61 28 65 23 73 25 65 37 59 42 52 51 50 56 45Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M9 49Q20 21 44 29L32 32 21 38ZM11 76Q21 69 37 74Q57 84 78 80Q59 88 34 78Q25 75 11 76Z"/>
+  </g>
+</svg>

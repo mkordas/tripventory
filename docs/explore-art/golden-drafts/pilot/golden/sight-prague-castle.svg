@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="terracotta,copper">
+  <g id="backdrop">
+    <path class="t-light" d="M5 68Q22 51 35 64L69 51 91 56V78H5Z"/>
+    <path class="t-mid" d="M6 85Q38 79 89 83L68 87H19Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M6 67L90 58V77L66 82 44 78 7 81Z"/>
+    <path class="t-ink" d="M6 55L24 53 25 36 29 11 33 37 36 34 40 8 44 37 49 31 61 38 62 27 66 16 71 28 72 47 90 46V66L6 73Z"/>
+    <path class="t-shade" d="M44 41L50 34 62 41V53L44 55ZM65 31H71V52H65Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-light" d="M6 73L77 66 65 72 31 77 7 77ZM12 78L23 73 30 77 18 81ZM57 74L72 69 88 71 76 75Z"/>
+    <path class="t-paper" d="M10 60L86 53V56L10 63Z"/>
+    <path class="t-mid" d="M28 34L29 21 31 34ZM39 30L40 17 42 30ZM25 51V40L28 36V51ZM37 49V38L40 34V49Z"/>
+    <path class="t-paper" d="M12 66v-4h3v4ZM19 66v-4h3v4ZM26 65v-4h3v4ZM33 65v-4h3v4ZM40 64v-4h3v4ZM47 64v-4h3v4ZM54 63v-4h3v4ZM61 62v-4h3v4ZM68 62v-4h3v4ZM75 61v-4h3v4ZM82 61v-4h3v4Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-a1" d="M5 56L10 50 46 48 51 44 86 41 91 48 50 51 44 55Z"/>
+    <path class="t-a2" d="M60 29Q62 24 65 23L66 13 68 23Q73 25 73 29Z"/>
+  </g>
+</svg>

@@ -422,6 +422,18 @@ jobs:
           path: build/place-art/review/pilot.png
           if-no-files-found: error
           retention-days: 14
+      - name: Render golden drafts outside the production registry
+        id: golden-drafts
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'pilot') && hashFiles('docs/explore-art/golden-drafts/pilot/golden/*.svg') != '' }}
+        run: |
+          bash scripts/place-art.sh sheet --shard pilot --art-root docs/explore-art/golden-drafts --out build/place-art/review/golden-drafts.png
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() && steps.golden-drafts.outcome == 'success' }}
+        with:
+          name: golden-draft-contact-sheet
+          path: build/place-art/review/golden-drafts.png
+          if-no-files-found: error
+          retention-days: 14
       - name: Render owner-approved production pack
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: bash scripts/place-art.sh sheet --shard production --out build/place-art/review/production.png
