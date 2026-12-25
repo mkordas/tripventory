@@ -84,7 +84,8 @@ EXTRA_EMERGENCY_EVIDENCE: dict[str, tuple[str, str, str, str, str]] = {
     'GMB': ('', '117', '116', '118', 'https://www.smartraveller.gov.au/destinations/africa/gambia'),
     'GNB': ('112', '117', '119', '118', 'https://travel.gc.ca/destinations/guinea-bissau'),
     'GNQ': ('112', '113', '115', '112', 'https://travel.state.gov/en/international-travel/travel-advisories/equatorial-guinea.html'),
-    'GRD': ('', '911', '434', '911', 'https://www.gov.uk/foreign-travel-advice/grenada/getting-help'),
+    # Ambulance dispatch numbers are hospital-specific (434 St George's, 724 Grenville, 774 Carriacou).
+    'GRD': ('', '911', '', '911', 'https://www.gov.uk/foreign-travel-advice/grenada/getting-help'),
     'GRL': ('112', '', '', '', 'https://odyseusz.gov.pl/GL'),
     'GTM': ('', '110', '123', '122', 'https://www.smartraveller.gov.au/destinations/americas/guatemala'),
     'GUERNSEY_ISLAND': ('999', '', '', '', 'https://www.gov.gg/ambulance'),

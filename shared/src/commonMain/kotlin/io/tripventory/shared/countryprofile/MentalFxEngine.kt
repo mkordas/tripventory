@@ -189,35 +189,60 @@ object MentalFxEngine {
         if (!result.isFinite()) return null
         val decimals = SupportedFiatCurrencies.decimalsOf(targetCurrency)
         val scale = 10.0.pow(decimals)
-        return round(result * scale) / scale
+        val scaled = result * scale
+        // The localized formatter uses a scaled Long. Avoid displaying a saturated
+        // (or infinite) estimate for pasted amounts outside that representation.
+        if (!scaled.isFinite() || scaled >= Long.MAX_VALUE.toDouble()) return null
+        return round(scaled) / scale
     }
 
-    /** Parses user-entered amount tolerating spaces, narrow spaces, and locale `,`/`.` separators. */
-    fun parseLocalizedAmount(raw: String): Double? {
-        val cleaned = raw.trim()
-            .replace("\u00A0", "")
-            .replace("\u202F", "")
-            .replace(" ", "")
-        if (cleaned.isEmpty()) return null
-        val lastComma = cleaned.lastIndexOf(',')
-        val lastDot = cleaned.lastIndexOf('.')
-        val normalized = when {
-            lastComma >= 0 && lastDot >= 0 -> {
-                if (lastComma > lastDot) {
-                    cleaned.replace(".", "").replace(',', '.')
-                } else {
-                    cleaned.replace(",", "")
+    /**
+     * Accept plain amounts and correctly grouped decimal forms, including pasted prices.
+     * With only one punctuation separator, resolve a three-digit tail using the UI locale.
+     * Without a locale, ambiguous single separators are rejected rather than guessing 1,000×.
+     */
+    fun parseLocalizedAmount(raw: String, decimalSeparator: Char? = null): Double? {
+        require(decimalSeparator == null || decimalSeparator == '.' || decimalSeparator == ',')
+        val text = raw.trim().replace('\u00A0', ' ').replace('\u202F', ' ')
+        if (text.isEmpty() || text.any { it !in '0'..'9' && it != ' ' && it != '.' && it != ',' }) return null
+
+        fun integerPart(value: String): String? {
+            if (value.isNotEmpty() && value.all { it in '0'..'9' }) return value
+            val separators = value.filter { it !in '0'..'9' }.toSet()
+            if (separators.size != 1) return null
+            val groups = value.split(separators.single())
+            if (groups.first().length !in 1..3 || groups.first().startsWith('0') || groups.any { it.isEmpty() || it.any { digit -> digit !in '0'..'9' } }) return null
+            if (groups.drop(1).any { it.length != 3 }) return null
+            return groups.joinToString("")
+        }
+
+        val punctuation = text.filter { it == '.' || it == ',' }
+        val decimal = when {
+            punctuation.isEmpty() -> null
+            punctuation.toSet().size == 2 -> punctuation.last()
+            punctuation.length > 1 -> punctuation.first().takeIf { it == decimalSeparator }
+            else -> {
+                val separator = punctuation.single()
+                val integer = text.substringBefore(separator)
+                val fraction = text.substringAfter(separator)
+                val couldBeGrouping = integer.length in 1..3 && integer.all { it in '0'..'9' } &&
+                    fraction.length == 3 && fraction.all { it in '0'..'9' }
+                when {
+                    !couldBeGrouping -> separator
+                    decimalSeparator == null -> return null
+                    decimalSeparator == separator -> separator
+                    else -> null
                 }
             }
-            lastComma >= 0 -> {
-                val afterComma = cleaned.length - lastComma - 1
-                if (cleaned.count { it == ',' } > 1 || (afterComma == 3 && cleaned.substring(0, lastComma).length in 1..3)) {
-                    cleaned.replace(",", "")
-                } else {
-                    cleaned.replace(',', '.')
-                }
-            }
-            else -> cleaned
+        }
+        val normalized = if (decimal == null) {
+            integerPart(text) ?: return null
+        } else {
+            if (text.count { it == decimal } != 1) return null
+            val left = integerPart(text.substringBefore(decimal)) ?: return null
+            val right = text.substringAfter(decimal)
+            if (right.isEmpty() || right.any { it !in '0'..'9' }) return null
+            "$left.$right"
         }
         return normalized.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
     }

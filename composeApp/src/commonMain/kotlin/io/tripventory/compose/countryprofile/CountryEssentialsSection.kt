@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -230,6 +232,7 @@ internal fun CountryEssentialsSection(
                             entryRule.provenance?.reviewedAt?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
                             val entryDetail = when (entryRule.caveatKey) {
                                 "BANGLADESH_DAC" -> "cp.entry.detail.bgd"
+                                "ANGOLA_ANNUAL" -> "cp.entry.detail.ago"
                                 "CHINA_ORDINARY" -> "cp.entry.detail.chn"
                                 "UGANDA_SINGLE" -> "cp.entry.detail.uga"
                                 "RWANDA_SINGLE" -> "cp.entry.detail.rwa"
@@ -537,7 +540,16 @@ internal fun FxPocketCard(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().clickable { onToggleExpand() }.testTag("cp-fx-card"),
+        modifier = Modifier.fillMaxWidth().clickable(
+            enabled = hint?.rate != null,
+            role = Role.Button,
+            onClickLabel = strings.text(if (expanded) "cp.fx.close" else "cp.fx.open"),
+            onClick = onToggleExpand,
+        ).semantics {
+            if (hint?.rate != null) {
+                stateDescription = strings.text(if (expanded) "experience.expanded" else "experience.collapsed")
+            }
+        }.testTag("cp-fx-card"),
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
@@ -575,8 +587,12 @@ internal fun FxPocketCard(
                         else -> strings.text("cp.fx.remember")
                     }
                     Column(Modifier.weight(1.25f), horizontalAlignment = Alignment.End) {
-                        Text(instruction, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End,
-                            fontWeight = FontWeight.Bold, modifier = Modifier.testTag("cp-fx-rule"))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(instruction, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.End,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false).testTag("cp-fx-rule"))
+                            Text(if (expanded) "⌃" else "⌄", style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (example != null && hint.exampleHomeApprox != null) {
                             Text("${strings.integer(example)} $localCode ≈ ${number(checkNotNull(hint.exampleHomeApprox))} $homeCode",
                                 textAlign = TextAlign.End, style = MaterialTheme.typography.labelMedium,
@@ -594,7 +610,9 @@ internal fun FxPocketCard(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("cp-fx-input"),
                 )
-                val parsed = MentalFxEngine.parseLocalizedAmount(inputText)
+                val parsed = MentalFxEngine.parseLocalizedAmount(
+                    inputText, decimalSeparator = if (strings.language.code == "en") '.' else ',',
+                )
                 val converted = parsed?.let { MentalFxEngine.convert(it, checkNotNull(hint.rate), homeCode) }
                 Text(
                     text = if (converted != null) "≈ ${strings.decimal(converted, SupportedFiatCurrencies.decimalsOf(homeCode))} $homeCode" else "—",
@@ -668,6 +686,7 @@ private fun entryCaveat(key: String, strings: io.tripventory.compose.UiStrings):
         "NEW_ZEALAND_CRUISE" -> strings.text("cp.entry.caveat.nz")
         "MONTENEGRO_ID" -> strings.text("cp.entry.caveat.montenegro")
         "NAMIBIA_ANNUAL" -> strings.text("cp.entry.caveat.namibia")
+        "ANGOLA_ANNUAL" -> strings.text("cp.entry.caveat.angola")
         "TURKEY_VALIDITY" -> strings.text("cp.entry.caveat.turkey")
         "SERBIA_VALIDITY" -> strings.text("cp.entry.caveat.serbia")
         "BANGLADESH_DAC" -> strings.text("cp.entry.caveat.bgd")

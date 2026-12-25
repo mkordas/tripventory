@@ -2,7 +2,7 @@ map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_acc
 ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ABW	PL	PASSPORT_VISA_FREE	false	true					30			https://www.aruba.com/us/plan-your-visit/getting-to-aruba/immigration-regulations	2026-12-24				2027-01-23		VERIFIED
 AFG	PL	EMBASSY_VISA_REQUIRED	false	true								https://odyseusz.gov.pl/AF	2026-12-24				2027-01-23		VERIFIED
-AGO	PL	PASSPORT_VISA_FREE	false	true		6	from entry		30			https://odyseusz.gov.pl/AO	2026-12-24				2027-01-23		VERIFIED
+AGO	PL	PASSPORT_VISA_FREE	false	true		6	at entry		30			https://governo.gov.ao/noticias/1046/governo/decreto-presidencial/angola-isenta-cidadaos-de-98-paises-de-vistos-de-turismo	2026-12-24			ANGOLA_ANNUAL	2027-01-23		VERIFIED
 AIA	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/AI	2026-12-24				2027-01-23		VERIFIED
 ALA	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/AX	2026-12-24	3			2027-01-23		VERIFIED
 ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED

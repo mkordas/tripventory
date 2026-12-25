@@ -157,6 +157,10 @@ VERIFIED_NON_EU_ENTRY = {
             "https://odyseusz.gov.pl/GY"),
     "BRA": ("PASSPORT_VISA_FREE", 90, 0, "valid for duration of stay",
             "https://odyseusz.gov.pl/BR"),
+    # Angolan Presidential Decree 189/23 expressly covers Poland: 30 days per entry,
+    # 90 per year. The caveat retains the strict passport >6 months condition.
+    "AGO": ("PASSPORT_VISA_FREE", 30, 6, "at entry",
+            "https://governo.gov.ao/noticias/1046/governo/decreto-presidencial/angola-isenta-cidadaos-de-98-paises-de-vistos-de-turismo"),
     # Polish embassy and UAE MoFA agree on visa exemption, 90 days in 180.
     "ARE": ("PASSPORT_VISA_FREE", 90, 6, "at entry",
             "https://www.gov.pl/web/zea/praca-i-pobyt"),
@@ -171,7 +175,7 @@ ENTRY_ID_MAX_DAYS = {"MNE": 30}
 # These scopes are localized in the client; the official link retains the full rule.
 ENTRY_CAVEATS = {
     "CAN": "CANADA_TRANSPORT", "NZL": "NEW_ZEALAND_CRUISE",
-    "MNE": "MONTENEGRO_ID", "NAM": "NAMIBIA_ANNUAL",
+    "MNE": "MONTENEGRO_ID", "NAM": "NAMIBIA_ANNUAL", "AGO": "ANGOLA_ANNUAL",
     "TUR": "TURKEY_VALIDITY", "SRB": "SERBIA_VALIDITY",
     "BGD": "BANGLADESH_DAC", "CHN": "CHINA_ORDINARY", "UGA": "UGANDA_SINGLE",
     "RWA": "RWANDA_SINGLE", "SGP": "SINGAPORE_PASS", "GEO": "GEORGIA_INSURANCE",
@@ -794,9 +798,9 @@ def main() -> None:
         "## Entry and drinking-water evidence limits",
         "",
         "Jan Mayen requires advance island-specific permission: official access is restricted during construction through winter 2027/28; no ordinary 90-day visa-free rule. New Caledonia's High Commission confirms EU identity-card/passport eligibility for short stays and separate long-stay rules; no fixed tourism cap is asserted, and carriers/transit may require a passport. Equatorial Guinea and Liberia remain UNKNOWN for Polish passports pending route-specific authority confirmation; British-citizen advice does not establish their entry rule.",
-        "Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.",
+        "Grenada has no single verified national ambulance number; the linked authority gives hospital-specific contacts. Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.",
         "",
-        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted. For the UAE, the Polish embassy and UAE MoFA confirm visa-free tourism for ordinary Polish passport holders for 90 days in 180, six months' passport validity at entry, and the Polish embassy explicitly rejects temporary passports for entry.",
+        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, Angola permits 30 days per entry within 90 days per year with passport validity exceeding six months and an international vaccination certificate if required, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted. For the UAE, the Polish embassy and UAE MoFA confirm visa-free tourism for ordinary Polish passport holders for 90 days in 180, six months' passport validity at entry, and the Polish embassy explicitly rejects temporary passports for entry.",
         "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",
         "Power: Fiji utility official household socket standard (AS/NZS 3112, 240 V) and EFL nominal system frequency (50 Hz; https://efl.com.fj/wp-content/uploads/2024/01/MR-42-2024-Tender-Specs.pdf) supersede the generic 220 V travel guide. Japan has 50 and 60 Hz regions. Unverified reference values cannot produce a positive compatibility verdict.",
     ]

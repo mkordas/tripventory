@@ -89,7 +89,7 @@ internal fun CountryProfileScreen(
     val focusManager = LocalFocusManager.current
 
     var profile by remember(countryKey) { mutableStateOf<CountryProfileDto?>(null) }
-    var traveller by remember(api) { mutableStateOf(TravellerSettingsDto()) }
+    var traveller by remember(api, legacyCurrency) { mutableStateOf(TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)) }
     var fxHint by remember(countryKey) { mutableStateOf<MentalFxHint?>(null) }
     var loading by remember(countryKey) { mutableStateOf(true) }
     var errorMsg by remember(countryKey) { mutableStateOf<String?>(null) }
@@ -98,11 +98,11 @@ internal fun CountryProfileScreen(
     }
     var reloadNonce by remember { mutableStateOf(0) }
 
-    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code) {
+    LaunchedEffect(api, countryKey, reloadNonce, strings.language.code, legacyCurrency) {
         loading = true
         errorMsg = null
         fxHint = null
-        traveller = TravellerSettingsDto()
+        traveller = TravellerSettingsDto().migrateLegacyCurrency(legacyCurrency)
         cancellableRunCatching { api.getTravellerSettings() }
             .onSuccess { traveller = (it ?: TravellerSettingsDto()).migrateLegacyCurrency(legacyCurrency) }
         cancellableRunCatching {

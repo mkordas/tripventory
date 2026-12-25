@@ -98,6 +98,24 @@ class MentalFxEngineTest {
         assertEquals(1234.5, MentalFxEngine.parseLocalizedAmount("1,234.50"))
         assertEquals(100000.0, MentalFxEngine.parseLocalizedAmount("100\u00A0000"))
         assertNull(MentalFxEngine.parseLocalizedAmount("abc"))
+        assertEquals(1234.0, MentalFxEngine.parseLocalizedAmount("1.234", ','))
+        assertEquals(1.234, MentalFxEngine.parseLocalizedAmount("1.234", '.'))
+        assertEquals(1234.0, MentalFxEngine.parseLocalizedAmount("1,234", '.'))
+        assertEquals(1.234, MentalFxEngine.parseLocalizedAmount("1,234", ','))
+        assertNull(MentalFxEngine.parseLocalizedAmount("0,123", '.'))
+        assertEquals(0.123, MentalFxEngine.parseLocalizedAmount("0,123", ','))
+        assertEquals(0.123, MentalFxEngine.parseLocalizedAmount("0.123", '.'))
+        assertNull(MentalFxEngine.parseLocalizedAmount("0.123", ','))
+        assertNull(MentalFxEngine.parseLocalizedAmount("0 123", ','))
+        assertEquals(1234567.0, MentalFxEngine.parseLocalizedAmount("1.234.567", ','))
+        assertEquals(1234567.89, MentalFxEngine.parseLocalizedAmount("1.234.567,89", ','))
+        assertEquals(1234567.89, MentalFxEngine.parseLocalizedAmount("1,234,567.89", '.'))
+        assertEquals(1234.5, MentalFxEngine.parseLocalizedAmount("1 234,50", ','))
+        assertNull(MentalFxEngine.parseLocalizedAmount("1.234"))
+        for (malformed in listOf("1,23,4", "1.23.4", "1 23", "1,,234", "1 234 56", "1e10", "-5")) {
+            assertNull(MentalFxEngine.parseLocalizedAmount(malformed, '.'))
+            assertNull(MentalFxEngine.parseLocalizedAmount(malformed, ','))
+        }
     }
 
     @Test
@@ -112,6 +130,8 @@ class MentalFxEngineTest {
             assertEquals(rate, hint.rate)
         }
         assertEquals(9.81, MentalFxEngine.convert(300.0, 0.032686, "PLN"))
+        assertNull(MentalFxEngine.convert(1e20, 1.0, "PLN"))
+        assertNull(MentalFxEngine.convert(Double.MAX_VALUE, 1.0, "PLN"))
         assertEquals(300.0, MentalFxEngine.evaluate("PLN", "XYZ", 301.0).factor)
         assertEquals(4.5, MentalFxEngine.evaluate("EUR", "PLN", 4.4388).factor)
         assertEquals(FxShortcutOp.ANCHOR, MentalFxEngine.evaluate("AAA", "BBB", 1.30).op)

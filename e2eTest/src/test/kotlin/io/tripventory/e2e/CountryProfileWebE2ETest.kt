@@ -70,11 +70,23 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-fx-card")).containsText("Divide by 30")
         assertThat(page.locator("#cp-fx-card")).containsText("300 ISK ≈ 10 PLN")
         captureEvidence("country-profile-landing-phone")
-        page.locator("#cp-fx-card").clickCompose(requireWholeBounds = true)
-        assertThat(page.locator("#cp-fx-card")).containsText("9.81 PLN")
+        val fxToggle = page.locator("#cp-fx-card")
+        assertThat(fxToggle).hasAttribute("role", "button")
+        // Real activation establishes Compose focus; DOM .focus() alone does not.
+        fxToggle.clickCompose(requireWholeBounds = true)
+        assertThat(fxToggle).containsText("9.81 PLN")
+        page.locator("#cp-fx-card").scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-currency-phone")
+        page.keyboard().press("Space")
+        assertThat(page.locator("#cp-fx-input")).hasCount(0)
+        page.keyboard().press("Enter")
+        assertThat(page.locator("#cp-fx-input")).isVisible()
+        assertThat(fxToggle).containsText("9.81 PLN")
         page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0)
         page.locator("#cp-emergency-numbers").clickCompose()
         assertThat(page.locator("#cp-emergency-numbers")).containsText("Official emergency guidance")
+        page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-emergency-phone")
 
     }
 
@@ -120,6 +132,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         save.scrollComposeIntoView(bottomInset = 32.0)
         save.clickCompose()
         assertThat(traveller).containsText("✓ Saved")
+        save.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-settings-saved-phone")
 
         // Citizenship is explicitly selected before testing the conditional rule.
         page.navigate("$webBaseUrl/#/country/BGD")
@@ -147,7 +161,43 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         captureEvidence("country-profile-bgd-entry-phone")
         entry.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
         assertThat(page.locator("#country-entry-caveat")).containsText("Dhaka")
-        assertThat(page.locator("#country-entry-official-source")).isVisible()
+        val source = page.locator("#country-entry-official-source")
+        assertThat(source).isVisible()
+        source.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-bgd-detail-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `offline country arrival preserves the last saved non-PLN home currency`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/settings/personal-fit")
+        val traveller = page.locator("#traveller-settings-section")
+        val currency = page.locator("#ts-field-currency")
+        currency.scrollComposeIntoView(bottomInset = 32.0)
+        currency.clickCompose(requireWholeBounds = true, minimumStableMillis = 250L)
+        val euro = page.locator("#ts-currency-EUR")
+        euro.scrollComposeIntoView(bottomInset = 32.0)
+        euro.clickCompose(requireWholeBounds = true)
+        assertThat(currency).containsText("EUR")
+        val save = page.locator("#ts-save")
+        save.scrollComposeIntoView(bottomInset = 32.0)
+        save.clickCompose()
+        assertThat(traveller).containsText("✓ Saved")
+        assertThat(page.locator("#settings-personal-fit-section")).containsText("Entry budget · EUR")
+
+        // Simulate unavailable authenticated settings and profile without touching
+        // the packaged public arrival resources or persisted local preferences.
+        page.route("**/api/v1/settings/traveller") { route -> route.abort("internetdisconnected") }
+        page.route("**/api/v1/countries/ISL/profile") { route -> route.abort("internetdisconnected") }
+        page.navigate("$webBaseUrl/#/country/ISL/landing")
+        assertThat(page.locator("#cp-landing-view")).containsText("Offline · bundled data")
+        val fx = page.locator("#cp-fx-card")
+        assertThat(fx).containsText("ISK → EUR")
+        assertThat(fx).containsText("Rate unavailable")
+        assertThat(page.locator("#cp-fx-rule")).hasCount(0)
+        fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        captureEvidence("country-profile-offline-currency-phone")
     }
 
     @Test
