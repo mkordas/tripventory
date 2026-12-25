@@ -1,19 +1,14 @@
 package io.tripventory.compose.live
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,7 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -59,8 +54,8 @@ internal data class LiveMomentSnackbarEntry(
 /**
  * In-memory controller for the 30-second live-moment Undo snackbar (TV-1060).
  *
- * Scoped to the active account/route inside `InkInMomentHost`, so Undo is offered for 30 s right after a live capture
- * and calls `DELETE /api/v1/live/moments/{id}` without removing the underlying visit or flight.
+ * Scoped to the active account inside `InkInMomentHost`, so Undo remains available for 30 s even when navigating
+ * within the same account and clears cleanly on sign-out or account switch.
  */
 internal class LiveMomentSnackbarController {
     private var nextSequence by mutableStateOf(0L)
@@ -102,7 +97,6 @@ internal class LiveMomentSnackbarController {
 
 internal val LocalLiveMomentSnackbar = staticCompositionLocalOf<LiveMomentSnackbarController?> { null }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LiveMomentSnackbarOverlay(
     controller: LiveMomentSnackbarController,
@@ -114,6 +108,7 @@ internal fun LiveMomentSnackbarOverlay(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val fontScale = LocalDensity.current.fontScale
     var undoing by androidx.compose.runtime.remember(entry.sequence) { mutableStateOf(false) }
     var undoError by androidx.compose.runtime.remember(entry.sequence) { mutableStateOf<String?>(null) }
 
@@ -128,6 +123,56 @@ internal fun LiveMomentSnackbarOverlay(
         strings.text(UiTextLiveCapture.SHARED_WITH, entry.circleNames.joinToString(", "))
     }
 
+    val messageContent: @Composable (Modifier) -> Unit = { contentModifier ->
+        Row(
+            modifier = contentModifier,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LiveBeaconDot(if (entry.undone) MaterialTheme.colorScheme.primary else TripventorySemanticColors.success)
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag(if (entry.undone) "live-moment-undone" else "live-moment-shared-text"),
+            )
+        }
+    }
+
+    val momentId = entry.momentId
+    val undoAction: (@Composable (Modifier) -> Unit)? = if (!entry.undone && momentId != null) {
+        { buttonModifier ->
+            TextButton(
+                enabled = !undoing,
+                onClick = {
+                    if (undoing) return@TextButton
+                    focus.clearFocus(force = true)
+                    undoing = true
+                    undoError = null
+                    scope.launch {
+                        cancellableRunCatching { api.undoLiveMoment(momentId) }
+                            .onSuccess { controller.markUndone(entry.sequence, entry.undoKind) }
+                            .onFailure {
+                                undoError = strings.text(UiTextLiveCapture.UNDO_FAILED)
+                                undoing = false
+                            }
+                    }
+                },
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                modifier = buttonModifier.heightIn(min = 48.dp).testTag("live-moment-undo"),
+            ) {
+                Text(
+                    text = strings.text(UiTextLiveCapture.UNDO),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    } else null
+
     Popup(
         alignment = Alignment.BottomCenter,
         properties = PopupProperties(focusable = false, dismissOnClickOutside = false),
@@ -141,65 +186,32 @@ internal fun LiveMomentSnackbarOverlay(
                 .semantics { liveRegion = LiveRegionMode.Polite },
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-            shadowElevation = 6.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+            tonalElevation = 4.dp,
+            shadowElevation = 10.dp,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(end = 8.dp),
+                if (fontScale > 1.5f && undoAction != null) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(if (entry.undone) MaterialTheme.colorScheme.primary else TripventorySemanticColors.success),
-                        )
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.testTag(if (entry.undone) "live-moment-undone" else "live-moment-shared-text"),
-                        )
-                    }
-                    val momentId = entry.momentId
-                    if (!entry.undone && momentId != null) {
-                        TextButton(
-                            enabled = !undoing,
-                            onClick = {
-                                if (undoing) return@TextButton
-                                focus.clearFocus(force = true)
-                                undoing = true
-                                undoError = null
-                                scope.launch {
-                                    cancellableRunCatching { api.undoLiveMoment(momentId) }
-                                        .onSuccess { controller.markUndone(entry.sequence, entry.undoKind) }
-                                        .onFailure {
-                                            undoError = strings.text(UiTextLiveCapture.UNDO_FAILED)
-                                            undoing = false
-                                        }
-                                }
-                            },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("live-moment-undo"),
-                        ) {
-                            Text(
-                                text = strings.text(UiTextLiveCapture.UNDO),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                        messageContent(Modifier.fillMaxWidth())
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            undoAction(Modifier)
                         }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        messageContent(Modifier.weight(1f))
+                        undoAction?.invoke(Modifier)
                     }
                 }
                 undoError?.let { err ->

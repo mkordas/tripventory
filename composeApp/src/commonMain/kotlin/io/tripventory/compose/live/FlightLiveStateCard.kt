@@ -1,12 +1,9 @@
 package io.tripventory.compose.live
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,7 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -41,11 +39,14 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.FlightLiveStateRequestDto
+import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.livemoments.LiveConsentKind
 import io.tripventory.shared.livemoments.LiveFlightState
 import io.tripventory.shared.livemoments.LiveFlightWindow
 import io.tripventory.shared.livemoments.LiveFlightWindowInput
@@ -80,11 +81,24 @@ internal fun flightLiveWindowActions(flight: SavedFlightOption, now: Instant): F
     )
 }
 
+/** Active non-expired circles eligible for the currently available live flight actions at [now]. */
+internal fun activeFlightCircles(
+    response: SharingCirclesResponseDto,
+    actions: FlightLiveWindowActions,
+    now: Instant,
+): List<String> {
+    val kinds = buildSet {
+        if (actions.showLanded) add(LiveConsentKind.FLIGHTS)
+        if (actions.showDeparted) add(LiveConsentKind.UPCOMING)
+    }
+    return activeCirclesForKinds(response, kinds, now)
+}
+
 /**
  * Live flight actions (`Departed` and `I've landed`) shown on the user's own flight detail inside the contract windows
  * (TV-1060). Sends zero coordinates and no client-supplied origin.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 internal fun FlightLiveStateCard(
     flight: SavedFlightOption,
@@ -92,17 +106,29 @@ internal fun FlightLiveStateCard(
     strings: UiStrings,
     onFlightUpdated: () -> Unit,
     modifier: Modifier = Modifier,
+    travelApi: TravelDataApi? = null,
 ) {
-    val actions = flightLiveWindowActions(flight, Clock.System.now())
+    val now = Clock.System.now()
+    val actions = flightLiveWindowActions(flight, now)
     if (!actions.visible) return
 
     val snackbar = LocalLiveMomentSnackbar.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val fontScale = LocalDensity.current.fontScale
 
     var busy by remember(flight.id) { mutableStateOf(false) }
     var statusMessage by remember(flight.id) { mutableStateOf<String?>(null) }
     var errorMessage by remember(flight.id) { mutableStateOf<String?>(null) }
+    var circlesResponse by remember(flight.id, travelApi) { mutableStateOf<SharingCirclesResponseDto?>(null) }
+
+    LaunchedEffect(flight.id, travelApi) {
+        if (travelApi != null) {
+            circlesResponse = cancellableRunCatching { travelApi.sharingCircles() }.getOrNull()
+        }
+    }
+
+    val flightCircles = circlesResponse?.let { activeFlightCircles(it, actions, now) }.orEmpty()
 
     fun trigger(state: LiveFlightState) {
         if (busy) return
@@ -137,99 +163,140 @@ internal fun FlightLiveStateCard(
         }
     }
 
+    val departedButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+        FilledTonalButton(
+            enabled = !busy,
+            onClick = { trigger(LiveFlightState.DEPARTED) },
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            modifier = buttonModifier.heightIn(min = 48.dp).testTag("flight-live-departed"),
+        ) {
+            Icon(StatIcons.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = strings.text(UiTextLiveCapture.FLIGHT_DEPARTED),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+
+    val landedButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+        if (flight.status == "PLANNED") {
+            Button(
+                enabled = !busy,
+                onClick = { trigger(LiveFlightState.LANDED) },
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                modifier = buttonModifier.heightIn(min = 48.dp).testTag("flight-live-landed"),
+            ) {
+                Icon(StatIcons.FlightLand, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = strings.text(UiTextLiveCapture.FLIGHT_LANDED),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        } else {
+            FilledTonalButton(
+                enabled = !busy,
+                onClick = { trigger(LiveFlightState.LANDED) },
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                    contentColor = MaterialTheme.colorScheme.primary,
+                ),
+                modifier = buttonModifier.heightIn(min = 48.dp).testTag("flight-live-landed"),
+            ) {
+                Icon(StatIcons.FlightLand, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = strings.text(UiTextLiveCapture.FLIGHT_LANDED),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)),
         modifier = modifier.fillMaxWidth().testTag("flight-live-state-card"),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(TripventorySemanticColors.success),
-                )
-                Text(
-                    text = strings.text(UiTextLiveCapture.FLIGHT_SECTION_TITLE),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (actions.showDeparted) {
-                    FilledTonalButton(
-                        enabled = !busy,
-                        onClick = { trigger(LiveFlightState.DEPARTED) },
-                        shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("flight-live-departed"),
-                    ) {
-                        Icon(StatIcons.FlightTakeoff, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = strings.text(UiTextLiveCapture.FLIGHT_DEPARTED),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LiveBeaconDot(TripventorySemanticColors.success)
+                    Text(
+                        text = strings.text(UiTextLiveCapture.FLIGHT_SECTION_TITLE),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
-                if (actions.showLanded) {
-                    if (flight.status == "PLANNED") {
-                        Button(
-                            enabled = !busy,
-                            onClick = { trigger(LiveFlightState.LANDED) },
-                            shape = RoundedCornerShape(50),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("flight-live-landed"),
+                if (flightCircles.isNotEmpty()) {
+                    Text(
+                        text = strings.text(UiTextLiveCapture.HERE_NOW_CIRCLES, flightCircles.joinToString(", ")),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 22.dp).testTag("flight-live-circles"),
+                    )
+                }
+            }
+
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = maxWidth < 260.dp || fontScale > 1.35f
+                val wideDesktop = maxWidth >= 520.dp && fontScale <= 1.35f
+                if (actions.showDeparted && actions.showLanded) {
+                    if (stacked) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Icon(StatIcons.FlightLand, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = strings.text(UiTextLiveCapture.FLIGHT_LANDED),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            departedButton(Modifier.fillMaxWidth())
+                            landedButton(Modifier.fillMaxWidth())
+                        }
+                    } else if (wideDesktop) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            departedButton(Modifier.widthIn(min = 168.dp))
+                            landedButton(Modifier.widthIn(min = 168.dp))
                         }
                     } else {
-                        FilledTonalButton(
-                            enabled = !busy,
-                            onClick = { trigger(LiveFlightState.LANDED) },
-                            shape = RoundedCornerShape(50),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                                contentColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("flight-live-landed"),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(StatIcons.FlightLand, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = strings.text(UiTextLiveCapture.FLIGHT_LANDED),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            departedButton(Modifier.weight(1f))
+                            landedButton(Modifier.weight(1f))
                         }
                     }
+                } else {
+                    val singleModifier = if (wideDesktop) Modifier.widthIn(min = 180.dp) else Modifier.fillMaxWidth()
+                    if (actions.showDeparted) departedButton(singleModifier)
+                    if (actions.showLanded) landedButton(singleModifier)
                 }
             }
+
             statusMessage?.let { msg ->
                 Text(
                     text = msg,

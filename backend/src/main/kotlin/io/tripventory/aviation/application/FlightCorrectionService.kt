@@ -405,7 +405,10 @@ class FlightCorrectionService(
             observedAt.plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
         } else null
         val arrivalInput = roundedArrival?.let { instant ->
-            val zone = ZoneId.of(requireNotNull(current.scheduledArrivalZone) { "Scheduled arrival zone missing" })
+            val zone = current.scheduledArrivalZone
+                ?.takeIf(String::isNotBlank)
+                ?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+                ?: ZoneOffset.UTC
             val zoned = instant.atZone(zone)
             FlightMomentInput(
                 localDateTime = zoned.toLocalDateTime().toString(),
@@ -445,7 +448,8 @@ class FlightCorrectionService(
                   a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at,
                   f.scheduled_departure_local, f.scheduled_arrival_local,
                   f.actual_departure_local, f.actual_arrival_local,
-                  f.scheduled_arrival_zone, f.actual_arrival_source
+                  COALESCE(NULLIF(f.scheduled_arrival_zone, ''), destination.timezone_id) AS scheduled_arrival_zone,
+                  f.actual_arrival_source
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
              JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id

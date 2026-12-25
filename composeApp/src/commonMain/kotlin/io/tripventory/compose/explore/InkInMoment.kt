@@ -104,7 +104,7 @@ internal fun InkInMomentHost(
     content: @Composable () -> Unit,
 ) {
     val controller = remember(accountNamespace, route) { InkInMomentController() }
-    val liveSnackbar = remember(accountNamespace, route) { io.tripventory.compose.live.LiveMomentSnackbarController() }
+    val liveSnackbar = remember(accountNamespace) { io.tripventory.compose.live.LiveMomentSnackbarController() }
     val dockHeight = remember { mutableIntStateOf(0) }
     CompositionLocalProvider(
         LocalInkInMoment provides controller,

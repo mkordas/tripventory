@@ -188,7 +188,7 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
-                io.tripventory.compose.live.FlightLiveStateCard(flight, api, strings, onFlightLiveUpdated)
+                io.tripventory.compose.live.FlightLiveStateCard(flight, api, strings, onFlightLiveUpdated, travelApi = travelApi)
                 val wide = contentWidth >= 900.dp * scale
                 // Measure the columns directly: weighted FlowRow children can request intrinsics
                 // from nested BoxWithConstraints (SubcomposeLayout does not support intrinsics).

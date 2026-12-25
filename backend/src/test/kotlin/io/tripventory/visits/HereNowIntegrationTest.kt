@@ -376,18 +376,34 @@ class HereNowIntegrationTest {
     }
 
     @Test
-    fun `requests carrying coordinates forged origins or malformed zones are rejected with 400`() {
+    fun `requests carrying coordinates forged origins adversarial unicode or malformed zones are rejected with 400`() {
         grantPlacesConsent("Family")
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val mut = UUID.randomUUID()
+        val overlongZone = "Europe/" + "a".repeat(70)
         val forbiddenPayloads = listOf(
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","latitude":48.8584,"longitude":2.2945}""",
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","lat":48.8584,"lng":2.2945}""",
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","Latitude":48.8584,"Longitude":2.2945}""",
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","coordinates":[2.2945,48.8584]}""",
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","origin":"LIVE_HERE_NOW"}""",
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","ORIGIN":"LIVE_HERE_NOW"}""",
+            // JSON Unicode-escaped "origin" and "lat" keys must still be caught by the strict allowlist.
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","\u006f\u0072\u0069\u0067\u0069\u006e":"LIVE_HERE_NOW"}""",
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","\u006c\u0061\u0074":48.8584}""",
+            // Case-variant and zero-width-space-injected keys.
+            """{"PlaceId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
+            """{"placeId\u200B":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
+            // Control characters (NUL / CRLF) and BiDi/zero-width format characters in values must be rejected before trim.
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"\u0000UTC\r\n","clientMutationId":"$mut"}""",
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"Europe/Paris\u202E","clientMutationId":"$mut"}""",
+            """{"placeId":"$inCityAttractionId\u200B","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
+            """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"$overlongZone","clientMutationId":"$mut"}""",
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut","confidence":"HIGH"}""",
             """{"placeId":"$inCityAttractionId","observedAt":"$now","deviceZone":"Mars/Olympus","clientMutationId":"$mut"}""",
             """{"placeId":"not-a-uuid","observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
+            """{"placeId":null,"observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
+            """{"placeId":{"lat":48.8584},"observedAt":"$now","deviceZone":"UTC","clientMutationId":"$mut"}""",
             """[]""",
         )
         forbiddenPayloads.forEach { payload ->
@@ -396,6 +412,31 @@ class HereNowIntegrationTest {
         }
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, user))
+    }
+
+    @Test
+    fun `future clock-skewed observation suppresses as CLOCK_SKEW and never creates a future-dated visit`() {
+        grantPlacesConsent("Family")
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val honestToday = now.atZone(ZoneOffset.UTC).toLocalDate()
+        val futureSkewed = now.plus(Duration.ofDays(5))
+
+        val res = postHereNow(inCityAttractionId, observedAt = futureSkewed, deviceZone = "UTC")
+        assertEquals(200, res.statusCode(), res.body())
+        val body = json(res)
+        assertEquals("SUPPRESSED", body["moment"]["status"].asString())
+        assertEquals("CLOCK_SKEW", body["moment"]["suppressionReason"].asString())
+        assertEquals(honestToday.toString(), body["visit"]["startsOn"].asString())
+        assertEquals(honestToday.toString(), body["visit"]["endsOn"].asString())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+        assertEquals(
+            1,
+            jdbc.queryForObject(
+                "SELECT count FROM live_moment_suppression WHERE user_id = ? AND kind = 'AT_ATTRACTION' AND reason = 'CLOCK_SKEW'",
+                Int::class.java,
+                user,
+            ),
+        )
     }
 
     @Test

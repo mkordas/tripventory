@@ -69,7 +69,11 @@ class FlightLiveStateController(
         if (node == null || !node.isString) {
             throw IllegalArgumentException("$field is required.")
         }
-        val value = node.asString().trim()
+        val raw = node.asString()
+        if (raw.any { it.isISOControl() || it.category == CharCategory.FORMAT }) {
+            throw IllegalArgumentException("$field contains invalid characters.")
+        }
+        val value = raw.trim()
         if (value.isEmpty()) {
             throw IllegalArgumentException("$field is required.")
         }
@@ -82,7 +86,11 @@ class FlightLiveStateController(
         if (!node.isString) {
             throw IllegalArgumentException("$field must be a string.")
         }
-        val value = node.asString().trim()
+        val raw = node.asString()
+        if (raw.any { it.isISOControl() || it.category == CharCategory.FORMAT }) {
+            throw IllegalArgumentException("$field contains invalid characters.")
+        }
+        val value = raw.trim()
         if (value.isEmpty()) {
             throw IllegalArgumentException("$field must not be blank.")
         }

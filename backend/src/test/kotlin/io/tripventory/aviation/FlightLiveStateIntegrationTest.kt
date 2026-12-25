@@ -565,7 +565,7 @@ class FlightLiveStateIntegrationTest {
     }
 
     @Test
-    fun `requests carrying coordinates forged origins or invalid state are rejected with 400`() {
+    fun `requests carrying coordinates forged origins adversarial unicode or invalid state are rejected with 400`() {
         grantConsents(LiveConsentKind.FLIGHTS)
         val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val flightId = createTimedFlight(
@@ -577,11 +577,22 @@ class FlightLiveStateIntegrationTest {
         val mut = UUID.randomUUID()
         val forbidden = listOf(
             """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","latitude":50.0379,"longitude":8.5622}""",
+            """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","Latitude":50.0379,"Longitude":8.5622}""",
             """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","coords":{"lat":50.0,"lon":8.5}}""",
             """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","origin":"LIVE_FLIGHT_STATE"}""",
+            """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","ORIGIN":"LIVE_FLIGHT_STATE"}""",
+            """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","\u006f\u0072\u0069\u0067\u0069\u006e":"LIVE_FLIGHT_STATE"}""",
             """{"state":"LANDED","observedAt":"$now","clientMutationId":"$mut","detected":true}""",
             """{"state":"DEPARTED","observedAt":"$now","clientMutationId":"$mut","occurredAt":"$now"}""",
             """{"state":"BOARDING","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state":"landed","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"State":"LANDED","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state\u200B":"LANDED","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state":"\u0000LANDED\r\n","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state":"LANDED\u202E","observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state":null,"observedAt":"$now","clientMutationId":"$mut"}""",
+            """{"state":"LANDED","observedAt":1700000000,"clientMutationId":"$mut"}""",
+            """[]""",
         )
         forbidden.forEach { payload ->
             val res = call("POST", "/api/v1/flights/$flightId/live-state", payload)
@@ -589,6 +600,134 @@ class FlightLiveStateIntegrationTest {
         }
         assertEquals("PLANNED", jdbc.queryForObject("SELECT flight_status FROM flight_activity WHERE activity_id = ?", String::class.java, flightId))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+    }
+
+    @Test
+    fun `clock-skewed future observedAt and inverted occurredAt suppress CLOCK_SKEW without completing PLANNED flight`() {
+        grantConsents(LiveConsentKind.FLIGHTS)
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val flightId = createTimedFlight(
+            departureInstant = now.minus(Duration.ofHours(1)),
+            arrivalInstant = now.plus(Duration.ofMinutes(30)),
+            status = FlightStatus.PLANNED,
+            flightNumber = "LH4010",
+        )
+
+        // Future observedAt (> processedAt + 2 min) inside the arrival window must NOT mutate the PLANNED flight.
+        val futureRes = postLiveState(flightId, "LANDED", observedAt = now.plus(Duration.ofMinutes(10)))
+        assertEquals(200, futureRes.statusCode(), futureRes.body())
+        val futureBody = json(futureRes)
+        assertEquals("PLANNED", futureBody["flightStatus"].asString())
+        assertFalse(futureBody["completedFlight"].asBoolean())
+        assertEquals(0L, futureBody["rowVersion"].asLong())
+        assertTrue(futureBody.path("actualArrivalUtc").let { it.isMissingNode || it.isNull })
+        assertEquals("SUPPRESSED", futureBody["moment"]["status"].asString())
+        assertEquals("CLOCK_SKEW", futureBody["moment"]["suppressionReason"].asString())
+
+        // Inverted timestamps (occurredAt > observedAt) must also suppress CLOCK_SKEW without completing the flight.
+        val invertedRes = postLiveState(
+            flightId,
+            "LANDED",
+            observedAt = now,
+            occurredAt = now.plus(Duration.ofMinutes(5)),
+        )
+        assertEquals(200, invertedRes.statusCode(), invertedRes.body())
+        val invertedBody = json(invertedRes)
+        assertEquals("PLANNED", invertedBody["flightStatus"].asString())
+        assertFalse(invertedBody["completedFlight"].asBoolean())
+        assertEquals("SUPPRESSED", invertedBody["moment"]["status"].asString())
+        assertEquals("CLOCK_SKEW", invertedBody["moment"]["suppressionReason"].asString())
+
+        assertEquals("PLANNED", jdbc.queryForObject("SELECT flight_status FROM flight_activity WHERE activity_id = ?", String::class.java, flightId))
+        assertNull(jdbc.queryForObject("SELECT actual_arrival_at FROM flight_activity WHERE activity_id = ?", Timestamp::class.java, flightId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, flightId))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+        assertEquals(
+            2,
+            jdbc.queryForObject(
+                "SELECT count FROM live_moment_suppression WHERE user_id = ? AND kind = 'LANDED' AND reason = 'CLOCK_SKEW'",
+                Int::class.java,
+                user,
+            ),
+        )
+    }
+
+    @Test
+    fun `stale occurrence over 1h suppresses STALE_OCCURRENCE while landing-question completion omits actual arrival`() {
+        grantConsents(LiveConsentKind.FLIGHTS)
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val flightId = createTimedFlight(
+            departureInstant = now.minus(Duration.ofHours(3)),
+            arrivalInstant = now.minus(Duration.ofHours(2)),
+            status = FlightStatus.PLANNED,
+            flightNumber = "LH4011",
+        )
+        val res = postLiveState(
+            flightId,
+            "LANDED",
+            observedAt = now,
+            occurredAt = now.minus(Duration.ofMinutes(75)),
+        )
+        assertEquals(200, res.statusCode(), res.body())
+        val body = json(res)
+        assertEquals("COMPLETED", body["flightStatus"].asString())
+        assertTrue(body["completedFlight"].asBoolean())
+        assertTrue(body.path("actualArrivalUtc").let { it.isMissingNode || it.isNull })
+        assertEquals("SUPPRESSED", body["moment"]["status"].asString())
+        assertEquals("STALE_OCCURRENCE", body["moment"]["suppressionReason"].asString())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+        assertEquals(
+            1,
+            jdbc.queryForObject(
+                "SELECT count FROM live_moment_suppression WHERE user_id = ? AND kind = 'LANDED' AND reason = 'STALE_OCCURRENCE'",
+                Int::class.java,
+                user,
+            ),
+        )
+    }
+
+    @Test
+    fun `blank scheduled arrival zone falls back to airport zone and later registration edit preserves actual pair invariant`() {
+        grantConsents(LiveConsentKind.FLIGHTS)
+        val now = Instant.now().truncatedTo(ChronoUnit.MINUTES)
+        val flightId = createTimedFlight(
+            departureInstant = now.minus(Duration.ofHours(2)),
+            arrivalInstant = now.minus(Duration.ofMinutes(15)),
+            status = FlightStatus.PLANNED,
+            flightNumber = "LH4012",
+        )
+        // Simulate a row with a blank scheduled_arrival_zone so completeFromLiveLanding falls back to airport_detail.timezone_id.
+        jdbc.update("UPDATE flight_activity SET scheduled_arrival_zone = '' WHERE activity_id = ?", flightId)
+
+        val landedRes = postLiveState(flightId, "LANDED", observedAt = now)
+        assertEquals(200, landedRes.statusCode(), landedRes.body())
+        val landedBody = json(landedRes)
+        assertEquals("COMPLETED", landedBody["flightStatus"].asString())
+        assertEquals("USER_LIVE_LANDED", landedBody["actualArrivalSource"].asString())
+        val versionAfterLanding = landedBody["rowVersion"].asLong()
+
+        // Subsequent manual aircraft registration correction must preserve ck_flight_actual_pair and USER_LIVE_LANDED provenance.
+        val corrected = corrections.correct(
+            user,
+            flightId,
+            FlightCorrectionCommand(
+                expectedVersion = versionAfterLanding,
+                actualAircraftRegistration = "D-AIZX",
+            ),
+        )
+        assertEquals(versionAfterLanding + 1, corrected["rowVersion"])
+        val row = jdbc.queryForMap(
+            """SELECT flight_status, actual_departure_at, actual_arrival_at, actual_arrival_zone,
+                      actual_arrival_source, actual_aircraft_registration
+                 FROM flight_activity WHERE activity_id = ?""",
+            flightId,
+        )
+        assertEquals("COMPLETED", row["flight_status"])
+        assertNull(row["actual_departure_at"])
+        assertNotNull(row["actual_arrival_at"])
+        assertEquals("Europe/Berlin", row["actual_arrival_zone"])
+        assertEquals("USER_LIVE_LANDED", row["actual_arrival_source"])
+        assertEquals("D-AIZX", row["actual_aircraft_registration"])
     }
 
     companion object {

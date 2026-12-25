@@ -116,6 +116,60 @@ class LiveCaptureLogicTest {
     }
 
     @Test
+    fun `activeFlightCircles matches FLIGHTS for landed UPCOMING for departed and ignores expired or PLACES`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val response = SharingCirclesResponseDto(
+            circles = listOf(
+                SharingCircleDto(
+                    id = "c1",
+                    name = "Family",
+                    createdAt = "2026-12-01T10:00:00Z",
+                    consents = listOf(
+                        CircleConsentDto(LiveConsentKind.FLIGHTS, "2026-12-20T10:00:00Z", "2027-01-03T10:00:00Z"),
+                        CircleConsentDto(LiveConsentKind.UPCOMING, "2026-12-20T10:00:00Z", "2027-01-03T10:00:00Z"),
+                    ),
+                ),
+                SharingCircleDto(
+                    id = "c2",
+                    name = "Upcoming Friends",
+                    createdAt = "2026-12-01T10:00:00Z",
+                    consents = listOf(
+                        CircleConsentDto(LiveConsentKind.UPCOMING, "2026-12-20T10:00:00Z", "2027-01-03T10:00:00Z"),
+                    ),
+                ),
+                SharingCircleDto(
+                    id = "c3",
+                    name = "Places Only",
+                    createdAt = "2026-12-01T10:00:00Z",
+                    consents = listOf(
+                        CircleConsentDto(LiveConsentKind.PLACES, "2026-12-20T10:00:00Z", "2027-01-03T10:00:00Z"),
+                    ),
+                ),
+                SharingCircleDto(
+                    id = "c4",
+                    name = "Expired Flights",
+                    createdAt = "2026-12-01T10:00:00Z",
+                    consents = listOf(
+                        CircleConsentDto(LiveConsentKind.FLIGHTS, "2026-12-01T10:00:00Z", "2026-12-24T11:59:59Z"),
+                    ),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf("Family"),
+            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = false, showLanded = true), now),
+        )
+        assertEquals(
+            listOf("Family", "Upcoming Friends"),
+            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = true, showLanded = false), now),
+        )
+        assertEquals(
+            listOf("Family", "Upcoming Friends"),
+            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = true, showLanded = true), now),
+        )
+    }
+
+    @Test
     fun `flightLiveWindowActions reflects contract windows including 14-hour long-haul flights`() {
         val dep = Instant.parse("2026-12-24T06:00:00Z")
         val arr = dep + 14.hours

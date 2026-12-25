@@ -17,6 +17,7 @@ import io.tripventory.shared.livemoments.LiveFlightState
 import io.tripventory.shared.livemoments.LiveFlightWindow
 import io.tripventory.shared.livemoments.LiveFlightWindowInput
 import io.tripventory.shared.livemoments.LiveMomentKind
+import io.tripventory.shared.livemoments.LiveMomentPolicy
 import io.tripventory.shared.livemoments.LiveOrigin
 import io.tripventory.shared.livemoments.consentKindOf
 import kotlinx.datetime.toKotlinLocalDate
@@ -24,6 +25,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -130,7 +132,14 @@ class FlightLiveStateService(
         command: FlightLiveStateCommand,
         processedAt: Instant,
     ): FlightLiveStateResponseDto {
-        val landingResult = if (segment.status == FlightStatus.PLANNED && segment.timePrecision == FlightTimePrecision.EXACT_INSTANT) {
+        val effectiveOccurredAt = command.occurredAt ?: command.observedAt
+        val clockHonest = !command.observedAt.isAfter(processedAt.plus(MAX_CLOCK_SKEW)) &&
+            !effectiveOccurredAt.isAfter(command.observedAt)
+        val landingResult = if (
+            clockHonest &&
+            segment.status == FlightStatus.PLANNED &&
+            segment.timePrecision == FlightTimePrecision.EXACT_INSTANT
+        ) {
             corrections.completeFromLiveLanding(
                 userId = userId,
                 flightId = segment.activityId,
@@ -147,7 +156,6 @@ class FlightLiveStateService(
             )
         }
 
-        val effectiveOccurredAt = command.occurredAt ?: command.observedAt
         val arrivalZone = resolveZone(segment.arrivalZoneId)
         val localDate = effectiveOccurredAt.atZone(arrivalZone).toLocalDate()
         val result = liveMoments.record(
@@ -221,8 +229,8 @@ class FlightLiveStateService(
         """SELECT f.activity_id, f.flight_status, f.time_precision, a.row_version,
                   f.origin_airport_id, f.destination_airport_id,
                   f.scheduled_departure_at, f.scheduled_arrival_at, f.scheduled_departure_date,
-                  COALESCE(f.scheduled_departure_zone, origin.timezone_id) AS departure_zone,
-                  COALESCE(f.scheduled_arrival_zone, destination.timezone_id) AS arrival_zone,
+                  COALESCE(NULLIF(f.scheduled_departure_zone, ''), origin.timezone_id) AS departure_zone,
+                  COALESCE(NULLIF(f.scheduled_arrival_zone, ''), destination.timezone_id) AS arrival_zone,
                   f.actual_arrival_at, f.actual_arrival_source
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
@@ -256,4 +264,8 @@ class FlightLiveStateService(
 
     private fun Instant.toKotlinInstant(): kotlin.time.Instant =
         kotlin.time.Instant.fromEpochSeconds(epochSecond, nano)
+
+    private companion object {
+        val MAX_CLOCK_SKEW: Duration = Duration.ofMillis(LiveMomentPolicy.MAX_CLOCK_SKEW.inWholeMilliseconds)
+    }
 }

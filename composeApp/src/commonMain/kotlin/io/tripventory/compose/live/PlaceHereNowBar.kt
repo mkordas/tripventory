@@ -4,9 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -64,22 +65,51 @@ internal fun isHereNowEligiblePlace(entity: EntityDetailDto): Boolean =
     entity.lifecycleStatus == "ACTIVE" &&
         (entity.entityType == "ATTRACTION" || (entity.entityType == "CITY" && entity.visibleCity))
 
-/** Active non-expired circle names holding `PLACES` live-sharing consent at [now]. */
-internal fun activePlacesCircles(response: SharingCirclesResponseDto, now: Instant): List<String> =
-    response.circles
+/** Active non-expired circle names holding any of [kinds] live-sharing consent at [now]. */
+internal fun activeCirclesForKinds(
+    response: SharingCirclesResponseDto,
+    kinds: Set<LiveConsentKind>,
+    now: Instant,
+): List<String> {
+    if (kinds.isEmpty()) return emptyList()
+    return response.circles
         .filter { circle ->
             circle.consents.any { consent ->
-                consent.kind == LiveConsentKind.PLACES &&
+                consent.kind in kinds &&
                     runCatching { Instant.parse(consent.expiresAt) }.getOrNull()?.let { it > now } == true
             }
         }
         .map { it.name }
+}
+
+/** Active non-expired circle names holding `PLACES` live-sharing consent at [now]. */
+internal fun activePlacesCircles(response: SharingCirclesResponseDto, now: Instant): List<String> =
+    activeCirclesForKinds(response, setOf(LiveConsentKind.PLACES), now)
+
+/** Static high-contrast live beacon indicator (reduced-motion safe). */
+@Composable
+internal fun LiveBeaconDot(color: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(14.dp)
+            .clip(CircleShape)
+            .background(color.copy(alpha = 0.22f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(7.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+    }
+}
 
 /**
  * Place-detail live check-in control (`I'm here now` when a circle holds active `PLACES` consent; otherwise
  * `Set up live sharing` opening Settings). Sends zero coordinates and no client-supplied origin.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 internal fun PlaceHereNowBar(
     entity: EntityDetailDto,
@@ -95,6 +125,7 @@ internal fun PlaceHereNowBar(
     val snackbar = LocalLiveMomentSnackbar.current
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
+    val fontScale = LocalDensity.current.fontScale
 
     var circlesLoaded by remember(entity.id) { mutableStateOf(false) }
     var placesCircles by remember(entity.id) { mutableStateOf<List<String>>(emptyList()) }
@@ -112,87 +143,107 @@ internal fun PlaceHereNowBar(
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (placesCircles.isNotEmpty()) {
+            val triggerHereNow = {
+                if (!busy) {
+                    focus.clearFocus(force = true)
+                    busy = true
+                    statusMessage = null
+                    errorMessage = null
+                    val request = HereNowRequestDto(
+                        placeId = entity.id,
+                        observedAt = Clock.System.now().toString(),
+                        deviceZone = DeviceTimeZone.normalize(
+                            runCatching { platformTimeZoneId() }.getOrDefault("UTC").ifBlank { "UTC" },
+                        ),
+                        clientMutationId = Uuid.random().toString(),
+                    )
+                    scope.launch {
+                        cancellableRunCatching { api.recordHereNow(request) }
+                            .onSuccess { response ->
+                                onCaptured()
+                                val moment = response.moment
+                                if (moment.status == "RECORDED" && moment.momentId != null) {
+                                    val circles = moment.sharedWithCircles.ifEmpty { placesCircles }
+                                    snackbar?.showShared(moment.momentId!!, circles, LiveUndoKind.PLACE)
+                                } else if (moment.suppressionReason == "DUPLICATE") {
+                                    statusMessage = strings.text(UiTextLiveCapture.HERE_NOW_ALREADY_SHARED)
+                                } else {
+                                    statusMessage = strings.text(UiTextLiveCapture.HERE_NOW_SAVED_PRIVATE)
+                                }
+                            }
+                            .onFailure { error ->
+                                errorMessage = (error as? ApiCallException)?.message?.takeIf(String::isNotBlank)
+                                    ?: strings.text(UiTextLiveCapture.ACTION_FAILED)
+                            }
+                        busy = false
+                    }
+                }
+            }
+
+            val circleSummary: @Composable (Modifier) -> Unit = { summaryModifier ->
+                Row(
+                    modifier = summaryModifier,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LiveBeaconDot(TripventorySemanticColors.success)
+                    Text(
+                        text = strings.text(UiTextLiveCapture.HERE_NOW_CIRCLES, placesCircles.joinToString(", ")),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.86f),
+                        modifier = Modifier.testTag("entity-here-now-circles"),
+                    )
+                }
+            }
+
+            val hereNowButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+                FilledTonalButton(
+                    enabled = !busy,
+                    onClick = triggerHereNow,
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                        contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                    modifier = buttonModifier.heightIn(min = 48.dp).testTag("entity-here-now"),
+                ) {
+                    Icon(TripventoryIcons.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = strings.text(UiTextLiveCapture.HERE_NOW),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)),
                 modifier = Modifier.fillMaxWidth().testTag("entity-live-capture-bar"),
             ) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(TripventorySemanticColors.success),
-                        )
-                        Text(
-                            text = strings.text(UiTextLiveCapture.HERE_NOW_CIRCLES, placesCircles.joinToString(", ")),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag("entity-here-now-circles"),
-                        )
-                    }
-                    FilledTonalButton(
-                        enabled = !busy,
-                        onClick = {
-                            if (busy) return@FilledTonalButton
-                            focus.clearFocus(force = true)
-                            busy = true
-                            statusMessage = null
-                            errorMessage = null
-                            val request = HereNowRequestDto(
-                                placeId = entity.id,
-                                observedAt = Clock.System.now().toString(),
-                                deviceZone = DeviceTimeZone.normalize(
-                                    runCatching { platformTimeZoneId() }.getOrDefault("UTC").ifBlank { "UTC" },
-                                ),
-                                clientMutationId = Uuid.random().toString(),
-                            )
-                            scope.launch {
-                                cancellableRunCatching { api.recordHereNow(request) }
-                                    .onSuccess { response ->
-                                        onCaptured()
-                                        val moment = response.moment
-                                        if (moment.status == "RECORDED" && moment.momentId != null) {
-                                            val circles = moment.sharedWithCircles.ifEmpty { placesCircles }
-                                            snackbar?.showShared(moment.momentId!!, circles, LiveUndoKind.PLACE)
-                                        } else if (moment.suppressionReason == "DUPLICATE") {
-                                            statusMessage = strings.text(UiTextLiveCapture.HERE_NOW_ALREADY_SHARED)
-                                        } else {
-                                            statusMessage = strings.text(UiTextLiveCapture.HERE_NOW_SAVED_PRIVATE)
-                                        }
-                                    }
-                                    .onFailure { error ->
-                                        errorMessage = (error as? ApiCallException)?.message?.takeIf(String::isNotBlank)
-                                            ?: strings.text(UiTextLiveCapture.ACTION_FAILED)
-                                    }
-                                busy = false
-                            }
-                        },
-                        shape = RoundedCornerShape(50),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("entity-here-now"),
-                    ) {
-                        Icon(TripventoryIcons.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = strings.text(UiTextLiveCapture.HERE_NOW),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val stacked = maxWidth < 280.dp || fontScale > 1.35f
+                    if (stacked) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            circleSummary(Modifier.fillMaxWidth())
+                            hereNowButton(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            circleSummary(Modifier.weight(1f))
+                            hereNowButton(Modifier)
+                        }
                     }
                 }
             }
@@ -220,6 +271,10 @@ internal fun PlaceHereNowBar(
                 },
                 shape = RoundedCornerShape(50),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("entity-setup-live-sharing"),
             ) {

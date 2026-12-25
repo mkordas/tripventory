@@ -212,6 +212,7 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         val departedButton = page.locator("#flight-live-departed")
         val landedButton = page.locator("#flight-live-landed")
         liveCard.waitFor()
+        assertThat(page.locator("#flight-live-circles")).containsText("Family")
         assertThat(departedButton).hasText("Departed")
         assertThat(landedButton).hasText("I've landed")
         assertFullyInsideViewportAndAboveNav(liveCard, "Flight live state card")
