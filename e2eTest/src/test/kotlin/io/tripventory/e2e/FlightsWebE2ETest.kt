@@ -782,8 +782,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-zone-SIN")).containsText("17:00")
         assertThat(page.locator("#flight-detail-tz-summary")).containsText("+7h")
         assertThat(page.locator("#flight-mark-dateline")).hasCount(0)
-        fun captureWholePage(name: String, width: Int, height: Int, inset: Int) {
-            if (!evidenceRequested(name)) return
+        fun frameWholePage(width: Int, height: Int, inset: Int) {
             page.setViewportSize(width, height)
             val actions = page.locator("#flight-detail-actions-panel")
             page.waitForCondition { actions.boundingBox()?.let { it.x + it.width <= width + 1 && it.y > 0 } == true }
@@ -803,11 +802,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
             val tops = listOf("share", "copy-route", "calendar").map { page.locator("#flight-detail-$it").boundingBox()!!.y }
             assertTrue(tops.max() - tops.min() < 3, "Quick actions must fit one row")
-            captureEvidence(name, stable = true)
         }
         page.locator("#flight-potential-toggle").waitFor()
-        captureWholePage("flight-marks-wide", 1440, 1800, 36)
-        captureWholePage("flight-marks-phone", 390, 3500, 120)
+        if (evidenceRequested("flight-marks-wide")) {
+            frameWholePage(1440, 1800, 36)
+            captureEvidence("flight-marks-wide", stable = true)
+        }
+        if (evidenceRequested("flight-marks-phone")) {
+            frameWholePage(390, 3500, 120)
+            captureEvidence("flight-marks-phone", stable = true)
+        }
         page.setViewportSize(1440, 2100)
         page.locator("#flight-header-wide").waitFor()
         page.locator("#flight-map-zoom-in").clickCompose()
@@ -842,8 +846,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-zone-SIN")).containsText("17:15")
         assertThat(page.locator("#flight-potential")).hasCount(0)
         for (key in badges) assertThat(page.locator("#flight-mark-$key")).isVisible()
-        captureWholePage("flight-after-wide", 1440, 2400, 36)
-        captureWholePage("flight-after-phone", 390, 3800, 120)
+        if (evidenceRequested("flight-after-wide")) {
+            frameWholePage(1440, 2400, 36)
+            captureEvidence("flight-after-wide", stable = true)
+        }
+        if (evidenceRequested("flight-after-phone")) {
+            frameWholePage(390, 3800, 120)
+            captureEvidence("flight-after-phone", stable = true)
+        }
     }
 
     @Test
