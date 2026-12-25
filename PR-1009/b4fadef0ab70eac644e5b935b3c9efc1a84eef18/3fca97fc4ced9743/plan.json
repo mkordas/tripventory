@@ -1,0 +1,20 @@
+{
+  "pr": 1009,
+  "head": "b4fadef0ab70eac644e5b935b3c9efc1a84eef18",
+  "revision": "b4fadef0ab70eac644e5b935b3c9efc1a84eef18",
+  "spec": "signature-eiffel-ghost-detail-dark, signature-eiffel-inked-detail-dark, signature-taj-mahal-ghost-detail-dark, signature-taj-mahal-inked-detail-dark",
+  "views": [
+    "signature-eiffel-ghost-detail-dark",
+    "signature-eiffel-inked-detail-dark",
+    "signature-taj-mahal-ghost-detail-dark",
+    "signature-taj-mahal-inked-detail-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "signature-eiffel-ghost-detail-dark": "desktop",
+    "signature-eiffel-inked-detail-dark": "desktop",
+    "signature-taj-mahal-ghost-detail-dark": "desktop",
+    "signature-taj-mahal-inked-detail-dark": "desktop"
+  },
+  "key": "3fca97fc4ced9743"
+}
