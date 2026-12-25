@@ -147,6 +147,32 @@ class WaitCiTest(unittest.TestCase):
                     self.assertEqual(["27", "--repo", "mkordas/tripventory", "--json"], args[-4:])
                     self.assertTrue(args[2].endswith("screenshot-access.py"))
 
+    def test_named_view_missing_from_ready_manifest(self):
+        data = {"pr": 27, "head": HEAD, "status": "ready", "views": [{"id": "a"}]}
+        with patch.object(ci.subprocess, "run", return_value=SimpleNamespace(
+                returncode=0, stdout=json.dumps(data))):
+            self.assertEqual("missing:b", ci.screenshot_publication(
+                "mkordas/tripventory", 27, HEAD, ci.time.monotonic() + 30, ["a", "b"]))
+
+    def test_named_view_recovery_requests_once_and_waits_silently(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, wait_screenshots=True,
+                               require_view=["a", "b"], recover_screenshots=True)
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", return_value=[pages(*green())]), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci, "screenshot_publication", side_effect=["missing:b", "missing:b", "ready"]), \
+             patch.object(ci.subprocess, "run") as request, \
+             patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
+            self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+            request.assert_called_once()
+            self.assertIn("body=/screenshots --head " + HEAD + " a,b", request.call_args.args[0])
+            self.assertEqual(2, sleep.call_count)
+            show.assert_called_once()
+
     def test_combined_wait_is_quiet_and_does_not_stop_on_red_before_publication(self):
         for conclusion, expected_code in (("success", 0), ("failure", 1)):
             with self.subTest(conclusion=conclusion):

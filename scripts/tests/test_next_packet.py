@@ -394,6 +394,52 @@ class PortableWorkflowTest(unittest.TestCase):
             self.assertEqual(3, plan("med").returncode)
             self.assertTrue(plan("--ticket", "TV-123").stdout.startswith("### TV-123 - Example"))
 
+    def test_claim_origin_rejects_foreign_push_destinations_and_preserves_canonical_userinfo(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(SCRIPTS / "next-packet.py", scripts / "next-packet.py")
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            def git(*args):
+                return subprocess.run(["git", "-C", td, *args], env=env, capture_output=True,
+                                      text=True, check=True).stdout
+            def check_identity():
+                return subprocess.run(
+                    ["python3", str(scripts / "next-packet.py"), "--validate-claim-origin"],
+                    env=env, capture_output=True, text=True, timeout=10)
+            git("init", "-q")
+            canonical = "https://FIXTURE_SECRET%40@github.com/mkordas/tripventory.git"
+            git("remote", "add", "origin", canonical)
+            self.assertEqual(0, check_identity().returncode)
+            git("remote", "set-url", "--push", "origin", "git@github.com:mkordas/tripventory.git")
+            self.assertEqual(0, check_identity().returncode)
+            git("remote", "set-url", "--add", "--push", "origin",
+                "https://FIXTURE_SECRET@github.com/other/tripventory.git")
+            refused = check_identity()
+            self.assertEqual(3, refused.returncode)
+            self.assertNotIn("FIXTURE_SECRET", refused.stdout + refused.stderr)
+            self.assertEqual(canonical, git("config", "--get", "remote.origin.url").strip())
+
+    def test_claim_transport_keeps_safe_reason_and_exit_without_disclosing_raw_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture_bin = Path(td)
+            fake = fixture_bin / "git"
+            fake.write_text(
+                "#!/bin/sh\n"
+                "printf 'fatal: Authentication failed for https://FIXTURE_SECRET@github.com\\n' >&2\n"
+                "printf 'FIXTURE_SECRET\\n'\n"
+                "exit 128\n", encoding="utf-8")
+            fake.chmod(0o755)
+            env = dict(os.environ, PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"])
+            result = subprocess.run(
+                ["python3", str(SCRIPTS / "next-packet.py"), "--safe-claim-transport",
+                 "-c", "maintenance.auto=false", "fetch", "-q", "origin", "main"],
+                env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(128, result.returncode, result.stderr)
+            self.assertIn("authentication or access refused", result.stderr)
+            self.assertNotIn("FIXTURE_SECRET", result.stdout + result.stderr)
+
     def test_failed_live_branch_lookup_does_not_log_transport_diagnostic(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
