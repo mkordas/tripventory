@@ -384,6 +384,23 @@ private fun ScoreMedallion(score: TpScoreDto) {
     }
 }
 
+/** Fade clipped labels at either edge without taking space from the chips. */
+@Composable
+private fun Modifier.scrollBadgeFilters(): Modifier {
+    val scroll = rememberScrollState()
+    val background = MaterialTheme.colorScheme.background
+    return drawWithContent {
+        drawContent()
+        val edge = 30.dp.toPx()
+        if (scroll.canScrollBackward) {
+            drawRect(Brush.horizontalGradient(listOf(background, Color.Transparent), endX = edge))
+        }
+        if (scroll.canScrollForward) {
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - edge, endX = size.width))
+        }
+    }.horizontalScroll(scroll)
+}
+
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: TravelDataApi, readCache: OfflineReadCache, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
@@ -438,7 +455,7 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
             // Compact segmented progress selector
             Row(
                 modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
+                    .scrollBadgeFilters()
                     .padding(vertical = 1.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -451,16 +468,8 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
                     )
                 }
             }
-            val domainScroll = rememberScrollState()
-            val background = MaterialTheme.colorScheme.background
             Row(
-                modifier = Modifier.drawWithContent {
-                    drawContent()
-                    if (domainScroll.canScrollForward) {
-                        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, background),
-                            startX = size.width - 30.dp.toPx(), endX = size.width))
-                    }
-                }.horizontalScroll(domainScroll),
+                modifier = Modifier.scrollBadgeFilters(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 FilterChip(
@@ -478,7 +487,7 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
                     )
                 }
             }
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.scrollBadgeFilters(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(
                     selected = filter == null, onClick = { onFilter(null) },
                     label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelMedium) },
