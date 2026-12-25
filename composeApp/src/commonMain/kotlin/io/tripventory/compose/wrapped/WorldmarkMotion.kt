@@ -71,8 +71,7 @@ internal class WorldmarkMotion {
 }
 
 @Composable
-internal fun rememberWorldmarkMotion(reduced: Boolean, visible: Boolean): WorldmarkMotion {
-    val motion = remember { WorldmarkMotion() }
+internal fun RunWorldmarkMotion(motion: WorldmarkMotion, reduced: Boolean, visible: Boolean) {
     val foreground = rememberMotionAppLifecycle()
     LaunchedEffect(reduced) { if (reduced) motion.playing = false }
     LaunchedEffect(visible, motion.playing, motion.touching, foreground.current) {
@@ -87,7 +86,6 @@ internal fun rememberWorldmarkMotion(reduced: Boolean, visible: Boolean): Worldm
             last = now
         }
     }
-    return motion
 }
 
 internal fun Modifier.worldmarkGestures(motion: WorldmarkMotion, count: Int, label: String, onSelect: (Int) -> Unit) =

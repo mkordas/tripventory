@@ -11,6 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -77,10 +78,13 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun WorldmarkCard(
     snapshot: WorldmarkSnapshot, labels: Map<String, String>,
-    navigate: (AppRoute) -> Unit, onDismiss: () -> Unit
+    worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit, onDismiss: () -> Unit
 ) {
     val rings = snapshot.rings
-    var expanded by remember { mutableStateOf<Int?>(null) }
+    // Only the first expansion after Back inherits the old offsets. New selections reveal normally.
+    var restored by remember { mutableStateOf(worldmark.position) }
+    var expanded by remember { mutableStateOf(restored?.index) }
+    val motion = remember { restored?.motion ?: WorldmarkMotion() }
     var referenceReady by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         FlightReferenceNames.ensureLoaded()
@@ -88,19 +92,19 @@ internal fun WorldmarkCard(
     }
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
-    var selected by remember { mutableIntStateOf(0) }
-    var showLegend by remember { mutableStateOf(false) }
+    var selected by remember { mutableIntStateOf(restored?.index ?: 0) }
+    var showLegend by remember { mutableStateOf(restored?.legend ?: false) }
     val space = remember { globePalette().space }
     val accent = lerp(rings[selected].tier?.accent() ?: colors.primary, colors.onSurface, 0.26f)
     // The page selection container lives in a separate layout tree from the dialog on Wasm.
     DisableSelection {
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             val focus = LocalFocusManager.current
-            val scroll = rememberScrollState()
+            val scroll = rememberScrollState(restored?.scroll ?: 0)
             val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
             var heroHeight by remember { mutableIntStateOf(0) }
             val visible by remember { derivedStateOf { scroll.value < heroHeight } }
-            val motion = rememberWorldmarkMotion(reduced, visible)
+            RunWorldmarkMotion(motion, reduced, visible)
             val scope = rememberCoroutineScope()
             val largeText = LocalDensity.current.fontScale > 1.25f
             Surface(
@@ -142,6 +146,7 @@ internal fun WorldmarkCard(
                                     style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                             }
                             WorldmarkOrbits(rings, selected, accent, motion, reduced) {
+                                restored = null
                                 selected = it
                                 expanded = null
                             }
@@ -158,11 +163,12 @@ internal fun WorldmarkCard(
                             Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal)) {
                                 WorldmarkEntry(ring, selected == index, open, largeText, accent) {
                                     focus.clearFocus(force = true)
+                                    restored = null
                                     selected = index
                                     expanded = if (open) null else index
                                 }
                                 if (open) {
-                                    LaunchedEffect(Unit) {
+                                    if (restored == null) LaunchedEffect(Unit) {
                                         withFrameNanos { }
                                         reveal.bringIntoView()
                                     }
@@ -178,11 +184,15 @@ internal fun WorldmarkCard(
                                             color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                                     }
                                     if (members.isNotEmpty()) {
-                                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
+                                        val list = rememberLazyListState(restored?.first ?: 0, restored?.offset ?: 0)
+                                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp), state = list) {
                                             itemsIndexed(members) { position, member ->
                                                 WorldmarkMemberRow(member, accent, "worldmark-member-${ring.domain.name}-$position") { route ->
                                                     focus.clearFocus(force = true)
-                                                    onDismiss()
+                                                    worldmark.position = WorldmarkPosition(
+                                                        route, index, showLegend, scroll.value, list.firstVisibleItemIndex,
+                                                        list.firstVisibleItemScrollOffset, motion
+                                                    )
                                                     navigate(route)
                                                 }
                                             }

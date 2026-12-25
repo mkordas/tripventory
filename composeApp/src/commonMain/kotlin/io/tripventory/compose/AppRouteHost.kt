@@ -173,6 +173,7 @@ internal fun AppRouteHost(
     var roadTripPrefill by roadTripPrefillState
     var roadTripToEdit by roadTripToEditState
     var route by routeState
+    val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
@@ -483,7 +484,7 @@ internal fun AppRouteHost(
                                         cataloguePending = airportCatalogueRefreshPending,
                                         hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
-                                        showLabel = expandedLayout,
+                                        showLabel = expandedLayout, worldmark = worldmark,
                                         navigate = navigate
                                     )
                                 }
@@ -965,7 +966,7 @@ internal fun AppRouteHost(
                             countryKey = cpRoute.countryKey,
                             legacyCurrency = exploreStore.experienceFitConstraints().admissionCurrency,
                             initialSection = cpRoute.section,
-                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onBack = { navigate(worldmark.countryBack(cpRoute)) },
                             onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },
                             onSectionChanged = { sec -> navigate(AppRoute.CountryProfile(cpRoute.countryKey, sec)) },
                         )

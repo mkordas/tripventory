@@ -73,7 +73,7 @@ internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
     aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?,
     cataloguePending: Boolean, hasVisits: Boolean, localRevision: Int = 0, showLabel: Boolean = false,
-    navigate: (AppRoute) -> Unit
+    worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit
 ) {
     val strings = LocalUiStrings.current
     var snapshot by remember(accountNamespace, readCache) { mutableStateOf<WorldmarkSnapshot?>(null) }
@@ -100,7 +100,7 @@ internal fun OverviewWorldmark(
         }.getOrNull()
         if (found != null) snapshot = found
     }
-    var showCard by remember(accountNamespace) { mutableStateOf(false) }
+    var showCard by remember(accountNamespace) { mutableStateOf(worldmark.position != null) }
     // A ground visit may be the only evidence for showing the emblem, even before History is opened.
     if (showCard || hasVisits) {
         LaunchedEffect(accountNamespace, readCache, api, refreshKey) {
@@ -119,7 +119,10 @@ internal fun OverviewWorldmark(
     val current = snapshot ?: return
     val rings = current.rings
     if (!AtlasRings.hasAnything(rings)) return
-    if (showCard) WorldmarkCard(current, labels, navigate) { showCard = false }
+    if (showCard) WorldmarkCard(current, labels, worldmark, navigate) {
+        worldmark.clear()
+        showCard = false
+    }
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)
     val focus = LocalFocusManager.current
     val labeled = showLabel && LocalDensity.current.fontScale <= 1.3f

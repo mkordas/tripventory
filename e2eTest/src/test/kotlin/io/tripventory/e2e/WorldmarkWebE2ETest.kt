@@ -23,6 +23,49 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         return row
     }
 
+    private fun seedSights(count: Int): List<com.google.gson.JsonElement> {
+        val sights = httpClient.send(backendRequest("/api/v1/sights/top-1000").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, sights.statusCode())
+        val examples = JsonParser.parseString(sights.body()).asJsonArray.take(count)
+        assertEquals(count, examples.size)
+        examples.forEach { sight ->
+            val id = sight.asJsonObject["geoEntityId"].asString
+            val visit = httpClient.send(
+                backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$id","precision":"UNKNOWN"}""")).build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+            assertEquals(201, visit.statusCode(), visit.body())
+        }
+        return examples
+    }
+
+    @Test
+    fun `browser Back restores both scroll offsets in a long sights list`() = withFailureArtifact {
+        val sights = seedSights(12).map { it.asJsonObject }.sortedBy { it["name"].asString.lowercase() }
+        page.setViewportSize(390, 670)
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-worldmark").clickCompose()
+        val header = page.locator("#worldmark-ring-PLACES")
+        header.clickCompose()
+        val initial = checkNotNull(member("PLACES-2", sights[2]["name"].asString).boundingBox())
+        page.mouse().move(initial.x + 30, initial.y + initial.height / 2)
+        page.mouse().wheel(0.0, 211.0)
+        val row = member("PLACES-6", sights[6]["name"].asString)
+        page.waitForCondition { page.locator("#worldmark-member-PLACES-0").count() == 0 }
+        val rowY = checkNotNull(row.boundingBox()).y
+        val headerY = checkNotNull(header.boundingBox()).y
+        row.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#entity-name")).containsText(sights[6]["name"].asString)
+        page.goBack()
+        row.waitFor()
+        page.waitForCondition {
+            kotlin.math.abs(checkNotNull(row.boundingBox()).y - rowY) <= 1 &&
+                kotlin.math.abs(checkNotNull(header.boundingBox()).y - headerY) <= 1
+        }
+        captureEvidence("worldmark-return-phone-dark", stable = true)
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -81,6 +124,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
             page.waitForCondition { globe.count() == 0 }
             page.goBack()
             page.waitForCondition { page.url() == origin }
+            member("AIRPORTS-1", "KRK")
         } finally {
             devtools.detach()
         }
@@ -89,19 +133,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `worldmark opens full place profiles from the four rings`() = withFailureArtifact {
-        val sights = httpClient.send(backendRequest("/api/v1/sights/top-1000").GET().build(), HttpResponse.BodyHandlers.ofString())
-        assertEquals(200, sights.statusCode())
-        val examples = JsonParser.parseString(sights.body()).asJsonArray.take(3)
-        assertEquals(3, examples.size)
-        examples.forEach { sight ->
-            val id = sight.asJsonObject["geoEntityId"].asString
-            val visit = httpClient.send(
-                backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$id","precision":"UNKNOWN"}""")).build(),
-                HttpResponse.BodyHandlers.ofString()
-            )
-            assertEquals(201, visit.statusCode(), visit.body())
-        }
+        val examples = seedSights(3)
         // The manual form has no aircraft field. Keep the two real records and supply only their synthetic type codes.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1030", "FRA", "CDG", "2020-05-02T10:00", "2020-05-02T11:30")
@@ -172,12 +204,11 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val lastAirport = checkNotNull(member("AIRPORTS-2", "CDG").boundingBox())
         assertTrue(lastAirport.y + lastAirport.height <= 770)
         captureEvidence("worldmark-airports-phone-dark", stable = true)
-        fun returnToWorldmark() {
+        fun returnToWorldmark(back: String?) {
             assertEquals(0, card.count())
             assertEquals(0, page.locator("#discovery-airport-card, #discovery-sight-card, #overview-country-panel").count())
-            page.goBack()
+            if (back == null) page.goBack() else page.locator("#$back").clickCompose(requireWholeBounds = true)
             page.waitForCondition { page.url() == overviewUrl }
-            worldmark.clickCompose(requireWholeBounds = true)
             card.waitFor()
         }
         member("AIRPORTS-0", "FRA").clickCompose(requireWholeBounds = true)
@@ -185,15 +216,15 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-no-visits")).containsText("No visits logged manually.")
         assertTrue(page.url().contains("?overviewRoot="))
         captureEvidence("worldmark-airport-detail-phone-dark", stable = true)
-        returnToWorldmark()
+        returnToWorldmark("entity-back")
+        member("AIRPORTS-0", "FRA")
         toggle("COUNTRIES")
         member("COUNTRIES-1", "Germany").clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#country-profile-screen")).containsText("Germany")
         page.locator("#cp-tabs").waitFor()
         assertTrue(page.url().contains("#/country/"))
         captureEvidence("worldmark-country-detail-phone-dark", stable = true)
-        returnToWorldmark()
-        toggle("COUNTRIES")
+        returnToWorldmark("cp-back-button")
         member("COUNTRIES-1", "Germany")
         toggle("PLACES")
         page.waitForCondition { page.locator("#worldmark-member-COUNTRIES-1").count() == 0 }
@@ -204,7 +235,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).containsText(sorted.first()["name"].asString)
         assertTrue(page.url().endsWith("#/explore/$id?overviewRoot=$id"))
         captureEvidence("worldmark-sight-detail-phone-dark", stable = true)
-        returnToWorldmark()
+        returnToWorldmark(null)
+        member("PLACES-0", sorted.first()["name"].asString)
+        toggle("PLACES")
         val info = page.locator("#worldmark-info")
         info.clickCompose(requireWholeBounds = true)
         val legend = page.getByText("Your rarest find gives each ring")

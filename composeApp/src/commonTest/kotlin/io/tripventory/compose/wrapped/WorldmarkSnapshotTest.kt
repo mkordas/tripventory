@@ -44,4 +44,28 @@ class WorldmarkSnapshotTest {
         val row = WorldmarkSnapshot(WrappedInput(), places).members(AtlasRingDomain.AIRPORTS, emptyMap()).single()
         assertEquals(AppRoute.EntityCard("historical", overviewRoot = "historical"), row.route)
     }
+
+    @Test
+    fun returnIsScopedToTheOpenedProfileAndItsSections() {
+        val memory = WorldmarkReturn()
+        val germany = AppRoute.CountryProfile("DEU")
+        val saved = WorldmarkPosition(germany, 0, true, 134, 5, 23, WorldmarkMotion())
+        memory.position = saved
+        memory.entered(germany.copy(section = "plan"))
+        assertEquals(AppRoute.Overview, memory.countryBack(germany))
+        memory.entered(AppRoute.Overview)
+        assertEquals(saved, memory.position)
+        memory.entered(AppRoute.Flights)
+        assertEquals(null, memory.position)
+        assertEquals(AppRoute.Explore("countries"), memory.countryBack(germany))
+        memory.position = saved
+        memory.entered(AppRoute.CountryProfile("FRA"))
+        assertEquals(null, memory.position)
+        val card = AppRoute.EntityCard("a", overviewRoot = "a")
+        memory.position = saved.copy(profile = card)
+        memory.entered(card.copy(entityId = "child"))
+        assertEquals(card, memory.position?.profile)
+        memory.entered(AppRoute.EntityCard("a"))
+        assertEquals(null, memory.position)
+    }
 }
