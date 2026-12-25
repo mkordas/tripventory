@@ -8,6 +8,7 @@ import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.min
+import kotlin.math.pow
 
 /** Safe-area reservations in logical pixels around an Earth sight map. */
 internal data class EarthSightSafeInsets(
@@ -65,9 +66,21 @@ internal object EarthSightFraming {
         val maxZoom = min(sourceMaxZoom, MapCameraState.MAX_ZOOM)
         if (geometry is EarthSightGeometry.Point) {
             if (!geometry.point.isValid) return null
+            val zoom = MapCameraState.SINGLE_POINT_FIT_ZOOM.coerceAtMost(maxZoom)
             return EarthSightFrame(
-                center = geometry.point.normalized(),
-                zoom = MapCameraState.SINGLE_POINT_FIT_ZOOM.coerceAtMost(maxZoom),
+                center = contentCenter(
+                    geometricCenter = geometry.point.normalized(),
+                    zoom = zoom,
+                    viewportWidthPx = viewportWidthPx,
+                    viewportHeightPx = viewportHeightPx,
+                    renderDensity = renderDensity,
+                    leftPx = leftPx,
+                    topPx = topPx,
+                    rightPx = rightPx,
+                    bottomPx = bottomPx,
+                    paddingPx = paddingPx,
+                ),
+                zoom = zoom,
             )
         }
 
@@ -103,7 +116,48 @@ internal object EarthSightFraming {
             }
             min(zoomX, zoomY)
         }
-        return EarthSightFrame(GeoPoint(centerLat, centerLon), targetZoom.coerceIn(MapCameraState.MIN_ZOOM, maxZoom))
+        if (targetZoom < MapCameraState.MIN_ZOOM) return null
+        val zoom = targetZoom.coerceAtMost(maxZoom)
+        return EarthSightFrame(
+            center = contentCenter(
+                geometricCenter = GeoPoint(centerLat, centerLon),
+                zoom = zoom,
+                viewportWidthPx = viewportWidthPx,
+                viewportHeightPx = viewportHeightPx,
+                renderDensity = renderDensity,
+                leftPx = leftPx,
+                topPx = topPx,
+                rightPx = rightPx,
+                bottomPx = bottomPx,
+                paddingPx = paddingPx,
+            ),
+            zoom = zoom,
+        )
+    }
+
+    private fun contentCenter(
+        geometricCenter: GeoPoint,
+        zoom: Double,
+        viewportWidthPx: Int,
+        viewportHeightPx: Int,
+        renderDensity: Double,
+        leftPx: Double,
+        topPx: Double,
+        rightPx: Double,
+        bottomPx: Double,
+        paddingPx: Double,
+    ): GeoPoint {
+        val worldPx = MapCameraState.TILE_SIZE_DP * renderDensity * 2.0.pow(zoom)
+        val desiredCenterX = (leftPx + paddingPx + (viewportWidthPx - rightPx - paddingPx)) * 0.5
+        val desiredCenterY = (topPx + paddingPx + (viewportHeightPx - bottomPx - paddingPx)) * 0.5
+        val centerXOffsetPx = desiredCenterX - viewportWidthPx * 0.5
+        val centerYOffsetPx = desiredCenterY - viewportHeightPx * 0.5
+        val cameraMercatorY = MapCameraState.latToMercatorY(geometricCenter.lat) - centerYOffsetPx / worldPx
+        val lonShiftDegrees = centerXOffsetPx / worldPx * 360.0
+        return GeoPoint(
+            lat = MapCameraState.mercatorYToLat(cameraMercatorY),
+            lon = Geodesic.normalizeLon(geometricCenter.lon - lonShiftDegrees),
+        )
     }
 
     private val EarthSightSafeInsets.isValid: Boolean
@@ -114,6 +168,7 @@ internal object EarthSightFraming {
         if (!bounds.west.isFinite() || !bounds.east.isFinite()) return false
         if (bounds.south < -90.0 || bounds.north > 90.0 || bounds.south > bounds.north) return false
         if (bounds.west < -180.0 || bounds.west > 180.0 || bounds.east < -180.0 || bounds.east > 180.0) return false
+        if (bounds.south == bounds.north || bounds.west == bounds.east) return false
         return if (bounds.west <= bounds.east) {
             bounds.east - bounds.west <= 360.0
         } else {
@@ -123,11 +178,35 @@ internal object EarthSightFraming {
 
     private fun isValidPolygon(rings: List<List<GeoPoint>>): Boolean =
         rings.isNotEmpty() && rings.all { ring ->
-            ring.size >= 3 && ring.all { it.isValid } && hasThreeDistinctPositions(ring)
+            ring.size >= 3 && ring.all { it.isValid } && hasThreeDistinctPositions(ring) && hasNonZeroArea(ring)
         }
 
     private fun hasThreeDistinctPositions(ring: List<GeoPoint>): Boolean =
         ring.map { GeoPoint(it.lat, Geodesic.normalizeLonHalfOpen(it.lon)) }.distinct().size >= 3
+
+    private fun hasNonZeroArea(ring: List<GeoPoint>): Boolean {
+        val longitudes = unwrappedLongitudes(ring)
+        val latitudes = ring.map { MapCameraState.latToMercatorY(it.lat) }
+        var twiceArea = 0.0
+        for (index in longitudes.indices) {
+            val next = (index + 1) % longitudes.size
+            twiceArea += longitudes[index] * latitudes[next] - longitudes[next] * latitudes[index]
+        }
+        val width = longitudes.maxOf { it } - longitudes.minOf { it }
+        val height = latitudes.maxOf { it } - latitudes.minOf { it }
+        val threshold = 1e-12 * maxOf(1.0, width * height)
+        return abs(twiceArea) > threshold
+    }
+
+    private fun unwrappedLongitudes(ring: List<GeoPoint>): List<Double> {
+        var previous = Geodesic.normalizeLon(ring.first().lon)
+        val result = mutableListOf(previous)
+        for (index in 1 until ring.size) {
+            previous += MapCameraState.shortestLongitudeDelta(previous, ring[index].lon)
+            result += previous
+        }
+        return result
+    }
 
     private fun longitudeSpan(bounds: GeoBounds): Double =
         if (bounds.west <= bounds.east) {
@@ -151,6 +230,12 @@ internal fun MapCameraState.frameEarthSight(
         sourceMaxZoom = sourceMaxZoom,
     ) ?: return null
     if (frame.zoom < minimumZoom) return null
+    val previousCenter = center
+    val previousZoom = zoom
     moveTo(frame.center, frame.zoom)
+    if (center != frame.center || zoom != frame.zoom) {
+        moveTo(previousCenter, previousZoom)
+        return null
+    }
     return frame
 }

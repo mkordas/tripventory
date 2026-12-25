@@ -103,9 +103,41 @@ class EarthSightFrameTest {
             sourceMaxZoom = 12.25,
         )
 
-        assertEquals(EarthSightFrame(point, 12.25), frame)
-        assertEquals(point, camera.center)
+        assertTrue(frame != null, "valid point should frame")
+        assertEquals(12.25, frame.zoom)
         assertEquals(12.25, camera.zoom)
+        val projected = camera.project(point)
+        assertEquals(400f, projected.x, 0.01f)
+        assertEquals(312f, projected.y, 0.01f)
+    }
+
+    @Test
+    fun `asymmetric safe insets center height and width limiting bounds`() {
+        val asymmetricInsets = EarthSightSafeInsets(left = 64.dp, top = 48.dp, right = 16.dp, bottom = 24.dp)
+        val limitingBounds = listOf(
+            GeoBounds(south = -0.53, west = -0.5, north = 0.53, east = 0.5),
+            GeoBounds(south = -0.53, west = -5.0, north = 0.53, east = 5.0),
+        )
+
+        limitingBounds.forEach { bounds ->
+            val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+                updateViewport(IntSize(800, 600))
+            }
+            val frame = camera.frameEarthSight(EarthSightGeometry.Bounds(bounds), asymmetricInsets)
+
+            assertTrue(frame != null, "limiting bounds should frame: $bounds")
+            listOf(
+                GeoPoint(bounds.south, bounds.west),
+                GeoPoint(bounds.south, bounds.east),
+                GeoPoint(bounds.north, bounds.west),
+                GeoPoint(bounds.north, bounds.east),
+            ).map(camera::project).forEach { point ->
+                assertTrue(point.x >= 135.9f, "left safe padding violated: $point")
+                assertTrue(point.x <= 712.1f, "right safe padding violated: $point")
+                assertTrue(point.y >= 119.9f, "top safe padding violated: $point")
+                assertTrue(point.y <= 504.1f, "bottom safe padding violated: $point")
+            }
+        }
     }
 
     @Test
@@ -117,6 +149,10 @@ class EarthSightFrameTest {
             EarthSightGeometry.Polygon(
                 listOf(listOf(GeoPoint(12.0, 34.0), GeoPoint(12.0, 34.0), GeoPoint(12.0, 34.0)))
             ),
+            EarthSightGeometry.Polygon(
+                listOf(listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 1.0), GeoPoint(2.0, 2.0)))
+            ),
+            EarthSightGeometry.Bounds(GeoBounds(south = 10.0, west = 20.0, north = 10.0, east = 21.0)),
         )
         invalid.forEach { geometry ->
             val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
@@ -127,6 +163,17 @@ class EarthSightFrameTest {
             assertEquals(GeoPoint(10.0, 20.0), camera.center)
             assertEquals(3.0, camera.zoom)
         }
+    }
+
+    @Test
+    fun `geometry too large for the minimum camera zoom returns null without moving`() {
+        val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        assertNull(camera.frameEarthSight(EarthSightGeometry.Bounds(GeoBounds.WORLD), insets))
+        assertEquals(GeoPoint(10.0, 20.0), camera.center)
+        assertEquals(3.0, camera.zoom)
     }
 
     @Test
