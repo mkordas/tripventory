@@ -5236,7 +5236,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification."
+        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification. Independent BEV INSPIRE named landform feature {DECA3381-8F88-4E83-919F-903C7FE67925}, transformed from EPSG:31255, is approximately 52.5 m from the catalogue; generalized landform class does not establish explicit summit role. Candidate only."
       },
       "elevationMeters": "3798",
       "elevationSemantics": "UNREVIEWED",
@@ -5268,6 +5268,28 @@
           "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 55.4,
           "note": "P625 statement q3388$F9D04BA2-57FE-4989-BB18-DDEF1203025B (normal); live coordinate matched within 0.00 m; references: 6ec2fe5ea0e93a92e5f1f7768b69805eea16f1f9 (P248=Q23196 Austrian Map). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
+        },
+        {
+          "system": "AUSTRIA_BEV_GN",
+          "featureId": "{DECA3381-8F88-4E83-919F-903C7FE67925}",
+          "url": "https://data.bev.gv.at/download/DLM/Archiv_Namen/DLM_20180618/GN_Geonamen_AT_INSPIRE_20180618.zip",
+          "crs": "EPSG:31255",
+          "retrievedAt": "2026-12-25",
+          "coordinateTransform": "Native EPSG:31255 easting -48511.0, northing 215254.0001; transformed by GDAL gdaltransform -s_srs EPSG:31255 -t_srs EPSG:4326; coordinates below are transformed WGS84 lat/lon.",
+          "coordinates": {
+            "latitude": "47.074529506009",
+            "longitude": "12.6939034627835"
+          },
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Bundesamt für Eich- und Vermessungswesen (BEV), DLM INSPIRE geographic names archive 2018-06-18; metadata https://data.bev.gv.at/geonetwork/srv/api/records/52b84498-ead2-4b46-acc3-d51da29f2f60",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 52.5,
+          "note": "Exact official endonym Großglockner, point index 83011, source AT.BEV.GN, LocalType 7302 (Gebirge, Tal < 30 km Länge), generalized landform named point, no explicit summit role. General positional accuracy 50 m except area names; catalogue separation 52.5 m, candidate-only until explicit high-point geometry is confirmed. No canonical pin or elevation change."
         }
       ]
     },
@@ -7594,7 +7616,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "P1566 GeoNames 2997319 identifies the cited external record; the exact museum feature/coordinate and underlying source terms were not independently confirmed. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification."
+        "reviewNote": "P1566 GeoNames 2997319 identifies the cited external record; the exact museum feature/coordinate and underlying source terms were not independently confirmed. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification. French Ministry Muséofile M5031 exact museum record, updated 2026-02-20, published nominal latitude/longitude 48.86079459806906, 2.3378156596817785 (approximately 26.8 m if WGS84). https://pop.culture.gouv.fr/notice/museo/M5031 and https://www.data.gouv.fr/datasets/musees-de-france-base-museofile (official CSV https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/museofile.csv; Open Licence 2.0, producer Ministry). Datum not explicitly established in the inspected source; no structured source point or invented transform."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -8665,7 +8687,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q651388 (Mont-Saint-Michel Abbey) P625 is Wikidata P625 statement has no references.. Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Flagged for review in TV-1019: Wikidata Q651388 (Mont-Saint-Michel Abbey) P625 is Wikidata P625 statement has no references.. Pin not moved automatically; recorded under candidateSources. Independent Ministry PA00110460 WGS84 point is 1.8 m from the catalogue but identifies abbey and dependencies, not necessarily the complete island scope; candidate only."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -8697,6 +8719,27 @@
             "shareAlike": false
           },
           "note": "Wikidata Q651388 (Mont-Saint-Michel Abbey, abbey in France) lists P625 coordinate 48.6360508, -1.5113850, which is 10.2 m from catalogue point 48.636, -1.5115. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q651388$A8FF6FAF-432C-48FD-8AA2-83AF85F50FE5 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
+        },
+        {
+          "system": "FR_CULTURE_MERIMEE",
+          "featureId": "PA00110460",
+          "url": "https://tabular-api.data.gouv.fr/api/resources/3a52af4a-f9da-4dcc-8110-b07774dfb3bc/data/?Reference__exact=PA00110460",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "coordinates": {
+            "latitude": "48.6360147984955",
+            "longitude": "-1.51150970571955"
+          },
+          "license": {
+            "name": "French Open Licence 2.0",
+            "url": "https://www.data.gouv.fr/pages/legal/licences/etalab-2-0",
+            "attribution": "Ministère de la Culture, Immeubles protégés au titre des Monuments Historiques (Mérimée), PA00110460, record update 2026-12-17; https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "REPRESENTATIVE_POINT",
+          "distanceMetersFromCatalogue": 1.8,
+          "note": "French Ministry exact filtered record Abbaye et dépendances, Le Mont-Saint-Michel; declared WGS84 protected abbey/ancillary property anchor, not proof of the complete island or bay scope. Source identity https://pop.culture.gouv.fr/notice/merimee/PA00110460; dataset record update date differs from notice update. Retain as candidate, no point decision or pin change."
         }
       ]
     },
@@ -8814,7 +8857,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification."
+        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification. Independent official LINZ NZGB name_id7297 WGS84 geometry is approximately 40 m from the catalogue point; source feature type HILL and unknown height/accuracy do not establish the true highest summit or official height. Candidate only."
       },
       "elevationMeters": "3724",
       "elevationSemantics": "UNREVIEWED",
@@ -8846,6 +8889,27 @@
           "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 11.6,
           "note": "P625 statement q5059$CDAF0804-641A-40FF-B570-B062C35894B1 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
+        },
+        {
+          "system": "LINZ_NZGB",
+          "featureId": "name_id:7297;feat_id:26004",
+          "url": "https://services.arcgis.com/xdsHIIxuCWByZiCB/arcgis/rest/services/LINZ_NZ_Place_Names/FeatureServer/0/query?where=name_id%3D7297&outFields=*&outSR=4326&f=pjson",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "coordinates": {
+            "latitude": "-43.59534755899996",
+            "longitude": "170.1419257780001"
+          },
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "Contains data sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0; NZ Place Names (NZGB) layer 51681, official place ID 7297: https://data.linz.govt.nz/layer/51681-nz-place-names-nzgb/",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 40.0,
+          "note": "Exact official Aoraki/Mount Cook name, HILL point, height and accuracy absent; raw NZGD2000 fields differ slightly, use explicitly requested WGS84 geometry. Official https://gazetteer.linz.govt.nz/place/7297. Aoraki 2013 Otago survey records GNSS measurement displaced 45 m north and 5 m below true summit, photogrammetry resolves elevation but not exact public summit coordinate in the report: https://www.otago.ac.nz/surveying/research/geodetic/aoraki2013-surveying-the-height-of-aoraki-mt-cook. Candidate not verified high summit, no change to pin or elevation."
         }
       ]
     },
@@ -9061,7 +9125,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification."
+        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification. Two independently opened official Australian point datasets corroborate the mountain within approximately 13 m but label the feature Mountain, not specifically surveyed summit; the source role remains unresolved and canonical elevation is unchanged."
       },
       "elevationMeters": "2228",
       "elevationSemantics": "UNREVIEWED",
@@ -9093,6 +9157,48 @@
           "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 11.1,
           "note": "P625 statement q178167$8202B8C2-03B3-4B6E-ADF8-60492E081B6A (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
+        },
+        {
+          "system": "GEOSCIENCE_AUSTRALIA_CGA",
+          "featureId": "NSW_77961",
+          "url": "https://services.ga.gov.au/gis/rest/services/Composite_Gazetteer_of_Australia/MapServer/0/query?where=name%3D%27Mount%20Kosciuszko%27&outFields=*&outSR=4326&f=pjson",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "coordinates": {
+            "latitude": "-36.45594179554286",
+            "longitude": "148.26346874236157"
+          },
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© Commonwealth of Australia (Geoscience Australia), Composite Gazetteer of Australia, NSW authority record NSW_77961; supply date 2024-01-18. https://researchdata.edu.au/composite-gazetteer-australia-wfs/3952874",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 12.6,
+          "note": "Independent NSW authority Gazetteer row, output geometry explicitly WGS84; raw GDA94 attributes are not copied as WGS84. Feature class MOUNTAIN, not specifically summit, accuracy varies; NSW Parks corroborates named summit lookout identity but not coordinate role https://www.nationalparks.nsw.gov.au/things-to-do/lookouts/mount-kosciuszko-summit-lookout. Candidate only, no pin/height change."
+        },
+        {
+          "system": "GEOSCIENCE_AUSTRALIA_TOPO",
+          "featureId": "231:8",
+          "url": "https://services.ga.gov.au/gis/rest/services/Topographic_Base_Map/MapServer/231/query?where=name%3D%27MOUNT%20KOSCIUSZKO%27&outFields=*&outSR=4326&f=pjson",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "coordinates": {
+            "latitude": "-36.455817075545035",
+            "longitude": "148.26350554237123"
+          },
+          "license": {
+            "name": "Creative Commons Attribution 4.0 International",
+            "url": "https://creativecommons.org/licenses/by/4.0/",
+            "attribution": "© Commonwealth of Australia (Geoscience Australia), national topographic base map layer 231, record objectid8. https://services.ga.gov.au/gis/rest/services/Topographic_Base_Map/MapServer/231",
+            "shareAlike": false
+          },
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 12.5,
+          "note": "Official 1:250000 generalized Mountain feature, planimetric accuracy 100 m, source GA, reliability 2000/revised 2006. No named summit coordinate role established; candidate only."
         }
       ]
     },
@@ -9707,12 +9813,30 @@
         "world-icons-250.tsv"
       ],
       "verification": {
-        "status": "UNVERIFIED",
-        "pointRole": "UNREVIEWED",
-        "source": null,
-        "verifiedAt": null,
-        "reviewedBy": null,
-        "reviewNote": "The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Exact Wikidata statement and reference IDs retained under candidateSources; no fabricated verification."
+        "status": "SOURCE_MATCHED",
+        "pointRole": "FEATURE_POINT",
+        "source": {
+          "system": "FR_CULTURE_MERIMEE",
+          "featureId": "PA00086250",
+          "url": "https://tabular-api.data.gouv.fr/api/resources/3a52af4a-f9da-4dcc-8110-b07774dfb3bc/data/?Reference__exact=PA00086250",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "derivation": "DIRECT_SOURCE_POINT",
+          "coordinates": {
+            "latitude": "48.85293687448671",
+            "longitude": "2.3500514067889"
+          },
+          "matchToleranceMeters": 25,
+          "license": {
+            "name": "French Open Licence 2.0",
+            "url": "https://www.data.gouv.fr/pages/legal/licences/etalab-2-0",
+            "attribution": "Ministère de la Culture, Immeubles protégés au titre des Monuments Historiques (Mérimée), PA00086250, record update 2026-12-15; https://www.data.gouv.fr/datasets/immeubles-proteges-au-titre-des-monuments-historiques-2",
+            "shareAlike": false
+          }
+        },
+        "matchedAt": "2026-12-25",
+        "matchedBy": "independent source audit (TV-1019)",
+        "reviewNote": "French Ministry direct filtered Mérimée record returned exactly one Cathédrale Notre-Dame property, cadastral 2014 AX2 (Paris 4e), WGS84 named building point. Catalogue separation 13.1 m, within a fixed 25 m named-feature corroboration radius; not a survey, entrance or accuracy claim. Identity https://pop.culture.gouv.fr/notice/merimee/PA00086250; original Wikidata evidence retained. Final human verification not claimed; catalogue pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
