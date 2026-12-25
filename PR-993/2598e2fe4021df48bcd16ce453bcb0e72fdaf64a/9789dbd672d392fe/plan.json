@@ -1,7 +1,7 @@
 {
   "pr": 993,
-  "head": "5838ccbf8412cd3628d11bd3c872016b11f24d9a",
-  "revision": "5838ccbf8412cd3628d11bd3c872016b11f24d9a",
+  "head": "2598e2fe4021df48bcd16ce453bcb0e72fdaf64a",
+  "revision": "2598e2fe4021df48bcd16ce453bcb0e72fdaf64a",
   "spec": "flight-import-review-wide, flight-import-review-phone, flight-import-result-wide, flight-import-result-phone, flight-import-passenger-wide, flight-import-passenger-phone, flight-csv-retry-wide, flight-ics-retry-phone",
   "views": [
     "flight-import-review-wide",
@@ -24,5 +24,5 @@
     "flight-csv-retry-wide": "desktop",
     "flight-ics-retry-phone": "mobile"
   },
-  "key": "7fb08968b34d5bdb"
+  "key": "9789dbd672d392fe"
 }
