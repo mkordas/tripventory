@@ -61,7 +61,8 @@ internal data class FlightCompletionInput(
     val actualArrivalLocal: String,
     val actualArrivalOffset: String,
     val aircraftRegistration: String,
-    val actualDestinationIata: String
+    val actualDestinationIata: String,
+    val arrivalZone: String
 )
 
 internal fun AirportDto.toOption(): AirportOption? = iataCode
@@ -104,6 +105,7 @@ internal fun FlightActivityDto.toSavedOption() = SavedFlightOption(
     scheduledArrivalOffset = flight.scheduledArrival.utcOffset,
     scheduledDepartureInstant = flight.scheduledDeparture.instantUtc,
     scheduledArrivalInstant = flight.scheduledArrival.instantUtc,
+    routeOperatorCode = flight.routeOperator(),
     carrierCode = flight.marketingCarrierCode ?: flight.operatingCarrierCode,
     firstTimeCountries = firstTimeCountries,
     firstTimeAirport = firstTimeAirport
@@ -125,6 +127,7 @@ internal fun DateOnlyFlightDto.toSavedOption() = SavedFlightOption(
     originIata = originIata,
     destinationIata = destinationIata,
     carrierCode = carrierCode,
+    routeOperatorCode = airlineBrandCode(carrierCode, flightNumber.orEmpty()),
     dateOnly = true,
     timePrecision = timePrecision,
     departureSpanStart = departureSpanStart,

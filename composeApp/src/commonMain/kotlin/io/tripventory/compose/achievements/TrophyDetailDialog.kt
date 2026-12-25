@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -38,7 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.RarityBadge
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.shared.offline.OfflineReadCache
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextAchievements
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
@@ -55,24 +60,23 @@ import io.tripventory.shared.api.AchievementTierDto
 @Composable
 internal fun TrophyDetailDialog(
     group: TrophyFamilyGroup,
+    api: TravelDataApi,
+    readCache: OfflineReadCache,
     onDismiss: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val family = group.primary.family
     val primaryTier = group.primary.tier
-    val accent = primaryTier.tier.accent()
+    val accent = TripventorySemanticColors.achievement
     val sortedTiers = family.tiers.sortedWith(
         compareBy<AchievementTierDto> { it.threshold }.thenBy { it.tier.ordinal }
     )
     val howKey = UiTextAchievements.familyHow(family.familyId)
     val howText = strings.text(howKey).takeIf { it != howKey }
     val count = family.collected
-    val showProgress = !primaryTier.unlocked && count != null && primaryTier.threshold > 0
-    val progress = when {
-        primaryTier.unlocked -> 1f
-        showProgress && count != null -> (count.toFloat() / primaryTier.threshold).coerceIn(0f, 1f)
-        else -> null
-    }
+    val earned = sortedTiers.lastOrNull { it.unlocked }
+    val next = primaryTier.takeUnless { it.unlocked } ?: sortedTiers.firstOrNull { !it.unlocked }
+    val target = next ?: earned ?: primaryTier
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     Dialog(
@@ -82,257 +86,219 @@ internal fun TrophyDetailDialog(
         Surface(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
-                .widthIn(max = 440.dp)
+                .widthIn(max = 504.dp)
                 .fillMaxWidth()
-                .heightIn(max = 680.dp)
+                .heightIn(max = 748.dp)
                 .testTag("trophy-detail-dialog"),
             shape = RoundedCornerShape(24.dp),
             color = surfaceColor,
             border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
-            tonalElevation = 6.dp,
+            tonalElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                // Hero header with whisper-soft ambient rarity glow
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(accent.copy(alpha = 0.16f), Color.Transparent)
-                            )
-                        )
-                        .padding(top = 8.dp, bottom = 16.dp, start = 20.dp, end = 20.dp),
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .testTag("trophy-detail-close"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = strings.text(UiTextAchievements.DETAIL_CLOSE),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        val inProgress = !primaryTier.unlocked && (count ?: 0) > 0
-                        val (artFilter, artAlpha) = trophyArtFilter(primaryTier.unlocked, inProgress)
-                        TrophyIllustration(
-                            familyId = family.familyId,
-                            width = 96.dp,
-                            height = 77.dp,
-                            cornerRadius = 16.dp,
-                            colorFilter = artFilter,
-                            alpha = artAlpha,
-                        )
-                        Text(
-                            text = formatTrophyTitle(family, strings),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.testTag("trophy-detail-title"),
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            RarityBadge(primaryTier.tier, muted = !primaryTier.unlocked)
-                            val status = strings.text(
-                                if (primaryTier.unlocked) UiTextAchievements.UNLOCKED
-                                else UiTextAchievements.LOCKED
-                            )
-                            Text(
-                                text = status,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Text(
+                        text = formatTrophyTitle(family, strings),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f).testTag("trophy-detail-title"),
+                    )
+                    IconButton(onClick = onDismiss, modifier = Modifier.testTag("trophy-detail-close")) {
+                        Icon(Icons.Filled.Close, strings.text(UiTextAchievements.DETAIL_CLOSE))
                     }
                 }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp),
-                ) {
-                    // How to earn section
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = strings.text(UiTextAchievements.DETAIL_HOW_TO_EARN),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 22.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        val largeText = LocalDensity.current.fontScale > 1.35f
+                        FlowRow(
+                            Modifier.fillMaxWidth().testTag("trophy-detail-progress"),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            TrophyIllustration(
+                                family.familyId,
+                                Modifier.fillMaxWidth(if (largeText) 1f else 0.43f)
+                                    .aspectRatio(1.25f).clip(RoundedCornerShape(16.dp)),
+                                earned = primaryTier.unlocked,
+                            )
+                            Column(
+                                Modifier.weight(1f).align(Alignment.CenterVertically),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Text(
+                                    if (next != null) strings.text("achievements.next_level", strings.text(next.tier.labelKey()))
+                                    else "✓  ${strings.text(target.tier.labelKey())}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                if (earned != null) {
+                                    val points = sortedTiers.filter { it.unlocked }.sumOf { it.tier.trophyBonusTp }
+                                    Text(strings.text("achievements.points_earned", strings.integer(points.toLong())),
+                                        style = MaterialTheme.typography.labelMedium, color = accent,
+                                        modifier = Modifier.testTag("trophy-earned-points"))
+                                }
+                                if (count != null && target.threshold > 0) {
+                                    achievementMetric(family.setId)?.let { metric ->
+                                        Text(strings.text("achievements.metric.$metric"),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.testTag("trophy-progress-unit"))
+                                    }
+                                    Text(
+                                        "${strings.integer(count.toLong())} / ${formatTrophyValue(family.familyId, target.threshold, strings)}",
+                                        style = tabularStyle(MaterialTheme.typography.titleLarge),
+                                    )
+                                    if (next != null) {
+                                        TrophyMeter(target.tier, count.toFloat() / target.threshold, height = 5.dp)
+                                    }
+                                    Text(
+                                        if (next == null) strings.text("achievements.complete")
+                                        else strings.text(UiTextAchievements.DETAIL_REMAINING,
+                                            formatTrophyValue(family.familyId, (next.threshold - count).coerceAtLeast(0), strings)),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                        if (next != null && earned != null) {
+                            Text(
+                                strings.text("achievements.earned_at", strings.text(earned.tier.labelKey()),
+                                    formatTrophyValue(family.familyId, earned.threshold, strings)),
+                                color = accent, style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
                         Text(
                             text = when {
                                 !family.resolved && count == null -> strings.text(UiTextAchievements.DETAIL_UNKNOWN)
                                 howText != null -> howText
-                                else -> strings.text(
-                                    UiTextAchievements.THRESHOLD,
-                                    formatTrophyValue(family.familyId, primaryTier.threshold, strings)
-                                )
+                                else -> strings.text(UiTextAchievements.THRESHOLD,
+                                    formatTrophyValue(family.familyId, primaryTier.threshold, strings))
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("trophy-detail-how"),
                         )
-                    }
+                        family.monthlyFlights?.takeIf { family.setId == "FLIGHT_MONTHS" && it.size == 12 }
+                            ?.let { FlightCalendar(it) }
 
-                    // Calm progress block
-                    if (progress != null) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Bottom,
+                        if (family.checklist.isNotEmpty()) MemberChecklist(family)
+                        else if (family.setId in sightEditions) SightChecklist(family, api, readCache)
+
+                        // Clean borderless milestone ladder for multi-tier families
+                        if (sortedTiers.isNotEmpty()) {
+                            Column(
+                                modifier = Modifier.testTag("trophy-detail-milestones"),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
-                                    text = if (count != null) {
-                                        "${strings.integer(count.toLong())} / ${formatTrophyValue(family.familyId, primaryTier.threshold, strings)}"
-                                    } else {
-                                        formatTrophyValue(family.familyId, primaryTier.threshold, strings)
-                                    },
-                                    style = tabularStyle(MaterialTheme.typography.titleMedium),
-                                    fontWeight = FontWeight.SemiBold,
+                                    text = strings.text(UiTextAchievements.DETAIL_MILESTONES),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(bottom = 4.dp),
                                 )
-                                if (showProgress && count != null) {
-                                    val remaining = (primaryTier.threshold - count).coerceAtLeast(0)
-                                    Text(
-                                        text = strings.text(
-                                            UiTextAchievements.DETAIL_REMAINING,
-                                            formatTrophyValue(family.familyId, remaining, strings)
-                                        ),
-                                        style = tabularStyle(MaterialTheme.typography.labelSmall),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                } else if (primaryTier.unlocked) {
-                                    Text(
-                                        text = strings.text(UiTextAchievements.UNLOCKED),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = accent,
-                                    )
-                                }
-                            }
-                            TrophyMeter(rarity = primaryTier.tier, progress = progress, height = 7.dp)
-                        }
-                    }
-
-                    // Clean borderless milestone ladder for multi-tier families
-                    if (sortedTiers.size > 1) {
-                        Column(
-                            modifier = Modifier.testTag("trophy-detail-milestones"),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = strings.text(UiTextAchievements.DETAIL_MILESTONES),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(bottom = 4.dp),
-                            )
-                            sortedTiers.forEach { t ->
-                                val tierAccent = t.tier.accent()
-                                val isTarget = !t.unlocked && t.tier == primaryTier.tier
-                                val rowBackground = when {
-                                    isTarget -> tierAccent.copy(alpha = 0.08f)
-                                    t.unlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f)
-                                    else -> Color.Transparent
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(rowBackground)
-                                        .testTag("trophy-detail-milestone-${t.tier.name.lowercase()}-${if (t.unlocked) "earned" else "locked"}")
-                                        .padding(horizontal = 12.dp, vertical = 9.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Box(
+                                sortedTiers.forEach { t ->
+                                    val tierAccent = t.tier.accent()
+                                    val isTarget = t == next
+                                    val rowBackground = when {
+                                        isTarget -> tierAccent.copy(alpha = 0.08f)
+                                        t.unlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f)
+                                        else -> Color.Transparent
+                                    }
+                                    Row(
                                         modifier = Modifier
-                                            .size(18.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                when {
-                                                    t.unlocked -> tierAccent
-                                                    isTarget -> tierAccent.copy(alpha = 0.25f)
-                                                    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                                                }
-                                            ),
-                                        contentAlignment = Alignment.Center,
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(rowBackground)
+                                            .testTag("trophy-detail-milestone-${t.tier.name.lowercase()}-${if (t.unlocked) "earned" else "locked"}")
+                                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        if (t.unlocked) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Check,
-                                                contentDescription = null,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(12.dp),
-                                            )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(18.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    when {
+                                                        t.unlocked -> tierAccent
+                                                        isTarget -> tierAccent.copy(alpha = 0.25f)
+                                                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                                                    }
+                                                ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            if (t.unlocked) {
+                                                Icon(
+                                                    imageVector = Icons.Filled.Check,
+                                                    contentDescription = strings.text(UiTextAchievements.UNLOCKED),
+                                                    tint = MaterialTheme.colorScheme.background,
+                                                    modifier = Modifier.size(12.dp),
+                                                )
+                                            }
+                                        }
+                                        Column(Modifier.weight(1f)) {
+                                            FlowRow(
+                                                Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                            ) {
+                                                Text(
+                                                    "${strings.text(t.tier.labelKey())} · ${formatTrophyValue(family.familyId, t.threshold, strings)}",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
+                                                )
+                                                Text(
+                                                    "+${strings.integer(t.tier.trophyBonusTp.toLong())} TP",
+                                                    style = tabularStyle(MaterialTheme.typography.labelLarge),
+                                                    color = if (t.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                            if (!t.unlocked && count != null) {
+                                                Text(
+                                                    strings.text(UiTextAchievements.DETAIL_REMAINING,
+                                                        formatTrophyValue(family.familyId, (t.threshold - count).coerceAtLeast(0), strings)),
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
                                         }
                                     }
-                                    Text(
-                                        text = strings.text(t.tier.labelKey()),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
-                                        color = if (t.unlocked || isTarget) {
-                                            MaterialTheme.colorScheme.onSurface
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Text(
-                                        text = formatTrophyValue(family.familyId, t.threshold, strings),
-                                        style = tabularStyle(MaterialTheme.typography.labelLarge),
-                                        color = when {
-                                            t.unlocked -> tierAccent
-                                            isTarget -> MaterialTheme.colorScheme.onSurface
-                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
-                                    )
                                 }
                             }
                         }
-                    }
 
-                    // Evidence place artwork showcase when unlocked
-                    val evidence = primaryTier.evidenceArt
-                    if (primaryTier.unlocked && evidence.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = strings.text(UiTextAchievements.DETAIL_EARNED_PLACES),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                evidence.forEach { art ->
-                                    PlaceArt(
-                                        artKey = art.artKey,
-                                        category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                        state = InkState.INKED,
-                                        size = 38.dp,
-                                        reducedMotion = true,
-                                        contentDescription = strings.text(
-                                            UiTextAchievements.MEMBER_ART,
-                                            art.name ?: strings.text(family.titleKey)
-                                        ),
-                                    )
+                        // Evidence place artwork showcase when unlocked
+                        val evidence = earned?.evidenceArt.orEmpty()
+                        if (evidence.isNotEmpty()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = strings.text(UiTextAchievements.DETAIL_EARNED_PLACES),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    evidence.forEach { art ->
+                                        PlaceArt(
+                                            artKey = art.artKey,
+                                            category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                            state = InkState.INKED,
+                                            size = 38.dp,
+                                            reducedMotion = true,
+                                            contentDescription = strings.text(
+                                                UiTextAchievements.MEMBER_ART,
+                                                art.name ?: strings.text(family.titleKey)
+                                            ),
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -340,5 +306,70 @@ internal fun TrophyDetailDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FlightCalendar(counts: List<Int>) {
+    val strings = LocalUiStrings.current
+    val peak = counts.maxOrNull()?.coerceAtLeast(1) ?: 1
+    val gold = TripventorySemanticColors.achievement
+    Column(Modifier.testTag("trophy-flight-months"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(strings.text("achievements.by_month"), style = MaterialTheme.typography.titleSmall)
+        counts.forEachIndexed { index, count ->
+            Row(
+                Modifier.fillMaxWidth().testTag("trophy-flight-month-${index + 1}"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    strings.text("month.long.${index + 1}"), Modifier.weight(1.05f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Box(Modifier.weight(1.65f).height(7.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant)) {
+                    Box(Modifier.fillMaxWidth(count.toFloat() / peak).height(7.dp).clip(CircleShape)
+                        .background(Brush.horizontalGradient(listOf(gold.copy(alpha = 0.65f), TripventorySemanticColors.onAchievementContainer))))
+                }
+                Text(
+                    strings.integer(count.toLong()), modifier = Modifier.weight(0.48f),
+                    textAlign = TextAlign.End, style = tabularStyle(MaterialTheme.typography.titleSmall),
+                    color = if (count > 0) gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+/** What the evaluator counts, which can differ from the activity in the badge title. */
+internal fun achievementMetric(setId: String): String? = when (setId) {
+    "UN_193_COUNTRIES", "CARRIER_COUNTRIES", "BEST_YEAR_NEW_UN_COUNTRIES",
+    "UN_COUNTRIES_CAPITAL_CITY_CULTURAL_NATURAL", "UN_COUNTRIES_TWO_NON_CAPITAL_TOP_CITIES" -> "countries"
+    "FLOWN_DOMESTIC_TERRITORIES", "ISO_249_TERRITORIES", "BEST_GATEWAY_FOREIGN_TERRITORIES",
+    "ISO_TERRITORIES_ENTERED_THREE_MODES" -> "territories"
+    "AIRPORTS_RARE_OR_BETTER", "AIRPORTS_VAULTED", "FLOWN_AIRPORTS" -> "airports"
+    "AIRCRAFT_RARE_OR_BETTER", "CLASSIC_AIRCRAFT", "KNOWN_AIRCRAFT_TYPES" -> "types"
+    "ISLANDS_AND_NATURE", "CURATED_PLACES_ALL_FOUR_QUARTERS", "TEN_CURATED_POINTS_IN_FIFTY_KM" -> "places"
+    "COMPLETED_FLIGHTS" -> "flights"
+    "FLOWN_ROUTES", "MULTI_CARRIER_ROUTES" -> "routes"
+    "RECORDED_CARRIERS", "HISTORICAL_CARRIERS" -> "carriers"
+    "AIRCRAFT_FAMILIES", "PROPELLER_FAMILIES" -> "families"
+    "AIRCRAFT_MANUFACTURERS" -> "makers"
+    "FLIGHT_MONTHS" -> "months"
+    "FLIGHT_YEARS", "CONSECUTIVE_DISCOVERY_YEARS" -> "years"
+    "MULTI_AIRPORT_METROS" -> "metros"
+    "FLOWN_DISTANCE_KM" -> "distance"
+    "FLOWN_M49_CONTINENT_PAIRS" -> "continents"
+    "PARALLEL_SERVED_CITY_ROUTES" -> "cities"
+    "COUNTED_PRESENCE_DECADES" -> "decades"
+    "ISLANDS_ARRIVED_BY_SEA" -> "islands"
+    "CONFIRMED_NATURAL_PHENOMENA" -> "phenomena"
+    "CONFIRMED_NAMED_TRAILS" -> "trails"
+    "CONFIRMED_NAMED_ROADS" -> "roads"
+    else -> when {
+        setId in sightEditions -> "places"
+        setId.startsWith("UN_CONTINENT_") -> "countries"
+        setId.startsWith("AIRPORT_COMPLETION_") -> "airports"
+        setId.startsWith("FLOWN_AIRCRAFT_SEATS_LT_") -> "flights"
+        else -> null
     }
 }

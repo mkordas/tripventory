@@ -3,14 +3,19 @@
 set +x
 set +a
 set -euo pipefail
-unset GH_DEBUG live_key control_token
+unset GH_DEBUG live_key ai_key control_token
 control_token=${PREVIEW_CONTROL_TOKEN:-}
 unset PREVIEW_CONTROL_TOKEN
 action=${1:-}
 if [[ "$action" == start ]]; then
   live_key=${TRIPVENTORY_AERODATABOX_API_KEY:?}
+  ai_key=disabled
+  if [[ "${PREVIEW_AI:-false}" == true ]]; then
+    ai_key=${TRIPVENTORY_GEMINI_API_KEY:?}
+    [[ "$ai_key" =~ ^[A-Za-z0-9_-]{20,256}$ ]] || exit 2
+  fi
 fi
-unset TRIPVENTORY_AERODATABOX_API_KEY
+unset TRIPVENTORY_AERODATABOX_API_KEY TRIPVENTORY_GEMINI_API_KEY
 umask 077
 
 verify_bundle() {
@@ -359,8 +364,8 @@ check_time && check_pr && validate_machine
 [[ "$(private_base | sed 's:/$::')" == "$base" ]]
 check_fixture_window "$fixture" "$expires" "$(date +%s)"
 # The key is shell-local, never an exported controller env or an argument, and SSH is PTY-free.
-scope="$(printf '%s\n' "$live_key" | remote "bash $runtime launch $args" 180)"
-unset live_key
+scope="$(printf '%s\n' "$live_key" "$ai_key" | remote "bash $runtime launch $args" 180)"
+unset live_key ai_key
 [[ "$scope" =~ ^/preview/p$pr-$head-[a-f0-9]{32}$ ]]
 key_fingerprint="$(remote "cat \"\$HOME/.tripventory-live-$run/bundle/backend-key\"" </dev/null)"
 [[ "$key_fingerprint" =~ ^[a-f0-9]{64}$ ]]

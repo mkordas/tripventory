@@ -21,6 +21,26 @@ class JourneyCollectorMembership(
             sights.allEntries.associate { it.slug to it.geoEntityId.toString() },
             achievements.definitions.mapTo(hashSetOf()) { "${it.parentGeoEntityId}/${it.slug}" })
     }
+    private val memberNames by lazy {
+        val names = sights.allEntries.associateBy { it.geoEntityId.toString() }
+        val titles = achievements.definitions.associateBy { "${it.parentGeoEntityId}/${it.slug}" }
+        roster.associateWith { member ->
+            if (member.setId == JourneyCollectorRules.ISLANDS) names.getValue(member.memberId).localizedNames
+            else titles.getValue(member.alternatives.first().single()).titles
+        }
+    }
+
+    fun checklists(resolved: io.tripventory.achievements.application.ResolvedMembership, language: String) =
+        roster.groupBy { it.setId }.mapValues { (set, members) ->
+            members.map { member ->
+                val names = memberNames.getValue(member)
+                io.tripventory.shared.api.AchievementMemberDto(
+                    member.memberId, names[language] ?: names.getValue("en"),
+                    member.memberId in resolved.collected[set].orEmpty(),
+                )
+            }
+        }
+
     private val ferryPairs by lazy {
         parseFerryPairs(resource("journey-ferry-ports.tsv"),
             sights.catalog("WORLD_ISLANDS").entries.associate { it.slug to it.geoEntityId.toString() })

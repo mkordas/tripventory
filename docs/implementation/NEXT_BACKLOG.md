@@ -2965,13 +2965,13 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*PreviewHandoff*' and scripts/check.sh composeApp '*FlightMode*'.
 
 ### TV-1266 - Name city lights on night flights
-**PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: shared-domain/flight-preview/city-lights, compose-ui/flight/best-window
+**PLANNED** · Med · S · P2 · Depends: TV-1262 · Lanes: compose-ui/flight/best-window
 - **Run:** ui-lite · Why: the existing card, night-score formula, list limit and states are pinned; inspect captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
-- **Touch:** `shared/.../flight/preview/CityLights.kt` (new), `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
-- **Spec:** For passes in the dark, list large cities only: World Capitals and Top Cities set members. First confirm that the offline place snapshot carries their coordinates and set membership; if not, add membership to the snapshot. Range 60 km, at least 10 km to the side, capped by the horizon. Show up to three under "City lights", separate from the daylight verdict. Add a night verdict, by the contract's score with weight 1 and its moved-route check, only when no daylight sight exists.
+- **Touch:** `composeApp/.../flight/preview/BestWindowCard.kt`, seven locale files.
+- **Spec:** Consume TV-1205 `WindowAdviceResult.nightCitySights` and optional `nightAdvice`; the shared engine owns eligibility, canonical dedup, scoring and missing-clock behavior. Show up to three under "City lights", separate from the daylight/Sun verdict. When supplied, show the separate night recommendation; never recompute scores or replace daylight advice in the UI.
 - **Accept:** Full night, dusk in mid-flight, polar day, no city in range, a capital that is also a Top City (listed once) and no clock (no section). The daylight verdict is unchanged. Test tag: `flight-best-window-city-lights`.
-- **Verify:** Run scripts/check.sh shared '*CityLights*' and scripts/check.sh composeApp '*BestWindow*'.
+- **Verify:** Run scripts/check.sh composeApp '*BestWindow*'; verify real night/mixed/no-clock card captures.
 
 ## E10 - Explore: The Living Atlas (high product priority)
 
