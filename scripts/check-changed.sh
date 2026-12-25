@@ -105,7 +105,7 @@ while IFS= read -r f; do
       ;;
     .devcontainer/*|.github/workflows/devcontainer.yml|.github/workflows/pr-preview.yml|.github/workflows/pr-title.yml|.github/workflows/pr-body.yml|.github/workflows/backlog-doctor.yml|.github/workflows/pr-checks.yml|.github/workflows/performance.yml|.github/workflows/preview-runtime-image.yml)
       ;;
-    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py)
+    scripts/backlog-item.sh|scripts/test-backlog-item.sh|scripts/test-claim-integration.sh|scripts/next-workflow.sh|scripts/next-packet.py|scripts/tests/test_next_packet.py|scripts/check-digest.sh|scripts/check-flyway-versions.py|scripts/tests/test_flyway_versions.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py)
       need_digest=true
       ;;
     scripts/owner-decision-doctor.py)

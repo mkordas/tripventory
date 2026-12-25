@@ -52,11 +52,18 @@ for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.
   run_case "Flyway digest already passed CI-only: $path" "" "$path" --ci-only --digest-already-passed
 done
 
-for helper in scripts/research-source.py scripts/tests/test_research_source.py scripts/preflight-push.sh scripts/tests/test_preflight_push.py; do
+for helper in scripts/research-source.py scripts/tests/test_research_source.py scripts/preflight-push.sh scripts/tests/test_preflight_push.py scripts/test-claim-integration.sh scripts/next-workflow.sh; do
   run_case "runner evidence helper local: $helper" "scripts/check-digest.sh" "$helper"
   run_case "runner evidence helper CI-only: $helper" "scripts/check-digest.sh" "$helper" --ci-only
   run_case "runner evidence helper after digest: $helper" "" "$helper" --ci-only --digest-already-passed
 done
+
+run_case "portable claim digest plus backend preserves local product checks" \
+  "scripts/check.sh backend" \
+  $'scripts/test-claim-integration.sh\nscripts/next-workflow.sh\nbackend/src/main/kotlin/Service.kt' --digest-already-passed
+
+run_case "portable claim digest plus backend defers only selected CI checks" \
+  "" $'scripts/test-claim-integration.sh\nscripts/next-workflow.sh\nbackend/src/main/kotlin/Service.kt' --ci-only --digest-already-passed
 
 run_case "Flyway digest plus migration preserves local backend checks" \
   "scripts/check.sh backend" \

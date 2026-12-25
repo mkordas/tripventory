@@ -621,11 +621,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(search).hasCount(1)
             assertThat(search).isVisible()
             assertThat(search).isEnabled()
-            assertThat(search).hasAttribute("aria-label", "Search countries, cities, sights or airports")
+            assertThat(search).hasAttribute("aria-label", "Search sights and UNESCO places")
             previousQuery?.let { assertThat(search).hasValue(it) }
             // No .first(), retry or arbitrary delay: the actual pointer/keyboard
             // helper must always resolve exactly one native editor during resize.
-            page.fillCompose("Search countries, cities, sights or airports", query)
+            page.fillCompose("Search sights and UNESCO places", query)
             assertThat(search).hasCount(1)
             assertThat(search).hasValue(query)
             previousQuery = query
