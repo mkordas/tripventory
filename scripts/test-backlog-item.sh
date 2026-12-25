@@ -656,6 +656,15 @@ EOT
   [[ ! -s "$tmp/explain.out" ]]
   grep -Fq 'No ready unclaimed tickets for med.' "$tmp/explain.err"
   grep -Fq 'MED unfinished tickets: 6' "$tmp/explain.err"
+  grep -Fq 'Ready: 0; reasons overlap:' "$tmp/explain.err"
+  grep -Fq 'missing capabilities:' "$tmp/explain.err"
+  grep -Fq 'Top dependency blockers' "$tmp/explain.err"
+  grep -Fq 'Full diagnostics:' "$tmp/explain.err"
+  [[ "$(wc -l < "$tmp/explain.err")" -lt 30 ]]
+  ! grep -Fq 'Fresh-claim models' "$tmp/explain.err"
+  # Explicit diagnostics retain every detail, without a second live query
+  # in the idle invocation.
+  dispatch --explain-tier med >"$tmp/explain.err"
   grep -Fq 'TV-980 — Research ticket' "$tmp/explain.err"
   grep -Fq 'missing capabilities: web' "$tmp/explain.err"
   grep -Fq 'no compatible routed model/effort' "$tmp/explain.err"
@@ -1497,6 +1506,9 @@ EOT
 #!/usr/bin/env bash
 [[ ${DENY_MERGED_LOOKUP:-0} == 0 ]] || exit 1
 printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\t%s\n' "$MERGED_FIXTURE_SHA" "${CLOSED_FIXTURE_STATE:-merged}"
+if [[ ${AMBIGUOUS_TERMINAL:-0} == 1 ]]; then
+  printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\tclosed\n' "$MERGED_FIXTURE_SHA"
+fi
 EOT
   chmod +x "$tmp/reservation-bin/gh"
   export PATH="$tmp/reservation-bin:$PATH"
@@ -1504,6 +1516,31 @@ EOT
   select_fixture --claimable TV-3
   if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-3 >/dev/null 2>&1; then echo "FAIL released closed unmerged writer"; exit 1; fi
   if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4 >/dev/null 2>&1; then echo "FAIL automatically reclaimed closed PR"; exit 1; fi
+  # A terminal branch is not proof of completion or permission to steal a writer.
+  # Owner recovery requires a PLANNED status, an exact closed ref, no competing
+  # open PR or branch, and explicit stopped-writer confirmation at the outer CLI.
+  if CLOSED_FIXTURE_STATE=closed select_fixture --closed-recovery-check TV-4 tv-4-merged "$sha"; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '# TV-4 status\n\n**Status:** PLANNED (remaining verification reopened)\n' >"$STATUS_DIR/TV-4.md"
+  CLOSED_FIXTURE_STATE=closed select_fixture --closed-recovery-check TV-4 tv-4-merged "$sha"
+  if CLOSED_FIXTURE_STATE=closed select_fixture --closed-recovery-check TV-4 tv-4-merged bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; then exit 1; else [[ "$?" == 4 ]]; fi
+  if OPEN_PRS_TEXT="$OPEN_PRS_TEXT"$'\n#77 ticket TV-4 tv-4-other' CLOSED_FIXTURE_STATE=closed select_fixture --closed-recovery-check TV-4 tv-4-merged "$sha"; then exit 1; else [[ "$?" == 4 ]]; fi
+  if OPEN_PRS_TEXT="$OPEN_PRS_TEXT"$'\nbranch tv-4-other bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' CLOSED_FIXTURE_STATE=closed select_fixture --closed-recovery-check TV-4 tv-4-merged "$sha"; then exit 1; else [[ "$?" == 4 ]]; fi
+  if select_fixture --closed-recovery-check TV-4 tv-4-merged "$sha"; then exit 1; else [[ "$?" == 4 ]]; fi
+  if select_fixture --recover-closed TV-4 tv-4-merged "$sha"; then exit 1; else [[ "$?" == 2 ]]; fi
+  # A reviewed exact merged resume marker may retry unfinished acceptance;
+  # no other branch/head or unavailable lookup may grant it.
+  if select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
+  python3 - "$BACKLOG_FILE" "$sha" <<'PYTEST'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+p.write_text(p.read_text().replace("### TV-5 - Orphan", "- **Resume merged claim:** `tv-4-merged` @ `" + sys.argv[2] + "`.\n\n### TV-5 - Orphan"))
+PYTEST
+  TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_FIXED_EFFORT=high select_fixture --claimable TV-4
+  if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
+  if DENY_MERGED_LOOKUP=1 select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
+  if AMBIGUOUS_TERMINAL=1 select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
+  rm "$STATUS_DIR/TV-4.md"
   select_fixture --doctor --summary-only | grep -q "Backlog validation PASS"
   select_fixture --explain-tier low | grep -q 'possible abandoned claim: no open PR or live branch'
   if select_fixture --claimable TV-4 >/dev/null 2>&1; then echo 'FAIL reclaimed merged ticket'; exit 1; fi
@@ -1516,3 +1553,60 @@ EOT
   if select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released open PR'; exit 1; fi
 )
 echo 'OK capability-first and reservation reconciliation tests passed'
+
+# Exercise the owner-only mutation against throwaway Git refs (not GitHub).
+(
+  recovery="$tmp/closed-recovery"
+  mkdir -p "$recovery/bin" "$recovery/work/scripts" "$recovery/work/docs/implementation/status" "$recovery/work/docs/agent"
+  git init -q --bare --initial-branch=main "$recovery/origin"
+  cd "$recovery/work"
+  git init -q --initial-branch=main
+  git config user.name "Recovery fixture"
+  git config user.email "recovery@example.invalid"
+  git config commit.gpgsign false
+  cp "$root/scripts/backlog-item.sh" "$root/scripts/next-packet.py" scripts/
+  cp "$root/docs/agent/MODEL_GUIDE.md" docs/agent/
+  printf '### TV-1 - Recovery fixture\n**PLANNED** · Med · S · Lanes: fixture/recovery\n- **Run:** code · Why: fixture.\n' > docs/implementation/NEXT_BACKLOG.md
+  printf '**Status:** PLANNED\n' > docs/implementation/status/TV-1.md
+  git add . && git commit -qm base
+  git remote add origin "$recovery/origin"
+  git push -qu origin main
+  git switch -qc tv-1-closed
+  git commit --allow-empty -qm partial
+  git push -q origin HEAD
+  head="$(git rev-parse HEAD)"
+  git switch -q main
+  export RECOVERY_ROOT="$recovery" RECOVERY_HEAD="$head" RECOVERY_REAL_GIT="$(command -v git)"
+  cat > "$recovery/bin/git" <<'GIT'
+#!/usr/bin/env bash
+if [[ "${1-}" == -C && "${2-}" == "$RECOVERY_ROOT/work" && "${3-}" == remote && "${4-}" == get-url ]]; then
+  [[ "$("$RECOVERY_REAL_GIT" -C "$2" config --get remote.origin.url)" == "$RECOVERY_ROOT/origin" ]] || exit 95
+  printf '%s\n' 'https://github.com/mkordas/tripventory.git'
+  exit
+fi
+exec "$RECOVERY_REAL_GIT" "$@"
+GIT
+  cat > "$recovery/bin/gh" <<'GH'
+#!/usr/bin/env bash
+case "$*" in
+  'api user --jq .login') echo mkordas ;;
+  *state=closed*) printf 'main\ttv-1-closed\t%s\tmkordas/tripventory\tmkordas/tripventory\tclosed\n' "$RECOVERY_HEAD" ;;
+  *state=open*)
+    if [[ "${REOPEN_RACE:-0}" == 1 && "$*" == *'@tsv'* ]]; then printf 'TV-1 reopened\ttv-1-closed\n'; fi ;;
+  *) exit 99 ;;
+esac
+GH
+  chmod +x "$recovery/bin/git" "$recovery/bin/gh"
+  export PATH="$recovery/bin:$PATH"
+  # These inputs are normally set by the running test's previous fixture.
+  unset BACKLOG_FILE STATUS_DIR MODEL_GUIDE_FILE OPEN_PRS_TEXT SKIP_GH
+  if REOPEN_RACE=1 bash scripts/backlog-item.sh --recover-closed TV-1 tv-1-closed "$head" --writer-stopped; then
+    echo 'FAIL reopened PR reservation deleted'; exit 1
+  else [[ "$?" == 4 ]]; fi
+  [[ "$(git ls-remote origin refs/heads/tv-1-closed | cut -f1)" == "$head" ]]
+  bash scripts/backlog-item.sh --recover-closed TV-1 tv-1-closed "$head" --writer-stopped
+  [[ -z "$(git ls-remote origin refs/heads/tv-1-closed)" ]]
+  [[ "$(git branch --show-current)" == main ]]
+  [[ "$(git rev-parse HEAD)" == "$(git ls-remote origin refs/heads/main | cut -f1)" ]]
+)
+echo 'OK owner-confirmed exact closed-recovery integration'
