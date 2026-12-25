@@ -1,7 +1,7 @@
 {
   "pr": 1007,
-  "head": "3b268c69c3cd012103898eaa69e1e415ac348168",
-  "revision": "3b268c69c3cd012103898eaa69e1e415ac348168",
+  "head": "ea57fe73f409b3b2aefb42ba9df5ccc22b9cc662",
+  "revision": "ea57fe73f409b3b2aefb42ba9df5ccc22b9cc662",
   "spec": "auto",
   "views": [
     "airport-card-wide",
@@ -41,5 +41,5 @@
     "flight-ics-retry-phone": "mobile",
     "flight-stay-retry-phone": "mobile"
   },
-  "key": "147cd5d9786c30f0"
+  "key": "e440043ed28c3c8e"
 }
