@@ -122,6 +122,23 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
     fun visitedCountryIds(userId: UUID): Set<UUID> =
         progress(userId, null).countries.filter { it.visited }.mapTo(linkedSetOf()) { it.geoEntityId }
 
+    /**
+     * Returns the arrival airport's country entity ID when it belongs to the user's effective counting universe and is
+     * not yet counted as visited (`UPCOMING_COUNTRY` precondition, TV-1060); otherwise null.
+     */
+    @Transactional(readOnly = true)
+    fun unvisitedCountingCountryForAirport(userId: UUID, airportId: UUID): UUID? {
+        val (constituentId, countryId) = repository.findAirportCountryCandidates(airportId)
+        val candidates = listOfNotNull(constituentId, countryId)
+        if (candidates.isEmpty()) return null
+        val snapshot = progress(userId, null)
+        val includedCodes = snapshot.categoryProgress.filter { it.included }.mapTo(mutableSetOf()) { it.code }
+        if (includedCodes.isEmpty()) return null
+        val countedById = snapshot.countries.filter { it.counts(includedCodes) }.associateBy { it.geoEntityId }
+        val target = candidates.firstNotNullOfOrNull { countedById[it] } ?: return null
+        return if (target.visited) null else target.geoEntityId
+    }
+
     /** Category codes and visitor estimates for these country IDs, in one indexed lookup. */
     @Transactional(readOnly = true)
     fun countryMembers(ids: Set<UUID>): List<CountryMemberFact> = if (ids.isEmpty()) emptyList() else repository.findCountryMembers(ids)

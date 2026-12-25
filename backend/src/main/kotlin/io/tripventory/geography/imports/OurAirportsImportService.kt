@@ -196,6 +196,33 @@ class OurAirportsImportService(
             val current = best[ident]
             if (current == null || metres > current.first) best[ident] = metres to unusualSurface(cell(r, "surface"))
         }
+        return applyRunwayFacets(best)
+    }
+
+    /** The expected digest identifies the complete upstream file, including unknown airports. */
+    @Transactional
+    fun importRunwayEdition(csv: String, expectedSha256: String): Int {
+        require(csv.length <= 50_000_000) { "Runway CSV exceeds 50 MB" }
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(csv.toByteArray())
+        val edition = java.util.HexFormat.of().formatHex(digest)
+        require(edition.equals(expectedSha256, ignoreCase = true)) { "Runway edition checksum mismatch" }
+        val rows = OurAirportsRunwayRowDecoder.decode(csv, edition)
+        require(rows.isNotEmpty()) { "Empty runway edition" }
+        val seen = HashSet<Pair<String, String>>()
+        val best = HashMap<String, Pair<Int, String?>>()
+        for (row in rows) {
+            require(seen.add(row.airportIdent to row.rowId)) { "Duplicate runway identity" }
+            if (row.closed == true) continue
+            val metres = row.lengthMeters?.let { Math.round(it).toInt() }?.takeIf { it in 1..8000 } ?: continue
+            if (metres > (best[row.airportIdent]?.first ?: 0)) {
+                best[row.airportIdent] = metres to unusualSurface(row.surface.orEmpty())
+            }
+        }
+        io.tripventory.geography.infrastructure.jdbc.AirportRunwayStore(jdbc).replaceEdition(rows)
+        return applyRunwayFacets(best)
+    }
+
+    private fun applyRunwayFacets(best: Map<String, Pair<Int, String?>>): Int {
         // Airports whose runways are now all closed or unmeasurable lose their stale runway facets.
         jdbc.update(
             """UPDATE airport_detail SET shortest_commercial_runway_meters = NULL, unusual_surface_code = NULL

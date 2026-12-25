@@ -53,6 +53,8 @@ data class UpdateVisitCommand(
 
 data class NamedVisitEpisode(val episode: VisitEpisode, val placeName: String)
 
+data class ExactDayVisitResult(val episode: VisitEpisode, val reused: Boolean)
+
 private val VISIBLE_VISIT_EPISODES = """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on,
        stay_group_id, parent_episode_id, source, notes, row_version, date_semantics,
        time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
@@ -81,6 +83,57 @@ class VisitEpisodeService(
             return createGpsAutomatic(userId, command)
         }
         return createDirect(userId, command)
+    }
+
+    /**
+     * Creates or reuses an active `EXACT_DAY` visit for `(userId, geoEntityId, day)` under the per-user timeline lock
+     * (TV-1060 "I'm here now"). Never duplicates an existing visit on the same local day and never touches ordinary visits.
+     */
+    @Transactional
+    fun createOrReuseExactDay(
+        userId: UUID,
+        geoEntityId: UUID,
+        day: LocalDate,
+        provenanceKind: String = "LIVE_HERE_NOW",
+    ): ExactDayVisitResult {
+        timelineLock.lockIfExists(userId)
+        val existing = jdbc.query(
+            """SELECT id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, stay_group_id,
+                      parent_episode_id, source, notes, row_version, date_semantics,
+                      time_meta::text AS time_meta, provenance_kind, provenance_detail::text AS provenance_detail,
+                      journey_id, order_rank
+                 FROM visit_episode v
+                WHERE v.user_id = ? AND v.geo_entity_id = ? AND v.source <> 'DERIVED_PROPAGATION'
+                  AND v.date_precision = 'EXACT_DAY' AND v.starts_on = ? AND v.ends_on = ?
+                  AND EXISTS (
+                      SELECT 1 FROM activity a
+                       WHERE a.id = v.activity_id AND a.user_id = v.user_id
+                         AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                  )
+                ORDER BY v.created_at, v.id
+                LIMIT 1""".trimIndent(),
+            { rs, _ -> mapEpisode(rs) },
+            userId,
+            geoEntityId,
+            day,
+            day,
+        ).firstOrNull()
+        if (existing != null) {
+            return ExactDayVisitResult(existing, reused = true)
+        }
+        val created = createDirect(
+            userId,
+            CreateVisitCommand(
+                geoEntityId = geoEntityId,
+                precision = VisitDatePrecision.EXACT_DAY,
+                startsOn = day,
+                endsOn = day,
+                source = VisitSource.MANUAL_USER,
+                allowRepeat = true,
+                provenanceKind = provenanceKind,
+            ),
+        )
+        return ExactDayVisitResult(created, reused = false)
     }
 
     private fun createDirect(userId: UUID, command: CreateVisitCommand): VisitEpisode {

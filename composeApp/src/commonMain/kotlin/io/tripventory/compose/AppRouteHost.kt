@@ -173,6 +173,7 @@ internal fun AppRouteHost(
     var roadTripPrefill by roadTripPrefillState
     var roadTripToEdit by roadTripToEditState
     var route by routeState
+    val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
@@ -475,24 +476,16 @@ internal fun AppRouteHost(
                             }
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Text(
-                                    strings.text(UiText.APP_TAGLINE),
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
                                         aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
+                                        cataloguePending = airportCatalogueRefreshPending,
+                                        hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
-                                        showLabel = expandedLayout,
-                                        onOpen = { navigate(AppRoute.WrappedWorldmark) }
+                                        showLabel = expandedLayout, worldmark = worldmark,
+                                        navigate = navigate
                                     )
                                 }
                             }
@@ -561,29 +554,31 @@ internal fun AppRouteHost(
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
-                        OverviewTravelCard(
-                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
-                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                            onYearSelected = controller::selectRecapYear,
-                            onOpenSettings = { navigate(AppRoute.Settings()) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = overviewRefreshKey,
-                            countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ },
-                            logbook = activeLogbookApi,
-                            sectionPrefs = overviewPrefs,
-                            onVisitsChanged = { overviewVisitRevision++ },
-                            funnelTelemetry = funnelTelemetry,
-                            onToggleSection = { section ->
-                                overviewPrefs = overviewPrefs.toggled(section)
-                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                            },
-                            placeCatalogue = placeCatalogue,
-                            onOpenMarginNoteRoute = { navigate(it) }
-                        )
-                    }
+              OverviewTravelCard(
+                  historyFlights = historyFlights,
+                  onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
+                  api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                  accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                  airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                  onYearSelected = controller::selectRecapYear,
+                  onOpenSettings = { navigate(AppRoute.Settings()) },
+                  onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                  onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                  refreshKey = overviewRefreshKey,
+                  countryPrefsVersion = countryPrefsVersion,
+                  onCountryPreferencesChanged = { countryPrefsVersion++ },
+                  logbook = activeLogbookApi,
+                  sectionPrefs = overviewPrefs,
+                  onVisitsChanged = { overviewVisitRevision++ },
+                  funnelTelemetry = funnelTelemetry,
+                  onToggleSection = { section ->
+                      overviewPrefs = overviewPrefs.toggled(section)
+                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                  },
+                  placeCatalogue = placeCatalogue,
+                  onOpenMarginNoteRoute = { navigate(it) }
+              )
+          }
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item {
@@ -598,7 +593,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
-                            compactDetail = chrome.focusedNarrowDetail,
+                            airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
@@ -632,6 +627,10 @@ internal fun AppRouteHost(
                                 navigateTo(AppDestination.ROAD_TRIPS)
                             },
                             onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onFlightLiveUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
@@ -893,7 +892,8 @@ internal fun AppRouteHost(
                                     .openHuntLens(ids)
                                 navigate(AppRoute.Explore())
                             },
-                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
                         )
                     }
                 }
@@ -973,7 +973,7 @@ internal fun AppRouteHost(
                             countryKey = cpRoute.countryKey,
                             legacyCurrency = exploreStore.experienceFitConstraints().admissionCurrency,
                             initialSection = cpRoute.section,
-                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onBack = { navigate(worldmark.countryBack(cpRoute)) },
                             onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },
                             onSectionChanged = { sec -> navigate(AppRoute.CountryProfile(cpRoute.countryKey, sec)) },
                         )
