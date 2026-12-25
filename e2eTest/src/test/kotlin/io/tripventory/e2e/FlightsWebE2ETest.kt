@@ -72,8 +72,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // the asynchronously populated grid changes its size.
         page.keyboard().press("Tab")
         assertThat(page.locator("#record-observed-lowest-focused")).isVisible()
+        assertThat(page.locator("#record-observed-highest-focused")).hasCount(0)
         page.keyboard().press("Shift+Tab")
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
+        assertThat(page.locator("#record-observed-lowest-focused")).hasCount(0)
         framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
@@ -110,6 +112,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#record-airport-south-focused")).isVisible()
             page.keyboard().press("Shift+Tab")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
+            // Every single Tab must follow the newly hydrated action order, not
+            // skip the records to focus the manual flight form below the grid.
+            for (record in listOf("airport-south", "place-north", "observed-highest", "observed-lowest")) {
+                page.keyboard().press("Tab")
+                assertThat(page.locator("#record-$record-focused")).isVisible()
+            }
+            for (record in listOf("observed-highest", "place-north", "airport-south", "airport-north")) {
+                page.keyboard().press("Shift+Tab")
+                assertThat(page.locator("#record-$record-focused")).isVisible()
+            }
         })
     }
 
