@@ -241,23 +241,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     box.width > 0 && box.x >= 0 && box.x + box.width <= viewport.width
                 } == true
             }
-            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            trophy.scrollComposeIntoView(bottomInset = 110.0, minimumStableMillis = 350L)
+            // Filtering can move the tile between separate Playwright bounds reads.
+            // Compare all three rectangles in one browser layout snapshot.
+            val artwork = art.map { it.getAttribute("id") }
             page.waitForCondition {
-                trophy.boundingBox()?.let { box ->
-                    box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&
-                        box.y + box.height <= viewport.height - 110.0
-                } == true
-            }
-            val bounds = checkNotNull(trophy.boundingBox())
-            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height - 110.0,
-                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
-            for (miniature in art) {
-                val image = checkNotNull(miniature.boundingBox())
-                assertTrue(image.width > 0 && image.height > 0 &&
-                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
-                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
-                    "Loaded artwork must fit inside the actual trophy card")
+                trophy.evaluate("""
+                    (tile, ids) => {
+                        const card = tile.getBoundingClientRect();
+                        if (card.width <= 0 || card.height <= 0 || card.left < 0 || card.top < 0 ||
+                            card.right > innerWidth || card.bottom > innerHeight - 110) return false;
+                        return ids.every(id => {
+                            const image = tile.querySelector('#' + CSS.escape(id))?.getBoundingClientRect();
+                            return image && image.width > 0 && image.height > 0 &&
+                                image.left >= card.left && image.right <= card.right &&
+                                image.top >= card.top && image.bottom <= card.bottom;
+                        });
+                    }
+                """.trimIndent(), artwork) == true
             }
         }
         assertTrophyArtworkVisible()

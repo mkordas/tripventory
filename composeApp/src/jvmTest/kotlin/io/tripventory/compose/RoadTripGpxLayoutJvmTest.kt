@@ -1,8 +1,11 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 import androidx.compose.runtime.CompositionLocalProvider
@@ -95,29 +98,41 @@ class RoadTripGpxLayoutJvmTest {
         for (width in listOf(320, 440)) {
             val from = androidx.compose.runtime.mutableStateOf("")
             val to = androidx.compose.runtime.mutableStateOf("")
-            val scene = ImageComposeScene(width = width, height = 1000, density = Density(1f)) {
+            val dispatcher = StandardTestDispatcher()
+            val scene = ImageComposeScene(width = width, height = 1000, density = Density(1f), coroutineContext = dispatcher) {
                 TripventoryTheme {
                     CompositionLocalProvider(LocalUiStrings provides strings) {
-                        StepDateRangeField(from.value, to.value, { f, t -> from.value = f; to.value = t },
-                            strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), "dates")
+                        // Match the vertically scrolling Trips host. The grid must measure all
+                        // rows even when the last week extends below the viewport.
+                        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                            StepDateRangeField(from.value, to.value, { f, t -> from.value = f; to.value = t },
+                                strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), "dates")
+                        }
                     }
                 }
             }
             try {
                 var frame = 0L
-                fun render() {
-                    scene.render(frame).close()
-                    frame += 32_000_000L
+                // Each step replaces a grid of nodes. Finish layout and pending effects on the
+                // same test thread before reading bounds or disposing the scene.
+                fun settle() {
+                    repeat(120) {
+                        dispatcher.scheduler.runCurrent()
+                        scene.render(frame).close()
+                        frame += 32_000_000L
+                        dispatcher.scheduler.runCurrent()
+                        if (!scene.hasInvalidations()) return
+                    }
+                    error("Date picker never settled at width $width")
                 }
-                render()
+                settle()
                 for (tag in listOf("dates", "dates-year-$year", "dates-month-1", "dates-day-3", "dates-end-$year-01-05")) {
-                    render()
                     val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
                     assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { t -> t.text == "–" } == true })
                     val node = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
                     assertTrue(node.boundsInRoot.width > 0 && node.boundsInRoot.right <= width, tag)
                     assertTrue(node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true, tag)
-                    render()
+                    settle()
                 }
                 assertTrue(from.value == "$year-01-03" && to.value == "$year-01-05")
             } finally {

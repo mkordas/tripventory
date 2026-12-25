@@ -3,7 +3,6 @@ package io.tripventory.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -76,7 +75,11 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
         composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
-        composeRule.onNodeWithTag("trip-mode").assertTextContains("Ferry")
+        // The dropdown anchor owns the action, its child owns the selected label.
+        composeRule.onNode(
+            hasText("Ferry") and hasAnyAncestor(hasTestTag("trip-mode")),
+            useUnmergedTree = true
+        ).assertIsDisplayed()
     }
 
     @Test

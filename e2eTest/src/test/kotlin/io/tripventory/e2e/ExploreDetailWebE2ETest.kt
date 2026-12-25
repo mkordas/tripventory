@@ -1255,7 +1255,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.locator("#entity-no-visits").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            // The desktop header reflows after the phone map opens the detail.
+            page.locator("#entity-mark-visited").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()

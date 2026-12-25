@@ -68,6 +68,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
         // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
+        // Keyboard traversal brings the focused tile into view. Wait for that scroll
+        // to finish without sending a wheel event or another Tab during the reflow.
+        val highest = page.locator("#record-observed-highest-focused")
+        page.waitForCondition {
+            highest.evaluate("""
+                async tile => {
+                    const initial = tile.getBoundingClientRect();
+                    for (let frame = 0; frame < 4; frame++) {
+                        await new Promise(requestAnimationFrame);
+                        const next = tile.getBoundingClientRect();
+                        if (!tile.isConnected || tile.id !== 'record-observed-highest-focused' ||
+                            next.top !== initial.top || next.left !== initial.left) return false;
+                    }
+                    return initial.width > 0 && initial.height > 0;
+                }
+            """.trimIndent()) == true
+        }
         // A genuine forward/reverse step must follow the record order, even after
         // the asynchronously populated grid changes its size.
         page.keyboard().press("Tab")
