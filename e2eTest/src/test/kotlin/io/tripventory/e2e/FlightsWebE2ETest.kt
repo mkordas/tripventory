@@ -147,11 +147,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Settle each real Tab before inspecting the tag; a transient semantic node is
         // not proof that Enter will still target it on the next browser frame.
         val focused = page.locator("#$tag-focused")
+        // Entering the lazy records grid can take longer than an ordinary Tab.
+        // Wait for its focus event before another key can skip the first record.
+        val focusTimeout = if (tag.startsWith("record-")) 2_000.0 else 500.0
         repeat(48) {
             page.keyboard().press("Tab")
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
+                focused.waitFor(Locator.WaitForOptions().setTimeout(focusTimeout))
                 // Resolve the locator again after each frame. Compose may replace the
                 // shadow DOM node while the same control stays focused during scrolling.
                 var previous = focused.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))
