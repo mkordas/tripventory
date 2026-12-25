@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "1",
+  "airportId": "05c1ef61-2c44-3ff5-9838-092882118d14",
+  "iata": "PMI",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pmi-wifi",
+      "airportId": "05c1ef61-2c44-3ff5-9838-092882118d14",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pmi-lounge",
+      "airportId": "05c1ef61-2c44-3ff5-9838-092882118d14",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pmi-wifi",
+      "placeId": "p-pmi-wifi",
+      "category": "WIFI",
+      "operator": "Aena S.M.E., S.A.",
+      "instructionKey": "pmi.wifi.v1"
+    },
+    {
+      "id": "svc-pmi-lounge",
+      "placeId": "p-pmi-lounge",
+      "category": "LOUNGE",
+      "operator": "Aena S.M.E., S.A.",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "pmi.lounge.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pmi-1",
+      "url": "https://www.aena.es/en/palma-de-mallorca/airport-services/wi-fi.html",
+      "publisher": "Aena S.M.E., S.A.",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-pmi-2",
+      "url": "https://serviciosvip.aena.es/vip/en/aeropuertos/palma-de-mallorca",
+      "publisher": "Aena S.M.E., S.A.",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-pmi-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-pmi-1"
+      ]
+    },
+    {
+      "subjectId": "svc-pmi-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-pmi-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "pmi.wifi.v1": "Free Wi-Fi is available in passenger areas at PMI.",
+    "pmi.lounge.v1": "Pay-per-use lounge access is available at PMI."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

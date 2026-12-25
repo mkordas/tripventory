@@ -26,3 +26,9 @@ internal fun airportLocalTime(instant: Instant, zoneId: String?): AirportLocalTi
     val time = local.hour.toString().padStart(2, '0') + ":" + local.minute.toString().padStart(2, '0')
     return AirportLocalTimeReading(time, if (offset == "Z") "UTC" else "UTC$offset")
 }
+
+internal fun airportOffsetAt(instant: Instant, zoneId: String): kotlinx.datetime.UtcOffset? {
+    val value = airportLocalTime(instant, zoneId)?.utcOffset ?: return null
+    if (value == "UTC") return kotlinx.datetime.UtcOffset.ZERO
+    return runCatching { kotlinx.datetime.UtcOffset.parse(value.removePrefix("UTC")) }.getOrNull()
+}

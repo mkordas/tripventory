@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a2797328-a6a0-3cd3-b553-a89fa681a68f",
+  "iata": "FLL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-fll-wifi",
+      "airportId": "a2797328-a6a0-3cd3-b553-a89fa681a68f",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-fll-wifi",
+      "placeId": "p-fll-wifi",
+      "category": "WIFI",
+      "operator": "Broward County Aviation Department",
+      "instructionKey": "fll.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-fll-1",
+      "url": "https://www.broward.org/airport/Passengers/Services",
+      "publisher": "Broward County Aviation Department",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-fll-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-fll-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "fll.wifi.v1": "Free Wi-Fi is available in passenger areas at FLL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

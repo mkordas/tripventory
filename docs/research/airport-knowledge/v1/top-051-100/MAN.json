@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "1",
+  "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+  "iata": "MAN",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-man-wifi",
+      "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-man-rail",
+      "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+      "terminal": "t2",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-man-water",
+      "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-man-lounge",
+      "airportId": "4121a7c5-3e86-36d1-8982-ad3cfe921df1",
+      "terminal": "t2",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-man-wifi",
+      "placeId": "p-man-wifi",
+      "category": "WIFI",
+      "operator": "Manchester Airports Group",
+      "instructionKey": "man.wifi.v1"
+    },
+    {
+      "id": "svc-man-water",
+      "placeId": "p-man-water",
+      "category": "WATER_REFILL",
+      "operator": "Manchester Airports Group",
+      "instructionKey": "man.water.v1"
+    },
+    {
+      "id": "svc-man-lounge",
+      "placeId": "p-man-lounge",
+      "category": "LOUNGE",
+      "operator": "Manchester Airports Group",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "man.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-man-city-rail",
+      "origin": "p-man-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "man.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 20,
+          "direction": "MAN to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-man-1",
+      "url": "https://www.manchesterairport.co.uk/at-the-airport/airport-facilities/",
+      "publisher": "Manchester Airports Group",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-man-2",
+      "url": "https://www.manchesterairport.co.uk/getting-to-and-from/by-train/",
+      "publisher": "Manchester Airports Group",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-man-3",
+      "url": "https://www.manchesterairport.co.uk/at-the-airport/airport-lounges/escape-lounges/",
+      "publisher": "Manchester Airports Group",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-man-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-man-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-man-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-man-2"
+      ]
+    },
+    {
+      "subjectId": "svc-man-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-man-1"
+      ]
+    },
+    {
+      "subjectId": "svc-man-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-man-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "man.wifi.v1": "Free Wi-Fi is available in passenger areas at MAN.",
+    "man.rail.city": "Direct rail link connects MAN to the city center (~20 min).",
+    "man.water.v1": "Free drinking water bottle refill stations are available at MAN; exact gate locations vary.",
+    "man.lounge.v1": "Pay-per-use lounge access is available at MAN."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

@@ -45,3 +45,17 @@ class RatingAnchorsV04Test(unittest.TestCase):
                 legacy = display_total(row["v03_scores"].split("/")) if row["v03_scores"] else "—"
                 cells = (GUIDE_NAMES[row["anchor"]], row["kind"].lower(), row["total"], legacy)
                 self.assertRegex(self.guide, r"(?m)^" + re.escape("| " + " | ".join(cells) + " |"))
+
+    def test_airport_dimensions_match_passenger_rubric_and_published_changi(self):
+        expected = {
+            "airport:SIN": ("930", "920", "1000", "940", "950"),
+            "airport:LUA": ("990", "990", "920", "960", "500"),
+        }
+        airport_rows = {r["place_key"]: r for r in self.anchors if r["kind"] == "AIRPORT"}
+        self.assertEqual(expected.keys(), airport_rows.keys())
+        for key, values in expected.items():
+            self.assertEqual(values, tuple(airport_rows[key][d] for d in DIMENSIONS))
+        catalogue = ROOT.parents[2] / "backend/src/main/resources/catalogue"
+        with (catalogue / "approved-airport-score-seeds.tsv").open(encoding="utf-8") as file:
+            published = {row["place_key"]: row for row in csv.DictReader(file, delimiter="\t")}
+        self.assertEqual(expected["airport:SIN"], tuple(published["airport:SIN"][d] for d in DIMENSIONS))

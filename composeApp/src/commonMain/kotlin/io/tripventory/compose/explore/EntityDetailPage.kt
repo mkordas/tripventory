@@ -118,6 +118,7 @@ internal fun EntityDetailPage(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
+    onOpenLiveSharingSettings: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -445,6 +446,19 @@ internal fun EntityDetailPage(
                                                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
                                                             modifier = Modifier.testTag("entity-mark-visited"),
                                                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                                                        )
+                                                    }
+                                                    androidx.compose.runtime.key(accountNamespace) {
+                                                        io.tripventory.compose.live.PlaceHereNowBar(
+                                                            entity = card,
+                                                            api = api,
+                                                            reloadKey = reload,
+                                                            onCaptured = {
+                                                                scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                                                reload++
+                                                                onChanged()
+                                                            },
+                                                            onOpenLiveSharingSettings = onOpenLiveSharingSettings,
                                                         )
                                                     }
                                                 }

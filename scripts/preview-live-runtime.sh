@@ -60,10 +60,12 @@ case "$action" in
     ;;
   *) exit 2 ;;
 esac
-unset live_key
+unset live_key ai_key
 if [[ "$action" != seed ]]; then
   [[ -s "$state/seeded" ]] || exit 2
   IFS= read -r live_key
+  IFS= read -r ai_key
+  [[ "$ai_key" == disabled || "$ai_key" =~ ^[A-Za-z0-9_-]{20,256}$ ]] || exit 2
   [[ "$live_key" =~ ^[A-Za-z0-9._~+/=-]{12,512}$ ]] || exit 2
   if IFS= read -r unexpected || [[ -n "${unexpected:-}" ]]; then exit 2; fi
 fi
@@ -72,11 +74,11 @@ if [[ "$action" == launch ]]; then
   mkdir -m 700 -- "$state/launched"
   (
     trap '' HUP
-    printf '%s\n' "$live_key" | bounded_runtime serve
+    printf '%s\n' "$live_key" "$ai_key" | bounded_runtime serve
   ) </dev/null >/dev/null 2>&1 &
   child=$!
   disown "$child" 2>/dev/null || true
-  unset live_key
+  unset live_key ai_key
   for _ in {1..150}; do
     check_time
     if [[ -s "$state/ready" ]]; then cat "$state/scope"; exit; fi
@@ -133,8 +135,16 @@ fi
 check_time
 (
   # No key in process arguments, files, parent environment, stdout or Java log sinks.
-  if [[ "$provider" == true ]]; then export TRIPVENTORY_AERODATABOX_API_KEY="$live_key"; fi
-  unset live_key
+  ai_enabled=false
+  unset TRIPVENTORY_GEMINI_API_KEY
+  if [[ "$provider" == true ]]; then
+    export TRIPVENTORY_AERODATABOX_API_KEY="$live_key"
+    if [[ "$ai_key" != disabled ]]; then
+      export TRIPVENTORY_GEMINI_API_KEY="$ai_key"
+      ai_enabled=true
+    fi
+  fi
+  unset live_key ai_key
   exec java -Xms64m -Xmx768m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1 -jar "$bundle/app.jar" \
     --spring.profiles.active=local --server.address=127.0.0.1 --server.port=8081 \
     "--server.servlet.context-path=$scope" --server.forward-headers-strategy=framework \
@@ -147,7 +157,7 @@ check_time
     --tripventory.local.demo-data.enabled=false --tripventory.local.demo-data.preview=true \
     "--tripventory.local.dev.branch=PR #$pr" "--tripventory.local.dev.revision=$head" \
     --tripventory.local.dev.dirty=false --tripventory.local.dev.live-reload-enabled=false \
-    --tripventory.intelligence.gemini.enabled=false \
+    "--tripventory.intelligence.gemini.enabled=$ai_enabled" \
     --tripventory.geonames.import.enabled=false --tripventory.ourairports.import.enabled=false \
     --tripventory.flight.opensky.enabled=false \
     "--tripventory.flight.aerodatabox.enabled=$provider" \
@@ -161,7 +171,7 @@ check_time
     --tripventory.flight.aerodatabox.board-reserve-requests=0
 ) >/dev/null 2>&1 </dev/null &
 pid=$!
-unset live_key
+unset live_key ai_key
 
 # These built-in readiness endpoints do not invoke journey/provider operations.
 for _ in {1..140}; do

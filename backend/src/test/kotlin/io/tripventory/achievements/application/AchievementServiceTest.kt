@@ -20,7 +20,12 @@ class AchievementServiceTest {
         rankEnabled: Boolean = true,
         artwork: Map<String, TierEvidenceArt> = emptyMap(),
         requestedArtwork: MutableSet<String>? = null,
+        monthlyFlights: List<Int>? = null,
     ) = AchievementService(manifest, object : AchievementMembershipSource {
+        override fun resolve(userId: UUID) = ResolvedMembership(
+            collected, entities, if (monthlyFlights != null) resolvedSets() + "FLIGHT_MONTHS" else resolvedSets(),
+            monthlyFlights = monthlyFlights,
+        )
         override fun collectedBySet(userId: UUID) = collected
         override fun tpEntities(userId: UUID) = entities
         override fun resolvedSets() = setOf("UN_193_COUNTRIES", "WORLD_ICONS_250")
@@ -30,6 +35,17 @@ class AchievementServiceTest {
             return artwork
         }
     }, rankEnabled)
+
+    @Test
+    fun `flight calendar exposes counts without awarding multiple credits for one month`() {
+        val counts = List(12) { if (it == 0) 7 else 0 }
+        val families = service(mapOf("FLIGHT_MONTHS" to setOf("1")), monthlyFlights = counts).achievements(userId).families
+        val calendar = families.single { it.monthlyFlights != null }
+        assertEquals("flight_calendar", calendar.familyId)
+        assertEquals(counts, calendar.monthlyFlights)
+        assertEquals(1, calendar.collected)
+        assertNull(calendar.highest)
+    }
 
     @Test
     fun `unlocked tiers list the first qualifying members and next tier is the lowest locked`() {

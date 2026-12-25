@@ -561,29 +561,31 @@ internal fun AppRouteHost(
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
-                        OverviewTravelCard(
-                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
-                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                            onYearSelected = controller::selectRecapYear,
-                            onOpenSettings = { navigate(AppRoute.Settings()) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = overviewRefreshKey,
-                            countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ },
-                            logbook = activeLogbookApi,
-                            sectionPrefs = overviewPrefs,
-                            onVisitsChanged = { overviewVisitRevision++ },
-                            funnelTelemetry = funnelTelemetry,
-                            onToggleSection = { section ->
-                                overviewPrefs = overviewPrefs.toggled(section)
-                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                            },
-                            placeCatalogue = placeCatalogue,
-                            onOpenMarginNoteRoute = { navigate(it) }
-                        )
-                    }
+              OverviewTravelCard(
+                  historyFlights = historyFlights,
+                  onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
+                  api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                  accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                  airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                  onYearSelected = controller::selectRecapYear,
+                  onOpenSettings = { navigate(AppRoute.Settings()) },
+                  onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                  onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                  refreshKey = overviewRefreshKey,
+                  countryPrefsVersion = countryPrefsVersion,
+                  onCountryPreferencesChanged = { countryPrefsVersion++ },
+                  logbook = activeLogbookApi,
+                  sectionPrefs = overviewPrefs,
+                  onVisitsChanged = { overviewVisitRevision++ },
+                  funnelTelemetry = funnelTelemetry,
+                  onToggleSection = { section ->
+                      overviewPrefs = overviewPrefs.toggled(section)
+                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                  },
+                  placeCatalogue = placeCatalogue,
+                  onOpenMarginNoteRoute = { navigate(it) }
+              )
+          }
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item {
@@ -598,7 +600,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
-                            compactDetail = chrome.focusedNarrowDetail,
+                            airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,
                             briefingReadCache = readCache,
@@ -632,6 +634,10 @@ internal fun AppRouteHost(
                                 navigateTo(AppDestination.ROAD_TRIPS)
                             },
                             onHistoricalUpdated = {
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterFlightChange())
+                            },
+                            onFlightLiveUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
@@ -893,7 +899,8 @@ internal fun AppRouteHost(
                                     .openHuntLens(ids)
                                 navigate(AppRoute.Explore())
                             },
-                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) }
+                            onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
                         )
                     }
                 }

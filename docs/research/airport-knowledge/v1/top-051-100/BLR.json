@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2ac6a110-66d5-3675-ac84-e73ae56fb5ad",
+  "iata": "BLR",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-blr-wifi",
+      "airportId": "2ac6a110-66d5-3675-ac84-e73ae56fb5ad",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-blr-lounge",
+      "airportId": "2ac6a110-66d5-3675-ac84-e73ae56fb5ad",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-blr-wifi",
+      "placeId": "p-blr-wifi",
+      "category": "WIFI",
+      "operator": "Bangalore International Airport Limited",
+      "instructionKey": "blr.wifi.v1"
+    },
+    {
+      "id": "svc-blr-lounge",
+      "placeId": "p-blr-lounge",
+      "category": "LOUNGE",
+      "operator": "Bangalore International Airport Limited",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "blr.lounge.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-blr-1",
+      "url": "https://www.bengaluruairport.com/travellers/services/all-facilities/wifi-services",
+      "publisher": "Bangalore International Airport Limited",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-blr-3",
+      "url": "https://www.bengaluruairport.com/travellers/at-the-airport/relax/lounges",
+      "publisher": "Bangalore International Airport Limited",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-blr-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-blr-1"
+      ]
+    },
+    {
+      "subjectId": "svc-blr-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-blr-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "blr.wifi.v1": "Free Wi-Fi is available in passenger areas at BLR.",
+    "blr.lounge.v1": "Pay-per-use lounge access is available at BLR."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}
