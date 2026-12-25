@@ -39,6 +39,10 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.locator("#flight-history-header").waitFor()
         page.openFlightEditor()
+        // Context loss is non-bubbling and may occur well after first paint.
+        page.locator("#tripventory-app canvas").first().dispatchEvent("webglcontextlost")
+        page.getByText("TV-WEBGL-LOST / FRAME").waitFor()
+        page.locator("#startup-retry").waitFor()
     }
 
     @Test
@@ -54,6 +58,7 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.getByText("Could not start Tripventory.").waitFor()
         val retry = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("Reload"))
         retry.waitFor()
+        page.getByText("TV-INIT / BOOT").waitFor()
         captureEvidence("web-startup-error")
         page.unroute("**/composeApp.js")
         retry.click()

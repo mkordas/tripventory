@@ -22,7 +22,7 @@ import org.w3c.dom.HTMLElement
 private external fun markStartup(name: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
+@JsFun("() => { performance.mark('tv:first-compose-frame'); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
 private external fun finishStartup()
 
 /** Web-only, runtime-injected CARTO key (TV-888); absent on every deployment that has not enabled it. */
