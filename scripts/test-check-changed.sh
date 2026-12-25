@@ -65,6 +65,18 @@ run_case "portable claim digest plus backend preserves local product checks" \
 run_case "portable claim digest plus backend defers only selected CI checks" \
   "" $'scripts/test-claim-integration.sh\nscripts/next-workflow.sh\nbackend/src/main/kotlin/Service.kt' --ci-only --digest-already-passed
 
+# Exact comparator-only changes have their own Python tests, not phantom Gradle deferrals.
+for comparator in scripts/performance_compare.py scripts/tests/test_performance_compare.py; do
+  run_case "performance policy local: $comparator" "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" "$comparator"
+  run_case "performance policy CI-only: $comparator" "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" "$comparator" --ci-only --digest-already-passed
+done
+run_case "performance policy mixed with backend keeps local backend checks" \
+  $'python3 -m unittest discover -s scripts/tests -p \'test_performance*.py\'\nscripts/check.sh backend' \
+  $'scripts/performance_compare.py\nbackend/src/main/kotlin/Service.kt' --digest-already-passed
+run_case "performance policy mixed with backend defers only selected CI checks" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" \
+  $'scripts/performance_compare.py\nbackend/src/main/kotlin/Service.kt' --ci-only --digest-already-passed
+
 run_case "Flyway digest plus migration preserves local backend checks" \
   "scripts/check.sh backend" \
   $'scripts/check-flyway-versions.py\nscripts/tests/test_flyway_versions.py\nbackend/src/main/resources/db/migration/V999__test.sql' --digest-already-passed

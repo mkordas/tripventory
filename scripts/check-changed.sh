@@ -78,6 +78,7 @@ need_local_next_tests=false
 need_research_preflight_tests=false
 need_ci_failure_tests=false
 need_preflight_tests=false
+need_performance_tests=false
 need_screenshot_tests=false
 need_screenshot_registry=false
 need_web_launcher_tests=false
@@ -132,6 +133,10 @@ while IFS= read -r f; do
       ;;
     scripts/preflight.sh|scripts/preflight.py|scripts/tests/test_preflight.py)
       need_preflight_tests=true
+      ;;
+    # The performance workflow owns these exact Python inputs; exercise its policy locally.
+    scripts/performance_compare.py|scripts/tests/test_performance_compare.py)
+      need_performance_tests=true
       ;;
     scripts/place-art.sh)
       need_compose_art=true
@@ -286,6 +291,9 @@ if ! $digest_already_passed && $need_research_preflight_tests; then
 fi
 if ! $digest_already_passed && $need_preflight_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p test_preflight.py")
+fi
+if $need_performance_tests; then
+  steps+=("python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'")
 fi
 if $need_screenshot_tests; then
   steps+=("python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'")
