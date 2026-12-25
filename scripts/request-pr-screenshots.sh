@@ -38,13 +38,6 @@ elif [[ "$GITHUB_EVENT_NAME" == issue_comment ]]; then
   case "$permission" in admin|maintain|write) ;; *) exit 0 ;; esac
   command="$(jq -er .comment.body "$GITHUB_EVENT_PATH")"
   case "$command" in
-    "/screenshots --head "*)
-      guarded="${command#/screenshots --head }"
-      expected="${guarded%% *}"
-      [[ "$expected" =~ ^[0-9a-f]{40}$ && "$expected" == "$head" && "$guarded" == "$expected "* ]] || exit 0
-      spec="${guarded#* }"
-      [[ -n "$spec" ]] || exit 0
-      ;;
     /screenshots) ;;
     "/screenshots "*) spec="${command#/screenshots }" ;;
     *) exit 0 ;;

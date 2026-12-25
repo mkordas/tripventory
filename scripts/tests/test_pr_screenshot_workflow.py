@@ -199,16 +199,6 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotIn("/git/commits/", self.log.read_text())
         self.assertNotIn("/git/ref/heads/main", self.log.read_text())
 
-    def test_guarded_command_rejects_moved_head_before_any_write(self):
-        self.data["registry_source"] = 'VIEWS = {"new-group": [("new-phone", "mobile")]}'
-        self.command("/screenshots --head " + "f" * 40 + " new-phone")
-        self.assertFalse(self.outputs.exists())
-        self.assertNotIn('"PATCH"', self.log.read_text())
-        self.assertNotIn('"POST"', self.log.read_text())
-        directory = self.command("/screenshots --head " + HEAD + " new-phone")
-        self.assertEqual({"new-phone": "mobile"},
-                         json.loads((directory / "plan.json").read_text())["viewports"])
-
     def test_auto_opened_selects_new_manifest_on_head(self):
         self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
