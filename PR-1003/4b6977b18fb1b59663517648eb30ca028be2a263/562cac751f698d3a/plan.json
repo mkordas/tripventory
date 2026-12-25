@@ -1,7 +1,7 @@
 {
   "pr": 1003,
-  "head": "12e390de417e93944bb770528e3f53e7e6d6eba4",
-  "revision": "12e390de417e93944bb770528e3f53e7e6d6eba4",
+  "head": "4b6977b18fb1b59663517648eb30ca028be2a263",
+  "revision": "4b6977b18fb1b59663517648eb30ca028be2a263",
   "spec": "auto",
   "views": [
     "atlas-header-wide-dark",
@@ -12,10 +12,10 @@
     "worldmark-airport-detail-phone-dark",
     "worldmark-country-detail-phone-dark",
     "worldmark-sight-detail-phone-dark",
+    "worldmark-return-phone-dark",
     "airport-estimate-wide",
     "airport-estimate-phone",
-    "airport-verified-phone",
-    "dark-only-overview-wide"
+    "airport-verified-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
@@ -35,7 +35,7 @@
     "worldmark-airport-detail-phone-dark": "mobile",
     "worldmark-country-detail-phone-dark": "mobile",
     "worldmark-sight-detail-phone-dark": "mobile",
-    "dark-only-overview-wide": "desktop"
+    "worldmark-return-phone-dark": "mobile"
   },
-  "key": "324f394e557f93dd"
+  "key": "562cac751f698d3a"
 }
