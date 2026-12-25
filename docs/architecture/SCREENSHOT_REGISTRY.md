@@ -13,9 +13,9 @@ Paths are case-insensitive repository-relative globs; only Compose and E2E paths
 
 The `mobile` (390×844) and `mobile-compact` (360×800) checkpoint labels specify exact PNG dimensions, not input capability. Use `mobile-compact` only for a named, intentionally captured 360×800 view. Resizing an existing browser context does not turn on touchscreen support. For a responsive before/after capture in the same context, use its existing real pointer input and call the result viewport evidence. To verify a tap or long press, use a touch-enabled context (`@Tag("touch")` in the Web fixture; add `@Tag("mobile")` for the phone profile) and assert the resulting state separately. Do not retry a touch failure as a click and call it a touch pass.
 
-### Adding a view without breaking the image budget
+### Adding a view
 
-A request can select at most 12 images. Explicit selections over the limit fail; auto selection can return the first 12 with an incomplete-coverage warning. Before adding to an existing group, validate the complete explicit `Screenshots:` request (not just the new checkpoint) from the proposed checkout:
+Automatic and explicit requests include every matching checkpoint once, in selection order. To validate a complete explicit request against the proposed checkout, run
 
 ```bash
 python3 scripts/pr-screenshots.py field --body /path/to/pr-body.md
@@ -24,7 +24,7 @@ python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
 
 The local `field` command has no changed-path list, so it cannot validate an `auto` selection's count or coverage. For `auto`, check the PR's published view manifest and its coverage warning for the exact revision.
 
-If a standard combination already uses all 12 slots, keep its existing coverage and put the new state in a separate group without path rules. Request the exact checkpoint together with only the other views needed for that review. The new manifest still participates in auto selection while it is being introduced; use an explicit request if that combined automatic selection would exceed the budget.
+Choose groups by feature and add path rules for relevant changes. Unmapped UI paths still produce an incomplete coverage warning. If inline previews would exceed the GitHub comment size budget, the publisher links to all originals at the evidence commit and keeps the full manifest for reviewers.
 
 ## CI throughput and screenshot runner capacity
 
@@ -67,7 +67,7 @@ During rollout, older CI jobs skip the protocol-3 publisher (their protocol-2 gu
 | Browser + vision | Inspect the single bot UI evidence comment |
 | API + vision | Use the direct comment recipe below |
 
-Python 3 + authenticated gh required for CLI network access. No installs/builds/retries for retrieval. Use originals for final review; optional `--preview` (≤960px edge) or `--contact-sheet` (≤12 labeled thumbnails) require already-installed Pillow and are triage aids, not substitutes for readable evidence. Only requested variant paths are returned; originals stay cached. Motion still requires appropriate motion evidence.
+Python 3 + authenticated gh required for CLI network access. No installs/builds/retries for retrieval. Use originals for final review; optional `--preview` (≤960px edge) or `--contact-sheet` (labeled thumbnails) require already-installed Pillow and are triage aids, not substitutes for readable evidence. Only requested variant paths are returned; originals stay cached. Motion still requires appropriate motion evidence.
 
 ### API-only direct comment recipe
 
