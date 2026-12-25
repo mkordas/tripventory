@@ -12,7 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.CsvPageWindow
@@ -99,8 +101,10 @@ internal fun ImportPageControls(window: CsvPageWindow, kind: String, onPage: (In
             modifier = Modifier.testTag("flight-$kind-page-previous"),
         ) { Text(strings.text(UiTextCsvLayouts.PAGE_PREVIOUS)) }
         Text(
-            strings.text(UiTextCsvLayouts.PAGE_RANGE, window.firstRow, window.lastRow, window.total),
-            modifier = Modifier.testTag("flight-$kind-page-range"),
+            if (window.firstRow == window.lastRow) "${window.firstRow} / ${window.total}"
+            else strings.text(UiTextCsvLayouts.PAGE_RANGE, window.firstRow, window.lastRow, window.total),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.align(Alignment.CenterVertically).testTag("flight-$kind-page-range"),
         )
         OutlinedButton(
             onClick = { onPage(window.page + 1) }, enabled = window.page < window.pageCount - 1,

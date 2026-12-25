@@ -63,9 +63,11 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
 
     private fun show(tag: String) {
         val target = page.locator("#$tag")
-        target.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 250)
+        val viewport = requireNotNull(page.viewportSize())
+        val inset = if (viewport.width < 600) 152.0 else 12.0
+        target.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 250)
         val box = requireNotNull(target.boundingBox())
-        assertTrue(box.height > 0 && box.y >= 0 && box.y + box.height <= requireNotNull(page.viewportSize()).height - 112)
+        assertTrue(box.height > 0 && box.y >= 0 && box.y + box.height <= viewport.height - inset)
     }
 
     private fun Route.json(body: String, status: Int = 200) {
@@ -107,13 +109,14 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         picker.setFiles(emptyArray<FilePayload>())
         page.locator("input[type=file]").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
             .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED))
+        show("flight-csv-commit")
         show("flight-csv-skip-52")
         review()
         page.locator("#flight-csv-commit").clickComposeInMainList()
         page.locator("#flight-csv-reload").clickComposeInMainList()
         assertThat(page.locator("#import-outcome")).containsText("Timed, awaiting confirmation: 1")
         show("import-flight-52")
-        assertThat(page.locator("#flight-csv-commit")).isDisabled()
+        assertThat(page.locator("#flight-csv-commit")).hasCount(0)
         assertEquals(1, writes)
         result()
     }

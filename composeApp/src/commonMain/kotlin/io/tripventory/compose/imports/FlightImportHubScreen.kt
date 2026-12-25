@@ -202,6 +202,7 @@ private fun IcsFlightImportCard(
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
     val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
@@ -273,6 +274,7 @@ private fun IcsFlightImportCard(
         reloadBatch = null
         preview = null
         worldReveal = null
+        focus.clearFocus(force = true)
         funnelSession.start(retry)
         passengerApproval = null
         busy = true; message = null; importError = null; retryAction = null
@@ -387,33 +389,12 @@ private fun IcsFlightImportCard(
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiTextImportCleanup.IMPORT_ICS_HINT), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = icsText,
-                onValueChange = { text ->
-                    icsText = text
-                    val failedPreview = retryAction as? IcsRetryAction.Preview
-                    if (failedPreview != null && failedPreview.text != text) {
-                        retryAction = null
-                        importError = null
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),
-                label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_CONTENT)) },
-                placeholder = { Text("BEGIN:VCALENDAR\nBEGIN:VEVENT\n...") },
-                minLines = 4,
-                maxLines = 8
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { submitIcsPreview() },
-                    enabled = !busy && icsText.isNotBlank(),
-                    modifier = Modifier.weight(1f).testTag("flight-ics-preview")
-                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW)) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
+                            focus.clearFocus(force = true)
                             funnelSession.dismiss()
                             reloadBatch = null
                             preview = null; icsText = ""; message = null; importError = null; retryAction = null
@@ -425,6 +406,30 @@ private fun IcsFlightImportCard(
                         modifier = Modifier.testTag("flight-ics-new")
                     ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
                 }
+            }
+            if (preview?.rows.isNullOrEmpty()) {
+                Text(strings.text(UiTextImportCleanup.IMPORT_ICS_HINT), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = icsText,
+                    onValueChange = { text ->
+                        icsText = text
+                        val failedPreview = retryAction as? IcsRetryAction.Preview
+                        if (failedPreview != null && failedPreview.text != text) {
+                            retryAction = null
+                            importError = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),
+                    label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_CONTENT)) },
+                    placeholder = { Text("BEGIN:VCALENDAR\nBEGIN:VEVENT\n...") },
+                    minLines = 4,
+                    maxLines = 8
+                )
+                Button(
+                    onClick = { submitIcsPreview() },
+                    enabled = !busy && icsText.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth().testTag("flight-ics-preview")
+                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW)) }
             }
 
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
@@ -498,10 +503,6 @@ private fun IcsFlightImportCard(
                 }
                 val visibleRows = pageWindow.rows.map { details.getValue(it.rowNumber).withOriginal(it) }
 
-                Text(
-                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)),
-                    fontWeight = FontWeight.SemiBold
-                )
                 ImportOutcomeSummary(importOutcomeOf(current.rows))
 
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -593,7 +594,6 @@ private fun IcsFlightImportCard(
                                     )
                                 }
 
-                                ImportFlightLink(details[row.rowNumber], onOpenFlight)
                                 AnimatedVisibility(visible = rawExpanded) {
                                     Text(row.originalRow, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -607,6 +607,7 @@ private fun IcsFlightImportCard(
                                 }
 
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ImportFlightLink(details[row.rowNumber], onOpenFlight)
                                     if (reviewable) {
                                         if (row.state != "READY") {
                                             TextButton(
@@ -691,7 +692,7 @@ private fun IcsFlightImportCard(
                 }
 
                 val attempt = commitAttempt(current.batchId)
-                Button(
+                if (current.status != "COMMITTED") Button(
                     onClick = { submitCommit(attempt) },
                     enabled = attempt.canSubmit(current, busy, hasPassengerApproval(), passengerName),
                     modifier = Modifier.fillMaxWidth().testTag("flight-ics-commit")
