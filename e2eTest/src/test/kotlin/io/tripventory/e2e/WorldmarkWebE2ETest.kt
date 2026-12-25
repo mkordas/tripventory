@@ -174,23 +174,27 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val lastAirport = checkNotNull(member("AIRPORTS-2", "CDG").boundingBox())
         assertTrue(lastAirport.y + lastAirport.height <= 770)
         captureEvidence("worldmark-airports-phone-dark", stable = true)
-        fun checkPlace(rowId: String, panelId: String, name: String, closeId: String, view: String) {
+        fun checkPlace(rowId: String, panelId: String, name: String, closeId: String, capture: () -> Unit) {
             val row = page.locator("#worldmark-member-$rowId")
             row.clickCompose(requireWholeBounds = true)
             val panel = page.locator("#$panelId")
             panel.getByText(name).first().waitFor()
-            captureEvidence(view, stable = true)
+            capture()
             page.locator("#$closeId").clickCompose(requireWholeBounds = true)
             page.waitForCondition { panel.count() == 0 }
             row.waitFor()
             assertEquals(overviewUrl, page.url())
         }
-        checkPlace("AIRPORTS-0", "discovery-airport-card", "Frankfurt Airport", "discovery-card-close", "worldmark-airport-detail-phone-dark")
+        checkPlace("AIRPORTS-0", "discovery-airport-card", "Frankfurt Airport", "discovery-card-close") {
+            captureEvidence("worldmark-airport-detail-phone-dark", stable = true)
+        }
         toggle("AIRPORTS")
         page.waitForCondition { page.locator("#worldmark-member-AIRPORTS-1").count() == 0 }
         toggle("COUNTRIES")
         member("COUNTRIES-1", "Germany")
-        checkPlace("COUNTRIES-1", "overview-country-panel", "Germany", "overview-country-close", "worldmark-country-detail-phone-dark")
+        checkPlace("COUNTRIES-1", "overview-country-panel", "Germany", "overview-country-close") {
+            captureEvidence("worldmark-country-detail-phone-dark", stable = true)
+        }
         toggle("PLACES")
         page.waitForCondition { page.locator("#worldmark-member-COUNTRIES-1").count() == 0 }
         val names = examples.map { it.asJsonObject["name"].asString }.sortedBy { it.lowercase() }
