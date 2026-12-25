@@ -2395,7 +2395,7 @@ This extends dispatch priority only. No new R0 release dependencies. For the exi
 [Owner direction](../architecture/OWNER_DECISIONS.md) · [Shared contract, data candidates, algorithm and acceptance](../architecture/EARTH_PREVIEW.md).
 The first user outcome is the offline Best window card on the flight page. The globe preview with both windows follows. P0 computation, P1 free imagery and P1 E8 owner desktop work can proceed independently. No paid acquisition, new service, navigation advice, automatic publishing or new mobile export. Verify on synthetic inputs before any live source. Keep active sprint reservations intact.
 
-**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. After #921: TV-1200 → TV-1206 → TV-1209 → TV-1211 → TV-1255.
+**Build order.** Now, in parallel: TV-1201 → TV-1204 → TV-1205; TV-1203 → TV-1208; TV-1212; TV-1220–TV-1224. Once TV-1205 and TV-1208 pass, TV-1262 (first release) → TV-1263, TV-1264. TV-1268 reconciles the live wrapper only after #887 lands or closes; neither it nor #887 gates the first release. Globe preview: TV-1191 + TV-1262 → TV-1206, then TV-1193 + TV-1206 → TV-1209 → TV-1211. TV-1255 needs TV-1211 and TV-1192.
 
 **Merged tickets.** The removed IDs stay retired: TV-1202 → TV-1204, TV-1207 → TV-1208, TV-1210 → TV-1206, TV-1228 → TV-1227, TV-1230 → TV-1229, TV-1261 → TV-1245.
 
@@ -2494,7 +2494,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh composeApp '*FlownPast*'.
 
 ### TV-1206 - Compare both windows on the globe preview
-**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1262 · Lanes: compose-ui/flight/window-preview, file/live-flight-journey-screen
+**PLANNED** · Med · M · P0 · Depends: TV-1191, TV-1262 · Lanes: compose-ui/flight/window-preview, file/live-flight-journey-screen
 - **Run:** ui · Why: connects existing advice to the globe; layout and states are judged in captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `composeApp/.../flight/journey/LiveFlightJourneyScreen.kt`, `composeApp/.../flight/preview/WindowPreviewPanel.kt` (new), seven locale files, `scripts/screenshot-views/flight-journey.json`.
@@ -2512,7 +2512,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*PreviewClock*' and scripts/check.sh shared '*PreviewSun*'.
 
 ### TV-1209 - Offer left and right window cameras
-**PLANNED** · Med · M · P0 · Depends: TV-1206 · Lanes: compose-ui/flight/preview-camera
+**PLANNED** · Med · M · P0 · Depends: TV-1193, TV-1206 · Lanes: compose-ui/flight/preview-camera
 - **Run:** ui · Why: connects existing camera modes; motion and controls are judged in captures.
 - **Contract:** [Flight](../architecture/EARTH_PREVIEW.md#flight).
 - **Touch:** `composeApp/.../flight/preview/WindowCamera.kt` (new), the globe camera state from #921.
@@ -2728,7 +2728,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run python3 -m unittest discover -s scripts/tests -p 'test_earth_raster*.py' with synthetic local inputs; add the same line to scripts/check-digest.sh so CI runs it, and confirm a nonzero test count.
 
 ### TV-1236 - Resolve globe tile residency across graphics backends
-**PLANNED** · High · M · P1 · Depends: TV-1200, TV-1227, TV-1234 · Lanes: compose-ui/globe/imagery
+**PLANNED** · High · M · P1 · Depends: TV-1191, TV-1227, TV-1234 · ReleaseRequires: TV-1197 · Lanes: compose-ui/globe/imagery
 - **Run:** arch · Why: no texture strategy is chosen yet; decide it from measured platform limits.
 - **Contract:** [Imagery](../architecture/EARTH_PREVIEW.md#imagery).
 - **Touch:** `composeApp/.../globe/` renderer and shader programs from #921, `docs/architecture/GLOBE_RENDERING_ENGINE.md`.
@@ -2818,7 +2818,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh shared '*WindowOcclusion*' and scripts/check.sh composeApp '*WindowTerrain*'.
 
 ### TV-1246 - Extend the registered Motion globe with geographic shots
-**PLANNED** · Med · M · P1 · Depends: TV-1200, TV-535, TV-528 · Lanes: compose-ui/motion/globe
+**PLANNED** · Med · M · P1 · Depends: TV-1194, TV-535, TV-528 · Lanes: compose-ui/motion/globe
 - **Run:** code · Why: extra camera presets on the registered scene, with seek tests.
 - **Contract:** [Film](../architecture/EARTH_PREVIEW.md#film).
 - **Touch:** `composeApp/.../motion/scenes/` globe scene from TV-1194, `shared/.../domain/motion/MotionSchemaRegistry.kt`.
@@ -2899,7 +2899,7 @@ The first user outcome is the offline Best window card on the flight page. The g
 - **Verify:** Run scripts/check.sh composeApp '*MotionEarthExport*'.
 
 ### TV-1255 - Qualify interactive preview on device
-**PLANNED** · Med · M · P0 · Depends: TV-1200, TV-1211 · Lanes: tests/earth/device
+**PLANNED** · Med · M · P0 · Depends: TV-1192, TV-1211 · Lanes: tests/earth/device
 - **Run:** ui · Why: device timing, memory and captures on real hardware.
 - **Contract:** [Verification](../architecture/EARTH_PREVIEW.md#verification).
 - **Touch:** `docs/implementation/status/TV-1255.md`, preview performance test.
