@@ -9,7 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiText
-import io.tripventory.compose.timeline.LogbookMemory
+import io.tripventory.compose.timeline.LogbookMemoryNavigation
 import io.tripventory.shared.api.EvidenceTargetDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.AppRoutes
@@ -29,7 +29,7 @@ internal fun EntityCardRouteContent(
     exploreStore: ExploreStateStore,
     placeCatalogue: PlaceOfflineCatalogue,
     setBrowseMemory: SetBrowseMemory,
-    logbookMemory: LogbookMemory,
+    logbookMemory: LogbookMemoryNavigation,
     evidenceReturnMemory: EvidenceReturnMemory,
     onOpenEvidenceTarget: (EvidenceTargetDto, EvidenceReturnContext) -> Unit,
     openCheckIn: Boolean,

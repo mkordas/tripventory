@@ -87,7 +87,7 @@ class CollectionMemberEvidenceIntegrationTest {
         assertEquals(expectedSecond, fromSetOne.otherSources.single().sourceId)
 
         // Delete the primary visit: the second independent visit must retain credit.
-        visits.delete(userA, UUID.fromString(expectedFirst))
+        visits.softDelete(userA, UUID.fromString(expectedFirst))
         val afterDelete = evidence.explainMembers(userA, listOf(sight), includeOtherSources = true).items.single()
         assertEquals(MemberEvidenceService.STATUS_AVAILABLE, afterDelete.status)
         assertEquals(expectedSecond, afterDelete.primary?.sourceId)
@@ -110,7 +110,7 @@ class CollectionMemberEvidenceIntegrationTest {
 
         val item = evidence.explainMembers(userA, listOf(sight)).items.single()
         assertEquals(MemberEvidenceService.STATUS_AVAILABLE, item.status)
-        val primary = assertNotNull(item.primary)
+        val primary = requireNotNull(item.primary) { "Expected primary evidence for TV-238 confirmation" }
         assertEquals("ATTRACTION_ACHIEVEMENT", primary.sourceKind)
         assertEquals("ATTRACTION_CHECKLIST", primary.target.kind)
         assertEquals(sight.toString(), primary.target.entityId)
@@ -185,6 +185,10 @@ class CollectionMemberEvidenceIntegrationTest {
     companion object {
         @JvmStatic
         @DynamicPropertySource
-        fun datasource(registry: DynamicPropertyRegistry) = SharedPostgisContainer.register(registry)
+        fun datasource(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_collection_evidence_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
     }
 }

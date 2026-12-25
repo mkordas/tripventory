@@ -186,6 +186,7 @@ internal fun MemberEvidenceSheet(
                 }
             }
 
+            val primaryReason = evidence?.primary
             when {
                 loading -> {
                     Row(
@@ -219,7 +220,7 @@ internal fun MemberEvidenceSheet(
                         }
                     }
                 }
-                evidence == null || evidence.status != "AVAILABLE" || evidence.primary == null -> {
+                evidence == null || evidence.status != "AVAILABLE" || primaryReason == null -> {
                     UnavailableEvidenceCard(
                         reason = evidence?.unavailableReason,
                         strings = strings,
@@ -228,7 +229,7 @@ internal fun MemberEvidenceSheet(
                 }
                 else -> {
                     EvidenceReasonCard(
-                        reason = evidence.primary,
+                        reason = primaryReason,
                         strings = strings,
                         onOpenTarget = { target -> focus.clearFocus(force = true); onOpenTarget(target) },
                         openTag = "evidence-open-source",
