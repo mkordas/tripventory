@@ -103,6 +103,24 @@ class PortableWorkflowTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("zsh"), "local launcher requires zsh")
 class LocalLauncherTest(unittest.TestCase):
+    def test_ticket_owner_lock_blocks_second_writer_before_claim(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            blocked = self.launch("/next", "med")
+            self.assertNotEqual(0, blocked.returncode)
+            self.assertIn("prawo zapisu", blocked.stderr)
+            self.assertFalse(any(line.startswith("claim ") for line in self.events()))
+        finally:
+            holder.communicate("\n", timeout=5)
+        self.assertEqual(0, holder.returncode)
+        resumed = self.launch("/next", "med")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -466,6 +484,9 @@ esac
                 self.assertIn(f"provenance opencode:{model}:{tier}:{effort}:unset", events)
                 self.assertIn(f"--agent tripventory-research --model google-ai-plan/{model}#{effort}", events[-1])
                 self.assertIn(f"caps=vision,render,web,web-research models={model} route=unset", events[-1])
+                prompt = Path(str(self.log) + ".prompt").read_text()
+                self.assertIn("never print Set-Cookie", prompt)
+                self.assertIn("terminal exit status and summary", prompt)
                 worktree, = self.root.iterdir()
                 resumed = self.launch("/resume", tier, str(worktree), TRIPVENTORY_VERIFY_MODE="local")
                 self.assertEqual(0, resumed.returncode, resumed.stderr)

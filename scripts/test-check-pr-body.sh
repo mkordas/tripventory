@@ -40,6 +40,9 @@ grep -Fq 'claim provenance not checked' "$t/output" || fail=1
 case_stdin "format-only stdin rejects Summary" 1 $'## Summary\nx\n' --format-only
 case_stdin "format-only stdin rejects duplicate screenshot override" 1 $'## What you can try\nScreenshots: overview\nScreenshots: flights\n' --format-only
 case_stdin "format-only rejects extra args" 2 $'## What you can try\nx\n' --format-only extra
+case_stdin "valid title and body" 0 $'## What you can try\nx\n' --title 'chore(catalogue): verify coordinates (TV-1019)' --format-only
+case_stdin "reject unsupported title type" 1 $'## What you can try\nx\n' --title 'data(catalogue): verify coordinates (TV-1019)' --format-only
+case_stdin "reject missing title value" 2 $'## What you can try\nx\n' --title
 trap 'rm -rf "$t"' EXIT
 
 # Use real local Git ancestry; no remotes, CI events, or network writes.
