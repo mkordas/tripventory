@@ -98,6 +98,35 @@ def main() -> int:
         expected = ["" if x is None else str(x) for x in authoritative_entry_row(row[0])]
         if row != expected:
             errors.append(f"{row[0]} entry rule does not match the reviewed authority registry")
+        entry = dict(zip(rows[0], row))
+        if entry["mfa_url"].startswith("https://odyseusz.gov.pl/"):
+            # Replayability, not the mere existence of a directory URL, is
+            # evidence. Preserve the lead but never publish a green verdict.
+            unsupported = [field for field in ("id_accepted", "passport_accepted",
+                "temp_passport_accepted", "min_validity_months", "validity_ref_event",
+                "blank_pages", "stay_limit_days", "rolling_window_days", "onward_proof",
+                "reviewed_at", "stay_limit_months", "id_stay_limit_days", "caveat_key", "review_due")
+                if entry[field]]
+            if entry["state"] != "UNKNOWN" or entry["outcome"] != "UNKNOWN" or unsupported:
+                errors.append(f"{row[0]} Odyseusz-only entry verdict or unsupported claims: {unsupported}")
+    by_key = {row[0]: dict(zip(rows[0], row)) for row in rows[1:]}
+    # Semantic regressions independent of the generation tuple.
+    expected_entry_fields = {
+        "QAT": {"stay_limit_days": "90", "rolling_window_days": "180"},
+        "MEX": {"stay_limit_days": "180", "min_validity_months": ""},
+        "KOR": {"stay_limit_days": "90", "review_due": "2026-12-31"},
+        "VNM": {"stay_limit_days": "45", "min_validity_months": "6", "validity_ref_event": "from entry"},
+        "RUS": {"outcome": "PASSPORT_E_VISA", "stay_limit_days": "30", "validity_ref_event": "from e-visa application"},
+        "TZA": {"outcome": "VISA_ON_ARRIVAL", "stay_limit_days": "", "blank_pages": "1", "onward_proof": "true"},
+        "GUY": {"outcome": "UNKNOWN", "state": "UNKNOWN", "reviewed_at": "", "stay_limit_days": ""},
+        "THA": {"onward_proof": "true", "stay_limit_days": "30"},
+        "PHL": {"onward_proof": "true", "validity_ref_event": "after intended stay"},
+        "OMN": {"stay_limit_days": "14", "onward_proof": "true"},
+    }
+    for key, fields in expected_entry_fields.items():
+        for field, value in fields.items():
+            if by_key.get(key, {}).get(field) != value:
+                errors.append(f"{key} direct entry audit regression: {field}")
 
     # Verify atlas-indicators.tsv area, memorable facts, and neighbour key validity
     with (DATA / "atlas-indicators.tsv").open("r", encoding="utf-8") as f:

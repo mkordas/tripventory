@@ -190,14 +190,21 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         // the packaged public arrival resources or persisted local preferences.
         page.route("**/api/v1/settings/traveller") { route -> route.abort("internetdisconnected") }
         page.route("**/api/v1/countries/ISL/profile") { route -> route.abort("internetdisconnected") }
+        var offlineFxRequests = 0
+        page.route("**/api/v1/countries/fx/rates*") { route ->
+            offlineFxRequests += 1
+            route.abort("internetdisconnected")
+        }
         page.navigate("$webBaseUrl/#/country/ISL/landing")
         assertThat(page.locator("#cp-landing-view")).containsText("Offline · bundled data")
         val fx = page.locator("#cp-fx-card")
         assertThat(fx).containsText("ISK → EUR")
         assertThat(fx).containsText("Rate unavailable")
         assertThat(page.locator("#cp-fx-rule")).hasCount(0)
+        assertThat(page.locator("#cp-fx-input")).hasCount(0)
         fx.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-offline-currency-phone")
+        check(offlineFxRequests == 0) { "Offline arrival attempted an FX request" }
     }
 
     @Test

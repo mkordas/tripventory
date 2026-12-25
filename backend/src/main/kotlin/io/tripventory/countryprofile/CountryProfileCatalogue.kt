@@ -40,7 +40,7 @@ class CountryProfileCatalogue {
     final val passengersByIata: Map<String, Pair<Long, Int>>
     private val byIso3: Map<String, String>
     private val byIso2: Map<String, String>
-    final val dataVersion: String = "v2.0-2026-12-24"
+    final val dataVersion: String = "v2.0-2026-12-25"
 
     // Only installed release packs are read. A changed English source invalidates an old translation.
     private val headlines by lazy {

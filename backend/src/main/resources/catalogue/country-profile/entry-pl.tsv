@@ -1,271 +1,271 @@
 map_key	citizenship_iso2	outcome	id_accepted	passport_accepted	temp_passport_accepted	min_validity_months	validity_ref_event	blank_pages	stay_limit_days	rolling_window_days	onward_proof	mfa_url	reviewed_at	stay_limit_months	id_stay_limit_days	caveat_key	review_due	supporting_url	state
 ABKHAZIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ABW	PL	PASSPORT_VISA_FREE	false	true					30			https://www.aruba.com/us/plan-your-visit/getting-to-aruba/immigration-regulations	2026-12-24				2027-01-23		VERIFIED
-AFG	PL	EMBASSY_VISA_REQUIRED	false	true								https://odyseusz.gov.pl/AF	2026-12-24				2027-01-23		VERIFIED
+AFG	PL	UNKNOWN										https://odyseusz.gov.pl/AF							UNKNOWN
 AGO	PL	PASSPORT_VISA_FREE	false	true		6	at entry		30			https://governo.gov.ao/noticias/1046/governo/decreto-presidencial/angola-isenta-cidadaos-de-98-paises-de-vistos-de-turismo	2026-12-24			ANGOLA_ANNUAL	2027-01-23		VERIFIED
-AIA	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/AI	2026-12-24				2027-01-23		VERIFIED
-ALA	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/AX	2026-12-24	3			2027-01-23		VERIFIED
+AIA	PL	UNKNOWN										https://odyseusz.gov.pl/AI							UNKNOWN
+ALA	PL	UNKNOWN										https://odyseusz.gov.pl/AX							UNKNOWN
 ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
 ALDERNEY	PL	PASSPORT_ETA	false	true								https://www.gov.gg/ETA_introduction_2026	2026-12-24	6			2027-01-23		VERIFIED
-AND	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/AD	2026-12-24				2027-01-23		VERIFIED
+AND	PL	UNKNOWN										https://odyseusz.gov.pl/AD							UNKNOWN
 ARE	PL	PASSPORT_VISA_FREE	false	true	false	6	at entry		90	180		https://www.gov.pl/web/zea/praca-i-pobyt	2026-12-24				2027-01-23	https://www.mofa.gov.ae/en/missions/stockholm/services/services-for-individuals/Visas	VERIFIED
-ARG	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/AR	2026-12-24				2027-01-23		VERIFIED
-ARM	PL	PASSPORT_VISA_FREE	false	true	true				180			https://odyseusz.gov.pl/AM	2026-12-24				2027-01-23		VERIFIED
+ARG	PL	UNKNOWN										https://odyseusz.gov.pl/AR							UNKNOWN
+ARM	PL	UNKNOWN										https://odyseusz.gov.pl/AM							UNKNOWN
 ASCENSION_ISLAND	PL	PASSPORT_E_VISA	false	true		6	from entry					https://www.ascension.gov.ac/travel-and-shipping/immigration	2026-12-24				2027-01-23		VERIFIED
 ASM	PL	PASSPORT_ETA	false	true		6	from departure		30			https://legalaffairs.as.gov/visitor-visa-home	2026-12-24				2027-01-23		VERIFIED
 ATA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ATF	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-ATG	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		180			https://odyseusz.gov.pl/AG	2026-12-24				2027-01-23		VERIFIED
+ATG	PL	UNKNOWN										https://odyseusz.gov.pl/AG							UNKNOWN
 AUS	PL	PASSPORT_E_VISA	false	true								https://immi.homeaffairs.gov.au/Visa-subsite/Pages/visit/651-evisitor.aspx	2026-12-24	3			2027-01-23		VERIFIED
 AUT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-AZE	PL	PASSPORT_E_VISA	false	true	true	6	from visa start date		30			https://odyseusz.gov.pl/AZ	2026-12-24				2027-01-23		VERIFIED
-BDI	PL	PASSPORT_E_VISA	false	true		6	from departure					https://odyseusz.gov.pl/BI	2026-12-24				2027-01-23		VERIFIED
+AZE	PL	UNKNOWN										https://odyseusz.gov.pl/AZ							UNKNOWN
+BDI	PL	UNKNOWN										https://odyseusz.gov.pl/BI							UNKNOWN
 BEL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-BEN	PL	PASSPORT_E_VISA	false	true								https://odyseusz.gov.pl/BJ	2026-12-24				2027-01-23		VERIFIED
-BES	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/BQ	2026-12-24				2027-01-23		VERIFIED
+BEN	PL	UNKNOWN										https://odyseusz.gov.pl/BJ							UNKNOWN
+BES	PL	UNKNOWN										https://odyseusz.gov.pl/BQ							UNKNOWN
 BFA	PL	PASSPORT_E_VISA	false	true					90			https://www.visaburkina.bf/en/home/	2026-12-24				2027-01-23		VERIFIED
 BGD	PL	VISA_ON_ARRIVAL	false	true		6	at entry		30		true	https://voa.specialbranch.gov.bd/public/voa-info.html	2026-12-24			BANGLADESH_DAC	2027-01-23	https://paris.mofa.gov.bd/pages/static-pages/visa-on-arrival-72qplv-6a7f16eb18224a6f09fdd573	VERIFIED
 BGR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-BHR	PL	PASSPORT_E_VISA	false	true		6	from entry					https://odyseusz.gov.pl/BH	2026-12-24				2027-01-23		VERIFIED
+BHR	PL	UNKNOWN										https://odyseusz.gov.pl/BH							UNKNOWN
 BHS	PL	PASSPORT_VISA_FREE	false	true								https://mofa.gov.bs/consular-services/not-need-visas-enter-bahamas/	2026-12-24				2027-01-23		VERIFIED
-BIH	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/BA	2026-12-24				2027-01-23		VERIFIED
-BLM	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/BL	2026-12-24				2027-01-23		VERIFIED
+BIH	PL	UNKNOWN										https://odyseusz.gov.pl/BA							UNKNOWN
+BLM	PL	UNKNOWN										https://odyseusz.gov.pl/BL							UNKNOWN
 BLR	PL	PASSPORT_VISA_FREE	false	true	true	3	from departure		90			https://mfa.gov.by/en/visa/freemove/europe/	2026-12-24				2027-01-23		VERIFIED
 BLZ	PL	PASSPORT_VISA_FREE	false	true		3	from entry		30			https://immigration.gov.bz/visa/visa-who-qualify/?1a4e3877_page=10	2026-12-24				2027-01-23		VERIFIED
-BMU	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/BM	2026-12-24				2027-01-23		VERIFIED
-BOL	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/BO	2026-12-24				2027-01-23		VERIFIED
-BONAIRE	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/BQ	2026-12-24				2027-01-23		VERIFIED
-BRA	PL	PASSPORT_VISA_FREE	false	true	true	0	valid for duration of stay		90			https://odyseusz.gov.pl/BR	2026-12-24				2027-01-23		VERIFIED
-BRB	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/BB	2026-12-24				2027-01-23		VERIFIED
-BRN	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/BN	2026-12-24				2027-01-23		VERIFIED
-BTN	PL	PASSPORT_E_VISA	false	true		6	from departure					https://odyseusz.gov.pl/BT	2026-12-24				2027-01-23		VERIFIED
+BMU	PL	UNKNOWN										https://odyseusz.gov.pl/BM							UNKNOWN
+BOL	PL	UNKNOWN										https://odyseusz.gov.pl/BO							UNKNOWN
+BONAIRE	PL	UNKNOWN										https://odyseusz.gov.pl/BQ							UNKNOWN
+BRA	PL	UNKNOWN										https://odyseusz.gov.pl/BR							UNKNOWN
+BRB	PL	UNKNOWN										https://odyseusz.gov.pl/BB							UNKNOWN
+BRN	PL	UNKNOWN										https://odyseusz.gov.pl/BN							UNKNOWN
+BTN	PL	UNKNOWN										https://odyseusz.gov.pl/BT							UNKNOWN
 BVT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-BWA	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/BW	2026-12-24				2027-01-23		VERIFIED
-CAF	PL	EMBASSY_VISA_REQUIRED	false	true		6	from departure					https://odyseusz.gov.pl/CF	2026-12-24				2027-01-23		VERIFIED
+BWA	PL	UNKNOWN										https://odyseusz.gov.pl/BW							UNKNOWN
+CAF	PL	UNKNOWN										https://odyseusz.gov.pl/CF							UNKNOWN
 CAN	PL	PASSPORT_ETA	false	true								https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html	2026-12-24			CANADA_TRANSPORT	2027-01-23		VERIFIED
 CCK	PL	PASSPORT_ETA	false	true								https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651	2026-12-24	3			2027-01-23		VERIFIED
 CHE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-CHL	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		90			https://odyseusz.gov.pl/CL	2026-12-24				2027-01-23		VERIFIED
+CHL	PL	UNKNOWN										https://odyseusz.gov.pl/CL							UNKNOWN
 CHN	PL	PASSPORT_VISA_FREE	false	true					30			https://www.gov.pl/web/chiny/przedluzenie-ruchu-bezwizowego-dla-posiadaczy-polskich-paszportow	2026-12-24			CHINA_ORDINARY	2027-01-23		VERIFIED
-CIV	PL	PASSPORT_E_VISA	false	true		6	from entry					https://odyseusz.gov.pl/CI	2026-12-24				2027-01-23		VERIFIED
-CMR	PL	PASSPORT_E_VISA	false	true		6						https://odyseusz.gov.pl/CM	2026-12-24				2027-01-23		VERIFIED
+CIV	PL	UNKNOWN										https://odyseusz.gov.pl/CI							UNKNOWN
+CMR	PL	UNKNOWN										https://odyseusz.gov.pl/CM							UNKNOWN
 COD	PL	PASSPORT_E_VISA	false	true					7			https://evisa.gouv.cd/helps/faqs	2026-12-24				2027-01-23		VERIFIED
 COG	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.diplomatie.gouv.fr/fr/information-par-pays/congo/conseils-aux-voyageurs-entree-sejour	2026-12-24				2027-01-23		VERIFIED
-COK	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		31			https://odyseusz.gov.pl/CK	2026-12-24				2027-01-23		VERIFIED
-COL	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/CO	2026-12-24				2027-01-23		VERIFIED
-COM	PL	VISA_ON_ARRIVAL	false	true		6			45			https://odyseusz.gov.pl/KM	2026-12-24				2027-01-23		VERIFIED
-CPV	PL	PASSPORT_VISA_FREE	false	true		6	from departure		28			https://odyseusz.gov.pl/CV	2026-12-24				2027-01-23		VERIFIED
+COK	PL	UNKNOWN										https://odyseusz.gov.pl/CK							UNKNOWN
+COL	PL	UNKNOWN										https://odyseusz.gov.pl/CO							UNKNOWN
+COM	PL	UNKNOWN										https://odyseusz.gov.pl/KM							UNKNOWN
+CPV	PL	UNKNOWN										https://odyseusz.gov.pl/CV							UNKNOWN
 CRI	PL	PASSPORT_VISA_FREE	false	true	true				180			https://www.gov.uk/foreign-travel-advice/costa-rica/entry-requirements	2026-12-24				2027-01-23		VERIFIED
-CUB	PL	PASSPORT_E_VISA	false	true	true							https://odyseusz.gov.pl/CU	2026-12-24				2027-01-23		VERIFIED
+CUB	PL	UNKNOWN										https://odyseusz.gov.pl/CU							UNKNOWN
 CUW	PL	PASSPORT_VISA_FREE	false	true					90			https://www.curacao.com/en/article/what-do-i-need-to-visit-curacao	2026-12-24				2027-01-23		VERIFIED
 CXR	PL	PASSPORT_ETA	false	true								https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651	2026-12-24	3			2027-01-23		VERIFIED
-CYM	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/KY	2026-12-24	6			2027-01-23		VERIFIED
+CYM	PL	UNKNOWN										https://odyseusz.gov.pl/KY							UNKNOWN
 CYP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 CZE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 DEU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 DJI	PL	PASSPORT_E_VISA	false	true	true	6						https://www.evisa.gouv.dj/	2026-12-24				2027-01-23		VERIFIED
-DMA	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/DM	2026-12-24				2027-01-23		VERIFIED
+DMA	PL	UNKNOWN										https://odyseusz.gov.pl/DM							UNKNOWN
 DNK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-DOM	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		30			https://odyseusz.gov.pl/DO	2026-12-24				2027-01-23		VERIFIED
-DZA	PL	EMBASSY_VISA_REQUIRED	false	true	true	6						https://odyseusz.gov.pl/DZ	2026-12-24				2027-01-23		VERIFIED
-ECU	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/EC	2026-12-24				2027-01-23		VERIFIED
-EGY	PL	VISA_ON_ARRIVAL	false	true	true	6	from departure					https://odyseusz.gov.pl/EG	2026-12-24				2027-01-23		VERIFIED
+DOM	PL	UNKNOWN										https://odyseusz.gov.pl/DO							UNKNOWN
+DZA	PL	UNKNOWN										https://odyseusz.gov.pl/DZ							UNKNOWN
+ECU	PL	UNKNOWN										https://odyseusz.gov.pl/EC							UNKNOWN
+EGY	PL	UNKNOWN										https://odyseusz.gov.pl/EG							UNKNOWN
 ENGLAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
-ERI	PL	EMBASSY_VISA_REQUIRED	false	true	true	6	from entry					https://odyseusz.gov.pl/ER	2026-12-24				2027-01-23		VERIFIED
+ERI	PL	UNKNOWN										https://odyseusz.gov.pl/ER							UNKNOWN
 ESH	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 ESP	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 EST	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 ETH	PL	PASSPORT_E_VISA	false	true	true	6	from entry					https://www.evisa.gov.et/	2026-12-24				2027-01-23		VERIFIED
 FIN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 FJI	PL	PASSPORT_VISA_FREE	false	true								https://www.foreignaffairs.gov.fj/fiji-high-commission-new-zealand/visa-permits-waivers/	2026-12-24	4			2027-01-23		VERIFIED
-FLK	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/FK	2026-12-24	1			2027-01-23		VERIFIED
+FLK	PL	UNKNOWN										https://odyseusz.gov.pl/FK							UNKNOWN
 FRA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-FRO	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/FO	2026-12-24				2027-01-23		VERIFIED
-FSM	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/FM	2026-12-24				2027-01-23		VERIFIED
+FRO	PL	UNKNOWN										https://odyseusz.gov.pl/FO							UNKNOWN
+FSM	PL	UNKNOWN										https://odyseusz.gov.pl/FM							UNKNOWN
 GAB	PL	PASSPORT_E_VISA	false	true		6	from departure					https://evisa.dgdi.ga/	2026-12-24	3			2027-01-23		VERIFIED
 GBR	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
 GEO	PL	ID_ONLY_OR_PASSPORT	true	true					365			https://www.gov.pl/web/gruzja/praca-i-pobyt	2026-12-24			GEORGIA_INSURANCE	2027-01-23	https://www.gov.pl/web/gruzja/wazne-informacje-dla-podrozujacych-do-gruzji2	VERIFIED
-GGY	PL	PASSPORT_ETA	false	true								https://odyseusz.gov.pl/GG	2026-12-24	6			2027-01-23		VERIFIED
-GHA	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://odyseusz.gov.pl/GH	2026-12-24				2027-01-23		VERIFIED
-GIB	PL	ID_ONLY_OR_PASSPORT	true	true					90			https://odyseusz.gov.pl/GI	2026-12-24				2027-01-23		VERIFIED
-GIN	PL	PASSPORT_E_VISA	false	true		6	from visa application					https://odyseusz.gov.pl/GN	2026-12-24				2027-01-23		VERIFIED
-GLP	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/GP	2026-12-24				2027-01-23		VERIFIED
-GMB	PL	PASSPORT_VISA_FREE	false	true		6	from departure		28			https://odyseusz.gov.pl/GM	2026-12-24				2027-01-23		VERIFIED
-GNB	PL	PASSPORT_E_VISA	false	true	true	6	from entry					https://odyseusz.gov.pl/GW	2026-12-24				2027-01-23		VERIFIED
+GGY	PL	UNKNOWN										https://odyseusz.gov.pl/GG							UNKNOWN
+GHA	PL	UNKNOWN										https://odyseusz.gov.pl/GH							UNKNOWN
+GIB	PL	UNKNOWN										https://odyseusz.gov.pl/GI							UNKNOWN
+GIN	PL	UNKNOWN										https://odyseusz.gov.pl/GN							UNKNOWN
+GLP	PL	UNKNOWN										https://odyseusz.gov.pl/GP							UNKNOWN
+GMB	PL	UNKNOWN										https://odyseusz.gov.pl/GM							UNKNOWN
+GNB	PL	UNKNOWN										https://odyseusz.gov.pl/GW							UNKNOWN
 GNQ	PL	UNKNOWN										https://equatorialguinea-evisa.com/							UNKNOWN
 GRC	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-GRD	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/GD	2026-12-24				2027-01-23		VERIFIED
-GRL	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/GL	2026-12-24				2027-01-23		VERIFIED
-GTM	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/GT	2026-12-24				2027-01-23		VERIFIED
-GUERNSEY_ISLAND	PL	PASSPORT_ETA	false	true								https://odyseusz.gov.pl/GG	2026-12-24	6			2027-01-23		VERIFIED
-GUF	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/GF	2026-12-24				2027-01-23		VERIFIED
-GUM	PL	PASSPORT_ETA	false	true					90			https://odyseusz.gov.pl/GU	2026-12-24				2027-01-23		VERIFIED
-GUY	PL	EMBASSY_VISA_REQUIRED	false	true		6	from planned entry		30			https://odyseusz.gov.pl/GY	2026-12-24				2027-01-23		VERIFIED
-HKG	PL	PASSPORT_VISA_FREE	false	true	true	1	after planned stay		90			https://odyseusz.gov.pl/HK	2026-12-24				2027-01-23		VERIFIED
+GRD	PL	UNKNOWN										https://odyseusz.gov.pl/GD							UNKNOWN
+GRL	PL	UNKNOWN										https://odyseusz.gov.pl/GL							UNKNOWN
+GTM	PL	UNKNOWN										https://odyseusz.gov.pl/GT							UNKNOWN
+GUERNSEY_ISLAND	PL	UNKNOWN										https://odyseusz.gov.pl/GG							UNKNOWN
+GUF	PL	UNKNOWN										https://odyseusz.gov.pl/GF							UNKNOWN
+GUM	PL	UNKNOWN										https://odyseusz.gov.pl/GU							UNKNOWN
+GUY	PL	UNKNOWN										https://odyseusz.gov.pl/GY						https://portal.gov.gy/services/SVC-A59EC2	UNKNOWN
+HKG	PL	UNKNOWN										https://odyseusz.gov.pl/HK							UNKNOWN
 HMD	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-HND	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/HN	2026-12-24				2027-01-23		VERIFIED
+HND	PL	UNKNOWN										https://odyseusz.gov.pl/HN							UNKNOWN
 HRV	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-HTI	PL	PASSPORT_VISA_FREE	false	true	true	6	from planned departure		90			https://odyseusz.gov.pl/HT	2026-12-24				2027-01-23		VERIFIED
+HTI	PL	UNKNOWN										https://odyseusz.gov.pl/HT							UNKNOWN
 HUN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 IDN	PL	VISA_ON_ARRIVAL	false	true	true	6	from entry		30			https://kemlu.go.id/en/osaka/pelayanan-perwakilan/visa/visa-on-arrival	2026-12-24				2027-01-23		VERIFIED
 IMN	PL	PASSPORT_ETA	false	true								https://www.gov.uk/eta	2026-12-24	6			2027-01-23		VERIFIED
 IND	PL	PASSPORT_E_VISA	false	true		6	from entry		30			https://indianvisaonline.gov.in/evisa/	2026-12-24				2027-01-23		VERIFIED
 IOT	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 IRL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-IRN	PL	PASSPORT_E_VISA	false	true	true	6	from entry					https://odyseusz.gov.pl/IR	2026-12-24				2027-01-23		VERIFIED
+IRN	PL	UNKNOWN										https://odyseusz.gov.pl/IR							UNKNOWN
 IRQ	PL	PASSPORT_E_VISA	false	true	true	6	from entry		30			https://evisa.iq/en/Instructions	2026-12-24				2027-01-23		VERIFIED
 ISL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-ISR	PL	PASSPORT_ETA	false	true	true	6	from planned departure		90			https://odyseusz.gov.pl/IL	2026-12-24				2027-01-23		VERIFIED
+ISR	PL	UNKNOWN										https://odyseusz.gov.pl/IL							UNKNOWN
 ITA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-JAM	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/JM	2026-12-24				2027-01-23		VERIFIED
+JAM	PL	UNKNOWN										https://odyseusz.gov.pl/JM							UNKNOWN
 JAN_MAYEN	PL	RESTRICTED_OR_SPECIAL_PERMIT										https://jan.mayen.no/forside/	2026-12-24				2027-01-23	https://jan.mayen.no/about-jan-mayen/	VERIFIED
 JEY	PL	PASSPORT_ETA	false	true								https://www.gov.je/Travel/InformationAdvice/Visitors/pages/geteta.aspx	2026-12-24	6			2027-01-23		VERIFIED
 JOR	PL	VISA_ON_ARRIVAL	false	true	true	6	from entry					https://fr.visitjordan.com/page/4/visas-to-jordan/	2026-12-24	1			2027-01-23		VERIFIED
 JPN	PL	PASSPORT_VISA_FREE	false	true		0	valid for duration of stay		90			https://www.gov.pl/web/japonia/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
-KAZ	PL	PASSPORT_VISA_FREE	false	true		6	from planned departure		30			https://odyseusz.gov.pl/KZ	2026-12-24				2027-01-23		VERIFIED
-KEN	PL	PASSPORT_ETA	false	true		6	from planned departure					https://odyseusz.gov.pl/KE	2026-12-24				2027-01-23		VERIFIED
-KGZ	PL	PASSPORT_VISA_FREE	false	true					30			https://odyseusz.gov.pl/KG	2026-12-24				2027-01-23		VERIFIED
-KHM	PL	PASSPORT_E_VISA	false	true	true	6	from entry		30			https://odyseusz.gov.pl/KH	2026-12-24				2027-01-23		VERIFIED
-KIR	PL	PASSPORT_VISA_FREE	false	true	true	6	from planned departure		90			https://odyseusz.gov.pl/KI	2026-12-24				2027-01-23		VERIFIED
-KNA	PL	PASSPORT_VISA_FREE	false	true		6	from planned arrival		90			https://odyseusz.gov.pl/KN	2026-12-24				2027-01-23		VERIFIED
-KOR	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/KR	2026-12-24				2027-01-23		VERIFIED
-KOSOVO	PL	ID_ONLY_OR_PASSPORT	true	true		6	from planned departure		90			https://odyseusz.gov.pl/XK	2026-12-24				2027-01-23		VERIFIED
+KAZ	PL	UNKNOWN										https://odyseusz.gov.pl/KZ							UNKNOWN
+KEN	PL	UNKNOWN										https://odyseusz.gov.pl/KE							UNKNOWN
+KGZ	PL	UNKNOWN										https://odyseusz.gov.pl/KG							UNKNOWN
+KHM	PL	UNKNOWN										https://odyseusz.gov.pl/KH							UNKNOWN
+KIR	PL	UNKNOWN										https://odyseusz.gov.pl/KI							UNKNOWN
+KNA	PL	UNKNOWN										https://odyseusz.gov.pl/KN							UNKNOWN
+KOR	PL	PASSPORT_VISA_FREE	false	true					90			https://www.mofa.go.kr/pl-pl/wpge/m_9433/contents.do	2026-12-25			KOREA_ETA	2026-12-31	https://www.mofa.go.kr/pl-pl/brd/m_9430/view.do?seq=761266	VERIFIED
+KOSOVO	PL	UNKNOWN										https://odyseusz.gov.pl/XK							UNKNOWN
 KWT	PL	PASSPORT_E_VISA	false	true		6	from entry					https://kuwaitvisa.moi.gov.kw/tourist-visa-instructions	2026-12-24	3			2027-01-23		VERIFIED
 LAO	PL	PASSPORT_E_VISA	false	true					30			https://laoevisa.gov.la/faq	2026-12-24				2027-01-23		VERIFIED
 LBN	PL	VISA_ON_ARRIVAL	false	true	true	6	from planned departure					https://www.general-security.gov.lb/en/posts/38	2026-12-24	1			2027-01-23		VERIFIED
 LBR	PL	UNKNOWN										https://visaonarrival.lis.gov.lr/							UNKNOWN
-LBY	PL	EMBASSY_VISA_REQUIRED	false	true	true	6	from departure					https://odyseusz.gov.pl/LY	2026-12-24				2027-01-23		VERIFIED
-LCA	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		180			https://odyseusz.gov.pl/LC	2026-12-24				2027-01-23		VERIFIED
+LBY	PL	UNKNOWN										https://odyseusz.gov.pl/LY							UNKNOWN
+LCA	PL	UNKNOWN										https://odyseusz.gov.pl/LC							UNKNOWN
 LIE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-LKA	PL	PASSPORT_ETA	false	true	true	6	from entry					https://odyseusz.gov.pl/LK	2026-12-24				2027-01-23		VERIFIED
-LSO	PL	PASSPORT_VISA_FREE	false	true	true				14			https://odyseusz.gov.pl/LS	2026-12-24				2027-01-23		VERIFIED
+LKA	PL	UNKNOWN										https://odyseusz.gov.pl/LK							UNKNOWN
+LSO	PL	UNKNOWN										https://odyseusz.gov.pl/LS							UNKNOWN
 LTU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 LUX	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 LVA	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-MAC	PL	PASSPORT_VISA_FREE	false	true	true	3	from departure		90			https://odyseusz.gov.pl/MO	2026-12-24				2027-01-23		VERIFIED
-MAF	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/MF	2026-12-24				2027-01-23		VERIFIED
+MAC	PL	UNKNOWN										https://odyseusz.gov.pl/MO							UNKNOWN
+MAF	PL	UNKNOWN										https://odyseusz.gov.pl/MF							UNKNOWN
 MAR	PL	PASSPORT_VISA_FREE	false	true					90			https://www.gov.pl/web/maroko/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
 MCO	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://www.monacodc.org/usafaq.htm	2026-12-24				2027-01-23		VERIFIED
-MDA	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/MD	2026-12-24				2027-01-23		VERIFIED
-MDG	PL	PASSPORT_E_VISA	false	true		6	from departure					https://odyseusz.gov.pl/MG	2026-12-24				2027-01-23		VERIFIED
+MDA	PL	UNKNOWN										https://odyseusz.gov.pl/MD							UNKNOWN
+MDG	PL	UNKNOWN										https://odyseusz.gov.pl/MG							UNKNOWN
 MDV	PL	VISA_ON_ARRIVAL	false	true	true	1	from entry		30			https://www.immigration.gov.mv/visa/tourist-visa	2026-12-24				2027-01-23		VERIFIED
-MEX	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		180			https://odyseusz.gov.pl/MX	2026-12-24				2027-01-23		VERIFIED
-MHL	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/MH	2026-12-24				2027-01-23		VERIFIED
+MEX	PL	PASSPORT_VISA_FREE	false	true			valid travel document		180			https://www.inm.gob.mx/gobmx/word/index.php/paises-NO-requieren-visa-para-mexico/	2026-12-25			MEXICO_ADMISSION	2027-01-23	https://portalhcd.diputados.gob.mx/LeyesBiblio/PortalWeb/Leyes/Vigentes/MOV/Ley_de_Migracion.pdf#page=50	VERIFIED
+MHL	PL	UNKNOWN										https://odyseusz.gov.pl/MH							UNKNOWN
 MKD	PL	ID_ONLY_OR_PASSPORT	true	true								https://mfa.gov.mk/en-GB/konzularni-uslugi/informacii-za-vlez-vo-rsm	2026-12-24	3			2027-01-23		VERIFIED
-MLI	PL	EMBASSY_VISA_REQUIRED	false	true		6	from entry					https://odyseusz.gov.pl/ML	2026-12-24				2027-01-23		VERIFIED
+MLI	PL	UNKNOWN										https://odyseusz.gov.pl/ML							UNKNOWN
 MLT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 MMR	PL	PASSPORT_E_VISA	false	true	true	6	from entry		28			https://evisa.moip.gov.mm/notice/tourist	2026-12-24				2027-01-23		VERIFIED
 MNE	PL	ID_ONLY_OR_PASSPORT	true	true					90			https://www.gov.pl/web/czarnogora/warunki-wjazdu	2026-12-24		30	MONTENEGRO_ID	2027-01-23		VERIFIED
 MNG	PL	PASSPORT_VISA_FREE	false	true					30			https://immigration.gov.mn/en/articles/537/	2026-12-24				2027-01-23		VERIFIED
-MNP	PL	PASSPORT_ETA	false	true								https://odyseusz.gov.pl/MP	2026-12-24				2027-01-23		VERIFIED
-MOZ	PL	PASSPORT_E_VISA	false	true		6	from departure					https://odyseusz.gov.pl/MZ	2026-12-24	1			2027-01-23		VERIFIED
-MRT	PL	PASSPORT_E_VISA	false	true	true	6	from entry		30			https://odyseusz.gov.pl/MR	2026-12-24				2027-01-23		VERIFIED
+MNP	PL	UNKNOWN										https://odyseusz.gov.pl/MP							UNKNOWN
+MOZ	PL	UNKNOWN										https://odyseusz.gov.pl/MZ							UNKNOWN
+MRT	PL	UNKNOWN										https://odyseusz.gov.pl/MR							UNKNOWN
 MSR	PL	PASSPORT_VISA_FREE	false	true								https://www.immigration.ms/countries/visa_not_required	2026-12-24				2027-01-23		VERIFIED
-MTQ	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/MQ	2026-12-24				2027-01-23		VERIFIED
-MUS	PL	PASSPORT_VISA_FREE	false	true		6	from departure		90			https://odyseusz.gov.pl/MU	2026-12-24				2027-01-23		VERIFIED
-MWI	PL	PASSPORT_E_VISA	false	true		6	from entry					https://odyseusz.gov.pl/MW	2026-12-24				2027-01-23		VERIFIED
-MYS	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/MY	2026-12-24				2027-01-23		VERIFIED
-MYT	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/YT	2026-12-24				2027-01-23		VERIFIED
+MTQ	PL	UNKNOWN										https://odyseusz.gov.pl/MQ							UNKNOWN
+MUS	PL	UNKNOWN										https://odyseusz.gov.pl/MU							UNKNOWN
+MWI	PL	UNKNOWN										https://odyseusz.gov.pl/MW							UNKNOWN
+MYS	PL	UNKNOWN										https://odyseusz.gov.pl/MY							UNKNOWN
+MYT	PL	UNKNOWN										https://odyseusz.gov.pl/YT							UNKNOWN
 NAM	PL	VISA_ON_ARRIVAL	false	true					90			https://eservices.mhaiss.gov.na/form/FactSheetVisaRequirementstoNamibia.pdf	2026-12-24			NAMIBIA_ANNUAL	2027-01-23		VERIFIED
 NCL	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.nouvelle-caledonie.gouv.fr/Demarches/Accueil-des-etrangers/Conditions-d-entree-des-etrangers-en-Nouvelle-Caledonie/Documents-necessaires-pour-un-court-sejour-inferieur-ou-egal-a-3-mois/Vous-etes-ressortissant-d-un-pays-de-l-Union-europeenne	2026-12-24				2027-01-23		VERIFIED
-NER	PL	EMBASSY_VISA_REQUIRED	false	true								https://odyseusz.gov.pl/NE	2026-12-24				2027-01-23		VERIFIED
-NFK	PL	PASSPORT_ETA	false	true	true	6	from planned departure					https://odyseusz.gov.pl/AU	2026-12-24	3			2027-01-23		VERIFIED
+NER	PL	UNKNOWN										https://odyseusz.gov.pl/NE							UNKNOWN
+NFK	PL	UNKNOWN										https://odyseusz.gov.pl/AU							UNKNOWN
 NGA	PL	PASSPORT_E_VISA	false	true		6						https://nigeriaembassypl.org/visa/	2026-12-24				2027-01-23		VERIFIED
-NIC	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/NI	2026-12-24				2027-01-23		VERIFIED
-NIU	PL	PASSPORT_VISA_FREE	false	true	true	6	from planned departure		30			https://odyseusz.gov.pl/NU	2026-12-24				2027-01-23		VERIFIED
+NIC	PL	UNKNOWN										https://odyseusz.gov.pl/NI							UNKNOWN
+NIU	PL	UNKNOWN										https://odyseusz.gov.pl/NU							UNKNOWN
 NLD	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 NOR	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 NORTHERN_CYPRUS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 NORTHERN_IRELAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
-NPL	PL	VISA_ON_ARRIVAL	false	true		6	from entry		90			https://odyseusz.gov.pl/NP	2026-12-24				2027-01-23		VERIFIED
-NRU	PL	EMBASSY_VISA_REQUIRED	false	true		3	from entry					https://odyseusz.gov.pl/NR	2026-12-24				2027-01-23		VERIFIED
+NPL	PL	UNKNOWN										https://odyseusz.gov.pl/NP							UNKNOWN
+NRU	PL	UNKNOWN										https://odyseusz.gov.pl/NR							UNKNOWN
 NZL	PL	PASSPORT_ETA	false	true							true	https://www.immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/	2026-12-24	3		NEW_ZEALAND_CRUISE	2027-01-23		VERIFIED
-OMN	PL	PASSPORT_VISA_FREE	false	true		6	from entry		14			https://odyseusz.gov.pl/OM	2026-12-24				2027-01-23		VERIFIED
+OMN	PL	PASSPORT_VISA_FREE	false	true		6	from entry		14		true	https://www.fm.gov.om/en/visitors/entry-visas/	2026-12-25			OMAN_ENTRY	2027-01-23		VERIFIED
 PAK	PL	PASSPORT_E_VISA	false	true		6	from planned departure					https://mofa.gov.pk/warsaw-visa-to-pakistan	2026-12-24				2027-01-23		VERIFIED
-PAN	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/PA	2026-12-24				2027-01-23		VERIFIED
-PCN	PL	PASSPORT_VISA_FREE	false	true					14			https://odyseusz.gov.pl/PN	2026-12-24				2027-01-23		VERIFIED
-PER	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/PE	2026-12-24				2027-01-23		VERIFIED
-PHL	PL	PASSPORT_VISA_FREE	false	true	true	6	from planned departure		30			https://odyseusz.gov.pl/PH	2026-12-24				2027-01-23		VERIFIED
-PLW	PL	PASSPORT_VISA_FREE	false	true		6	from planned entry		90			https://odyseusz.gov.pl/PW	2026-12-24				2027-01-23		VERIFIED
+PAN	PL	UNKNOWN										https://odyseusz.gov.pl/PA							UNKNOWN
+PCN	PL	UNKNOWN										https://odyseusz.gov.pl/PN							UNKNOWN
+PER	PL	UNKNOWN										https://odyseusz.gov.pl/PE							UNKNOWN
+PHL	PL	PASSPORT_VISA_FREE	false	true		6	after intended stay		30		true	https://evisa.gov.ph/page/policy?l1=Non-Immigrant+Visas&l2=Free+to+enter+the+Philippines+without+Visa	2026-12-25			PHILIPPINES_RETURN	2027-01-23		VERIFIED
+PLW	PL	UNKNOWN										https://odyseusz.gov.pl/PW							UNKNOWN
 PNG	PL	PASSPORT_E_VISA	false	true		6	from entry					https://icsa.gov.pg/do-i-need-a-visa?country=PL&purpose=visit	2026-12-24				2027-01-23		VERIFIED
 POL	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-PRI	PL	PASSPORT_ETA	false	true					90			https://odyseusz.gov.pl/PR	2026-12-24				2027-01-23		VERIFIED
-PRK	PL	EMBASSY_VISA_REQUIRED	false	true	true	6	from planned border crossing					https://odyseusz.gov.pl/KP	2026-12-24				2027-01-23		VERIFIED
+PRI	PL	UNKNOWN										https://odyseusz.gov.pl/PR							UNKNOWN
+PRK	PL	UNKNOWN										https://odyseusz.gov.pl/KP							UNKNOWN
 PRT	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-PRY	PL	PASSPORT_VISA_FREE	false	true	true	0	valid for duration of stay		90			https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21	2026-12-24				2027-01-23		VERIFIED
-PSE	PL	PASSPORT_ETA	false	true	true				90			https://odyseusz.gov.pl/PS	2026-12-24				2027-01-23		VERIFIED
-PYF	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/PF	2026-12-24				2027-01-23		VERIFIED
-QAT	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/QA	2026-12-24				2027-01-23		VERIFIED
+PRY	PL	UNKNOWN										https://odyseusz.gov.pl/PY?aktualizacja=2026-12-21							UNKNOWN
+PSE	PL	UNKNOWN										https://odyseusz.gov.pl/PS							UNKNOWN
+PYF	PL	UNKNOWN										https://odyseusz.gov.pl/PF							UNKNOWN
+QAT	PL	PASSPORT_VISA_FREE	false	true		6	from planned entry		90	180		https://www.gov.pl/web/katar/praca-i-pobyt	2026-12-25				2027-01-23	https://www.gov.pl/web/katar/sprawdz-waznosc-swojego-paszportu	VERIFIED
 REU	PL	ID_ONLY_OR_PASSPORT	true	true								https://www.service-public.gouv.fr/particuliers/vosdroits/F10610	2026-12-24	3			2027-01-23		VERIFIED
 ROU	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-RUS	PL	EMBASSY_VISA_REQUIRED	false	true	true	6	from departure					https://odyseusz.gov.pl/RU	2026-12-24				2027-01-23		VERIFIED
+RUS	PL	PASSPORT_E_VISA	false	true		6	from e-visa application		30			https://evisa.kdmid.ru/	2026-12-25			RUSSIA_EVISA	2027-01-23	https://electronic-visa.kdmid.ru/pages/en/country_en.html	VERIFIED
 RWA	PL	VISA_ON_ARRIVAL	false	true	true	6	at entry		30			https://www.gov.pl/web/tanzania/rwanda-idp	2026-12-24			RWANDA_SINGLE	2027-01-23	https://www.migration.gov.rw/visa/visitors-visa	VERIFIED
-SABA	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/BQ	2026-12-24				2027-01-23		VERIFIED
+SABA	PL	UNKNOWN										https://odyseusz.gov.pl/BQ							UNKNOWN
 SAINT_HELENA_ISLAND	PL	PASSPORT_VISA_FREE	false	true		6	after expiry of entry permit		183			https://www.sainthelena.gov.sh/st-helena/government/portfolios/safety-security-and-home-affairs/immigration/short-term-entry-permit/	2026-12-24				2027-01-23		VERIFIED
 SARK	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/check-when-you-can-get-an-electronic-travel-authorisation-eta	2026-12-24	6			2027-01-23		VERIFIED
-SAU	PL	PASSPORT_E_VISA	false	true		6			30			https://odyseusz.gov.pl/SA	2026-12-24				2027-01-23		VERIFIED
+SAU	PL	UNKNOWN										https://odyseusz.gov.pl/SA							UNKNOWN
 SCOTLAND	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
-SDN	PL	EMBASSY_VISA_REQUIRED	false	true								https://odyseusz.gov.pl/SD	2026-12-24				2027-01-23		VERIFIED
-SEN	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/SN	2026-12-24				2027-01-23		VERIFIED
+SDN	PL	UNKNOWN										https://odyseusz.gov.pl/SD							UNKNOWN
+SEN	PL	UNKNOWN										https://odyseusz.gov.pl/SN							UNKNOWN
 SGP	PL	PASSPORT_VISA_FREE	false	true								https://www.ica.gov.sg/about-ica/news-and-publications/public-advisories/visiting-singapore	2026-12-24			SINGAPORE_PASS	2027-01-23	https://www.gov.pl/web/singapur/praca-i-pobyt	VERIFIED
 SGS	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-SHN	PL	VISA_ON_ARRIVAL	false	true		6	from entry		183			https://odyseusz.gov.pl/SH	2026-12-24				2027-01-23		VERIFIED
+SHN	PL	UNKNOWN										https://odyseusz.gov.pl/SH							UNKNOWN
 SINT_EUSTATIUS	PL	PASSPORT_VISA_FREE	false	true					90			https://www.netherlandsworldwide.nl/caribbean-visa/travel-without-visa	2026-12-24				2027-01-23		VERIFIED
-SJM	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/SJ	2026-12-24				2027-01-23		VERIFIED
+SJM	PL	UNKNOWN										https://odyseusz.gov.pl/SJ							UNKNOWN
 SLB	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://immigration.gov.sb/mutual-visa-eu/	2026-12-24				2027-01-23		VERIFIED
 SLE	PL	PASSPORT_E_VISA	false	true		6	from exit		30			https://www.gov.uk/foreign-travel-advice/sierra-leone/entry-requirements	2026-12-24				2027-01-23		VERIFIED
-SLV	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		90			https://odyseusz.gov.pl/SV	2026-12-24				2027-01-23		VERIFIED
-SMR	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/SM	2026-12-24				2027-01-23		VERIFIED
-SOM	PL	PASSPORT_E_VISA	false	true		6	from exit					https://odyseusz.gov.pl/SO	2026-12-24				2027-01-23		VERIFIED
+SLV	PL	UNKNOWN										https://odyseusz.gov.pl/SV							UNKNOWN
+SMR	PL	UNKNOWN										https://odyseusz.gov.pl/SM							UNKNOWN
+SOM	PL	UNKNOWN										https://odyseusz.gov.pl/SO							UNKNOWN
 SOMALILAND	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 SOUTH_OSSETIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-SPM	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/PM	2026-12-24				2027-01-23		VERIFIED
-SRB	PL	ID_ONLY_OR_PASSPORT	true	true	true				90			https://odyseusz.gov.pl/RS?aktualizacja=2026-10-23	2026-12-24			SERBIA_VALIDITY	2027-01-23		VERIFIED
-SSD	PL	PASSPORT_E_VISA	false	true		6	from entry					https://odyseusz.gov.pl/SS	2026-12-24				2027-01-23		VERIFIED
-STP	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		15			https://odyseusz.gov.pl/ST	2026-12-24				2027-01-23		VERIFIED
-SUR	PL	PASSPORT_E_VISA	false	true		6			90			https://odyseusz.gov.pl/SR	2026-12-24				2027-01-23		VERIFIED
-SVALBARD	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/SJ	2026-12-24				2027-01-23		VERIFIED
+SPM	PL	UNKNOWN										https://odyseusz.gov.pl/PM							UNKNOWN
+SRB	PL	UNKNOWN										https://odyseusz.gov.pl/RS?aktualizacja=2026-10-23							UNKNOWN
+SSD	PL	UNKNOWN										https://odyseusz.gov.pl/SS							UNKNOWN
+STP	PL	UNKNOWN										https://odyseusz.gov.pl/ST							UNKNOWN
+SUR	PL	UNKNOWN										https://odyseusz.gov.pl/SR							UNKNOWN
+SVALBARD	PL	UNKNOWN										https://odyseusz.gov.pl/SJ							UNKNOWN
 SVK	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 SVN	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
 SWE	PL	ID_ONLY_OR_PASSPORT	true	true		0	valid travel document					https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/	2026-12-24				2027-01-23		VERIFIED
-SWZ	PL	PASSPORT_VISA_FREE	false	true	true	3	from entry		30			https://odyseusz.gov.pl/SZ	2026-12-24				2027-01-23		VERIFIED
+SWZ	PL	UNKNOWN										https://odyseusz.gov.pl/SZ							UNKNOWN
 SXM	PL	PASSPORT_VISA_FREE	false	true					90			https://www.netherlandsworldwide.nl/caribbean-visa/travel-without-visa	2026-12-24				2027-01-23		VERIFIED
-SYC	PL	PASSPORT_ETA	false	true		6	from exit					https://odyseusz.gov.pl/SC	2026-12-24				2027-01-23		VERIFIED
-SYR	PL	EMBASSY_VISA_REQUIRED	false	true	true	6	from entry					https://odyseusz.gov.pl/SY	2026-12-24				2027-01-23		VERIFIED
-TCA	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/TC	2026-12-24				2027-01-23		VERIFIED
+SYC	PL	UNKNOWN										https://odyseusz.gov.pl/SC							UNKNOWN
+SYR	PL	UNKNOWN										https://odyseusz.gov.pl/SY							UNKNOWN
+TCA	PL	UNKNOWN										https://odyseusz.gov.pl/TC							UNKNOWN
 TCD	PL	PASSPORT_E_VISA	false	true	true							https://www.gov.uk/foreign-travel-advice/chad/entry-requirements	2026-12-24				2027-01-23		VERIFIED
 TGO	PL	PASSPORT_E_VISA	false	true		6	from exit					https://beta.voyage.gouv.tg/procedure-voyages	2026-12-24				2027-01-23		VERIFIED
-THA	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		30			https://odyseusz.gov.pl/TH	2026-12-24				2027-01-23		VERIFIED
-TJK	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		30			https://odyseusz.gov.pl/TJ	2026-12-24				2027-01-23		VERIFIED
+THA	PL	PASSPORT_VISA_FREE	false	true		6	from entry		30		true	https://warsaw.thaiembassy.org/en/publicservice/visa-application	2026-12-25			THAILAND_ENTRY	2027-01-23	https://www.gov.pl/web/tajlandia/zmiana-zasad-wjazdu-do-tajlandii-od-1-maja-2025-r-tdac	VERIFIED
+TJK	PL	UNKNOWN										https://odyseusz.gov.pl/TJ							UNKNOWN
 TKL	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.legislation.govt.nz/regulation/public/1991/0117/4.0/whole.html	2026-12-24				2027-01-23		VERIFIED
-TKM	PL	EMBASSY_VISA_REQUIRED	false	true		6	from departure					https://odyseusz.gov.pl/TM	2026-12-24				2027-01-23		VERIFIED
+TKM	PL	UNKNOWN										https://odyseusz.gov.pl/TM							UNKNOWN
 TLS	PL	PASSPORT_VISA_FREE	false	true					90			https://migracao.gov.tl/wp/visa-exemptions/	2026-12-24				2027-01-23		VERIFIED
-TON	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		90			https://odyseusz.gov.pl/TO	2026-12-24				2027-01-23		VERIFIED
+TON	PL	UNKNOWN										https://odyseusz.gov.pl/TO							UNKNOWN
 TRANSNISTRIA	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
 TRISTAN_DA_CUNHA	PL	EMBASSY_VISA_REQUIRED	false	true								https://www.gov.uk/foreign-travel-advice/st-helena-ascension-and-tristan-da-cunha/entry-requirements	2026-12-24				2027-01-23		VERIFIED
-TTO	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/TT	2026-12-24				2027-01-23		VERIFIED
-TUN	PL	PASSPORT_VISA_FREE	false	true	true	3	from departure					https://odyseusz.gov.pl/TN	2026-12-24	3			2027-01-23		VERIFIED
+TTO	PL	UNKNOWN										https://odyseusz.gov.pl/TT							UNKNOWN
+TUN	PL	UNKNOWN										https://odyseusz.gov.pl/TN							UNKNOWN
 TUR	PL	ID_ONLY_OR_PASSPORT	true	true					90	180		https://www.gov.pl/static/ipolak/turcja.html	2026-12-24			TURKEY_VALIDITY	2027-01-23		VERIFIED
-TUV	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		90			https://odyseusz.gov.pl/TV	2026-12-24				2027-01-23		VERIFIED
-TWN	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/TW	2026-12-24				2027-01-23		VERIFIED
-TZA	PL	PASSPORT_E_VISA	false	true		6	from departure		90			https://odyseusz.gov.pl/TZ	2026-12-24				2027-01-23		VERIFIED
+TUV	PL	UNKNOWN										https://odyseusz.gov.pl/TV							UNKNOWN
+TWN	PL	UNKNOWN										https://odyseusz.gov.pl/TW							UNKNOWN
+TZA	PL	VISA_ON_ARRIVAL	false	true		6	before visa application	1			true	https://www.immigration.go.tz/websiteportal/uploads/information_links/info_link_20260221_232247_06a8ab30df.pdf	2026-12-25			TANZANIA_VISA	2027-01-23		VERIFIED
 UGA	PL	PASSPORT_E_VISA	false	true		6						https://www.immigration.go.ug/services/tourist-visa	2026-12-24	3		UGANDA_SINGLE	2027-01-23	https://www.immigration.go.ug/index.php/node/198	VERIFIED
-UKR	PL	PASSPORT_VISA_FREE	false	true					90			https://odyseusz.gov.pl/UA	2026-12-24				2027-01-23		VERIFIED
+UKR	PL	UNKNOWN										https://odyseusz.gov.pl/UA							UNKNOWN
 UMI	PL	UNKNOWN										https://www.gov.pl/web/dyplomacja/informacje-dla-podrozujacych							UNKNOWN
-URY	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/UY	2026-12-24				2027-01-23		VERIFIED
+URY	PL	UNKNOWN										https://odyseusz.gov.pl/UY							UNKNOWN
 USA	PL	PASSPORT_ETA	false	true					90			https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html	2026-12-24				2027-01-23		VERIFIED
-UZB	PL	PASSPORT_VISA_FREE	false	true	true	6	from entry		30			https://odyseusz.gov.pl/UZ	2026-12-24				2027-01-23		VERIFIED
-VAT	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/IT	2026-12-24	3			2027-01-23		VERIFIED
+UZB	PL	UNKNOWN										https://odyseusz.gov.pl/UZ							UNKNOWN
+VAT	PL	UNKNOWN										https://odyseusz.gov.pl/IT							UNKNOWN
 VCT	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://foreign.gov.vc/foreign/index.php/visas/	2026-12-24				2027-01-23		VERIFIED
-VEN	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		90			https://odyseusz.gov.pl/VE	2026-12-24				2027-01-23		VERIFIED
-VGB	PL	PASSPORT_VISA_FREE	false	true								https://odyseusz.gov.pl/VG	2026-12-24	1			2027-01-23		VERIFIED
-VIR	PL	PASSPORT_ETA	false	true					90			https://odyseusz.gov.pl/VI	2026-12-24				2027-01-23		VERIFIED
-VNM	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		45			https://odyseusz.gov.pl/VN	2026-12-24				2027-01-23		VERIFIED
-VUT	PL	PASSPORT_VISA_FREE	false	true		6	from entry		90			https://odyseusz.gov.pl/VU	2026-12-24				2027-01-23		VERIFIED
+VEN	PL	UNKNOWN										https://odyseusz.gov.pl/VE							UNKNOWN
+VGB	PL	UNKNOWN										https://odyseusz.gov.pl/VG							UNKNOWN
+VIR	PL	UNKNOWN										https://odyseusz.gov.pl/VI							UNKNOWN
+VNM	PL	PASSPORT_VISA_FREE	false	true		6	from entry		45			https://hef.gov.vn/wp-content/uploads/2025/11/1.-Vietnams-visa-exemption-list.pdf#page=3	2026-12-25			VIETNAM_TOURISM	2027-01-23	https://en.baochinhphu.vn/viet-nam-waives-visas-for-citizens-of-24-countries-from-mid-august-111250815144715035.htm	VERIFIED
+VUT	PL	UNKNOWN										https://odyseusz.gov.pl/VU							UNKNOWN
 WALES	PL	PASSPORT_ETA	false	true								https://www.gov.uk/guidance/visiting-the-uk-as-an-eu-eea-or-swiss-citizen	2026-12-24	6			2027-01-23		VERIFIED
 WLF	PL	PASSPORT_VISA_FREE	false	true								https://www.wallis-et-futuna.gouv.fr/Demarches/Entree-et-sejour-des-etrangers	2026-12-24				2027-01-23		VERIFIED
 WSM	PL	PASSPORT_VISA_FREE	false	true	true	6	from departure		90			https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:22015A0703(07)&from=EN	2026-12-24				2027-01-23		VERIFIED
-YEM	PL	EMBASSY_VISA_REQUIRED	false	true		6						https://odyseusz.gov.pl/YE	2026-12-24				2027-01-23		VERIFIED
-ZAF	PL	PASSPORT_VISA_FREE	false	true					30			https://odyseusz.gov.pl/ZA	2026-12-24				2027-01-23		VERIFIED
-ZMB	PL	PASSPORT_VISA_FREE	false	true	true							https://odyseusz.gov.pl/ZM	2026-12-24				2027-01-23		VERIFIED
-ZWE	PL	VISA_ON_ARRIVAL	false	true	true	6	from departure					https://odyseusz.gov.pl/ZW	2026-12-24				2027-01-23		VERIFIED
+YEM	PL	UNKNOWN										https://odyseusz.gov.pl/YE							UNKNOWN
+ZAF	PL	UNKNOWN										https://odyseusz.gov.pl/ZA							UNKNOWN
+ZMB	PL	UNKNOWN										https://odyseusz.gov.pl/ZM							UNKNOWN
+ZWE	PL	UNKNOWN										https://odyseusz.gov.pl/ZW							UNKNOWN

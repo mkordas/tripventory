@@ -165,12 +165,37 @@ VERIFIED_NON_EU_ENTRY = {
     "ARE": ("PASSPORT_VISA_FREE", 90, 6, "at entry",
             "https://www.gov.pl/web/zea/praca-i-pobyt"),
 }
-VERIFIED_NON_EU_ENTRY = {**EXTRA_VERIFIED_NON_EU_ENTRY, **VERIFIED_NON_EU_ENTRY}
+# Independently replayed, country-specific ordinary Polish tourism evidence (2026-12-25).
+# Keep older Odyseusz research leads intact in the source registry, but do not
+# publish a legal verdict solely because a destination page exists.
+REPLAYED_ENTRY = {
+    "THA": ("PASSPORT_VISA_FREE", 30, 6, "from entry",
+            "https://warsaw.thaiembassy.org/en/publicservice/visa-application"),
+    "OMN": ("PASSPORT_VISA_FREE", 14, 6, "from entry",
+            "https://www.fm.gov.om/en/visitors/entry-visas/"),
+    "QAT": ("PASSPORT_VISA_FREE", 90, 6, "from planned entry",
+            "https://www.gov.pl/web/katar/praca-i-pobyt"),
+    "PHL": ("PASSPORT_VISA_FREE", 30, 6, "after intended stay",
+            "https://evisa.gov.ph/page/policy?l1=Non-Immigrant+Visas&l2=Free+to+enter+the+Philippines+without+Visa"),
+    "KOR": ("PASSPORT_VISA_FREE", 90, None, "",
+            "https://www.mofa.go.kr/pl-pl/wpge/m_9433/contents.do"),
+    "VNM": ("PASSPORT_VISA_FREE", 45, 6, "from entry",
+            "https://hef.gov.vn/wp-content/uploads/2025/11/1.-Vietnams-visa-exemption-list.pdf#page=3"),
+    "MEX": ("PASSPORT_VISA_FREE", 180, None, "valid travel document",
+            "https://www.inm.gob.mx/gobmx/word/index.php/paises-NO-requieren-visa-para-mexico/"),
+    "RUS": ("PASSPORT_E_VISA", 30, 6, "from e-visa application",
+            "https://evisa.kdmid.ru/"),
+    # Authority specifies an ordinary visa valid for up to 90 days, not a
+    # guaranteed 90-day stay. Both online and arrival routes cover Poland.
+    "TZA": ("VISA_ON_ARRIVAL", None, 6, "before visa application",
+            "https://www.immigration.go.tz/websiteportal/uploads/information_links/info_link_20260221_232247_06a8ab30df.pdf"),
+}
+VERIFIED_NON_EU_ENTRY = {**EXTRA_VERIFIED_NON_EU_ENTRY, **VERIFIED_NON_EU_ENTRY, **REPLAYED_ENTRY}
 ENTRY_MONTHS = {**EXTRA_ENTRY_MONTHS, "FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
 TEMP_PASSPORT_ACCEPTED = frozenset({"SRB", "PRY", "RWA", "SWZ", "LSO", "BRA"}) | EXTRA_TEMP_PASSPORT_ACCEPTED
 # Only explicit official refusals: blank remains unknown for all other documents.
 TEMP_PASSPORT_REJECTED = frozenset({"ARE"})
-ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180, "ARE": 180}
+ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180, "ARE": 180, "QAT": 180}
 ENTRY_ID_MAX_DAYS = {"MNE": 30}
 # These scopes are localized in the client; the official link retains the full rule.
 ENTRY_CAVEATS = {
@@ -179,6 +204,9 @@ ENTRY_CAVEATS = {
     "TUR": "TURKEY_VALIDITY", "SRB": "SERBIA_VALIDITY",
     "BGD": "BANGLADESH_DAC", "CHN": "CHINA_ORDINARY", "UGA": "UGANDA_SINGLE",
     "RWA": "RWANDA_SINGLE", "SGP": "SINGAPORE_PASS", "GEO": "GEORGIA_INSURANCE",
+    "THA": "THAILAND_ENTRY", "OMN": "OMAN_ENTRY", "PHL": "PHILIPPINES_RETURN",
+    "KOR": "KOREA_ETA", "VNM": "VIETNAM_TOURISM", "MEX": "MEXICO_ADMISSION",
+    "RUS": "RUSSIA_EVISA", "TZA": "TANZANIA_VISA",
 }
 ENTRY_REVIEW_DUE = "2027-01-23"
 ENTRY_SUPPORTING_URL = {
@@ -188,6 +216,12 @@ ENTRY_SUPPORTING_URL = {
     "UGA": "https://www.immigration.go.ug/index.php/node/198",
     "RWA": "https://www.migration.gov.rw/visa/visitors-visa",
     "GEO": "https://www.gov.pl/web/gruzja/wazne-informacje-dla-podrozujacych-do-gruzji2",
+    "THA": "https://www.gov.pl/web/tajlandia/zmiana-zasad-wjazdu-do-tajlandii-od-1-maja-2025-r-tdac",
+    "QAT": "https://www.gov.pl/web/katar/sprawdz-waznosc-swojego-paszportu",
+    "KOR": "https://www.mofa.go.kr/pl-pl/brd/m_9430/view.do?seq=761266",
+    "VNM": "https://en.baochinhphu.vn/viet-nam-waives-visas-for-citizens-of-24-countries-from-mid-august-111250815144715035.htm",
+    "MEX": "https://portalhcd.diputados.gob.mx/LeyesBiblio/PortalWeb/Leyes/Vigentes/MOV/Ley_de_Migracion.pdf#page=50",
+    "RUS": "https://electronic-visa.kdmid.ru/pages/en/country_en.html",
 }
 
 
@@ -218,12 +252,20 @@ def authoritative_entry_row(key: str) -> list:
                 url, "", "", "", "", "", "", "UNKNOWN"]
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
+        if url.startswith("https://odyseusz.gov.pl/"):
+            # Opaque destination directories preserve a useful research lead, not
+            # direct field-level evidence. No dates, admission or duration claims.
+            supporting = "https://portal.gov.gy/services/SVC-A59EC2" if key == "GUY" else ""
+            return [key, "PL", "UNKNOWN", "", "", "", "", "", "", "", "", "",
+                    url, "", "", "", "", "", supporting, "UNKNOWN"]
+        reviewed = "2026-12-25" if key in REPLAYED_ENTRY else REVIEWED_AT
+        due = "2026-12-31" if key == "KOR" else ENTRY_REVIEW_DUE
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
-                "true", "false" if key in TEMP_PASSPORT_REJECTED else "true" if key in TEMP_PASSPORT_ACCEPTED else "",
-                validity, event, "", days,
-                ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD"} else "",
-                url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
-                ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
+                "true", "false" if key in TEMP_PASSPORT_REJECTED else "true" if key in TEMP_PASSPORT_ACCEPTED and key not in REPLAYED_ENTRY else "",
+                validity, event, 1 if key == "TZA" else "", days,
+                ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD", "THA", "OMN", "PHL", "TZA"} else "",
+                url, reviewed, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
+                ENTRY_CAVEATS.get(key), due, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
     # Keep research leads in source tables; a directory cannot attest a legal obligation.
     return [key, "PL", "UNKNOWN", "", "", "", "", "", "", "", "", "",
             MFA_BASE_URL, "", "", "", "", "", "", "UNKNOWN"]
@@ -800,7 +842,8 @@ def main() -> None:
         "Jan Mayen requires advance island-specific permission: official access is restricted during construction through winter 2027/28; no ordinary 90-day visa-free rule. New Caledonia's High Commission confirms EU identity-card/passport eligibility for short stays and separate long-stay rules; no fixed tourism cap is asserted, and carriers/transit may require a passport. Equatorial Guinea and Liberia remain UNKNOWN for Polish passports pending route-specific authority confirmation; British-citizen advice does not establish their entry rule.",
         "Grenada has no single verified national ambulance number; the linked authority gives hospital-specific contacts. Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.",
         "",
-        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, Angola permits 30 days per entry within 90 days per year with passport validity exceeding six months and an international vaccination certificate if required, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted. For the UAE, the Polish embassy and UAE MoFA confirm visa-free tourism for ordinary Polish passport holders for 90 days in 180, six months' passport validity at entry, and the Polish embassy explicitly rejects temporary passports for entry.",
+        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, Angola permits 30 days per entry within 90 days per year with passport validity exceeding six months and an international vaccination certificate if required, and document validity in Türkiye is not rounded into months; Serbia remains an unverified source lead. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted. For the UAE, the Polish embassy and UAE MoFA confirm visa-free tourism for ordinary Polish passport holders for 90 days in 180, six months' passport validity at entry, and the Polish embassy explicitly rejects temporary passports for entry.",
+        "The 2026-12-25 entry audit directly replayed nine country-specific sources (Thailand, Oman, Qatar, Philippines, Korea, Vietnam, Mexico, Russia, Tanzania). Odyseusz-only research leads remain in the source registry and link to destination guidance but export UNKNOWN without review dates or admission assertions. Guyana’s entry route remains unknown for ordinary Polish passports; its official pre-authorized arrival service is retained only as a research lead. Korea’s verified K-ETA exemption ends 2026-12-31; the rule expires then rather than asserting an unreplayed 2027 extension. Mexico’s migration authority lists Poland as visa-free and specifies a valid document; article 52 limits non-remunerated visitor status to at most 180 days, not a guaranteed grant. Russia’s e-visa route has a 30-day stay cap and designated crossings; Poland advises against travel (https://www.gov.pl/web/dyplomacja/ostrzezenie-przed-podrozami-do-rosji). Tanzania’s ordinary visa has up to 90 days validity, but no guaranteed stay duration is asserted.",
         "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",
         "Power: Fiji utility official household socket standard (AS/NZS 3112, 240 V) and EFL nominal system frequency (50 Hz; https://efl.com.fj/wp-content/uploads/2024/01/MR-42-2024-Tender-Specs.pdf) supersede the generic 220 V travel guide. Japan has 50 and 60 Hz regions. Unverified reference values cannot produce a positive compatibility verdict.",
     ]

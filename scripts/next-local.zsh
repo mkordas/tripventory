@@ -13,7 +13,7 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
+  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
 valid_tier() { [[ "$1" == low || "$1" == med || "$1" == high ]]; }
@@ -33,10 +33,12 @@ cmd="${1-}"
 tier="${2-}"
 unset ticket fresh_claim
 research_deferred=0
+locked_ticket=""
+sync_pending=0
 case "$cmd:$#" in
   /quit:1) exit 0 ;;
   /check:1) ;;
-  /ci:3)
+  /ci:3|/wait:3)
     [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
     ;;
   /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
@@ -72,7 +74,7 @@ api_marker="$base/gemini-api.enabled"
 google_provider=google-ai-plan
 google_label='Google AI Ultra'
 google_auth_label='Google AI Ultra plan'
-if [[ "$cmd" != /ci && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
+if [[ "$cmd" != (/ci|/wait) && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
   [[ -f "$api_marker" && -O "$api_marker" && ! -L "$api_marker" &&
      "$(file_mode "$api_marker")" == 600 && "$(<"$api_marker")" == google ]] ||
     die 'Nieprawidłowy gemini-api.enabled. Wymagany własny zwykły plik 600, treść google; nie zmieniam dostawcy.'
@@ -208,6 +210,8 @@ case "$repo_origin" in
   https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
   *) die 'origin nie jest repozytorium Tripventory.' ;;
 esac
+# Pin all GitHub operations, including identity checks and existing-claim recovery.
+export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
 # The bootstrap pins the local runner revision. Read its Git objects without
 # inheriting the caller's repository overrides, replacement refs or lazy fetch.
 bootstrap_sha="${TRIPVENTORY_BOOTSTRAP_SHA-}"
@@ -219,7 +223,7 @@ repo_local_git() {
     GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
 }
 # Read the verified scripts from the locally fetched main, never from a dirty checkout.
-if [[ "$cmd" == /ci ]]; then
+if [[ "$cmd" == (/ci|/wait) ]]; then
   (
     revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
     repo_local_git cat-file -e "${revision}:scripts/next-workflow.sh" 2>/dev/null ||
@@ -230,7 +234,11 @@ if [[ "$cmd" == /ci ]]; then
     for script in next-workflow.sh wait-ci.py ci-failures.sh ci-failures.py; do
       repo_local_git cat-file blob "${revision}:scripts/$script" > "$scratch/scripts/$script"
     done
-    bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
+    if [[ "$cmd" == /wait ]]; then
+      python3 -I "$scratch/scripts/wait-ci.py" "$2" --expect-head "${3:l}" --timeout 3600 --summary-only
+    else
+      bash "$scratch/scripts/next-workflow.sh" ci "$2" "$3"
+    fi
   )
   exit $?
 fi
@@ -307,6 +315,79 @@ claim_pinned() {
   [[ "$branch" == "${ticket:l}-"* ]] || die 'claim nie potwierdził oczekiwanej gałęzi.'
   print -r -- "$branch" > "$selection/claimed-branch"
   zsystem flock -u "$claim_fd"
+}
+# Called only by the trusted launcher under the worktree and per-ticket owner locks.
+# Pin the remote claim before touching the checkout. Never fast-forward another
+# writer's work or update a cleanly mergeable branch merely because main advanced.
+resume_claim() {
+  local snapshot remote_head mergeable draft local_head main ancestor simulation rc
+  local query='select(.state == "OPEN" and .isCrossRepository == false and .baseRefName == "main") | [.headRefName,.headRefOid,.mergeable,(.isDraft|tostring)] | @tsv'
+  local fields='state,headRefName,headRefOid,isCrossRepository,baseRefName,mergeable,isDraft'
+  snapshot="$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" ||
+    die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
+  local remote_branch
+  IFS=$'\t' read -r remote_branch remote_head mergeable draft <<< "$snapshot"
+  [[ "$remote_branch" == "$branch" && "$remote_head" =~ '^[0-9a-f]{40}$' && "$draft" == (true|false) ]] ||
+    die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
+  local_head="$(git rev-parse --verify HEAD)"
+  git merge-base --is-ancestor "$remote_head" "$local_head" 2>/dev/null ||
+    die 'zdalny HEAD claimu zmienił się niezależnie; zatrzymuję przed modelem, uzgodnij właściciela.'
+  # A resumed writer needs an exclusive draft reservation, even if a previous
+  # session had marked the PR Ready. Revalidate after the transition.
+  if [[ "$draft" == false ]]; then
+    gh pr ready "$branch" --undo --repo mkordas/tripventory >/dev/null ||
+      die 'nie można przywrócić rezerwacji draft; nie uruchamiam modelu.'
+    snapshot="$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" ||
+      die 'nie można ponownie potwierdzić claimu.'
+    [[ "$snapshot" == "$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+      die 'claim zmienił się podczas przywracania draft; zatrzymuję.'
+  fi
+  # Recover an interrupted merge only if its protected bytes match canonical main.
+  if main="$(git rev-parse -q --verify MERGE_HEAD)"; then
+    git merge-base --is-ancestor "$main" refs/remotes/origin/main &&
+      git diff --cached --quiet "$main" -- .agents .codex .opencode &&
+      git diff --quiet -- .agents .codex .opencode ||
+      die 'istniejący merge nie zachowuje chronionych plików main; wymaga operatora.'
+    sync_pending=1
+    return 0
+  fi
+  [[ "$mergeable" == CONFLICTING ]] || return 0
+  git -C "$repo" fetch --no-tags --no-recurse-submodules origin '+refs/heads/main:refs/remotes/origin/main' >/dev/null 2>&1 ||
+    die 'nie można odświeżyć main do naprawy konfliktu.'
+  main="$(git rev-parse --verify refs/remotes/origin/main^{commit})"
+  ancestor="$(git merge-base "$local_head" "$main")"
+  [[ -n "$(git diff --name-only "$ancestor" "$main" -- .agents .codex .opencode)" ]] || return 0
+  [[ -z "$(git status --porcelain)" ]] ||
+    die 'konflikt obejmuje aktualizację chronionych plików; zachowaj lokalne zmiany i wznów z czystego worktree.'
+  [[ -z "$(git diff --name-only "$ancestor" "$local_head" -- .agents .codex .opencode)" ]] ||
+    die 'claim zmienia chronione pliki; uzgodnij merge z operatorem.'
+  rc=0
+  simulation="$(git merge-tree --write-tree --name-only "$local_head" "$main" 2>/dev/null)" || rc=$?
+  (( rc == 1 )) || { (( rc == 0 )) && return 0; die 'nie można bezpiecznie zasymulować merge.'; }
+  # The first block after the tree hash contains conflicted path names.
+  if printf '%s\n' "$simulation" | sed '1d; /^$/q' | grep -Eq '^\.(agents|codex|opencode)(/|$)'; then
+    die 'merge ma konflikt chronionych plików; wymaga operatora.'
+  fi
+  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" == "$branch"$'\t'"$remote_head"$'\t'CONFLICTING$'\t'true ]] ||
+    die 'claim zmienił się przed naprawą konfliktu.'
+  # No sandbox widening, no hooks, no push and no automatic resolution. The
+  # trusted launcher stages the two-parent merge, then the model resolves only
+  # ordinary conflicts and commits after checking both intents.
+  rc=0
+  git -c core.hooksPath=/dev/null merge --no-commit --no-ff --no-overwrite-ignore "$main" >/dev/null 2>&1 || rc=$?
+  if (( rc != 1 )) || [[ "$(git rev-parse -q --verify MERGE_HEAD || true)" != "$main" ||
+      -n "$(git diff --name-only --diff-filter=U -- .agents .codex .opencode)" ]] ||
+      ! git diff --cached --quiet "$main" -- .agents .codex .opencode ||
+      ! git diff --quiet -- .agents .codex .opencode; then
+    if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+      git -c core.hooksPath=/dev/null merge --abort || die 'nie można wycofać przygotowania merge; zachowaj worktree.'
+    fi
+    die 'nieoczekiwany wynik przygotowania merge; nie uruchamiam modelu.'
+  fi
+  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" == "$branch"$'\t'"$remote_head"$'\t'CONFLICTING$'\t'true ]] ||
+    die 'claim zmienił się podczas przygotowania merge; zachowaj worktree i uzgodnij właściciela.'
+  sync_pending=1
+  print -r -- "Przygotowano merge z main $main; chronione pliki zsynchronizowane, rozwiąż pozostałe konflikty."
 }
 check_go() {
   local key
@@ -422,7 +503,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" TRIPVENTORY_SKIP_LOCAL_TICKET="$locked_ticket" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -454,17 +535,7 @@ else
     die 'nie jest to katalog tego poziomu utworzony przez launcher.'
   [[ "$(git -C "$worktree" rev-parse --show-toplevel)" == "$worktree" ]] ||
     die 'nie ma poprawnego worktree do wznowienia.'
-  # An older worktree may silently ignore the exported mode and start Gradle.
-  # Never update or discard an operator's in-progress checkout automatically.
-  if [[ "$verify_mode" == ci-only ]] && ! (
-    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
-    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
-  ); then
-    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
-  fi
+
 fi
 cd "$worktree"
 selection="$coord/${worktree:t}"
@@ -568,6 +639,7 @@ done
 typeset -a opencode_write_paths=()
 if is_google_model "$local_model"; then
   opencode_write_paths=("$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/.cache/opencode" "$HOME/.cache/tripventory/screenshots")
+  if is_research_route; then opencode_write_paths+=("$HOME/.cache/tripventory/public-sources"); fi
   for p in "${opencode_write_paths[@]}"; do
     mkdir -p -- "$p"
     [[ -d "$p" && -O "$p" && "${p:A}" == "$p" ]] || die "nieprawidłowy katalog runtime: $p"
@@ -607,23 +679,6 @@ if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
 
-# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
-if is_google_model "$local_model"; then
-  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
-  checked_configs=("$visual_agent_config")
-  if is_research_route; then
-    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script")
-  fi
-  for config_path in "${checked_configs[@]}"; do
-    expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
-      die "brak zatwierdzonej konfiguracji: $config_path."
-    [[ -f "$config_path" && ! -L "$config_path" &&
-       "$(git hash-object --no-filters "$config_path")" == "$expected_config" ]] ||
-      die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
-  done
-  if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
-  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
-fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
 branch="$(git branch --show-current)"
@@ -635,8 +690,61 @@ owner_lock="$coord/owner-${ticket}.lock"
 [[ ! -L "$owner_lock" && ( ! -e "$owner_lock" || ( -f "$owner_lock" && -O "$owner_lock" ) ) ]] ||
   die 'nieprawidłowa blokada właściciela ticketu.'
 : >> "$owner_lock"
-zsystem flock -t 0 -f owner_fd "$owner_lock" ||
-  die 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
+  print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+  if [[ "$cmd" == /next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
+    locked_ticket="$ticket"
+    print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
+    zsystem flock -u "$session_fd"
+    export GIT_CONFIG_COUNT="$original_git_config_count"
+    unset ticket run local_route
+    continue
+  fi
+  die 'nie ponawiam claimu.'
+fi
+if [[ -n "$branch" ]]; then
+  [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
+  if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
+  [[ -n "${ticket-}" && "$branch" == "${ticket:l}-"* ]] || die 'gałąź nie odpowiada przypiętemu ticketowi.'
+  if [[ -e "$selection/claimed-branch" ]]; then
+    [[ -f "$selection/claimed-branch" && ! -L "$selection/claimed-branch" &&
+       "$(<"$selection/claimed-branch")" == "$branch" ]] || die 'gałąź nie odpowiada zweryfikowanemu claimowi.'
+  fi
+  # Verify the existing claim and recover protected files outside the model sandbox.
+  resume_claim
+fi
+
+if [[ "$cmd" == /resume ]]; then
+  # The trusted conflict recovery (if any) must finish before validating the
+  # exact guards in the resulting tree; never waive them for an older branch.
+  if [[ "$verify_mode" == ci-only ]] && ! (
+    grep -Fq -- '--ci-only' "$worktree/scripts/preflight.py" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check-changed.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/check.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE' "$worktree/scripts/run-web-e2e.sh" &&
+    grep -Fq 'TRIPVENTORY_VERIFY_MODE=ci-only' "$worktree/.agents/skills/next/SKILL.md"
+  ); then
+    die 'worktree nie obsługuje w pełni ci-only. Zachowaj zmiany i zaktualizuj gałąź z przejrzanego origin/main, bez rebase; albo jawnie wznów z TRIPVENTORY_VERIFY_MODE=local (uruchamia lokalne testy).'
+  fi
+fi
+
+# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
+if is_google_model "$local_model"; then
+  config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  checked_configs=("$visual_agent_config")
+  if is_research_route; then
+    checked_configs=("$research_agent_config" "$research_probe_config" "$research_provider_config" "$research_probe_script" "scripts/research-source.py")
+  fi
+  for config_path in "${checked_configs[@]}"; do
+    expected_config="$(repo_local_git rev-parse --verify "${config_revision}:$config_path")" ||
+      die "brak zatwierdzonej konfiguracji: $config_path."
+    [[ -f "$config_path" && ! -L "$config_path" &&
+       "$(git hash-object --no-filters "$config_path")" == "$expected_config" ]] ||
+      die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
+  done
+  if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
+  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
+fi
 if [[ -z "$branch" ]]; then
   [[ -n "${ticket-}" && -f "$selection/packet.md" && ! -L "$selection/packet.md" &&
      -f "$selection/runtime" && ! -L "$selection/runtime" &&
@@ -682,23 +790,16 @@ if [[ -z "$branch" ]]; then
   # The old conversation, if any, still instructs the agent to claim itself.
   # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
-else
-  [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
-  if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
-  [[ -n "${ticket-}" && "$branch" == "${ticket:l}-"* ]] || die 'gałąź nie odpowiada przypiętemu ticketowi.'
-  if [[ -e "$selection/claimed-branch" ]]; then
-    [[ -f "$selection/claimed-branch" && ! -L "$selection/claimed-branch" &&
-       "$(<"$selection/claimed-branch")" == "$branch" ]] || die 'gałąź nie odpowiada zweryfikowanemu claimowi.'
-  fi
-  # Legacy or current resume: verify the existing open PR without mutating it.
-  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json state,headRefName,isCrossRepository --jq 'select(.state == "OPEN" and .isCrossRepository == false) | .headRefName')" == "$branch" ]] ||
-    die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
+
 fi
 
 break
 done
 
 prompt="Execute only $ticket ($tier). The launcher has already claimed this ticket on branch $branch and verified its existing PR; never select or claim again. Read AGENTS.md and .agents/skills/next/SKILL.md. Validate acceptance, dependencies and write scope before editing. Complete authorized independent work first. Stop only when a hard prerequisite or unresolved binding decision prevents all meaningful authorized work; ask for the smallest concrete missing owner decision or evidence at the point it is needed. Leave blocked acceptance and release gates PENDING and keep incomplete work draft; never invent evidence, bypass a gate or request credentials in model prompts."
+if (( sync_pending )); then
+  prompt+=' Trusted launcher has begun a merge of canonical main and already synchronized protected paths. Resolve remaining ordinary conflicts preserving both intents, commit the merge, and revalidate. Do not retry merge or abort from the sandbox.'
+fi
 if [[ -f "$selection/packet.md" ]]; then
   if is_google_model "$local_model"; then
     prompt+=" Follow this pinned bounded packet: $(<"$selection/packet.md")"
@@ -706,10 +807,10 @@ if [[ -f "$selection/packet.md" ]]; then
     prompt+=" Use the pinned bounded packet at ${(q)selection}/packet.md; continue from its paths and bounded symbol/line ranges; no broad file dumps."
   fi
 fi
-prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Use an explicit push to the existing draft branch without -u: git push origin HEAD:refs/heads/$branch. Report claim, tests, review and CI briefly. Do not merge. Use the actual git rev-parse HEAD output for all evidence; never type a guessed SHA. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
+prompt+=" Sandbox approval policy is never: do not request tool permission escalation, broaden permissions or bypass the sandbox. This does not forbid asking the owner for a specific product decision or late external evidence via the approved secure workflow. On the first Git metadata permission denial stop and report the exact blocked action without retrying. Publish only to the existing draft branch, without setting upstream. Use bounded git diff --stat / --name-only and targeted ranges, not whole files or raw PR/log JSON; retain exact findings and read only changed ranges on later passes. Report claim, tests, review and CI briefly. Do not merge. Use --expect-head HEAD where supported, otherwise the actual git rev-parse --verify HEAD output; never type a guessed SHA. If the remote HEAD moves, stop before fetching/merging it or writing: coordinate ownership first. Do not merge main inside the sandbox when protected paths changed; resume through the trusted launcher. Before any repair to a Ready PR return it to draft and recheck its exact HEAD. This claim is single-writer: reviewers report findings only unless the owner explicitly transfers write ownership. If CI or review is red/pending, report implemented with verification failed/pending, not Complete."
 prompt+=' Local completion gate (owner directive): after each pushed revision, finish independent review and wait for exact-HEAD CI using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --timeout 3600 --summary-only --retry-query-budget. On Mac do not use --once or finish merely because CI is queued/running. Start one long-running local shell call (set the shell tool timeout above 3600 seconds when supported); let the script sleep/back off silently, with no model polling, repeated status calls or token-generating progress. Only resume reasoning on the terminal result. Report genuine timeout, infrastructure, permission or ownership blockers; diagnose red CI once and fix actionable defects. Repeat on the newly pushed HEAD. Classify V0 only from the actual diff: no changed user-visible UI or interaction. For V1–V3 with vision use the combined wait below INSTEAD of the CI-only command.'
 if is_google_model "$local_model" || [[ "$local_model" == gpt-6.2-sol ]]; then
-  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. If a required view or real action is missing, fix the capture or registry and request the correct named evidence. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
+  prompt+=' Visual completion gate (owner directive): for any applicable UI or behavior change, do not stop after the push or a pending screenshot check. Before push name all applicable registered checkpoints in Screenshots: (not auto); add --require-view <checkpoint> for each to the combined waiter and --recover-screenshots to request that exact selector once if publication is incomplete or missing. A web desktop viewport is not a native desktop capture. If a real action or native evidence is missing, fix the capture or registry or leave that gate PENDING. After each relevant pushed SHA, wait for CI and the trusted screenshot publication using bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget (one quiet bounded wait, including after red CI). Read current originals with scripts/screenshots.sh <pr> and actually open every applicable image; verify HEAD, viewport, state and real interaction. Independently scrutinize composition, typography, spacing, hierarchy, responsive layout, copy, accessibility and consistency. Make the reviewed surface premium 10/10: correct visible defects even beyond the narrow ticket, including directly related shared UI, while respecting lane/owner boundaries, privacy and existing contracts. Fix in this PR, push, wait and inspect the new exact evidence again; keep working until no material visual defect remains. V0 still waits for CI but needs no visual wait. If required images genuinely cannot be obtained or viewed, the bounded wait expires, or permissions/ownership block the fix, report the exact blocker and leave the visual gate PENDING and PR draft. Never invent PASS, duplicate rendering or local heavy builds.'
 else
   prompt+=' Text-only visual handoff: GLM cannot inspect images. For any applicable UI change, keep visual review PENDING and delegate to an available vision-capable reviewer; never download screenshots into this model or claim a visual pass. Continue independent code/test fixes and report the exact requested views/HEAD.'
 fi
@@ -733,8 +834,15 @@ fi
 if ! grep -Fq -- '--retry-query-budget' scripts/wait-ci.py; then
   prompt+=' This older worktree lacks --retry-query-budget: omit that option only; do not update the worktree automatically.'
 fi
-if [[ "$verify_mode" == ci-only ]]; then
-  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing run bash scripts/preflight.sh --summary-only --ci-only, then push to the draft for exact CI. If the shell backgrounds preflight, wait for that same process's terminal exit status and summary; never infer PASS from launch, elapsed time or a missing output, and do not start a duplicate. Keep it draft until required CI and review pass."
+if ! grep -Fq -- '--require-view' scripts/wait-ci.py; then
+  prompt+=' This older worktree lacks --require-view and --recover-screenshots; omit both flags, verify each required view manually and do not update automatically.'
+fi
+if [[ "$verify_mode" == ci-only && -f scripts/preflight-push.sh ]]; then
+  prompt+=" Verification: CI-only. Do not run check.sh, Gradle, or Playwright locally. After committing use bash scripts/preflight-push.sh $branch once; it runs preflight.sh --summary-only --ci-only and pushes only after terminal exit status and summary prove success for the exact unchanged HEAD. If it backgrounds, wait for that same process; never push separately or start a duplicate. Keep it draft until required CI and review pass."
+elif [[ "$verify_mode" == ci-only ]]; then
+  prompt+=" Verification: CI-only (older worktree). Run preflight.sh --summary-only --ci-only once and wait for its terminal exit; only if successful and HEAD unchanged push git push origin HEAD:refs/heads/$branch. No local Gradle/Playwright."
+else
+  prompt+=" Use git push origin HEAD:refs/heads/$branch only after required local verification succeeds."
 fi
 # The effort cap is a fresh dispatch/claim constraint, not a model-session override.
 unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL

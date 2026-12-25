@@ -171,8 +171,12 @@ object CountryEssentialsEvaluators {
             val current = runCatching { LocalDate.parse(todayIso) }.getOrNull()
             val due = runCatching { LocalDate.parse(exact.reviewDue.orEmpty()) }.getOrNull()
             val reviewed = runCatching { LocalDate.parse(exact.provenance?.reviewedAt.orEmpty()) }.getOrNull()
+            // Older cached/API profiles may predate the direct-source replay.
+            // A destination-only Odyseusz URL is a research lead, not a basis
+            // for a positive legal verdict on this release.
+            val source = exact.provenance?.sourceUrl
             val verified = exact.provenance?.state == FactState.VERIFIED &&
-                exact.provenance?.sourceUrl?.startsWith("https://") == true &&
+                source != null && source.startsWith("https://") && !source.startsWith("https://odyseusz.gov.pl/") &&
                 current != null && due != null && reviewed != null &&
                 reviewed <= current && current <= due
             if (verified) return exact

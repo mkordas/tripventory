@@ -102,6 +102,43 @@ class CountryProfileCatalogueTest {
     }
 
     @Test
+    fun `entry source leads do not become verified travel advice`() {
+        val rules = catalogue.byMapKey.values.flatMap { it.essentials.entryRules }
+        val unresolved = rules.filter { it.officialPortalUrl?.startsWith("https://odyseusz.gov.pl/") == true }
+        assertTrue(unresolved.isNotEmpty())
+        for (rule in unresolved) {
+            assertEquals(EntryOutcome.UNKNOWN, rule.outcome)
+            assertEquals(FactState.UNKNOWN, rule.provenance!!.state)
+            assertNull(rule.provenance!!.reviewedAt)
+            assertNull(rule.reviewDue)
+            assertNull(rule.stayLimitDays)
+            assertNull(rule.minValidityMonths)
+            val actual = io.tripventory.shared.countryprofile.CountryEssentialsEvaluators
+                .evaluateEntryRule(listOf(rule), "PL", "2026-12-25")
+            assertEquals(EntryOutcome.UNKNOWN, actual.outcome)
+            assertEquals(rule.officialPortalUrl, actual.officialPortalUrl)
+        }
+        fun entry(key: String) = catalogue.byMapKey.getValue(key).essentials.entryRules.single()
+        assertEquals(180, entry("QAT").rollingWindowDays)
+        assertNull(entry("MEX").minValidityMonths)
+        assertEquals(180, entry("MEX").stayLimitDays)
+        assertEquals("from entry", entry("VNM").validityReferenceEvent)
+        assertEquals(EntryOutcome.PASSPORT_E_VISA, entry("RUS").outcome)
+        assertEquals(30, entry("RUS").stayLimitDays)
+        assertEquals(EntryOutcome.VISA_ON_ARRIVAL, entry("TZA").outcome)
+        assertEquals(1, entry("TZA").blankPagesRequired)
+        assertNull(entry("TZA").stayLimitDays)
+        assertEquals(true, entry("TZA").onwardProofRequired)
+        for (key in listOf("THA", "OMN", "PHL")) assertEquals(true, entry(key).onwardProofRequired)
+        assertEquals("https://portal.gov.gy/services/SVC-A59EC2", entry("GUY").mfaUrl)
+        val korea = entry("KOR")
+        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, io.tripventory.shared.countryprofile.CountryEssentialsEvaluators
+            .evaluateEntryRule(listOf(korea), "PL", "2026-12-31").outcome)
+        assertEquals(EntryOutcome.UNKNOWN, io.tripventory.shared.countryprofile.CountryEssentialsEvaluators
+            .evaluateEntryRule(listOf(korea), "PL", "2027-01-01").outcome)
+    }
+
+    @Test
     fun `keeps closed reserves honest and enforces official-evidence entry and water rules`() {
         val vat = catalogue.byMapKey["VAT"]!!
         assertEquals(FactState.VERIFIED, vat.score.state)
@@ -210,9 +247,10 @@ class CountryProfileCatalogueTest {
         assertEquals("https://www.gov.pl/web/zea/praca-i-pobyt", uaeEntry.officialPortalUrl)
         assertTrue(uaeEntry.mfaUrl!!.contains("mofa.gov.ae"))
         val brazil = catalogue.byMapKey["BRA"]!!.essentials.entryRules.first()
-        assertEquals(EntryOutcome.PASSPORT_VISA_FREE, brazil.outcome)
-        assertEquals(90, brazil.stayLimitDays)
-        assertTrue(brazil.temporaryPassportAccepted == true)
+        assertEquals(EntryOutcome.UNKNOWN, brazil.outcome)
+        assertNull(brazil.stayLimitDays)
+        assertNull(brazil.temporaryPassportAccepted)
+        assertTrue(brazil.officialPortalUrl!!.contains("odyseusz.gov.pl"))
         assertEquals(TapWaterVerdict.BOTTLED_ONLY, catalogue.byMapKey["CHN"]!!.essentials.tapWater.verdict)
         val thailand = catalogue.byMapKey["THA"]!!
         assertEquals(EntryOutcome.PASSPORT_VISA_FREE, thailand.essentials.entryRules.first().outcome)

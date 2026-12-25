@@ -45,6 +45,8 @@ internal fun DashboardOverviewPanel(
     onOpenFlightImport: () -> Unit,
     firstAtlasDismissed: Boolean,
     onDismissFirstAtlas: () -> Unit,
+    telemetryConsentSlot: @Composable () -> Unit = {},
+    onFirstAtlasPresented: () -> Unit = {},
     onStartVoiceStory: (() -> Unit)? = null,
     onStartTextStory: (() -> Unit)? = null,
     viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
@@ -74,6 +76,8 @@ internal fun DashboardOverviewPanel(
                         onAddFlight = onOpenFlights,
                         onMarkPlace = onOpenPlaces,
                         onSkip = onDismissFirstAtlas,
+                        telemetryConsentSlot = telemetryConsentSlot,
+                        onPresented = onFirstAtlasPresented,
                         onStartVoiceStory = onStartVoiceStory,
                         onStartTextStory = onStartTextStory,
                         viewportHeight = viewportHeight

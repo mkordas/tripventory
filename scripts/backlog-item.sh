@@ -44,13 +44,18 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
   OPEN_PRS_TEXT='' bash "$0" --check-env
+  # The packet's child environment does not survive in a later shell. Recheck
+  # effective fetch AND push destinations before any claim network or Git write.
+  python3 "$root/scripts/next-packet.py" --validate-claim-origin
+  export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory GITHUB_REPOSITORY=mkordas/tripventory
+  claim_transport() { python3 "$root/scripts/next-packet.py" --safe-claim-transport "$@"; }
   cd "$root"
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "Claim requires a clean tracked worktree and index." >&2
     exit 2
   fi
   # Claim needs the worktree and refs, not opportunistic repo-wide maintenance.
-  git -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
+  claim_transport -c maintenance.auto=false -c gc.auto=0 fetch -q origin main
   claim_base="$(git rev-parse --verify 'FETCH_HEAD^{commit}')"
   # The checkout may still contain the last feature's status. Check the actual claim base.
   base_docs="$(mktemp -d)"
@@ -80,7 +85,7 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     *) branch="$lc-$branch" ;;
   esac
   git check-ref-format --branch "$branch" >/dev/null
-  if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+  if claim_transport ls-remote --exit-code --heads origin "refs/heads/$branch"; then
     echo "backlog-item.sh: branch $branch already exists on origin" >&2
     exit 4
   else
@@ -101,7 +106,7 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
   git -c maintenance.auto=false -c gc.auto=0 commit -q -m "chore(workflow): claim $tid ($tid)" -m "Claim marker so parallel sessions skip this ticket." -m "$metadata"
   claim_head="$(git rev-parse HEAD)"
   # The exact remote ref is known. Do not write upstream config in the common Git directory.
-  if ! git -c maintenance.auto=false -c gc.auto=0 push -q origin "HEAD:refs/heads/$branch"; then
+  if ! claim_transport -c maintenance.auto=false -c gc.auto=0 push -q origin "HEAD:refs/heads/$branch"; then
     echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
     exit 3
   fi
@@ -141,7 +146,7 @@ $metadata" --jq .html_url)"; then
     if [ "$rc" = 4 ]; then
       gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
       # Withdraw our one-file marker only if the remote still points at our commit.
-      git -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
+      claim_transport -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
     else
       echo "Claim verification unavailable for $tid; inspect $url before starting work. Do not retry --claim." >&2
     fi
@@ -165,7 +170,12 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
-        heads="$(cd "$root" && git ls-remote --heads origin)" || exit 3
+        # Git transport errors can include authenticated remote URLs. Fail closed
+        # without forwarding the raw diagnostic to agent logs.
+        if ! heads="$(cd "$root" && git ls-remote --heads origin 2>/dev/null)"; then
+          echo "backlog-item.sh: cannot list origin branches; live dispatch blocked." >&2
+          exit 3
+        fi
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
 $(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
       elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
@@ -990,29 +1000,33 @@ busy_lanes = set()
 stale_branches = set()
 branch_only = set()
 merged_branches = set()
+closed_branches = set()
 open_branch_names = {line.split()[-1] for line in open_prs_text.splitlines() if line.startswith("#")}
 
 merged_lookup_deadline = time.monotonic() + 15
 merged_lookup_unavailable = False
 
-def merged_branch(line):
-    """Release only an exact remote head already merged into main; uncertainty reserves."""
+def closed_branch(line):
+    """Identify exact terminal PRs; closed-unmerged may still have a writer."""
     global merged_lookup_unavailable
     if merged_lookup_unavailable or time.monotonic() >= merged_lookup_deadline:
         return False
     match = re.fullmatch(r"branch (tv-\d+-[^\s]+) ([0-9a-f]{40})", line)
     if not match or match[1] in open_branch_names:
-        return False
+        return None
     branch, sha = match.groups()
     try:
         result = subprocess.run(["gh", "api", "--paginate", "-X", "GET",
             "repos/mkordas/tripventory/pulls", "-f", "state=closed",
             "-f", f"head=mkordas:{branch}", "-F", "per_page=100",
-            "--jq", '.[] | select(.merged_at != null) | '
-            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name] | @tsv'],
+            "--jq", '.[] | select(.state == "closed") | '
+            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv'],
             capture_output=True, text=True, timeout=max(0.1, merged_lookup_deadline - time.monotonic()), check=True)
-        return ["main", branch, sha, "mkordas/tripventory", "mkordas/tripventory"] in [
-            row.split("\t") for row in result.stdout.splitlines()]
+        for row in result.stdout.splitlines():
+            fields = row.split("\t")
+            if fields[:5] == ["main", branch, sha, "mkordas/tripventory", "mkordas/tripventory"] and len(fields) == 6 and fields[5] in {"merged", "closed"}:
+                return fields[5]
+        return None
     except (OSError, ValueError, subprocess.SubprocessError):
         merged_lookup_unavailable = True
         return False
@@ -1029,10 +1043,13 @@ for line in open_prs_text.splitlines():
         if line.startswith("branch ") and by_id[tid]["status"] not in ("PLANNED", "IN_PROGRESS"):
             stale_branches.add(tid)
             continue
-        if line.startswith("branch ") and merged_branch(line):
+        terminal = closed_branch(line) if line.startswith("branch ") else None
+        if terminal == "merged":
             stale_branches.add(tid)
             merged_branches.add(tid)
             continue
+        if terminal == "closed":
+            closed_branches.add(tid)
         claimed_ids.add(tid)
         if line.startswith("branch "):
             branch_only.add(tid)
@@ -1054,7 +1071,7 @@ def ready_items(tier=""):
     for it in items:
         if it["status"] != "PLANNED":
             continue
-        if it["id"] in claimed_ids or it["id"] in merged_branches:
+        if it["id"] in claimed_ids or it["id"] in merged_branches or it["id"] in closed_branches:
             continue
         if not all(is_implemented(d) for d in it["depends"]):
             continue
@@ -1082,6 +1099,7 @@ def dispatchable_items(tier=""):
     return [it for it in ready_items(tier)
             if lanes_available(it["lanes"], busy_lanes)
             and profile_ok(it) and caps_ok(it) and model_ok(it)
+            and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
 
@@ -1135,10 +1153,14 @@ def explain_tier(tier, output=sys.stderr):
         reasons = []
         if it["status"] != "PLANNED":
             reasons.append(f"backlog state {it['status']} (not automatically selectable)")
+        if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET"):
+            reasons.append("local owner lock unavailable in this invocation")
         if tid in claimed_ids:
             reasons.append("already claimed: " + ticket_ref(tid))
         if tid in merged_branches:
             reasons.append("merged branch; reconcile ticket status before redispatch")
+        elif tid in closed_branches:
+            reasons.append("closed PR at exact branch head; explicit recovery required before redispatch")
         elif it["status"] == "IN_PROGRESS" and tid not in claimed_ids:
             reasons.append("possible abandoned claim: no open PR or live branch; inspect before recovery")
         if os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1" and "web-research" in needs:
@@ -1258,6 +1280,9 @@ def doctor():
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
         return 2
+    if "--summary-only" in args[1:]:
+        print(f"Backlog validation PASS ({len(items)} tickets); branch-only reservations={len(branch_only - pr_claims)}; reconciled={len(stale_branches)}.")
+        return 0
     from functools import lru_cache
     @lru_cache(None)
     def depth(tid):
@@ -1282,11 +1307,13 @@ def doctor():
     if branch_only - pr_claims:
         print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
     orphaned = sorted(it["id"] for it in items if it["status"] == "IN_PROGRESS"
-                      and it["id"] not in claimed_ids and it["id"] not in merged_branches)
+                      and it["id"] not in claimed_ids and it["id"] not in merged_branches and it["id"] not in closed_branches)
     if orphaned:
         print("warning possible abandoned claims (inspect; never reset automatically): " + ",".join(orphaned))
     if merged_branches:
         print("warning merged branches with unresolved ticket status: " + ",".join(sorted(merged_branches)))
+    if closed_branches:
+        print("warning closed PR branches (lane retained; explicit owner recovery required): " + ",".join(sorted(closed_branches)))
     if untracked_prs:
         print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:

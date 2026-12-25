@@ -112,6 +112,7 @@ class DestinationScoreAndEnginesTest {
         for (invalid in listOf(
             rule.copy(provenance = null), rule.copy(reviewDue = null), rule.copy(reviewDue = "2026-12-23"),
             rule.copy(provenance = rule.provenance!!.copy(state = FactState.ESTIMATED)),
+            rule.copy(provenance = rule.provenance!!.copy(sourceUrl = "https://odyseusz.gov.pl/BR")),
             rule.copy(provenance = rule.provenance!!.copy(reviewedAt = "2027-01-01")),
         )) {
             val result = CountryEssentialsEvaluators.evaluateEntryRule(listOf(invalid), "PL", "2026-12-24")

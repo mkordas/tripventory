@@ -175,7 +175,10 @@ internal fun CountryEssentialsSection(
             // Only confirmed citizenship can produce a verdict.
             EssentialTile(
                 title = entryTitle,
-                subtitle = entryRule.caveatKey?.takeUnless { it == "BANGLADESH_DAC" }?.let { entryCaveat(it, strings) },
+                subtitle = entryRule.caveatKey?.takeUnless {
+                    it == "BANGLADESH_DAC" || it in setOf("THAILAND_ENTRY", "OMAN_ENTRY", "PHILIPPINES_RETURN",
+                        "KOREA_ETA", "VIETNAM_TOURISM", "MEXICO_ADMISSION", "RUSSIA_EVISA", "TANZANIA_VISA")
+                }?.let { entryCaveat(it, strings) },
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry"), onClick = { detail = "entry" },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -227,7 +230,7 @@ internal fun CountryEssentialsSection(
                             ).joinToString(" ").ifBlank { null }
                             conditions?.let { Text(it) }
                             entryRule.minValidityMonths?.takeIf { it > 0 }?.let {
-                                Text(strings.text("cp.guide.validity", it))
+                                Text(strings.text(entryValidityTextKey(entryRule.validityReferenceEvent), strings.text(entryValidityMonthKey(it), it)))
                             }
                             entryRule.provenance?.reviewedAt?.let { Text(it, style = MaterialTheme.typography.labelSmall) }
                             val entryDetail = when (entryRule.caveatKey) {
@@ -380,15 +383,20 @@ internal fun CountryEssentialsSection(
 
         // Pocket-reference FX card
         val localCurr = ess.currencies.firstOrNull()
-        if (localCurr != null && profile.dataVersion == "offline") {
-            Text("${directory.currencies[localCurr.code] ?: localCurr.name} · ${localCurr.code}")
-        } else if (localCurr != null) {
+        if (localCurr != null) {
+            val offline = profile.dataVersion == "offline"
+            // Bundled arrival data has no exchange quote. Keep the saved home
+            // currency visible, but never reuse a stale online rate or offer
+            // conversion offline. Equal currency codes need no external quote.
+            val pocketHint = if (offline) {
+                MentalFxEngine.evaluate(localCurr.code, travellerSettings.referenceCurrency, null)
+            } else fxHint
             FxPocketCard(
                 localCode = localCurr.code,
                 currencyName = directory.currencies[localCurr.code] ?: localCurr.name,
                 homeCode = travellerSettings.referenceCurrency,
-                fxHint = fxHint,
-                expanded = showConverter,
+                fxHint = pocketHint,
+                expanded = showConverter && !offline,
                 onToggleExpand = { showConverter = !showConverter },
             )
         }
@@ -695,6 +703,14 @@ private fun entryCaveat(key: String, strings: io.tripventory.compose.UiStrings):
         "RWANDA_SINGLE" -> strings.text("cp.entry.caveat.rwa")
         "SINGAPORE_PASS" -> strings.text("cp.entry.caveat.sgp")
         "GEORGIA_INSURANCE" -> strings.text("cp.entry.caveat.geo")
+        "THAILAND_ENTRY" -> strings.text("cp.entry.caveat.tha")
+        "OMAN_ENTRY" -> strings.text("cp.entry.caveat.omn")
+        "PHILIPPINES_RETURN" -> strings.text("cp.entry.caveat.phl")
+        "KOREA_ETA" -> strings.text("cp.entry.caveat.kor")
+        "VIETNAM_TOURISM" -> strings.text("cp.entry.caveat.vnm")
+        "MEXICO_ADMISSION" -> strings.text("cp.entry.caveat.mex")
+        "RUSSIA_EVISA" -> strings.text("cp.entry.caveat.rus")
+        "TANZANIA_VISA" -> strings.text("cp.entry.caveat.tza")
         else -> null
     }
 

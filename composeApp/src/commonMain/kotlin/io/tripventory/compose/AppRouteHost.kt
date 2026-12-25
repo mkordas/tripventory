@@ -72,6 +72,7 @@ import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.SetBrowseMemory
 import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
+import io.tripventory.compose.telemetry.FunnelOnboardingConsentCard
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.compose.timeline.LogbookMemoryNavigation
 import io.tripventory.shared.domain.AddFlightState
@@ -79,6 +80,8 @@ import io.tripventory.shared.domain.DashboardUiState
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
+import io.tripventory.shared.telemetry.FunnelEvent
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -105,6 +108,7 @@ internal fun AppRouteHost(
     displayLanguage: UiLanguage,
     exploreStore: ExploreStateStore,
     flightHistoryAvailability: FlightHistoryAvailability,
+    funnelTelemetry: FunnelTelemetryController,
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
     googleAuthProvider: GoogleAuthProvider?,
@@ -129,6 +133,7 @@ internal fun AppRouteHost(
     weatherSource: AirportWeatherSource,
     navigate: (AppRoute) -> Unit,
     navigateTo: (AppDestination) -> Unit,
+    navigateFeature: (AppRoute) -> Unit,
     onLeaveSettings: () -> Unit,
     openCapture: (QuickCaptureTarget) -> Unit,
     reloadsAfterFlightChange: () -> List<AppLoad>,
@@ -188,6 +193,7 @@ internal fun AppRouteHost(
     }
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
+    val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -312,10 +318,12 @@ internal fun AppRouteHost(
                     googleAccount = googleAccount,
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
-                            try {
-                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                            } finally {
-                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                            funnelTelemetry.withAccountBoundary {
+                                try {
+                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                } finally {
+                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                }
                             }
                         }
                     } else null,
@@ -336,23 +344,31 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
-                        // Remote erasure has succeeded. Attempt each local cleanup even
-                        // if another fails; never leave the old authenticated session active.
-                        io.tripventory.compose.settings.cleanUpErasedAccount(
-                            accountNamespace, onAccountCleanup, readCache, offlineOutbox,
-                            eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
-                        ) {
-                            navigate(AppRoute.Overview)
-                            if (googleAuthProvider != null) {
-                                try {
-                                    googleAuthProvider.signOut()
-                                } finally {
-                                    googleAccount = null
+                        funnelTelemetry.withAccountBoundary {
+                            // Remote erasure has succeeded. Attempt each local cleanup even
+                            // if another fails; never leave the old authenticated session active.
+                            io.tripventory.compose.settings.cleanUpErasedAccount(
+                                accountNamespace, onAccountCleanup, readCache, offlineOutbox,
+                                eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
+                            ) {
+                                navigate(AppRoute.Overview)
+                                if (googleAuthProvider != null) {
+                                    try {
+                                        googleAuthProvider.signOut()
+                                    } finally {
+                                        googleAccount = null
+                                    }
                                 }
                             }
+                            if (googleAuthProvider == null) controller.start()
                         }
-                        if (googleAuthProvider == null) controller.start()
                     },
+                    funnelConsentState = funnelConsentState,
+                    funnelCapability = funnelTelemetry.capability,
+                    onToggleFunnelConsent = { enabled ->
+                        if (enabled) funnelTelemetry.optIn() else funnelTelemetry.withdrawConsent()
+                    },
+                    onShareSnapshotCreated = { funnelTelemetry.onShareSnapshotCreated() },
                     storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
@@ -484,11 +500,14 @@ internal fun AppRouteHost(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
+                                        val boundary = funnelTelemetry.beginAccountBoundary()
                                         scope.launch {
-                                            try {
-                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                            } finally {
-                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                            funnelTelemetry.withAccountBoundary(boundary) {
+                                                try {
+                                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                                } finally {
+                                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                                }
                                             }
                                         }
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
@@ -521,12 +540,22 @@ internal fun AppRouteHost(
                 onDismissFirstAtlas = {
                   firstAtlasDismissed = true
                   preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
+                  funnelTelemetry.onOnboardingDismissed()
                 },
                 onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
                   { navigate(AppRoute.TravelStory(startVoice = true)) }
                 } else null,
                 onStartTextStory = { navigate(AppRoute.TravelStory()) },
-                viewportHeight = viewportHeight
+                viewportHeight = viewportHeight,
+                onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
+                telemetryConsentSlot = {
+                  if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {
+                    FunnelOnboardingConsentCard(
+                      onAllow = { funnelTelemetry.optIn() },
+                      onDecline = { funnelTelemetry.decline() }
+                    )
+                  }
+                }
               )
             }
           }
@@ -546,6 +575,7 @@ internal fun AppRouteHost(
                             logbook = activeLogbookApi,
                             sectionPrefs = overviewPrefs,
                             onVisitsChanged = { overviewVisitRevision++ },
+                            funnelTelemetry = funnelTelemetry,
                             onToggleSection = { section ->
                                 overviewPrefs = overviewPrefs.toggled(section)
                                 overviewPrefsStore.save(accountNamespace, overviewPrefs)
@@ -620,6 +650,7 @@ internal fun AppRouteHost(
                         io.tripventory.compose.imports.FlightImportHubScreen(
                             api = activeTravelDataApi,
                             accountNamespace = accountNamespace,
+                            funnelTelemetry = funnelTelemetry,
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
@@ -685,7 +716,13 @@ internal fun AppRouteHost(
                                 FlightCandidateCard(option, state.phase == FlightSearchPhase.SELECTING, strings) { controller.addFlight(option) }
                             }
                         }
-                        item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        item { OfflineAirportCaptureHost(
+                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
+                            syncManualFlight = { id ->
+                                controller.refreshPendingMutations()
+                                controller.performOfflineSync(id).confirmedExplicitManualFlight
+                            }
+                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
                         // A record is a directly actionable destination, not a control buried after the
@@ -699,7 +736,13 @@ internal fun AppRouteHost(
                                 onFirstRecordFocusChanged = { firstRecordFocus = it },
                             )
                         }
-                        if (selectedAirport == null) item { OfflineAirportCaptureHost(airportCatalogue, offlineOutbox, strings, activeFlightApi) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
+                        if (selectedAirport == null) item { OfflineAirportCaptureHost(
+                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
+                            syncManualFlight = { id ->
+                                controller.refreshPendingMutations()
+                                controller.performOfflineSync(id).confirmedExplicitManualFlight
+                            }
+                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
                                 airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
@@ -787,7 +830,8 @@ internal fun AppRouteHost(
                                 airports = airportsByIata,
                                 onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                                 gpsAvailable = locationRecorder != null,
-                                accountNamespace = accountNamespace
+                                accountNamespace = accountNamespace,
+                                funnelTelemetry = funnelTelemetry
                             )
                         }
                     }
@@ -865,7 +909,11 @@ internal fun AppRouteHost(
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
                             exportController = motionExportController,
-                            onWrappedVisibilityChanged = { wrappedStudioOpen = it }
+                            onWrappedVisibilityChanged = { visible ->
+                                wrappedStudioOpen = visible
+                                if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)
+                            },
+                            onWrappedOpenedByUser = { funnelTelemetry.onFeatureEntered(FunnelEvent.FEATURE_OPENED_WRAPPED) }
                         )
                     }
                 }
@@ -891,7 +939,7 @@ internal fun AppRouteHost(
                             areaLink = (route as? AppRoute.Explore)?.areaLink,
                             onSectionChanged = { sec ->
                                 if (sec == "album") navigate(AppRoute.StampAlbum())
-                                else navigate(AppRoute.Explore(sec))
+                                else navigateFeature(AppRoute.Explore(sec))
                             },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,

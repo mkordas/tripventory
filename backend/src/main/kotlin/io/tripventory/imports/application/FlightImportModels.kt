@@ -39,7 +39,10 @@ data class CsvImportPreview(
     val sourceSchema: String = CsvSchema.NATIVE.name,
     val requiresPassengerConfirmation: Boolean = false,
     val passengerConfirmed: Boolean = false,
-    val passengerConfirmedName: String? = null
+    val passengerConfirmedName: String? = null,
+    /** Response-local counts, present only for the actual commit transaction. */
+    val newlyCommittedCount: Int? = null,
+    val newlyConfirmedActualCount: Int? = null,
 )
 
 data class CsvReviewDecision(val rowNumber: Int, val keep: Boolean)

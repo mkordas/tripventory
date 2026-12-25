@@ -453,6 +453,8 @@ class FlightApiIntegrationTest {
         assertEquals(200, first.statusCode(), first.body())
         assertEquals(200, retry.statusCode())
         assertEquals(first.body(), retry.body())
+        assertEquals("true", first.headers().firstValue("X-Tripventory-New-Actual-Flight").orElse(null))
+        assertTrue(retry.headers().firstValue("X-Tripventory-New-Actual-Flight").isEmpty)
         assertTrue(first.body().contains("COMPLETED"))
         assertEquals(1, activityCount())
     }

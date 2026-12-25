@@ -47,7 +47,8 @@ class PortableWorkflowTest(unittest.TestCase):
                      OPEN_PRS_TEXT="fake", BACKLOG_FILE="fake", STATUS_DIR="fake", MODEL_GUIDE_FILE="fake",
                      TRIPVENTORY_MODELS="glm-5.3",
                      GH_HOST="wrong.example", GH_REPO="other/clone", GITHUB_REPOSITORY="other/clone",
-                     TMPDIR=str(self.root / "no-temp-dir")),
+                     TMPDIR=str(self.root / "no-temp-dir"),
+                     GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"),
             capture_output=True, text=True, timeout=10,
         )
 
@@ -58,15 +59,44 @@ class PortableWorkflowTest(unittest.TestCase):
         self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()), named.stderr)
         self.assertFalse(self.events.exists())
 
+    def install_real_packet(self):
+        # Origin validation belongs to the real packet entry point. Stub only the
+        # downstream dispatcher, so this test never reaches GitHub or claims.
+        shutil.copyfile(WORKFLOW.with_name("next-packet.py"), self.scripts / "next-packet.py")
+        (self.scripts / "backlog-item.sh").write_text(
+            'set -eu\n'
+            '[[ "$GH_HOST" == github.com && "$GH_REPO" == github.com/mkordas/tripventory ]]\n'
+            '[[ -z "${SKIP_GH+x}${OPEN_PRS_TEXT+x}${BACKLOG_FILE+x}${STATUS_DIR+x}${MODEL_GUIDE_FILE+x}" ]]\n'
+            'printf "%s\\n" "$*" >> "$EVENTS"\n'
+            'printf "### TV-27 - Example\\n"\n'
+        )
+
     def test_fork_cannot_supply_branch_claims_but_named_packet_is_available(self):
+        self.install_real_packet()
         subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin",
                         "https://github.com/other/tripventory.git"], check=True)
         auto = self.run_workflow("plan", "med")
         self.assertEqual(3, auto.returncode)
         self.assertEqual("", auto.stdout)
         self.assertIn("canonical Tripventory origin", auto.stderr)
+        self.assertFalse(self.events.exists(), "Foreign origin must not reach the dispatcher")
         named = self.run_workflow("plan", "--ticket", "TV-27")
-        self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()))
+        self.assertEqual(0, named.returncode, named.stderr)
+        self.assertEqual("### TV-27 - Example", named.stdout.splitlines()[0])
+        self.assertEqual(["TV-27"], self.events.read_text().splitlines())
+
+    def test_authenticated_origin_can_plan_without_exposing_or_rewriting_userinfo(self):
+        self.install_real_packet()
+        url = "https://fixture-user:fixture-password@github.com/mkordas/tripventory.git"
+        subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin", url], check=True)
+        auto = self.run_workflow("plan", "med")
+        self.assertEqual(0, auto.returncode, auto.stderr)
+        self.assertEqual("### TV-27 - Example", auto.stdout.splitlines()[0])
+        self.assertEqual(["--next med"], self.events.read_text().splitlines())
+        self.assertNotIn("fixture-user", auto.stdout + auto.stderr)
+        self.assertNotIn("fixture-password", auto.stdout + auto.stderr)
+        self.assertEqual(url, subprocess.check_output(
+            ["git", "-C", str(self.root), "config", "--get", "remote.origin.url"], text=True).strip())
 
     def test_ci_is_exact_read_only_and_preserves_verdict(self):
         sha = "aB" * 20
@@ -121,6 +151,22 @@ class LocalLauncherTest(unittest.TestCase):
         resumed = self.launch("/next", "med")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
 
+    def test_preclaim_local_lock_selects_another_ticket_without_model_probe(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("/next", "med", FALLBACK_TICKET="1")
+            self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertEqual(1, self.events().count("claim TV-28"))
+        finally:
+            holder.communicate("\n", timeout=5)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -136,6 +182,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
         self.write(".agents/skills/next/SKILL.md", "# Fixture\n")
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
+        self.write("scripts/preflight-push.sh", "# Current helper fixture\n")
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
@@ -148,7 +195,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
-                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1':\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
@@ -276,7 +323,21 @@ esac
         return subprocess.run(
             ["zsh", "-fc", """
              gh() {
-               if [[ $2 == user ]]; then print mkordas; elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"; else print true; fi
+               if [[ ${ASSERT_CANONICAL_GH:-0} == 1 ]]; then
+                 [[ "$GH_HOST" == github.com && "$GH_REPO" == github.com/mkordas/tripventory && "$GITHUB_REPOSITORY" == mkordas/tripventory && "$GH_TOKEN" == fixture-token ]] || return 97
+                 print -r -- "$1 $2" >> "$EVENTS.gh"
+               fi
+               if [[ $2 == user ]]; then
+                 print mkordas
+               elif [[ $2 == view && "$*" == *headRefOid* ]]; then
+                 local is_draft="${RESUME_DRAFT:-true}"
+                 [[ ! -f "$EVENTS.draft" ]] || is_draft=true
+                 print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
+               elif [[ $2 == ready ]]; then
+                 [[ $4 == --undo ]] || return 1
+                 : > "$EVENTS.draft"
+               elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
+               else print true; fi
              }
              git() {
                if [[ $3 == fetch ]]; then return 0; fi
@@ -364,7 +425,7 @@ esac
         self.assertIn("do not request tool permission escalation", model)
         self.assertNotIn("stopping on uncertainty or unresolved decisions", model)
         self.assertIn("preflight.sh --summary-only --ci-only", model)
-        self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
+        self.assertIn("bash scripts/preflight-push.sh tv-27-example", model)
         self.assertIn("--ask-for-approval never", model)
         self.assertIn('default_permissions="tripventory-local"', model)
         self.assertNotIn("--add-dir", model)
@@ -474,7 +535,7 @@ esac
         (self.root.parent / "helium-research.enabled").write_text("exa\n")
         for path in (".opencode/agents/tripventory-research.md",
                      ".opencode/agents/tripventory-research-probe.md",
-                     ".opencode/opencode.jsonc", "scripts/research-preflight.py"):
+                     ".opencode/opencode.jsonc", "scripts/research-preflight.py", "scripts/research-source.py"):
             self.write(path, (LAUNCHER.parents[1] / path).read_text())
             self.git("add", path)
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "research fixture")
@@ -806,6 +867,130 @@ esac
         self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(["packet --next med"], self.events())
+
+    def test_resume_ready_restores_draft_before_model(self):
+        self.assertEqual(0, self.launch("/next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              RESUME_DRAFT="false")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_resume_pins_github_host_and_repo_without_logging_credentials(self):
+        self.assertEqual(0, self.launch("/next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        resumed = self.launch(
+            "/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+            RESUME_DRAFT="false", ASSERT_CANONICAL_GH="1", GH_HOST="enterprise.invalid",
+            GH_REPO="foreign/clone", GITHUB_REPOSITORY="foreign/clone", GH_TOKEN="fixture-token",
+        )
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(["api user", "api repos/mkordas/tripventory", "pr view", "pr ready", "pr view"],
+                         Path(str(self.log) + ".gh").read_text().splitlines())
+        self.assertNotIn("fixture-token", resumed.stdout + resumed.stderr)
+        self.assertNotIn("enterprise.invalid", resumed.stdout + resumed.stderr)
+        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_wait_is_model_free_and_bounded(self):
+        result = self.launch("/wait", "300", "A" * 40)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertEqual(["ci 300 --expect-head " + "a" * 40 + " --timeout 3600 --summary-only"], self.events())
+        self.assertIn("STATUS PENDING", result.stdout)
+
+    def test_resume_refuses_independent_remote_head(self):
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD="a" * 40)
+        self.assertNotEqual(0, resumed.returncode)
+        self.assertIn("zdalny HEAD claimu zmienił się", resumed.stderr)
+        self.assertEqual(before, self.events())
+
+    def test_resume_repairs_protected_main_files_before_model(self):
+        self.write("shared.txt", "base\n")
+        self.git("add", "shared.txt")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        def feature_git(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+        (worktree / "shared.txt").write_text("feature\n")
+        feature_git("add", "shared.txt")
+        feature_git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "feature")
+        remote_head = feature_git("rev-parse", "HEAD")
+        self.write("shared.txt", "main\n")
+        self.write(".agents/skills/next/SKILL.md", "# Updated canonical skill\n")
+        self.git("add", "shared.txt", ".agents")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "main changes")
+        main = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
+        self.assertEqual(remote_head, feature_git("rev-parse", "HEAD"))
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual("shared.txt", feature_git("diff", "--name-only", "--diff-filter=U"))
+        self.assertEqual("# Updated canonical skill\n", (worktree / ".agents/skills/next/SKILL.md").read_text())
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        again = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                            REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, again.returncode, again.stderr)
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        (worktree / ".agents/skills/next/SKILL.md").write_text("unexpected change\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertIn("nie zachowuje chronionych plików", denied.stderr)
+
+    def test_default_ci_only_visual_resume_synchronizes_before_exact_config_guards(self):
+        self.enable_visual()
+        self.write("shared.txt", "base\n")
+        self.git("add", "shared.txt")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        started = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="visual")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree = next(self.root.iterdir())
+        def feature_git(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+        (worktree / "shared.txt").write_text("feature\n")
+        feature_git("add", "shared.txt")
+        feature_git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "feature")
+        remote_head = feature_git("rev-parse", "HEAD")
+        self.write("shared.txt", "main\n")
+        config = ".opencode/agents/tripventory-visual.md"
+        new_config = "---\ndescription: Updated canonical visual config\nmode: primary\n---\n"
+        self.write(config, new_config)
+        for name in ("preflight.py", "check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            self.write("scripts/" + name, (LAUNCHER.parent / name).read_text())
+        skill = ".agents/skills/next/SKILL.md"
+        self.write(skill, (LAUNCHER.parents[1] / skill).read_text())
+        self.git("add", "shared.txt", ".agents", ".opencode", "scripts")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "main guards and config")
+        main = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        resumed = self.launch("/resume", "med", str(worktree), REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual("shared.txt", feature_git("diff", "--name-only", "--diff-filter=U"))
+        self.assertEqual(new_config, (worktree / config).read_text())
+        self.assertIn("Trusted launcher has begun a merge", Path(str(self.log) + ".prompt").read_text())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        # A changed trusted config must still fail closed on a later resume.
+        (worktree / config).write_text("not canonical\n")
+        before = self.events()
+        denied = self.launch("/resume", "med", str(worktree), REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertEqual(before, self.events())
 
     def test_resume_refuses_unverified_pr_without_reclaiming(self):
         started = self.launch("/next", "med")
