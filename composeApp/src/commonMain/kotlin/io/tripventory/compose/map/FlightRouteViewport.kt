@@ -34,3 +34,18 @@ internal data class FlightRouteViewport(val zoom: Float, val translateX: Float, 
         }
     }
 }
+
+/** Keep the point in the centre of the unobstructed area fixed while zooming. */
+internal fun FlightRouteViewport.adjusted(
+    factor: Float, pan: androidx.compose.ui.geometry.Offset, width: Float, height: Float, safeHeight: Float,
+): FlightRouteViewport {
+    val next = (zoom * factor).coerceIn(1f, 80f)
+    fun axis(old: Float, centre: Float, delta: Float, extent: Float, window: Float): Float {
+        val translated = centre + (old - centre) * (next / zoom) + delta
+        // At world scale a letterboxed axis stays centred.
+        return if (extent <= window) (window - extent) / 2 else translated.coerceIn(window - extent, 0f)
+    }
+    return FlightRouteViewport(next,
+        axis(translateX, width / 2, pan.x, width * next, width),
+        axis(translateY, safeHeight / 2, pan.y, width * next / WorldMapProjection.ASPECT_RATIO, height))
+}

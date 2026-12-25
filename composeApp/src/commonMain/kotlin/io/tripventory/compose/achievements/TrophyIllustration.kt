@@ -1,13 +1,11 @@
 package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.trophy_airport_rarity
 import io.tripventory.compose.resources.trophy_best_of_both_worlds
@@ -78,19 +76,14 @@ import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
 import io.tripventory.compose.resources.trophy_cabin_under_5
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.unit.Dp
 import org.jetbrains.compose.resources.painterResource
 
 /** Family artwork is decorative and independent of the places actually collected. */
 @Composable
 internal fun TrophyIllustration(
     familyId: String,
-    width: Dp = 54.dp,
-    height: Dp = 43.dp,
-    cornerRadius: Dp = 10.dp,
-    colorFilter: ColorFilter? = null,
-    alpha: Float = 1f,
+    modifier: Modifier,
+    earned: Boolean,
 ) {
     val art = when (familyId) {
         "airport_rarity" -> Res.drawable.trophy_airport_rarity
@@ -167,9 +160,7 @@ internal fun TrophyIllustration(
     Image(
         painter = painterResource(art),
         contentDescription = null,
-        colorFilter = colorFilter,
-        alpha = alpha,
-        modifier = Modifier.size(width, height).clip(RoundedCornerShape(cornerRadius))
-            .testTag("trophy-art-$familyId"),
+        colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+        modifier = modifier.testTag("trophy-art-$familyId"),
     )
 }

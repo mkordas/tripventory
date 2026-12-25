@@ -10,6 +10,8 @@ import io.tripventory.achievements.application.PlaceImpactSetProgress
 import io.tripventory.achievements.application.PlaceImpactTravelPoints
 import io.tripventory.achievements.application.PlaceImpactTrophyTier
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.geography.api.LanguagePreferences
+import org.springframework.web.bind.annotation.RequestHeader
 import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.api.PlaceImpactPlaceDto
 import io.tripventory.shared.api.PlaceImpactPlaceRequestDto
@@ -36,7 +38,8 @@ class AchievementController(
     private val currentUser: CurrentUserProvider,
 ) {
     @GetMapping
-    fun achievements(): AchievementsView = achievements.achievements(currentUser.requireUserId())
+    fun achievements(@RequestHeader(name = "Accept-Language", required = false) language: String? = null): AchievementsView =
+        achievements.cabinet(currentUser.requireUserId(), LanguagePreferences.fromAcceptLanguage(language).baseTag)
 
     /** Private, non-cacheable read-only what-if for selected places; nothing is written. */
     @PostMapping("/place-impact")

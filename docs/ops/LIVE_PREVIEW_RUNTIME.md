@@ -33,3 +33,14 @@ record and two date-only rows without flight numbers. The container is removed a
 exit. No production config, API keys, paid reservation, public tunnel or runtime
 activation is involved. Record the successful run URL and its exact logged digests;
 a checked-in procedure or passing synthetic tests is not a successful boot.
+
+## Optional Gemini text import
+
+For an owner-reviewed live session only, configure a dedicated restricted
+TRIPVENTORY_GEMINI_API_KEY secret and set TRIPVENTORY_PREVIEW_GEMINI=true in
+the protected tripventory-preview environment. Keep it off for flight-only
+sessions. Verify external quotas before enabling. The reviewed backend can
+read both keys. Use invented text only. An enabled session with a missing
+or malformed key fails before VM creation. Seed, smoke and ordinary preview
+stay offline with respect to both providers. This option does not change
+the approved flight window, one-call journey budget or session lifetime.

@@ -61,14 +61,19 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn("WrappedWebE2ETest", groups["wrapped"])
         self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[2])
 
-    def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):
+    def test_matrix_has_four_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         line = next(line for line in workflow.splitlines() if "include: $" in line and '"shard":' in line)
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
+        self.assertEqual(4, len(smoke))
+        self.assertEqual(4, len({row["artifact"] for row in smoke}))
+        self.assertEqual(["all"], [row["shard"] for row in smoke if row["browser"] == "webkit"])
+        self.assertIn("matrix.browser == 'webkit' && 'webkit-recovery'", workflow)
+        smoke = [row for row in smoke if row["browser"] == "chromium"]
         self.assertEqual({"smoke-explore", "journeys", "discovery"}, {row["shard"] for row in smoke})
         self.assertEqual(3, len(smoke))
         job = workflow.split("  verify-browser:\n", 1)[1]
-        self.assertIn("max-parallel: 3", job)
+        self.assertIn("max-parallel: 4", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
         self.assertEqual(3, len({row["artifact"] for row in smoke}))
         self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "smoke-explore"))
