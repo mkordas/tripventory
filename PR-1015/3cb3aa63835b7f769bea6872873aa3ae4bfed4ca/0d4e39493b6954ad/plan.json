@@ -1,0 +1,39 @@
+{
+  "pr": 1015,
+  "head": "3cb3aa63835b7f769bea6872873aa3ae4bfed4ca",
+  "revision": "3cb3aa63835b7f769bea6872873aa3ae4bfed4ca",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "flight-historical-list-phone",
+    "flight-historical-list-wide",
+    "flight-historical-year-phone",
+    "flight-historical-month-wide",
+    "flight-historical-picker-phone",
+    "quick-capture-wide",
+    "quick-capture-phone",
+    "quick-story-wide",
+    "quick-story-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextDiscovery.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/ProposalFlightPicker.kt"
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "flight-historical-list-phone": "mobile",
+    "flight-historical-list-wide": "desktop",
+    "flight-historical-year-phone": "mobile",
+    "flight-historical-month-wide": "desktop",
+    "flight-historical-picker-phone": "mobile",
+    "quick-capture-wide": "desktop",
+    "quick-capture-phone": "mobile",
+    "quick-story-wide": "desktop",
+    "quick-story-phone": "mobile"
+  },
+  "key": "0d4e39493b6954ad"
+}
