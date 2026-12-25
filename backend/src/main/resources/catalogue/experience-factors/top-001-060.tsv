@@ -201,7 +201,7 @@ curated:st-peters-basilica	ADMISSION_PRICE	CONDITION	MODERATE		https://www.basil
 curated:st-peters-basilica	BAG_POLICY	CONDITION	MODERATE		https://www.basilicasanpietro.va/en/help/the-dome	2026-12-24	PRESENT		dome
 curated:st-peters-basilica	MANY_STAIRS	CONDITION	HIGH		https://www.basilicasanpietro.va/en/faq/how-many-steps-are-there-to-reach-the-top-of-the-dome	2026-12-25	PRESENT	COUNT:320:551	dome
 curated:st-peters-basilica	STEP_FREE_ACCESS	CONDITION	HIGH		https://www.basilicasanpietro.va/en/help/the-dome	2026-12-25	ABSENT		dome
-curated:st-peters-basilica	HEALTH_RESTRICTION	CONDITION	HIGH		https://www.basilicasanpietro.va/en/help/the-dome	2026-12-25	PRESENT		dome
+curated:st-peters-basilica	PHYSICAL_DEMAND	CONDITION	HIGH		https://www.basilicasanpietro.va/en/help/the-dome	2026-12-25	PRESENT		dome
 curated:leaning-tower-pisa	AGE_RESTRICTION	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT		
 curated:leaning-tower-pisa	AVAILABILITY_CAP	CONDITION	MODERATE		https://www.opapisa.it/wp-content/uploads/2024/06/Support-and-welcoming-services-available-for-visitors-with-reduced-mobility-1.pdf#page=2	2026-12-25	PRESENT		
 curated:leaning-tower-pisa	BAG_POLICY	CONDITION	MODERATE		https://www.opapisa.it/en/informations/faq/	2026-12-24	PRESENT		
@@ -231,6 +231,8 @@ curated:doges-palace	BAG_POLICY	CONDITION	MODERATE		https://palazzoducale.visitm
 curated:doges-palace	STEP_FREE_ACCESS	ENHANCES	MODERATE		https://palazzoducale.visitmuve.it/en/visitor-information/services-accessibility/	2026-12-25	PRESENT		
 curated:doges-palace	TOILET_ACCESS	ENHANCES	LOW		https://palazzoducale.visitmuve.it/en/visitor-information/services-accessibility/	2026-12-24	PRESENT		
 curated:doges-palace	STEP_FREE_ACCESS	CONDITION	HIGH		https://palazzoducale.visitmuve.it/en/visitor-information/services-accessibility/	2026-12-25	ABSENT		secret-itineraries
+curated:doges-palace	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://palazzoducale.visitmuve.it/en/layout-and-collections/special-itineraries/	2026-12-25	PRESENT		secret-itineraries
+curated:doges-palace	GUIDE_REQUIRED	CONDITION	HIGH		https://palazzoducale.visitmuve.it/en/layout-and-collections/special-itineraries/	2026-12-25	PRESENT		secret-itineraries
 curated:duomo-florence	ADVANCE_BOOKING_REQUIRED	CONDITION	LOW		https://duomo.firenze.it/en/discover/cathedral/	2026-12-24	ABSENT		
 curated:duomo-florence	BAG_POLICY	CONDITION	MODERATE		https://duomo.firenze.it/en/discover/cathedral/	2026-12-24	PRESENT		
 curated:duomo-florence	DRESS_CODE	CONDITION	MODERATE		https://duomo.firenze.it/en/discover/cathedral/	2026-12-24	PRESENT		
