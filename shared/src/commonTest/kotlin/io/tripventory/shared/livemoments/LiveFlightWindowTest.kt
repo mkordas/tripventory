@@ -77,6 +77,10 @@ class LiveFlightWindowTest {
         assertTrue(LiveFlightWindow.isLandedAllowed(dateOnly, Instant.parse("2026-12-25T14:59:59Z")))
         // 2026-12-25T15:00:00Z is 2026-12-26 00:00:00 in Asia/Tokyo (two days after).
         assertFalse(LiveFlightWindow.isLandedAllowed(dateOnly, Instant.parse("2026-12-25T15:00:00Z")))
+        // The persisted DATE_ONLY precision invariant permits no PLANNED segment.
+        val impossiblePlanned = dateOnly.copy(status = "PLANNED")
+        assertFalse(LiveFlightWindow.isDepartedAllowed(impossiblePlanned, Instant.parse("2026-12-24T20:00:00Z")))
+        assertFalse(LiveFlightWindow.isLandedAllowed(impossiblePlanned, Instant.parse("2026-12-24T20:00:00Z")))
     }
 
     @Test

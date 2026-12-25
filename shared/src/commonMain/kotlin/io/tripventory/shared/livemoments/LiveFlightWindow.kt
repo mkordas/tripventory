@@ -35,8 +35,9 @@ data class LiveFlightWindowInput(
  * - Only `PLANNED` or `COMPLETED` segments are eligible (`CANCELLED`, `DIVERTED`, `UNCONFIRMED` are rejected).
  * - Timed (`EXACT_INSTANT`) segments accept `DEPARTED` in `[scheduledDeparture - 1 h, scheduledDeparture + 6 h]`
  *   and `LANDED` in `[scheduledArrival - 1 h, scheduledArrival + 6 h]`, so long-haul flights land inside their window.
- * - Untimed `DATE_ONLY` segments accept both only on `scheduledDepartureDate` and the next calendar day in the
- *   departure airport's time zone (falling back to UTC when unknown).
+ * - Untimed `DATE_ONLY` segments are historical (the persisted precision invariant disallows `PLANNED`).
+ *   A `COMPLETED` date-only segment accepts both only on `scheduledDepartureDate` and the next calendar day in
+ *   the departure airport's time zone (falling back to UTC when unknown).
  * - Coarse historical (`MONTH`, `YEAR`) segments never accept live states.
  */
 object LiveFlightWindow {
@@ -65,6 +66,7 @@ object LiveFlightWindow {
             }
 
             "DATE_ONLY" -> {
+                if (input.status != "COMPLETED") return false
                 val depDate = input.scheduledDepartureDate ?: return false
                 val zone = input.departureTimeZoneId
                     ?.takeIf(String::isNotBlank)

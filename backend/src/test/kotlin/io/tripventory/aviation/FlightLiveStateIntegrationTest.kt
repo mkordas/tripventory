@@ -445,9 +445,32 @@ class FlightLiveStateIntegrationTest {
                 timePrecision = FlightTimePrecision.DATE_ONLY,
             ),
         ).id
+        fun dateOnlyFacts() = jdbc.queryForMap(
+            """SELECT f.flight_status, f.time_precision, f.scheduled_departure_date, f.scheduled_arrival_date,
+                      f.scheduled_departure_at, f.scheduled_arrival_at, f.actual_departure_at, f.actual_arrival_at,
+                      f.actual_departure_local, f.actual_arrival_local, f.actual_arrival_source,
+                      a.occupied_start_at, a.occupied_end_at, a.row_version
+                 FROM flight_activity f JOIN activity a ON a.id = f.activity_id WHERE f.activity_id = ?""",
+            todayDateOnly,
+        )
+        val before = dateOnlyFacts()
+        val auditBefore = jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, todayDateOnly)
         val okRes = postLiveState(todayDateOnly, "LANDED", observedAt = now)
         assertEquals(200, okRes.statusCode(), okRes.body())
-        assertEquals("RECORDED", json(okRes)["moment"]["status"].asString())
+        val body = json(okRes)
+        assertEquals("RECORDED", body["moment"]["status"].asString())
+        assertEquals("LANDED", body["moment"]["kind"].asString())
+        assertEquals("COMPLETED", body["flightStatus"].asString())
+        assertFalse(body["completedFlight"].asBoolean())
+        assertEquals((before["row_version"] as Number).toLong(), body["rowVersion"].asLong())
+        assertTrue(body.path("actualArrivalUtc").let { it.isMissingNode || it.isNull })
+        assertTrue(body.path("actualArrivalSource").let { it.isMissingNode || it.isNull })
+        assertEquals(before, dateOnlyFacts(), "Live sharing must not fabricate a clock time or change historical flight facts")
+        listOf(
+            "scheduled_departure_at", "scheduled_arrival_at", "actual_departure_at", "actual_arrival_at",
+            "actual_departure_local", "actual_arrival_local", "actual_arrival_source", "occupied_start_at", "occupied_end_at",
+        ).forEach { column -> assertNull(before[column], column) }
+        assertEquals(auditBefore, jdbc.queryForObject("SELECT count(*) FROM flight_change_audit WHERE activity_id = ?", Int::class.java, todayDateOnly))
 
         val oldDateOnly = manualFlights.create(
             user,
