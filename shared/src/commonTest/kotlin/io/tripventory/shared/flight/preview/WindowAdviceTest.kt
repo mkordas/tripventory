@@ -84,6 +84,27 @@ class WindowAdviceTest {
         assertTrue(result.rightSights.all { it.approximatePassUtc != null })
         assertTrue(result.daylightKnown)
 
+        // The golden numbers also run through the production identity classifier;
+        // synthetic descriptive names alone cannot elect a real catalogue sight.
+        val canonicalIds = mapOf(
+            "Sardona" to "3d54488e-364c-3469-9b9a-bc106be09bf9",
+            "Monte San Giorgio" to "18c2ecc9-b51a-3f21-b6ba-2e3f23d04042",
+            "Ivrea" to "1497aa7c-6dc9-3bfc-a498-618e9ec9efb8",
+            "Nice" to "85b566ef-9cd6-3e03-8f16-e85934269f97",
+        )
+        val canonical = places.map { place -> canonicalIds[place.id]?.let { place.copy(id = it, categoryCode = "LANDMARK") } ?: place }
+        val canonicalResult = WindowAdviceCatalogue(canonical, emptyList()).advice(input)
+        assertEquals(result.verdict, canonicalResult.verdict)
+        assertEquals(result.side, canonicalResult.side)
+        assertEquals(result.leftSights.map { it.place.name }, canonicalResult.leftSights.map { it.place.name })
+        assertEquals(result.rightSights.map { it.place.name }, canonicalResult.rightSights.map { it.place.name })
+        assertEquals(result.belowSights.map { it.place.name }.toSet(), canonicalResult.belowSights.map { it.place.name }.toSet())
+        val canonicalHits = PreviewEncounters(ExploreIndex(canonical)).closestPasses(input)
+        val canonicalScores = windowAdviceScores(input, canonicalHits, canonical.associateBy { it.id })
+        assertEquals(scores.nominal, canonicalScores.nominal)
+        assertEquals(scores.movedLeft, canonicalScores.movedLeft)
+        assertEquals(scores.movedRight, canonicalScores.movedRight)
+
         val reverseInput = previewInput(input.destination.point, input.origin.point)
         val reverse = advice(reverseInput, places)
         val reverseScores = scoreEvidence(reverseInput, places)
@@ -146,8 +167,8 @@ class WindowAdviceTest {
             syntheticEncounter("left", -22_000.0),
         )
         val byId = places.associateBy { it.id }
-        val result = windowAdvice(input, encounters, byId)
-        val scores = windowAdviceScores(input, encounters, byId)
+        val result = testWindowAdvice(input, encounters, byId)
+        val scores = testWindowAdviceScores(input, encounters, byId)
 
         assertEquals(WindowAdviceVerdict.COMPARABLE, result.verdict)
         assertEquals(0.8888888888888888, scores.nominal.right, 1e-10)
@@ -283,7 +304,7 @@ class WindowAdviceTest {
             syntheticEncounter("z-early", -40_000.0, along = 300_000.0),
             syntheticEncounter("a-early", -40_000.0, along = 300_000.0),
         )
-        val result = windowAdvice(input, encounters, places.associateBy { it.id }) { true }
+        val result = testWindowAdvice(input, encounters, places.associateBy { it.id }) { true }
 
         assertEquals(WindowAdviceReason.PLANNED_ROUTE, result.reason)
         assertEquals(listOf("a-early", "z-early", "a-late"), result.leftSights.map { it.place.id })
@@ -298,8 +319,8 @@ class WindowAdviceTest {
             listOf(natural("below"), natural("range-edge"))
         val encounters = (1..7).map { syntheticEncounter("sight-$it", -(it * 5_000.0 + 10_000.0)) } +
             listOf(syntheticEncounter("below", 9_999.0), syntheticEncounter("range-edge", 90_000.0))
-        val result = windowAdvice(input, encounters.reversed(), places.associateBy { it.id })
-        val scores = windowAdviceScores(input, encounters, places.associateBy { it.id })
+        val result = testWindowAdvice(input, encounters.reversed(), places.associateBy { it.id })
+        val scores = testWindowAdviceScores(input, encounters, places.associateBy { it.id })
 
         assertEquals((1..7).map { "sight-$it" }, result.leftSights.map { it.place.id })
         assertEquals(listOf("below"), result.belowSights.map { it.place.id })
@@ -346,7 +367,7 @@ class WindowAdviceTest {
         val encounters = PreviewEncounters(ExploreIndex(places)).closestPasses(input)
         assertEquals(1, encounters.size)
         assertEquals(1, encounters.single().pathPartIndex)
-        val result = windowAdvice(input, encounters, places.associateBy { it.id })
+        val result = testWindowAdvice(input, encounters, places.associateBy { it.id })
 
         assertEquals(listOf("once"), result.belowSights.map { it.place.id })
         assertEquals(WindowAdviceVerdict.NO_SIGHTS, result.verdict)
@@ -372,8 +393,8 @@ class WindowAdviceTest {
             assertTrue(pass.distanceMeters > 90_000.0)
             assertEquals(-direction, kotlin.math.sign(pass.sideOffsetMeters))
 
-            val result = windowAdvice(input, encounters, places.associateBy { it.id }) { true }
-            val scores = windowAdviceScores(input, encounters, places.associateBy { it.id }) { true }
+            val result = testWindowAdvice(input, encounters, places.associateBy { it.id }) { true }
+            val scores = testWindowAdviceScores(input, encounters, places.associateBy { it.id }) { true }
             assertEquals(WindowAdviceVerdict.NO_SIGHTS, result.verdict)
             assertTrue(result.leftSights.isEmpty() && result.rightSights.isEmpty() && result.belowSights.isEmpty())
             assertEquals(WindowSideScores(0.0, 0.0), scores.nominal)
@@ -391,8 +412,8 @@ class WindowAdviceTest {
             syntheticEncounter("ahead", 5_000.0, distance = 100_000.0),
         )
         val byId = places.associateBy { it.id }
-        val result = windowAdvice(input, encounters, byId)
-        val scores = windowAdviceScores(input, encounters, byId)
+        val result = testWindowAdvice(input, encounters, byId)
+        val scores = testWindowAdviceScores(input, encounters, byId)
 
         assertEquals(listOf("corner"), result.rightSights.map { it.place.id })
         assertTrue(result.belowSights.isEmpty())
@@ -414,7 +435,7 @@ class WindowAdviceTest {
                 syntheticEncounter("peak", sign * 24_000.0),
                 syntheticEncounter("park", -sign * 35_500.0),
             )
-            val result = windowAdvice(input, hits, places.associateBy { it.id })
+            val result = testWindowAdvice(input, hits, places.associateBy { it.id })
             assertEquals(WindowAdviceVerdict.LIKELY, result.verdict)
         }
     }
@@ -431,10 +452,147 @@ class WindowAdviceTest {
         val catalogue = WindowAdviceCatalogue(listOf(small, peak("ridge", 25_000.0, 1)), rows)
         val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0), knownBounds())
         val result = catalogue.advice(input)
-        assertEquals(WindowAdviceSide.RIGHT, result.side)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, result.verdict)
+        assertEquals(WindowAdviceSide.NONE, result.side)
+        assertEquals(WindowAdviceSide.RIGHT, result.nightAdvice?.side)
         assertEquals(listOf("metro"), result.nightCitySights.map { it.place.id })
         assertEquals(listOf("ridge"), result.darkSights.map { it.place.id })
         assertEquals(WindowAdviceVerdict.NO_SIGHTS, advice(input.copy(utcBounds = null), listOf(small)).verdict)
+    }
+
+    @Test
+    fun actualCanonicalAerialClassNeverInfersVisibilityFromNaturalStatus() {
+        val known = listOf(
+            place("3d54488e-364c-3469-9b9a-bc106be09bf9", 0.3, "LANDMARK", 2179, UnescoKind.NATURAL, lon = 10.0),
+            place("18c2ecc9-b51a-3f21-b6ba-2e3f23d04042", 0.3, "LANDMARK", 2090, UnescoKind.NATURAL, lon = 10.0),
+            place("df4a1669-d8d9-98fd-ecf8-66ce5d622703", -0.3, "LANDMARK", 1, lon = 10.0),
+            place("e61eda12-7a99-01e6-41c5-fcd320caba3c", -0.3, "GLACIER", 1, lon = 10.0),
+            place("e3fcf0c1-a6df-1edc-996d-1953a7ce521d", -0.3, "CANYON", 1, UnescoKind.NATURAL, lon = 10.0),
+            place("c7abe415-350e-ea23-8728-30b937dcc231", -0.3, "DESERT", 1, lon = 10.0),
+            place("d474c13c-7845-000b-3608-ae2b553e53aa", -0.3, "PARK", 1, lon = 10.0),
+        )
+        val unknown = listOf(
+            place("f1b367c8-b64e-36ad-daa2-088da0a4e92c", 0.2, "CAVE", 1, UnescoKind.NATURAL, lon = 10.0),
+            place("77331bbe-47d2-a72f-362f-925a2e4af3d1", 0.2, "CANYON", 1, lon = 10.0),
+            place("22f15065-3bc4-97bd-2b76-040f298ada45", 0.2, "CANYON", 1, lon = 10.0),
+            place("27efa3fa-b0fb-229e-efaa-4f854e54770b", 0.2, "CANYON", 1, lon = 10.0),
+            place("b425f3f8-9f47-3fad-222e-7824dc1e2cde", 0.2, "PARK", 1, lon = 10.0),
+            place("tiny-island", 0.2, "ISLAND", 1, UnescoKind.MIXED, lon = 10.0),
+            place("unknown-natural", 0.2, "LANDMARK", 1, UnescoKind.NATURAL, lon = 10.0),
+        )
+        assertTrue(known.all { catalogueRangeMeters(it) == 90_000.0 })
+        assertTrue(unknown.all { catalogueRangeMeters(it) == null })
+        assertNull(catalogueRangeMeters(known.first().copy(categoryCode = "CAVE")))
+        val result = WindowAdviceCatalogue(known + unknown, emptyList()).advice(
+            previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0)),
+        )
+        assertEquals(known.map { it.id }.toSet(), (result.leftSights + result.rightSights).map { it.place.id }.toSet())
+        assertTrue(result.nightCitySights.isEmpty())
+    }
+
+    @Test
+    fun nightCitiesAreDeduplicatedLimitedAndNeverChangeDaylightVerdict() {
+        val city = PlaceSnapshotEntryDto(
+            geoEntityId = "capital", entityType = "CITY", name = "Capital", latitude = -0.18, longitude = 10.0,
+            worldSetCodes = listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"),
+        )
+        val rows = listOf(city, city, city.copy(geoEntityId = "capital-only", latitude = -0.22, worldSetCodes = listOf("NATIONAL_CAPITALS")),
+            city.copy(geoEntityId = "metro-only", latitude = -0.27, worldSetCodes = listOf("WORLD_TOP_CITIES_250")),
+            city.copy(geoEntityId = "fourth", latitude = -0.35), city.copy(geoEntityId = "below", latitude = -0.01),
+            city.copy(geoEntityId = "edge", latitude = -0.60), city.copy(geoEntityId = "not-city", entityType = "ATTRACTION"),
+            city.copy(geoEntityId = "retired", lifecycleStatus = "INACTIVE"))
+        val input = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 20.0), knownBounds())
+        val fullNight = WindowAdviceCatalogue(emptyList(), rows).advice(input)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, fullNight.verdict)
+        assertEquals(WindowAdviceSide.RIGHT, fullNight.nightAdvice?.side)
+        assertEquals(listOf("capital", "capital-only", "metro-only"), fullNight.nightCitySights.map { it.place.id })
+        val noClock = WindowAdviceCatalogue(emptyList(), rows).advice(input.copy(utcBounds = null))
+        assertTrue(noClock.nightCitySights.isEmpty())
+        assertNull(noClock.nightAdvice)
+        assertEquals(WindowAdviceSide.RIGHT, noClock.side)
+        assertFalse(noClock.daylightKnown)
+        assertTrue(noClock.rightSights.any { it.place.id == "capital" })
+        assertTrue(noClock.rightSights.none { it.place.id == "capital-only" })
+        val dayInput = input.copy(utcBounds = PreviewUtcBounds(Instant.parse("2026-03-20T11:00:00Z"), Instant.parse("2026-03-20T13:00:00Z")))
+        val dayPeak = peak("day-peak", 35_000.0, 1)
+        val daylight = WindowAdviceCatalogue(listOf(dayPeak), rows).advice(dayInput)
+        // Preserve the established daytime Top Cities contribution, but not capitals-only.
+        assertTrue(daylight.rightSights.any { it.place.id == "capital" })
+        assertTrue(daylight.rightSights.any { it.place.id == "metro-only" })
+        assertTrue(daylight.rightSights.none { it.place.id == "capital-only" })
+        assertTrue(daylight.leftSights.any { it.place.id == dayPeak.id })
+        assertNull(daylight.nightAdvice)
+        assertTrue(daylight.nightCitySights.isEmpty())
+
+        // Known mixed light: dark cities are listed, but only the daylight peak votes.
+        val urban = place("city-fixture", 0.0, "LANDMARK", 1).copy(categoryCode = null, setCodes = listOf("NATIONAL_CAPITALS"))
+        val byId = listOf(dayPeak, urban).associateBy { it.id }
+        val hits = listOf(syntheticEncounter(dayPeak.id, -40_000.0), syntheticEncounter(urban.id, 20_000.0))
+        val mixed = windowAdvice(input, hits, byId) { it.place.id == dayPeak.id }
+        val daylightOnly = windowAdvice(input, hits.take(1), byId) { true }
+        assertEquals(daylightOnly, mixed.copy(nightCitySights = emptyList()))
+        assertEquals(listOf(urban.id), mixed.nightCitySights.map { it.place.id })
+        assertNull(mixed.nightAdvice)
+
+        // The capital's prominence and dual membership must not outweigh an equally
+        // close Top City: the independent night score uses exactly weight one.
+        val capital = urban.copy(id = "capital-weight", prominence = 1,
+            setCodes = listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"))
+        val metro = urban.copy(id = "metro-weight", prominence = 1000, setCodes = listOf("WORLD_TOP_CITIES_250"))
+        val equalHits = listOf(syntheticEncounter(capital.id, -30_000.0), syntheticEncounter(metro.id, 30_000.0))
+        val dayScores = windowAdviceScores(input, equalHits, listOf(capital, metro).associateBy { it.id }) { true }
+        assertEquals(1.5, dayScores.nominal.left, 1e-12)
+        assertEquals(1.5, dayScores.nominal.right, 1e-12)
+        val tie = windowAdvice(input, equalHits, listOf(capital, metro).associateBy { it.id }) { false }
+        assertEquals(WindowAdviceVerdict.COMPARABLE, tie.nightAdvice?.verdict)
+        assertEquals(WindowAdviceSide.NONE, tie.nightAdvice?.side)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, tie.verdict)
+
+        // Four vs three equal-ranked cities: the fourth still votes although only
+        // three may be listed. Applying the display cap to scores would tie.
+        val sides = (1..7).map { urban.copy(id = "city-$it") }
+        val sideHits = sides.mapIndexed { index, place -> syntheticEncounter(place.id, if (index < 4) 20_000.0 else -20_000.0) }
+        val scoreCap = windowAdvice(input, sideHits, sides.associateBy { it.id }) { false }
+        assertEquals(3, scoreCap.nightCitySights.size)
+        assertEquals(WindowAdviceSide.RIGHT, scoreCap.nightAdvice?.side)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, scoreCap.verdict)
+        // Six vs five equal-ranked cities: the sixth cannot vote; a raw sum would
+        // exceed the 15% gap, but the pinned best-five rule yields a tie.
+        val many = (1..11).map { urban.copy(id = "many-$it") }
+        val manyHits = many.mapIndexed { index, place -> syntheticEncounter(place.id, if (index < 6) 20_000.0 else -20_000.0) }
+        val bestFive = windowAdvice(input, manyHits, many.associateBy { it.id }) { false }
+        assertEquals(WindowAdviceVerdict.COMPARABLE, bestFive.nightAdvice?.verdict)
+        assertEquals(WindowAdviceSide.NONE, bestFive.nightAdvice?.side)
+        assertEquals(3, bestFive.nightCitySights.size)
+    }
+
+    @Test
+    fun actualPolarDayDuskAndHorizonDoNotInventCityLights() {
+        fun city(id: String, lat: Double, lon: Double) = PlaceSnapshotEntryDto(
+            geoEntityId = id, entityType = "CITY", name = id, latitude = lat, longitude = lon,
+            worldSetCodes = listOf("NATIONAL_CAPITALS"),
+        )
+        val polar = previewInput(GeoPoint(80.0, 0.0), GeoPoint(80.0, 20.0), PreviewUtcBounds(
+            Instant.parse("2026-06-21T11:00:00Z"), Instant.parse("2026-06-21T13:00:00Z"),
+        ))
+        val polarCity = city("polar-city", 80.5, 10.0)
+        val polarResult = WindowAdviceCatalogue(emptyList(), listOf(polarCity)).advice(polar)
+        assertTrue(polarResult.nightCitySights.isEmpty())
+        assertNull(polarResult.nightAdvice)
+
+        val dusk = previewInput(GeoPoint(-5.0, 0.0), GeoPoint(5.0, 0.0), PreviewUtcBounds(
+            Instant.parse("2026-03-20T17:00:00Z"), Instant.parse("2026-03-20T19:00:00Z"),
+        ))
+        val duskResult = WindowAdviceCatalogue(emptyList(), listOf(city("before-sunset", -2.0, 0.3), city("after-sunset", 2.0, 0.3))).advice(dusk)
+        assertEquals(listOf("after-sunset"), duskResult.nightCitySights.map { it.place.id })
+        assertEquals(WindowAdviceReason.SUNSET, duskResult.reason)
+        assertEquals(WindowAdviceSide.LEFT, duskResult.side)
+        assertEquals(WindowAdviceSide.RIGHT, duskResult.nightAdvice?.side)
+
+        val short = previewInput(GeoPoint(0.0, 0.0), GeoPoint(0.0, 0.01), knownBounds())
+        val outsideHorizon = WindowAdviceCatalogue(emptyList(), listOf(city("outside-horizon", 0.25, 0.005))).advice(short)
+        assertTrue(outsideHorizon.nightCitySights.isEmpty())
+        assertNull(outsideHorizon.nightAdvice)
     }
 
     @Test
@@ -449,7 +607,7 @@ class WindowAdviceTest {
                     Instant.parse("2026-03-20T${end}:00:00Z"),
                 ),
             )
-            val result = windowAdvice(input, emptyList(), emptyMap())
+            val result = testWindowAdvice(input, emptyList(), emptyMap())
             assertEquals(morning, result.sunEvents.single().rising)
             assertEquals(if (morning) WindowAdviceSide.RIGHT else WindowAdviceSide.LEFT, result.side)
             assertEquals(if (morning) WindowAdviceReason.SUNRISE else WindowAdviceReason.SUNSET, result.reason)
@@ -471,6 +629,20 @@ class WindowAdviceTest {
         assertEquals(expectedScore, actualScore, 0.01)
     }
 
+    private fun testRange(place: ExplorePlace): Double? = when {
+        place.id in setOf("Sardona", "Monte San Giorgio") || place.unescoKind == UnescoKind.NATURAL -> 90_000.0
+        place.categoryCode == "CITY_SITE" -> 30_000.0
+        else -> catalogueRangeMeters(place)
+    }
+
+    private fun testWindowAdvice(input: PreviewInput, encounters: List<PreviewEncounter>, places: Map<String, ExplorePlace>,
+        daylight: ((WindowAdviceSight) -> Boolean?)? = null): WindowAdviceResult =
+        windowAdviceWithRanges(input, encounters, places, ::testRange, daylight)
+
+    private fun testWindowAdviceScores(input: PreviewInput, encounters: List<PreviewEncounter>, places: Map<String, ExplorePlace>,
+        daylight: ((WindowAdviceSight) -> Boolean?)? = null): WindowAdviceScores =
+        windowAdviceScores(input, encounters, places, ::testRange, daylight)
+
     private fun advice(
         input: PreviewInput,
         places: List<ExplorePlace>,
@@ -478,13 +650,13 @@ class WindowAdviceTest {
     ): WindowAdviceResult {
         val index = ExploreIndex(places)
         val encounters = PreviewEncounters(index).closestPasses(input)
-        return windowAdvice(input, encounters, places.associateBy { it.id }, inDaylight)
+        return testWindowAdvice(input, encounters, places.associateBy { it.id }, inDaylight)
     }
 
     private fun scoreEvidence(input: PreviewInput, places: List<ExplorePlace>): WindowAdviceScores {
         val index = ExploreIndex(places)
         val encounters = PreviewEncounters(index).closestPasses(input)
-        return windowAdviceScores(input, encounters, places.associateBy { it.id })
+        return testWindowAdviceScores(input, encounters, places.associateBy { it.id })
     }
 
     private fun previewInput(
