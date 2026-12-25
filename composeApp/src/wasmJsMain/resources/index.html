@@ -168,23 +168,34 @@
         }, 0);
       };
 
-      window.addEventListener("tripventory-startup-finished", () => {
-        clearTimeout(deadline);
-        window.removeEventListener("tripventory-startup-failed", onFailure);
-        window.removeEventListener("error", onError, true);
-        window.removeEventListener("unhandledrejection", onRejection);
-        // Compose hosts its primary canvas inside a shadow root. Context loss
-        // does not bubble to window and can happen after returning from background.
+      // Loss may prevent Compose from ever reporting its first draw. Observe
+      // host insertion too, since non-bubbling events stay inside the shadow tree.
+      const primaryCanvas = () => {
         const component = app.querySelector("compose-component");
         const root = component?.shadowRoot || component?.firstElementChild?.shadowRoot || app;
-        const canvas = root.querySelector("canvas");
-        if (!canvas) return failed("CANVAS");
+        return root.querySelector("canvas");
+      };
+      let watched;
+      const watchCanvas = canvas => {
+        if (!canvas || canvas === watched) return;
+        watched = canvas;
         canvas.addEventListener("webglcontextlost", event => {
           if (!canvas.isConnected) return;
           if (!event.isTrusted) return failed("WEBGL-LOST");
           event.preventDefault();
           recover();
         }, { once: true });
+      };
+      new MutationObserver(() => watchCanvas(primaryCanvas())).observe(app, { childList: true });
+
+      window.addEventListener("tripventory-startup-finished", () => {
+        clearTimeout(deadline);
+        window.removeEventListener("tripventory-startup-failed", onFailure);
+        window.removeEventListener("error", onError, true);
+        window.removeEventListener("unhandledrejection", onRejection);
+        const canvas = primaryCanvas();
+        if (!canvas) return failed("CANVAS");
+        watchCanvas(canvas);
         const gl = canvas.getContext("webgl2");
         if (!gl) return failed("WEBGL2");
         if (gl.isContextLost()) return recover();
