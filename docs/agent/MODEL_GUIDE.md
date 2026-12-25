@@ -288,6 +288,7 @@ search with that subject's slug words, and need not read the repository. Other p
 concrete permitted catalogue paths, never a repository-wide glob. Failure categories distinguish provider
 transport, timeouts, permission denial, source access, missing entries and insufficient evidence without
 printing provider logs. No permission, provider or evidence gate is relaxed.
+For known public research URLs use `scripts/research-source.py` with bounded --find terms, including PDF licences. Its local exact-URL cache is separate from the preclaim proof; failed sources remain unknown.
 A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
 unclaimed; no inference of capability from a model name. A transient transport failure gets at most one
 retry; other failures do not. The Mac launcher caches the exact scope, config revision and model/effort

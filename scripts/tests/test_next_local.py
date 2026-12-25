@@ -121,6 +121,22 @@ class LocalLauncherTest(unittest.TestCase):
         resumed = self.launch("/next", "med")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
 
+    def test_preclaim_local_lock_selects_another_ticket_without_model_probe(self):
+        lock = self.coord / "owner-TV-27.lock"
+        lock.touch()
+        holder = subprocess.Popen(
+            ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+             "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("/next", "med", FALLBACK_TICKET="1")
+            self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
+            self.assertNotIn("claim TV-27", self.events())
+            self.assertEqual(1, self.events().count("claim TV-28"))
+        finally:
+            holder.communicate("\n", timeout=5)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -136,6 +152,7 @@ class LocalLauncherTest(unittest.TestCase):
         self.git("remote", "add", "origin", "https://github.com/mkordas/tripventory.git")
         self.write(".agents/skills/next/SKILL.md", "# Fixture\n")
         self.write("scripts/next-workflow.sh", LAUNCHER.with_name("next-workflow.sh").read_text())
+        self.write("scripts/preflight-push.sh", "# Current helper fixture\n")
         self.write("scripts/next-packet.py",
                    "import os,sys\n"
                    "if sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
@@ -148,7 +165,7 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
-                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1':\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
@@ -358,7 +375,7 @@ esac
         self.assertIn("do not request tool permission escalation", model)
         self.assertNotIn("stopping on uncertainty or unresolved decisions", model)
         self.assertIn("preflight.sh --summary-only --ci-only", model)
-        self.assertIn("git push origin HEAD:refs/heads/tv-27-example", model)
+        self.assertIn("bash scripts/preflight-push.sh tv-27-example", model)
         self.assertIn("--ask-for-approval never", model)
         self.assertIn('default_permissions="tripventory-local"', model)
         self.assertNotIn("--add-dir", model)
@@ -468,7 +485,7 @@ esac
         (self.root.parent / "helium-research.enabled").write_text("exa\n")
         for path in (".opencode/agents/tripventory-research.md",
                      ".opencode/agents/tripventory-research-probe.md",
-                     ".opencode/opencode.jsonc", "scripts/research-preflight.py"):
+                     ".opencode/opencode.jsonc", "scripts/research-preflight.py", "scripts/research-source.py"):
             self.write(path, (LAUNCHER.parents[1] / path).read_text())
             self.git("add", path)
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "research fixture")
