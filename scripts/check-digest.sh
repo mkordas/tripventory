@@ -55,6 +55,7 @@ TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS= bash "$root/scripts/test-backlog-it
 bash "$root/scripts/test-check-changed.sh"
 bash "$root/scripts/test-wait-ci.sh"
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_coordinate_research.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py

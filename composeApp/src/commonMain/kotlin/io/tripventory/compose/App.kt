@@ -257,10 +257,29 @@ fun App(
         // Only a known interrupted/confirmed remote erasure may claim an account was deleted.
         accountCleanupKnownErasure = accountCleanupWarning
     }
+    // One device export/store owner survives all route and sign-in branches.
+    val motionApi = rememberUpdatedState(activeTravelDataApi)
+    val motionExportController = remember(scope) {
+        io.tripventory.compose.motion.export.WrappedMotionExportController(
+            scope,
+            io.tripventory.compose.motion.export.WrappedMotionExportEnvironment(
+                bridge = platformMotionExportBridge(),
+                authority = io.tripventory.compose.motion.export.TravelDataMotionExportAuthority { motionApi.value },
+                purgeJournal = io.tripventory.compose.motion.export.SettingsMotionArtifactPurgeJournal(preferences),
+            ),
+        )
+    }
+    DisposableEffect(motionExportController) { onDispose { motionExportController.close() } }
     LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
         val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
         funnelTelemetry.resetForAccountBoundary()
-        runCatching { cleanUpErasedAccount(account, { reportAccountCleanup(account, it) }) { googleAuthProvider?.signOut() } }
+        runCatching {
+            cleanUpErasedAccount(
+                account,
+                { reportAccountCleanup(account, it) },
+                eraseMotion = { motionExportController.eraseAccount(account) },
+            ) { googleAuthProvider?.signOut() }
+        }
     }
 
     DisposableEffect(googleAuthProvider, funnelTelemetry) {
@@ -296,6 +315,11 @@ fun App(
         googleAccount = restore.getOrNull()
         googleAuthError = restore.exceptionOrNull()?.let { latestStrings.text(UiText.AUTH_FAILED) }
         googleAuthRestoring = false
+    }
+    val motionAccount = if (googleAuthProvider != null) googleAccount?.subject
+        else previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    LaunchedEffect(motionExportController, motionAccount, googleAuthRestoring, accountCleanupWarning) {
+        if (!googleAuthRestoring && !accountCleanupWarning) motionExportController.syncAccount(motionAccount)
     }
     if (accountCleanupWarning && googleAuthProvider == null) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -622,6 +646,7 @@ fun App(
     CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit) {
     AppRouteHost(
         accountNamespace = accountNamespace,
+        motionExportController = motionExportController,
         activeAircraftTypeApi = activeAircraftTypeApi,
         activeAirportDirectoryApi = activeAirportDirectoryApi,
         activeFlightApi = activeFlightApi,

@@ -25,6 +25,8 @@ internal data class MotionArtifact(
 
 /** One exclusive, app-private device store. Only the lifecycle may grant readers access. */
 internal interface MotionArtifactStore {
+    /** Release the exclusive device-store lease; committed artifacts retain their normal expiry. */
+    fun close() {}
     /** Remove interrupted writes and any unpublished or retired files from earlier runs. */
     fun recover()
     fun list(): List<MotionArtifact>

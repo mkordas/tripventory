@@ -87,6 +87,7 @@ import kotlinx.coroutines.CoroutineScope
 @Composable
 internal fun AppRouteHost(
     accountNamespace: String,
+    motionExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     activeAircraftTypeApi: AircraftTypeApi,
     activeAirportDirectoryApi: AirportDirectoryApi,
     activeFlightApi: FlightApi,
@@ -315,8 +316,11 @@ internal fun AppRouteHost(
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
                             funnelTelemetry.resetForAccountBoundary()
-                            googleAuthProvider.signOut()
-                            googleAccount = null
+                            try {
+                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                            } finally {
+                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                            }
                         }
                     } else null,
                     refreshOfflineQueue = { controller.refreshPendingMutations() },
@@ -339,7 +343,10 @@ internal fun AppRouteHost(
                         funnelTelemetry.resetForAccountBoundary()
                         // Remote erasure has succeeded. Attempt each local cleanup even
                         // if another fails; never leave the old authenticated session active.
-                        io.tripventory.compose.settings.cleanUpErasedAccount(accountNamespace, onAccountCleanup, readCache, offlineOutbox) {
+                        io.tripventory.compose.settings.cleanUpErasedAccount(
+                            accountNamespace, onAccountCleanup, readCache, offlineOutbox,
+                            eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
+                        ) {
                             navigate(AppRoute.Overview)
                             if (googleAuthProvider != null) {
                                 try {
@@ -488,9 +495,13 @@ internal fun AppRouteHost(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
+                                        funnelTelemetry.resetForAccountBoundary()
                                         scope.launch {
-                                            googleAuthProvider.signOut()
-                                            googleAccount = null
+                                            try {
+                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                            } finally {
+                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                            }
                                         }
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
                                 }
@@ -890,6 +901,7 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
+                            exportController = motionExportController,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)

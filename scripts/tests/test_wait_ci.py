@@ -48,6 +48,85 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_head_resolution_and_narrow_retry(self):
+        with patch.object(ci.subprocess, "check_output", return_value=HEAD + "\n") as git:
+            self.assertEqual(HEAD, ci.head_sha("HEAD"))
+        git.assert_called_once_with(["git", "rev-parse", "--verify", "HEAD^{commit}"],
+                                    cwd=ROOT, text=True, timeout=10)
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        first = [pages(run(conclusion="failure"), *green()[1:])]
+        for result in ("success", "failure"):
+            last = [pages(run(conclusion=result, run_attempt=2), *green()[1:])]
+            with self.subTest(result=result), patch.object(ci, "get_pr", return_value=PR), \
+                 patch.object(ci, "live_head", return_value=HEAD), \
+                 patch.object(ci, "gh", side_effect=[first, first, first, last]), \
+                 patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}), \
+                 patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+                 patch.object(ci, "show") as show:
+                self.assertEqual(0 if result == "success" else 1, ci.wait("mkordas/tripventory", opts))
+                rerun.assert_called_once()
+                self.assertIn("repos/mkordas/tripventory/actions/jobs/77/rerun", rerun.call_args.args[0])
+                self.assertEqual(2, sleep.call_count)
+                self.assertIn("Retried query-budget job 77 once", " ".join(show.call_args.args[1]))
+
+    def test_fail_fast_classifies_before_waiting_for_other_workflow(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", return_value=pending), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: None}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(1, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            sleep.assert_not_called()
+            rerun.assert_not_called()
+
+    def test_classified_retry_waits_for_peer_and_reuses_evidence(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        terminal = [pages(failed, *green()[1:])]
+        successful = [pages(run(run_attempt=2), *green()[1:])]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", side_effect=[pending, pending, terminal, terminal, successful]), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            rerun.assert_called_once()
+            self.assertEqual(3, sleep.call_count)
+
+    def test_retry_rejects_branch_move_during_diagnosis(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        first = [pages(run(conclusion="failure"), *green()[1:])]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", side_effect=[HEAD, "d" * 40]), \
+             patch.object(ci, "gh", return_value=first), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}), \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci, "show"):
+            self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
+            rerun.assert_not_called()
+
     def test_publication_probe_is_read_only_and_exact_head(self):
         for status, expected_status, extra, rc in (
             ("ready", "ready", {"views": [{"id": "test"}]}, 0),
@@ -126,7 +205,8 @@ class WaitCiTest(unittest.TestCase):
         output = "  " + json.dumps(replies[0], indent=2) + json.dumps(replies[1]) + "\n"
         with patch.object(ci.subprocess, "check_output", return_value=output) as gh:
             self.assertEqual(replies, ci.gh("example", paginate=True))
-        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30)
+        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30,
+                                   stderr=subprocess.PIPE)
 
     def test_paginated_gh_rejects_empty_or_truncated_evidence(self):
         for output in ("   ", json.dumps(pages(*green())) + "{"):

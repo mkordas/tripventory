@@ -87,4 +87,29 @@ class AccountCleanupGuardTest {
         assertEquals(1, other.pending().size)
         assertFalse(AccountCleanupGuard(settings).blocked())
     }
+    @Test
+    fun failedMotionPurgeKeepsBlockerButStillSignsOutAndCanRetry() = runTest {
+        val account = "account-a"
+        val readCache = OfflineReadCache(settings, account)
+        val outbox = OfflineOutbox(settings, account)
+        var signedOut = 0
+        AutoVisitRuntime.settingsOverride = settings
+        try {
+            assertFailsWith<IllegalStateException> {
+                cleanUpErasedAccount(
+                    account, ::report, readCache, outbox,
+                    eraseMotion = { error("synthetic artifact purge failure") },
+                ) { signedOut++ }
+            }
+            assertEquals(1, signedOut)
+            assertTrue(AccountCleanupGuard(settings).blocked())
+            assertEquals(account, AccountCleanupGuard(settings).erasedAccount())
+            cleanUpErasedAccount(account, ::report, readCache, outbox, eraseMotion = {}) { signedOut++ }
+            assertEquals(2, signedOut)
+            assertFalse(AccountCleanupGuard(settings).blocked())
+        } finally {
+            AutoVisitRuntime.settingsOverride = null
+        }
+    }
+
 }

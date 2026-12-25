@@ -177,8 +177,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun assertReturnedToFlights() {
         assertThat(page).hasURL("$webBaseUrl/#/flights")
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         revealBelow(page.locator("#personal-records"))
         assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
     }
@@ -221,10 +220,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val editor = page.locator("#close-flight-editor, #origin-airport-field")
         assertThat(editor).hasCount(0)
         if (keyboardTools) {
+            page.waitForReadyFlightHistory()
             tabAndEnter("flight-airport-tools")
             assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
         } else {
-            page.locator("#flight-airport-tools").clickComposeInMainList()
+            page.openAirportTools()
         }
         assertThat(editor).hasCount(0)
         val records = page.locator("#personal-records")
@@ -270,7 +270,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
         // The loading shell moves the tools above the search field when the seeded flight arrives.
         page.locator("[id^='flight-item-']").first().waitFor()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
@@ -1727,7 +1727,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickCompose()
+        page.openAirportTools()
         page.locator("#flight-history-header").waitFor()
         page.fillCompose("Search airports", "EPKK")
 
@@ -1782,11 +1782,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
     private fun openEnplanementEstimate() {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        val flightTotal = page.locator("#flight-history-total")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(flightTotal).isVisible()
-        // The phone's history layout moves this link during its first composition.
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         val search = page.locator("#airport-search")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isVisible()
         // On the phone this field sits below the long Flights list. Frame the
@@ -1839,7 +1835,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             page.setViewportSize(390, 844)
             page.navigate("$webBaseUrl/#/flights")
-            page.locator("#flight-airport-tools").clickComposeInMainList()
+            page.openAirportTools()
             val unvisited = page.locator("#unvisited-airports")
             assertThat(unvisited).isVisible()
             page.fillCompose("Search airports", "EPKK")
@@ -1912,7 +1908,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         assertThat(page.locator("#flight-history-total")).isVisible()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         page.locator("#airport-search").scrollComposeInMainList()
         val directory = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
@@ -2003,7 +1999,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The freshly loaded history can move Airport Tools while the Flights shell settles.
         page.locator("#flight-history-header").waitFor()
         assertThat(page.locator("#flight-history-total")).isVisible()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         val search = page.locator("#airport-search")
         assertThat(search).isVisible()
         search.scrollComposeInMainList()
@@ -2069,7 +2065,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#flight-history-total")
         ).hasText("4 flights")
         page.locator("[id^='flight-item-']").first().waitFor()
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
         val searchField = page.locator("#airport-search")
         revealBelow(searchField, frame = false)
