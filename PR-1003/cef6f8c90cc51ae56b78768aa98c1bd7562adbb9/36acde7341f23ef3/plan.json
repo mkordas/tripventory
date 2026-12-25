@@ -1,0 +1,41 @@
+{
+  "pr": 1003,
+  "head": "cef6f8c90cc51ae56b78768aa98c1bd7562adbb9",
+  "revision": "cef6f8c90cc51ae56b78768aa98c1bd7562adbb9",
+  "spec": "auto",
+  "views": [
+    "atlas-header-wide-dark",
+    "atlas-header-phone-dark",
+    "worldmark-card-wide-dark",
+    "worldmark-airports-phone-dark",
+    "worldmark-card-phone-dark",
+    "worldmark-airport-detail-phone-dark",
+    "worldmark-country-detail-phone-dark",
+    "worldmark-sight-detail-phone-dark",
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "dark-only-overview-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/wrapped/WrappedInputLoader.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/wrapped/WrappedMoreLoader.kt",
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "atlas-header-wide-dark": "desktop",
+    "atlas-header-phone-dark": "mobile",
+    "worldmark-card-wide-dark": "desktop",
+    "worldmark-airports-phone-dark": "mobile",
+    "worldmark-card-phone-dark": "mobile",
+    "worldmark-airport-detail-phone-dark": "mobile",
+    "worldmark-country-detail-phone-dark": "mobile",
+    "worldmark-sight-detail-phone-dark": "mobile",
+    "dark-only-overview-wide": "desktop"
+  },
+  "key": "36acde7341f23ef3"
+}
