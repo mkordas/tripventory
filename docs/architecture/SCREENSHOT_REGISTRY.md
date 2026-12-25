@@ -24,7 +24,7 @@ python3 -m unittest discover -s scripts/tests -p test_pr_screenshots.py
 
 The local `field` command has no changed-path list, so it cannot validate an `auto` selection's count or coverage. For `auto`, check the PR's published view manifest and its coverage warning for the exact revision.
 
-Choose groups by feature and add path rules for relevant changes. Unmapped UI paths still produce an incomplete coverage warning. If inline previews would exceed the GitHub comment size budget, the publisher links to all originals at the evidence commit and keeps the full manifest for reviewers.
+Choose groups by feature and add path rules for relevant changes. Unmapped UI paths still produce an incomplete coverage warning. If inline previews would exceed the GitHub comment size budget, the publisher links to all originals at the evidence commit and keeps all view entries in the manifest. For long selectors the manifest stores `spec_sha256` instead of repeating `spec`. Verify it against the SHA-256 of the normalized selector encoded as UTF-8.
 
 ## CI throughput and screenshot runner capacity
 
