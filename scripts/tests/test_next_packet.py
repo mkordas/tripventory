@@ -16,6 +16,12 @@ packet = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(packet)
 
 
+
+def isolated_tripventory_env():
+    """Prevent the parent launcher policy from contaminating synthetic fixtures."""
+    return {key: value for key, value in os.environ.items()
+            if not key.startswith("TRIPVENTORY_")}
+
 class PacketTest(unittest.TestCase):
     def test_selects_pinned_section_only_and_emits_existing_file_hint(self):
         with tempfile.TemporaryDirectory() as td:
@@ -74,7 +80,7 @@ class PacketTest(unittest.TestCase):
                 "### TV-98766 - Mechanical edits\n**PLANNED** · Low · S · P1 · Depends: none\n"
                 "- **Run:** mech · Why: pinned changes.\n", encoding="utf-8"
             )
-            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
                        BACKLOG_FILE=str(fixture), STATUS_DIR=td,
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"))
             for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_FIXED_EFFORT", "TRIPVENTORY_CLAIM_MODEL",
@@ -123,7 +129,7 @@ class PacketTest(unittest.TestCase):
                 "### TV-98767 - Design proposal\n**PLANNED** · High · S · P2 · Depends: none\n"
                 "- **Run:** design · Why: visual design.\n", encoding="utf-8"
             )
-            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
                        BACKLOG_FILE=str(fixture), STATUS_DIR=td,
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"),
                        TRIPVENTORY_MODELS="gemini-4-neon", TRIPVENTORY_CAPS="web,vision,render,docker",
@@ -163,7 +169,7 @@ class PacketTest(unittest.TestCase):
                 "### TV-98768 - Visual check\n**PLANNED** · Low · S · P1 · Depends: none\n"
                 "- **Run:** ui-lite · Why: screenshot acceptance.\n", encoding="utf-8"
             )
-            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
                        BACKLOG_FILE=str(fixture), STATUS_DIR=td,
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"))
             for key in ("TRIPVENTORY_MODELS", "TRIPVENTORY_CAPS", "TRIPVENTORY_FIXED_EFFORT",
@@ -237,7 +243,7 @@ class PacketTest(unittest.TestCase):
                 "### TV-98765 - Code\n**PLANNED** · Med · S · P0 · Depends: none\n"
                 "- **Run:** code · Why: pinned changes.\n", encoding="utf-8"
             )
-            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
                        BACKLOG_FILE=str(fixture), STATUS_DIR=td,
                        MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"),
                        TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_CAPS="none",
@@ -263,8 +269,16 @@ class PacketTest(unittest.TestCase):
             self.assertEqual(4, run(claim, TRIPVENTORY_CLAIM_REASONING_EFFORT="low").returncode)
             self.assertEqual(0, run(claim, TRIPVENTORY_CLAIM_REASONING_EFFORT="medium").returncode)
             # No compatible slot means no candidate and hence no effort prompt.
-            no_slot = run(plan, TRIPVENTORY_MODELS="gpt-6.3-astra",
-                          TRIPVENTORY_CLAIM_MODEL="gpt-6.3-astra")
+            astra = dict(TRIPVENTORY_MODELS="gpt-6.3-astra",
+                         TRIPVENTORY_CLAIM_MODEL="gpt-6.3-astra")
+            for effort in ("low", "medium"):
+                candidate = run(plan, **astra, TRIPVENTORY_FIXED_EFFORT=effort)
+                self.assertEqual(0, candidate.returncode, candidate.stderr)
+                self.assertTrue(candidate.stdout.startswith("### TV-98765 -"))
+                self.assertNotIn("PLAN_ONLY", candidate.stderr)
+            # A different Astra version has no fresh code slot.
+            no_slot = run(plan, TRIPVENTORY_MODELS="gpt-6.2-astra",
+                          TRIPVENTORY_CLAIM_MODEL="gpt-6.2-astra")
             self.assertEqual(1, no_slot.returncode)
             self.assertNotIn("PLAN_ONLY", no_slot.stderr)
 
@@ -277,7 +291,7 @@ class PacketTest(unittest.TestCase):
             )
             run = subprocess.run(["python3", str(SCRIPTS / "next-packet.py"), "--ticket", "TV-98765"],
                                  capture_output=True, text=True, timeout=30, env=dict(
-                                     os.environ, SKIP_GH="1", BACKLOG_FILE=str(fixture), STATUS_DIR=td))
+                                     isolated_tripventory_env(), SKIP_GH="1", BACKLOG_FILE=str(fixture), STATUS_DIR=td))
         self.assertEqual(0, run.returncode, run.stdout + run.stderr)
         self.assertIn("### TV-98765", run.stdout)
         self.assertIn("- **Accept:** kept", run.stdout)
@@ -318,7 +332,7 @@ class PortableWorkflowTest(unittest.TestCase):
                 "test \"$GH_HOST\" = github.com && test \"$GH_REPO\" = github.com/mkordas/tripventory || exit 99\n"
                 "test -z \"${OPEN_PRS_TEXT+x}\" && test -z \"${SKIP_GH+x}\" || exit 98\n"
                 "printf '### TV-123 - Example\\n'\n", encoding="utf-8")
-            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+            env = dict(isolated_tripventory_env(), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                        TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_CAPS="none",
                        GH_HOST="evil.example", GH_REPO="evil.example/fake/repo")
             for key in ("OPEN_PRS_TEXT", "SKIP_GH", "TRIPVENTORY_FIXED_EFFORT",
@@ -400,7 +414,7 @@ class PortableWorkflowTest(unittest.TestCase):
             scripts = root / "scripts"
             scripts.mkdir()
             shutil.copyfile(SCRIPTS / "next-packet.py", scripts / "next-packet.py")
-            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            env = dict(isolated_tripventory_env(), GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
             def git(*args):
                 return subprocess.run(["git", "-C", td, *args], env=env, capture_output=True,
                                       text=True, check=True).stdout
@@ -431,7 +445,7 @@ class PortableWorkflowTest(unittest.TestCase):
                 "printf 'FIXTURE_SECRET\\n'\n"
                 "exit 128\n", encoding="utf-8")
             fake.chmod(0o755)
-            env = dict(os.environ, PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"])
+            env = dict(isolated_tripventory_env(), PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"])
             result = subprocess.run(
                 ["python3", str(SCRIPTS / "next-packet.py"), "--safe-claim-transport",
                  "-c", "maintenance.auto=false", "fetch", "-q", "origin", "main"],
@@ -452,7 +466,7 @@ class PortableWorkflowTest(unittest.TestCase):
                 path = fixture_bin / name
                 path.write_text(script, encoding="utf-8")
                 path.chmod(0o755)
-            env = dict(os.environ, PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"], SKIP_GH="0")
+            env = dict(isolated_tripventory_env(), PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"], SKIP_GH="0")
             env.pop("OPEN_PRS_TEXT", None)
             result = subprocess.run(["bash", str(SCRIPTS / "backlog-item.sh"), "--next", "med"],
                                     env=env, capture_output=True, text=True, timeout=10)
@@ -493,7 +507,7 @@ class ClaudeRuntimeTest(unittest.TestCase):
     def test_effort_comes_from_runtime_not_settings_or_recommendation(self):
         for effort in (None, "medium", "high", "auto", "invalid"):
             with self.subTest(effort=effort):
-                env = dict(os.environ, ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5",
+                env = dict(isolated_tripventory_env(), ANTHROPIC_DEFAULT_HAIKU_MODEL="claude-haiku-5-5",
                            TRIPVENTORY_FIXED_EFFORT="max")
                 env.pop("CLAUDE_EFFORT", None)
                 if effort is not None:
