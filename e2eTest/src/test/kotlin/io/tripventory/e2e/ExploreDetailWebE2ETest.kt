@@ -1291,13 +1291,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         context.waitFor()
         assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
         // Rarity provenance is still accessible, but must not clutter the default card.
+        // The centered header shifts when live sharing becomes available.
         assertEquals(0, page.locator("#entity-because").count())
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor()
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         // Both country sides can be ticked; confirming stays disabled until at least one is.
         val sides = page.locator("[id^='checkin-side-']")

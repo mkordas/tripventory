@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
@@ -34,26 +35,49 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.AchievementsDto
-import io.tripventory.shared.domain.wrapped.AtlasRing
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.AtlasRings
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
+import kotlinx.serialization.builtins.ListSerializer
+
+@Composable
+internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            LocalUiStrings.current.text(UiText.APP_TAGLINE),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold
+        )
+        worldmark()
+    }
+}
 
 /**
  * The small Worldmark on the Overview (TV-351). Local history renders immediately, independently of network refreshes.
- * It shows nothing when no travel evidence is available and opens the Studio on the Worldmark template when tapped.
+ * It shows nothing when no travel evidence is available and opens the ring detail card when tapped.
  */
 @Composable
 internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
-    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?, localRevision: Int = 0, showLabel: Boolean = false, onOpen: () -> Unit
+    aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?,
+    cataloguePending: Boolean, hasVisits: Boolean, localRevision: Int = 0, showLabel: Boolean = false,
+    worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit
 ) {
     val strings = LocalUiStrings.current
-    var rings by remember(accountNamespace) { mutableStateOf<List<AtlasRing>>(emptyList()) }
+    var snapshot by remember(accountNamespace, readCache) { mutableStateOf<WorldmarkSnapshot?>(null) }
+    var labels by remember(accountNamespace, readCache) { mutableStateOf(emptyMap<String, String>()) }
     var achievements by remember(accountNamespace, readCache) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
     }
@@ -65,16 +89,40 @@ internal fun OverviewWorldmark(
             readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = strings.language.code))
             achievements = dto
         }
-        refreshWrappedAircraftTiers(readCache, aircraftTypeApi)
+        refreshWrappedAircraftTiers(readCache, aircraftTypeApi) { labels = it }
         catalogueRevision++
     }
-    LaunchedEffect(accountNamespace, readCache, airportCatalogue, achievements, localRevision, catalogueRevision) {
+    LaunchedEffect(accountNamespace, readCache, airportCatalogue, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey) {
         val found = cancellableRunCatching {
-            AtlasRings.of(loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmarkOnly = true))
+            val places = WorldmarkPlaces()
+            val input = loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmark = places)
+            WorldmarkSnapshot(input, places)
         }.getOrNull()
-        if (found != null) rings = if (AtlasRings.hasAnything(found)) found else emptyList()
+        if (found != null) snapshot = found
     }
-    if (rings.isEmpty()) return
+    var showCard by remember(accountNamespace) { mutableStateOf(worldmark.position != null) }
+    // A ground visit may be the only evidence for showing the emblem, even before History is opened.
+    if (showCard || hasVisits) {
+        LaunchedEffect(accountNamespace, readCache, api, refreshKey) {
+            val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
+            val key = OfflineReadCache.KEY_VISIT_TIMELINE
+            if (readCache.load(key, serializer) == null) {
+                cancellableRunCatching { api.listVisitTimeline() }.onSuccess { entries ->
+                    if (readCache.load(key, serializer) == null) {
+                        readCache.save(key, serializer, entries)
+                        catalogueRevision++
+                    }
+                }
+            }
+        }
+    }
+    val current = snapshot ?: return
+    val rings = current.rings
+    if (!AtlasRings.hasAnything(rings)) return
+    if (showCard) WorldmarkCard(current, labels, worldmark, navigate) {
+        worldmark.clear()
+        showCard = false
+    }
     val title = strings.text(UiTextWrapped.WORLDMARK_OPEN)
     val focus = LocalFocusManager.current
     val labeled = showLabel && LocalDensity.current.fontScale <= 1.3f
@@ -83,7 +131,7 @@ internal fun OverviewWorldmark(
             .clickable(
                 role = Role.Button,
                 onClickLabel = strings.text(UiTextWrapped.WORLDMARK_OPEN_HINT),
-                onClick = { focus.clearFocus(force = true); onOpen() }
+                onClick = { focus.clearFocus(force = true); showCard = true }
             )
             .semantics {
                 contentDescription = (listOf(title) + rings.map { worldmarkRingDescription(it, strings) }).joinToString(". ")
