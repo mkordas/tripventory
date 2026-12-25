@@ -42,8 +42,9 @@ internal fun routeMarks(
         if (briefing.crossesEquator.state == "KNOWN" && briefing.crossesEquator.value == true) add("equator")
         if (briefing.crossesDateLine.state == "KNOWN" && briefing.crossesDateLine.value == true) add("dateline")
     } else if (unique && from != null && to != null) {
-        if (from.latitude * to.latitude < 0) add("equator")
-        if (abs(from.longitude - to.longitude) > 180 && max(abs(from.longitude), abs(to.longitude)) < 180) add("dateline")
+        // Match the endpoint rules used by FlightPotentialService before landing.
+        if (from.latitude * to.latitude <= 0) add("equator")
+        if (abs(from.longitude - to.longitude) > 180) add("dateline")
     }
     if (unique && from != null && to != null) {
         if (from.longitude * to.longitude < 0 && abs(from.longitude - to.longitude) < 180) add("meridian")

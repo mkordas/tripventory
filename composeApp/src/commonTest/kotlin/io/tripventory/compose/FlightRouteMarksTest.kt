@@ -24,6 +24,15 @@ class FlightRouteMarksTest {
     }
 
     @Test
+    fun crossingsIncludeBoundaryAirportsAsInThePlannedBriefing() {
+        val boundary = GeoCoordinate(0.0, 180.0)
+        val nearby = GeoCoordinate(2.0, -170.0)
+        for ((a, b) in listOf(boundary to nearby, nearby to boundary)) {
+            assertEquals(listOf("equator", "dateline"), routeMarks(a, b, null, null, null))
+        }
+    }
+
+    @Test
     fun onlyApplicableBadgesAreIncluded() {
         assertTrue(routeMarks(null, null, null, null, null).isEmpty())
         assertEquals(listOf("hop", "low", "night"), routeMarks(null, null, 249.9, -1, 23))
