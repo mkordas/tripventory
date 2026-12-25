@@ -474,6 +474,34 @@ fi
 grep -Fq 'No ready unclaimed tickets for med.' "$tmp/blocked"
 [[ -z "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --wave med)" ]]
 
+# Optional P2 development is dispatchable, but does not displace higher-priority
+# eligible work. Even the direct claim path must respect real dependencies.
+cat >"$BACKLOG_FILE" <<'EOT'
+<!-- active-sprint-next: TV-991 -->
+### TV-991 - Sprint work
+**PLANNED** · Med · S · P1 · Depends: none · Lanes: feature/sprint
+- **Run:** code · Why: fixture.
+
+### TV-990 - Higher priority outside sprint
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: feature/high
+- **Run:** code · Why: fixture.
+
+### TV-993 - Optional development
+**PLANNED** · Med · S · P2 · Depends: none · Lanes: feature/optional
+- **Run:** code · Why: fixture.
+
+### TV-994 - Optional work with real dependency
+**PLANNED** · Med · S · P2 · Depends: TV-993 · Lanes: feature/dependent
+- **Run:** code · Why: fixture.
+EOT
+[[ "$(dispatch --next med)" == *TV-991* ]]
+[[ "$(OPEN_PRS_TEXT='#42 example (TV-991)' dispatch --next med)" == *TV-990* ]]
+[[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-990)' dispatch --next med)" == *TV-993* ]]
+dispatch --claimable TV-993
+if dispatch --claimable TV-994; then
+    echo 'Optional ticket bypassed its dependency'; exit 1
+fi
+
 # Sprint capacity wins even when two narrower non-sprint tickets could yield a larger wave.
 cat >"$BACKLOG_FILE" <<'EOT'
 <!-- active-sprint-next: TV-995 -->
