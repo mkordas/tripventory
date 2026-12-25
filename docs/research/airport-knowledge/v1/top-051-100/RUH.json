@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b4337896-485b-3518-afb9-9b0dd70b39c6",
+  "iata": "RUH",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    },
+    {
+      "id": "t5",
+      "name": "Terminal 5 (Domestic)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ruh-wifi",
+      "airportId": "b4337896-485b-3518-afb9-9b0dd70b39c6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ruh-rail",
+      "airportId": "b4337896-485b-3518-afb9-9b0dd70b39c6",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ruh-lounge",
+      "airportId": "b4337896-485b-3518-afb9-9b0dd70b39c6",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ruh-wifi",
+      "placeId": "p-ruh-wifi",
+      "category": "WIFI",
+      "operator": "Riyadh Airports Company (KKIA)",
+      "instructionKey": "ruh.wifi.v1"
+    },
+    {
+      "id": "svc-ruh-lounge",
+      "placeId": "p-ruh-lounge",
+      "category": "LOUNGE",
+      "operator": "Riyadh Airports Company (KKIA)",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "ruh.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ruh-city-rail",
+      "origin": "p-ruh-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ruh.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ruh-1",
+      "url": "https://www.kkia.sa/en/faqs/services",
+      "publisher": "Riyadh Airports Company (KKIA)",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ruh-2",
+      "url": "https://www.kkia.sa/en/parking-and-transport/metro",
+      "publisher": "Riyadh Airports Company (KKIA)",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-ruh-3",
+      "url": "https://www.kkia.sa/en/services/hayyak-lounge",
+      "publisher": "Riyadh Airports Company (KKIA)",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ruh-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ruh-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ruh-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-ruh-2"
+      ]
+    },
+    {
+      "subjectId": "svc-ruh-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-ruh-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ruh.wifi.v1": "Free Wi-Fi is available in passenger areas at RUH.",
+    "ruh.rail.city": "Direct rail or metro link connects RUH to the city rail network.",
+    "ruh.lounge.v1": "Pay-per-use lounge access is available at RUH."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

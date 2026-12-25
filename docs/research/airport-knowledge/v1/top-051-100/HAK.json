@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1",
+  "airportId": "78192400-cc4d-353f-b2d4-e05cc4934272",
+  "iata": "HAK",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hak-rail",
+      "airportId": "78192400-cc4d-353f-b2d4-e05cc4934272",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-hak-t2-rest",
+      "airportId": "78192400-cc4d-353f-b2d4-e05cc4934272",
+      "terminal": "t2",
+      "level": "4F",
+      "gateOrLandmark": "T2 4th floor, east and west sides of departure hall",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hak-t2-rest",
+      "placeId": "p-hak-t2-rest",
+      "category": "SLEEP_AREA",
+      "operator": "Haikou Meilan International Airport",
+      "hours": "21:00-08:00",
+      "instructionKey": "hak.overnight.t2"
+    },
+    {
+      "id": "svc-hak-t2-shower",
+      "placeId": "p-hak-t2-rest",
+      "category": "SHOWER",
+      "operator": "Haikou Meilan International Airport",
+      "instructionKey": "hak.shower.t2"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-hak-city-rail",
+      "origin": "p-hak-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "hak.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 9,
+          "direction": "HAK to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-hak-t2-shower",
+      "serviceId": "svc-hak-t2-shower",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "CNY",
+      "unit": "PER_USE",
+      "conditions": "6 public hot-water showers in T2; bring own toiletries."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-hak-1",
+      "url": "https://www.mlairport.com/mljc/wap/sylcgt/",
+      "publisher": "Haikou Meilan International Airport",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-hak-gov",
+      "url": "https://en.hainan.gov.cn/englishsite/Transportation/202506/e67669918ab34ce7be0ac7ee943ae975.shtml",
+      "publisher": "Haikou Meilan International Airport",
+      "locator": "T2 free overnight stay 21:00-08:00 (4F east/west) & 6 public hot showers",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-hak-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-hak-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hak-t2-rest",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-hak-gov"
+      ]
+    },
+    {
+      "subjectId": "svc-hak-t2-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hak-gov"
+      ]
+    },
+    {
+      "subjectId": "off-hak-t2-shower",
+      "fields": [
+        "priceType",
+        "amount"
+      ],
+      "evidenceIds": [
+        "ev-hak-gov"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hak.rail.city": "Direct rail link connects HAK to the city center (~9 min).",
+    "hak.overnight.t2": "Free overnight rest in T2 Departure Hall 4F east/west (21:00-08:00).",
+    "hak.shower.t2": "Six free public hot-water showers in T2 (bring your own toiletries)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t2"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

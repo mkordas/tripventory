@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1",
+  "airportId": "79c61545-30ec-33bb-b6fb-6c9955a6216c",
+  "iata": "URC",
+  "terminals": [
+    {
+      "id": "north",
+      "name": "North Terminal Area",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-urc-rail",
+      "airportId": "79c61545-30ec-33bb-b6fb-6c9955a6216c",
+      "terminal": "north",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-urc-city-rail",
+      "origin": "p-urc-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "urc.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-urc-1",
+      "url": "https://www.xinjiang.gov.cn/xinjiang/dzdt/202504/23145bd92a6c486bb60b9e93f5208cbb.shtml",
+      "publisher": "Xinjiang Uygur Autonomous Region Government",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-urc-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-urc-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "urc.rail.city": "Direct rail or metro link connects URC to the city rail network."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "north"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

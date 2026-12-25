@@ -40,7 +40,7 @@ import io.tripventory.shared.flight.FlightRoute
 import io.tripventory.shared.flight.FlightRouteMap
 
 /**
- * Offline map of the user's flights as great-circle lines. Completed flights are solid, planned dashed, unconfirmed dotted;
+ * Offline map of the user's flights as estimated routes. Completed flights are solid, planned dashed, unconfirmed dotted;
  * cancelled flights are not drawn. Lines and airport dots only show where flights went: they never mark a country, city or
  * airport as visited.
  */

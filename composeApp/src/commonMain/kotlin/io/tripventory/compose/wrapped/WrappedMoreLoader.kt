@@ -47,11 +47,13 @@ internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): W
  * The parts of the Wrapped input that are not flights, read from what the app already cached on the device (visits, trips, top sights,
  * country progress) and from the achievements response. Anything not cached yet is simply empty, so those cards stay out of the deck.
  */
-internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, worldmarkOnly: Boolean = false): WrappedInput {
+internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, worldmark: WorldmarkPlaces? = null): WrappedInput {
+    val worldmarkOnly = worldmark != null
     val progress = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
     val included = progress?.categoryProgress?.filter { it.included }?.map { it.code }?.toSet().orEmpty()
     val listed = progress?.countries?.filter { it.counts(included) }.orEmpty()
     val countries = listed.filter { it.visited }.map {
+        worldmark?.countries?.add(it)
         WrappedCountry(
             it.name, it.lastVisitedOn, it.mapLatitude, it.mapLongitude, it.annualVisitors, it.population, it.dependentOfIso != null,
             mapKey = it.mapKey, flagAssetKey = it.flagAssetKey, flagEmoji = it.flagEmoji,
@@ -70,6 +72,7 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
             )
         }
     val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
+        if (it.visited) worldmark?.sights?.add(it)
         WrappedSight(it.name, it.countryName, it.rank, it.visited, it.elevationMeters, it.latitude, it.longitude,
             it.rarityTier?.let { tier -> RarityTier.entries.firstOrNull { entry -> entry.name == tier } })
     }

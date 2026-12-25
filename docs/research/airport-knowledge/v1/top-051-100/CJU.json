@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f802c282-2029-34a5-8f2d-a06bcc619c38",
+  "iata": "CJU",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Passenger Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cju-wifi",
+      "airportId": "f802c282-2029-34a5-8f2d-a06bcc619c38",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cju-wifi",
+      "placeId": "p-cju-wifi",
+      "category": "WIFI",
+      "operator": "Jeju Tourism Organization",
+      "instructionKey": "cju.wifi.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cju-1",
+      "url": "https://www.visitjeju.net/en/themtour/view?contentsid=CNTS_200000000012776",
+      "publisher": "Jeju Tourism Organization",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cju-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-cju-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cju.wifi.v1": "Free Wi-Fi is available in passenger areas at CJU."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

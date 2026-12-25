@@ -1,0 +1,361 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+  "iata": "MUC",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "mac",
+      "name": "Munich Airport Center (MAC)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-muc-wifi",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-muc-rail",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "terminal": "mac",
+      "gateOrLandmark": "Munich Airport Center (MAC) S-Bahn station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-muc-shower-mac",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "terminal": "mac",
+      "gateOrLandmark": "Munich Airport Center (MAC) Level 03, public area, barrier-free (key at Service Center)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-muc-shower-t2",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "terminal": "t2",
+      "gateOrLandmark": "Terminal 2 Gates K, L Level 05 behind security check (key at Service Center)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-muc-napcabs-t2",
+      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
+      "terminal": "t2",
+      "gateOrLandmark": "Terminal 2 behind security (napcabsXL near Gates G06 & H33)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-muc-wifi",
+      "placeId": "p-muc-wifi",
+      "category": "WIFI",
+      "operator": "Flughafen München GmbH",
+      "instructionKey": "muc.wifi.v1"
+    },
+    {
+      "id": "svc-muc-shower-mac",
+      "placeId": "p-muc-shower-mac",
+      "category": "SHOWER",
+      "operator": "Flughafen München GmbH",
+      "instructionKey": "muc.shower.mac"
+    },
+    {
+      "id": "svc-muc-shower-t2",
+      "placeId": "p-muc-shower-t2",
+      "category": "SHOWER",
+      "operator": "Flughafen München GmbH",
+      "instructionKey": "muc.shower.t2"
+    },
+    {
+      "id": "svc-muc-napcabs",
+      "placeId": "p-muc-napcabs-t2",
+      "category": "SLEEP_AREA",
+      "operator": "napcabs",
+      "hours": "24/7",
+      "instructionKey": "muc.napcabs"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-muc-city-rail",
+      "origin": "p-muc-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "muc.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 40,
+          "direction": "MUC to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-muc-shower-mac",
+      "serviceId": "svc-muc-shower-mac",
+      "priceType": "FIXED",
+      "amount": "25.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "Includes towels, shower gel, shampoo. Plus EUR 20.00 refundable deposit."
+    },
+    {
+      "id": "off-muc-shower-t2",
+      "serviceId": "svc-muc-shower-t2",
+      "priceType": "FIXED",
+      "amount": "25.00",
+      "currency": "EUR",
+      "unit": "PER_USE",
+      "conditions": "Includes towels, shower gel, shampoo. Plus EUR 20.00 refundable deposit."
+    },
+    {
+      "id": "off-muc-napcabs-night",
+      "serviceId": "svc-muc-napcabs",
+      "priceType": "FIXED",
+      "amount": "12.00",
+      "currency": "EUR",
+      "unit": "PER_HOUR",
+      "conditions": "22:00-06:00 rate; EUR 17.00/h 06:00-22:00; minimum charge EUR 34.00."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-muc-1",
+      "url": "https://www.munich-airport.com/frequently-asked-questions-376207",
+      "publisher": "Flughafen München GmbH",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-muc-2",
+      "url": "https://www.munich-airport.com/public-transport-260822",
+      "publisher": "Flughafen München GmbH",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-muc-3",
+      "url": "https://www.munich-airport.com/shower-787635",
+      "publisher": "Flughafen München GmbH",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-muc-4",
+      "url": "https://www.munich-airport.com/napcabs-napcabsxl-524609",
+      "publisher": "Flughafen München GmbH",
+      "locator": "Official airside sleep area (AIRSIDE_SLEEP_AREA)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-muc-shower",
+      "url": "https://www.munich-airport.com/shower-787635",
+      "publisher": "Flughafen München GmbH",
+      "locator": "Showers in MAC (barrier-free) and Terminal 2; €25 + €20 deposit",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-muc-napcabs",
+      "url": "https://www.munich-airport.com/napcabs-napcabsxl-524609",
+      "publisher": "Flughafen München GmbH",
+      "locator": "napcabs/napcabsXL 24h behind security T2 & public area; €17/h day, €12/h night, min €34",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-muc-sbahn",
+      "url": "https://www.munich-airport.com/public-transport-260822",
+      "publisher": "Flughafen München GmbH",
+      "locator": "S1 & S8 approx 40 min to Hauptbahnhof; S8 24/7",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-muc-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-muc-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-muc-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-muc-2"
+      ]
+    },
+    {
+      "subjectId": "svc-muc-shower-mac",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-muc-shower"
+      ]
+    },
+    {
+      "subjectId": "off-muc-shower-mac",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-muc-shower"
+      ]
+    },
+    {
+      "subjectId": "svc-muc-shower-t2",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-muc-shower"
+      ]
+    },
+    {
+      "subjectId": "off-muc-shower-t2",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-muc-shower"
+      ]
+    },
+    {
+      "subjectId": "svc-muc-napcabs",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-muc-napcabs"
+      ]
+    },
+    {
+      "subjectId": "off-muc-napcabs-night",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-muc-napcabs"
+      ]
+    }
+  ],
+  "copyEn": {
+    "muc.wifi.v1": "Free Wi-Fi is available in passenger areas at MUC.",
+    "muc.rail.city": "Direct rail link connects MUC to the city center (~40 min).",
+    "muc.shower.mac": "Barrier-free showers in Munich Airport Center (MAC), landside; EUR 25 + EUR 20 deposit.",
+    "muc.shower.t2": "Showers in Terminal 2 behind security; key/towels at Service Center; EUR 25 + EUR 20 deposit.",
+    "muc.napcabs": "24/7 napcabs sleep cabins in Terminal 2 (napcabsXL near G06 & H33); EUR 17/h day, EUR 12/h night, min EUR 34."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "mac"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "mac"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "mac"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "mac"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

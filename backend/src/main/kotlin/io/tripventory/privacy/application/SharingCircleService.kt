@@ -98,14 +98,24 @@ class SharingCircleService(
     @Transactional(readOnly = true)
     fun consentedKinds(userId: UUID): Set<LiveConsentKind> = activeConsents(userId).mapTo(mutableSetOf()) { it.kind }
 
+    /** Names of circles whose consent covers the event, using the same real-time and event-time gate as delivery. */
+    @Transactional(readOnly = true)
+    fun consentedCircleNames(userId: UUID, kind: LiveConsentKind, occurredAt: Instant): List<String> {
+        val eligibleIds = eligibleConsents(userId, kind, occurredAt).mapTo(mutableSetOf()) { it.circleId }
+        if (eligibleIds.isEmpty()) return emptyList()
+        return repository.listCircles(userId).filter { it.id in eligibleIds }.map { it.name }
+    }
+
     /** The gate for one moment and one circle: consent is active now and already was when the moment happened. */
     @Transactional(readOnly = true)
     fun mayReachCircle(userId: UUID, circleId: UUID, moment: LiveMomentKind, occurredAt: Instant): Boolean {
-        val kind = consentKindOf(moment)
-        return activeConsents(userId).any {
-            it.circleId == circleId && it.kind == kind && !occurredAt.isBefore(it.grantedAt) && occurredAt.isBefore(it.expiresAt)
-        }
+        return eligibleConsents(userId, consentKindOf(moment), occurredAt).any { it.circleId == circleId }
     }
+
+    private fun eligibleConsents(userId: UUID, kind: LiveConsentKind, occurredAt: Instant): List<CircleConsentRecord> =
+        activeConsents(userId).filter {
+            it.kind == kind && !occurredAt.isBefore(it.grantedAt) && occurredAt.isBefore(it.expiresAt)
+        }
 
     private fun activeConsents(userId: UUID): List<CircleConsentRecord> {
         val now = clock.instant()

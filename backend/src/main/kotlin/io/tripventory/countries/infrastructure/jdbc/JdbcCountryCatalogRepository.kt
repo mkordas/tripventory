@@ -495,5 +495,15 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         )
     }
 
+    override fun findAirportCountryCandidates(airportId: UUID): Pair<UUID?, UUID?> = jdbc.query(
+        """SELECT constituent.constituent_id, airport.country_geo_entity_id
+             FROM airport_detail airport
+             $AIRPORT_CONSTITUENT_LATERAL
+            WHERE airport.geo_entity_id = ?""".trimIndent(),
+        { rs, _ ->
+            rs.getObject("constituent_id", UUID::class.java) to rs.getObject("country_geo_entity_id", UUID::class.java)
+        },
+        airportId,
+    ).firstOrNull() ?: (null to null)
 
 }

@@ -41,9 +41,12 @@ internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
 private val aircraftTierSerializer = MapSerializer(String.serializer(), String.serializer())
 
 /** Preserve the last successful public aircraft catalogue projection on the account's device. */
-internal suspend fun refreshWrappedAircraftTiers(readCache: OfflineReadCache, api: AircraftTypeApi?): Map<String, String>? {
+internal suspend fun refreshWrappedAircraftTiers(
+    readCache: OfflineReadCache, api: AircraftTypeApi?, onLabels: ((Map<String, String>) -> Unit)? = null
+): Map<String, String>? {
     if (api == null) return null
     return io.tripventory.compose.cancellableRunCatching { api.types() }.getOrNull()?.let { types ->
+        onLabels?.invoke(types.associate { it.icao to it.label })
         val tiers = types.mapNotNull { t -> AircraftRarity.of(t.produced, t.classic)?.tier?.let { t.icao to it.name } }.toMap()
         readCache.save(OfflineReadCache.KEY_WRAPPED_AIRCRAFT_TIERS, aircraftTierSerializer, tiers)
         tiers
@@ -53,8 +56,9 @@ internal suspend fun refreshWrappedAircraftTiers(readCache: OfflineReadCache, ap
 /** Builds the Wrapped input from the achievements response and the flights and airports already cached on the device. */
 internal suspend fun loadWrappedInput(
     dto: AchievementsDto, readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, aircraftTypeApi: AircraftTypeApi? = null,
-    worldmarkOnly: Boolean = false
+    worldmark: WorldmarkPlaces? = null
 ): WrappedInput {
+    val worldmarkOnly = worldmark != null
     val airports = catalogue?.all().orEmpty()
     val byIata = if (worldmarkOnly) emptyMap() else airports.associateBy { it.iataCode }
     val ambiguousIata = airports.groupingBy { it.iataCode }.eachCount().filterValues { it > 1 }.keys
@@ -81,13 +85,6 @@ internal suspend fun loadWrappedInput(
             span = if (worldmarkOnly) null else a.journeySpan()
         )
     }
-    val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
-    val wrappedAirports = airports.filter { it.iataCode in flownCodes }.map {
-        WrappedAirport(
-            code = it.iataCode, name = it.name, city = it.cityName, country = it.countryName, latitude = it.latitude, longitude = it.longitude,
-            tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
-        )
-    }
     // The Worldmark uses all recorded airport evidence, independently of date parsing for timed Wrapped cards.
     val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
     val timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
@@ -101,8 +98,29 @@ internal suspend fun loadWrappedInput(
         dateOnly.orEmpty().map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
     val airportCoverage = cachedFlights != null && dateOnly != null &&
         (timeline != null || visits != null) && (airports.isNotEmpty() || (endpoints.isEmpty() && timeline?.all { it.entityType != null } == true))
-    val airportRing = AtlasRings.airportRing(airports, endpoints, groundIds, airportCoverage)
-    val more = loadMoreInput(dto, readCache, worldmarkOnly)
+    val evidence = AtlasRings.airportEvidence(airports, endpoints, groundIds, airportCoverage)
+    val airportRing = evidence.ring
+    val flownCodes = if (worldmarkOnly) emptySet() else flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
+    val members = if (worldmarkOnly) {
+        airports.filter { it.geoEntityId in evidence.ids }.distinctBy { it.geoEntityId }
+    } else airports.filter { it.iataCode in flownCodes }
+    worldmark?.airports?.addAll(members)
+    val wrappedAirports = members.map {
+        WrappedAirport(
+            code = it.iataCode, name = it.name, city = it.cityName, country = it.countryName, latitude = it.latitude, longitude = it.longitude,
+            tier = if (it.isVaulted) null else it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } }, vaulted = it.isVaulted
+        )
+    }
+    // An airport that disappeared from the catalogue can still be named by its explicit visit.
+    val missingAirports = if (worldmarkOnly && members.size < evidence.ids.size) {
+        val missing = evidence.ids - members.map { it.geoEntityId }.toSet()
+        timeline.orEmpty().filter { it.geoEntityId in missing && it.eventType == "VISIT" }
+            .distinctBy { it.geoEntityId }.map {
+                worldmark?.missingAirports?.put(it.geoEntityId, it.placeName)
+                WrappedAirport(code = "", name = it.placeName)
+            }
+    } else emptyList()
+    val more = loadMoreInput(dto, readCache, worldmark)
     val videoHistory = if (worldmarkOnly) null else completedVideoFlightHistory(cachedFlights, dateOnly) { origin, destination ->
         if (origin in ambiguousIata || destination in ambiguousIata) null else {
             val from = byIata[origin]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
@@ -116,7 +134,7 @@ internal suspend fun loadWrappedInput(
         WrappedReadCoverage.UNAVAILABLE
     }
     return more.copy(
-        flights = flights, airports = wrappedAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
+        flights = flights, airports = wrappedAirports + missingAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
         motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage),
         videoFlightCountsByYear = videoHistory?.counts,
         videoFlightDistancesByYear = videoHistory?.distances.orEmpty()

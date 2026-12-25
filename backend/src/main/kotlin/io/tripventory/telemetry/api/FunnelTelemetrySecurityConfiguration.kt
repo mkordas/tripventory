@@ -1,6 +1,7 @@
 package io.tripventory.telemetry.api
 
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
@@ -19,6 +20,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
  * - Leaves all other protected routes and public snapshot routes untouched.
  */
 @Configuration
+@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class FunnelTelemetrySecurityConfiguration(
     @Value("\${tripventory.web.allowed-origins:}") private val allowedOriginsProperty: String,
 ) {

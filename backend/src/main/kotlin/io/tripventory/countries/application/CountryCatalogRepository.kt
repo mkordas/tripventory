@@ -15,6 +15,8 @@ interface CountryCatalogRepository {
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
+    /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */
+    fun findAirportCountryCandidates(airportId: UUID): Pair<UUID?, UUID?> = null to null
     /** Category codes and visitor estimate of the given country entities only, by ID (`O(touched)`, no user read). */
     fun findCountryMembers(ids: Set<UUID>): List<CountryMemberFact>
     fun findCategoryDefinitions(): List<CountryCategoryDefinition>

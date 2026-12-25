@@ -104,15 +104,26 @@ internal fun InkInMomentHost(
     content: @Composable () -> Unit,
 ) {
     val controller = remember(accountNamespace, route) { InkInMomentController() }
+    val liveSnackbar = remember(accountNamespace) { io.tripventory.compose.live.LiveMomentSnackbarController() }
     val dockHeight = remember { mutableIntStateOf(0) }
-    CompositionLocalProvider(LocalInkInMoment provides controller, LocalInkInDockHeight provides dockHeight) {
+    CompositionLocalProvider(
+        LocalInkInMoment provides controller,
+        LocalInkInDockHeight provides dockHeight,
+        io.tripventory.compose.live.LocalLiveMomentSnackbar provides liveSnackbar,
+    ) {
         // Keep exactly one selection container for the app. Dialogs and the overlay stay outside it.
         androidx.compose.foundation.text.selection.SelectionContainer(content = content)
+        val measuredDock = with(LocalDensity.current) { dockHeight.intValue.toDp() }
         InkInMomentOverlay(
             controller = controller,
             api = api,
             exploreStore = exploreStore,
-            dockHeight = with(LocalDensity.current) { dockHeight.intValue.toDp() },
+            dockHeight = measuredDock,
+        )
+        io.tripventory.compose.live.LiveMomentSnackbarOverlay(
+            controller = liveSnackbar,
+            api = api,
+            dockHeight = measuredDock,
         )
     }
 }
