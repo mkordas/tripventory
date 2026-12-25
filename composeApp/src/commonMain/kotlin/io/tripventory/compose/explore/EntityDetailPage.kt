@@ -448,17 +448,19 @@ internal fun EntityDetailPage(
                                                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                                                         )
                                                     }
-                                                    io.tripventory.compose.live.PlaceHereNowBar(
-                                                        entity = card,
-                                                        api = api,
-                                                        reloadKey = reload,
-                                                        onCaptured = {
-                                                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
-                                                            reload++
-                                                            onChanged()
-                                                        },
-                                                        onOpenLiveSharingSettings = onOpenLiveSharingSettings,
-                                                    )
+                                                    androidx.compose.runtime.key(accountNamespace) {
+                                                        io.tripventory.compose.live.PlaceHereNowBar(
+                                                            entity = card,
+                                                            api = api,
+                                                            reloadKey = reload,
+                                                            onCaptured = {
+                                                                scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                                                reload++
+                                                                onChanged()
+                                                            },
+                                                            onOpenLiveSharingSettings = onOpenLiveSharingSettings,
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }

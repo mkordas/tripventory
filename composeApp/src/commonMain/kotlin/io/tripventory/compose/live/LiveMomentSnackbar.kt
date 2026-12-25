@@ -95,6 +95,11 @@ internal class LiveMomentSnackbarController {
     }
 }
 
+/** Never invent a recipient from stale local consent when the server reports none. */
+internal fun liveMomentSharedMessage(circleNames: List<String>, strings: io.tripventory.compose.UiStrings): String =
+    if (circleNames.isEmpty()) strings.text(UiTextLiveCapture.MOMENT_SAVED)
+    else strings.text(UiTextLiveCapture.SHARED_WITH, circleNames.joinToString(", "))
+
 internal val LocalLiveMomentSnackbar = staticCompositionLocalOf<LiveMomentSnackbarController?> { null }
 
 @Composable
@@ -120,7 +125,7 @@ internal fun LiveMomentSnackbarOverlay(
     val message = if (entry.undone) {
         strings.text(if (entry.undoKind == LiveUndoKind.PLACE) UiTextLiveCapture.UNDONE_PLACE else UiTextLiveCapture.UNDONE_FLIGHT)
     } else {
-        strings.text(UiTextLiveCapture.SHARED_WITH, entry.circleNames.joinToString(", "))
+        liveMomentSharedMessage(entry.circleNames, strings)
     }
 
     val messageContent: @Composable (Modifier) -> Unit = { contentModifier ->

@@ -167,7 +167,7 @@ internal fun FlightHistoryHeader(
                             if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
                         }
                         .onFocusChanged { toolsFocused = it.isFocused }
-                        .then(if (toolsFocused) Modifier.testTag("flight-airport-tools-focused") else Modifier)
+                        .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")
                 ) {
                     Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
                 }

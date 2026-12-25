@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +47,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.airportLocalTime
 import io.tripventory.compose.platformTimeZoneId
 import io.tripventory.shared.DeviceTimeZone
 import io.tripventory.shared.api.EntityDetailDto
@@ -53,6 +55,7 @@ import io.tripventory.shared.api.HereNowRequestDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.livemoments.LiveConsentKind
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
@@ -76,6 +79,7 @@ internal fun activeCirclesForKinds(
         .filter { circle ->
             circle.consents.any { consent ->
                 consent.kind in kinds &&
+                    runCatching { Instant.parse(consent.grantedAt) }.getOrNull()?.let { it <= now } == true &&
                     runCatching { Instant.parse(consent.expiresAt) }.getOrNull()?.let { it > now } == true
             }
         }
@@ -85,6 +89,24 @@ internal fun activeCirclesForKinds(
 /** Active non-expired circle names holding `PLACES` live-sharing consent at [now]. */
 internal fun activePlacesCircles(response: SharingCirclesResponseDto, now: Instant): List<String> =
     activeCirclesForKinds(response, setOf(LiveConsentKind.PLACES), now)
+
+/** Use the existing browser clock bridge for valid zones that Kotlin cannot resolve on Wasm. */
+internal fun liveCaptureDeviceZone(candidate: String?, now: Instant): String {
+    val zone = DeviceTimeZone.normalize(candidate.orEmpty().ifBlank { "UTC" })
+    return if (runCatching { airportLocalTime(now, zone) }.getOrNull() != null) zone else "UTC"
+}
+
+/** Only the currently composed detail keeps a clock; no network or background tracking. */
+@Composable
+internal fun rememberLiveCaptureNow(): Instant {
+    val now by produceState(Clock.System.now()) {
+        while (true) {
+            value = Clock.System.now()
+            delay(1_000L)
+        }
+    }
+    return now
+}
 
 /** Static high-contrast live beacon indicator (reduced-motion safe). */
 @Composable
@@ -127,15 +149,16 @@ internal fun PlaceHereNowBar(
     val focus = LocalFocusManager.current
     val fontScale = LocalDensity.current.fontScale
 
-    var circlesLoaded by remember(entity.id) { mutableStateOf(false) }
-    var placesCircles by remember(entity.id) { mutableStateOf<List<String>>(emptyList()) }
+    val now = rememberLiveCaptureNow()
+    var circlesLoaded by remember(entity.id, api, reloadKey) { mutableStateOf(false) }
+    var circlesResponse by remember(entity.id, api, reloadKey) { mutableStateOf<SharingCirclesResponseDto?>(null) }
+    val placesCircles = circlesResponse?.let { activePlacesCircles(it, now) }.orEmpty()
     var busy by remember(entity.id) { mutableStateOf(false) }
     var statusMessage by remember(entity.id) { mutableStateOf<String?>(null) }
     var errorMessage by remember(entity.id) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(entity.id, api, reloadKey) {
-        val loaded = cancellableRunCatching { api.sharingCircles() }.getOrNull()
-        placesCircles = loaded?.let { activePlacesCircles(it, Clock.System.now()) }.orEmpty()
+        circlesResponse = cancellableRunCatching { api.sharingCircles() }.getOrNull()
         circlesLoaded = true
     }
 
@@ -144,17 +167,16 @@ internal fun PlaceHereNowBar(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (placesCircles.isNotEmpty()) {
             val triggerHereNow = {
-                if (!busy) {
+                val observedAt = Clock.System.now()
+                if (!busy && circlesResponse?.let { activePlacesCircles(it, observedAt).isNotEmpty() } == true) {
                     focus.clearFocus(force = true)
                     busy = true
                     statusMessage = null
                     errorMessage = null
                     val request = HereNowRequestDto(
                         placeId = entity.id,
-                        observedAt = Clock.System.now().toString(),
-                        deviceZone = DeviceTimeZone.normalize(
-                            runCatching { platformTimeZoneId() }.getOrDefault("UTC").ifBlank { "UTC" },
-                        ),
+                        observedAt = observedAt.toString(),
+                        deviceZone = liveCaptureDeviceZone(runCatching { platformTimeZoneId() }.getOrNull(), observedAt),
                         clientMutationId = Uuid.random().toString(),
                     )
                     scope.launch {
@@ -163,8 +185,7 @@ internal fun PlaceHereNowBar(
                                 onCaptured()
                                 val moment = response.moment
                                 if (moment.status == "RECORDED" && moment.momentId != null) {
-                                    val circles = moment.sharedWithCircles.ifEmpty { placesCircles }
-                                    snackbar?.showShared(moment.momentId!!, circles, LiveUndoKind.PLACE)
+                                    snackbar?.showShared(moment.momentId!!, moment.sharedWithCircles, LiveUndoKind.PLACE)
                                 } else if (moment.suppressionReason == "DUPLICATE") {
                                     statusMessage = strings.text(UiTextLiveCapture.HERE_NOW_ALREADY_SHARED)
                                 } else {
@@ -247,22 +268,6 @@ internal fun PlaceHereNowBar(
                     }
                 }
             }
-            statusMessage?.let { msg ->
-                Text(
-                    text = msg,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("entity-here-now-status"),
-                )
-            }
-            errorMessage?.let { err ->
-                Text(
-                    text = err,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("entity-here-now-error"),
-                )
-            }
         } else if (onOpenLiveSharingSettings != null) {
             OutlinedButton(
                 onClick = {
@@ -286,6 +291,22 @@ internal fun PlaceHereNowBar(
                     fontWeight = FontWeight.Medium,
                 )
             }
+        }
+        statusMessage?.let { msg ->
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("entity-here-now-status"),
+            )
+        }
+        errorMessage?.let { err ->
+            Text(
+                text = err,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("entity-here-now-error"),
+            )
         }
     }
 }

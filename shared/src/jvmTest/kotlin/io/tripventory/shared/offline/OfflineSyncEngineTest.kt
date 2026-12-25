@@ -44,6 +44,45 @@ class OfflineSyncEngineTest {
         assertEquals(2, result.remaining)
     }
 
+    @Test
+    fun `only the explicitly saved manual flight can acknowledge a fresh actual outcome`() = runBlocking {
+        val old = mutation("123e4567-e89b-42d3-a456-426614174020", 1).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val own = mutation("123e4567-e89b-42d3-a456-426614174021", 2).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val store = FakeStore(mutableListOf(old, own))
+        val engine = OfflineSyncEngine(store, MutationTransport { MutationSendResult.AppliedNewActualManualFlight })
+        val result = engine.syncOnce(own.clientMutationId)
+        assertEquals(true, result.confirmedExplicitManualFlight)
+        assertEquals(2, result.applied)
+        assertEquals(false, engine.syncOnce(own.clientMutationId).confirmedExplicitManualFlight)
+
+        val background = FakeStore(mutableListOf(own))
+        assertEquals(false, OfflineSyncEngine(background, MutationTransport {
+            MutationSendResult.AppliedNewActualManualFlight
+        }).syncOnce().confirmedExplicitManualFlight)
+        val duplicate = FakeStore(mutableListOf(own))
+        assertEquals(false, OfflineSyncEngine(duplicate, MutationTransport {
+            MutationSendResult.Applied
+        }).syncOnce(own.clientMutationId).confirmedExplicitManualFlight)
+    }
+
+    @Test
+    fun `discarded automatic receipt and explicit manual confirmation are counted independently`() = runBlocking {
+        val automatic = mutation("123e4567-e89b-42d3-a456-426614174030", 1).copy(
+            mutationType = "VISIT_CREATE",
+            payloadJson = """{"visit":{"source":"GPS_AUTOMATIC"}}""",
+        )
+        val manual = mutation("123e4567-e89b-42d3-a456-426614174031", 2).copy(mutationType = "FLIGHT_MANUAL_CREATE")
+        val store = FakeStore(mutableListOf(automatic, manual))
+        val result = OfflineSyncEngine(store, MutationTransport {
+            if (it.clientMutationId == automatic.clientMutationId) MutationSendResult.Discarded("consent revoked")
+            else MutationSendResult.AppliedNewActualManualFlight
+        }).syncOnce(manual.clientMutationId)
+        assertEquals(1, result.discarded)
+        assertEquals(1, result.applied)
+        assertEquals(0, result.remaining)
+        assertEquals(true, result.confirmedExplicitManualFlight)
+    }
+
     private fun mutation(id: String, timestamp: Long) = PendingMutation(
         clientMutationId = id,
         mutationType = "ROAD_TRIP_TRACK_APPEND",

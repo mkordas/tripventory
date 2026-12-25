@@ -13,14 +13,12 @@ import io.tripventory.shared.api.LiveMomentOutcomeDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.livemoments.LiveConfidence
 import io.tripventory.shared.livemoments.LiveMomentKind
-import io.tripventory.shared.livemoments.LiveMomentPolicy
 import io.tripventory.shared.livemoments.LiveOrigin
 import io.tripventory.shared.livemoments.consentKindOf
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -66,10 +64,16 @@ class HereNowService(
         }
 
         val processedAt = clock.instant()
-        // Never fabricate a future-dated visit from a fast client clock; the raw observedAt still reaches LiveMomentPolicy
-        // so clock-skewed submissions are recorded under CLOCK_SKEW suppression.
-        val visitClock = if (command.observedAt.isAfter(processedAt.plus(MAX_CLOCK_SKEW))) processedAt else command.observedAt
-        val localDate = visitClock.atZone(command.deviceZone).toLocalDate()
+        // A delayed retry must keep its original local day, even across midnight. Never let a
+        // fast client clock fabricate a future visit; keep the raw observation for live policy.
+        val processedDay = processedAt.atZone(command.deviceZone).toLocalDate()
+        val nextLocalDay = processedDay.plusDays(1).atStartOfDay(command.deviceZone).toInstant()
+        // Reject before saving: clamping a future observation across midnight could otherwise
+        // create a second factual visit on the same mutation's retry after midnight.
+        if (!command.observedAt.isBefore(nextLocalDay)) {
+            throw ConflictException("Check your device's date and time, then try again.", "LIVE_CAPTURE_CLOCK_SKEW")
+        }
+        val localDate = minOf(command.observedAt, processedAt).atZone(command.deviceZone).toLocalDate()
         val visitResult = visits.createOrReuseExactDay(userId, place.id, localDate, provenanceKind = "LIVE_HERE_NOW")
         val visit = visitResult.episode
 
@@ -102,7 +106,7 @@ class HereNowService(
                 kind = kind.name,
                 status = "RECORDED",
                 visibleAt = recordResult.visibleAt.toString(),
-                sharedWithCircles = sharingCircles.consentedCircleNames(userId, consentKindOf(kind)),
+                sharedWithCircles = sharingCircles.consentedCircleNames(userId, consentKindOf(kind), command.observedAt),
             )
             is LiveMomentRecordResult.Suppressed -> LiveMomentOutcomeDto(
                 kind = kind.name,
@@ -186,7 +190,4 @@ class HereNowService(
         entityId,
     )
 
-    private companion object {
-        val MAX_CLOCK_SKEW: Duration = Duration.ofMillis(LiveMomentPolicy.MAX_CLOCK_SKEW.inWholeMilliseconds)
-    }
 }

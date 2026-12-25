@@ -32,6 +32,11 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
 
+/** Prefer a valid scheduled zone, then the actual airport's catalogue zone, before UTC. */
+internal fun resolveLiveFlightZone(vararg candidates: String?): ZoneId = candidates.firstNotNullOfOrNull { candidate ->
+    candidate?.takeIf(String::isNotBlank)?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+} ?: ZoneOffset.UTC
+
 data class FlightLiveStateCommand(
     val state: LiveFlightState,
     val observedAt: Instant,
@@ -94,7 +99,7 @@ class FlightLiveStateService(
     ): FlightLiveStateResponseDto {
         val unvisitedCountryId = countries.unvisitedCountingCountryForAirport(userId, segment.destinationAirportId)
         val outcome = unvisitedCountryId?.let { countryId ->
-            val zone = resolveZone(segment.departureZoneId)
+            val zone = resolveLiveFlightZone(segment.departureZoneId)
             val localDate = command.observedAt.atZone(zone).toLocalDate()
             val result = liveMoments.record(
                 LiveMomentRecordEvent(
@@ -112,7 +117,7 @@ class FlightLiveStateService(
                     payload = LiveMomentPayload(countryEntityId = countryId),
                 ),
             )
-            toOutcome(userId, LiveMomentKind.UPCOMING_COUNTRY, result)
+            toOutcome(userId, LiveMomentKind.UPCOMING_COUNTRY, command.observedAt, result)
         }
         return FlightLiveStateResponseDto(
             flightId = segment.activityId.toString(),
@@ -156,7 +161,7 @@ class FlightLiveStateService(
             )
         }
 
-        val arrivalZone = resolveZone(segment.arrivalZoneId)
+        val arrivalZone = resolveLiveFlightZone(segment.arrivalZoneId)
         val localDate = effectiveOccurredAt.atZone(arrivalZone).toLocalDate()
         val result = liveMoments.record(
             LiveMomentRecordEvent(
@@ -186,13 +191,14 @@ class FlightLiveStateService(
             completedFlight = landingResult.completed,
             actualArrivalUtc = landingResult.actualArrivalAt?.toString(),
             actualArrivalSource = landingResult.actualArrivalSource,
-            moment = toOutcome(userId, LiveMomentKind.LANDED, result),
+            moment = toOutcome(userId, LiveMomentKind.LANDED, effectiveOccurredAt, result),
         )
     }
 
     private fun toOutcome(
         userId: UUID,
         kind: LiveMomentKind,
+        occurredAt: Instant,
         result: LiveMomentRecordResult,
     ): LiveMomentOutcomeDto = when (result) {
         is LiveMomentRecordResult.Recorded -> LiveMomentOutcomeDto(
@@ -200,7 +206,7 @@ class FlightLiveStateService(
             kind = kind.name,
             status = "RECORDED",
             visibleAt = result.visibleAt.toString(),
-            sharedWithCircles = sharingCircles.consentedCircleNames(userId, consentKindOf(kind)),
+            sharedWithCircles = sharingCircles.consentedCircleNames(userId, consentKindOf(kind), occurredAt),
         )
         is LiveMomentRecordResult.Suppressed -> LiveMomentOutcomeDto(
             kind = kind.name,
@@ -229,8 +235,8 @@ class FlightLiveStateService(
         """SELECT f.activity_id, f.flight_status, f.time_precision, a.row_version,
                   f.origin_airport_id, f.destination_airport_id,
                   f.scheduled_departure_at, f.scheduled_arrival_at, f.scheduled_departure_date,
-                  COALESCE(NULLIF(f.scheduled_departure_zone, ''), origin.timezone_id) AS departure_zone,
-                  COALESCE(NULLIF(f.scheduled_arrival_zone, ''), destination.timezone_id) AS arrival_zone,
+                  f.scheduled_departure_zone AS departure_zone, origin.timezone_id AS departure_airport_zone,
+                  f.scheduled_arrival_zone AS arrival_zone, destination.timezone_id AS arrival_airport_zone,
                   f.actual_arrival_at, f.actual_arrival_source
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
@@ -249,8 +255,8 @@ class FlightLiveStateService(
                 scheduledDepartureAt = rs.getTimestamp("scheduled_departure_at")?.toInstant(),
                 scheduledArrivalAt = rs.getTimestamp("scheduled_arrival_at")?.toInstant(),
                 scheduledDepartureDate = rs.getObject("scheduled_departure_date", LocalDate::class.java),
-                departureZoneId = rs.getString("departure_zone"),
-                arrivalZoneId = rs.getString("arrival_zone"),
+                departureZoneId = resolveLiveFlightZone(rs.getString("departure_zone"), rs.getString("departure_airport_zone")).id,
+                arrivalZoneId = resolveLiveFlightZone(rs.getString("arrival_zone"), rs.getString("arrival_airport_zone")).id,
                 actualArrivalAt = rs.getTimestamp("actual_arrival_at")?.toInstant(),
                 actualArrivalSource = rs.getString("actual_arrival_source"),
             )
@@ -258,9 +264,6 @@ class FlightLiveStateService(
         flightId,
         userId,
     ).firstOrNull() ?: throw NotFoundException("Flight was not found.")
-
-    private fun resolveZone(zoneId: String?): ZoneId =
-        zoneId?.takeIf(String::isNotBlank)?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneOffset.UTC
 
     private fun Instant.toKotlinInstant(): kotlin.time.Instant =
         kotlin.time.Instant.fromEpochSeconds(epochSecond, nano)

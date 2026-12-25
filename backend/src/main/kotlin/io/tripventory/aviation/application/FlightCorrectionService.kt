@@ -62,6 +62,7 @@ internal data class CurrentFlight(
     val actualArrivalLocal: LocalDateTime? = null,
     val scheduledArrivalZone: String? = null,
     val actualArrivalSource: String? = null,
+    val scheduledArrivalAirportZone: String? = null,
 )
 
 data class LiveLandingResult(
@@ -405,10 +406,7 @@ class FlightCorrectionService(
             observedAt.plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
         } else null
         val arrivalInput = roundedArrival?.let { instant ->
-            val zone = current.scheduledArrivalZone
-                ?.takeIf(String::isNotBlank)
-                ?.let { runCatching { ZoneId.of(it) }.getOrNull() }
-                ?: ZoneOffset.UTC
+            val zone = resolveLiveFlightZone(current.scheduledArrivalZone, current.scheduledArrivalAirportZone)
             val zoned = instant.atZone(zone)
             FlightMomentInput(
                 localDateTime = zoned.toLocalDateTime().toString(),
@@ -448,7 +446,7 @@ class FlightCorrectionService(
                   a.row_version, f.scheduled_departure_at, f.scheduled_arrival_at,
                   f.scheduled_departure_local, f.scheduled_arrival_local,
                   f.actual_departure_local, f.actual_arrival_local,
-                  COALESCE(NULLIF(f.scheduled_arrival_zone, ''), destination.timezone_id) AS scheduled_arrival_zone,
+                  f.scheduled_arrival_zone, destination.timezone_id AS scheduled_arrival_airport_zone,
                   f.actual_arrival_source
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id
@@ -471,6 +469,7 @@ class FlightCorrectionService(
             rs.getObject("actual_arrival_local", LocalDateTime::class.java),
             rs.getString("scheduled_arrival_zone"),
             rs.getString("actual_arrival_source"),
+            rs.getString("scheduled_arrival_airport_zone"),
         ) }, flightId, userId
     ).firstOrNull() ?: throw NotFoundException("Flight was not found")
 

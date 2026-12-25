@@ -24,7 +24,7 @@ data class LiveMomentOutcomeDto(
     val status: String,
     val suppressionReason: String? = null,
     val visibleAt: String? = null,
-    /** Active circles whose consent covers this moment kind; populated when [status] is `RECORDED`. */
+    /** Named circles whose current consent covers this moment kind at its occurrence; never inferred from cached client consent. */
     val sharedWithCircles: List<String> = emptyList(),
 )
 

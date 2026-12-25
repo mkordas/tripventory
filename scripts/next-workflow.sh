@@ -16,13 +16,7 @@ case "${1:-}" in
   plan)
     case "$#:${2:-}" in
       2:low|2:med|2:high)
-        # Backlog selection checks branch-only claims via git ls-remote origin.
-        # Pin that source as well as gh api, or a fork yields a mixed queue.
-        origin="$(git -C "$here/.." remote get-url origin 2>/dev/null)" || origin=""
-        case "$origin" in
-          https://github.com/mkordas/tripventory.git|https://github.com/mkordas/tripventory|git@github.com:mkordas/tripventory.git) ;;
-          *) printf '%s\n' 'Cannot select automatically without canonical Tripventory origin; use plan --ticket TV-123 for a named packet.' >&2; exit 3 ;;
-        esac
+        # next-packet validates the effective origin for live automatic planning.
         set -- --next "$2"
         ;;
       3:--ticket) [[ "$3" =~ ^TV-[0-9]+$ ]] || usage; set -- --ticket "$3" ;;

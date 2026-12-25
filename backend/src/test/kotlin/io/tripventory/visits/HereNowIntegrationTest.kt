@@ -1,12 +1,19 @@
 package io.tripventory.visits
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.common.ConflictException
 import io.tripventory.privacy.application.SharingCircleService
+import io.tripventory.privacy.application.LiveMomentRecorder
+import io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
+import io.tripventory.visits.application.HereNowCommand
+import io.tripventory.visits.application.HereNowService
+import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.shared.livemoments.LiveConsentKind
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -17,6 +24,8 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
@@ -25,6 +34,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.sql.Timestamp
+import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -52,6 +62,10 @@ class HereNowIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var objectMapper: ObjectMapper
     @Autowired private lateinit var sharingCircles: SharingCircleService
+    @Autowired private lateinit var visits: VisitEpisodeService
+    @Autowired private lateinit var entityCardExtras: JdbcEntityCardExtras
+    @Autowired private lateinit var liveMoments: LiveMomentRecorder
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
     private val http: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -148,7 +162,7 @@ class HereNowIntegrationTest {
     @Test
     fun `here-now on attraction creates today visit records AT_ATTRACTION with boundary city and sets no-store`() {
         grantPlacesConsent("Family")
-        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val now = Instant.now()
         val expectedDay = now.atZone(ZoneId.of("Europe/Paris")).toLocalDate()
 
         val response = postHereNow(inCityAttractionId, observedAt = now, deviceZone = "Europe/Paris")
@@ -266,6 +280,9 @@ class HereNowIntegrationTest {
         assertEquals(200, pastRes.statusCode(), pastRes.body())
         assertEquals("SUPPRESSED", json(pastRes)["moment"]["status"].asString())
         assertEquals("SYNC_REPLAY", json(pastRes)["moment"]["suppressionReason"].asString())
+        val savedDay = LocalDate.parse(json(pastRes)["visit"]["startsOn"].asString())
+        assertEquals(pastDateInstant.atZone(ZoneOffset.UTC).toLocalDate(), savedDay)
+        assertEquals(savedDay.toString(), json(pastRes)["visit"]["endsOn"].asString())
 
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment_outbox", Int::class.java))
@@ -277,6 +294,65 @@ class HereNowIntegrationTest {
                 user,
             ),
         )
+    }
+
+    @Test
+    fun `same mutation replay across local midnight reuses the originally observed visit day`() {
+        // Historical fixed clocks avoid fixture dependency on the current wall-clock time.
+        val midnight = LocalDate.now(ZoneOffset.UTC).minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()
+        val beforeMidnight = midnight.minusSeconds(30)
+        val afterMidnight = midnight.plus(Duration.ofMinutes(20))
+        val command = HereNowCommand(inCityAttractionId, beforeMidnight, ZoneOffset.UTC, UUID.randomUUID())
+        fun captureAt(at: Instant, input: HereNowCommand): io.tripventory.shared.api.HereNowResponseDto {
+            val service = HereNowService(jdbc, visits, entityCardExtras, liveMoments, sharingCircles,
+                Clock.fixed(at, ZoneOffset.UTC))
+            // Direct service instance supplies a deterministic clock; its real collaborators still
+            // use the actual database transaction and timeline lock.
+            return checkNotNull(TransactionTemplate(transactionManager).execute { service.capture(user, input) })
+        }
+        val first = captureAt(beforeMidnight, command)
+        val replay = captureAt(afterMidnight, command)
+        val originalDay = beforeMidnight.atZone(ZoneOffset.UTC).toLocalDate().toString()
+        assertFalse(first.visitReused)
+        assertTrue(replay.visitReused)
+        assertEquals(first.visit.id, replay.visit.id)
+        assertEquals(originalDay, first.visit.startsOn)
+        assertEquals(originalDay, replay.visit.startsOn)
+        assertEquals("SYNC_REPLAY", replay.moment.suppressionReason)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?",
+            Int::class.java, user, inCityAttractionId))
+
+        // Even within the ordinary two-minute live tolerance, a future local day is
+        // ambiguous. Saving before midnight and replaying afterwards must not credit both days.
+        val futureCommand = command.copy(placeId = remoteAttractionId,
+            observedAt = midnight.plusSeconds(30), clientMutationId = UUID.randomUUID())
+        val conflict = assertThrows(ConflictException::class.java) { captureAt(beforeMidnight, futureCommand) }
+        assertEquals("LIVE_CAPTURE_CLOCK_SKEW", conflict.kind)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?",
+            Int::class.java, user, remoteAttractionId))
+        val corrected = captureAt(afterMidnight, futureCommand)
+        assertEquals(midnight.atZone(ZoneOffset.UTC).toLocalDate().toString(), corrected.visit.startsOn)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?",
+            Int::class.java, user, remoteAttractionId))
+
+        // Same-day clock skew keeps the existing private-visit behavior and live policy.
+        val noon = midnight.minus(Duration.ofHours(12))
+        val sameDay = captureAt(noon, futureCommand.copy(observedAt = noon.plus(Duration.ofMinutes(5)),
+            clientMutationId = UUID.randomUUID()))
+        assertEquals(originalDay, sameDay.visit.startsOn)
+        assertEquals("CLOCK_SKEW", sameDay.moment.suppressionReason)
+    }
+
+    @Test
+    fun `consent granted after observation is not named as a recipient even when a moment is recorded`() {
+        val observed = Instant.now().minusSeconds(10)
+        val circle = grantPlacesConsent("Later consent")
+        val response = postHereNow(inCityAttractionId, observedAt = observed, deviceZone = "UTC")
+        assertEquals(200, response.statusCode(), response.body())
+        val moment = json(response)["moment"]
+        assertEquals("RECORDED", moment["status"].asString())
+        assertEquals(emptyList<String>(), stringArray(moment["sharedWithCircles"]))
+        assertFalse(sharingCircles.mayReachCircle(user, circle, io.tripventory.shared.livemoments.LiveMomentKind.AT_ATTRACTION, observed))
     }
 
     @Test
@@ -415,28 +491,16 @@ class HereNowIntegrationTest {
     }
 
     @Test
-    fun `future clock-skewed observation suppresses as CLOCK_SKEW and never creates a future-dated visit`() {
+    fun `future local date observation is rejected before recording any private or shared fact`() {
         grantPlacesConsent("Family")
-        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
-        val honestToday = now.atZone(ZoneOffset.UTC).toLocalDate()
-        val futureSkewed = now.plus(Duration.ofDays(5))
-
+        val futureSkewed = Instant.now().plus(Duration.ofDays(5))
         val res = postHereNow(inCityAttractionId, observedAt = futureSkewed, deviceZone = "UTC")
-        assertEquals(200, res.statusCode(), res.body())
-        val body = json(res)
-        assertEquals("SUPPRESSED", body["moment"]["status"].asString())
-        assertEquals("CLOCK_SKEW", body["moment"]["suppressionReason"].asString())
-        assertEquals(honestToday.toString(), body["visit"]["startsOn"].asString())
-        assertEquals(honestToday.toString(), body["visit"]["endsOn"].asString())
+        assertEquals(409, res.statusCode(), res.body())
+        assertEquals("LIVE_CAPTURE_CLOCK_SKEW", json(res)["conflict"].asString())
+        assertEquals("Check your device's date and time, then try again.", json(res)["reason"].asString())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ?", Int::class.java, user))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
-        assertEquals(
-            1,
-            jdbc.queryForObject(
-                "SELECT count FROM live_moment_suppression WHERE user_id = ? AND kind = 'AT_ATTRACTION' AND reason = 'CLOCK_SKEW'",
-                Int::class.java,
-                user,
-            ),
-        )
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment_suppression WHERE user_id = ?", Int::class.java, user))
     }
 
     @Test

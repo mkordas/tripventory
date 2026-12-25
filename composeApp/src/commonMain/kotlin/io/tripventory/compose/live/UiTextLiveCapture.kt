@@ -17,5 +17,10 @@ internal object UiTextLiveCapture {
     const val HERE_NOW_SAVED_PRIVATE = "live.here_now_saved_private"
     const val FLIGHT_DEPARTED_NOTED = "live.flight_departed_noted"
     const val FLIGHT_LANDED_RECORDED = "live.flight_landed_recorded"
+    const val FLIGHT_CIRCLES = "live.flight_circles"
+    const val NO_ACTIVE_RECIPIENTS = "live.no_active_recipients"
+    const val CLOCK_SKEW = "live.clock_skew"
+    const val FLIGHT_LANDING_NOT_RECORDED = "live.flight_landing_not_recorded"
+    const val MOMENT_SAVED = "live.moment_saved"
     const val ACTION_FAILED = "live.action_failed"
 }

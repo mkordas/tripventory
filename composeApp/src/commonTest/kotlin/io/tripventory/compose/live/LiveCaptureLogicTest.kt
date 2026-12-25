@@ -17,19 +17,24 @@ import io.tripventory.compose.UiTextAviation
 import io.tripventory.shared.api.CircleConsentDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.FlightLiveStateRequestDto
+import io.tripventory.shared.api.FlightLiveStateResponseDto
+import io.tripventory.shared.api.LiveMomentOutcomeDto
 import io.tripventory.shared.api.HereNowRequestDto
 import io.tripventory.shared.api.SharingCircleDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.livemoments.LiveConsentKind
+import io.tripventory.shared.livemoments.LiveFlightState
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class LiveCaptureLogicTest {
@@ -44,6 +49,11 @@ class LiveCaptureLogicTest {
             UiTextLiveCapture.UNDO,
             UiTextLiveCapture.UNDONE_PLACE,
             UiTextLiveCapture.UNDONE_FLIGHT,
+            UiTextLiveCapture.FLIGHT_CIRCLES,
+            UiTextLiveCapture.NO_ACTIVE_RECIPIENTS,
+            UiTextLiveCapture.CLOCK_SKEW,
+            UiTextLiveCapture.FLIGHT_LANDING_NOT_RECORDED,
+            UiTextLiveCapture.MOMENT_SAVED,
             UiTextAviation.FLIGHT_SOURCE_USER_LIVE_LANDED,
         )
         assertEquals(7, UiLanguages.supported.size)
@@ -113,6 +123,12 @@ class LiveCaptureLogicTest {
             ),
         )
         assertEquals(listOf("Family"), activePlacesCircles(response, now))
+        assertEquals(emptyList(), activePlacesCircles(response, Instant.parse("2027-01-03T10:00:00Z")))
+        val futureGrant = response.copy(circles = listOf(response.circles.first().copy(consents = listOf(
+            CircleConsentDto(LiveConsentKind.PLACES, "2026-12-24T12:00:01Z", "2027-01-03T10:00:00Z"),
+        ))))
+        assertEquals(emptyList(), activePlacesCircles(futureGrant, now))
+        assertEquals(listOf("Family"), activePlacesCircles(futureGrant, now + 1.seconds))
     }
 
     @Test
@@ -157,16 +173,38 @@ class LiveCaptureLogicTest {
         )
         assertEquals(
             listOf("Family"),
-            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = false, showLanded = true), now),
+            activeFlightCircles(response, LiveFlightState.LANDED, now),
         )
         assertEquals(
             listOf("Family", "Upcoming Friends"),
-            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = true, showLanded = false), now),
+            activeFlightCircles(response, LiveFlightState.DEPARTED, now),
         )
-        assertEquals(
-            listOf("Family", "Upcoming Friends"),
-            activeFlightCircles(response, FlightLiveWindowActions(showDeparted = true, showLanded = true), now),
+        assertEquals(emptyList(), activeFlightCircles(response, LiveFlightState.LANDED,
+            Instant.parse("2027-01-03T10:00:00Z")))
+    }
+
+    @Test
+    fun `uncompleted landing and skew never produce success feedback and empty recipients do not imply sharing`() {
+        fun response(status: String, reason: String?) = FlightLiveStateResponseDto(
+            flightId = "f1", state = "LANDED", flightStatus = status, rowVersion = 0,
+            completedFlight = false, moment = LiveMomentOutcomeDto(kind = "LANDED", status = "SUPPRESSED", suppressionReason = reason),
         )
+        assertEquals(UiTextLiveCapture.CLOCK_SKEW, flightLiveFailureKey(LiveFlightState.LANDED, response("PLANNED", "CLOCK_SKEW")))
+        assertEquals(UiTextLiveCapture.CLOCK_SKEW, flightLiveFailureKey(LiveFlightState.DEPARTED, response("PLANNED", "CLOCK_SKEW")))
+        assertEquals(UiTextLiveCapture.FLIGHT_LANDING_NOT_RECORDED, flightLiveFailureKey(LiveFlightState.LANDED, response("PLANNED", "NO_CONSENT")))
+        assertNull(flightLiveFailureKey(LiveFlightState.LANDED, response("COMPLETED", "NO_CONSENT")))
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        assertEquals("Moment saved", liveMomentSharedMessage(emptyList(), strings))
+        assertEquals("Shared with Family", liveMomentSharedMessage(listOf("Family"), strings))
+    }
+
+    @Test
+    fun `live device zone retains a real zone and falls back only for invalid input`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        assertEquals("Europe/Rome", liveCaptureDeviceZone("Europe/Rome", now))
+        for (invalid in listOf(null, "", "  ", "Not/AZone", "Z", "+00:00")) {
+            assertEquals("UTC", liveCaptureDeviceZone(invalid, now))
+        }
     }
 
     @Test
@@ -196,6 +234,40 @@ class LiveCaptureLogicTest {
         assertFalse(flightLiveWindowActions(flight("DIVERTED"), arr).visible)
         assertFalse(flightLiveWindowActions(flight("UNCONFIRMED"), arr).visible)
         assertFalse(flightLiveWindowActions(flight("PLANNED"), arr + 7.hours).visible)
+        assertFalse(flightLiveWindowActions(flight("PLANNED"), dep - 1.hours - 1.seconds).showDeparted)
+        assertTrue(flightLiveWindowActions(flight("PLANNED"), dep - 1.hours).showDeparted)
+        assertTrue(flightLiveWindowActions(flight("PLANNED"), arr + 6.hours).showLanded)
+        assertFalse(flightLiveWindowActions(flight("PLANNED"), arr + 6.hours + 1.seconds).showLanded)
+    }
+
+    @Test
+    fun `date only live window uses valid origin airport zone before UTC`() {
+        val flight = SavedFlightOption(
+            id = "f1", flightNumber = "LO999", routeLabel = "WAW → NRT", status = "COMPLETED",
+            departureZone = "", arrivalZone = "", scheduledDepartureLocal = "2026-12-24",
+            dateOnly = true,
+        )
+        val start = Instant.parse("2026-12-23T23:30:00Z") // 24 Dec in Warsaw, 23 Dec UTC
+        val end = Instant.parse("2026-12-25T23:30:00Z") // 26 Dec in Warsaw, 25 Dec UTC
+        assertTrue(flightLiveWindowActions(flight, start, "Europe/Warsaw").showDeparted)
+        assertTrue(flightLiveWindowActions(flight, start, "Europe/Warsaw").showLanded)
+        assertFalse(flightLiveWindowActions(flight, end, "Europe/Warsaw").visible)
+        assertFalse(flightLiveWindowActions(flight, start).visible)
+        assertTrue(flightLiveWindowActions(flight, end).visible)
+        assertTrue(flightLiveWindowActions(flight.copy(departureZone = "Not/AZone"), start, "Europe/Warsaw").visible)
+        assertFalse(flightLiveWindowActions(flight.copy(departureZone = "UTC"), start, "Europe/Warsaw").visible)
+        val summer = Instant.parse("2026-07-23T22:30:00Z")
+        val browserCalls = mutableListOf<String?>()
+        // Force the browser/offset route without a named-zone DB. UTC or standard winter
+        // offset would falsely hide the controls on this summer local-day boundary.
+        val browserClock: (Instant, String?) -> io.tripventory.compose.AirportLocalTimeReading? = { instant, zone ->
+            assertEquals(summer, instant)
+            browserCalls += zone
+            if (zone == "Europe/Warsaw") io.tripventory.compose.AirportLocalTimeReading("00:30", "UTC+02:00") else null
+        }
+        assertTrue(flightLiveWindowActions(flight.copy(departureZone = "Not/AZone", scheduledDepartureLocal = "2026-07-24"),
+            summer, "Europe/Warsaw", browserClock).visible)
+        assertEquals(listOf("Not/AZone", "Europe/Warsaw"), browserCalls)
     }
 
     @Test

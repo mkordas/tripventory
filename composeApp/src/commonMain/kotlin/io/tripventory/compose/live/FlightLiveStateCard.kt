@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.AirportLocalTimeReading
+import io.tripventory.compose.airportLocalTime
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TravelDataApi
@@ -44,6 +46,7 @@ import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.FlightLiveStateRequestDto
+import io.tripventory.shared.api.FlightLiveStateResponseDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.livemoments.LiveConsentKind
@@ -52,6 +55,7 @@ import io.tripventory.shared.livemoments.LiveFlightWindow
 import io.tripventory.shared.livemoments.LiveFlightWindowInput
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
@@ -65,7 +69,25 @@ internal data class FlightLiveWindowActions(
 }
 
 /** Evaluates live-action visibility for [flight] using the shared canonical [LiveFlightWindow]. */
-internal fun flightLiveWindowActions(flight: SavedFlightOption, now: Instant): FlightLiveWindowActions {
+internal fun flightLiveWindowActions(
+    flight: SavedFlightOption,
+    now: Instant,
+    departureAirportZone: String? = null,
+    airportClock: (Instant, String?) -> AirportLocalTimeReading? = ::airportLocalTime,
+): FlightLiveWindowActions {
+    // Untimed DTOs intentionally carry no clock/zone. The catalogue airport zone is
+    // enough for a local-day eligibility check, and mirrors the server's fallback.
+    // Only the local date at `now` is needed. The existing browser bridge supplies
+    // the real offset at that instant (including DST) even without a Wasm IANA database.
+    val zone = if (flight.timePrecision == "DATE_ONLY") {
+        listOf(flight.departureZone, departureAirportZone).firstNotNullOfOrNull { candidate ->
+            candidate?.takeIf(String::isNotBlank)?.let { name ->
+                airportClock(now, name)?.utcOffset?.let { offset ->
+                    runCatching { TimeZone.of(offset) }.getOrNull()?.id
+                }
+            }
+        }
+    } else null
     val input = LiveFlightWindowInput(
         status = flight.status,
         timePrecision = flight.timePrecision,
@@ -73,7 +95,7 @@ internal fun flightLiveWindowActions(flight: SavedFlightOption, now: Instant): F
         scheduledArrival = flight.scheduledArrivalInstant?.let { runCatching { Instant.parse(it) }.getOrNull() },
         scheduledDepartureDate = flight.scheduledDepartureLocal?.substringBefore('T')
             ?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
-        departureTimeZoneId = flight.departureZone,
+        departureTimeZoneId = zone,
     )
     return FlightLiveWindowActions(
         showDeparted = LiveFlightWindow.isDepartedAllowed(input, now),
@@ -81,17 +103,20 @@ internal fun flightLiveWindowActions(flight: SavedFlightOption, now: Instant): F
     )
 }
 
-/** Active non-expired circles eligible for the currently available live flight actions at [now]. */
+/** Recipient eligibility is per action, never a union that implies the wrong circle will receive it. */
 internal fun activeFlightCircles(
     response: SharingCirclesResponseDto,
-    actions: FlightLiveWindowActions,
+    state: LiveFlightState,
     now: Instant,
-): List<String> {
-    val kinds = buildSet {
-        if (actions.showLanded) add(LiveConsentKind.FLIGHTS)
-        if (actions.showDeparted) add(LiveConsentKind.UPCOMING)
-    }
-    return activeCirclesForKinds(response, kinds, now)
+): List<String> = activeCirclesForKinds(response, setOf(when (state) {
+    LiveFlightState.DEPARTED -> LiveConsentKind.UPCOMING
+    LiveFlightState.LANDED -> LiveConsentKind.FLIGHTS
+}), now)
+
+internal fun flightLiveFailureKey(state: LiveFlightState, response: FlightLiveStateResponseDto): String? = when {
+    response.moment?.suppressionReason == "CLOCK_SKEW" -> UiTextLiveCapture.CLOCK_SKEW
+    state == LiveFlightState.LANDED && response.flightStatus != "COMPLETED" -> UiTextLiveCapture.FLIGHT_LANDING_NOT_RECORDED
+    else -> null
 }
 
 /**
@@ -107,10 +132,10 @@ internal fun FlightLiveStateCard(
     onFlightUpdated: () -> Unit,
     modifier: Modifier = Modifier,
     travelApi: TravelDataApi? = null,
+    departureAirportZone: String? = null,
 ) {
-    val now = Clock.System.now()
-    val actions = flightLiveWindowActions(flight, now)
-    if (!actions.visible) return
+    val now = rememberLiveCaptureNow()
+    val actions = flightLiveWindowActions(flight, now, departureAirportZone)
 
     val snackbar = LocalLiveMomentSnackbar.current
     val scope = rememberCoroutineScope()
@@ -122,23 +147,26 @@ internal fun FlightLiveStateCard(
     var errorMessage by remember(flight.id) { mutableStateOf<String?>(null) }
     var circlesResponse by remember(flight.id, travelApi) { mutableStateOf<SharingCirclesResponseDto?>(null) }
 
-    LaunchedEffect(flight.id, travelApi) {
-        if (travelApi != null) {
+    if (!actions.visible && !busy && statusMessage == null && errorMessage == null) return
+
+    LaunchedEffect(flight.id, travelApi, actions.visible) {
+        if (travelApi != null && actions.visible) {
             circlesResponse = cancellableRunCatching { travelApi.sharingCircles() }.getOrNull()
         }
     }
 
-    val flightCircles = circlesResponse?.let { activeFlightCircles(it, actions, now) }.orEmpty()
-
     fun trigger(state: LiveFlightState) {
-        if (busy) return
+        val observedAt = Clock.System.now()
+        val currentActions = flightLiveWindowActions(flight, observedAt, departureAirportZone)
+        if (busy || (state == LiveFlightState.DEPARTED && !currentActions.showDeparted) ||
+            (state == LiveFlightState.LANDED && !currentActions.showLanded)) return
         focus.clearFocus(force = true)
         busy = true
         statusMessage = null
         errorMessage = null
         val request = FlightLiveStateRequestDto(
             state = state.name,
-            observedAt = Clock.System.now().toString(),
+            observedAt = observedAt.toString(),
             clientMutationId = Uuid.random().toString(),
         )
         scope.launch {
@@ -146,7 +174,10 @@ internal fun FlightLiveStateCard(
                 .onSuccess { response ->
                     if (response.completedFlight) onFlightUpdated()
                     val moment = response.moment
-                    if (moment?.status == "RECORDED" && moment.momentId != null) {
+                    val failureKey = flightLiveFailureKey(state, response)
+                    if (failureKey != null) {
+                        errorMessage = strings.text(failureKey)
+                    } else if (moment?.status == "RECORDED" && moment.momentId != null) {
                         snackbar?.showShared(moment.momentId!!, moment.sharedWithCircles, LiveUndoKind.FLIGHT)
                     } else {
                         statusMessage = strings.text(
@@ -250,13 +281,25 @@ internal fun FlightLiveStateCard(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                if (flightCircles.isNotEmpty()) {
-                    Text(
-                        text = strings.text(UiTextLiveCapture.HERE_NOW_CIRCLES, flightCircles.joinToString(", ")),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 22.dp).testTag("flight-live-circles"),
-                    )
+                circlesResponse?.let { response ->
+                    Column(Modifier.padding(start = 22.dp).testTag("flight-live-circles"),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        for (state in LiveFlightState.entries) {
+                            if (state == LiveFlightState.DEPARTED && !actions.showDeparted ||
+                                state == LiveFlightState.LANDED && !actions.showLanded) continue
+                            val action = strings.text(if (state == LiveFlightState.DEPARTED)
+                                UiTextLiveCapture.FLIGHT_DEPARTED else UiTextLiveCapture.FLIGHT_LANDED)
+                            val circles = activeFlightCircles(response, state, now)
+                            val recipients = if (circles.isEmpty()) strings.text(UiTextLiveCapture.NO_ACTIVE_RECIPIENTS)
+                                else strings.text(UiTextLiveCapture.FLIGHT_CIRCLES, circles.joinToString(", "))
+                            Text(
+                                text = "$action · $recipients",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("flight-live-${state.name.lowercase()}-circles"),
+                            )
+                        }
+                    }
                 }
             }
 

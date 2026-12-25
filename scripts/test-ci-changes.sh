@@ -99,22 +99,27 @@ run_case "root build remains all platforms" "true true true true false" $'build.
 run_case "settings gradle"    "true true true true false"     $'settings.gradle.kts'
 run_case "version catalog"    "true true true true false"     $'gradle/libs.versions.toml'
 run_case "screenshot manifest" "false true false false true" "scripts/screenshot-views/new-view.json"
-run_case "screenshot planner" "false true false false true" $'scripts/pr-screenshots.py'
+run_case "screenshot planner" "false false false false false" $'scripts/pr-screenshots.py'
 run_case "screenshot publisher" "false true false false true" $'scripts/publish-evidence.sh'
-run_case "screenshot requester" "false true false false true" $'scripts/request-pr-screenshots.sh'
-run_case "screenshot bundle reuse" "false true false false true" $'scripts/reuse-screenshot-bundle.sh'
+run_case "screenshot requester" "false false false false false" $'scripts/request-pr-screenshots.sh'
+run_case "screenshot bundle reuse" "false false false false false" $'scripts/reuse-screenshot-bundle.sh'
 run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
 run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
 run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
+run_case "exact screenshot infrastructure batch" "false false false false false" $'docs/architecture/SCREENSHOT_REGISTRY.md\nscripts/pr-screenshots.py\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
+run_case "screenshot controller plus backend" "true true false false false" $'scripts/request-pr-screenshots.sh\nbackend/src/main/kotlin/Service.kt'
+run_case "screenshot controller plus Android" "true false true false false" $'scripts/pr-screenshots.py\nandroidApp/src/main/AndroidManifest.xml'
+run_case "screenshot controller plus Compose" "true true true false true" $'scripts/reuse-screenshot-bundle.sh\ncomposeApp/src/commonMain/kotlin/Screen.kt'
+run_case "screenshot controller plus E2E" "false true false false true" $'scripts/request-pr-screenshots.sh\ne2eTest/src/test/kotlin/Scenario.kt'
 run_case "screenshot contract tests only" "false false false false false" $'scripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py'
 run_case "screenshot ownership fixture only" "false false false false false" "scripts/tests/test_pr_screenshot_owner_field.py"
-run_case "screenshot owner fix still runs Web" "false true false false true" $'scripts/tests/test_pr_screenshot_owner_field.py\nscripts/pr-screenshots.py'
+run_case "screenshot owner fix runs dedicated tooling contract" "false false false false false" $'scripts/tests/test_pr_screenshot_owner_field.py\nscripts/pr-screenshots.py'
 run_case "screenshot ownership fixture does not suppress Android" "true false true false false" $'scripts/tests/test_pr_screenshot_owner_field.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "unknown neighboring screenshot test is still verified" "true false false false false" "scripts/tests/test_screenshot_owner_field_extra.py"
-run_case "screenshot plus iOS" "true true false true true" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
+run_case "screenshot plus iOS" "true false false true false" $'scripts/pr-screenshots.py\nshared/src/iosMain/kotlin/A.kt'
 run_case "screenshot plus Android" "true true true false true" $'scripts/publish-evidence.sh\nandroidApp/src/main/AndroidManifest.xml'
-run_case "screenshot plus core workflow" "true true true true true" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
-run_case "screenshot plus unknown script" "true true true true true" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
+run_case "screenshot plus core workflow" "true true true true false" $'scripts/pr-screenshots.py\n.github/workflows/ci.yml'
+run_case "screenshot plus unknown script" "true true true true false" $'scripts/pr-screenshots.py\nscripts/new-unclassified-tool.sh'
 run_case "classifier edit" "true true true true false" $'scripts/ci-changes.sh'
 run_case "shared iOS" "true false false true false" $'shared/src/iosMain/kotlin/Platform.kt'
 run_case "Top 1000 research workflow only" "false false false false false" ".github/workflows/top-1000-research.yml"

@@ -42,7 +42,7 @@ class ProductionWebCorsConfiguration(
                 "X-Request-Id",
                 SessionTokenRules.SESSION_CSRF_HEADER
             )
-            exposedHeaders = listOf("X-Request-Id")
+            exposedHeaders = listOf("X-Request-Id", "X-Tripventory-New-Actual-Flight")
             allowCredentials = true
             maxAge = 1_800
         }

@@ -201,7 +201,8 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
             "Fresh scenario after /__test/reset must start with zero sharing circles",
         )
 
-        createCircleWithConsents("Family", "FLIGHTS", "UPCOMING")
+        createCircleWithConsents("Family", "FLIGHTS")
+        createCircleWithConsents("Upcoming Friends", "UPCOMING")
         val flightId = seedLiveWindowPlannedFlight()
 
         page.navigate("$webBaseUrl/#/flights/$flightId")
@@ -212,7 +213,12 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         val departedButton = page.locator("#flight-live-departed")
         val landedButton = page.locator("#flight-live-landed")
         liveCard.waitFor()
-        assertThat(page.locator("#flight-live-circles")).containsText("Family")
+        val departedCircles = page.locator("#flight-live-departed-circles")
+        val landedCircles = page.locator("#flight-live-landed-circles")
+        assertThat(departedCircles).containsText("Upcoming Friends")
+        assertThat(departedCircles).not().containsText("Family")
+        assertThat(landedCircles).containsText("Family")
+        assertThat(landedCircles).not().containsText("Upcoming Friends")
         assertThat(departedButton).hasText("Departed")
         assertThat(landedButton).hasText("I've landed")
         assertFullyInsideViewportAndAboveNav(liveCard, "Flight live state card")

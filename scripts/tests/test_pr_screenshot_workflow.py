@@ -11,6 +11,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[2]
 HEAD, BASE, REV = "a" * 40, "b" * 40, "c" * 40
+BUNDLE_IDS = {"web-e2e-revision": 101, "web-e2e-backend-jar": 102, "web-e2e-wasm-dist": 103}
 FAKE_GH = r'''#!/usr/bin/env python3
 import base64, json, os, subprocess, sys
 from pathlib import Path
@@ -28,6 +29,15 @@ if args[:2] == ["run", "download"]:
             continue
         destination = root / name if len(names) > 1 else root
         destination.mkdir(parents=True, exist_ok=True)
+        if state.get("change_attempt_on_download"):
+            state["bundle_attempt"] = 3
+            state_path.write_text(json.dumps(state))
+        if state.get("change_artifact_on_download"):
+            state["artifact_ids"] = {"web-e2e-revision": 201, "web-e2e-backend-jar": 102, "web-e2e-wasm-dist": 103}
+            state_path.write_text(json.dumps(state))
+        if state.get("change_producer_on_download"):
+            state["producer_conclusion"] = "failure"
+            state_path.write_text(json.dumps(state))
         if name == "web-e2e-revision":
             (destination / "web-e2e-revision.txt").write_text(state["bundle_revision"])
         elif name == "web-e2e-backend-jar":
@@ -55,16 +65,26 @@ if endpoint.endswith("/dispatches") and "POST" in args:
     state["dispatches"] = state.get("dispatches", []) + [args]
     state_path.write_text(json.dumps(state))
 elif "/actions/workflows/" in endpoint:
-    print(json.dumps({"workflow_runs": [{"id": 123, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "pull_requests": [{"number": 42, "base": {"sha": state["pr"]["base"]["sha"]}}]}]}))
+    print(json.dumps({"workflow_runs": [{"id": 123, "run_attempt": 2, "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "path": ".github/workflows/ci.yml", "repository": {"full_name": "owner/repo"}, "head_repository": {"full_name": "owner/repo"}, "pull_requests": [{"number": 42, "base": {"sha": state["pr"]["base"]["sha"]}}]}]}))
 elif "/actions/artifacts?name=" in endpoint:
     name = endpoint.split("name=")[1].split("&")[0]
-    print(json.dumps({"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1, "workflow_run": {"id": 123}}]}))
+    print(json.dumps({"artifacts": [{"name": name, "expired": False, "size_in_bytes": 1, "workflow_run": {"id": 124}}]}))
 elif endpoint.endswith("/cancel") and "POST" in args:
     print("{}")
+elif endpoint.endswith("/actions/runs/123/attempts/2/jobs?per_page=100"):
+    job = {"id": 456, "name": "Build web E2E bundle", "run_id": 123, "run_attempt": 2,
+           "status": state.get("producer_status", "completed"), "conclusion": state.get("producer_conclusion", "success"),
+           "started_at": "2026-12-25T05:01:00Z", "completed_at": "2026-12-25T05:09:00Z"}
+    print(json.dumps({"total_count": 0 if state.get("missing_producer") else 1, "jobs": [] if state.get("missing_producer") else [job]}))
+elif endpoint.endswith("/actions/runs/123"):
+    print(json.dumps({"id": 123, "run_attempt": state.get("bundle_attempt", 2), "head_sha": state["pr"]["head"]["sha"], "event": "pull_request", "path": ".github/workflows/ci.yml", "repository": {"full_name": "owner/repo"}, "head_repository": {"full_name": "owner/repo"}, "pull_requests": [{"number": 42}]}))
 elif "/actions/runs/" in endpoint and "/artifacts" not in endpoint:
     print(json.dumps({"id": int(endpoint.rsplit("/", 1)[-1]), "repository": {"full_name": state.get("prior_run_repo", "owner/repo")}, "path": state.get("prior_run_path", ".github/workflows/pr-screenshots.yml"), "event": state.get("prior_run_event", "pull_request_target"), "status": state.get("prior_run_status", "completed")}))
 elif "/actions/runs/" in endpoint and "/artifacts" in endpoint:
-    print(json.dumps({"artifacts": [{"name": n, "expired": False, "size_in_bytes": 1} for n in state.get("ready_artifacts", [])]}))
+    ids = state.get("artifact_ids", {"web-e2e-revision": 101, "web-e2e-backend-jar": 102, "web-e2e-wasm-dist": 103})
+    print(json.dumps({"total_count": len(state.get("ready_artifacts", [])), "artifacts": [{"name": n, "id": ids[n], "expired": False, "size_in_bytes": 1,
+                                    "created_at": state.get("artifact_created", "2026-12-25T05:08:00Z")}
+                                   for n in state.get("ready_artifacts", [])]}))
 elif "/contents/.github/workflows/pr-screenshots.yml?ref=" in endpoint:
     source = state.get("retry_workflow", "on:\n  workflow_dispatch:\n    inputs:\n      previous_base:\n").encode()
     print(json.dumps({"encoding": "base64", "type": "file", "size": len(source), "content": base64.b64encode(source).decode()}))
@@ -494,6 +514,62 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("not visual approval", body)
         self.assertIn("count=", self.outputs.read_text())
 
+    def test_failed_same_selection_body_edit_does_not_repeat_render(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env["SCREENSHOT_RENDER_SUCCEEDED"] = "false"
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        original = json.loads(self.state.read_text())
+        failed = original["comments"][0]["body"]
+        self.assertIn("**Status: Failed**", failed)
+        old_body = original["pr"]["body"]
+
+        for kind, expected in (
+            ("same_body_edit", False), ("changed_selector", True), ("changed_head", True),
+            ("synchronize", True), ("reopened", True), ("opened", True),
+            ("workflow_dispatch", True), ("issue_comment", True),
+            ("pending_active", False), ("pending_completed", True), ("unknown", True),
+        ):
+            with self.subTest(kind=kind):
+                self.data = json.loads(json.dumps(original))
+                self.env.update(GITHUB_EVENT_NAME="pull_request_target", GITHUB_RUN_ID="2")
+                self.data["pr"]["body"] = old_body + "\nUnrelated note"
+                event = {"action": "edited", "changes": {"body": {"from": old_body}},
+                         "pull_request": {"head": {"sha": HEAD}}}
+                if kind == "changed_selector":
+                    self.data["pr"]["body"] = "## What you can try\nScreenshots: flights"
+                elif kind == "changed_head":
+                    self.data["pr"]["head"]["sha"] = "d" * 40
+                elif kind in ("synchronize", "reopened", "opened"):
+                    event["action"] = kind
+                    event.pop("changes")
+                elif kind == "workflow_dispatch":
+                    self.env["GITHUB_EVENT_NAME"] = "workflow_dispatch"
+                    event = {}
+                elif kind == "issue_comment":
+                    self.env["GITHUB_EVENT_NAME"] = "issue_comment"
+                    event = {"action": "created", "comment": {"user": {"login": "owner"}, "body": "/screenshots"}}
+                elif kind.startswith("pending"):
+                    self.data["comments"][0]["body"] = failed.replace("**Status: Failed**", "**Status: Pending**")
+                    self.data["prior_run_status"] = "in_progress" if kind == "pending_active" else "completed"
+                elif kind == "unknown":
+                    self.data["comments"][0]["body"] = failed.replace("**Status: Failed**", "**Status: Unknown**")
+                prior_comment = self.data["comments"][0]["body"]
+                self.prepare(event)
+                self.outputs.unlink(missing_ok=True)
+                self.log.write_text("")
+                result = self.run_script("request-pr-screenshots.sh")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                outputs = self.outputs.read_text() if self.outputs.exists() else ""
+                self.assertEqual("refresh=true" in outputs, expected)
+                if not expected:
+                    self.assertNotIn("capture=true", outputs)
+                    self.assertNotIn("superseded_run=", outputs)
+                    self.assertNotIn('"PATCH"', self.log.read_text())
+                    self.assertNotIn('"POST"', self.log.read_text())
+                    self.assertEqual(json.loads(self.state.read_text())["comments"][0]["body"], prior_comment)
+
     def test_terminal_failure_preserves_same_plan_images_and_newer_reservation(self):
         directory = self.command("/screenshots flights mobile")
         digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
@@ -585,7 +661,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         directory = self.command("/screenshots flights mobile")
         plan = json.loads((directory / "plan.json").read_text())
         self.assertEqual(plan["revision"], HEAD)
-        self.assertEqual(plan["merge"], {"revision": REV, "base": BASE, "run": 123})
+        self.assertEqual(plan["merge"], {"revision": REV, "base": BASE, "run": 123, "attempt": 2, "job": 456, "artifacts": BUNDLE_IDS})
         self.assertIn("merge_revision=" + REV, self.outputs.read_text())
         self.assertIn("bundle_run=123", self.outputs.read_text())
         state = json.loads(self.state.read_text())
@@ -601,8 +677,28 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                                     cwd=ROOT, env=self.env, text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_stale_pr_payload_base_does_not_hide_exact_live_merge_bundle(self):
+        self.data.update(actual_base="d" * 40,
+                         ready_artifacts=["web-e2e-revision", "web-e2e-backend-jar", "web-e2e-wasm-dist"])
+        directory = self.command("/screenshots flights mobile")
+        plan = json.loads((directory / "plan.json").read_text())
+        self.assertEqual(plan["revision"], HEAD)
+        self.assertEqual(plan["merge"], {"revision": REV, "base": "d" * 40, "run": 123, "attempt": 2, "job": 456, "artifacts": BUNDLE_IDS})
+        self.assertIn("merge_base=" + "d" * 40, self.outputs.read_text())
+
+    def prepare_bundle_plan(self):
+        self.data["ready_artifacts"] = list(BUNDLE_IDS)
+        directory = self.root / "pr-screenshots"
+        directory.mkdir(exist_ok=True)
+        raw = json.dumps({"pr": 42, "head": HEAD, "revision": HEAD, "views": ["flight-list-phone"],
+                          "merge": {"revision": REV, "base": BASE, "run": 123, "attempt": 2,
+                                    "job": 456, "artifacts": BUNDLE_IDS}}).encode()
+        (directory / "plan.json").write_bytes(raw)
+        self.env.update(BUNDLE_RUN="123", REVISION=REV, HEAD_SHA=HEAD, PR="42",
+                        PLAN_DIGEST=hashlib.sha256(raw).hexdigest())
+
     def test_merge_bundle_missing_or_wrong_revision_fails_without_build(self):
-        self.env.update(BUNDLE_RUN="123", REVISION=REV)
+        self.prepare_bundle_plan()
         for bundle_revision, mode, missing_artifact, succeeds in [
             ("e" * 40, "production-v1", None, False),
             (REV, "development-v1", None, False),
@@ -619,7 +715,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 self.log.unlink(missing_ok=True)
                 result = self.run_script("reuse-screenshot-bundle.sh")
                 calls = [json.loads(line) for line in self.log.read_text().splitlines()]
-                names = [[args[i + 1] for i, arg in enumerate(args) if arg == "--name"] for args in calls]
+                names = [[args[i + 1] for i, arg in enumerate(args) if arg == "--name"] for args in calls if args[:2] == ["run", "download"]]
                 expected = [["web-e2e-revision"]]
                 if bundle_revision == REV:
                     expected.append(["web-e2e-backend-jar", "web-e2e-wasm-dist"])
@@ -629,6 +725,30 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 if succeeds:
                     self.assertIn("TRIPVENTORY_BACKEND_JAR=", env_file.read_text())
                     self.assertIn("TRIPVENTORY_WEB_DIST_DIR=", env_file.read_text())
+
+    def test_merge_bundle_identity_must_be_stable_before_and_after_download(self):
+        self.prepare_bundle_plan()
+        original = dict(self.data)
+        for changes, downloads in [
+            ({"bundle_attempt": 3}, 0), ({"change_attempt_on_download": True}, 2),
+            ({"artifact_ids": dict(BUNDLE_IDS, **{"web-e2e-revision": 201})}, 0),
+            ({"change_artifact_on_download": True}, 2),
+            ({"artifact_created": "2026-12-25T05:00:00Z"}, 0),
+            ({"missing_producer": True}, 0), ({"producer_conclusion": "skipped"}, 0),
+            ({"producer_status": "in_progress"}, 0), ({"change_producer_on_download": True}, 2),
+        ]:
+            with self.subTest(changes=changes):
+                self.data = dict(original, bundle_revision=REV, bundle_mode="production-v1",
+                                 missing_bundle_artifact=None, **changes)
+                self.prepare({"action": "created"})
+                env_file = Path(self.env["GITHUB_ENV"])
+                env_file.unlink(missing_ok=True)
+                self.log.unlink(missing_ok=True)
+                result = self.run_script("reuse-screenshot-bundle.sh")
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertFalse(env_file.exists())
+                calls = [json.loads(line) for line in self.log.read_text().splitlines()]
+                self.assertEqual(sum(args[:2] == ["run", "download"] for args in calls), downloads)
 
     def test_cold_head_build_compiles_capture_sources_before_wasm(self):
         renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()

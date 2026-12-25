@@ -154,9 +154,10 @@ class FlightLiveStateIntegrationTest {
             arrivalInstant = now.minus(Duration.ofMinutes(15)),
             status = FlightStatus.PLANNED,
         )
-        // 35 seconds past the minute -> rounds up to the next minute.
-        val tapTime = now.plusSeconds(35)
-        val expectedRounded = now.plus(Duration.ofMinutes(1))
+        // 35 seconds past the next minute: after consent was granted, within clock tolerance,
+        // and still rounds up to the following minute.
+        val tapTime = now.plusSeconds(95)
+        val expectedRounded = now.plus(Duration.ofMinutes(2))
 
         val res = postLiveState(flightId, "LANDED", observedAt = tapTime)
         assertEquals(200, res.statusCode(), res.body())
@@ -312,7 +313,7 @@ class FlightLiveStateIntegrationTest {
 
         // Grant UPCOMING consent -> DEPARTED emits UPCOMING_COUNTRY with no fact change.
         grantConsents(LiveConsentKind.UPCOMING, circleName = "Close Friends")
-        val consentedRes = postLiveState(flightId, "DEPARTED", observedAt = now)
+        val consentedRes = postLiveState(flightId, "DEPARTED", observedAt = Instant.now())
         assertEquals(200, consentedRes.statusCode(), consentedRes.body())
         val consentedBody = json(consentedRes)
         assertEquals("PLANNED", consentedBody["flightStatus"].asString())
@@ -687,7 +688,7 @@ class FlightLiveStateIntegrationTest {
     }
 
     @Test
-    fun `blank scheduled arrival zone falls back to airport zone and later registration edit preserves actual pair invariant`() {
+    fun `invalid scheduled arrival zone falls back to airport zone and later registration edit preserves actual pair invariant`() {
         grantConsents(LiveConsentKind.FLIGHTS)
         val now = Instant.now().truncatedTo(ChronoUnit.MINUTES)
         val flightId = createTimedFlight(
@@ -696,8 +697,8 @@ class FlightLiveStateIntegrationTest {
             status = FlightStatus.PLANNED,
             flightNumber = "LH4012",
         )
-        // Simulate a row with a blank scheduled_arrival_zone so completeFromLiveLanding falls back to airport_detail.timezone_id.
-        jdbc.update("UPDATE flight_activity SET scheduled_arrival_zone = '' WHERE activity_id = ?", flightId)
+        // Invalid, nonblank legacy zone must still fall back to the known airport, not UTC.
+        jdbc.update("UPDATE flight_activity SET scheduled_arrival_zone = 'Not/AZone' WHERE activity_id = ?", flightId)
 
         val landedRes = postLiveState(flightId, "LANDED", observedAt = now)
         assertEquals(200, landedRes.statusCode(), landedRes.body())

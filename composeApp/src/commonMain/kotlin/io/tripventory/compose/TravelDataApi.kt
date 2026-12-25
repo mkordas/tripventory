@@ -99,6 +99,16 @@ interface TravelDataApi {
     /** Why each visited country counts across flights, road trips and visits; empty when unavailable. */
     suspend fun countryReasons(): List<CountryReasonsDto> = emptyList()
     suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto
+    /** Fetches the full Country Profile for a UUID, curated mapKey, ISO-3 or ISO-2 key; null when unavailable. */
+    suspend fun countryProfile(key: String): io.tripventory.shared.countryprofile.CountryProfileDto? = null
+    /** Fetches bounded public reference FX rates (base -> quotes) from the shared cache / Frankfurter v2. */
+    suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = null
+    suspend fun setCountryChecklistItem(countryKey: String, itemKey: String, completed: Boolean) {}
+    suspend fun setCountrySaved(countryKey: String, saved: Boolean): Boolean = saved
+    suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = null
+    suspend fun updateTravellerSettings(
+        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
+    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
@@ -663,6 +673,55 @@ class KtorTravelDataApi(
 
     override suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto = call { token ->
         http.delete("$baseUrl/api/v1/connect/assistants/$connectionId") { auth(token) }.body()
+    }
+
+    override suspend fun countryProfile(key: String): io.tripventory.shared.countryprofile.CountryProfileDto? = call { token ->
+        try {
+            http.get("$baseUrl/api/v1/countries/${key.encodeURLPathPart()}/profile") { auth(token) }.body()
+        } catch (error: ClientRequestException) {
+            if (error.response.status == HttpStatusCode.NotFound) null else throw error
+        }
+    }
+
+    override suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = call { token ->
+        http.get("$baseUrl/api/v1/countries/fx/rates") {
+            auth(token)
+            parameter("base", base)
+            parameter("quotes", quotes.sorted().joinToString(","))
+        }.body()
+    }
+
+    override suspend fun setCountryChecklistItem(countryKey: String, itemKey: String, completed: Boolean) {
+        call { token ->
+            http.put("$baseUrl/api/v1/countries/${countryKey.encodeURLPathPart()}/checklist/${itemKey.encodeURLPathPart()}") {
+                auth(token)
+                contentType(ContentType.Application.Json)
+                setBody(mapOf("completed" to completed))
+            }
+        }
+    }
+
+    override suspend fun setCountrySaved(countryKey: String, saved: Boolean): Boolean = call { token ->
+        val res: Map<String, Boolean> = http.put("$baseUrl/api/v1/countries/${countryKey.encodeURLPathPart()}/save") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(mapOf("saved" to saved))
+        }.body()
+        res["saved"] ?: saved
+    }
+
+    override suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = call { token ->
+        http.get("$baseUrl/api/v1/settings/traveller") { auth(token) }.body()
+    }
+
+    override suspend fun updateTravellerSettings(
+        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
+    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = call { token ->
+        http.put("$baseUrl/api/v1/settings/traveller") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(settings)
+        }.body()
     }
 
     override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = call { token ->

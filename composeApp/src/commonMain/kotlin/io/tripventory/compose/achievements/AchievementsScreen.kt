@@ -65,6 +65,7 @@ import kotlinx.serialization.builtins.serializer
 @Composable
 internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String = "local", airportCatalogue: AirportOfflineCatalogue? = null, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi? = null, journey: io.tripventory.shared.domain.wrapped.WrappedRange? = null, worldmark: Boolean = false,
     onWrappedVisibilityChanged: (Boolean) -> Unit = {},
+    onWrappedOpenedByUser: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
 ) {
@@ -72,7 +73,7 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged, placeCatalogue, exportController)
+            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController)
     }
 }
 
@@ -88,6 +89,7 @@ private fun AccountAchievementsScreen(
     airportCatalogue: AirportOfflineCatalogue?, aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?,
     journey: io.tripventory.shared.domain.wrapped.WrappedRange?, worldmark: Boolean,
     onWrappedVisibilityChanged: (Boolean) -> Unit,
+    onWrappedOpenedByUser: () -> Unit,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController?,
 ) {
@@ -179,7 +181,7 @@ private fun AccountAchievementsScreen(
                         preparingWrapped = true
                         wrappedFailed = false
                         cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
-                            .onSuccess { wrapped = it }
+                            .onSuccess { wrapped = it; onWrappedOpenedByUser() }
                             .onFailure { wrappedFailed = true }
                         preparingWrapped = false
                     }
