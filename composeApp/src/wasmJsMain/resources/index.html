@@ -27,6 +27,11 @@
     }
     @keyframes startup-slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
     @media (prefers-reduced-motion: reduce) { .startup-track::after { animation: none; transform: translateX(75%); } }
+    #tv-debug {
+      position: fixed; bottom: env(safe-area-inset-bottom, 0); left: 0; z-index: 20;
+      background: #101522eb; color: #E8EBF5; font: 12px monospace; pointer-events: none;
+      padding: .4rem; overflow-wrap: anywhere; max-width: 95vw;
+    }
     #startup-code { font: .85rem ui-monospace, monospace; color: #A7B8DA; overflow-wrap: anywhere; }
     #startup-retry { font: inherit; color: #E8EBF5; background: #202C40; border: 1px solid #53627E; border-radius: 999px; padding: .6rem 1.25rem; cursor: pointer; }
     #startup-error { font-size: .95rem; line-height: 1.5; color: #A7B8DA; margin: 0; max-width: 24rem; }
@@ -84,10 +89,25 @@
         if (!marked("ui-strings-ready") || !marked("territories-ready")) return "LOCALE";
         return "RENDER";
       };
-      let graphicsLost = false;
+      const debug = new URLSearchParams(location.search).get("debug") === "1"
+        ? document.createElement("code") : null;
+      if (debug) {
+        debug.id = "tv-debug";
+        document.body.append(debug);
+      }
+      const report = (state, canvas) => {
+        if (!debug) return;
+        const size = canvas ? " " + canvas.width + "×" + canvas.height : "";
+        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size;
+      };
+      report("START");
+      let recovering = false;
+      let recoveryDeadline;
+      let attempts = 0;
       const failed = reason => {
-        if (graphicsLost || code.textContent.startsWith("TV-WASM-GC")) return;
-        graphicsLost = reason === "WEBGL-LOST";
+        if (code.textContent.startsWith("TV-WASM-GC")) return;
+        const graphicsLost = reason === "WEBGL-LOST";
+        report(reason);
         if (!shell.isConnected) document.body.append(shell);
         app.inert = true;
         shell.classList.add("startup-failed");
@@ -121,6 +141,33 @@
         0, 97, 115, 109, 1, 0, 0, 0, 1, 3, 1, 95, 0
       ]))) failed("WASM-GC");
 
+      // Restoring WebGL alone leaves Skia holding invalid GPU resources. Let
+      // Compose dispose its old host and rebuild once, even if restore never fires.
+      const recover = () => {
+        if (recovering || attempts >= 1) return failed("WEBGL-LOST");
+        recovering = true;
+        attempts++;
+        clearTimeout(deadline);
+        app.inert = true;
+        shell.classList.remove("startup-failed");
+        shell.setAttribute("aria-busy", "true");
+        shell.setAttribute("aria-label", copy[language][0]);
+        error.hidden = retry.hidden = code.hidden = true;
+        if (!shell.isConnected) document.body.append(shell);
+        report("RECOVERING");
+        recoveryDeadline = setTimeout(() => failed("WEBGL-LOST"), 15000);
+        setTimeout(() => {
+          // Compose uses window.devicePixelRatio for both input and rendering.
+          // Only downscale after a loss, and tolerate non-configurable WebKit properties.
+          if (window.devicePixelRatio > 2) {
+            try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 }); }
+            catch (_) { /* Remount at native density. */ }
+          }
+          app.replaceChildren();
+          window.dispatchEvent(new Event("tripventory-recreate-viewport"));
+        }, 0);
+      };
+
       window.addEventListener("tripventory-startup-finished", () => {
         clearTimeout(deadline);
         window.removeEventListener("tripventory-startup-failed", onFailure);
@@ -132,16 +179,23 @@
         const root = component?.shadowRoot || component?.firstElementChild?.shadowRoot || app;
         const canvas = root.querySelector("canvas");
         if (!canvas) return failed("CANVAS");
-        canvas.addEventListener("webglcontextlost", () => failed("WEBGL-LOST"));
+        canvas.addEventListener("webglcontextlost", event => {
+          if (!canvas.isConnected) return;
+          if (!event.isTrusted) return failed("WEBGL-LOST");
+          event.preventDefault();
+          recover();
+        }, { once: true });
         const gl = canvas.getContext("webgl2");
         if (!gl) return failed("WEBGL2");
-        if (gl.isContextLost()) return failed("WEBGL-LOST");
+        if (gl.isContextLost()) return recover();
         const reveal = () => {
           if (!canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return false;
-          if (!graphicsLost) {
-            app.inert = false;
-            shell.remove();
-          }
+          if (!canvas.isConnected || gl.isContextLost()) return true;
+          clearTimeout(recoveryDeadline);
+          app.inert = false;
+          shell.remove();
+          report(recovering ? "RECOVERED" : "READY", canvas);
+          recovering = false;
           return true;
         };
         if (!reveal()) {
@@ -151,7 +205,7 @@
           });
           observer.observe(canvas);
         }
-      }, { once: true });
+      });
     })();
   </script>
   <script type="application/javascript" src="composeApp.js" defer></script>

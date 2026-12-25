@@ -881,14 +881,14 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        # Three smoke jobs reuse the exact same prebuilt bundle; all original class groups remain covered.
+        # Three Chromium shards and one WebKit recovery check reuse the same production bundle.
         # Full/cross-browser runs retain their original unsharded coverage.
-        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"smoke-explore","workers":"2","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"}]') }}
+        include: ${{ fromJSON((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && '[{"browser":"chromium","shard":"all","workers":"1","label":"chromium / full","artifact":"chromium"},{"browser":"firefox","shard":"all","workers":"1","label":"firefox","artifact":"firefox"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit","artifact":"webkit"}]' || '[{"browser":"chromium","shard":"smoke-explore","workers":"2","label":"chromium / explore","artifact":"chromium-explore"},{"browser":"chromium","shard":"journeys","workers":"2","label":"chromium / journeys","artifact":"chromium-journeys"},{"browser":"chromium","shard":"discovery","workers":"2","label":"chromium / discovery","artifact":"chromium-discovery"},{"browser":"webkit","shard":"all","workers":"1","label":"webkit / recovery","artifact":"webkit-recovery"}]') }}
     env:
       TRIPVENTORY_E2E_BROWSER: ${{ matrix.browser }}
-      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || 'smoke,performance' }}
+      TRIPVENTORY_E2E_INCLUDE_TAGS: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) && (matrix.browser != 'chromium' && 'cross-browser' || ' ') || (matrix.browser == 'webkit' && 'webkit-recovery' || 'smoke,performance') }}
       TRIPVENTORY_E2E_INSTALL_DEPS: "true"
       TRIPVENTORY_E2E_OVERLAP_READY: ${{ matrix.browser == 'chromium' && matrix.shard != 'all' }}
       TRIPVENTORY_E2E_SHARD: ${{ matrix.shard }}
