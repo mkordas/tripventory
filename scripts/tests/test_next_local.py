@@ -148,10 +148,14 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('ASSERT_BASE_WEB'):\n"
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1':\n"
+                   " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
+                   " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 # TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL fixture markers for the mixed-capability dispatcher.
 if [[ $1 == --run-route ]]; then
+  if [[ $2 == TV-28 ]]; then echo base; exit; fi
   if [[ -n ${RUN_ROUTE:-} ]]; then printf '%s\n' "$RUN_ROUTE"
   elif [[ ${RUN_MODEL:-} == gemini-* ]]; then printf 'visual\n'
   else printf 'base\n'; fi
@@ -160,6 +164,7 @@ fi
 if [[ $1 == --run-model ]]; then
   printf 'run-model %s models=%s caps=%s\n' "$2" "$TRIPVENTORY_MODELS" "${TRIPVENTORY_CAPS-unset}" >> "$EVENTS.run"
   [[ -z ${RUN_MODEL_RC:-} ]] || exit "$RUN_MODEL_RC"
+  if [[ $2 == TV-28 ]]; then echo "glm-5.3 ${TRIPVENTORY_FIXED_EFFORT}"; exit; fi
   printf '%s\n' "${RUN_MODEL:-$TRIPVENTORY_MODELS ${TRIPVENTORY_FIXED_EFFORT:-medium}}"
   exit
 fi
@@ -175,7 +180,7 @@ if [[ $1 == --claim ]]; then
   fi
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
-  git switch -q -c tv-27-example
+  git switch -q -c "${2,,}-example"
   exit
 fi
 case "$TRIPVENTORY_MODELS" in
@@ -475,6 +480,7 @@ esac
                                     ("med", "gemini-4-neon", "high"), ("high", "gemini-4-neon", "xhigh")):
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
+                shutil.rmtree(self.coord / "research-cache", ignore_errors=True)
                 result = self.launch("/next", tier, FIXTURE_TIER=tier.title(),
                                      RUN_MODEL=f"{model} {effort}", RUN_ROUTE="research")
                 self.assertEqual(0, result.returncode, result.stderr)
@@ -525,6 +531,22 @@ esac
         worktree, = self.root.iterdir()
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertNotIn("claim TV-27", self.events())
+
+    def test_failed_research_selects_next_compatible_ticket_and_caches_failure(self):
+        self.enable_research()
+        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             FIXTURE_TIER="Low", PROBE_OFFLINE="1", FALLBACK_TICKET="1")
+        self.assertEqual(0, result.returncode, result.stderr + result.stdout)
+        self.assertNotIn("claim TV-27", self.events())
+        self.assertEqual(1, self.events().count("claim TV-28"))
+        self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
+        # A separate invocation of the identical failed probe must not call the model again.
+        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+                             PROBE_OFFLINE="1")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("cache", result.stderr)
+        self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
 
     def test_visual_routes_launch_exact_provider_and_resume_without_claim(self):
         self.enable_visual()
