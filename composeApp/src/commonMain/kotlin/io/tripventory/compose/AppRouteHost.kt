@@ -561,31 +561,31 @@ internal fun AppRouteHost(
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
-                        OverviewTravelCard(
-                            historyFlights = historyFlights,
-                            onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
-                            api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                            accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
-                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                            onYearSelected = controller::selectRecapYear,
-                            onOpenSettings = { navigate(AppRoute.Settings()) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            refreshKey = overviewRefreshKey,
-                            countryPrefsVersion = countryPrefsVersion,
-                            onCountryPreferencesChanged = { countryPrefsVersion++ },
-                            logbook = activeLogbookApi,
-                            sectionPrefs = overviewPrefs,
-                            onVisitsChanged = { overviewVisitRevision++ },
-                            funnelTelemetry = funnelTelemetry,
-                            onToggleSection = { section ->
-                                overviewPrefs = overviewPrefs.toggled(section)
-                                overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                            },
-                            placeCatalogue = placeCatalogue,
-                            onOpenMarginNoteRoute = { navigate(it) }
-                        )
-                    }
+              OverviewTravelCard(
+                  historyFlights = historyFlights,
+                  onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
+                  api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                  accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
+                  airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                  onYearSelected = controller::selectRecapYear,
+                  onOpenSettings = { navigate(AppRoute.Settings()) },
+                  onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                  onOpenTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                  refreshKey = overviewRefreshKey,
+                  countryPrefsVersion = countryPrefsVersion,
+                  onCountryPreferencesChanged = { countryPrefsVersion++ },
+                  logbook = activeLogbookApi,
+                  sectionPrefs = overviewPrefs,
+                  onVisitsChanged = { overviewVisitRevision++ },
+                  funnelTelemetry = funnelTelemetry,
+                  onToggleSection = { section ->
+                      overviewPrefs = overviewPrefs.toggled(section)
+                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
+                  },
+                  placeCatalogue = placeCatalogue,
+                  onOpenMarginNoteRoute = { navigate(it) }
+              )
+          }
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item {
