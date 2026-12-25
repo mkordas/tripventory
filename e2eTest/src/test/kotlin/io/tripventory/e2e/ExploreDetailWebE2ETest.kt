@@ -601,6 +601,36 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `responsive Explore keeps one native search owner across repeated layout changes`() = withFailureArtifact {
+        resetDemoTravelData()
+        val search = page.locator("#explore-omni-search")
+        for ((width, height, query) in listOf(
+            Triple(1440, 1000, "Sagrada"),
+            Triple(390, 844, "Matterhorn"),
+            Triple(1440, 1000, "Sagrada"),
+            Triple(390, 844, "Matterhorn"),
+        )) {
+            page.setViewportSize(width, height)
+            page.navigate("$webBaseUrl/#/explore")
+            // No .first(), retry or arbitrary delay: the actual pointer/keyboard
+            // helper must always resolve exactly one native editor during resize.
+            page.fillCompose("Search countries, cities, sights or airports", query)
+            assertThat(search).hasCount(1)
+            assertThat(search).hasValue(query)
+            if (query == "Matterhorn") {
+                // The curated catalogue has a canonical entity ID; use the already
+                // proven art marker rather than inventing a list-row identity.
+                assertThat(page.locator("#explore-map-art-sight-matterhorn")).isVisible()
+            } else {
+                val basilica = page.locator("[id='explore-result-sight:sagrada-familia'], " +
+                    "[id^='explore-result-sight:sagrada-familia-art-ready-']")
+                assertThat(basilica).containsText("Sagrada Família Basilica")
+            }
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `phone expanded Explore results expose the first place above navigation and open it`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")

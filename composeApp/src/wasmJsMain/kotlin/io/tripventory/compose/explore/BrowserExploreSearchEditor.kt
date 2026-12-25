@@ -17,6 +17,22 @@ import org.w3c.dom.HTMLInputElement
  * contenteditable applying an obsolete DOM selection during rapid replacement of selected text.
  */
 internal object BrowserExploreSearchEditor : ExploreWebSearchEditor {
+    // Responsive re-composition can create the new HtmlElementView before the
+    // previous native element leaves the DOM. Only one owner may expose the
+    // stable search ID, accept focus, or write this field’s state.
+    private val owners = mutableMapOf<String, HTMLInputElement>()
+
+    private fun retire(input: HTMLInputElement) {
+        input.oninput = null
+        input.removeAttribute("id")
+        input.setAttribute("aria-hidden", "true")
+        input.tabIndex = -1
+        input.disabled = true
+        input.style.setProperty("visibility", "hidden")
+        input.style.setProperty("pointer-events", "none")
+        input.blur()
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     override fun invoke(state: TextFieldState, label: String, testTag: String, modifier: Modifier) {
@@ -27,6 +43,7 @@ internal object BrowserExploreSearchEditor : ExploreWebSearchEditor {
         HtmlElementView(
             factory = {
                 (document.createElement("input") as HTMLInputElement).apply {
+                    owners.put(testTag, this)?.let { retire(it) }
                     id = testTag
                     type = "text"
                     autocomplete = "off"
@@ -40,27 +57,32 @@ internal object BrowserExploreSearchEditor : ExploreWebSearchEditor {
                     style.setProperty("padding", "0")
                     style.setProperty("font-family", "Inter, system-ui, sans-serif")
                     oninput = {
-                        val target = currentState.value
-                        val edited = value
-                        if (target.text.toString() != edited) {
-                            target.edit { replace(0, length, edited) }
+                        if (owners[testTag] === this) {
+                            val target = currentState.value
+                            val edited = value
+                            if (target.text.toString() != edited) {
+                                target.edit { replace(0, length, edited) }
+                            }
                         }
                     }
                 }
             },
             modifier = modifier,
             update = { input ->
-                input.setAttribute("aria-label", label)
-                input.style.setProperty("color", color)
-                input.style.setProperty("caret-color", cursor)
-                input.style.setProperty("font-size", "${size}px")
-                // Assign only on an explicit app-side change (clear or initial restore).
-                val text = currentState.value.text.toString()
-                if (input.value != text) input.value = text
+                if (owners[testTag] === input) {
+                    input.setAttribute("aria-label", label)
+                    input.style.setProperty("color", color)
+                    input.style.setProperty("caret-color", cursor)
+                    input.style.setProperty("font-size", "${size}px")
+                    // Assign only on an explicit app-side change (clear or initial restore).
+                    val text = currentState.value.text.toString()
+                    if (input.value != text) input.value = text
+                }
             },
             onRelease = { input ->
-                input.oninput = null
-                input.blur()
+                // A late release of the retired element must not revoke its replacement.
+                if (owners[testTag] === input) owners.remove(testTag)
+                retire(input)
             },
         )
     }
