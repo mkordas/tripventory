@@ -4260,7 +4260,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q117188122 (Galápagos Islands) P625 is Wikidata P625 statement has no references. Independent UNESCO WHC #1 (https://whc.unesco.org/en/list/1/, N0 41 23.496 W90 30 4.748) is 147,239.4 m away (archipelago-level coordinate).. Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Q117188122 is the multi-island UNESCO property, not Santa Cruz Island. Its coordinate is contextual only. Q713127 identifies the physical island; its P625 is Wikipedia-imported and its representative-point role is unproven. Retained UNVERIFIED; canonical pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -4279,19 +4279,40 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-0.6229770",
             "longitude": "-90.3612430"
           },
-          "distanceMetersFromCatalogue": 1486.0,
+          "distanceMetersFromCatalogue": 1486,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q117188122 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q117188122 (Galápagos Islands, UNESCO world heritage site in Ecuador) lists P625 coordinate -0.6229770, -90.3612430, which is 1486.0 m from catalogue point -0.6254, -90.3481. Wikidata P757 UNESCO ref: 1, 1bis. Wikidata P625 statement has no references. Independent UNESCO WHC #1 (https://whc.unesco.org/en/list/1/, N0 41 23.496 W90 30 4.748) is 147,239.4 m away (archipelago-level coordinate). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q117188122$d52f75bf-421e-184e-6f3b-31b9d79d8ad4 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q117188122 (Galápagos Islands, UNESCO world heritage site in Ecuador) lists P625 coordinate -0.6229770, -90.3612430, which is 1486.0 m from catalogue point -0.6254, -90.3481. Wikidata P757 UNESCO ref: 1, 1bis. Wikidata P625 statement has no references. Independent UNESCO WHC #1 (https://whc.unesco.org/en/list/1/, N0 41 23.496 W90 30 4.748) is 147,239.4 m away (archipelago-level coordinate). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q117188122$d52f75bf-421e-184e-6f3b-31b9d79d8ad4 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. Q117188122 is the multi-island UNESCO property, not Santa Cruz Island. Its coordinate is contextual only. Q713127 identifies the physical island; its P625 is Wikipedia-imported and its representative-point role is unproven."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q713127",
+          "url": "https://www.wikidata.org/w/index.php?title=Q713127&oldid=2575209701",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "coordinates": {
+            "latitude": "-0.6436111",
+            "longitude": "-90.3580556"
+          },
+          "distanceMetersFromCatalogue": 2307.8,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q713127 (P625 coordinate location; displayed DMS in archived revision 2575209701).",
+            "shareAlike": false
+          },
+          "note": "Physical named island candidate, not an administrative-state proxy. 0°38′37″S, 90°21′29″W; imported from Estonian Wikipedia. Decimal pair converted from displayed DMS, not a raw API replay or an accuracy claim. Candidate only; canonical pin unchanged."
         }
       ]
     },
@@ -4338,9 +4359,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 266.5,
-          "note": "P625 statement Q630135$1B5F0A18-BEDA-4FF4-BA6B-E0A65A044668 (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement Q630135$1B5F0A18-BEDA-4FF4-BA6B-E0A65A044668 (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4399,9 +4420,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 39.1,
-          "note": "P625 statement q187138$F3D32069-0FFF-404B-A2EE-B85DE81CB2E4 (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q187138$F3D32069-0FFF-404B-A2EE-B85DE81CB2E4 (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4460,9 +4481,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 128.3,
-          "note": "P625 statement q186853$58B9C931-8D32-4A16-B782-85AD9E6368E4 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q186853$58B9C931-8D32-4A16-B782-85AD9E6368E4 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4509,9 +4530,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 117.1,
-          "note": "P625 statement q81213$9647BE96-D59F-4DD5-8FB4-B499A50F0774 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The opened official tourism source https://slovakia.travel/en/gerlachovsky-stit-peak-high-tatras gives 49.1641667, 20.1358333, around 250 m from the catalogue peak; not a corroborated named high-point match within 50 m. Catalogue coordinate unchanged."
+          "note": "P625 statement q81213$9647BE96-D59F-4DD5-8FB4-B499A50F0774 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The opened official tourism source https://slovakia.travel/en/gerlachovsky-stit-peak-high-tatras gives 49.1641667, 20.1358333, around 250 m from the catalogue peak; not a corroborated named high-point match within 50 m. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4571,7 +4592,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "48.7550000",
             "longitude": "-113.8000000"
@@ -4583,7 +4604,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q373567 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q373567 (Glacier National Park, national park in Flathead and Glacier counties in Montana, United States) lists P625 coordinate 48.7550000, -113.8000000. Great-circle separation from catalogue point 48.7596, -113.787 is 1081.6 m (within 1082 m match tolerance). Source match only, pending final human reviewer sign-off. Retained as UNVERIFIED because this US National Park also carries a TIGERweb BAS27 candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant). Independent replay: P625 statement Q373567$A10BA1FE-A244-4718-9A75-B6CAFE5E48E8 (normal); live coordinate matched within 0.00 m; references: a4765a738dfd6b768d48e3c70dbf949cceac02ab (P1566=5654292). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q373567 (Glacier National Park, national park in Flathead and Glacier counties in Montana, United States) lists P625 coordinate 48.7550000, -113.8000000. Great-circle separation from catalogue point 48.7596, -113.787 is 1081.6 m; a numerical difference alone is not a source match. Retained as UNVERIFIED because this US National Park also carries a TIGERweb BAS27 candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant). Independent replay: P625 statement Q373567$A10BA1FE-A244-4718-9A75-B6CAFE5E48E8 (normal); live coordinate matched within 0.00 m; references: a4765a738dfd6b768d48e3c70dbf949cceac02ab (P1566=5654292). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4621,7 +4642,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "42.5000000",
             "longitude": "103.0000000"
@@ -4633,7 +4654,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q42070 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q42070 (Gobi Desert, desert in China and Mongolia) lists P625 coordinate 42.5000000, 103.0000000, which is 163959.4 m from catalogue point 42.5, 105.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q42070$1DA84162-9BC8-4AED-8C01-10B0D4042E1B (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q42070 (Gobi Desert, desert in China and Mongolia) lists P625 coordinate 42.5000000, 103.0000000, which is 163959.4 m from catalogue point 42.5, 105.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q42070$1DA84162-9BC8-4AED-8C01-10B0D4042E1B (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4681,9 +4702,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 549.1,
-          "note": "P625 statement q512389$24D223F7-2117-449D-9C18-F1F7ED3A8A5A (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q512389$24D223F7-2117-449D-9C18-F1F7ED3A8A5A (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4730,9 +4751,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 33.7,
-          "note": "P625 statement q44440$74651AA1-671D-4C04-BCBA-FD87A755C1B0 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q44440$74651AA1-671D-4C04-BCBA-FD87A755C1B0 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4779,9 +4800,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 15.8,
-          "note": "P625 statement q180422$9F7E773A-755F-4E7B-B86A-E7480C623524 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q180422$9F7E773A-755F-4E7B-B86A-E7480C623524 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4818,7 +4839,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "57.5000000",
             "longitude": "18.5500000"
@@ -4830,7 +4851,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q1027830 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q1027830 (Gotland, island and historical province in Sweden) lists P625 coordinate 57.5000000, 18.5500000, which is 5163.5 m from catalogue point 57.4684, 18.4867. Using island entity Q1027830 rather than Gotland County (Q103738). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1027830$71BC2045-735F-48A8-8661-443287B7FF14 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q1027830 (Gotland, island and historical province in Sweden) lists P625 coordinate 57.5000000, 18.5500000, which is 5163.5 m from catalogue point 57.4684, 18.4867. Using island entity Q1027830 rather than Gotland County (Q103738). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1027830$71BC2045-735F-48A8-8661-443287B7FF14 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4848,7 +4869,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q118841 P625 is 1897.1 m from the catalogue point, but retained UNVERIFIED pending TIGERweb BAS27 point-role/datum review. Both sources recorded under candidateSources."
+        "reviewNote": "Q118841 describes the canyon; the existing TIGERweb BAS27 record describes the namesake National Park. Neither proves the chosen canyon representative anchor. Retained UNVERIFIED pending point-role and datum review."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -4889,7 +4910,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "36.0975000",
             "longitude": "-112.0952778"
@@ -4901,7 +4922,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q118841 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q118841 (Grand Canyon, steep-sided canyon carved by the Colorado River in Arizona, United States) lists P625 coordinate 36.0975000, -112.0952778. Great-circle separation from catalogue point 36.1069, -112.1129 is 1897.1 m (within 1898 m match tolerance). Source match only, pending final human reviewer sign-off. Retained as UNVERIFIED because this US National Park also carries a TIGERweb BAS27 candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant). Independent replay: P625 statement q118841$6554CA35-954C-4DE9-BD41-4D8FAFE3E1BD (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q118841 (Grand Canyon, steep-sided canyon carved by the Colorado River in Arizona, United States) lists P625 coordinate 36.0975000, -112.0952778. Great-circle separation from catalogue point 36.1069, -112.1129 is 1897.1 m; a numerical difference alone is not a source match. Retained as UNVERIFIED because the catalogue canyon also carries a contextual TIGERweb BAS27 National Park candidate requiring point-role/datum review (scripts/import-tigerweb-park-coordinates.py invariant). Independent replay: P625 statement q118841$6554CA35-954C-4DE9-BD41-4D8FAFE3E1BD (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. The canyon and its namesake National Park are distinct entities; park internal-point evidence is not canyon feature evidence."
         }
       ]
     },
@@ -4938,7 +4959,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "13.7501389",
             "longitude": "100.4920278"
@@ -4950,7 +4971,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q873769 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q873769 (Grand Palace, official residence of the King of Thailand since 1782) lists P625 coordinate 13.7501389, 100.4920278, which is 80.1 m from catalogue point 13.75, 100.4913. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q873769$33905974-1585-4B9B-92D7-6479BB3C10DD (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q873769 (Grand Palace, official residence of the King of Thailand since 1782) lists P625 coordinate 13.7501389, 100.4920278, which is 80.1 m from catalogue point 13.75, 100.4913. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q873769$33905974-1585-4B9B-92D7-6479BB3C10DD (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -4987,7 +5008,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-16.4000000",
             "longitude": "145.8000000"
@@ -4999,7 +5020,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q7343 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q7343 (Great Barrier Reef, over 2300 km long coral reef off Australia's northeast coast, UNESCO World Heritage Site) lists P625 coordinate -16.4000000, 145.8000000, which is 290965.2 m from catalogue point -18.2871, 147.6992. Wikidata P757 UNESCO ref: 154. Upstream P625 reference URL: http://www.environment.gov.au/heritage/places/national-heritage-list. Using reef entity Q7343 rather than Great Barrier Reef Marine Park (Q938159). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q7343$210F6AF4-511F-4982-BE65-D70109656D57 (normal); live coordinate matched within 0.00 m; references: 420af871519c4462774888d31882addad7b3edd6 (P854=http://www.environment.gov.au/heritage/places/national-heritage-list). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q7343 (Great Barrier Reef, over 2300 km long coral reef off Australia's northeast coast, UNESCO World Heritage Site) lists P625 coordinate -16.4000000, 145.8000000, which is 290965.2 m from catalogue point -18.2871, 147.6992. Wikidata P757 UNESCO ref: 154. Upstream P625 reference URL: http://www.environment.gov.au/heritage/places/national-heritage-list. Using reef entity Q7343 rather than Great Barrier Reef Marine Park (Q938159). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q7343$210F6AF4-511F-4982-BE65-D70109656D57 (normal); live coordinate matched within 0.00 m; references: 420af871519c4462774888d31882addad7b3edd6 (P854=http://www.environment.gov.au/heritage/places/national-heritage-list). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5036,7 +5057,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "13.9052778",
             "longitude": "-4.5555556"
@@ -5048,7 +5069,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q683632 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q683632 (Great Mosque of Djenné, mosque in Djenné, Mali) lists P625 coordinate 13.9052778, -4.5555556, which is 14.4 m from catalogue point 13.9054, -4.5556. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q683632$81EF690E-CCA3-429E-B081-8DA2E49136C6 (normal); live coordinate matched within 0.01 m; references: none. no statement reference."
+          "note": "Wikidata Q683632 (Great Mosque of Djenné, mosque in Djenné, Mali) lists P625 coordinate 13.9052778, -4.5555556, which is 14.4 m from catalogue point 13.9054, -4.5556. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q683632$81EF690E-CCA3-429E-B081-8DA2E49136C6 (normal); live coordinate matched within 0.01 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5085,7 +5106,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-29.1522222",
             "longitude": "129.2597222"
@@ -5097,7 +5118,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q145165 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q145165 (Great Victoria Desert, desert in Western Australia and South Australia) lists P625 coordinate -29.1522222, 129.2597222, which is 222451.8 m from catalogue point -29.5, 127.0. Using desert entity Q145165 rather than WA nature reserve Q21930259. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q145165$A7FF30FA-E4AB-4E5A-8015-E3755B36A0F8 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q145165 (Great Victoria Desert, desert in Western Australia and South Australia) lists P625 coordinate -29.1522222, 129.2597222, which is 222451.8 m from catalogue point -29.5, 127.0. Using desert entity Q145165 rather than WA nature reserve Q21930259. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q145165$A7FF30FA-E4AB-4E5A-8015-E3755B36A0F8 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5144,9 +5165,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 507.3,
-          "note": "P625 statement q12501$5060F695-E6FE-4928-B216-45B445FBACD7 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Wikidata entity is the entire fortification system; the catalogue representative point must be validated against the actual selected Mutianyu section, not the whole property. Catalogue coordinate unchanged."
+          "note": "P625 statement q12501$5060F695-E6FE-4928-B216-45B445FBACD7 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Wikidata entity is the entire fortification system; the catalogue representative point must be validated against the actual selected Mutianyu section, not the whole property. Catalogue coordinate unchanged. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5184,19 +5205,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "72.0000000",
             "longitude": "-40.0000000"
           },
-          "distanceMetersFromCatalogue": 0.0,
+          "distanceMetersFromCatalogue": 0,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q223 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q223 (Greenland, autonomous territory of the Kingdom of Denmark and world's largest island) lists P625 coordinate 72.0000000, -40.0000000, which is 0.0 m from catalogue point 72.0, -40.0. Physical-scope mismatch / coarse coordinate: Q223 is the autonomous territory (72.0, -40.0 rounded label point); island entity Q4148644 has no P625 references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q223$633CAEE3-F0D8-429D-A901-1B7A5F48F1A9 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q223 (Greenland, autonomous territory of the Kingdom of Denmark and world's largest island) lists P625 coordinate 72.0000000, -40.0000000, which is 0.0 m from catalogue point 72.0, -40.0. Physical-scope mismatch / coarse coordinate: Q223 is the autonomous territory (72.0, -40.0 rounded label point); island entity Q4148644 has no P625 references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q223$633CAEE3-F0D8-429D-A901-1B7A5F48F1A9 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5244,9 +5265,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 55.4,
-          "note": "P625 statement q3388$F9D04BA2-57FE-4989-BB18-DDEF1203025B (normal); live coordinate matched within 0.00 m; references: 6ec2fe5ea0e93a92e5f1f7768b69805eea16f1f9 (P248=Q23196 Austrian Map). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q3388$F9D04BA2-57FE-4989-BB18-DDEF1203025B (normal); live coordinate matched within 0.00 m; references: 6ec2fe5ea0e93a92e5f1f7768b69805eea16f1f9 (P248=Q23196 Austrian Map). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5284,7 +5305,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "64.3261111",
             "longitude": "-20.1211111"
@@ -5296,7 +5317,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q38519 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q38519 (Gullfoss, waterfall in Iceland) lists P625 coordinate 64.3261111, -20.1211111, which is 124.5 m from catalogue point 64.3271, -20.1199. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q38519$FBBAA081-CE25-4F7F-9776-43BCD0236B61 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q38519 (Gullfoss, waterfall in Iceland) lists P625 coordinate 64.3261111, -20.1211111, which is 124.5 m from catalogue point 64.3271, -20.1199. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q38519$FBBAA081-CE25-4F7F-9776-43BCD0236B61 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5333,7 +5354,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "37.5798841",
             "longitude": "126.9767996"
@@ -5345,7 +5366,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q482485 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q482485 (Gyeongbokgung, palace in Seoul, South Korea) lists P625 coordinate 37.5798841, 126.9767996, which is 36.2 m from catalogue point 37.5796, 126.9770. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q482485$2ACFB2BB-31A2-4EAC-A9FC-89E887116C3C (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q482485 (Gyeongbokgung, palace in Seoul, South Korea) lists P625 coordinate 37.5798841, 126.9767996, which is 36.2 m from catalogue point 37.5796, 126.9770. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q482485$2ACFB2BB-31A2-4EAC-A9FC-89E887116C3C (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5382,7 +5403,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "20.9000000",
             "longitude": "107.2000000"
@@ -5394,7 +5415,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q190128 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q190128 (Hạ Long Bay, UNESCO World Heritage Site in Vietnam) lists P625 coordinate 20.9000000, 107.2000000, which is 2014.5 m from catalogue point 20.9101, 107.1839. Wikidata P757 UNESCO ref: 672, 672bis. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q190128$32869F7C-3879-4A5B-8943-66049E3C4056 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q190128 (Hạ Long Bay, UNESCO World Heritage Site in Vietnam) lists P625 coordinate 20.9000000, 107.2000000, which is 2014.5 m from catalogue point 20.9101, 107.1839. Wikidata P757 UNESCO ref: 672, 672bis. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q190128$32869F7C-3879-4A5B-8943-66049E3C4056 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5431,7 +5452,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "41.0083333",
             "longitude": "28.9800000"
@@ -5443,7 +5464,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q12506 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q12506 (Hagia Sophia, mosque, museum, and former church in Istanbul, Turkey) lists P625 coordinate 41.0083333, 28.9800000, which is 34.1 m from catalogue point 41.0086, 28.9802. Wikidata P757 UNESCO ref: 356. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q12506$03467008-8F5E-4C03-9417-F8A66A6E7D1F (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q12506 (Hagia Sophia, mosque, museum, and former church in Istanbul, Turkey) lists P625 coordinate 41.0083333, 28.9800000, which is 34.1 m from catalogue point 41.0086, 28.9802. Wikidata P757 UNESCO ref: 356. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q12506$03467008-8F5E-4C03-9417-F8A66A6E7D1F (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5480,7 +5501,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "33.6073417",
             "longitude": "-7.6325611"
@@ -5492,7 +5513,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q41346 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q41346 (Hassan II Mosque, Mosque in Casablanca, Morocco) lists P625 coordinate 33.6073417, -7.6325611, which is 140.5 m from catalogue point 33.6086, -7.6327. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q41346$2A53D0FA-FF95-4355-A57B-BA4DBFF5F109 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q41346 (Hassan II Mosque, Mosque in Casablanca, Morocco) lists P625 coordinate 33.6073417, -7.6325611, which is 140.5 m from catalogue point 33.6086, -7.6327. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q41346$2A53D0FA-FF95-4355-A57B-BA4DBFF5F109 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5530,7 +5551,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "19.5900000",
             "longitude": "-155.4350000"
@@ -5542,7 +5563,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q68740 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q68740 (Hawaii, largest of the Hawaiian islands) lists P625 coordinate 19.5900000, -155.4350000, which is 24752.7 m from catalogue point 19.5429, -155.6659. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q68740$7DD60ADA-2C76-40B3-9196-3A48F29E4FF0 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q68740 (Hawaii, largest of the Hawaiian islands) lists P625 coordinate 19.5900000, -155.4350000, which is 24752.7 m from catalogue point 19.5429, -155.6659. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q68740$7DD60ADA-2C76-40B3-9196-3A48F29E4FF0 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5601,9 +5622,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 1939.2,
-          "note": "P625 statement q184975$48B147EE-4D49-4F25-AFCB-6D7EA15ED9D7 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Smithsonian GVP https://volcano.si.edu/volcano.cfm?vn=372070 gives 63.983, -19.666 and an elongated summit ridge; the stored representative point and Wikidata candidate are not proven equivalent for this role. Catalogue coordinate unchanged."
+          "note": "P625 statement q184975$48B147EE-4D49-4F25-AFCB-6D7EA15ED9D7 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Smithsonian GVP https://volcano.si.edu/volcano.cfm?vn=372070 gives 63.983, -19.666 and an elongated summit ridge; the stored representative point and Wikidata candidate are not proven equivalent for this role. Catalogue coordinate unchanged. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5650,9 +5671,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 66.3,
-          "note": "P625 statement q182147$E07F74A7-64BC-4A08-8770-66CCB1698BC0 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q182147$E07F74A7-64BC-4A08-8770-66CCB1698BC0 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5689,7 +5710,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "34.8394444",
             "longitude": "134.6936111"
@@ -5701,7 +5722,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q188754 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q188754 (Himeji Castle, Japanese castle complex) lists P625 coordinate 34.8394444, 134.6936111, which is 26.8 m from catalogue point 34.8394, 134.6939. Wikidata P757 UNESCO ref: 661. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q188754$F8158557-04DA-49CC-9036-40332EEA86E8 (normal); live coordinate matched within 0.01 m; references: none. no statement reference."
+          "note": "Wikidata Q188754 (Himeji Castle, Japanese castle complex) lists P625 coordinate 34.8394444, 134.6936111, which is 26.8 m from catalogue point 34.8394, 134.6939. Wikidata P757 UNESCO ref: 661. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q188754$F8158557-04DA-49CC-9036-40332EEA86E8 (normal); live coordinate matched within 0.01 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5748,9 +5769,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 1653.5,
-          "note": "P625 statement Q18924400$1594DF8A-573D-4570-8D5F-1F196BD1D457 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Official operator https://www.hobbitontours.com/plan-visit/frequently-asked-questions/ distinguishes The Shire's Rest departure facilities from the separate movie set reached by bus. The 1.65 km difference cannot establish the exact feature role. Catalogue coordinate unchanged."
+          "note": "P625 statement Q18924400$1594DF8A-573D-4570-8D5F-1F196BD1D457 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Official operator https://www.hobbitontours.com/plan-visit/frequently-asked-questions/ distinguishes The Shire's Rest departure facilities from the separate movie set reached by bus. The 1.65 km difference cannot establish the exact feature role. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5788,19 +5809,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "43.4605556",
             "longitude": "142.7922222"
           },
-          "distanceMetersFromCatalogue": 27330.0,
+          "distanceMetersFromCatalogue": 27330,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q35581 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q35581 (Hokkaidō, island of Japan) lists P625 coordinate 43.4605556, 142.7922222, which is 27330.0 m from catalogue point 43.2203, 142.8635. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q35581$31f4d504-442e-f9f1-c08b-4f85eda51b06 (preferred); live coordinate matched within 0.01 m; references: none. no statement reference."
+          "note": "Wikidata Q35581 (Hokkaidō, island of Japan) lists P625 coordinate 43.4605556, 142.7922222, which is 27330.0 m from catalogue point 43.2203, 142.8635. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q35581$31f4d504-442e-f9f1-c08b-4f85eda51b06 (preferred); live coordinate matched within 0.01 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5837,7 +5858,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "34.1341028",
             "longitude": "-118.3216944"
@@ -5849,7 +5870,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q180376 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q180376 (Hollywood Sign, sign reading \"HOLLYWOOD\" located in Los Angeles, California, United States) lists P625 coordinate 34.1341028, -118.3216944, which is 17.9 m from catalogue point 34.1341, -118.3215. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q180376$75A2691E-6B40-41B5-B074-DB07BA096FD2 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q180376 (Hollywood Sign, sign reading \"HOLLYWOOD\" located in Los Angeles, California, United States) lists P625 coordinate 34.1341028, -118.3216944, which is 17.9 m from catalogue point 34.1341, -118.3215. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q180376$75A2691E-6B40-41B5-B074-DB07BA096FD2 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5896,9 +5917,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 177.8,
-          "note": "P625 statement q845427$30B1711A-0088-4978-901B-2389AF15F24C (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q845427$30B1711A-0088-4978-901B-2389AF15F24C (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5945,9 +5966,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 17.6,
-          "note": "P625 statement Q11819$C752351F-AB98-4D47-8DE1-B1D8DD9BD9B1 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement Q11819$C752351F-AB98-4D47-8DE1-B1D8DD9BD9B1 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -5965,7 +5986,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q189 (Iceland) P625 is 4218.1 m (4.22 km) from the catalogue point (>2 km threshold). Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Q189 describes the state; Q3740828 identifies the main island. State point is contextual only. Island gazetteer point is not a validated Tripventory check-in anchor. Retained UNVERIFIED; canonical pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -5983,8 +6004,8 @@
           "url": "https://www.wikidata.org/wiki/Q189",
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
-          "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "65.0000000",
             "longitude": "-19.0000000"
@@ -5996,7 +6017,28 @@
             "attribution": "Tripventory, referencing Wikidata entity Q189 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q189 (Iceland, Nordic island country in the North Atlantic Ocean) lists P625 coordinate 65.0000000, -19.0000000, which is 4218.1 m from catalogue point 64.9631, -19.0208. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q189$CF6FB32F-D84F-45F8-B7A2-6E78393AFC1C (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q189 (Iceland, Nordic island country in the North Atlantic Ocean) lists P625 coordinate 65.0000000, -19.0000000, which is 4218.1 m from catalogue point 64.9631, -19.0208. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q189$CF6FB32F-D84F-45F8-B7A2-6E78393AFC1C (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. Q189 describes the state; Q3740828 identifies the main island. State point is contextual only. Island gazetteer point is not a validated Tripventory check-in anchor."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q3740828",
+          "url": "https://www.wikidata.org/w/index.php?title=Q3740828&oldid=2583289793",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "coordinates": {
+            "latitude": "65.0291489",
+            "longitude": "-18.2367450"
+          },
+          "distanceMetersFromCatalogue": 37575,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q3740828 (P625 coordinate location; displayed DMS in archived revision 2583289793).",
+            "shareAlike": false
+          },
+          "note": "Physical named island candidate, not an administrative-state proxy. 65°1′44.936″N, 18°14′12.282″W; listed with National Land Survey of Iceland IS 50V, LMI ID 0c2246c6-710f-0bcd-c865-c7f959672e45. Underlying dataset and editorial point role not independently validated. Decimal pair converted from displayed DMS, not a raw API replay or an accuracy claim. Candidate only; canonical pin unchanged."
         }
       ]
     },
@@ -6044,9 +6086,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 4.2,
-          "note": "P625 statement q36332$53F13206-D22A-42B5-922A-B96280F41848 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q36332$53F13206-D22A-42B5-922A-B96280F41848 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6093,9 +6135,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 31.5,
-          "note": "P625 statement Q191763$EC7AB31C-21FD-471B-A4D2-AF1FEA8AC35B (normal); live coordinate matched within 0.00 m; references: 0ffb5e37292fe3c9c317e60db5ee27b0d3ac0641 (P248=Q135159299 Kokugakuin University shrine database, P854=https://jmapps.ne.jp/kokugakuin/det.html?data_id=183121). external reference identifier; original exact point not established by its presence. Opened Kokugakuin University document https://jmapps.ne.jp/kokugakuin/det.html?data_id=183121 lists exact coordinates for the shrine, but the underlying record expressly uses CC BY-NC-SA. Do not equate its source rights with Wikidata CC0; independent reusable corroboration is needed before promotion. Catalogue coordinate unchanged."
+          "note": "P625 statement Q191763$EC7AB31C-21FD-471B-A4D2-AF1FEA8AC35B (normal); live coordinate matched within 0.00 m; references: 0ffb5e37292fe3c9c317e60db5ee27b0d3ac0641 (P248=Q135159299 Kokugakuin University shrine database, P854=https://jmapps.ne.jp/kokugakuin/det.html?data_id=183121). external reference identifier; original exact point not established by its presence. Opened Kokugakuin University document https://jmapps.ne.jp/kokugakuin/det.html?data_id=183121 lists exact coordinates for the shrine, but the underlying record expressly uses CC BY-NC-SA. Do not equate its source rights with Wikidata CC0; independent reusable corroboration is needed before promotion. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6113,7 +6155,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q766 (Jamaica) P625 is 13363.5 m (13.36 km) from the catalogue point (>2 km threshold). Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Q766 is the sovereign state, including offshore islands; Q65450089 redirects to Q766. The country point is contextual only; no distinct reliable physical-main-island point was established in this review. Retained UNVERIFIED; canonical pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -6131,8 +6173,8 @@
           "url": "https://www.wikidata.org/wiki/Q766",
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
-          "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "18.1800000",
             "longitude": "-77.4000000"
@@ -6144,7 +6186,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q766 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q766 (Jamaica, island state in the Caribbean Sea) lists P625 coordinate 18.1800000, -77.4000000, which is 13363.5 m from catalogue point 18.1096, -77.2975. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q766$DAD3A9ED-8D96-4841-8446-7B890F2D9B07 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q766 (Jamaica, island state in the Caribbean Sea) lists P625 coordinate 18.1800000, -77.4000000, which is 13363.5 m from catalogue point 18.1096, -77.2975. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q766$DAD3A9ED-8D96-4841-8446-7B890F2D9B07 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. Q766 is the sovereign state, including offshore islands; Q65450089 redirects to Q766. The country point is contextual only; no distinct reliable physical-main-island point was established in this review."
         }
       ]
     },
@@ -6182,7 +6224,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "52.8000000",
             "longitude": "-117.9000000"
@@ -6194,7 +6236,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q503429 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q503429 (Jasper National Park, national park in the Canadian Rockies in Alberta, Canada) lists P625 coordinate 52.8000000, -117.9000000, which is 8939.6 m from catalogue point 52.8734, -117.9543. Using national park entity Q503429 rather than Jasper Park Information Centre (Q6164023). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q503429$7AEAA828-54F2-4914-BC20-6BF950E038D9 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q503429 (Jasper National Park, national park in the Canadian Rockies in Alberta, Canada) lists P625 coordinate 52.8000000, -117.9000000, which is 8939.6 m from catalogue point 52.8734, -117.9543. Using national park entity Q503429 rather than Jasper Park Information Centre (Q6164023). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q503429$7AEAA828-54F2-4914-BC20-6BF950E038D9 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6232,7 +6274,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "33.3800000",
             "longitude": "126.5500000"
@@ -6244,7 +6286,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q29151 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q29151 (Jeju Island, island south of the Korean peninsula, part of the Jeju Special Autonomous Province of South Korea) lists P625 coordinate 33.3800000, 126.5500000, which is 13412.9 m from catalogue point 33.4996, 126.5312. Using island entity Q29151 rather than Jeju City (Q42142). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q29151$88D0928C-2870-4C7C-BF1F-DF0E3E536CBA (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q29151 (Jeju Island, island south of the Korean peninsula, part of the Jeju Special Autonomous Province of South Korea) lists P625 coordinate 33.3800000, 126.5500000, which is 13412.9 m from catalogue point 33.4996, 126.5312. Using island entity Q29151 rather than Jeju City (Q42142). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q29151$88D0928C-2870-4C7C-BF1F-DF0E3E536CBA (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6281,19 +6323,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "31.6259710",
             "longitude": "-7.9890980"
           },
-          "distanceMetersFromCatalogue": 19.0,
+          "distanceMetersFromCatalogue": 19,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q258348 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q258348 (Jemaa el-Fnaa, urban square and market in Marrakech and Moroccan cultural heritage site) lists P625 coordinate 31.6259710, -7.9890980, which is 19.0 m from catalogue point 31.6258, -7.9891. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q258348$6C1D45E1-7233-4444-9E2A-99EA77E82647 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q258348 (Jemaa el-Fnaa, urban square and market in Marrakech and Moroccan cultural heritage site) lists P625 coordinate 31.6259710, -7.9890980, which is 19.0 m from catalogue point 31.6258, -7.9891. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q258348$6C1D45E1-7233-4444-9E2A-99EA77E82647 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6330,7 +6372,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "29.5333333",
             "longitude": "78.9333333"
@@ -6342,7 +6384,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q949297 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q949297 (Jim Corbett National Park, national park in India) lists P625 coordinate 29.5333333, 78.9333333, which is 15806.7 m from catalogue point 29.53, 78.77. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q949297$31153D4E-72CB-4B7D-9A53-E1A4D8536BE9 (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q949297 (Jim Corbett National Park, national park in India) lists P625 coordinate 29.5333333, 78.9333333, which is 15806.7 m from catalogue point 29.53, 78.77. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q949297$31153D4E-72CB-4B7D-9A53-E1A4D8536BE9 (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6380,7 +6422,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "14.2300000",
             "longitude": "74.8127778"
@@ -6392,7 +6434,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q672241 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q672241 (Jog Falls, second largest plunge falls located in Karnataka) lists P625 coordinate 14.2300000, 74.8127778, which is 69.4 m from catalogue point 14.2294, 74.8126. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q672241$E388D79C-6948-451B-B9D4-AA418A78668D (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q672241 (Jog Falls, second largest plunge falls located in Karnataka) lists P625 coordinate 14.2300000, 74.8127778, which is 69.4 m from catalogue point 14.2294, 74.8126. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q672241$E388D79C-6948-451B-B9D4-AA418A78668D (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6429,7 +6471,7 @@
         },
         "matchedAt": "2026-12-24",
         "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1019)",
-        "reviewNote": "Coordinate separation 4.9 m; independently corroborated point role. P625 statement q15312$DF6E0247-7AEE-45E1-856D-42EA869CCA1B (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia); d50da8a84140431edf2cb15a18be7c017323ee29 (P248=Q141593662 swissNAMES3D). external reference identifier; original exact point not established by its presence. Swiss Confederation gazetteer (swissNAMES3D, Alpine summit): https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=Jungfrau&type=locations&origins=gazetteer&sr=4326 — selected Alpiner Gipfel Jungfrau (Lauterbrunnen), 46.5367775, 7.9625688, not the campground, tunnel or station. Fixed 50 m summit corroboration radius allows map label and four-decimal rounding; not survey accuracy. Final human verification is not claimed."
+        "reviewNote": "Coordinate separation 4.9 m; independently corroborated point role. P625 statement q15312$DF6E0247-7AEE-45E1-856D-42EA869CCA1B (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia); d50da8a84140431edf2cb15a18be7c017323ee29 (P248=Q141593662 swissNAMES3D). external reference identifier; original exact point not established by its presence. Swiss Confederation gazetteer (swissNAMES3D, Alpine summit): https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=Jungfrau&type=locations&origins=gazetteer&sr=4326 — selected Alpiner Gipfel Jungfrau (Lauterbrunnen), 46.5367775, 7.9625688, not the campground, tunnel or station. Fixed 50 m summit corroboration radius allows map label and four-decimal rounding; not survey accuracy. Final human verification is not claimed. Independently inspected Wikidata page revision (not the earlier API response revision): https://www.wikidata.org/w/index.php?title=Q15312&oldid=2565410977."
       },
       "elevationMeters": "4158",
       "elevationSemantics": "UNREVIEWED",
@@ -6485,9 +6527,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 154.5,
-          "note": "P625 statement q43512$E660B14E-0BEE-405F-8F38-66C67B86E314 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q43512$E660B14E-0BEE-405F-8F38-66C67B86E314 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6535,9 +6577,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 401.1,
-          "note": "P625 statement q38120$24E4A767-0304-4DCA-92B2-6A20DC9E1A5D (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q38120$24E4A767-0304-4DCA-92B2-6A20DC9E1A5D (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6575,19 +6617,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-13.0054710",
             "longitude": "132.5195120"
           },
-          "distanceMetersFromCatalogue": 22945.0,
+          "distanceMetersFromCatalogue": 22945,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q189657 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q189657 (Kakadu National Park, protected area in the Northern Territory of Australia) lists P625 coordinate -13.0054710, 132.5195120, which is 22945.0 m from catalogue point -12.8, 132.5. Wikidata P757 UNESCO ref: 147quater-001. Upstream P625 reference URL: http://www.environment.gov.au/heritage/places/national-heritage-list. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q189657$4C9673C5-8F6E-4AC6-9AB8-B67AA543B7E8 (normal); live coordinate matched within 0.00 m; references: 420af871519c4462774888d31882addad7b3edd6 (P854=http://www.environment.gov.au/heritage/places/national-heritage-list). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q189657 (Kakadu National Park, protected area in the Northern Territory of Australia) lists P625 coordinate -13.0054710, 132.5195120, which is 22945.0 m from catalogue point -12.8, 132.5. Wikidata P757 UNESCO ref: 147quater-001. Upstream P625 reference URL: http://www.environment.gov.au/heritage/places/national-heritage-list. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q189657$4C9673C5-8F6E-4AC6-9AB8-B67AA543B7E8 (normal); live coordinate matched within 0.00 m; references: 420af871519c4462774888d31882addad7b3edd6 (P854=http://www.environment.gov.au/heritage/places/national-heritage-list). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6624,19 +6666,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-23.0000000",
             "longitude": "22.0000000"
           },
-          "distanceMetersFromCatalogue": 0.0,
+          "distanceMetersFromCatalogue": 0,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q47700 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q47700 (Kalahari Desert, desert in southern Africa) lists P625 coordinate -23.0000000, 22.0000000, which is 0.0 m from catalogue point -23.0, 22.0. Broad desert label point (-23.0, 22.0 rounded to whole degrees); retained for human review rather than promoting an area centroid. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q47700$FEC40092-F8A7-40D2-BA70-F471EA5BE4C4 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia); bb32b5e0ed274ee1282eebba76b94b0902e52715 (P248=Q830106 ). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q47700 (Kalahari Desert, desert in southern Africa) lists P625 coordinate -23.0000000, 22.0000000, which is 0.0 m from catalogue point -23.0, 22.0. Broad desert label point (-23.0, 22.0 rounded to whole degrees); retained for human review rather than promoting an area centroid. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q47700$FEC40092-F8A7-40D2-BA70-F471EA5BE4C4 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia); bb32b5e0ed274ee1282eebba76b94b0902e52715 (P248=Q830106 ). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6684,9 +6726,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 57.8,
-          "note": "P625 statement q82019$8BB06962-7C72-45A3-868E-55AF8E8A5FCF (normal); live coordinate matched within 0.01 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q82019$8BB06962-7C72-45A3-868E-55AF8E8A5FCF (normal); live coordinate matched within 0.01 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6733,9 +6775,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 115.8,
-          "note": "P625 statement q522862$969FC0AE-2EE0-4E7A-9CD9-F5077FDC7EEB (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q522862$969FC0AE-2EE0-4E7A-9CD9-F5077FDC7EEB (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6783,9 +6825,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 1617.5,
-          "note": "P625 statement q188698$D7C4BA93-A888-4BC1-A512-BED26E6024D5 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. USGS https://www.usgs.gov/volcanoes/kilauea/ gives volcano point 19.421, -155.287, consistent with the candidate but about 1.6 km from catalogue SUMMIT; exact present-day summit/crater role requires review before changing the pin. Catalogue coordinate unchanged."
+          "note": "P625 statement q188698$D7C4BA93-A888-4BC1-A512-BED26E6024D5 (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. USGS https://www.usgs.gov/volcanoes/kilauea/ gives volcano point 19.421, -155.287, consistent with the candidate but about 1.6 km from catalogue SUMMIT; exact present-day summit/crater role requires review before changing the pin. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6833,9 +6875,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 404.3,
-          "note": "P625 statement q7296$9EF66EAF-B4DD-449A-A5DF-165D28D6867C (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q7296$9EF66EAF-B4DD-449A-A5DF-165D28D6867C (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6882,9 +6924,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 64.7,
-          "note": "P625 statement q270983$B73EC76D-4B40-42F1-879B-D102F5C5B68C (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q270983$B73EC76D-4B40-42F1-879B-D102F5C5B68C (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6922,7 +6964,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "7.7333333",
             "longitude": "98.7666667"
@@ -6934,7 +6976,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q511957 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q511957 (Phi Phi Islands, archipelago in the Andaman Sea) lists P625 coordinate 7.7333333, 98.7666667, which is 1530.5 m from catalogue point 7.7407, 98.7784. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q511957$50979637-E6EF-440B-B2C6-F4AC78B9290D (normal); live coordinate matched within 0.01 m; references: none. no statement reference."
+          "note": "Wikidata Q511957 (Phi Phi Islands, archipelago in the Andaman Sea) lists P625 coordinate 7.7333333, 98.7666667, which is 1530.5 m from catalogue point 7.7407, 98.7784. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q511957$50979637-E6EF-440B-B2C6-F4AC78B9290D (normal); live coordinate matched within 0.01 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -6972,7 +7014,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-8.5769420",
             "longitude": "119.4511110"
@@ -6984,7 +7026,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q107640 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q107640 (Komodo Island, island in West Manggarai Regency, East Nusa Tenggara Province, Indonesia) lists P625 coordinate -8.5769420, 119.4511110, which is 4569.5 m from catalogue point -8.5586, 119.4883. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q107640$254C1A3F-60FA-4E21-AF18-28A537DF902D (normal); live coordinate matched within 0.00 m; references: 4639fd9482c2edf3b2d06c08cc114cd01f1ada6f (P248=Q112136164 ); d849f3150c9f4c39f48694f93cbf7e57b5b58970 (P248=Q134593216 ); 2ac59b929f80407c6997e5d82f1529816b21f0a9 (P248=Q135726459 ). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q107640 (Komodo Island, island in West Manggarai Regency, East Nusa Tenggara Province, Indonesia) lists P625 coordinate -8.5769420, 119.4511110, which is 4569.5 m from catalogue point -8.5586, 119.4883. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q107640$254C1A3F-60FA-4E21-AF18-28A537DF902D (normal); live coordinate matched within 0.00 m; references: 4639fd9482c2edf3b2d06c08cc114cd01f1ada6f (P248=Q112136164 ); d849f3150c9f4c39f48694f93cbf7e57b5b58970 (P248=Q134593216 ); 2ac59b929f80407c6997e5d82f1529816b21f0a9 (P248=Q135726459 ). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7043,9 +7085,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "REPRESENTATIVE_POINT",
-          "distanceMetersFromCatalogue": 35.0,
-          "note": "P625 statement Q82613$31D388F3-BAD2-47A5-9BD6-CD2AA50D6699 (normal); live coordinate matched within 0.00 m; references: b3fd5e254143d8b52cd96cff43af9af5e3a82358 (P143=Q199693 Catalan Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 35,
+          "note": "P625 statement Q82613$31D388F3-BAD2-47A5-9BD6-CD2AA50D6699 (normal); live coordinate matched within 0.00 m; references: b3fd5e254143d8b52cd96cff43af9af5e3a82358 (P143=Q199693 Catalan Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7082,7 +7124,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "55.7516667",
             "longitude": "37.6177778"
@@ -7094,7 +7136,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q133274 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q133274 (Kremlin, fortified complex in Moscow, Russia) lists P625 coordinate 55.7516667, 37.6177778, which is 312.1 m from catalogue point 55.7539, 37.6208. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q133274$AC19E182-911D-4966-B5D9-15395644B0BB (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q133274 (Kremlin, fortified complex in Moscow, Russia) lists P625 coordinate 55.7516667, 37.6177778, which is 312.1 m from catalogue point 55.7539, 37.6208. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q133274$AC19E182-911D-4966-B5D9-15395644B0BB (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7132,7 +7174,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "43.8057257",
             "longitude": "15.9631774"
@@ -7144,7 +7186,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q3511202 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q3511202 (Skradinski buk, waterfall in Croatia) lists P625 coordinate 43.8057257, 15.9631774, which is 834.5 m from catalogue point 43.8089, 15.9726. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3511202$65BC6BD3-E0E1-4528-8522-DC9A59A487E9 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q3511202 (Skradinski buk, waterfall in Croatia) lists P625 coordinate 43.8057257, 15.9631774, which is 834.5 m from catalogue point 43.8089, 15.9726. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3511202$65BC6BD3-E0E1-4528-8522-DC9A59A487E9 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7182,19 +7224,19 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-24.0113890",
             "longitude": "31.4852780"
           },
-          "distanceMetersFromCatalogue": 7501.0,
+          "distanceMetersFromCatalogue": 7501,
           "license": {
             "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
             "url": "https://creativecommons.org/publicdomain/zero/1.0/",
             "attribution": "Tripventory, referencing Wikidata entity Q24451 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q24451 (Kruger National Park, national park in South Africa) lists P625 coordinate -24.0113890, 31.4852780, which is 7501.0 m from catalogue point -23.9884, 31.5547. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q24451$A840ACD1-A544-4633-B881-C11CA3B74813 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q24451 (Kruger National Park, national park in South Africa) lists P625 coordinate -24.0113890, 31.4852780, which is 7501.0 m from catalogue point -23.9884, 31.5547. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q24451$A840ACD1-A544-4633-B881-C11CA3B74813 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7242,9 +7284,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 491.1,
-          "note": "P625 statement q2584261$3433B2BB-0CD0-4B26-A101-FA18A976DFC3 (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q2584261$3433B2BB-0CD0-4B26-A101-FA18A976DFC3 (normal); live coordinate matched within 0.01 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7281,7 +7323,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-15.8250000",
             "longitude": "-69.3250000"
@@ -7293,7 +7335,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q35342 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q35342 (Titicaca, lake in the Andes on the border of Bolivia and Peru) lists P625 coordinate -15.8250000, -69.3250000, which is 3163.7 m from catalogue point -15.8402, -69.3. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q35342$4C9DC2A9-8F3D-453C-9CA3-3684424918B1 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q35342 (Titicaca, lake in the Andes on the border of Bolivia and Peru) lists P625 coordinate -15.8250000, -69.3250000, which is 3163.7 m from catalogue point -15.8402, -69.3. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q35342$4C9DC2A9-8F3D-453C-9CA3-3684424918B1 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7340,9 +7382,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
-          "distanceMetersFromCatalogue": 790.0,
-          "note": "P625 statement q642979$4F51E23B-874B-42DF-A46D-3BFA9C3CC368 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 790,
+          "note": "P625 statement q642979$4F51E23B-874B-42DF-A46D-3BFA9C3CC368 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7379,7 +7421,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "43.7230100",
             "longitude": "10.3966240"
@@ -7391,7 +7433,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q39054 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q39054 (Leaning Tower of Pisa, cathedral bell tower in Pisa, Italy) lists P625 coordinate 43.7230100, 10.3966240, which is 2.2 m from catalogue point 43.723, 10.3966. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q39054$2B2F6431-0AF3-4014-98B4-E7225300AE48 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q39054 (Leaning Tower of Pisa, cathedral bell tower in Pisa, Italy) lists P625 coordinate 43.7230100, 10.3966240, which is 2.2 m from catalogue point 43.723, 10.3966. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q39054$2B2F6431-0AF3-4014-98B4-E7225300AE48 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7438,9 +7480,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 4.9,
-          "note": "P625 statement q168702$FD2F7ADE-050F-48B6-952A-B80E1F0AC30A (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q168702$FD2F7ADE-050F-48B6-952A-B80E1F0AC30A (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7476,7 +7518,7 @@
         },
         "matchedAt": "2026-12-24",
         "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1019)",
-        "reviewNote": "Coordinate separation 5.8 m; independently corroborated point role. P625 statement q213559$8AD1D6FA-F726-40E5-8B89-DD7492F1B7D5 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS location metadata for the named memorial, https://npgallery.nps.gov/AssetDetail/9f88f29c-7b2c-4691-9e99-163d5b17fb3f, 38.8893013, -77.0502014 confirms the catalogue point. Fixed 25 m compact-feature corroboration radius allows four-decimal rounding and named-building map label differences; no image reused. Final human verification is not claimed."
+        "reviewNote": "Coordinate separation 5.8 m; independently corroborated point role. P625 statement q213559$8AD1D6FA-F726-40E5-8B89-DD7492F1B7D5 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS location metadata for the named memorial, https://npgallery.nps.gov/AssetDetail/9f88f29c-7b2c-4691-9e99-163d5b17fb3f, 38.8893013, -77.0502014 confirms the catalogue point. Fixed 25 m compact-feature corroboration radius allows four-decimal rounding and named-building map label differences; no image reused. Final human verification is not claimed. Independently inspected Wikidata page revision (not the earlier API response revision): https://www.wikidata.org/w/index.php?title=Q213559&oldid=2579525488."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -7522,7 +7564,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "68.3330556",
             "longitude": "14.6663889"
@@ -7534,7 +7576,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q186822 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q186822 (Lofoten, archipelago and traditional district in Nordland county, Norway) lists P625 coordinate 68.3330556, 14.6663889, which is 34851.5 m from catalogue point 68.2, 13.9. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q186822$DACA1229-FBFA-44DF-8732-02B734307482 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q186822 (Lofoten, archipelago and traditional district in Nordland county, Norway) lists P625 coordinate 68.3330556, 14.6663889, which is 34851.5 m from catalogue point 68.2, 13.9. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q186822$DACA1229-FBFA-44DF-8732-02B734307482 (normal); live coordinate matched within 0.00 m; references: 732ec1c90a6f0694c7db9a71bf09fe7f2b674172 (P143=Q10000 Dutch Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7581,9 +7623,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 141.2,
-          "note": "P625 statement Q19675$68dfd528-4071-1634-a696-cedb1de89db3 (normal); live coordinate matched within 0.00 m; references: 27f7961991eb720b7598258d8079fa755b3f91a1 (P1566=2997319). external reference identifier; original exact point not established by its presence. P1566 GeoNames 2997319 identifies the cited external record; the exact museum feature/coordinate and underlying source terms were not independently confirmed. Catalogue coordinate unchanged."
+          "note": "P625 statement Q19675$68dfd528-4071-1634-a696-cedb1de89db3 (normal); live coordinate matched within 0.00 m; references: 27f7961991eb720b7598258d8079fa755b3f91a1 (P1566=2997319). external reference identifier; original exact point not established by its presence. P1566 GeoNames 2997319 identifies the cited external record; the exact museum feature/coordinate and underlying source terms were not independently confirmed. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7630,9 +7672,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 65.5,
-          "note": "P625 statement q676203$890E220F-0538-44D7-B327-F8DD6AE90457 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. UNESCO https://whc.unesco.org/en/list/274/ records the larger Historic Sanctuary, not the citadel coordinate. It cannot certify this named-feature point. Catalogue coordinate unchanged."
+          "note": "P625 statement q676203$890E220F-0538-44D7-B327-F8DD6AE90457 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. UNESCO https://whc.unesco.org/en/list/274/ records the larger Historic Sanctuary, not the citadel coordinate. It cannot certify this named-feature point. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7670,7 +7712,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-20.0000000",
             "longitude": "47.0000000"
@@ -7682,7 +7724,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q1019 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q1019 (Madagascar, island sovereign state off the coast of Southeast Africa, in the Indian Ocean) lists P625 coordinate -20.0000000, 47.0000000, which is 137800.4 m from catalogue point -18.7669, 46.8691. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1019$75160A7D-79C3-4ADA-90B0-4E4D5A0BA741 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q1019 (Madagascar, island sovereign state off the coast of Southeast Africa, in the Indian Ocean) lists P625 coordinate -20.0000000, 47.0000000, which is 137800.4 m from catalogue point -18.7669, 46.8691. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1019$75160A7D-79C3-4ADA-90B0-4E4D5A0BA741 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7720,7 +7762,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "32.7500000",
             "longitude": "-16.9800000"
@@ -7732,7 +7774,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q30188 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q30188 (Madeira Island, island of Portugal) lists P625 coordinate 32.7500000, -16.9800000, which is 2256.2 m from catalogue point 32.7607, -16.9595. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q30188$A7FA6298-1EEA-40CF-9F32-91A13F70D43B (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q30188 (Madeira Island, island of Portugal) lists P625 coordinate 32.7500000, -16.9800000, which is 2256.2 m from catalogue point 32.7607, -16.9595. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q30188$A7FA6298-1EEA-40CF-9F32-91A13F70D43B (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7779,9 +7821,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 30.8,
-          "note": "P625 statement q169986$4C354F7E-FE53-41A7-B89A-590361FDFCAA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q169986$4C354F7E-FE53-41A7-B89A-590361FDFCAA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7819,7 +7861,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "4.4166667",
             "longitude": "73.5000000"
@@ -7831,7 +7873,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q1468407 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q1468407 (Kaafu Atoll, administrative division of the Maldives) lists P625 coordinate 4.4166667, 73.5000000, which is 26836.4 m from catalogue point 4.1755, 73.5093. Using Kaafu Atoll (Q1468407) rather than Maldives sovereign state (Q826). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1468407$9FF8E89D-FE72-41DF-8793-C9AD4C0C568F (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q1468407 (Kaafu Atoll, administrative division of the Maldives) lists P625 coordinate 4.4166667, 73.5000000, which is 26836.4 m from catalogue point 4.1755, 73.5093. Using Kaafu Atoll (Q1468407) rather than Maldives sovereign state (Q826). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1468407$9FF8E89D-FE72-41DF-8793-C9AD4C0C568F (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7869,7 +7911,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "39.6166667",
             "longitude": "2.9833333"
@@ -7881,7 +7923,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q8828 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q8828 (Mallorca, island in the Mediterranean Sea) lists P625 coordinate 39.6166667, 2.9833333, which is 9222.6 m from catalogue point 39.6953, 3.0176. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q8828$6E591E1E-FF51-4532-8B40-2CAFB6AC4D86 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q8828 (Mallorca, island in the Mediterranean Sea) lists P625 coordinate 39.6166667, 2.9833333, which is 9222.6 m from catalogue point 39.6953, 3.0176. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q8828$6E591E1E-FF51-4532-8B40-2CAFB6AC4D86 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -7899,7 +7941,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q233 (Malta) P625 is 4721.7 m (4.72 km) from the catalogue point (>2 km threshold). Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Q233 describes the archipelagic state; Q193896 identifies Malta island. State point is contextual only. Island P625 alternatives are unreferenced or Wikipedia-imported, not a proven check-in anchor. Retained UNVERIFIED; canonical pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -7917,8 +7959,8 @@
           "url": "https://www.wikidata.org/wiki/Q233",
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
-          "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "35.9000000",
             "longitude": "14.4000000"
@@ -7930,7 +7972,28 @@
             "attribution": "Tripventory, referencing Wikidata entity Q233 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q233 (Malta, country in Southern Europe situated on an archipelago in the Mediterranean Sea) lists P625 coordinate 35.9000000, 14.4000000, which is 4721.7 m from catalogue point 35.9375, 14.3754. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q233$6A2EE77B-FB5B-44AB-84D9-1A6A90BB3832 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q233 (Malta, country in Southern Europe situated on an archipelago in the Mediterranean Sea) lists P625 coordinate 35.9000000, 14.4000000, which is 4721.7 m from catalogue point 35.9375, 14.3754. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q233$6A2EE77B-FB5B-44AB-84D9-1A6A90BB3832 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. Q233 describes the archipelagic state; Q193896 identifies Malta island. State point is contextual only. Island P625 alternatives are unreferenced or Wikipedia-imported, not a proven check-in anchor."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q193896",
+          "url": "https://www.wikidata.org/w/index.php?title=Q193896&oldid=2584906937",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "coordinates": {
+            "latitude": "35.8833333",
+            "longitude": "14.4500000"
+          },
+          "distanceMetersFromCatalogue": 9023.1,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q193896 (P625 coordinate location; displayed DMS in archived revision 2584906937).",
+            "shareAlike": false
+          },
+          "note": "Physical named island candidate, not an administrative-state proxy. 35°53′0″N, 14°27′0″E; imported from English Wikipedia. Alternative 35°54′N, 14°27′E has no reference; neither is independently authoritative. Decimal pair converted from displayed DMS, not a raw API replay or an accuracy claim. Candidate only; canonical pin unchanged."
         }
       ]
     },
@@ -7978,9 +8041,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 98.9,
-          "note": "P625 statement q242681$CF007B67-007B-4DE7-A742-8531A59F4F9A (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS https://www.nps.gov/places/mammoth-cave-historic-entrance.htm distinguishes the cave entrance from the visitor centre and the national park. Wikidata Q242681 describes the park, not a row-level cave feature. Catalogue coordinate unchanged."
+          "note": "P625 statement q242681$CF007B67-007B-4DE7-A742-8531A59F4F9A (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS https://www.nps.gov/places/mammoth-cave-historic-entrance.htm distinguishes the cave entrance from the visitor centre and the national park. Wikidata Q242681 describes the park, not a row-level cave feature. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8027,9 +8090,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 33.4,
-          "note": "P625 statement q170070$E60CE1EF-6B97-480F-8BE7-6FE0134041BA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q170070$E60CE1EF-6B97-480F-8BE7-6FE0134041BA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8076,9 +8139,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 126.8,
-          "note": "P625 statement q548679$74083852-554F-4488-BBD9-7B91488B19B6 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q548679$74083852-554F-4488-BBD9-7B91488B19B6 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8125,9 +8188,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 31.8,
-          "note": "P625 statement q186312$0AEF6BA9-1AD3-4AC4-9636-D3655435B996 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q186312$0AEF6BA9-1AD3-4AC4-9636-D3655435B996 (normal); live coordinate matched within 0.01 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8165,7 +8228,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-1.4900000",
             "longitude": "35.1400000"
@@ -8177,7 +8240,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q207724 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q207724 (Masai Mara, National Reserve in Narok County, Kenya) lists P625 coordinate -1.4900000, 35.1400000, which is 18144.5 m from catalogue point -1.4061, 35.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q207724$8DB92D84-6199-42C9-A64C-B7810DC3A905 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q207724 (Masai Mara, National Reserve in Narok County, Kenya) lists P625 coordinate -1.4900000, 35.1400000, which is 18144.5 m from catalogue point -1.4061, 35.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q207724$8DB92D84-6199-42C9-A64C-B7810DC3A905 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8214,7 +8277,7 @@
         },
         "matchedAt": "2026-12-24",
         "matchedBy": "automated-audit: Wikidata P625 coordinate comparison (TV-1019)",
-        "reviewNote": "Coordinate separation 25.0 m; independently corroborated point role. P625 statement q1374$745FDFA2-4C47-45A9-B58B-974934ACF418 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia); d50da8a84140431edf2cb15a18be7c017323ee29 (P248=Q141593662 swissNAMES3D). external reference identifier; original exact point not established by its presence. Swiss Confederation gazetteer (swissNAMES3D, Alpine summit): https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=Matterhorn&type=locations&origins=gazetteer&sr=4326 — selected Alpiner Gipfel Matterhorn Mont Cervin/Monte Cervino, 45.9764137, 7.6586123. Catalogue and Wikidata points are within a fixed 50 m corroboration radius for named summits, allowing point-label and four-decimal coordinate rounding; not a claim of survey accuracy. Final human verification is not claimed."
+        "reviewNote": "Coordinate separation 25.0 m; independently corroborated point role. P625 statement q1374$745FDFA2-4C47-45A9-B58B-974934ACF418 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia); d50da8a84140431edf2cb15a18be7c017323ee29 (P248=Q141593662 swissNAMES3D). external reference identifier; original exact point not established by its presence. Swiss Confederation gazetteer (swissNAMES3D, Alpine summit): https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=Matterhorn&type=locations&origins=gazetteer&sr=4326 — selected Alpiner Gipfel Matterhorn Mont Cervin/Monte Cervino, 45.9764137, 7.6586123. Catalogue and Wikidata points are within a fixed 50 m corroboration radius for named summits, allowing point-label and four-decimal coordinate rounding; not a claim of survey accuracy. Final human verification is not claimed. Independently inspected Wikidata page revision (not the earlier API response revision): https://www.wikidata.org/w/index.php?title=Q1374&oldid=2586364884."
       },
       "elevationMeters": "4478",
       "elevationSemantics": "UNREVIEWED",
@@ -8286,7 +8349,7 @@
         "source": null,
         "verifiedAt": null,
         "reviewedBy": null,
-        "reviewNote": "Flagged for review in TV-1019: Wikidata Q1027 (Mauritius) P625 is 17376.4 m (17.38 km) from the catalogue point (>2 km threshold). Pin not moved automatically; recorded under candidateSources."
+        "reviewNote": "Q1027 describes the sovereign state; Q2656389 identifies Mauritius Island. State point is contextual only. Island gazetteer-derived P625 has not been independently validated as the editorial representative anchor. Retained UNVERIFIED; canonical pin unchanged."
       },
       "elevationMeters": null,
       "elevationSemantics": null,
@@ -8304,8 +8367,8 @@
           "url": "https://www.wikidata.org/wiki/Q1027",
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
-          "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-20.2000000",
             "longitude": "57.5000000"
@@ -8317,7 +8380,28 @@
             "attribution": "Tripventory, referencing Wikidata entity Q1027 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q1027 (Mauritius, island sovereign state off of East Africa in the Indian Ocean) lists P625 coordinate -20.2000000, 57.5000000, which is 17376.4 m from catalogue point -20.3484, 57.5522. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1027$6AA2BB40-F291-44D1-AE2B-32EB47BEC515 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q1027 (Mauritius, island sovereign state off of East Africa in the Indian Ocean) lists P625 coordinate -20.2000000, 57.5000000, which is 17376.4 m from catalogue point -20.3484, 57.5522. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q1027$6AA2BB40-F291-44D1-AE2B-32EB47BEC515 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate. Q1027 describes the sovereign state; Q2656389 identifies Mauritius Island. State point is contextual only. Island gazetteer-derived P625 has not been independently validated as the editorial representative anchor."
+        },
+        {
+          "system": "WIKIDATA",
+          "featureId": "Q2656389",
+          "url": "https://www.wikidata.org/w/index.php?title=Q2656389&oldid=2582574309",
+          "crs": "EPSG:4326",
+          "retrievedAt": "2026-12-25",
+          "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
+          "pointRole": "UNSPECIFIED",
+          "coordinates": {
+            "latitude": "-20.3000000",
+            "longitude": "57.5833333"
+          },
+          "distanceMetersFromCatalogue": 6285.1,
+          "license": {
+            "name": "Wikidata CC0 1.0 Universal (Public Domain Dedication)",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+            "attribution": "Tripventory, referencing Wikidata entity Q2656389 (P625 coordinate location; displayed DMS in archived revision 2582574309).",
+            "shareAlike": false
+          },
+          "note": "Physical named island candidate, not an administrative-state proxy. 20°18′0″S, 57°35′0″E; cites Geographic Names Server, UFI -1355267 (2018-06-11). Underlying gazetteer record and editorial point role not independently validated. Decimal pair converted from displayed DMS, not a raw API replay or an accuracy claim. Candidate only; canonical pin unchanged."
         }
       ]
     },
@@ -8354,7 +8438,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "39.7125000",
             "longitude": "21.6266667"
@@ -8366,7 +8450,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q3125051 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q3125051 (Meteora, rock formation with cluster of Greek Orthodox monasteries) lists P625 coordinate 39.7125000, 21.6266667, which is 1076.9 m from catalogue point 39.7217, 21.6306. Wikidata P757 UNESCO ref: 455. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3125051$a3e9de7e-4ebe-3105-14b9-f9cbeed2c28b (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q3125051 (Meteora, rock formation with cluster of Greek Orthodox monasteries) lists P625 coordinate 39.7125000, 21.6266667, which is 1076.9 m from catalogue point 39.7217, 21.6306. Wikidata P757 UNESCO ref: 455. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3125051$a3e9de7e-4ebe-3105-14b9-f9cbeed2c28b (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8413,9 +8497,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 6.4,
-          "note": "P625 statement Q33200$C4AF7CE8-FEE6-4F2B-820D-4E723A5AF928 (normal); live coordinate matched within 0.00 m; references: 9dacc183eb7e05ff8f5b6e86df1ac59723c23847 (P248=Q5758805 Andalusian heritage digital guide, P3318=i19893). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement Q33200$C4AF7CE8-FEE6-4F2B-820D-4E723A5AF928 (normal); live coordinate matched within 0.00 m; references: 9dacc183eb7e05ff8f5b6e86df1ac59723c23847 (P248=Q5758805 Andalusian heritage digital guide, P3318=i19893). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8452,7 +8536,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-44.6166667",
             "longitude": "167.8666667"
@@ -8464,7 +8548,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q187197 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q187197 (Milford Sound / Piopiotahi, fiord in the southwest of New Zealand's South Island) lists P625 coordinate -44.6166667, 167.8666667, which is 3671.3 m from catalogue point -44.6414, 167.8974. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q187197$375F054A-8192-4D37-AB5D-4BBADC5125ED (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q187197 (Milford Sound / Piopiotahi, fiord in the southwest of New Zealand's South Island) lists P625 coordinate -44.6166667, 167.8666667, which is 3671.3 m from catalogue point -44.6414, 167.8974. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q187197$375F054A-8192-4D37-AB5D-4BBADC5125ED (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8501,7 +8585,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "35.0083333",
             "longitude": "-115.4750000"
@@ -8513,7 +8597,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q184355 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q184355 (Mojave Desert, desert in southwestern United States) lists P625 coordinate 35.0083333, -115.4750000, which is 2458.3 m from catalogue point 35.0, -115.5. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q184355$AC455FAF-257D-4D25-AC09-CF82D623930D (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q184355 (Mojave Desert, desert in southwestern United States) lists P625 coordinate 35.0083333, -115.4750000, which is 2458.3 m from catalogue point 35.0, -115.5. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q184355$AC455FAF-257D-4D25-AC09-CF82D623930D (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8561,9 +8645,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 25.1,
-          "note": "P625 statement Q583$ff6ed6e0-4be6-71c5-b49f-45f5d49bb1df (normal); live coordinate matched within 0.00 m; references: 4e91c4ecf7b908c87d652d6ce5e62c3828c24907 (P854=https://www.laengengrad-breitengrad.de/gps-koordinaten-von-mont-blanc). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement Q583$ff6ed6e0-4be6-71c5-b49f-45f5d49bb1df (normal); live coordinate matched within 0.00 m; references: 4e91c4ecf7b908c87d652d6ce5e62c3828c24907 (P854=https://www.laengengrad-breitengrad.de/gps-koordinaten-von-mont-blanc). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8600,7 +8684,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "48.6360508",
             "longitude": "-1.5113850"
@@ -8612,7 +8696,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q651388 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q651388 (Mont-Saint-Michel Abbey, abbey in France) lists P625 coordinate 48.6360508, -1.5113850, which is 10.2 m from catalogue point 48.636, -1.5115. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q651388$A8FF6FAF-432C-48FD-8AA2-83AF85F50FE5 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q651388 (Mont-Saint-Michel Abbey, abbey in France) lists P625 coordinate 48.6360508, -1.5113850, which is 10.2 m from catalogue point 48.636, -1.5115. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q651388$A8FF6FAF-432C-48FD-8AA2-83AF85F50FE5 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8649,7 +8733,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "39.7019444",
             "longitude": "44.2983333"
@@ -8661,7 +8745,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q72303 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q72303 (Mount Ararat, highest peak in Turkey) lists P625 coordinate 39.7019444, 44.2983333, which is 28.6 m from catalogue point 39.7022, 44.2983. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q72303$a4b2fd3f-450b-0a42-cca3-f84d0c3f6798 (normal); live coordinate matched within 0.01 m; references: none. no statement reference."
+          "note": "Wikidata Q72303 (Mount Ararat, highest peak in Turkey) lists P625 coordinate 39.7019444, 44.2983333, which is 28.6 m from catalogue point 39.7022, 44.2983. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q72303$a4b2fd3f-450b-0a42-cca3-f84d0c3f6798 (normal); live coordinate matched within 0.01 m; references: none. no statement reference. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8709,9 +8793,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 115.8,
-          "note": "P625 statement Q679590$A8EAE341-A864-41DC-A242-0CE931BE0751 (normal); live coordinate matched within 0.01 m; references: 2d99fac72658c4546c884a01ddd3beb6082affc6 (P248=Q1194038 NGA geographic names database, P2326=-2674126). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement Q679590$A8EAE341-A864-41DC-A242-0CE931BE0751 (normal); live coordinate matched within 0.01 m; references: 2d99fac72658c4546c884a01ddd3beb6082affc6 (P248=Q1194038 NGA geographic names database, P2326=-2674126). external reference identifier; original exact point not established by its presence. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8759,9 +8843,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 11.6,
-          "note": "P625 statement q5059$CDAF0804-641A-40FF-B570-B062C35894B1 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q5059$CDAF0804-641A-40FF-B570-B062C35894B1 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8798,7 +8882,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "35.9552778",
             "longitude": "52.1091667"
@@ -8810,7 +8894,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q40758 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q40758 (Mount Damavand, potentially active stratovolcano, the highest peak in Iran) lists P625 coordinate 35.9552778, 52.1091667, which is 75.3 m from catalogue point 35.9558, 52.1097. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q40758$BE309E33-C398-4868-8FA1-FAA3A6962231 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q40758 (Mount Damavand, potentially active stratovolcano, the highest peak in Iran) lists P625 coordinate 35.9552778, 52.1091667, which is 75.3 m from catalogue point 35.9558, 52.1097. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q40758$BE309E33-C398-4868-8FA1-FAA3A6962231 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8847,7 +8931,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-77.5333333",
             "longitude": "167.2833333"
@@ -8859,7 +8943,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q188982 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q188982 (Mount Erebus, volcano on Ross Island, Antarctica) lists P625 coordinate -77.5333333, 167.2833333, which is 3176.4 m from catalogue point -77.5283, 167.1531. Using volcano entity Q188982 rather than Seismic Bluff (Q7446954). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q188982$305670C4-9644-4CC8-AE07-31C2AEFB89CA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q188982 (Mount Erebus, volcano on Ross Island, Antarctica) lists P625 coordinate -77.5333333, 167.2833333, which is 3176.4 m from catalogue point -77.5283, 167.1531. Using volcano entity Q188982 rather than Seismic Bluff (Q7446954). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q188982$305670C4-9644-4CC8-AE07-31C2AEFB89CA (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8897,7 +8981,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "37.7508345",
             "longitude": "14.9932203"
@@ -8909,7 +8993,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q16990 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q16990 (Mount Etna, active stratovolcano on the east coast of Sicily, Italy) lists P625 coordinate 37.7508345, 14.9932203, which is 24.3 m from catalogue point 37.751, 14.9934. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q16990$8E1674F0-5F51-4FB7-BB66-72C98F17BEDC (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q16990 (Mount Etna, active stratovolcano on the east coast of Sicily, Italy) lists P625 coordinate 37.7508345, 14.9932203, which is 24.3 m from catalogue point 37.751, 14.9934. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q16990$8E1674F0-5F51-4FB7-BB66-72C98F17BEDC (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -8947,7 +9031,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-0.1000000",
             "longitude": "37.2000000"
@@ -8959,7 +9043,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q172070 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q172070 (Mount Kenya, African stratovolcano) lists P625 coordinate -0.1000000, 37.2000000, which is 13373.5 m from catalogue point -0.1521, 37.3084. Upstream P625 reference URL: http://www.unesco.org/mabdb/br/brdir/directory/biores.asp?code=KEN+01&mode=all. Using volcano entity Q172070 rather than Mount Kenya National Park (Q1639468). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q172070$744ACB60-5776-4E17-938F-DEC464FAFF37 (normal); live coordinate matched within 0.00 m; references: 536d4af26d2417ebfb9bf094d8a13fc0655a941a (P854=http://www.unesco.org/mabdb/br/brdir/directory/biores.asp?code=KEN+01&mode=all). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q172070 (Mount Kenya, African stratovolcano) lists P625 coordinate -0.1000000, 37.2000000, which is 13373.5 m from catalogue point -0.1521, 37.3084. Upstream P625 reference URL: http://www.unesco.org/mabdb/br/brdir/directory/biores.asp?code=KEN+01&mode=all. Using volcano entity Q172070 rather than Mount Kenya National Park (Q1639468). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q172070$744ACB60-5776-4E17-938F-DEC464FAFF37 (normal); live coordinate matched within 0.00 m; references: 536d4af26d2417ebfb9bf094d8a13fc0655a941a (P854=http://www.unesco.org/mabdb/br/brdir/directory/biores.asp?code=KEN+01&mode=all). external reference identifier; original exact point not established by its presence. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9006,9 +9090,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 11.1,
-          "note": "P625 statement q178167$8202B8C2-03B3-4B6E-ADF8-60492E081B6A (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q178167$8202B8C2-03B3-4B6E-ADF8-60492E081B6A (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9056,9 +9140,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 757.8,
-          "note": "P625 statement Q80344$DDD254B3-615D-4E5F-9E3D-E00BC25394AD (normal); live coordinate matched within 0.00 m; references: ec3a722a76fd9f64d848961d0db439c1e4b61286 (P854=http://www.unesco.org/new/en/natural-sciences/environment/ecological-sciences/biosphere-reserves/europe-north-america/greece/mount-olympus/). external reference identifier; original exact point not established by its presence. The Wikidata source URL describes the Mount Olympus biosphere reserve, not a measured summit; 758 m is not acceptable as summit proof. Catalogue coordinate unchanged."
+          "note": "P625 statement Q80344$DDD254B3-615D-4E5F-9E3D-E00BC25394AD (normal); live coordinate matched within 0.00 m; references: ec3a722a76fd9f64d848961d0db439c1e4b61286 (P854=http://www.unesco.org/new/en/natural-sciences/environment/ecological-sciences/biosphere-reserves/europe-north-america/greece/mount-olympus/). external reference identifier; original exact point not established by its presence. The Wikidata source URL describes the Mount Olympus biosphere reserve, not a measured summit; 758 m is not acceptable as summit proof. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9106,9 +9190,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
-          "distanceMetersFromCatalogue": 312.0,
-          "note": "P625 statement Q4777$4940e4d8-4894-2334-2744-b0965b81ad0e (normal); live coordinate matched within 0.01 m; references: 079e166f22cd702283814574bc5306d75151ed33 (P248=Q28736250 Peakbagger, P3109=8684). external reference identifier; original exact point not established by its presence. Referenced Peakbagger PID 8684 https://www.peakbagger.com/peak.aspx?pid=8684 now identifies Maverick Rock, a subsidiary peak; 2026 differential GPS survey of the true high point is documented at https://www.peakbagger.com/peak.aspx?pid=8682. Retain the old pin as unresolved; summit/elevation and visiting-anchor policy need explicit reassessment. Catalogue coordinate unchanged."
+          "pointRole": "UNSPECIFIED",
+          "distanceMetersFromCatalogue": 312,
+          "note": "P625 statement Q4777$4940e4d8-4894-2334-2744-b0965b81ad0e (normal); live coordinate matched within 0.01 m; references: 079e166f22cd702283814574bc5306d75151ed33 (P248=Q28736250 Peakbagger, P3109=8684). external reference identifier; original exact point not established by its presence. Referenced Peakbagger PID 8684 https://www.peakbagger.com/peak.aspx?pid=8684 now identifies Maverick Rock, a subsidiary peak; 2026 differential GPS survey of the true high point is documented at https://www.peakbagger.com/peak.aspx?pid=8682. Retain the old pin as unresolved; summit/elevation and visiting-anchor policy need explicit reassessment. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9155,9 +9239,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 24.1,
-          "note": "P625 statement q83497$10B1E66D-41E5-4FA9-8823-9F0F99A7A620 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS navigation point https://www.nps.gov/moru/planyourvisit/gps.htm is 43.8789472, -103.459825; it describes the national memorial for driving directions, not necessarily the carved feature point. No role equivalence established. Catalogue coordinate unchanged."
+          "note": "P625 statement q83497$10B1E66D-41E5-4FA9-8823-9F0F99A7A620 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. NPS navigation point https://www.nps.gov/moru/planyourvisit/gps.htm is 43.8789472, -103.459825; it describes the national memorial for driving directions, not necessarily the carved feature point. No role equivalence established. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9204,9 +9288,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 89.5,
-          "note": "P625 statement q377485$3F59487E-4663-48C5-8BD8-4236CA062CBA (normal); live coordinate matched within 0.00 m; references: 4ec40fad12ca8e493e4eee4ef94108ebc960b8d5 (P143=Q19826572 French Wikivoyage). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q377485$3F59487E-4663-48C5-8BD8-4236CA062CBA (normal); live coordinate matched within 0.00 m; references: 4ec40fad12ca8e493e4eee4ef94108ebc960b8d5 (P143=Q19826572 French Wikivoyage). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9302,7 +9386,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-23.0000000",
             "longitude": "15.0000000"
@@ -9314,7 +9398,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q131377 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q131377 (Namib, desert in southern Africa) lists P625 coordinate -23.0000000, 15.0000000, which is 190122.7 m from catalogue point -24.7, 15.2. Wikidata P757 UNESCO ref: 1430. Using desert entity Q131377 (UNESCO 1430) rather than WWF ecoregion Q71184491. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q131377$F9E34796-808B-4359-B2D4-BA3FDEAA1EAD (normal); live coordinate matched within 0.00 m; references: e15fab4ab2b0d9b035467f0ae96162eb54d5d1a8 (P248=Q1194038 NGA geographic names database, P2326=-2868841). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q131377 (Namib, desert in southern Africa) lists P625 coordinate -23.0000000, 15.0000000, which is 190122.7 m from catalogue point -24.7, 15.2. Wikidata P757 UNESCO ref: 1430. Using desert entity Q131377 (UNESCO 1430) rather than WWF ecoregion Q71184491. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q131377$F9E34796-808B-4359-B2D4-BA3FDEAA1EAD (normal); live coordinate matched within 0.00 m; references: e15fab4ab2b0d9b035467f0ae96162eb54d5d1a8 (P248=Q1194038 NGA geographic names database, P2326=-2868841). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9361,9 +9445,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "SUMMIT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 225.4,
-          "note": "P625 statement q130736$E127C7AF-EE07-43AC-8E8C-7D4059EC489E (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q130736$E127C7AF-EE07-43AC-8E8C-7D4059EC489E (normal); live coordinate matched within 0.00 m; references: 288ab581e7d2d02995a26dfa8b091d96e78457fc (P143=Q206855 Russian Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; SUMMIT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9400,7 +9484,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-14.6975000",
             "longitude": "-75.1350000"
@@ -9412,7 +9496,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q2620036 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q2620036 (Nazca Lines, large geoglyphs made in the soil of the Nazca Desert in Peru) lists P625 coordinate -14.6975000, -75.1350000, which is 4645.8 m from catalogue point -14.739, -75.13. Wikidata P757 UNESCO ref: 700. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q2620036$7E62410E-E235-46F1-B973-7C269E94BC5C (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q2620036 (Nazca Lines, large geoglyphs made in the soil of the Nazca Desert in Peru) lists P625 coordinate -14.6975000, -75.1350000, which is 4645.8 m from catalogue point -14.739, -75.13. Wikidata P757 UNESCO ref: 700. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q2620036$7E62410E-E235-46F1-B973-7C269E94BC5C (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9449,7 +9533,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "47.5574885",
             "longitude": "10.7494418"
@@ -9461,7 +9545,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q4152 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q4152 (Neuschwanstein Castle, castle in Bavaria, Germany, Europe) lists P625 coordinate 47.5574885, 10.7494418, which is 29.6 m from catalogue point 47.5576, 10.7498. Wikidata P757 UNESCO ref: 1726-001. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q4152$B92688FB-BAC5-4B90-AA7B-B50D6AD0A2E1 (normal); live coordinate matched within 0.00 m; references: none. no statement reference."
+          "note": "Wikidata Q4152 (Neuschwanstein Castle, castle in Bavaria, Germany, Europe) lists P625 coordinate 47.5574885, 10.7494418, which is 29.6 m from catalogue point 47.5576, 10.7498. Wikidata P757 UNESCO ref: 1726-001. Wikidata P625 statement has no references. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q4152$B92688FB-BAC5-4B90-AA7B-B50D6AD0A2E1 (normal); live coordinate matched within 0.00 m; references: none. no statement reference. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9498,7 +9582,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "48.5416666",
             "longitude": "-56.1249997"
@@ -9510,7 +9594,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q48335 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q48335 (Newfoundland, island portion of Newfoundland and Labrador, Canada) lists P625 coordinate 48.5416666, -56.1249997, which is 40886.4 m from catalogue point 48.9, -56.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q48335$074BCB59-129D-41FD-A293-176871051494 (normal); live coordinate matched within 0.00 m; references: 12d55c5ee27dbf00825f177e6207c9fc9695dbcc (P248=Q14934367 ). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q48335 (Newfoundland, island portion of Newfoundland and Labrador, Canada) lists P625 coordinate 48.5416666, -56.1249997, which is 40886.4 m from catalogue point 48.9, -56.0. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q48335$074BCB59-129D-41FD-A293-176871051494 (normal); live coordinate matched within 0.00 m; references: 12d55c5ee27dbf00825f177e6207c9fc9695dbcc (P248=Q14934367 ). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9548,7 +9632,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-3.1776000",
             "longitude": "35.5709000"
@@ -9560,7 +9644,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q3002224 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q3002224 (Ngorongoro Crater, inactive, intact and unfilled volcanic caldera) lists P625 coordinate -3.1776000, 35.5709000, which is 2570.5 m from catalogue point -3.1618, 35.5878. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3002224$C7946075-7BF9-419C-BC3E-CBEF0EEBC9DF (normal); live coordinate matched within 0.00 m; references: d4bd87b862b12d99d26e86472d44f26858dee639 (P143=Q8447 ). import-only reference; no original measurement."
+          "note": "Wikidata Q3002224 (Ngorongoro Crater, inactive, intact and unfilled volcanic caldera) lists P625 coordinate -3.1776000, 35.5709000, which is 2570.5 m from catalogue point -3.1618, 35.5878. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement Q3002224$C7946075-7BF9-419C-BC3E-CBEF0EEBC9DF (normal); live coordinate matched within 0.00 m; references: d4bd87b862b12d99d26e86472d44f26858dee639 (P143=Q8447 ). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9598,7 +9682,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "43.0800000",
             "longitude": "-79.0710000"
@@ -9610,7 +9694,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q34221 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q34221 (Niagara Falls, three waterfalls that straddle the international border between Canada and the United States) lists P625 coordinate 43.0800000, -79.0710000, which is 3249.2 m from catalogue point 43.0962, -79.0377. Using waterfalls entity Q34221 rather than Niagara Falls city, NY (Q128133). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q34221$331723DF-7853-4993-8CB5-816FB24C26F6 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q34221 (Niagara Falls, three waterfalls that straddle the international border between Canada and the United States) lists P625 coordinate 43.0800000, -79.0710000, which is 3249.2 m from catalogue point 43.0962, -79.0377. Using waterfalls entity Q34221 rather than Niagara Falls city, NY (Q128133). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q34221$331723DF-7853-4993-8CB5-816FB24C26F6 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9657,9 +9741,9 @@
             "shareAlike": false
           },
           "candidateStatus": "SEMANTIC_REVIEW_REQUIRED",
-          "pointRole": "FEATURE_POINT",
+          "pointRole": "UNSPECIFIED",
           "distanceMetersFromCatalogue": 7.3,
-          "note": "P625 statement q2981$FD3021F6-DE5A-41FC-848E-1F0FAADFA687 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged."
+          "note": "P625 statement q2981$FD3021F6-DE5A-41FC-848E-1F0FAADFA687 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. The exact Wikidata coordinate is reproducible, but independent row-level underlying source, rights or named-point role has not been established. A nonzero separation under 2 km is not itself evidence. Catalogue coordinate unchanged. Source point role not established; FEATURE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9719,7 +9803,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "21.4850000",
             "longitude": "-157.9650000"
@@ -9731,7 +9815,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q131347 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q131347 (Oahu, island of Hawaii, United States) lists P625 coordinate 21.4850000, -157.9650000, which is 6282.6 m from catalogue point 21.4389, -158.0001. Using island entity Q131347 rather than Honolulu County (Q487704). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q131347$3A32AB34-7E69-49A6-BEF7-42E807006450 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q131347 (Oahu, island of Hawaii, United States) lists P625 coordinate 21.4850000, -157.9650000, which is 6282.6 m from catalogue point 21.4389, -158.0001. Using island entity Q131347 rather than Honolulu County (Q487704). Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q131347$3A32AB34-7E69-49A6-BEF7-42E807006450 (normal); live coordinate matched within 0.00 m; references: fa278ebfc458360e5aed63d5058cca83c46134f1 (P143=Q328 English Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9769,7 +9853,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "-19.4000000",
             "longitude": "22.9000000"
@@ -9781,7 +9865,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q650872 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q650872 (Okavango Delta, river delta in Botswana) lists P625 coordinate -19.4000000, 22.9000000, which is 12976.5 m from catalogue point -19.2833, 22.9. Wikidata P757 UNESCO ref: 1432. Upstream P625 reference URL: http://whc.unesco.org/en/list/1432. Using river delta entity Q650872 (UNESCO 1432) rather than subdistrict Q55627382. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q650872$152FFD54-0116-45FB-9F59-F4C578C034F5 (normal); live coordinate matched within 0.00 m; references: 51697e9404ec7dc1a7923d395daea36349f9a60f (P854=http://whc.unesco.org/en/list/1432). external reference identifier; original exact point not established by its presence."
+          "note": "Wikidata Q650872 (Okavango Delta, river delta in Botswana) lists P625 coordinate -19.4000000, 22.9000000, which is 12976.5 m from catalogue point -19.2833, 22.9. Wikidata P757 UNESCO ref: 1432. Upstream P625 reference URL: http://whc.unesco.org/en/list/1432. Using river delta entity Q650872 (UNESCO 1432) rather than subdistrict Q55627382. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q650872$152FFD54-0116-45FB-9F59-F4C578C034F5 (normal); live coordinate matched within 0.00 m; references: 51697e9404ec7dc1a7923d395daea36349f9a60f (P854=http://whc.unesco.org/en/list/1432). external reference identifier; original exact point not established by its presence. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
@@ -9818,7 +9902,7 @@
           "crs": "EPSG:4326",
           "retrievedAt": "2026-12-24",
           "candidateStatus": "OUTSIDE_TOLERANCE",
-          "pointRole": "REPRESENTATIVE_POINT",
+          "pointRole": "UNSPECIFIED",
           "coordinates": {
             "latitude": "26.4833333",
             "longitude": "127.9500000"
@@ -9830,7 +9914,7 @@
             "attribution": "Tripventory, referencing Wikidata entity Q600614 (P625 coordinate location).",
             "shareAlike": false
           },
-          "note": "Wikidata Q600614 (Okinawa, smallest of the five main islands of Japan) lists P625 coordinate 26.4833333, 127.9500000, which is 2049.6 m from catalogue point 26.5013, 127.9454. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q600614$BFA1F710-2C6E-4F01-B7C1-8DFC98E729DA (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement."
+          "note": "Wikidata Q600614 (Okinawa, smallest of the five main islands of Japan) lists P625 coordinate 26.4833333, 127.9500000, which is 2049.6 m from catalogue point 26.5013, 127.9454. Catalogue pin retained unchanged pending human review. Independent replay: P625 statement q600614$BFA1F710-2C6E-4F01-B7C1-8DFC98E729DA (normal); live coordinate matched within 0.00 m; references: 9a24f7c0208b05d6be97077d855671d1dfdbc0dd (P143=Q48183 German Wikipedia). import-only reference; no original measurement. Source point role not established; REPRESENTATIVE_POINT is the editorial target, not a confirmed property of this candidate."
         }
       ]
     },
