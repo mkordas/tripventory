@@ -1,0 +1,38 @@
+{
+  "pr": 937,
+  "head": "c3ada0ac08d9d48f9c4878c06e6744e1e1a0945e",
+  "revision": "c3ada0ac08d9d48f9c4878c06e6744e1e1a0945e",
+  "spec": "auto",
+  "views": [
+    "airport-copy-iata-wide",
+    "airport-copy-iata-phone",
+    "airport-card-wide",
+    "airport-card-phone",
+    "airport-details-phone",
+    "airport-directory-empty-phone",
+    "airport-local-time-wide",
+    "airport-local-time-phone",
+    "candidate-preview-wide",
+    "candidate-preview-phone",
+    "candidate-preview-detail-phone",
+    "candidate-preview-synthetic-score-method"
+  ],
+  "unmapped": [
+    "Automatic selection exceeds image budget; specify affected views."
+  ],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-details-phone": "mobile",
+    "airport-copy-iata-wide": "desktop",
+    "airport-copy-iata-phone": "mobile",
+    "airport-directory-empty-phone": "mobile",
+    "airport-local-time-wide": "desktop",
+    "airport-local-time-phone": "mobile",
+    "candidate-preview-wide": "desktop",
+    "candidate-preview-phone": "mobile",
+    "candidate-preview-detail-phone": "mobile",
+    "candidate-preview-synthetic-score-method": "desktop"
+  },
+  "key": "f6223d56406ccfa0"
+}
