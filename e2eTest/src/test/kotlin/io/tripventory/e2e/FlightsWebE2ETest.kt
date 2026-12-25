@@ -985,7 +985,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(precisionMonth).isVisible()
         precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
         val month = page.locator("#historical-edit-dep-month")
-        assertThat(month).containsText("–")
+        assertThat(month).hasText("Departure month")
         assertThat(month).not().containsText("January")
         month.clickComposeInMainList(browserBottomInset = 88.0)
         page.locator("#historical-edit-dep-month-year-2024").clickComposeInMainList(browserBottomInset = 88.0)
@@ -1021,6 +1021,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val rows = page.locator("[id^='flight-item-']")
         val month = rows.filter(Locator.FilterOptions().setHasText("LO3911"))
         val year = rows.filter(Locator.FilterOptions().setHasText("LO3912"))
+        // Wait for the seeded rows to load before asserting their date precision.
+        month.waitFor()
         assertThat(month).containsText("March 2024")
         assertThat(month).containsText("Month-only flight")
         assertThat(year).containsText("Year-only flight")
