@@ -1,6 +1,7 @@
 Atlas flag glyphs from Noto Color Emoji, Copyright 2022 Google Inc.
 Source https://github.com/googlefonts/noto-emoji (Debian fonts-noto-color-emoji 2.051-0+deb13u1)
 Offline subset generated with pyftsubset NotoColorEmoji.ttf --unicodes=U+1F1E6-1F1FF,U+1F30D --output-file=atlas_flags.ttf --layout-features=* --name-IDs=* --name-languages=*
+Embedded CBDT glyphs repacked with fontTools and Pillow FASTOCTREE (64 RGBA colours per glyph, optimised PNG). Original 109 ppem strike, metrics and flag ligatures retained.
 License:   SIL-1.1
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.
