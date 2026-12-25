@@ -137,7 +137,6 @@ object EarthImageryManifestFormat {
     const val MAX_MANIFEST_BYTES = 512 * 1024
 
     private val json = Json {
-        ignoreDuplicateKeys = false
         encodeDefaults = true
         prettyPrint = true
     }
@@ -154,6 +153,17 @@ object EarthImageryManifestFormat {
     ): EarthImageryManifestLoad {
         if (text.length > MAX_MANIFEST_BYTES || text.encodeToByteArray().size > MAX_MANIFEST_BYTES) {
             return EarthImageryManifestLoad.Invalid(EarthImageryManifestIssue.OVERSIZED_INPUT)
+        }
+
+        try {
+            json.parseToJsonElement(text)
+        } catch (_: SerializationException) {
+            return EarthImageryManifestLoad.Invalid(EarthImageryManifestIssue.MALFORMED_JSON)
+        } catch (_: IllegalArgumentException) {
+            return EarthImageryManifestLoad.Invalid(EarthImageryManifestIssue.MALFORMED_JSON)
+        }
+        if (hasDuplicateKeys(text)) {
+            return EarthImageryManifestLoad.Invalid(EarthImageryManifestIssue.MALFORMED_JSON)
         }
 
         val decoded = try {
@@ -222,3 +232,74 @@ private fun isNetworkDestination(destination: String): Boolean =
 private val HTTPS_AUTHORITY_PATTERN = Regex(
     "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*(?::[0-9]{1,5})?$",
 )
+
+private fun hasDuplicateKeys(text: String): Boolean {
+    val objects = mutableListOf<MutableSet<String>>()
+    val containers = mutableListOf<Boolean>()
+    var expectKey = false
+    var index = 0
+    while (index < text.length) {
+        when (text[index]) {
+            '{' -> {
+                objects += mutableSetOf()
+                containers += true
+                expectKey = true
+            }
+            '[' -> {
+                containers += false
+                expectKey = false
+            }
+            '}' -> {
+                objects.removeAt(objects.lastIndex)
+                containers.removeAt(containers.lastIndex)
+            }
+            ']' -> containers.removeAt(containers.lastIndex)
+            ',' -> if (containers.lastOrNull() == true) expectKey = true
+            ':' -> expectKey = false
+            '"' -> {
+                val (value, nextIndex) = readJsonString(text, index + 1)
+                if (containers.lastOrNull() == true && expectKey) {
+                    if (!objects.last().add(value)) return true
+                }
+                index = nextIndex
+                continue
+            }
+        }
+        index++
+    }
+    return false
+}
+
+private fun readJsonString(
+    text: String,
+    start: Int,
+): Pair<String, Int> {
+    val value = StringBuilder()
+    var index = start
+    while (index < text.length) {
+        when (val char = text[index]) {
+            '\\' -> {
+                val escaped = text[index + 1]
+                value.append(
+                    when (escaped) {
+                        '"' -> '"'
+                        '\\' -> '\\'
+                        '/' -> '/'
+                        'b' -> '\b'
+                        'f' -> '\u000C'
+                        'n' -> '\n'
+                        'r' -> '\r'
+                        't' -> '\t'
+                        'u' -> text.substring(index + 2, index + 6).toInt(16).toChar()
+                        else -> escaped
+                    },
+                )
+                index += if (escaped == 'u') 6 else 2
+            }
+            '"' -> return value.toString() to index + 1
+            else -> value.append(char)
+        }
+        index++
+    }
+    return value.toString() to index
+}
