@@ -70,9 +70,16 @@ class WindowAdviceTest {
         assertEquals(WindowAdviceReason.ESTIMATED_ROUTE, likely.reason)
 
         val depends = advice(input, likelyPlaces + natural("left-natural", 60_000.0))
+        val dependsScores = scoreEvidence(input, likelyPlaces + natural("left-natural", 60_000.0))
         assertEquals(WindowAdviceVerdict.DEPENDS, depends.verdict)
         assertEquals(WindowAdviceSide.RIGHT, depends.side)
         assertEquals(WindowAdviceReason.DEPENDS_ON_ROUTE, depends.reason)
+        assertEquals(0.8666666666666667, dependsScores.nominal.right, 1e-10)
+        assertEquals(0.3333333333333333, dependsScores.nominal.left, 1e-10)
+        assertEquals(0.7555555555555555, dependsScores.movedLeft.right, 1e-10)
+        assertEquals(0.2222222222222222, dependsScores.movedLeft.left, 1e-10)
+        assertEquals(0.0, dependsScores.movedRight.right, 1e-10)
+        assertEquals(0.4444444444444444, dependsScores.movedRight.left, 1e-10)
 
         val below = advice(input, listOf(peak("below", -9_000.0, 250)))
         assertEquals(WindowAdviceVerdict.NO_SIGHTS, below.verdict)

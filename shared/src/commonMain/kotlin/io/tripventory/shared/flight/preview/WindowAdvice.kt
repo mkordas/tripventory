@@ -148,6 +148,7 @@ internal fun windowAdviceScores(
             if (distance < MINIMUM_SIDE_METERS || distance >= range) return@mapNotNull null
             evaluated.copy(
                 sideOffsetMeters = offset,
+                side = if (offset < 0.0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT,
                 distanceMeters = distance,
                 score = evaluated.place.weight * (1.0 - distance / evaluated.effectiveRangeMeters),
             )
