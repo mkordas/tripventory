@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
@@ -23,7 +25,9 @@ import io.tripventory.shared.offline.airports.AirportLocalStore
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
@@ -47,29 +51,22 @@ internal fun rememberAirportCatalogueRefresh(
     previewScoped: Boolean,
     immediateWhenMissing: Boolean
 ): Boolean {
-    var pending by remember(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
-        mutableStateOf(true)
-    }
-    LaunchedEffect(catalogue, accountNamespace, previewScoped, immediateWhenMissing) {
+    val urgent by rememberUpdatedState(immediateWhenMissing)
+    var pending by remember(catalogue, accountNamespace, previewScoped) { mutableStateOf(true) }
+    LaunchedEffect(catalogue, accountNamespace, previewScoped) {
         try {
             val available = catalogue.isAvailable()
-            if (!previewScoped || !available) {
-                catalogue.refreshInBackground(immediate = immediateWhenMissing && !available)
-            }
+            if (previewScoped && available) return@LaunchedEffect
+            // Flights can arrive while Overview is loading. Urgency may end the delay early,
+            // but must never cancel and restart a snapshot request already in flight.
+            if (available) delay(AIRPORT_REFRESH_DELAY_MS)
+            else withTimeoutOrNull(AIRPORT_REFRESH_DELAY_MS) { snapshotFlow { urgent }.first { it } }
+            bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { catalogue.refresh() } }
         } finally {
             pending = false
         }
     }
     return pending
-}
-
-/**
- * Background refresh only: starts well after the first screen, is bounded in time so a weak connection never keeps it
- * hanging, fails silently and keeps the previous copy. A 304 makes a repeat run nearly free.
- */
-internal suspend fun AirportOfflineCatalogue.refreshInBackground(immediate: Boolean = false) {
-    if (!immediate) delay(AIRPORT_REFRESH_DELAY_MS)
-    bestEffort { withTimeout(AIRPORT_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 
 internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<AirportOption> =
