@@ -193,6 +193,8 @@ internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: I
                     if (!playing && index == end) changeThrough(stops.throughAt(0))
                     playing = !playing
                 }
+                // Material Slider extends its accessibility bounds 10 dp before the track.
+                Spacer(Modifier.width(10.dp))
                 val color = MaterialTheme.colorScheme.primary
                 val measure = rememberTextMeasurer()
                 val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)

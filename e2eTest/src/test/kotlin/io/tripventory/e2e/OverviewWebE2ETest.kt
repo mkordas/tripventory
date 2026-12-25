@@ -407,7 +407,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").waitFor()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        assertTrue(checkNotNull(sightsAction.boundingBox()).width <= 401.0, "Sights action must stay compact on desktop")
+        val action = checkNotNull(sightsAction.boundingBox())
+        val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
+        assertTrue(action.height in 48.0..64.0 && action.x >= map.x &&
+            action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
+            "Sights progress must stay in one compact row aligned with the desktop atlas")
         val worldmark = page.locator("#overview-worldmark")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
