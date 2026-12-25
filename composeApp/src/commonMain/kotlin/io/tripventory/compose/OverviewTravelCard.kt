@@ -15,7 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Surface
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +62,7 @@ import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 
 /**
  * The Overview's one travel card: the world-explored banner, the figures as tiles (all time or one year), the months chart, the
@@ -75,6 +81,8 @@ internal fun OverviewTravelCard(
     sightsState: OverviewSightsState,
     year: Int?,
     onYearSelected: (Int?) -> Unit,
+    historyFlights: List<io.tripventory.shared.domain.SavedFlightOption>,
+    onOpenAtlasFlight: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
@@ -103,8 +111,9 @@ internal fun OverviewTravelCard(
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
     var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
+    var requestedThrough by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
     // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a period change.
-    var stats by remember(accountNamespace, year, through) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())) }
+    var stats by remember(accountNamespace, year) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())) }
     var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
@@ -133,17 +142,26 @@ internal fun OverviewTravelCard(
     LaunchedEffect(countryPrefsVersion) {
         if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) {
+    LaunchedEffect(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) {
+        // Commit the date and its data together. During a cold fetch keep the previous atlas intact.
+        val target = requestedThrough
+        val cached = readCache.load(statsKey(year, target), OverviewStatsDto.serializer())
+        if (cached != null && target != through) {
+            stats = cached
+            through = target
+        }
         freshAtlasStats = false
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val fresh = cancellableRunCatching { api.overviewStats(year, zone, through) }.getOrNull()
+        val fresh = cancellableRunCatching { api.overviewStats(year, zone, target) }.getOrNull()
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        through = target
         if (fresh != null) {
             stats = fresh
             freshAtlasStats = true
-            cache(readCache, year, through, fresh)
+            cache(readCache, year, target, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
-            stats = readCache.load(statsKey(year, through), OverviewStatsDto.serializer()) ?: stats?.takeIf { it.year == year && it.through == through }
+            stats = cached ?: stats?.takeIf { it.year == year && it.through == target }
         }
     }
     LaunchedEffect(logbook, accountNamespace, refreshKey) {
@@ -152,7 +170,7 @@ internal fun OverviewTravelCard(
     }
     val eraStops = remember(eraYears, years) { EraStops.of(eraYears, years) }
     // A refresh can drop the chosen year from the stops; the scrubber then goes back to all time instead of disagreeing with the figures.
-    LaunchedEffect(eraStops) { through?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) through = null } }
+    LaunchedEffect(eraStops) { requestedThrough?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) requestedThrough = null } }
     LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion) {
         cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let {
             progress = it
@@ -267,25 +285,11 @@ internal fun OverviewTravelCard(
         shape = RoundedCornerShape(22.dp),
         modifier = Modifier.fillMaxWidth().testTag("overview-stats")
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(strings.text(UiTextWorld.OVERVIEW_STATS_TITLE), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilterChip(
-                    selected = year == null,
-                    onClick = { onYearSelected(null) },
-                    label = { Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)) },
-                    modifier = Modifier.testTag("overview-stats-year-all")
-                )
-                years.forEach { y ->
-                    FilterChip(
-                        selected = year == y,
-                        onClick = { onYearSelected(y) },
-                        label = { Text(y.toString()) },
-                        modifier = Modifier.testTag("overview-stats-year-$y")
-                    )
-                }
-            }
-            if (year == null) OverviewEraScrubber(eraStops, through, onThroughChange = { through = it; selectedId = null })
+        val controls = remember(accountNamespace) { AtlasControls() }
+        val focusedAirports = remember(current, selectedId) {
+            current?.countries?.firstOrNull { it.geoEntityId == selectedId }?.airportIatas.orEmpty().toSet()
+        }
+        val atlas: @Composable () -> Unit = {
             CountryMapPicker(
                 countries = shownCountries,
                 selectedCountryId = selectedId,
@@ -293,8 +297,42 @@ internal fun OverviewTravelCard(
                 selection = selection,
                 flightRoutes = shownRoutes?.takeIf { it.routes.isNotEmpty() },
                 landmarkPins = landmarkPins,
+                controls = controls,
+                focusedAirports = focusedAirports,
+                periodCountry = selected,
+                history = remember(historyFlights, year, through, onOpenAtlasFlight) {
+                    AtlasHistory(historyFlights, year, through, onOpenAtlasFlight)
+                },
+                clearCountry = { selectedId = null },
                 onSelect = { selectedId = it.geoEntityId }
             )
+        }
+        val timeline: @Composable () -> Unit = {
+            AtlasTime(eraStops, years, year, requestedThrough, through, current != null && requestedThrough == through,
+                changeYear = { selectedId = null; onYearSelected(it) },
+                changeThrough = { selectedId = null; requestedThrough = it })
+        }
+        Surface(color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
+            Column {
+                AtlasHeader(current, controls)
+                if (!controls.full) {
+                    atlas()
+                    timeline()
+                }
+            }
+        }
+        if (controls.full) {
+            Dialog(onDismissRequest = { controls.full = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
+                    Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        AtlasHeader(current, controls)
+                        Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) { atlas() }
+                        timeline()
+                    }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
             selected?.let { selectedCountry ->
