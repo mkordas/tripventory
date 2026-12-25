@@ -1,0 +1,26 @@
+{
+  "pr": 982,
+  "head": "4bfe94d249300c12bc8a49c4d4137841df54b806",
+  "revision": "4bfe94d249300c12bc8a49c4d4137841df54b806",
+  "spec": "explore-hunt-collections-phone, explore-hunt-lens-phone, signature-matterhorn-inked-detail-dark, signature-matterhorn-phone-dark, signature-matterhorn-detail-map-phone-dark, explore-density-airports-wide, explore-density-airports-phone",
+  "views": [
+    "explore-hunt-collections-phone",
+    "explore-hunt-lens-phone",
+    "signature-matterhorn-inked-detail-dark",
+    "signature-matterhorn-phone-dark",
+    "signature-matterhorn-detail-map-phone-dark",
+    "explore-density-airports-wide",
+    "explore-density-airports-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-hunt-collections-phone": "mobile",
+    "explore-hunt-lens-phone": "mobile",
+    "explore-density-airports-wide": "desktop",
+    "explore-density-airports-phone": "mobile",
+    "signature-matterhorn-inked-detail-dark": "desktop",
+    "signature-matterhorn-phone-dark": "mobile",
+    "signature-matterhorn-detail-map-phone-dark": "mobile"
+  },
+  "key": "028baed6d6497af2"
+}
