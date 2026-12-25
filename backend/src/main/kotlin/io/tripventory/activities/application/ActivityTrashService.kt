@@ -3,6 +3,7 @@ package io.tripventory.activities.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.common.UserTimelineLock
+import io.tripventory.privacy.application.LiveMomentRecorder
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -27,7 +28,46 @@ data class TrashedActivity(
 
 /** Universal 30-day Trash over soft-deleted activities (OD-08). Rows are never purged here; they just age out of the list. */
 @Service
-class ActivityTrashService(private val jdbc: JdbcTemplate, private val timelineLock: UserTimelineLock) {
+class ActivityTrashService(
+    private val jdbc: JdbcTemplate,
+    private val timelineLock: UserTimelineLock,
+    private val liveMoments: LiveMomentRecorder,
+) {
+    /**
+     * Soft-deletes an active owned activity and retracts any live moments sourced from it in the same transaction.
+     * Idempotent: returns `false` if the activity does not exist, belongs to another user, or is already soft-deleted.
+     */
+    @Transactional
+    fun softDelete(userId: UUID, activityId: UUID, expectedActivityType: String? = null): Boolean {
+        timelineLock.lockIfExists(userId)
+        val updated = if (expectedActivityType == null) {
+            jdbc.update(
+                """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
+                          updated_at = now(), row_version = row_version + 1
+                    WHERE id = ? AND user_id = ? AND deleted_at IS NULL AND status <> 'SOFT_DELETED'""".trimIndent(),
+                activityId, userId,
+            )
+        } else {
+            jdbc.update(
+                """UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(),
+                          updated_at = now(), row_version = row_version + 1
+                    WHERE id = ? AND user_id = ? AND activity_type = ? AND deleted_at IS NULL AND status <> 'SOFT_DELETED'""".trimIndent(),
+                activityId, userId, expectedActivityType,
+            )
+        }
+        if (updated > 0) {
+            val visitIds = jdbc.query(
+                "SELECT id FROM visit_episode WHERE activity_id = ? AND user_id = ?",
+                { rs, _ -> rs.getObject(1, UUID::class.java).toString() },
+                activityId, userId,
+            )
+            liveMoments.retractAll(userId, buildList {
+                add(activityId.toString())
+                addAll(visitIds)
+            })
+        }
+        return updated > 0
+    }
     @Transactional(readOnly = true)
     fun list(userId: UUID): List<TrashedActivity> = jdbc.query(
         """SELECT a.id, a.activity_type, a.deleted_at, f.activity_id AS flight_id, f.flight_number,

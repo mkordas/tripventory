@@ -13,7 +13,7 @@ data for examples. Do not attach real exports to issues or PRs.
 
 The JSON format is currently version 1. It can include flights, road trips and
 recorded tracks, visits, collections, attraction confirmations, Want episodes,
-counting preferences and import/audit provenance. The ZIP contains `manifest.json`,
+counting preferences, Motion projects with every revision (no video) and import/audit provenance. The ZIP contains `manifest.json`,
 `archive.json` and `gpx/trip-<id>.gpx` for trips with stored track points.
 To validate a ZIP export through HTTP, extract and submit only `archive.json`.
 Validation reports may include `schemaVersion`, `summary`, and structured

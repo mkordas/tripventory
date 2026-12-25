@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Quiet REST-only CI status, not a merge or visual-review verdict."""
+"""Quiet exact-HEAD CI status; opt-in narrowly scoped draft retry, not a merge verdict."""
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 import time
@@ -313,7 +314,8 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 def gh(endpoint, paginate=False):
     flags = ["--paginate"] if paginate else []
     output = subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30)
+        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30,
+        stderr=subprocess.PIPE)
     if not paginate:
         return json.loads(output)
     # Older gh versions can paginate but do not support --slurp.
@@ -368,6 +370,38 @@ def show(code, lines, failed):
         print("\n".join(lines))
 
 
+def screenshot_publication(repo, number, expected, deadline):
+    """Read the trusted publication manifest, not pull_request workflow runs.
+
+    The screenshot pipeline is pull_request_target/issue_comment/dispatch.
+    The existing access CLI validates HEAD, selector and publication without
+    downloading images; a publication is never a visual-review verdict.
+    """
+    try:
+        result = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "scripts/screenshot-access.py"),
+             str(number), "--repo", repo, "--json"],
+            capture_output=True, text=True,
+            timeout=max(1, min(45, deadline - time.monotonic())))
+        data = json.loads(result.stdout)
+        if result.returncode not in (0, 2) or data.get("error") or data.get("pr") != number:
+            return "unavailable"
+        if data.get("head") != expected:
+            return "stale"
+        status = data.get("status")
+        if status == "unavailable":
+            # The automatic request may not have created its comment yet.
+            return "awaiting"
+        if status == "ready":
+            if result.returncode != 0 or data.get("previous") or not data.get("views"):
+                return "unavailable"
+        if status in {"ready", "none", "incomplete", "failed", "pending", "stale", "legacy"}:
+            return status
+    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+        pass
+    return "unavailable"
+
+
 def wait(repo, opts):
     deadline = time.monotonic() + opts.timeout
     interval = opts.interval
@@ -375,6 +409,17 @@ def wait(repo, opts):
     extra = [name for name in opts.require_workflow if name != PERFORMANCE]
     proofs = {}
     expected = getattr(opts, "expect_head", None)
+    visual = getattr(opts, "wait_screenshots", False)
+    retried = None
+    retry_note = []
+    retry_candidates = {}
+
+    def retry_job(candidate):
+        key = candidate["id"], candidate["run_attempt"]
+        if key not in retry_candidates:
+            helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+            retry_candidates[key] = helper["sole_query_budget_failure"](repo, candidate)
+        return retry_candidates[key]
 
     def head_status(snapshot):
         actual = live_head(snapshot)
@@ -437,12 +482,33 @@ def wait(repo, opts):
                 # applicability (including explicit N/A); no REST file-list approximation.
                 code, lines, failed = verdict(not pr.draft or PERFORMANCE in opts.require_workflow,
                                               verify_metadata=True)
+            if (code == 1 and getattr(opts, "retry_query_budget", False) and pr.draft
+                    and len(failed) == 1 and not opts.once and time.monotonic() < deadline):
+                latest = latest_runs(pages, pr)
+                candidate = next((r for r in latest if r["id"] == failed[0]), None)
+                if (candidate and workflow_path(candidate) == CI_PATH
+                        and candidate.get("run_attempt") == 1
+                        and (any(r.get("status") != "completed" for r in latest)
+                             or not {workflow_path(r) for r in latest} >= set(CORE))
+                        and retried is None and retry_job(candidate) is not None
+                        and time.monotonic() < deadline):
+                    code = 2
+                    lines.append("Awaiting remaining workflows before retrying the classified query-budget failure.")
             if code == 0 and pr.mergeable is not True:
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")
+        if visual and code not in (4, 5):
+            publication = screenshot_publication(repo, opts.pr, expected, deadline)
+            lines += [f"CI status before screenshot gate: {('PASS', 'FAIL', 'PENDING', 'EVIDENCE_UNAVAILABLE')[code]}",
+                      f"SCREENSHOTS {publication} (publication only; inspect originals separately)"]
+            if publication in {"awaiting", "pending", "stale", "legacy"}:
+                # A red CI job must not end the wait before screenshot publication.
+                code = 2
+            elif code == 0 and publication != "ready":
+                code = 3
         if code != 2 or opts.once or time.monotonic() >= deadline:
             current = get_pr(repo, opts.pr)
-            if expected and current.state == "open" and (current.head != expected or code in (0, 1)):
+            if expected and current.state == "open" and (current.head != expected or code in (0, 1) or visual):
                 head_verdict = head_status(current)
                 if head_verdict:
                     if head_verdict[0] != 2 or opts.once or time.monotonic() >= deadline:
@@ -460,10 +526,55 @@ def wait(repo, opts):
                 if not opts.once and time.monotonic() < deadline:
                     interval = opts.interval
                     continue
+            # A single opt-in retry is restricted to the known query-budget assertion,
+            # after *all* workflows terminate and exact live HEAD/metadata are rechecked.
+            if (code == 1 and getattr(opts, "retry_query_budget", False) and pages is not None
+                    and not opts.once and current.draft and len(failed) == 1
+                    and time.monotonic() < deadline):
+                latest = latest_runs(pages, current)
+                candidate = next((r for r in latest if r["id"] == failed[0]), None)
+                if (candidate and workflow_path(candidate) == CI_PATH
+                        and candidate.get("run_attempt") == 1
+                        and all(r.get("status") == "completed" for r in latest)
+                        and {workflow_path(r) for r in latest} >= set(CORE)
+                        and all(r.get("conclusion") == "success" for r in latest
+                                if workflow_path(r) in CORE and r is not candidate)):
+                    if retried is None:
+                        job = retry_job(candidate)
+                        # Evidence collection may take time: recheck the branch/run first.
+                        fresh_pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={current.head}&per_page=100",
+                                         paginate=True) if job is not None else []
+                        if job is not None:
+                            fresh_pr = get_pr(repo, opts.pr)
+                            stale = head_status(fresh_pr)
+                            if stale:
+                                return head_result(fresh_pr, stale)
+                            if fresh_pr.evidence != current.evidence or latest_runs(fresh_pages, current) != latest:
+                                pr = fresh_pr
+                                continue
+                        if job is not None and time.monotonic() < deadline:
+                            retried = candidate["id"]
+                            try:
+                                subprocess.run(
+                                    ["gh", "api", "--method", "POST", "--silent",
+                                     f"repos/{repo}/actions/jobs/{job}/rerun"],
+                                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, timeout=30)
+                                retry_note = [f"Retried query-budget job {job} once; original run {retried} attempt 1 failed."]
+                            except (OSError, subprocess.SubprocessError):
+                                retry_note = ["Query-budget retry could not be confirmed; no second request sent."]
+                                print(current.summary())
+                                show(code, lines + retry_note, failed)
+                                return code
+                    if retried == candidate["id"]:
+                        time.sleep(min(interval, max(0, deadline - time.monotonic())))
+                        interval = min(90, interval * 2) if opts.interval <= 90 else opts.interval
+                        pr = get_pr(repo, opts.pr)
+                        continue
             if code == 2 and pages is not None and getattr(opts, "pending_jobs", False):
                 lines += pending_job_lines(repo, pages, current, ready[0] if ready else "")
             print(current.summary())
-            show(code, lines, failed)
+            show(code, lines + retry_note, failed)
             if code == 1 and not opts.summary_only:
                 for run_id in failed:
                     subprocess.run(["bash", "scripts/ci-failures.sh", str(run_id)], cwd=ROOT, check=False)
@@ -482,6 +593,13 @@ def positive(value):
 
 
 def head_sha(value):
+    if value == "HEAD":
+        try:
+            value = subprocess.check_output(
+                ["git", "rev-parse", "--verify", "HEAD^{commit}"], cwd=ROOT,
+                text=True, timeout=10).strip()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise argparse.ArgumentTypeError("cannot resolve local HEAD") from exc
     if not re.fullmatch(r"[a-fA-F0-9]{40}", value):
         raise argparse.ArgumentTypeError("expected a full 40-character commit SHA")
     return value.lower()
@@ -491,7 +609,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", nargs="?", type=positive)
     parser.add_argument("--evaluate-json", type=Path, help="evaluate an offline workflow-run fixture")
-    parser.add_argument("--expect-head", type=head_sha, help="only accept evidence for this exact pushed HEAD")
+    parser.add_argument("--expect-head", type=head_sha, help="full pushed SHA, or HEAD to pin the local commit once")
+    parser.add_argument("--retry-query-budget", action="store_true",
+                        help="once, retry a sole near-threshold query-budget failure in bounded draft CI")
     parser.add_argument("--once", action="store_true", help="return 2 immediately when still pending")
     parser.add_argument("--summary-only", action="store_true", help="omit failed job log excerpts")
     parser.add_argument("--pending-jobs", action="store_true",
@@ -499,11 +619,17 @@ def main():
     parser.add_argument("--timeout", type=positive, default=5400, help="maximum wait in seconds")
     parser.add_argument("--interval", type=positive, default=30, help="initial polling interval in seconds")
     parser.add_argument("--no-fail-fast", action="store_true")
+    parser.add_argument("--wait-screenshots", action="store_true",
+                        help="also await trusted exact-HEAD screenshot publication (V1–V3; no image downloads)")
     parser.add_argument("--require-workflow", action="append", default=[], metavar="NAME",
                         help="also require this path-scoped workflow by its displayed name")
     opts = parser.parse_args()
     if (opts.pr is None) == (opts.evaluate_json is None):
         parser.error("provide a PR number or --evaluate-json")
+    if opts.wait_screenshots and (not opts.expect_head or not opts.pr or opts.once):
+        parser.error("--wait-screenshots requires a live PR, --expect-head and a bounded wait (no --once)")
+    if opts.retry_query_budget and (opts.once or not opts.pr or not opts.expect_head):
+        parser.error("--retry-query-budget requires a bounded exact-HEAD PR wait")
     if opts.evaluate_json and opts.expect_head:
         parser.error("--expect-head requires a live PR")
     if opts.evaluate_json and opts.pending_jobs:

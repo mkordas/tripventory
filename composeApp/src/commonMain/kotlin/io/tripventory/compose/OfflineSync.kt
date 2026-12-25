@@ -12,33 +12,43 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import io.tripventory.compose.autovisit.isAheadOfServer
 import io.tripventory.shared.offline.MutationSendResult
 import io.tripventory.shared.offline.MutationTransport
 import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.isAutomaticVisitMutation
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonObject
 
+private val RETRYABLE_AUTOMATIC_STATUSES = setOf(401, 403, 408, 429)
+
 class KtorOfflineMutationTransport(
     private val http: HttpClient,
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
+    private val onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
+    private val maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
     private val onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
 ) : MutationTransport {
     companion object {
         fun create(
             accessTokens: AccessTokenProvider? = null,
+            onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
+            maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
             onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
         ): KtorOfflineMutationTransport {
             val client = HttpClient {
                 expectSuccess = true
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
-            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onMutationApplied)
+            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, maySendAutomatic = maySendAutomatic, onMutationApplied = onMutationApplied)
         }
     }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+    private class AutomaticSendDeferred : Exception()
 
     override suspend fun send(mutation: PendingMutation): MutationSendResult {
         return try {
@@ -54,6 +64,7 @@ class KtorOfflineMutationTransport(
                 }
             }
             val responseBody = withAccessTokenRetry(accessTokens) { token ->
+                if (isAutomaticVisitMutation(mutation) && maySendAutomatic?.invoke(mutation) != true) throw AutomaticSendDeferred()
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
@@ -62,13 +73,23 @@ class KtorOfflineMutationTransport(
             }
             onMutationApplied?.invoke(mutation, responseBody)
             MutationSendResult.Applied
+        } catch (_: AutomaticSendDeferred) {
+            MutationSendResult.Deferred("Automatic visit consent update pending")
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
             // Localized detail plus the domain reason (TV-281), e.g. which activity overlaps.
             val message = apiCallException(error.response.status.value, body).message.ifBlank { null }
                 ?: "Server rejected an offline edit (${error.response.status.value})"
             val status = error.response.status.value
-            if (status == 409 || status in 400..499 && status != 401 && status != 403) {
+            if (isAutomaticVisitMutation(mutation) && status in 400..499) {
+                // Nobody typed this, so there is nothing to correct: retry what can succeed later, drop what was refused.
+                if (status in RETRYABLE_AUTOMATIC_STATUSES) MutationSendResult.RetryableFailure(message)
+                else if (isAheadOfServer(mutation, error.response.headers[HttpHeaders.Date])) MutationSendResult.Deferred(message)
+                else {
+                    onAutomaticDiscarded?.invoke(mutation)
+                    MutationSendResult.Discarded(message)
+                }
+            } else if (status == 409 || status in 400..499 && status != 401 && status != 403) {
                 // 400 means the server refused the content itself (not a merge conflict); say so, the detail names what to fix.
                 MutationSendResult.Conflict(if (status == 400 || status == 422) "Rejected, needs a corrected entry: $message" else message)
             } else MutationSendResult.RetryableFailure(message)

@@ -382,12 +382,8 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val progress = page.locator("#world-set-progress-unesco-sights")
         val progressTimeout = com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0)
         assertThat(progress).containsText("1 / 250", progressTimeout)
-        toggle.scrollComposeInMainList()
-        assertThat(toggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
-        if (toggle.getAttribute("aria-label") == "Show items") toggle.clickComposeInMainList(minimumStableMillis = 350L)
-        assertThat(toggle).hasAttribute("aria-label", "Hide items")
-        assertThat(rows).hasCount(30,
-            com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
+        // The progress is persisted; re-open the collection after a fresh load below.
+        // Expansion is local UI state and the remount must not race a conditional toggle.
         page.reload()
         assertThat(progress).containsText("1 / 250", progressTimeout)
         toggle.scrollComposeInMainList()

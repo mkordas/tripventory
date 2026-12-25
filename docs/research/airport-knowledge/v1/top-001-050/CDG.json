@@ -1,0 +1,309 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+  "iata": "CDG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2 (2A-2G)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cdg-rer-cdg1",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "t3",
+      "gateOrLandmark": "Aéroport Charles de Gaulle 1 station (Roissypôle; walk to T3, CDGVAL to T1)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-cdg-rer-cdg2",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "t2",
+      "gateOrLandmark": "Aéroport Charles de Gaulle 2 TGV station (T2A-2F; N2 shuttle to T2G)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-cdg-extime-t1",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "t1",
+      "level": "Level 7",
+      "gateOrLandmark": "Extime Lounge (after checks)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-cdg-extime-2bd",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "t2",
+      "level": "Level 3",
+      "gateOrLandmark": "Extime Lounge, 2BD (after checks)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-cdg-rest-2e",
+      "airportId": "bb1d9a92-12cd-3822-8adc-1f1f8dae4d5f",
+      "terminal": "t2",
+      "level": "Level 1-2",
+      "gateOrLandmark": "Rest Areas, Terminal 2E Gates K & L (after checks)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cdg-val",
+      "placeId": "p-cdg-rer-cdg1",
+      "category": "TERMINAL_TRANSFER",
+      "operator": "Paris Aéroport",
+      "hours": "04:00-01:00",
+      "instructionKey": "cdg.transfer.cdgval"
+    },
+    {
+      "id": "svc-cdg-extime-t1",
+      "placeId": "p-cdg-extime-t1",
+      "category": "LOUNGE",
+      "operator": "Extime Lounge",
+      "instructionKey": "cdg.lounge.extime"
+    },
+    {
+      "id": "svc-cdg-extime-2bd",
+      "placeId": "p-cdg-extime-2bd",
+      "category": "LOUNGE",
+      "operator": "Extime Lounge",
+      "instructionKey": "cdg.lounge.extime"
+    },
+    {
+      "id": "svc-cdg-rest-2e",
+      "placeId": "p-cdg-rest-2e",
+      "category": "REST_AREA",
+      "operator": "Paris Aéroport",
+      "instructionKey": "cdg.rest.2e"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cdg-rer-b",
+      "origin": "p-cdg-rer-cdg2",
+      "destination": "Paris Gare du Nord / Châtelet",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "RER B",
+          "direction": "To Paris Gare du Nord (~25 min) / Châtelet (~40 min)",
+          "rideMinutes": 30
+        }
+      ],
+      "frequency": "Every 10-20 min weekdays",
+      "calendar": "04:50-23:50 from CDG 2 TGV (check 2026 engineering works).",
+      "lastService": "23:50",
+      "ticketRules": "Single ticket EUR 14 or Navigo all-zones (1-5) pass accepted.",
+      "boardingPoint": "CDG 1 or CDG 2 TGV RER station",
+      "instructionKey": "cdg.rail.rer_b"
+    },
+    {
+      "id": "jrn-cdg-night-bus",
+      "origin": "p-cdg-rer-cdg1",
+      "destination": "Paris Gare de l'Est",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Noctilien N140 / N143",
+          "direction": "Night bus serving T1, T2, T3 to Gare de l'Est"
+        }
+      ],
+      "calendar": "Overnight",
+      "instructionKey": "cdg.bus.noctilien"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-cdg-rer-b-single",
+      "journeyId": "jrn-cdg-rer-b",
+      "priceType": "FIXED",
+      "amount": "14.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "2026 fare table; Navigo zones 1-5 accepted."
+    },
+    {
+      "id": "off-cdg-extime-from",
+      "serviceId": "svc-cdg-extime-t1",
+      "priceType": "FROM",
+      "amount": "95.00",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "purchaseChannel": "extime.com online booking"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-cdg-rer",
+      "url": "https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/rer-b/cdg",
+      "publisher": "Paris Aéroport",
+      "locator": "RER B fares & timetable (updated 1 Jan 2026)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-cdg-pt",
+      "url": "https://www.parisaeroport.fr/en/passengers/transport-parking/public-transport-paris/cdg",
+      "publisher": "Paris Aéroport",
+      "locator": "Public transport & Noctilien N140/N143",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    },
+    {
+      "id": "ev-cdg-shuttle",
+      "url": "https://www.parisaeroport.fr/en/passengers/transport-parking/shuttles-between-terminals/cdg",
+      "publisher": "Paris Aéroport",
+      "locator": "CDGVAL & LISA shuttles",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-cdg-lounges",
+      "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/lounges-premium-services/cdg",
+      "publisher": "Paris Aéroport",
+      "locator": "Lounges directory",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-cdg-rest",
+      "url": "https://www.parisaeroport.fr/en/passengers/at-the-airport/services/waiting-rooms/cdg",
+      "publisher": "Paris Aéroport",
+      "locator": "Rest Areas & Extime pricing",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-cdg-rer-b",
+      "fields": [
+        "legs",
+        "frequency",
+        "calendar",
+        "lastService",
+        "ticketRules"
+      ],
+      "evidenceIds": [
+        "ev-cdg-rer"
+      ]
+    },
+    {
+      "subjectId": "off-cdg-rer-b-single",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-cdg-rer"
+      ]
+    },
+    {
+      "subjectId": "jrn-cdg-night-bus",
+      "fields": [
+        "legs",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-cdg-pt"
+      ]
+    },
+    {
+      "subjectId": "svc-cdg-val",
+      "fields": [
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-cdg-shuttle"
+      ]
+    },
+    {
+      "subjectId": "svc-cdg-extime-t1",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-cdg-lounges"
+      ]
+    },
+    {
+      "subjectId": "off-cdg-extime-from",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-cdg-lounges"
+      ]
+    },
+    {
+      "subjectId": "svc-cdg-rest-2e",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-cdg-rest"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cdg.transfer.cdgval": "Free automated CDGVAL connects T1, T2, T3 and Roissypôle (04:00-01:00).",
+    "cdg.lounge.extime": "Extime pay-in lounge (online from EUR 95).",
+    "cdg.rest.2e": "Airside rest areas located in Terminal 2E Gates K and L.",
+    "cdg.rail.rer_b": "RER B serves Gare du Nord (~25 min) and Châtelet (~40 min) for EUR 14. Last train from CDG 2 TGV: 23:50. Check 2026 engineering works.",
+    "cdg.bus.noctilien": "Noctilien N140 and N143 night buses run overnight between T1/T2/T3 and Gare de l'Est."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight",
+        "transit"
+      ],
+      "topics": [
+        "rail_to_city",
+        "night_bus",
+        "terminal_transfer",
+        "lounges"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

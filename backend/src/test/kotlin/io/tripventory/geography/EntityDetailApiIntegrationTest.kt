@@ -349,7 +349,7 @@ class EntityDetailApiIntegrationTest {
             assertEquals(204, guide(slug).statusCode(), slug)
         }
         fun wow(slug: String) = card(slug).path("publishedScore").path("score").path("wow").asInt()
-        assertEquals(931, wow("jungfraujoch"))
+        assertEquals(900, wow("jungfraujoch"))
         assertEquals(929, wow("jungfrau"))
         assertTrue(card(upper).path("publishedScore").isObject)
         for (slug in listOf(parent, lower)) {

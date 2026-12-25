@@ -109,7 +109,7 @@ internal fun CountryEssentialsSection(
     val uriHandler = LocalUriHandler.current
     var showConverter by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (arrival) 8.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 1. Tap water
             EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
@@ -448,7 +448,8 @@ internal fun CountryEssentialsSection(
                 color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.padding(if (arrival) 10.dp else 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (arrival) 5.dp else 8.dp)) {
                     Text(
                         text = strings.text(UiTextCountryProfile.PHRASES_TITLE),
                         style = MaterialTheme.typography.titleSmall,
@@ -459,7 +460,7 @@ internal fun CountryEssentialsSection(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(ph.nativeText, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(ph.nativeText, modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }

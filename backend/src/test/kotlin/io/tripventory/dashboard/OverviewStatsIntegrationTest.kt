@@ -91,6 +91,18 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    fun `opt in phase timing observes the same Overview response without affecting it`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", "LH1363")
+        fly("FRA", "KRK", "2020-06-01T08:00", "2020-06-01T09:40", "LO380")
+        val expected = stats.stats(userId, "UTC", null, "en")
+        val phases = mutableListOf<Pair<String, Long>>()
+        val measured = stats.stats(userId, "UTC", null, "en", phaseObserver = { name, nanos -> phases.add(name to nanos) })
+        assertEquals(expected, measured)
+        assertEquals(listOf("flight-read", "non-flight-sources", "flight-summary", "country-catalog"), phases.map { it.first })
+        assertTrue(phases.all { it.second >= 0 })
+    }
+
+    @Test
     fun `date only flights keep air time partial or unknown instead of zero`() {
         fly("KRK", "FRA", "2021-05-01T08:00", "2021-05-01T09:40", "LH1363")
         flights.create(

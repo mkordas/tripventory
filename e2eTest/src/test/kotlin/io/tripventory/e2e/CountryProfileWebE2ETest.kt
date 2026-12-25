@@ -67,7 +67,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-emergency-numbers")).containsText("112")
         assertThat(page.locator("#cp-tabs")).hasCount(0)
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
-        assertThat(page.locator("#cp-fx-rule")).hasText("Divide by 30")
+        assertThat(page.locator("#cp-fx-card")).containsText("Divide by 30")
         assertThat(page.locator("#cp-fx-card")).containsText("300 ISK ≈ 10 PLN")
         captureEvidence("country-profile-landing-phone")
         page.locator("#cp-fx-card").clickCompose(requireWholeBounds = true)

@@ -501,7 +501,7 @@ private fun CountryLandingView(
         color = Color(0xFF1A2233),
         modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth().testTag("cp-landing-view"),
     ) {
-        Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = "${strings.text(UiTextCountryProfile.LANDING_PACK)} · ${profile.name}",
                 style = MaterialTheme.typography.titleMedium,

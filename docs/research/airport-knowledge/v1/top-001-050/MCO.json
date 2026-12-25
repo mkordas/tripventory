@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+  "iata": "MCO",
+  "terminals": [
+    {
+      "id": "ta",
+      "name": "Terminal A (Gates 1-59, 100-129)",
+      "active": true
+    },
+    {
+      "id": "tb",
+      "name": "Terminal B (Gates 70-99)",
+      "active": true
+    },
+    {
+      "id": "tc",
+      "name": "Terminal C (Gates C230-C245)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mco-hyatt",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "tb",
+      "gateOrLandmark": "Hyatt Regency MCO (inside Terminal A/B, above checkpoint Gates 70-129)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mco-tc-ppl",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "tc",
+      "gateOrLandmark": "Plaza Premium Lounge, Gates C230-C245",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mco-club-70-99",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "tb",
+      "gateOrLandmark": "The Club at MCO, Gates 70-99",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mco-club-1-29",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "ta",
+      "gateOrLandmark": "The Club at MCO, Gates 1-29",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mco-uso",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "ta",
+      "level": "Level 1",
+      "gateOrLandmark": "USO Welcome Center (military-only)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-mco-brightline",
+      "airportId": "d88964d0-63f4-3f38-8486-f1b18fac8c19",
+      "terminal": "tc",
+      "gateOrLandmark": "MCO Train Station (adjacent to Terminal C; Brightline)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mco-hyatt",
+      "placeId": "p-mco-hyatt",
+      "category": "HOTEL_LANDSIDE",
+      "operator": "Hyatt Regency Orlando International Airport",
+      "eligibility": "Pre-security / landside (accessible to travellers & non-travellers; day stays available)",
+      "instructionKey": "mco.hotel.hyatt_landside"
+    },
+    {
+      "id": "svc-mco-ppl-tc",
+      "placeId": "p-mco-tc-ppl",
+      "category": "LOUNGE",
+      "operator": "Plaza Premium Lounge",
+      "instructionKey": "mco.lounge.airside"
+    },
+    {
+      "id": "svc-mco-club-b",
+      "placeId": "p-mco-club-70-99",
+      "category": "LOUNGE",
+      "operator": "The Club at MCO",
+      "instructionKey": "mco.lounge.airside"
+    },
+    {
+      "id": "svc-mco-club-a",
+      "placeId": "p-mco-club-1-29",
+      "category": "LOUNGE",
+      "operator": "The Club at MCO",
+      "instructionKey": "mco.lounge.airside"
+    },
+    {
+      "id": "svc-mco-uso",
+      "placeId": "p-mco-uso",
+      "category": "LOUNGE",
+      "operator": "USO Welcome Center",
+      "eligibility": "Military and military family members only",
+      "hours": "08:00-20:00 daily",
+      "instructionKey": "mco.lounge.uso"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mco-brightline",
+      "origin": "p-mco-brightline",
+      "destination": "South Florida (West Palm Beach, Fort Lauderdale, Miami)",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Brightline",
+          "direction": "Intercity rail to Miami"
+        }
+      ],
+      "boardingPoint": "MCO Train Station adjacent to Terminal C",
+      "instructionKey": "mco.rail.brightline"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mco-faq",
+      "url": "https://flymco.com/frequently-asked-questions/while-youre-waiting/",
+      "publisher": "Greater Orlando Aviation Authority",
+      "locator": "Lounges & USO Welcome Center",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-mco-hotel",
+      "url": "https://flymco.com/hotel/",
+      "publisher": "Greater Orlando Aviation Authority",
+      "locator": "Hyatt Regency MCO (pre-security)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-mco-rail",
+      "url": "https://flymco.com/train-service/",
+      "publisher": "Greater Orlando Aviation Authority",
+      "locator": "Train Service — Brightline",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mco-hyatt",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-mco-hotel"
+      ]
+    },
+    {
+      "subjectId": "svc-mco-ppl-tc",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mco-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-mco-club-b",
+      "fields": [
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mco-faq"
+      ]
+    },
+    {
+      "subjectId": "svc-mco-uso",
+      "fields": [
+        "placeId",
+        "eligibility",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-mco-faq"
+      ]
+    },
+    {
+      "subjectId": "jrn-mco-brightline",
+      "fields": [
+        "legs",
+        "boardingPoint"
+      ],
+      "evidenceIds": [
+        "ev-mco-rail"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mco.hotel.hyatt_landside": "Hyatt Regency MCO is LANDSIDE (pre-security, inside Terminal A/B above Gates 70-129 checkpoint). Day stays available.",
+    "mco.lounge.airside": "Airside lounge (6 airside lounges total at MCO, plus landside USO in T A L1).",
+    "mco.lounge.uso": "Military-only USO Welcome Center in Terminal A, Level 1 (08:00-20:00).",
+    "mco.rail.brightline": "Brightline intercity rail departs MCO Train Station adjacent to Terminal C (to West Palm Beach, Fort Lauderdale, Miami)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "ta",
+        "tb",
+        "tc"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight",
+        "city_arrival"
+      ],
+      "topics": [
+        "lounges",
+        "hotel_landside",
+        "rail_to_city"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

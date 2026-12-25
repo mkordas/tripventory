@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1d9f9bb6-683b-30c2-808d-015e483a98d1",
+  "iata": "KUL",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "KLIA Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "KLIA Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-kul-t1-erl",
+      "airportId": "1d9f9bb6-683b-30c2-808d-015e483a98d1",
+      "terminal": "t1",
+      "gateOrLandmark": "KLIA T1 ERL Station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-kul-t2-erl",
+      "airportId": "1d9f9bb6-683b-30c2-808d-015e483a98d1",
+      "terminal": "t2",
+      "gateOrLandmark": "KLIA T2 ERL Station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-kul-ekspres-t1",
+      "origin": "p-kul-t1-erl",
+      "destination": "KL Sentral",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "KLIA Ekspres",
+          "direction": "To KL Sentral",
+          "rideMinutes": 28
+        }
+      ],
+      "frequency": "Every 20 minutes all day",
+      "calendar": "First T1 05:00; last T1 00:05. From 23:00 trains stop at all stations until 01:00.",
+      "lastService": "00:05",
+      "instructionKey": "kul.rail.ekspres_t1"
+    },
+    {
+      "id": "jrn-kul-ekspres-t2",
+      "origin": "p-kul-t2-erl",
+      "destination": "KL Sentral",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "KLIA Ekspres",
+          "direction": "To KL Sentral via T1",
+          "rideMinutes": 33
+        }
+      ],
+      "frequency": "Every 20 minutes all day",
+      "calendar": "First T2 04:55; last T2 00:00.",
+      "lastService": "00:00",
+      "instructionKey": "kul.rail.ekspres_t2"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-kul-ekspres",
+      "url": "https://www.kliaekspres.com/products-fares/klia-ekspres/",
+      "publisher": "Express Rail Link Sdn Bhd",
+      "locator": "Journey Time & First/Last Train",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-23"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-kul-ekspres-t1",
+      "fields": [
+        "legs",
+        "frequency",
+        "calendar",
+        "lastService"
+      ],
+      "evidenceIds": [
+        "ev-kul-ekspres"
+      ]
+    },
+    {
+      "subjectId": "jrn-kul-ekspres-t2",
+      "fields": [
+        "legs",
+        "frequency",
+        "calendar",
+        "lastService"
+      ],
+      "evidenceIds": [
+        "ev-kul-ekspres"
+      ]
+    }
+  ],
+  "copyEn": {
+    "kul.rail.ekspres_t1": "KLIA Ekspres runs every 20 min from T1 to KL Sentral (28 min). First 05:00, last 00:05 (all-stops after 23:00).",
+    "kul.rail.ekspres_t2": "KLIA Ekspres from T2 to KL Sentral takes ~33 min (3 min to T1 + 28 min). First 04:55, last 00:00."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "VERIFIED",
+      "note": "Single-trip MYR fare pending direct extraction."
+    }
+  ]
+}

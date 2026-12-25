@@ -86,7 +86,7 @@ class AirportLocalTimeWebE2ETest : WebE2ESupport() {
 
     private fun openKrakowAirportPassport() {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-airport-tools").clickComposeInMainList()
+        page.openAirportTools()
         page.locator("#flight-history-header").waitFor()
         val search = page.waitForResponse(
             { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&

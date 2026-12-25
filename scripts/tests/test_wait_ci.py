@@ -48,12 +48,165 @@ def live_green():
 
 
 class WaitCiTest(unittest.TestCase):
+    def test_head_resolution_and_narrow_retry(self):
+        with patch.object(ci.subprocess, "check_output", return_value=HEAD + "\n") as git:
+            self.assertEqual(HEAD, ci.head_sha("HEAD"))
+        git.assert_called_once_with(["git", "rev-parse", "--verify", "HEAD^{commit}"],
+                                    cwd=ROOT, text=True, timeout=10)
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        first = [pages(run(conclusion="failure"), *green()[1:])]
+        for result in ("success", "failure"):
+            last = [pages(run(conclusion=result, run_attempt=2), *green()[1:])]
+            with self.subTest(result=result), patch.object(ci, "get_pr", return_value=PR), \
+                 patch.object(ci, "live_head", return_value=HEAD), \
+                 patch.object(ci, "gh", side_effect=[first, first, first, last]), \
+                 patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}), \
+                 patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+                 patch.object(ci, "show") as show:
+                self.assertEqual(0 if result == "success" else 1, ci.wait("mkordas/tripventory", opts))
+                rerun.assert_called_once()
+                self.assertIn("repos/mkordas/tripventory/actions/jobs/77/rerun", rerun.call_args.args[0])
+                self.assertEqual(2, sleep.call_count)
+                self.assertIn("Retried query-budget job 77 once", " ".join(show.call_args.args[1]))
+
+    def test_fail_fast_classifies_before_waiting_for_other_workflow(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", return_value=pending), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: None}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(1, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            sleep.assert_not_called()
+            rerun.assert_not_called()
+
+    def test_classified_retry_waits_for_peer_and_reuses_evidence(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        terminal = [pages(failed, *green()[1:])]
+        successful = [pages(run(run_attempt=2), *green()[1:])]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", side_effect=[pending, pending, terminal, terminal, successful]), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            rerun.assert_called_once()
+            self.assertEqual(3, sleep.call_count)
+
+    def test_retry_rejects_branch_move_during_diagnosis(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        first = [pages(run(conclusion="failure"), *green()[1:])]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", side_effect=[HEAD, "d" * 40]), \
+             patch.object(ci, "gh", return_value=first), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}), \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci, "show"):
+            self.assertEqual(4, ci.wait("mkordas/tripventory", opts))
+            rerun.assert_not_called()
+
+    def test_publication_probe_is_read_only_and_exact_head(self):
+        for status, expected_status, extra, rc in (
+            ("ready", "ready", {"views": [{"id": "test"}]}, 0),
+            ("ready", "stale", {"head": "d" * 40, "views": [{"id": "test"}]}, 0),
+            ("ready", "unavailable", {"previous": True, "views": [{"id": "test"}]}, 0),
+            ("unavailable", "awaiting", {}, 2),
+            ("unavailable", "unavailable", {"error": "TimeoutError"}, 2),
+            ("none", "none", {}, 0),
+            ("incomplete", "incomplete", {}, 2),
+        ):
+            with self.subTest(status=status, extra=extra):
+                data = dict({"pr": 27, "head": HEAD, "status": status}, **extra)
+                with patch.object(ci.subprocess, "run", return_value=SimpleNamespace(
+                        stdout=json.dumps(data), returncode=rc)) as cli:
+                    self.assertEqual(expected_status, ci.screenshot_publication(
+                        "mkordas/tripventory", 27, HEAD, ci.time.monotonic() + 10))
+                    args = cli.call_args.args[0]
+                    self.assertEqual(["27", "--repo", "mkordas/tripventory", "--json"], args[-4:])
+                    self.assertTrue(args[2].endswith("screenshot-access.py"))
+
+    def test_combined_wait_is_quiet_and_does_not_stop_on_red_before_publication(self):
+        for conclusion, expected_code in (("success", 0), ("failure", 1)):
+            with self.subTest(conclusion=conclusion):
+                opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                                       no_fail_fast=False, once=False, summary_only=True,
+                                       expect_head=HEAD, wait_screenshots=True)
+                runs = pages(run(conclusion=conclusion), *green()[1:])
+                with patch.object(ci, "get_pr", return_value=PR), \
+                     patch.object(ci, "live_head", return_value=HEAD), \
+                     patch.object(ci, "gh", return_value=[runs]), \
+                     patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                     patch.object(ci, "metadata_is_current", return_value=True), \
+                     patch.object(ci, "screenshot_publication", side_effect=["stale", "pending", "ready"]) as poll, \
+                     patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
+                    self.assertEqual(expected_code, ci.wait("mkordas/tripventory", opts))
+                    self.assertEqual(3, poll.call_count)
+                    self.assertEqual(2, sleep.call_count)
+                    show.assert_called_once()
+                    self.assertIn("SCREENSHOTS ready", " ".join(show.call_args.args[1]))
+
+    def test_combined_wait_never_passes_missing_or_failed_visual_evidence(self):
+        for publication in ("none", "failed", "incomplete", "unavailable"):
+            with self.subTest(publication=publication):
+                opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                                       no_fail_fast=False, once=False, summary_only=True,
+                                       expect_head=HEAD, wait_screenshots=True)
+                with patch.object(ci, "get_pr", return_value=PR), \
+                     patch.object(ci, "live_head", return_value=HEAD), \
+                     patch.object(ci, "gh", return_value=[pages(*green())]), \
+                     patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                     patch.object(ci, "metadata_is_current", return_value=True), \
+                     patch.object(ci, "screenshot_publication", return_value=publication), \
+                     patch.object(ci, "show") as show:
+                    self.assertEqual(3, ci.wait("mkordas/tripventory", opts))
+                    self.assertIn("SCREENSHOTS " + publication, " ".join(show.call_args.args[1]))
+
+    def test_combined_wait_reports_timeout_and_rejects_moved_head(self):
+        opts = SimpleNamespace(pr=27, timeout=1, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, wait_screenshots=True)
+        for live, expected in ((HEAD, 124), ("d" * 40, 4)):
+            with self.subTest(live=live), patch.object(ci, "get_pr", return_value=PR), \
+                 patch.object(ci, "live_head", return_value=live), \
+                 patch.object(ci, "gh", return_value=[pages(*green())]), \
+                 patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+                 patch.object(ci, "metadata_is_current", return_value=True), \
+                 patch.object(ci, "screenshot_publication", return_value="pending"), \
+                 patch.object(ci.time, "monotonic", return_value=0) as clock, \
+                 patch.object(ci, "show") as show:
+                clock.side_effect = [0, 2, 2, 2, 2]
+                self.assertEqual(expected, ci.wait("mkordas/tripventory", opts))
+                show.assert_called_once()
+
     def test_paginated_gh_does_not_require_slurp_or_line_delimiters(self):
         replies = [pages(run(0)), pages(*green()[1:])]
         output = "  " + json.dumps(replies[0], indent=2) + json.dumps(replies[1]) + "\n"
         with patch.object(ci.subprocess, "check_output", return_value=output) as gh:
             self.assertEqual(replies, ci.gh("example", paginate=True))
-        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30)
+        gh.assert_called_once_with(["gh", "api", "--paginate", "example"], cwd=ROOT, text=True, timeout=30,
+                                   stderr=subprocess.PIPE)
 
     def test_paginated_gh_rejects_empty_or_truncated_evidence(self):
         for output in ("   ", json.dumps(pages(*green())) + "{"):

@@ -27,12 +27,10 @@ import io.tripventory.shared.domain.motion.StoryContextKind
  */
 object MotionStoryPlanner {
     private const val FADE_FRAMES = 12
-    private const val FACT_PREFIX = "motion.fact."
     private const val MAX_GROUP_ROWS = 5
     private const val RECENT_PENALTY = 30
     private const val MAX_BEAT_FRAMES = 240
     private val roundMilestones = setOf(10L, 25L, 50L, 100L, 250L, 500L, 1000L, 5000L, 10_000L, 50_000L, 100_000L)
-    private val metricPattern = Regex("[a-z][A-Za-z0-9_]*")
 
     private enum class Topic(val base: Int, val order: Int) {
         FLIGHT(80, 0), DISTANCE(85, 1), COUNTRY(90, 2), AIRPORT(65, 3), FLEET(60, 4), SET(70, 5),
@@ -58,7 +56,7 @@ object MotionStoryPlanner {
         val skipped = ArrayList<StorySkip>()
         val eligible = ArrayList<Candidate>()
         for (fact in request.snapshot.facts) {
-            val metric = metricOf(fact)
+            val metric = MotionStoryKeys.metricOf(fact)
             val topic = metric?.let { topicOf(fact, it) }
             val reason = if (metric == null || topic == null) StorySkipReason.UNSUPPORTED_KEY else skipReason(fact, topic, request)
             if (reason != null) skipped += StorySkip(fact.id, reason) else eligible += score(fact, metric!!, topic!!, request)
@@ -142,12 +140,6 @@ object MotionStoryPlanner {
 
     private val memberOrder = compareByDescending<Candidate> { it.score }
         .thenByDescending { magnitudeKey(it.fact.value) }.thenBy { it.fact.id }
-
-    private fun metricOf(fact: MotionFact): String? {
-        val key = fact.labelKey ?: return null
-        if (!key.startsWith(FACT_PREFIX)) return null
-        return key.removePrefix(FACT_PREFIX).takeIf { metricPattern.matches(it) }
-    }
 
     /** Null for a metric the planner does not know: unknown metrics are skipped, never guessed into a topic. */
     private fun topicOf(fact: MotionFact, metric: String): Topic? {
@@ -248,21 +240,15 @@ object MotionStoryPlanner {
         return Frames(d.hookFrames + surplus / 2, beats, d.endFrames + surplus - surplus / 2)
     }
 
-    private fun scopeWord(scope: MotionFactScope) = when (scope.kind) {
-        MotionFactScopeKind.YEAR -> "year"
-        MotionFactScopeKind.LIFETIME -> "lifetime"
-        MotionFactScopeKind.CURRENT -> "current"
-    }
-
     private fun hookKey(request: StoryPlanRequest, hasBeats: Boolean) = when {
-        !hasBeats -> "motion.story.hook.noData"
-        request.context.kind == StoryContextKind.YEAR -> "motion.story.hook.year"
-        request.context.kind == StoryContextKind.LIFETIME -> "motion.story.hook.lifetime"
-        else -> "motion.story.hook.selection"
+        !hasBeats -> MotionStoryKeys.HOOK_NO_DATA
+        request.context.kind == StoryContextKind.YEAR -> MotionStoryKeys.HOOK_YEAR
+        request.context.kind == StoryContextKind.LIFETIME -> MotionStoryKeys.HOOK_LIFETIME
+        else -> MotionStoryKeys.HOOK_SELECTION
     }
 
     private fun endCard(frames: Int, hasBeats: Boolean) = MotionScene.EndCard(
-        id = "end", frames = frames, headlineKey = if (hasBeats) "motion.story.end" else "motion.story.endEmpty",
+        id = "end", frames = frames, headlineKey = if (hasBeats) MotionStoryKeys.END else MotionStoryKeys.END_EMPTY,
         transition = if (hasBeats) MotionTransition.FADE else MotionTransition.CUT,
         transitionFrames = if (hasBeats) FADE_FRAMES else 0,
     )
@@ -270,7 +256,7 @@ object MotionStoryPlanner {
     private fun sceneFor(request: StoryPlanRequest, group: List<Candidate>, id: String, frames: Int): MotionScene {
         val first = group.first()
         val sameKind = group.filter { it.fact.kind == first.fact.kind }
-        val key = "motion.story.${scopeWord(first.fact.scope)}.${first.metric}"
+        val key = MotionStoryKeys.headline(first.fact.scope.kind, first.metric)
         val common = Triple(id, frames, FADE_FRAMES)
         return when (first.fact.kind) {
             MotionFactKind.SET_PROGRESS, MotionFactKind.MEMBERSHIP, MotionFactKind.ENTITY -> {

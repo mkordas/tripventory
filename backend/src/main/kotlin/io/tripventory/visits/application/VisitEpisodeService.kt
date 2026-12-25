@@ -3,6 +3,7 @@ package io.tripventory.visits.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDateSemantics
@@ -72,6 +73,7 @@ class VisitEpisodeService(
     private val jdbc: JdbcTemplate,
     private val timelineLock: io.tripventory.common.UserTimelineLock,
     private val autoVisits: AutoVisitCommitService,
+    private val liveMoments: LiveMomentRecorder,
 ) {
     @Transactional
     fun create(userId: UUID, command: CreateVisitCommand): VisitEpisode {
@@ -156,7 +158,14 @@ class VisitEpisodeService(
                      WHERE id = ? AND user_id = ?""".trimIndent(),
                 mergedStart, mergedEnd, mergedPrecision.name, nextParent, command.notes, existing.id, userId
             )
-            command.countryGeoEntityIds?.let { replaceCountryScope(existing.id, command.geoEntityId, it.distinct()) }
+            val scopeChanged = command.countryGeoEntityIds?.let {
+                val changed = countryScope(existing.id) != it.toSet()
+                replaceCountryScope(existing.id, command.geoEntityId, it.distinct())
+                changed
+            } ?: false
+            if (scopeChanged || existing.precision != mergedPrecision || existing.startsOn != mergedStart || existing.endsOn != mergedEnd) {
+                liveMoments.retractAll(userId, listOf(existing.id.toString(), existing.activityId.toString()))
+            }
             return findOne(userId, existing.id)
         }
 
@@ -207,7 +216,17 @@ class VisitEpisodeService(
                  WHERE id = ? AND user_id = ?""".trimIndent(),
             command.precision.name, start, end, nextNotes, nextSemantics.name, nextTimeMeta, nextOrderRank, id, userId
         )
-        command.countryGeoEntityIds?.let { replaceCountryScope(id, current.geoEntityId, it.distinct()) }
+        val scopeChanged = command.countryGeoEntityIds?.let {
+            val changed = countryScope(id) != it.toSet()
+            replaceCountryScope(id, current.geoEntityId, it.distinct())
+            changed
+        } ?: false
+        val dateChanged = current.precision != command.precision ||
+            current.startsOn != start ||
+            current.endsOn != end
+        if (dateChanged || scopeChanged) {
+            liveMoments.retractAll(userId, listOf(current.id.toString(), current.activityId.toString()))
+        }
         return findOne(userId, id)
     }
 
@@ -225,6 +244,7 @@ class VisitEpisodeService(
                  WHERE id = ? AND user_id = ?""".trimIndent(),
             visit.activityId, userId
         )
+        liveMoments.retractAll(userId, listOf(visit.id.toString(), visit.activityId.toString()))
     }
 
     /** Explicit country sides of one visit (a transboundary sight can be a multi-country visit); each must be a real canonical ancestor country of the visited place. */

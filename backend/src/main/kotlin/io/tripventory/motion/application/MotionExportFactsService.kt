@@ -58,7 +58,7 @@ class MotionExportFactsService(
         }
         val resolved = resolve(ownerId, year, locale)
         if (resolved.privacySnapshotHash != approvedHash) {
-            throw ConflictException("Motion facts changed. Preview and confirm the current facts again.")
+            throw ConflictException("Motion facts changed. Preview and confirm the current facts again.", "motion_facts_changed")
         }
         val eligible = resolved.snapshot.facts.filter { it.value != MotionFactValue.Unknown }.mapTo(hashSetOf()) { it.id }
         require(eligible.containsAll(factIds)) { "Motion fact is unknown or not approved for personal export" }
@@ -76,8 +76,7 @@ class MotionExportFactsService(
         val snapshot = WrappedMotionSnapshot.buildExportFacts(input, year, locale, catalogueVersion)
         // The canonical snapshot includes the redaction preset and fact values. Bind approval to the owner
         // and methodology as well, even when two accounts' redacted previews are byte-for-byte identical.
-        val binding = listOf(ownerId, TIME_ZONE_POLICY, RULES_VERSION, MotionFactValidator.hash(snapshot)).joinToString("\u0000")
-        val hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(binding.encodeToByteArray()))
+        val hash = motionApprovalHash(ownerId, TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion, MotionFactValidator.hash(snapshot))
         return MotionExportFacts(snapshot, hash, TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion)
     }
 
@@ -108,7 +107,13 @@ class MotionExportFactsService(
 
     private companion object {
         const val TIME_ZONE_POLICY = "SCHEDULED_DEPARTURE_LOCAL"
-        const val RULES_VERSION = "wrapped-export-v1"
+        const val RULES_VERSION = "wrapped-export-v2"
         val hashPattern = Regex("[0-9a-f]{64}")
     }
+}
+
+/** The release pin is explicit even if the underlying snapshot hash happens to be unchanged. */
+internal fun motionApprovalHash(ownerId: UUID, timeZonePolicy: String, rulesVersion: String, catalogueVersion: String, snapshotHash: String): String {
+    val binding = listOf(ownerId, timeZonePolicy, rulesVersion, catalogueVersion, snapshotHash).joinToString("\u0000")
+    return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(binding.encodeToByteArray()))
 }

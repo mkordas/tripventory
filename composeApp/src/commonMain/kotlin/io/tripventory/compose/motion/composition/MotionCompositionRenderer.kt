@@ -56,7 +56,7 @@ internal data class MotionTranscriptLine(val sceneId: String, val nodeId: String
  * to one drawing context. Its caches are bounded by the validated document, independent of frame order.
  */
 internal class MotionCompositionRenderer(
-    private val document: MotionDocumentResult.Composition,
+    val document: MotionDocumentResult.Composition,
     private val env: MotionSceneEnvironment,
     private val content: Map<Pair<String, String>, CompositionContent>,
 ) {
@@ -121,11 +121,8 @@ internal class MotionCompositionRenderer(
         }
     }
 
-    private fun activeAt(frame: Int, reduced: Boolean): List<MotionCompositionFrame> {
-        val active = document.timeline.frameStateAt(frame, reduced)
-        if (!reduced || active.size <= 1) return active
-        return listOf(active.last { it.timing.opacityPermille >= 500 })
-    }
+    private fun activeAt(frame: Int, reduced: Boolean): List<MotionCompositionFrame> =
+        document.timeline.renderedFramesAt(frame, reduced)
 
     private fun DrawScope.drawScene(scene: MotionCompositionFrame, reducedMotion: Boolean) {
         scene.background?.let { drawRect(it.resolve(), canvas.topLeft, canvas.size) }
@@ -423,14 +420,7 @@ internal class MotionCompositionRenderer(
         value: MotionNodeContent.Comparison,
         frame: Int,
         reduced: Boolean,
-    ): String = buildString {
-        append(formatMotionCount(value.left, frame, reduced))
-        append(" / ")
-        append(formatMotionCount(value.right, frame, reduced))
-        if (counterProgress(value.left, frame, reduced) == 1f && counterProgress(value.right, frame, reduced) == 1f) {
-            (content.getValue(key) as CompositionContent.Comparison).equality?.let { append(" · ").append(it) }
-        }
-    }
+    ): String = formatMotionComparison(value, frame, reduced, (content.getValue(key) as CompositionContent.Comparison).equality)
 
     private fun DrawScope.drawAnimatedCounterText(sceneId: String, nodeId: String, box: Rect, text: String) {
         val key = sceneId to nodeId
@@ -489,6 +479,15 @@ internal fun formatMotionCount(value: MotionCounterValue, localFrame: Int, reduc
         else (localFrame - value.startFrame).coerceIn(0, value.durationFrames)
     val amount = value.amount.toLong() * progressFrames / value.durationFrames
     return value.unit?.let { "$amount $it" } ?: amount.toString()
+}
+
+internal fun formatMotionComparison(value: MotionNodeContent.Comparison, frame: Int, reduced: Boolean, equality: String?): String = buildString {
+    append(formatMotionCount(value.left, frame, reduced))
+    append(" / ")
+    append(formatMotionCount(value.right, frame, reduced))
+    if (counterProgress(value.left, frame, reduced) == 1f && counterProgress(value.right, frame, reduced) == 1f) {
+        equality?.let { append(" · ").append(it) }
+    }
 }
 
 internal fun comparisonBarFractions(value: MotionNodeContent.Comparison, frame: Int, reduced: Boolean): Pair<Float, Float> {

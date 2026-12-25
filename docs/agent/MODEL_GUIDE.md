@@ -5,7 +5,7 @@ mechanism; profiles recommend a model and effort. Update the two tables when pri
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
 `scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
 the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
-The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (Google AI Ultra required).
+The Mac launcher pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required).
 
 ## How a ticket names its run
 
@@ -32,6 +32,13 @@ Four separate concepts; do not infer one from another:
    its profile's `Requires`.
 4. **Profile**: the cheapest model and effort expected to deliver an accepted PR reliably.
 
+Numerical classification: LOW is mechanical implementation of a pinned algorithm with exact interfaces,
+units, boundary/gap and tolerance rules plus deterministic expected vectors. MED is required when the
+agent must choose sampling, interpolation, event-finding or discontinuity semantics or derive its
+own numerical oracle within an accepted contract (e.g. moving-route sunlight and glare TV-1208).
+HIGH remains for unresolved cross-module mathematical/physical contracts. Do not route ordinary
+bounded LOW work away from GLM. Review numerical work using the dedicated checklist in AGENTS.md.
+
 ## Implementation versus review
 
 Reserve `vision` for implementers who must make decisions by inspecting images: visual
@@ -43,7 +50,8 @@ accessibility and independent design verdict gate; a vision-capable reviewer ins
 tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
 Ready. `render` is separate and only required at selection when the implementation itself needs
 a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
-render capability. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
+render capability. With mixed Mac routes, render-only tickets use a compatible rendering route when
+the base environment lacks render; explicit render capability does not imply vision. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
 
 ## Capability vocabulary (`Needs:`)
 
@@ -144,9 +152,9 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 <!-- profiles:start -->
 | Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
 |---|---|---|---|---|---|---|
-| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Muse Ember 1.1 · medium; Composer 2.5 · fixed; Gemini 3.8 Flash · medium; GPT-6.1 Terra · medium; Gemini Helium · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · low; GPT-6.1 Sol · low; GPT-6 Sol · low | GPT-6.2 Sol · medium |
-| ui-lite | Low or Med: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini Helium | medium | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet · medium |
-| code-low | Low: explicitly pinned mechanical extraction or small implementation with no unresolved decisions; acceptance proven by named tests | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Gemini Helium · medium | GPT-6.2 Sol · medium |
+| mech | Low: fully specified text edits: docs, data plumbing, scripts, fixtures; no visual judgement | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Muse Ember 1.1 · medium; Composer 2.5 · fixed; Gemini 3.8 Flash · medium; GPT-6.1 Terra · medium; Gemini Helium · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · low; GPT-6.1 Sol · low; GPT-6 Sol · low | GPT-6.2 Sol · medium |
+| ui-lite | Low or Med: fully specified UI edits (copy, registry views, spacing) accepted by inspecting screenshots | vision, render | Gemini Helium | high | Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Composer 2.5 · fixed; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; GPT-6 Luna · high; GPT-6.2 Sol · low; Gemini 4 Neon · low | Claude Sonnet · medium |
+| code-low | Low: explicitly pinned mechanical extraction or small implementation with no unresolved decisions; acceptance proven by named tests | — | GLM-5.3 | medium | GPT-6 Luna · medium; Claude Haiku 5.5 · medium; Gemini Helium · high | GPT-6.2 Sol · medium |
 | code | Med: code inside pinned contracts (backend, shared, Compose logic, scripts) without visual acceptance | — | GLM-5.3 | high | GPT-6 Luna · high; Claude Haiku 5.5 · high; Composer 2.5 · fixed; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · high; Gemini Helium · high; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium; Claude Sonnet · medium; GPT-6.1 Sol · medium; GPT-6 Sol · medium; Gemini 4 Neon · medium | GPT-6.2 Sol · medium |
 | ui | Med: Compose UI against a pinned design reference, judged on screenshots | vision, render | Claude Sonnet | medium | Gemini Helium · high; GPT-6.1 Terra · high; Composer 2.5 · fixed; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Gemini 4 Neon · medium; Claude Opus 5.6 · high | Claude Opus 5.5 · high |
 | design | High: unresolved visual direction, signature screens, art direction | vision, render | Claude Opus 5.5 | high | Claude Sonnet · high; Gemini 4 Neon · high; Gemini 4 Argon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; GPT-6 Astra · high; Muse Wonder · high; Claude Opus 5.6 · high | Claude Fable 5.2 · high |
@@ -187,7 +195,7 @@ ratings: use the same blinded anchor sample and independent global calibration t
   inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
 - Sol, Sonnet and Neon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM and Helium up to Medium (Hydrogen is a legacy fallback); bounded Haiku/Luna/Ember/Flash/Terra, and fixed Composer). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
+  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM up to Medium; Helium up to High for development and up to Medium for research-only profiles (Hydrogen is a legacy fallback); bounded Haiku/Luna/Ember/Flash/Terra, and fixed Composer). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
@@ -224,13 +232,30 @@ is left to a direct client that runs a recommended model.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
 `~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
-Install OpenCode and authenticate the subscription before enabling it. This is required for fresh HIGH;
+Install OpenCode and authenticate the subscription before enabling it. Alternatively, with the
+owner's explicit approval for metered Gemini API usage, connect the official OpenCode **Gemini API key**
+provider using OpenCode's authentication UI. Enable the separate owner-only marker containing exactly
+`google`:
+
+```bash
+umask 077
+printf 'google\n' > "$HOME/Library/Application Support/Tripventory CLI/gemini-api.enabled"
+chmod 600 "$HOME/Library/Application Support/Tripventory CLI/gemini-api.enabled"
+tripventory /check
+```
+
+The marker must be an owner-owned regular file (mode 600, never a symlink); it takes precedence over
+the Ultra marker. Remove it to return explicitly to Ultra. No automatic fallback or inference probe
+is performed. The API provider is `google/<model>`; Ultra is `google-ai-plan/<model>`. `/check`
+verifies authentication and the exact catalogue, not paid project balance or available token quota.
+The launcher never handles, writes, logs or transmits an API key itself. Both modes preserve the
+same model, reasoning effort and capability routes. Fresh HIGH requires one authorized Google mode;
 no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 
 | Tier | Text implementation | Vision / UI | Public-source research |
 |---|---|---|---|
-| LOW | GLM Medium | Helium Medium | Helium Medium |
-| MED | GLM High | Helium Medium for `ui-lite`, higher when the ticket requires it; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
+| LOW | GLM Medium | Helium High | Helium Medium |
+| MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
 
 A ticket must still recommend the selected model as an eligible fresh-claim slot. The launcher
@@ -238,26 +263,29 @@ uses an available, capability-compatible `Model:` override first, including its 
 usual profile route. An override cannot weaken the approved security model/effort floor.
 MED open-ended security uses the already approved Neon XHigh slot (when available); the independent
 security review and adversarial evidence remain required. Do not downgrade it to GLM or Helium.
-For bounded facts and fully specified `ui-lite`, use Helium Medium even at MED. Use an explicit
-higher effort for genuinely harder evidence reconciliation or visual work, not merely because a
-batch is larger; `ui`, `art`, `design` and `place-rating` retain their existing quality floors.
+For research-only `research`, `verify` and `source-research`, use Helium Medium by default
+at LOW/MED and preserve a stronger eligible explicit recommendation. For **all development
+profiles**, including `mech`, `code-low`, `ui-lite` and implementation requiring a web source,
+Helium runs at least High even at LOW. A lower explicit Model: effort cannot weaken that floor.
+Other models, profile/security eligibility and already pinned sessions are unchanged.
 The owner still runs only `/next low|med|high`; no extra classifier or paid model-selection call.
 Helium cannot own any HIGH claim. Carbon is retired, including new direct claims; historical claim
 IDs and provenance are preserved and existing Carbon sessions must stop rather than silently switch.
 Hydrogen is an explicit availability fallback for historical sessions, not an automatic new route.
 A known-URL `web` ticket uses the appropriate Google model even without Exa; it cannot discover sources.
 For `web-research`, only the separately authorized research route may select the ticket.
-Use only public repository material, synthetic fixtures and non-sensitive screenshots. The
+Use only public repository material, synthetic fixtures and non-sensitive screenshots in **both** Google transports. The
 [Google AI Ultra pilot](https://opencode.ai/docs/providers/#google) may retain prompts, code, tool calls
 and outputs for improvement and human review. The visual session uses the reviewed
 `tripventory-visual` OpenCode agent (native web search and delegation denied); the research session
 uses the reviewed `tripventory-research` agent. Both run in the same scoped Git sandbox with additional
 exact OpenCode state and screenshot cache directories, not unrestricted HOME write access.
 The catalogue/login check is model-free and does not prove quota or token refresh.
-`/resume` retains provider, model, effort and capability route for compatible already-pinned work;
-do not silently switch an existing claim. Older unattempted claims must pass current selection and claim checks.
+`/resume` retains model, effort, capability route, ticket, claim, branch and worktree. Only an explicit
+owner transport-marker change can select the other Google provider on resume; no silent or automatic
+provider change after failure. Older unattempted claims must pass current selection and claim checks.
 
-**Research route.** With the Google AI Ultra marker enabled, opt into Exa public search
+**Research route.** With either authorized Google transport enabled, opt into Exa public search
 by creating an owner-owned regular file `~/Library/Application Support/Tripventory CLI/helium-research.enabled`
 containing exactly `exa` (the established filename now authorizes both Helium and Neon).
 This authorizes use of the configured Exa quota, including any already-connected
@@ -272,12 +300,23 @@ discovery without disabling Helium/Neon visual or known-URL work.
 The model catalogue/login check does not prove discovery. Before a claim the launcher runs a bounded,
 read-only `tripventory-research-probe` with the exact selected model/effort, no pre-supplied URLs, and demands
 actual completed websearch/webfetch events and verbatim facts from three distinct source pages (airport shards require distinct operator hosts).
+For coordinate shards TV-1018–1020 the launcher supplies up to eight unresolved public place slugs from the
+exact assigned range; the probe must choose three distinct subjects, bind each opened URL to an earlier
+search with that subject's slug words, and need not read the repository. Other probes use only
+concrete permitted catalogue paths, never a repository-wide glob. Failure categories distinguish provider
+transport, timeouts, permission denial, source access, missing entries and insufficient evidence without
+printing provider logs. No permission, provider or evidence gate is relaxed.
 A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
-unclaimed; no inference of capability from a model name. Save and use the recorded evidence in the
+unclaimed; no inference of capability from a model name. A transient transport failure gets at most one
+retry; other failures do not. The Mac launcher caches the exact scope, config revision and model/effort
+proof locally for 10 minutes (failed probes for 2 minutes), then revalidates it. In /next only, a failed
+research preflight triggers one fresh selection excluding discovery for that invocation. /resume never
+changes the pinned ticket. No claim ambiguity or post-claim error triggers reselection. Save and use the recorded evidence in the
 PR, independently review its source authority and in-scope relevance, and keep inaccessible fields unknown.
 The execution agent `tripventory-research` may search/fetch public sources and is subject to the same scoped
-sandbox and Google AI Ultra privacy restrictions. Existing worktrees retain their pinned model and effort;
-resume never claims twice or silently changes provider. `/check` reports configuration/catalogue only.
+sandbox and Google privacy restrictions. Existing worktrees retain their pinned model and effort;
+resume never claims twice or silently changes provider. A research cache key includes the exact provider/model
+argument, so proof obtained under Ultra cannot satisfy an API-mode preclaim. `/check` reports configuration/catalogue only.
 There is no automatic new subscription, API key, paid fallback or quota purchase.
 
 A direct client declares its actual model and available capabilities before requesting a packet.

@@ -1,0 +1,221 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+  "iata": "DOH",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Hamad International Airport Main Terminal (Concourses A-E)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-doh-quiet-rooms",
+      "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+      "terminal": "main",
+      "gateOrLandmark": "Quiet Rooms across terminal (separate men/women/families)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-doh-sleepover-north",
+      "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+      "terminal": "main",
+      "concourse": "North Node",
+      "gateOrLandmark": "Sleepover at North Node (with showers)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-doh-oryx-hotel",
+      "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+      "terminal": "main",
+      "gateOrLandmark": "Oryx Airport Hotel",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-doh-almaha-north",
+      "airportId": "ac3d6f19-d0f7-3702-9000-00ac6055dfea",
+      "terminal": "main",
+      "concourse": "North",
+      "gateOrLandmark": "Al Maha Lounge - North",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-doh-quiet",
+      "placeId": "p-doh-quiet-rooms",
+      "category": "REST_AREA",
+      "operator": "Hamad International Airport",
+      "eligibility": "Free recliners for airside passengers (separate rooms for men, women, families)",
+      "instructionKey": "doh.rest.quiet_rooms"
+    },
+    {
+      "id": "svc-doh-sleepover",
+      "placeId": "p-doh-sleepover-north",
+      "category": "REST_AREA",
+      "operator": "Sleepover (DOH)",
+      "amenities": [
+        "showers"
+      ],
+      "instructionKey": "doh.rest.sleepover"
+    },
+    {
+      "id": "svc-doh-oryx",
+      "placeId": "p-doh-oryx-hotel",
+      "category": "TRANSIT_HOTEL",
+      "operator": "Oryx Airport Hotel",
+      "hours": "24-hour check-in/out",
+      "instructionKey": "doh.hotel.oryx"
+    },
+    {
+      "id": "svc-doh-almaha",
+      "placeId": "p-doh-almaha-north",
+      "category": "LOUNGE",
+      "operator": "Al Maha Lounges",
+      "eligibility": "Walk-in purchase, online booking, Priority Pass / DragonPass / LoungeKey",
+      "amenities": [
+        "showers",
+        "wifi"
+      ],
+      "instructionKey": "doh.lounge.almaha"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-doh-quiet-free",
+      "serviceId": "svc-doh-quiet",
+      "priceType": "FREE",
+      "amount": "0.00",
+      "currency": "QAR",
+      "unit": "PER_USE"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-doh-quiet",
+      "url": "https://dohahamadairport.com/relax/quiet-rooms",
+      "publisher": "Hamad International Airport",
+      "locator": "Quiet Rooms",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-doh-sleepover",
+      "url": "https://dohahamadairport.com/relax/sleepover",
+      "publisher": "Hamad International Airport",
+      "locator": "Sleepover at North Node",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-doh-oryx",
+      "url": "https://dohahamadairport.com/relax/oryx-airport-hotel",
+      "publisher": "Hamad International Airport",
+      "locator": "Oryx Airport Hotel",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-doh-almaha",
+      "url": "https://dohahamadairport.com/lounge/al-maha-lounge-north",
+      "publisher": "Hamad International Airport",
+      "locator": "Al Maha Lounge - North",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-doh-quiet",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-doh-quiet"
+      ]
+    },
+    {
+      "subjectId": "svc-doh-sleepover",
+      "fields": [
+        "placeId",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-doh-sleepover"
+      ]
+    },
+    {
+      "subjectId": "svc-doh-oryx",
+      "fields": [
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-doh-oryx"
+      ]
+    },
+    {
+      "subjectId": "svc-doh-almaha",
+      "fields": [
+        "placeId",
+        "eligibility",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-doh-almaha"
+      ]
+    }
+  ],
+  "copyEn": {
+    "doh.rest.quiet_rooms": "Free airside quiet rooms with softly lit recliners (separate men, women and family rooms).",
+    "doh.rest.sleepover": "Paid Sleepover lounge at North Node with shower facilities.",
+    "doh.hotel.oryx": "Oryx Airport Hotel (24h check-in/out, airside).",
+    "doh.lounge.almaha": "Al Maha Lounge - North (showers, Wi-Fi; walk-in, Priority Pass, DragonPass, LoungeKey)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "rest_area",
+        "transit_hotel",
+        "lounges",
+        "shower"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Doha Metro Red Line station schedule/fare pending official Qatar Rail check."
+    }
+  ]
+}

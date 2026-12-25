@@ -4,6 +4,7 @@ import io.tripventory.backend.observability.RequestCorrelationFilter
 import jakarta.servlet.http.HttpServletRequest
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
+import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -31,11 +32,25 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ConflictException::class)
     fun conflict(error: ConflictException, request: HttpServletRequest?) =
-        problem(HttpStatus.CONFLICT, ApiErrorCode.CONFLICT, request, error.message)
+        problem(HttpStatus.CONFLICT, ApiErrorCode.CONFLICT, request, error.message).apply {
+            error.kind?.let { setProperty("conflict", it) }
+        }
+
+    @ExceptionHandler(InvalidDocumentException::class)
+    fun invalidDocument(error: InvalidDocumentException, request: HttpServletRequest?) =
+        problem(HttpStatus.UNPROCESSABLE_CONTENT, ApiErrorCode.VALIDATION, request, error.message).apply {
+            setProperty("errors", error.errors)
+        }
 
     @ExceptionHandler(UnauthorizedException::class)
     fun unauthorized(error: UnauthorizedException, request: HttpServletRequest?) =
         problem(HttpStatus.UNAUTHORIZED, ApiErrorCode.UNAUTHORIZED, request, error.message)
+
+    @ExceptionHandler(ForbiddenException::class)
+    fun forbidden(error: ForbiddenException, request: HttpServletRequest?): ResponseEntity<ProblemDetail> =
+        ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .cacheControl(CacheControl.noStore())
+            .body(problem(HttpStatus.FORBIDDEN, ApiErrorCode.FORBIDDEN, request, error.message))
 
     @ExceptionHandler(ServiceUnavailableException::class)
     fun unavailable(error: ServiceUnavailableException, request: HttpServletRequest?) =

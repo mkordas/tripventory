@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+  "iata": "LAS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1 (A, B, C Gates)",
+      "active": true
+    },
+    {
+      "id": "d",
+      "name": "Concourse D (D Gates)",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3 (E Gates)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-las-c-chase",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "t1",
+      "concourse": "C Gates",
+      "gateOrLandmark": "Chase Sapphire Lounge by The Club (C Gates)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-las-d-club",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "d",
+      "gateOrLandmark": "The Club LAS (D Gates)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "id": "p-las-e2-club",
+      "airportId": "2c202d5d-e3a8-3d50-8f4c-4451603a334c",
+      "terminal": "t3",
+      "concourse": "E Gates",
+      "level": "Level 2",
+      "gateOrLandmark": "The Club LAS (near Gate E2)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-las-chase-c",
+      "placeId": "p-las-c-chase",
+      "category": "LOUNGE",
+      "operator": "Chase Sapphire Lounge by The Club",
+      "hours": "04:30-23:00 daily",
+      "eligibility": "Complimentary for select Chase Sapphire cardholders",
+      "instructionKey": "las.lounge.chase"
+    },
+    {
+      "id": "svc-las-club-d",
+      "placeId": "p-las-d-club",
+      "category": "LOUNGE",
+      "operator": "The Club LAS",
+      "eligibility": "Day pass available at reception desk",
+      "instructionKey": "las.lounge.club_ppu"
+    },
+    {
+      "id": "svc-las-club-e",
+      "placeId": "p-las-e2-club",
+      "category": "LOUNGE",
+      "operator": "The Club LAS",
+      "eligibility": "Day pass available at reception desk",
+      "instructionKey": "las.lounge.club_ppu"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-las-services",
+      "url": "https://www.harryreidairport.com/airport-services",
+      "publisher": "Harry Reid International Airport",
+      "locator": "Airport Services — Lounges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    },
+    {
+      "id": "ev-las-chase",
+      "url": "https://www.harryreidairport.com/newsroom/news-articles/new-lounge-opens-in-c-concourse",
+      "publisher": "Harry Reid International Airport",
+      "locator": "Chase Sapphire Lounge opening",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-03-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-las-chase-c",
+      "fields": [
+        "placeId",
+        "hours",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-las-chase",
+        "ev-las-services"
+      ]
+    },
+    {
+      "subjectId": "svc-las-club-d",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-las-services"
+      ]
+    },
+    {
+      "subjectId": "svc-las-club-e",
+      "fields": [
+        "placeId",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-las-services"
+      ]
+    }
+  ],
+  "copyEn": {
+    "las.lounge.chase": "Chase Sapphire Lounge by The Club in T1 C Gates (04:30-23:00 daily; select cardholders).",
+    "las.lounge.club_ppu": "The Club LAS (D Gates & T3 E Gates near E2): day pass available at reception desk."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "d",
+        "t3"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "lounges"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "rail_to_city"
+      ],
+      "status": "EXPLICIT_NO",
+      "note": "No direct rail link to LAS."
+    }
+  ]
+}

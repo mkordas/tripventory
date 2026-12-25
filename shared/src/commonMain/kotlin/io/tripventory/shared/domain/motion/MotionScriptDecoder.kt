@@ -83,6 +83,13 @@ object MotionScriptDecoder {
         return result(emptyList(), decoded)
     }
 
+    /** Select locale-dependent bindings from exactly the same strict JSON grammar as decodeVersioned. */
+    fun declaredCompositionLocale(text: String): String? {
+        val tree = (parse(text) as? Parsed.Tree)?.value as? JsonObject ?: return null
+        if (declaredVersion(tree) != MotionCompositionLimits.SCHEMA_VERSION) return null
+        return (tree["locale"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it in MotionLimits.locales }
+    }
+
     private fun declaredVersion(tree: JsonElement): Int? =
         ((tree as? JsonObject)?.get("schemaVersion") as? JsonPrimitive)?.takeUnless { it.isString }?.content?.toIntOrNull()
 

@@ -295,10 +295,17 @@ jobs:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
+          cache-read-only: >-
+            ${{ github.ref != 'refs/heads/main' &&
+                !(github.event_name == 'pull_request' &&
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled
+        run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled -Ptripventory.jvmOnly=true
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -328,6 +335,13 @@ jobs:
           path: ~/.gradle/tripventory-distributions
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
+          cache-read-only: >-
+            ${{ github.ref != 'refs/heads/main' &&
+                !(github.event_name == 'pull_request' &&
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
       - name: Run remaining backend tests
         run: ./gradlew --stacktrace :backend:test -Ptripventory.backendOnly=true -Ptripventory.backendCiShard=remaining
       - uses: actions/upload-artifact@v5
@@ -667,6 +681,12 @@ jobs:
           key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
       - uses: gradle/actions/setup-gradle@v4
         with:
+          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
+          cache-read-only: >-
+            ${{ github.ref != 'refs/heads/main' &&
+                !(github.event_name == 'pull_request' &&
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
           gradle-home-cache-includes: |
             caches
             notifications

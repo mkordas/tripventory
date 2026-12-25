@@ -1,0 +1,1728 @@
+{
+  "schemaVersion": "1",
+  "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+  "iata": "PVG",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "s1",
+      "name": "Satellite concourse S1 (paired with T1)",
+      "active": true
+    },
+    {
+      "id": "s2",
+      "name": "Satellite concourse S2 (paired with T2)",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pvg-t1-mrt",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Post-security satellite MRT station",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-pvg-s1-arrivals",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Arriving passenger MRT route",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "s1"
+    },
+    {
+      "id": "p-pvg-t2-mrt",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Post-security satellite MRT station",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-s2-arrivals",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Arriving passenger MRT route",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "s2"
+    },
+    {
+      "id": "p-pvg-t1-shuttle",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Public terminal shuttle stop (confirm current door)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-pvg-t2-shuttle",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Public terminal shuttle stop (confirm current door)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-rail",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Pudong Airport T1 & T2 rail station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION"
+    },
+    {
+      "id": "p-pvg-wifi",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Terminal Wi-Fi login",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pvg-t1-int-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International/Hong Kong/Macao/Taiwan departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-pvg-t1-dom-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Domestic arrivals",
+      "flow": "ARRIVALS",
+      "securitySide": "UNKNOWN",
+      "borderSide": "DOMESTIC",
+      "terminal": "t1"
+    },
+    {
+      "id": "p-pvg-t2-dom-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Domestic mixed-flow level",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-s1-dom-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Domestic departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC",
+      "terminal": "s1"
+    },
+    {
+      "id": "p-pvg-s1-int-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International/Hong Kong/Macao/Taiwan departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "s1"
+    },
+    {
+      "id": "p-pvg-s2-dom-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Domestic departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC",
+      "terminal": "s2"
+    },
+    {
+      "id": "p-pvg-s2-int-rest",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International/Hong Kong/Macao/Taiwan departures",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "s2"
+    },
+    {
+      "id": "p-pvg-shower-d69",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International arrival corridor near bridge D69",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-shower-d83",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International arrival corridor near bridge D83",
+      "flow": "ARRIVALS",
+      "securitySide": "AIRSIDE",
+      "borderSide": "PRE_IMMIGRATION",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-pods",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "International departure rest cabins near gate 67 (follow signs)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN",
+      "terminal": "t2"
+    },
+    {
+      "id": "p-pvg-aerotel",
+      "airportId": "6212374b-08a6-33a5-a4dd-3409772f58ca",
+      "gateOrLandmark": "Levels 6–7; entrance level 4 via escalator behind check-in row G",
+      "flow": "DEPARTURES",
+      "securitySide": "LANDSIDE",
+      "borderSide": "POST_IMMIGRATION",
+      "terminal": "t2"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pvg-wifi",
+      "placeId": "p-pvg-wifi",
+      "category": "WIFI",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.wifi"
+    },
+    {
+      "id": "svc-pvg-t1-int-rest",
+      "placeId": "p-pvg-t1-int-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.t1-int-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-t1-dom-rest",
+      "placeId": "p-pvg-t1-dom-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.t1-dom-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-t2-dom-rest",
+      "placeId": "p-pvg-t2-dom-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.t2-dom-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-s1-dom-rest",
+      "placeId": "p-pvg-s1-dom-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.s1-dom-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-s1-int-rest",
+      "placeId": "p-pvg-s1-int-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.s1-int-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-s2-dom-rest",
+      "placeId": "p-pvg-s2-dom-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.s2-dom-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-s2-int-rest",
+      "placeId": "p-pvg-s2-int-rest",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.s2-int-rest",
+      "amenities": [
+        "Reclining seating",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-shower-d69",
+      "placeId": "p-pvg-shower-d69",
+      "category": "SHOWER",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.shower-d69",
+      "amenities": [
+        "Disposable towel",
+        "Shampoo",
+        "Hair dryer"
+      ],
+      "openingHours": "24 hours"
+    },
+    {
+      "id": "svc-pvg-shower-d83",
+      "placeId": "p-pvg-shower-d83",
+      "category": "SHOWER",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.shower-d83",
+      "amenities": [
+        "Disposable towel",
+        "Shampoo",
+        "Hair dryer"
+      ],
+      "openingHours": "24 hours"
+    },
+    {
+      "id": "svc-pvg-pods",
+      "placeId": "p-pvg-pods",
+      "category": "REST_AREA",
+      "operator": "Shanghai Airport Group",
+      "instructionKey": "pvg.pods",
+      "amenities": [
+        "Reclining seat",
+        "Ventilation",
+        "Charging"
+      ]
+    },
+    {
+      "id": "svc-pvg-aerotel",
+      "placeId": "p-pvg-aerotel",
+      "category": "HOTEL",
+      "operator": "Aerotel",
+      "instructionKey": "pvg.aerotel"
+    },
+    {
+      "id": "svc-pvg-aerotel-shower",
+      "placeId": "p-pvg-aerotel",
+      "category": "SHOWER",
+      "operator": "Aerotel",
+      "instructionKey": "pvg.aerotel-shower"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-pvg-t1-mrt",
+      "origin": "p-pvg-t1-mrt",
+      "destination": "S1",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Internal MRT",
+          "direction": "Satellite concourse"
+        }
+      ],
+      "instructionKey": "pvg.t1-mrt"
+    },
+    {
+      "id": "jrn-pvg-s1-arrival",
+      "origin": "p-pvg-s1-arrivals",
+      "destination": "T1",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Internal MRT",
+          "direction": "Main terminal"
+        }
+      ],
+      "instructionKey": "pvg.s1-arrival"
+    },
+    {
+      "id": "jrn-pvg-t2-mrt",
+      "origin": "p-pvg-t2-mrt",
+      "destination": "S2",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Internal MRT",
+          "direction": "Satellite concourse"
+        }
+      ],
+      "instructionKey": "pvg.t2-mrt"
+    },
+    {
+      "id": "jrn-pvg-s2-arrival",
+      "origin": "p-pvg-s2-arrivals",
+      "destination": "T2",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Internal MRT",
+          "direction": "Main terminal"
+        }
+      ],
+      "instructionKey": "pvg.s2-arrival"
+    },
+    {
+      "id": "jrn-pvg-t1-shuttle",
+      "origin": "p-pvg-t1-shuttle",
+      "destination": "T2",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Airport terminal shuttle",
+          "direction": "T2"
+        }
+      ],
+      "instructionKey": "pvg.t1-shuttle",
+      "frequency": "10–15 min",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-pvg-t2-shuttle",
+      "origin": "p-pvg-t2-shuttle",
+      "destination": "T1",
+      "modes": [
+        "BUS"
+      ],
+      "legs": [
+        {
+          "line": "Airport terminal shuttle",
+          "direction": "T1"
+        }
+      ],
+      "instructionKey": "pvg.t2-shuttle",
+      "frequency": "10–15 min",
+      "calendar": "24 hours daily"
+    },
+    {
+      "id": "jrn-pvg-metro2",
+      "origin": "p-pvg-rail",
+      "destination": "People's Square",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Metro Line 2",
+          "direction": "City centre"
+        }
+      ],
+      "instructionKey": "pvg.metro2"
+    },
+    {
+      "id": "jrn-pvg-maglev",
+      "origin": "p-pvg-rail",
+      "destination": "Longyang Road",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Shanghai Maglev",
+          "direction": "Longyang Road"
+        }
+      ],
+      "instructionKey": "pvg.maglev",
+      "calendar": "From PVG 07:02–21:42"
+    },
+    {
+      "id": "jrn-pvg-link",
+      "origin": "p-pvg-rail",
+      "destination": "Hongqiao Airport Terminal 2 / SHA",
+      "modes": [
+        "RAIL"
+      ],
+      "legs": [
+        {
+          "line": "Airport Link Line",
+          "direction": "Hongqiao T2"
+        }
+      ],
+      "instructionKey": "pvg.link",
+      "frequency": "15 min",
+      "calendar": "Last published PVG departure 22:15; check current timetable"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-pvg-t1-shuttle",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Airport public terminal shuttle.",
+      "journeyId": "jrn-pvg-t1-shuttle",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-t2-shuttle",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Airport public terminal shuttle.",
+      "journeyId": "jrn-pvg-t2-shuttle",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-metro2",
+      "priceType": "UNKNOWN",
+      "unit": "PER_PERSON",
+      "conditions": "Destination-specific fare after 1 December 2026 revision; verify live fare.",
+      "journeyId": "jrn-pvg-metro2"
+    },
+    {
+      "id": "off-pvg-maglev",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Ordinary one-way ticket; onward metro separate.",
+      "journeyId": "jrn-pvg-maglev",
+      "amount": "50.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-link",
+      "priceType": "FIXED",
+      "unit": "PER_PERSON",
+      "conditions": "Full-route single fare; unaffected by December metro tariff revision.",
+      "journeyId": "jrn-pvg-link",
+      "amount": "26.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-wifi",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Airport network.",
+      "serviceId": "svc-pvg-wifi",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-t1-int-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-t1-int-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-t1-dom-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-t1-dom-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-t2-dom-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-t2-dom-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-s1-dom-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-s1-dom-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-s1-int-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-s1-int-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-s2-dom-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-s2-dom-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-s2-int-rest",
+      "priceType": "FREE",
+      "unit": "PER_PERSON",
+      "conditions": "Shared rest area, not a reserved bed.",
+      "serviceId": "svc-pvg-s2-int-rest",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-shower-d69",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Eligible passengers in the arrival corridor.",
+      "serviceId": "svc-pvg-shower-d69",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-shower-d83",
+      "priceType": "FREE",
+      "unit": "PER_USE",
+      "conditions": "Eligible passengers in the arrival corridor.",
+      "serviceId": "svc-pvg-shower-d83",
+      "amount": "0.00",
+      "currency": "CNY"
+    },
+    {
+      "id": "off-pvg-pods",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Current rate not verified; July 2025 launch tariff is not a current guarantee.",
+      "serviceId": "svc-pvg-pods"
+    },
+    {
+      "id": "off-pvg-aerotel",
+      "priceType": "UNKNOWN",
+      "unit": "PER_ROOM",
+      "conditions": "Live room rate varies by day.",
+      "serviceId": "svc-pvg-aerotel"
+    },
+    {
+      "id": "off-pvg-aerotel-shower",
+      "priceType": "UNKNOWN",
+      "unit": "PER_USE",
+      "conditions": "Hotel operator offers paid standalone shower; amount not published.",
+      "serviceId": "svc-pvg-aerotel-shower"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-pvg-satellite",
+      "url": "https://www.avinex.com/ensh/xwg/info_itemid_29346.html",
+      "publisher": "Shanghai Airport Group",
+      "locator": "Satellite Hall S1/S2, MRT and departure/arrival procedures",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-rest",
+      "url": "https://www.avinex.com/xwg/info_itemid_42545.html",
+      "publisher": "Shanghai Airport Group",
+      "locator": "Overnight areas, T1/T2 cabins, T2 arrival D69/D83 showers; initial rollout",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-rest-current",
+      "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260424/88cde5e96ef242daa534102069450a03.html",
+      "publisher": "Shanghai municipal government / Shanghai Airport Group",
+      "locator": "Free Wi-Fi passport login, free showers and rest areas, arrival offices",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-layover",
+      "url": "https://english.shanghai.gov.cn/en-ServicesandGuides-FAQs-Visas/20261010/7f985dd514934e2b9974033c91116974.html",
+      "publisher": "Shanghai municipal government / Shanghai immigration and airport",
+      "locator": "Airside pods, no overnight hotel inside international departure area; Aerotel landside",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-hotel",
+      "url": "https://www.avinex.com/jdfw/info_itemid_2745.html",
+      "publisher": "Shanghai Airport Group",
+      "locator": "Aerotel T2 levels, entrance, non-guest facilities and runway-view rooms",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-transport",
+      "url": "https://english.shanghai.gov.cn/en-Individuals-Transportation-PublicTransport/20260813/7366238930024ac8b22e5adf82217bd8.html",
+      "publisher": "Shanghai municipal government",
+      "locator": "T1–T2 free shuttle, Metro Line 2 and Maglev route; June 2026 fare predates December tariff",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-maglev",
+      "url": "https://www.avinex.com/pudong/cxf/index.html",
+      "publisher": "Shanghai Airport Group",
+      "locator": "Ordinary single fare and airport departure hours; published maximum 300 km/h",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-maglev-tap",
+      "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250614/a5c7bac93f024324ace770d3275d28b6.html",
+      "publisher": "Shanghai municipal government / Shanghai Metro",
+      "locator": "Eight-minute journey and bank-card tap acceptance",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-link",
+      "url": "https://english.shanghai.gov.cn/en-Transportation/20241231/f66f14bbd4b549ab88e6f3aec375790c.html",
+      "publisher": "Shanghai municipal government / Shanghai Metro",
+      "locator": "End-to-end airport line time, fare and last departure",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-metro-fares",
+      "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20261124/4aca2228b08a463c8dd110794cb5fb0d.html",
+      "publisher": "Shanghai municipal government / Shanghai Metro",
+      "locator": "December 1 fare revision; Maglev and Airport Link excluded",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-connections",
+      "url": "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260807/8797f93e18e24e86ad35f46e1202dbea.html",
+      "publisher": "Shanghai municipal government / Shanghai Airport Authority",
+      "locator": "Specific participating airline connection scheme, airport link, current 24h showers",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    },
+    {
+      "id": "ev-pvg-timing",
+      "url": "https://english.shanghai.gov.cn/en-EasyShanghai/20250702/9abd6040e6564025af6d0685b681d5d1.html",
+      "publisher": "Shanghai municipal government",
+      "locator": "Published connection minimums and overnight zones; not a guarantee",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-24",
+      "reviewDue": "2027-01-15"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "t1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "t2",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "s1",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "s2",
+      "fields": [
+        "name",
+        "active"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t1-mrt",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-t1-mrt",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s1-arrivals",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-s1-arrival",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t2-mrt",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-t2-mrt",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s2-arrivals",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-s2-arrival",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-satellite"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t1-shuttle",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-t1-shuttle",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-t1-shuttle",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t2-shuttle",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-t2-shuttle",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-t2-shuttle",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-rail",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport",
+        "ev-pvg-link",
+        "ev-pvg-maglev"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-metro2",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-transport",
+        "ev-pvg-metro-fares"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-metro2",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId"
+      ],
+      "evidenceIds": [
+        "ev-pvg-metro-fares"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-maglev",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-pvg-maglev",
+        "ev-pvg-maglev-tap"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-maglev",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-maglev"
+      ]
+    },
+    {
+      "subjectId": "jrn-pvg-link",
+      "fields": [
+        "origin",
+        "destination",
+        "modes",
+        "legs",
+        "instructionKey",
+        "frequency",
+        "calendar"
+      ],
+      "evidenceIds": [
+        "ev-pvg-link",
+        "ev-pvg-transport",
+        "ev-pvg-metro-fares"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-link",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "journeyId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-link",
+        "ev-pvg-metro-fares"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-wifi",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-wifi",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-wifi",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t1-int-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-t1-int-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-t1-int-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t1-dom-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-t1-dom-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-t1-dom-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-t2-dom-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-t2-dom-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-t2-dom-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s1-dom-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-s1-dom-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-s1-dom-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s1-int-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-s1-int-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-s1-int-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s2-dom-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-s2-dom-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-s2-dom-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-s2-int-rest",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-s2-int-rest",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-s2-int-rest",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-shower-d69",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-shower-d69",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-shower-d69",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-shower-d83",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-shower-d83",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities",
+        "openingHours"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-rest-current",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-shower-d83",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId",
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-pods",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-layover",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-pods",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey",
+        "amenities"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-layover",
+        "ev-pvg-connections"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-pods",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-pvg-rest",
+        "ev-pvg-layover"
+      ]
+    },
+    {
+      "subjectId": "p-pvg-aerotel",
+      "fields": [
+        "gateOrLandmark",
+        "flow",
+        "securitySide",
+        "borderSide",
+        "terminal"
+      ],
+      "evidenceIds": [
+        "ev-pvg-hotel",
+        "ev-pvg-layover"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-aerotel",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-hotel",
+        "ev-pvg-layover"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-aerotel",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-pvg-layover"
+      ]
+    },
+    {
+      "subjectId": "svc-pvg-aerotel-shower",
+      "fields": [
+        "placeId",
+        "category",
+        "operator",
+        "instructionKey"
+      ],
+      "evidenceIds": [
+        "ev-pvg-hotel",
+        "ev-pvg-layover"
+      ]
+    },
+    {
+      "subjectId": "off-pvg-aerotel-shower",
+      "fields": [
+        "priceType",
+        "unit",
+        "conditions",
+        "serviceId"
+      ],
+      "evidenceIds": [
+        "ev-pvg-hotel"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "s1",
+        "s2"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "terminal_transfer"
+      ],
+      "status": "PARTIAL",
+      "note": "Main/satellite train and public shuttle distinguished. Published connection minima 60/75/90 minutes depend on itinerary; not a guaranteed connection. Cross-airline through-baggage applies only to eligible named routes; confirm with carrier."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival",
+        "overnight"
+      ],
+      "topics": [
+        "rail_to_city",
+        "wifi",
+        "last_service"
+      ],
+      "status": "PARTIAL",
+      "note": "Three rail options with actual endpoints. Metro fare intentionally unknown after December revision. Last departures verified only for Maglev and Airport Link; confirm journey date."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "s1",
+        "s2"
+      ],
+      "scenarios": [
+        "transit",
+        "overnight"
+      ],
+      "topics": [
+        "rest_area",
+        "shower"
+      ],
+      "status": "PARTIAL",
+      "note": "Named rest regions and two confirmed arrival-side shower points. No assertion that every gate/flow can access them. Remaining shower locations and current cabin tariff not fully verified."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "transit_hotel"
+      ],
+      "status": "EXPLICIT_NO",
+      "note": "Official September government answer: no overnight hotel inside international departures; pods and landside Aerotel are different offers."
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "s1",
+        "s2"
+      ],
+      "scenarios": [
+        "transit",
+        "city_arrival"
+      ],
+      "topics": [
+        "lounges",
+        "water_refill"
+      ],
+      "status": "NO_PUBLIC_DETAIL",
+      "note": "Current individual lounge eligibility and refill locations not established; no invented prices or blanket availability."
+    }
+  ],
+  "copyEn": {
+    "pvg.t1-mrt": "Boarding passes with G/H gates use the internal train after security; the train ride is about 2.5 minutes, not total transfer time.",
+    "pvg.s1-arrival": "Follow arrival routing back to the main terminal for immigration and baggage where required; transfer passengers follow connection signs instead.",
+    "pvg.t2-mrt": "Boarding passes with G/H gates use the internal train after security; the train ride is about 2.5 minutes, not total transfer time.",
+    "pvg.s2-arrival": "Follow arrival routing back to the main terminal for immigration and baggage where required; transfer passengers follow connection signs instead.",
+    "pvg.t1-shuttle": "Use the public shuttle only when permitted to enter landside China; allow for screening on return.",
+    "pvg.t2-shuttle": "Use the public shuttle only when permitted to enter landside China; allow for screening on return.",
+    "pvg.metro2": "Allow about an hour in the train. Use the current bilingual fare finder: December 2026 distance-based fares superseded the old quoted fare.",
+    "pvg.maglev": "About eight minutes to Longyang Road; transfer separately for central Shanghai. Foreign contactless bank cards accepted when eligible. Published current maximum speed is 300 km/h, not the historic 430 km/h.",
+    "pvg.link": "Approximately forty minutes on the rail link between airports, excluding access, waiting, immigration and screening. It is not a secure airside transfer.",
+    "pvg.wifi": "Free access by scanning the passport photo page on the sign-in screen; a local SIM is unnecessary. Use only the genuine airport sign-in.",
+    "pvg.t1-int-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.t1-dom-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.t2-dom-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.s1-dom-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.s1-int-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.s2-dom-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.s2-int-rest": "Free overnight seating in this published area; exact gate and availability vary. Only use areas accessible for your boarding/arrival flow.",
+    "pvg.shower-d69": "Free 24-hour showers confirmed at these arrival-side points. Follow arrival/transfer routing; not a general departures shower.",
+    "pvg.shower-d83": "Free 24-hour showers confirmed at these arrival-side points. Follow arrival/transfer routing; not a general departures shower.",
+    "pvg.pods": "Paid private reclining cabins, not an airside overnight hotel. Published 2025 rates and cabin numbers may have changed; check price and availability onsite.",
+    "pvg.aerotel": "Hotel outside security and immigration; enter China legally before accessing it. Some room categories have runway views; confirm room and price.",
+    "pvg.aerotel-shower": "Non-staying guests can buy a shower outside security; check the current fee."
+  }
+}

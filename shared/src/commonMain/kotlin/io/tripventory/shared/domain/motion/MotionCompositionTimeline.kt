@@ -52,6 +52,13 @@ class MotionCompositionTimeline internal constructor(
         }
     }
 
+    /** Exact scene selection painted by the composition renderer, including reduced-motion hard cuts. */
+    fun renderedFramesAt(frame: Int, reducedMotion: Boolean = false): List<MotionCompositionFrame> {
+        val active = frameStateAt(frame, reducedMotion)
+        if (!reducedMotion || active.size <= 1) return active
+        return listOf(active.last { it.timing.opacityPermille >= 500 })
+    }
+
     private fun evaluate(
         placed: MotionPlacedNode,
         scene: MotionPlacedCompositionScene,
