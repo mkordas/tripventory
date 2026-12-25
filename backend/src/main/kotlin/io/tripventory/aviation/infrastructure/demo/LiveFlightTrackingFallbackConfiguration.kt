@@ -27,3 +27,11 @@ class LiveFlightTrackingFallbackConfiguration {
     fun noOpLiveFlightTrackingProvider(): LiveFlightTrackingProvider =
         NoOpLiveFlightTrackingProvider()
 }
+
+/** Catalogue jobs start the journey service, but must never activate a tracking provider. */
+@Configuration(proxyBeanMethods = false)
+@Profile("geonames-import")
+class CatalogueImportTrackingConfiguration {
+    @Bean
+    fun catalogueImportTrackingProvider(): LiveFlightTrackingProvider = NoOpLiveFlightTrackingProvider()
+}
