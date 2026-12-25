@@ -211,6 +211,8 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             clickAuthoring("editorial-load-facts")
             page.locator("#motion-v2-player").waitFor()
             assertThat(page.locator("#motion-preview")).isVisible()
+            assertThat(page.locator("#motion-no-export")).hasCount(0)
+            assertThat(page.locator("#editorial-preview-note")).containsText("Saving images or video is not available yet.")
             assertThat(page.locator("#editorial-provenance")).containsText("Benelux Union")
 
             // Fixture 2: High-altitude airports — switch fixture, load facts, play vector preview

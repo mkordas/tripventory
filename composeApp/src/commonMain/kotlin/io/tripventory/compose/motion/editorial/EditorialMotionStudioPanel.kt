@@ -591,7 +591,7 @@ internal fun EditorialMotionStudioPanel(
                             MotionCompositionPlayer(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
-                                showNoExportNote = true,
+                                showNoExportNote = false,
                             )
                         }
                         is EditorialPreviewPreparation.NeedsFacts -> {
