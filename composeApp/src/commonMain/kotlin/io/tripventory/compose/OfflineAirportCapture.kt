@@ -15,6 +15,8 @@ import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AirportOption
 import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.offline.SettingsCacheStorage
 import io.tripventory.shared.offline.airports.AirportCatalogSync
 import io.tripventory.shared.offline.airports.AirportLocalStore
@@ -76,13 +78,12 @@ internal suspend fun AirportOfflineCatalogue.searchOptions(query: String): List<
 private fun AirportSnapshotEntryDto.toOption(): AirportOption? = AirportOption(iataCode, name, cityName, countryName)
     .takeIf { iataCode.matches(Regex("[A-Z0-9]{3}")) }
 
-internal suspend fun OfflineOutbox.enqueueManualFlight(flight: ManualFlightDto) {
+internal suspend fun OfflineOutbox.enqueueManualFlight(flight: ManualFlightDto): PendingMutation =
     enqueue(
         mutationType = "FLIGHT_MANUAL_CREATE",
         payloadJson = Json.encodeToString(ManualFlightOfflinePayload(flight)),
         createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
     )
-}
 
 /** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
 internal suspend fun OfflineOutbox.enqueueAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
@@ -103,6 +104,8 @@ internal fun OfflineAirportCaptureHost(
     outbox: OfflineOutbox,
     strings: UiStrings,
     api: FlightApi? = null,
+    funnelTelemetry: FunnelTelemetryController? = null,
+    syncManualFlight: (suspend (String) -> Boolean)? = null,
     afterQueued: suspend () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -116,7 +119,20 @@ internal fun OfflineAirportCaptureHost(
     }
     OfflineAirportCapturePanel(
         catalogue, notice,
-        { flight -> queue(strings.text(UiTextAviation.MF_SAVED_QUEUED)) { outbox.enqueueManualFlight(flight) } },
+        { flight ->
+            val epoch = funnelTelemetry?.captureOnboardingFactEpoch()
+            scope.launch {
+                runCatching { outbox.enqueueManualFlight(flight) }
+                    .onSuccess { mutation ->
+                        notice = strings.text(UiTextAviation.MF_SAVED_QUEUED)
+                        if (epoch != null && syncManualFlight != null) {
+                            val confirmed = syncManualFlight(mutation.clientMutationId)
+                            funnelTelemetry?.onManualFlightCommitSucceeded(epoch, confirmed)
+                        } else afterQueued()
+                    }
+                    .onFailure { notice = strings.text(UiText.GENERIC_ERROR) }
+            }
+        },
         { airport, date -> queue(strings.text(UiTextAviation.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
         api
     )

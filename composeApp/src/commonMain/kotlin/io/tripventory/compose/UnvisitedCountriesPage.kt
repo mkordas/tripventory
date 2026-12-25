@@ -103,11 +103,14 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         if (sorted.isEmpty()) Text(strings.text(UiTextWorld.OVERVIEW_UNVISITED_NONE), modifier = Modifier.padding(20.dp).testTag("overview-unvisited-none"))
+                        val openProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
                         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                             itemsIndexed(sorted) { index, country ->
                                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                                 Row(
-                                    Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("overview-unvisited-row"),
+                                    Modifier.fillMaxWidth()
+                                        .then(if (openProfile != null) Modifier.clickable { close(); openProfile(country.mapKey) } else Modifier)
+                                        .padding(vertical = 8.dp).testTag("overview-unvisited-row"),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {

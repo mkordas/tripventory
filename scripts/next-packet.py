@@ -117,12 +117,66 @@ def packet(ticket, root=ROOT, tracked=()):
               "before updating GitHub. Verify the update without rereading unchanged body text or repeating checks.")
 
 
+def canonical_origin(root, *, push=False):
+    """Match effective Git remote identities, never output or rewrite userinfo."""
+    command = ["git", "-C", str(root), "remote", "get-url"]
+    if push:
+        command += ["--push", "--all"]
+    result = subprocess.run(command + ["origin"], stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL, check=False)
+    # RFC 3986 userinfo (including percent escapes), not authority/path delimiters.
+    userinfo = rb"(?:[a-z0-9._~!$&'()*+,;=:-]|%[0-9a-f]{2})+"
+    repo = rb"mkordas/tripventory(?:\.git)?"
+    pattern = (rb"(?:https://(?:" + userinfo + rb"@)?github\.com(?::443)?/"
+               rb"|ssh://git@github\.com(?::22)?/|git@github\.com:)" + repo)
+    raw = result.stdout.removesuffix(b"\n")
+    urls = raw.split(b"\n") if push else [raw]
+    return result.returncode == 0 and bool(urls) and all(
+        re.fullmatch(pattern, url, re.IGNORECASE | re.ASCII) is not None for url in urls)
+
+
+def safe_claim_transport(args):
+    """Keep the useful transport outcome, never forward potentially secret-bearing raw diagnostics."""
+    operation = next((arg for arg in args if arg in {"fetch", "ls-remote", "push"}), None)
+    if operation is None:
+        return 2
+    if operation == "push" and not canonical_origin(ROOT, push=True):
+        print("Claim push origin changed; no remote write attempted.", file=sys.stderr)
+        return 3
+    result = subprocess.run(["git", *args], cwd=ROOT, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.PIPE, check=False)
+    if result.returncode == 0 or (operation == "ls-remote" and "--exit-code" in args and result.returncode == 2):
+        return result.returncode
+    diagnostic = result.stderr.lower()
+    categories = (
+        (("authentication failed", "could not read username", "permission denied", "403", "401"), "authentication or access refused"),
+        (("non-fast-forward", "stale info", "fetch first", "[rejected]"), "remote ref changed or update rejected"),
+        (("could not resolve", "name or service not known"), "host resolution failed"),
+        (("timed out", "connection reset", "failed to connect"), "network connection failed"),
+        (("certificate", "ssl", "tls"), "TLS verification failed"),
+        (("repository not found", "not a git repository"), "repository unavailable"),
+    )
+    reason = next((label for tokens, label in categories
+                   if any(token.encode("ascii") in diagnostic for token in tokens)), "transport failed")
+    print(f"Git {operation}: {reason} (exit {result.returncode}); verify access/remote state before retrying.", file=sys.stderr)
+    return result.returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--next", choices=("low", "med", "high"))
     source.add_argument("--ticket", metavar="TV-N")
+    source.add_argument("--validate-claim-origin", action="store_true", help=argparse.SUPPRESS)
+    source.add_argument("--safe-claim-transport", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.validate_claim_origin:
+        if canonical_origin(ROOT) and canonical_origin(ROOT, push=True):
+            return 0
+        print("Claim requires canonical Tripventory fetch and push origin; no Git write attempted.", file=sys.stderr)
+        return 3
+    if args.safe_claim_transport is not None:
+        return safe_claim_transport(args.safe_claim_transport)
     if args.ticket and not re.fullmatch(r"TV-[0-9]+", args.ticket):
         parser.error("expected a TV-N ticket")
     env = os.environ.copy()
@@ -132,6 +186,18 @@ def main():
                   "use --ticket for read-only inspection.", file=sys.stderr)
             return 2
         env.setdefault("TRIPVENTORY_CAPS", "none")
+        # Only the existing explicit offline fixture mode may plan without origin.
+        # The portable wrapper strips these overrides for all real planning.
+        if not (env.get("SKIP_GH") == "1" and "OPEN_PRS_TEXT" in env):
+            if not canonical_origin(ROOT):
+                print("Cannot select automatically without canonical Tripventory origin; "
+                      "use plan --ticket TV-123 for a named packet.", file=sys.stderr)
+                return 3
+            # The direct packet entry point must use the same real queue as the wrapper.
+            for key in ("OPEN_PRS_TEXT", "SKIP_GH", "BACKLOG_FILE", "STATUS_DIR", "MODEL_GUIDE_FILE"):
+                env.pop(key, None)
+            env.update(GH_HOST="github.com", GH_REPO="github.com/mkordas/tripventory",
+                       GITHUB_REPOSITORY="mkordas/tripventory")
     command = ["--next", args.next] if args.next else [args.ticket]
     result = subprocess.run(["bash", "scripts/backlog-item.sh", *command], cwd=ROOT, text=True,
                             stdout=subprocess.PIPE, check=False, env=env)
@@ -140,6 +206,9 @@ def main():
     if not re.match(r"^### TV-[0-9]+ - ", result.stdout):
         print("No single ticket resolved; no claim was attempted.", file=sys.stderr)
         return 2
+    if args.next and not env.get("TRIPVENTORY_FIXED_EFFORT"):
+        print("PLAN_ONLY If current effort is not known, confirm the actual runtime effort before claim; "
+              "the recommendation is not proof of actual effort.", file=sys.stderr)
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True,
                              stdout=subprocess.PIPE, check=False)
     packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())

@@ -146,6 +146,19 @@
       ]
     },
     {
+      "id": "country_native_fonts",
+      "name": "Noto and Noto CJK country script subsets",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://github.com/googlei18n/noto-fonts",
+      "attribution": "Noto: Google Inc. and Google LLC; Noto CJK: Google Corporation and Adobe (2014–2021). Derived Tripventory Native subsets.",
+      "shownIn": [
+        "Country Profile native names, script specimens and phrases",
+        "files/legal/country_native_fonts_license.txt",
+        "docs/legal/COUNTRY_NATIVE_FONTS_LICENSE.txt and COUNTRY_NATIVE_FONTS.json"
+      ]
+    },
+    {
       "id": "aci_world",
       "name": "Airports Council International (ACI) World",
       "license": "Terms for the cited publication not yet verified; attribution is not reuse clearance",

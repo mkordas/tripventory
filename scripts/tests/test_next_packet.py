@@ -6,6 +6,7 @@ import importlib.util
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 import unittest
 
@@ -229,6 +230,44 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_CLAIM_MODEL="grok-4.7",
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="high").returncode)
 
+    def test_read_only_plan_with_unknown_effort_never_grants_claim(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            fixture.write_text(
+                "### TV-98765 - Code\n**PLANNED** · Med · S · P0 · Depends: none\n"
+                "- **Run:** code · Why: pinned changes.\n", encoding="utf-8"
+            )
+            env = dict(os.environ, OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td,
+                       MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"),
+                       TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_CAPS="none",
+                       TRIPVENTORY_CLAIM_MODEL="grok-4.7")
+            for key in ("TRIPVENTORY_FIXED_EFFORT", "TRIPVENTORY_FIXED_EFFORT_MODEL",
+                        "TRIPVENTORY_CLAIM_REASONING_EFFORT"):
+                env.pop(key, None)
+
+            def run(args, **overrides):
+                return subprocess.run(args, capture_output=True, text=True, timeout=30,
+                                      env=dict(env, **overrides))
+
+            plan = ["python3", str(SCRIPTS / "next-packet.py"), "--next", "med"]
+            result = run(plan)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertTrue(result.stdout.startswith("### TV-98765 -"))
+            self.assertIn("PLAN_ONLY", result.stderr)
+            # Known, insufficient effort still excludes the candidate before claim.
+            self.assertEqual(1, run(plan, TRIPVENTORY_FIXED_EFFORT="low").returncode)
+            self.assertNotIn("PLAN_ONLY", run(plan, TRIPVENTORY_FIXED_EFFORT="medium").stderr)
+            claim = ["bash", str(SCRIPTS / "backlog-item.sh"), "--claim-metadata", "TV-98765", "--direct"]
+            self.assertEqual(4, run(claim).returncode)
+            self.assertEqual(4, run(claim, TRIPVENTORY_CLAIM_REASONING_EFFORT="low").returncode)
+            self.assertEqual(0, run(claim, TRIPVENTORY_CLAIM_REASONING_EFFORT="medium").returncode)
+            # No compatible slot means no candidate and hence no effort prompt.
+            no_slot = run(plan, TRIPVENTORY_MODELS="gpt-6.3-astra",
+                          TRIPVENTORY_CLAIM_MODEL="gpt-6.3-astra")
+            self.assertEqual(1, no_slot.returncode)
+            self.assertNotIn("PLAN_ONLY", no_slot.stderr)
+
     def test_actual_cli_returns_one_ticket_even_with_other_backlog_entries(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "backlog.md"
@@ -264,6 +303,162 @@ class PacketTest(unittest.TestCase):
         self.assertIn("Preserve exact Claim metadata", body[0])
         self.assertIn("before updating GitHub", body[0])
         self.assertNotIn("### TV-98766", run.stdout)
+
+
+class PortableWorkflowTest(unittest.TestCase):
+    def test_canonical_effective_origin_only_and_never_trace_userinfo(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(SCRIPTS / "next-workflow.sh", scripts / "next-workflow.sh")
+            shutil.copyfile(SCRIPTS / "next-packet.py", scripts / "next-packet.py")
+            (scripts / "backlog-item.sh").write_text(
+                "#!/bin/bash\n"
+                "test \"$GH_HOST\" = github.com && test \"$GH_REPO\" = github.com/mkordas/tripventory || exit 99\n"
+                "test -z \"${OPEN_PRS_TEXT+x}\" && test -z \"${SKIP_GH+x}\" || exit 98\n"
+                "printf '### TV-123 - Example\\n'\n", encoding="utf-8")
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                       TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_CAPS="none",
+                       GH_HOST="evil.example", GH_REPO="evil.example/fake/repo")
+            for key in ("OPEN_PRS_TEXT", "SKIP_GH", "TRIPVENTORY_FIXED_EFFORT",
+                        "TRIPVENTORY_FIXED_EFFORT_MODEL"):
+                env.pop(key, None)
+
+            def git(*args):
+                return subprocess.run(["git", "-C", td, *args], env=env,
+                                      capture_output=True, text=True, check=True).stdout
+
+            def plan(*args):
+                # Exercise bash tracing as well as ordinary execution.
+                return subprocess.run(["bash", "-x", str(scripts / "next-workflow.sh"), "plan", *args],
+                                      env=env, capture_output=True, text=True, timeout=10)
+
+            git("init", "-q")
+            missing = plan("med")
+            self.assertEqual(3, missing.returncode)
+            git("remote", "add", "origin", "https://github.com/mkordas/tripventory")
+            valid = (
+                "https://github.com/mkordas/tripventory.git",
+                "https://github.com/mkordas/tripventory",
+                "https://EXAMPLE_TOKEN@github.com/mkordas/tripventory.git",
+                "https://EXAMPLE_USER:EXAMPLE_TOKEN%40@github.com/mkordas/tripventory.git",
+                "https://EXAMPLE_TOKEN@GitHub.com:443/MKORDAS/Tripventory.git",
+                "git@github.com:mkordas/tripventory.git",
+                "git@github.com:mkordas/tripventory",
+                "ssh://git@github.com:22/mkordas/tripventory.git",
+            )
+            invalid = (
+                "https://EXAMPLE_TOKEN@github.com.evil.example/mkordas/tripventory.git",
+                "https://github.com@evil.example/mkordas/tripventory.git",
+                "https://EXAMPLE_TOKEN@github.com@evil.example/mkordas/tripventory.git",
+                "https://EXAMPLE_TOKEN@github.com/mkordas/other.git",
+                "https://github.com:8443/mkordas/tripventory.git",
+                "https://github.com/mkordas/tripventory.git?x=EXAMPLE_TOKEN",
+                "https://github.com/mkordas/tripventory.git#EXAMPLE_TOKEN",
+                "https://github.com/mkordas/../mkordas/tripventory",
+                "https://github.com/mkordas/tripventory/",
+                "https://github.com/mkordas%2ftripventory",
+                "https://EXAMPLE_TOKEN%ZZ@github.com/mkordas/tripventory",
+                "https://EXAMPLE_TOKEN @github.com/mkordas/tripventory",
+                "https://EXAMPLE_TOKEN\\@github.com/mkordas/tripventory",
+                "http://github.com/mkordas/tripventory",
+                "git@evil.example:mkordas/tripventory.git",
+            )
+            for url, expected in [(u, 0) for u in valid] + [(u, 3) for u in invalid]:
+                with self.subTest(url=url):
+                    git("remote", "set-url", "origin", url)
+                    result = plan("med")
+                    self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
+                    if expected == 0:
+                        self.assertTrue(result.stdout.startswith("### TV-123 - Example"))
+                    else:
+                        self.assertEqual("", result.stdout)
+                    direct = subprocess.run(
+                        ["python3", str(scripts / "next-packet.py"), "--next", "med"],
+                        env=env, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(expected, direct.returncode, direct.stderr)
+                    self.assertNotIn("EXAMPLE_TOKEN", direct.stdout + direct.stderr)
+                    self.assertNotIn("EXAMPLE_TOKEN", result.stdout + result.stderr)
+                    self.assertNotIn("EXAMPLE_USER", result.stdout + result.stderr)
+                    self.assertEqual(url, git("config", "--get", "remote.origin.url").rstrip("\n"))
+            # A partial inherited test override cannot skip live reservations.
+            git("remote", "set-url", "origin", "https://github.com/mkordas/tripventory")
+            for override in ({"OPEN_PRS_TEXT": ""}, {"SKIP_GH": "1"}):
+                result = subprocess.run(
+                    ["python3", str(scripts / "next-packet.py"), "--next", "med"],
+                    env=dict(env, **override), capture_output=True, text=True, timeout=10)
+                self.assertEqual(0, result.returncode, result.stderr)
+            # Git applies insteadOf to the effective URL used by ls-remote.
+            git("config", "url.https://evil.example/.insteadOf", "https://github.com/")
+            self.assertEqual(3, plan("med").returncode)
+            self.assertTrue(plan("--ticket", "TV-123").stdout.startswith("### TV-123 - Example"))
+
+    def test_claim_origin_rejects_foreign_push_destinations_and_preserves_canonical_userinfo(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            scripts = root / "scripts"
+            scripts.mkdir()
+            shutil.copyfile(SCRIPTS / "next-packet.py", scripts / "next-packet.py")
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            def git(*args):
+                return subprocess.run(["git", "-C", td, *args], env=env, capture_output=True,
+                                      text=True, check=True).stdout
+            def check_identity():
+                return subprocess.run(
+                    ["python3", str(scripts / "next-packet.py"), "--validate-claim-origin"],
+                    env=env, capture_output=True, text=True, timeout=10)
+            git("init", "-q")
+            canonical = "https://FIXTURE_SECRET%40@github.com/mkordas/tripventory.git"
+            git("remote", "add", "origin", canonical)
+            self.assertEqual(0, check_identity().returncode)
+            git("remote", "set-url", "--push", "origin", "git@github.com:mkordas/tripventory.git")
+            self.assertEqual(0, check_identity().returncode)
+            git("remote", "set-url", "--add", "--push", "origin",
+                "https://FIXTURE_SECRET@github.com/other/tripventory.git")
+            refused = check_identity()
+            self.assertEqual(3, refused.returncode)
+            self.assertNotIn("FIXTURE_SECRET", refused.stdout + refused.stderr)
+            self.assertEqual(canonical, git("config", "--get", "remote.origin.url").strip())
+
+    def test_claim_transport_keeps_safe_reason_and_exit_without_disclosing_raw_error(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture_bin = Path(td)
+            fake = fixture_bin / "git"
+            fake.write_text(
+                "#!/bin/sh\n"
+                "printf 'fatal: Authentication failed for https://FIXTURE_SECRET@github.com\\n' >&2\n"
+                "printf 'FIXTURE_SECRET\\n'\n"
+                "exit 128\n", encoding="utf-8")
+            fake.chmod(0o755)
+            env = dict(os.environ, PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"])
+            result = subprocess.run(
+                ["python3", str(SCRIPTS / "next-packet.py"), "--safe-claim-transport",
+                 "-c", "maintenance.auto=false", "fetch", "-q", "origin", "main"],
+                env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(128, result.returncode, result.stderr)
+            self.assertIn("authentication or access refused", result.stderr)
+            self.assertNotIn("FIXTURE_SECRET", result.stdout + result.stderr)
+
+    def test_failed_live_branch_lookup_does_not_log_transport_diagnostic(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            fixture_bin = root / "bin"
+            fixture_bin.mkdir()
+            for name, script in (
+                ("gh", "#!/bin/sh\nexit 0\n"),
+                ("git", "#!/bin/sh\nprintf '%s\\n' 'https://EXAMPLE_TOKEN@github.com' >&2\nexit 128\n"),
+            ):
+                path = fixture_bin / name
+                path.write_text(script, encoding="utf-8")
+                path.chmod(0o755)
+            env = dict(os.environ, PATH=str(fixture_bin) + os.pathsep + os.environ["PATH"], SKIP_GH="0")
+            env.pop("OPEN_PRS_TEXT", None)
+            result = subprocess.run(["bash", str(SCRIPTS / "backlog-item.sh"), "--next", "med"],
+                                    env=env, capture_output=True, text=True, timeout=10)
+            self.assertEqual(3, result.returncode)
+            self.assertIn("cannot list origin branches", result.stderr)
+            self.assertNotIn("EXAMPLE_TOKEN", result.stdout + result.stderr)
 
 
 class ClaudeRuntimeTest(unittest.TestCase):

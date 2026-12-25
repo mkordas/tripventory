@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +62,8 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.isCurrentImportBatch
+import io.tripventory.compose.telemetry.FlightImportFunnelSession
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.serializer
 
@@ -82,11 +85,14 @@ internal fun CsvFlightImportCard(
     onFlightChanged: (() -> Unit)? = null,
     discoveryNavigation: DiscoveryNavigation? = null,
     pendingImport: io.tripventory.compose.imports.PendingImportText? = null,
-    onPendingImportConsumed: () -> Unit = {}
+    onPendingImportConsumed: () -> Unit = {},
+    funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
+    val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
+    DisposableEffect(funnelSession) { onDispose { funnelSession.forget() } }
 
     var csvText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
@@ -165,8 +171,9 @@ internal fun CsvFlightImportCard(
         }
     }
 
-    fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false) {
+    fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false, retry: Boolean = false) {
         if (busy || (!fromRoute && text != csvText)) return
+        funnelSession.start(retry)
         busy = true
         message = null
         importError = null
@@ -174,6 +181,7 @@ internal fun CsvFlightImportCard(
         scope.launch {
             cancellableRunCatching { api.previewFlightCsv(text) }
                 .onSuccess {
+                    funnelSession.bindPreview(it)
                     filter = CsvRowFilter.ALL
                     page = 0
                     selectedRows = emptySet()
@@ -255,6 +263,7 @@ internal fun CsvFlightImportCard(
         scope.launch {
             cancellableRunCatching { api.commitFlightCsv(batchId) }
                 .onSuccess { committed ->
+                    funnelSession.commitResult(committed)
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
                     refreshQualityCount()
@@ -266,6 +275,7 @@ internal fun CsvFlightImportCard(
                     }
                 }
                 .onFailure {
+                    funnelSession.commitAmbiguous()
                     importError = userFacingError(it, strings.text(UiTextAviation.IMPORT_FAILED))
                     retryAction = CsvRetryAction.Commit(batchId)
                 }
@@ -334,6 +344,7 @@ internal fun CsvFlightImportCard(
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
+                            funnelSession.dismiss()
                             preview = null
                             csvText = ""
                             selectedRows = emptySet()
@@ -359,7 +370,7 @@ internal fun CsvFlightImportCard(
                     RetryState(
                         error = error,
                         actionTag = "flight-csv-retry",
-                        onRetry = { submitCsvPreview(csvPreviewRetry.text) },
+                        onRetry = { submitCsvPreview(csvPreviewRetry.text, retry = true) },
                     )
                 }
             }
@@ -399,7 +410,7 @@ internal fun CsvFlightImportCard(
                         actionTag = "flight-csv-retry",
                         onRetry = {
                             when (pendingRetry) {
-                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute)
+                                is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute, retry = true)
                                 is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
                                 is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
                                 is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
@@ -412,6 +423,9 @@ internal fun CsvFlightImportCard(
             }
 
             preview?.let { current ->
+                LaunchedEffect(current.batchId, current.rows, busy) {
+                    if (!busy) funnelSession.previewRendered(current)
+                }
                 val summary = remember(current) { summarizeCsvPreview(current) }
                 val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
                 val pageWindow = remember(filteredRows, page) { csvPageWindow(filteredRows, page) }

@@ -325,11 +325,15 @@ Claude Code supports a repository-native `/next` skill and read-only `SessionSta
 metadata hooks (see [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)).
 The hooks report the configured model, not an attestation of the executor of every turn; the current
 Bash effort is available via `python3 -I scripts/claude-runtime.py --effort`. If the runtime metadata
-is missing, stale or not the actual executor, confirm using the native UI or stop. Other cloud clients
+is missing, stale or not the actual executor, confirm using the native UI before claim. Other cloud clients
 use their actual runtime context or native model/effort UI. A separate local launcher is not required;
 all existing claim checks and native permission decisions still apply.
 For automatic selection, `TRIPVENTORY_MODELS` is required; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
-capabilities. The selector skips incompatible tickets in the requested tier in the same selection, never
+capabilities. If the actual model and capabilities are known but effort is unavailable, leave both
+`TRIPVENTORY_FIXED_EFFORT` and `TRIPVENTORY_FIXED_EFFORT_MODEL` unset and perform read-only planning
+first; resolve actual effort only for a selected candidate, before claim. For a fixed-mode model use
+its known actual mode. Never infer effort from a recommendation, tier or client brand. The selector
+skips incompatible tickets in the requested tier in the same selection, never
 relaxing dependencies, lanes or capabilities. The claim still enforces the required effort. A named ticket that is incompatible must not be claimed.
 If no eligible ticket exists, stop; never retry an uncertain claim or switch tiers automatically.
 

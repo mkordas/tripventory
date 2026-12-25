@@ -53,8 +53,10 @@ while IFS= read -r f; do
     scripts/ci-workflow-lint-needed.sh) ;; # required changes job exercises the actual selector
     .github/workflows/gradle-dependency-snapshot.yml) ;; # changes job runs actionlint; the workflow submits from main only
     .github/workflows/wasm-build-comparison.yml) ;; # manual-only diagnostics, syntax covered by the required changes job
-    # Screenshot plumbing is web-only; its contract tests run unconditionally in the changes job.
-    scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/cancel-superseded-screenshot.sh|scripts/reuse-screenshot-bundle.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
+    # Screenshot controller/selection and reuse have exact contract tests in the changes job;
+    # normal browser smoke does not invoke them. Keep rendering and registry changes conservative.
+    scripts/pr-screenshots.py|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh) ;;
+    scripts/publish-evidence.sh|scripts/cancel-superseded-screenshot.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
     # These pure shell fixtures run via Python discovery in verify-jvm-profiled. The
     # scripts under test keep their own JVM/Web rules below.
