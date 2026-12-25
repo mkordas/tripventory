@@ -728,7 +728,7 @@ def main():
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
             raise ValueError("not a GitHub owner/repository")
         return exclusive_wait(repo, opts)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, WaitInterrupted):
         show(3, ["CI wait interrupted; no terminal CI evidence was accepted."], [])
         return 130
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
@@ -737,12 +737,18 @@ def main():
         return 3
 
 
+class WaitInterrupted(BaseException):
+    """CLI signal: unwind subprocess cleanup without KeyboardInterrupt's short grace wait."""
+
+
 def terminate_wait(signum, frame):
-    # Raise through subprocess.run so its child is killed/reaped before the
-    # exclusive waiter lock is released, rather than orphaning an API read.
-    raise KeyboardInterrupt
+    # subprocess.run kills and waits for its child on an ordinary unwind.
+    # Do not raise KeyboardInterrupt here: Popen.__exit__ treats it specially
+    # and may leave an unreaped process after its short grace wait.
+    raise WaitInterrupted
 
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGINT, terminate_wait)
     signal.signal(signal.SIGTERM, terminate_wait)
     sys.exit(main())

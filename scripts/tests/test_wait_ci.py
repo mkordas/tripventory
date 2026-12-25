@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import shutil
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -78,36 +79,42 @@ class WaitCiTest(unittest.TestCase):
             self.assertIn("interrupted", " ".join(show.call_args.args[1]))
             self.assertEqual(0, ci.main())
 
-    def test_sigterm_reaps_inflight_gh_and_emits_terminal_status(self):
-        with tempfile.TemporaryDirectory() as root:
-            directory = Path(root)
-            pid_file = directory / "pid"
-            gh = directory / "gh"
-            gh.write_text("#!/usr/bin/env python3\nimport os,time\nfrom pathlib import Path\n"
-                          "Path(os.environ['FAKE_GH_PID']).write_text(str(os.getpid()))\ntime.sleep(60)\n")
-            gh.chmod(0o700)
-            env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", FAKE_GH_PID=str(pid_file),
-                       GITHUB_REPOSITORY="synthetic/wait-test")
-            process = subprocess.Popen([sys.executable, "-I", str(ROOT / "scripts/wait-ci.py"),
-                str(os.getpid()), "--expect-head", HEAD, "--timeout", "60", "--summary-only"],
-                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-            try:
-                deadline = time.monotonic() + 5
-                while not pid_file.exists() and time.monotonic() < deadline:
-                    time.sleep(.02)
-                self.assertTrue(pid_file.exists(), "fake gh did not start")
-                pid = int(pid_file.read_text())
-                process.terminate()
-                out, err = process.communicate(timeout=5)
-                self.assertEqual(130, process.returncode, out + err)
-                self.assertIn("CI wait interrupted", out)
-                self.assertNotIn("Traceback", err)
-                with self.assertRaises(ProcessLookupError):
-                    os.kill(pid, 0)
-            finally:
-                if process.poll() is None:
-                    process.kill()
-                    process.communicate(timeout=5)
+    def test_signals_reap_inflight_gh_and_emit_terminal_status(self):
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=sig), tempfile.TemporaryDirectory() as root:
+                directory = Path(root)
+                pid_file = directory / "pid"
+                gh = directory / "gh"
+                gh.write_text("#!/usr/bin/env python3\nimport os,time\nfrom pathlib import Path\n"
+                              "p=Path(os.environ['FAKE_GH_PID']); q=p.with_suffix('.tmp')\n"
+                              "q.write_text(str(os.getpid())); q.replace(p)\ntime.sleep(60)\n")
+                gh.chmod(0o700)
+                env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", FAKE_GH_PID=str(pid_file),
+                           GITHUB_REPOSITORY="synthetic/wait-test")
+                process = subprocess.Popen([sys.executable, "-I", str(ROOT / "scripts/wait-ci.py"),
+                    str(os.getpid()), "--expect-head", HEAD, "--timeout", "60", "--summary-only"],
+                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                try:
+                    deadline = time.monotonic() + 5
+                    while not pid_file.exists() and time.monotonic() < deadline:
+                        time.sleep(.02)
+                    self.assertTrue(pid_file.exists(), "fake gh did not start")
+                    pid = int(pid_file.read_text())
+                    process.send_signal(sig)
+                    out, err = process.communicate(timeout=5)
+                    self.assertEqual(130, process.returncode, out + err)
+                    self.assertIn("CI wait interrupted", out)
+                    self.assertNotIn("Traceback", err)
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(pid, 0)
+                    with patch.object(ci, "wait", return_value=0) as wait:
+                        opts = SimpleNamespace(pr=os.getpid(), once=False, expect_head=HEAD)
+                        self.assertEqual(0, ci.exclusive_wait("synthetic/wait-test", opts))
+                        wait.assert_called_once()
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate(timeout=5)
 
     def test_head_resolution_and_narrow_retry(self):
         with patch.object(ci.subprocess, "check_output", return_value=HEAD + "\n") as git:
