@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:gemini-api-transport": {
-      "owner": "dot-owner-api-20261225T0140Z",
-      "expectedHead": "ea108a816358c26daed28f75f5a237c26cd73691",
-      "baseHead": "ea108a816358c26daed28f75f5a237c26cd73691",
-      "leaseUntil": "2026-12-25T01:53:11.865Z"
-    }
-  }
+  "leases": {}
 }
