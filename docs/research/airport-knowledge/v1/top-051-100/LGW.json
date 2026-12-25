@@ -27,8 +27,8 @@
     {
       "id": "p-lgw-rail",
       "airportId": "65ad84e9-f457-32b0-a542-a723d9500e5f",
-      "terminal": "north",
-      "gateOrLandmark": "Airport rail/metro station",
+      "terminal": "south",
+      "gateOrLandmark": "South Terminal railway station",
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
@@ -97,28 +97,21 @@
     {
       "id": "jrn-lgw-city-rail",
       "origin": "p-lgw-rail",
-      "destination": "City center",
+      "destination": "London Victoria",
       "modes": [
         "RAIL"
       ],
       "instructionKey": "lgw.rail.city",
       "legs": [
         {
-          "rideMinutes": 30,
-          "direction": "LGW to city center"
+          "line": "Gatwick Express",
+          "direction": "Gatwick Airport to London Victoria",
+          "rideMinutes": 30
         }
       ]
     }
   ],
   "offers": [
-    {
-      "id": "off-lgw-water-n",
-      "serviceId": "svc-lgw-water-n",
-      "priceType": "FREE",
-      "amount": "0.00",
-      "currency": "GBP",
-      "unit": "PER_USE"
-    },
     {
       "id": "off-lgw-no1-s",
       "serviceId": "svc-lgw-no1-s",
@@ -183,6 +176,15 @@
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-lgw-victoria",
+      "url": "https://www.gatwickairport.com/transport-options/to-from-london.html",
+      "publisher": "Gatwick Airport Limited",
+      "locator": "Gatwick Express to London Victoria",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
     }
   ],
   "claims": [
@@ -199,11 +201,13 @@
       "subjectId": "jrn-lgw-city-rail",
       "fields": [
         "origin",
+        "destination",
         "modes",
         "legs"
       ],
       "evidenceIds": [
-        "ev-lgw-2"
+        "ev-lgw-2",
+        "ev-lgw-victoria"
       ]
     },
     {
@@ -250,7 +254,7 @@
   ],
   "copyEn": {
     "lgw.wifi.v1": "Free Wi-Fi is available in passenger areas at LGW.",
-    "lgw.rail.city": "Direct rail link connects LGW to the city center (~30 min).",
+    "lgw.rail.city": "From North Terminal, take the free shuttle to South Terminal. The Gatwick Express takes about 30 minutes to London Victoria.",
     "lgw.water.n": "Two water fountains right of World Duty Free entrance (North Terminal, airside).",
     "lgw.water.s": "Water fountains on upper level near Assisted Travel and in immigration halls (South Terminal).",
     "lgw.lounge.no1_s": "No1 Lounge South Terminal (04:00-21:00, upper level); GBP 38 adult (3h max)."

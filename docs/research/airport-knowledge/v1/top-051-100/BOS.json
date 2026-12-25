@@ -28,20 +28,38 @@
     {
       "id": "p-bos-rail",
       "airportId": "55155f84-cdef-3838-a4ae-87859b00c662",
-      "terminal": "a",
-      "gateOrLandmark": "Airport rail/metro station",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Lower-level curb, Shuttle Bus stop",
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bos-wifi",
+      "airportId": "55155f84-cdef-3838-a4ae-87859b00c662",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "id": "svc-bos-wifi",
+      "placeId": "p-bos-wifi",
+      "category": "WIFI",
+      "operator": "Massport",
+      "instructionKey": "bos.wifi.v1"
+    }
+  ],
   "journeys": [
     {
       "id": "jrn-bos-city-rail",
       "origin": "p-bos-rail",
       "destination": "City center",
       "modes": [
+        "BUS",
         "RAIL"
       ],
       "instructionKey": "bos.rail.city"
@@ -51,9 +69,18 @@
   "evidence": [
     {
       "id": "ev-bos-1",
-      "url": "https://www.mbta.com/destinations/logan-airport",
-      "publisher": "Massachusetts Bay Transportation Authority",
-      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "url": "https://acquia.massport.com/logan-airport/getting-to-logan/on-airport-shuttle",
+      "publisher": "Massport",
+      "locator": "On-Airport Shuttle — terminal stops and Blue Line connection",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-bos-wifi",
+      "url": "https://acquia.massport.com/logan-airport/about-logan",
+      "publisher": "Massport",
+      "locator": "Terminal amenities for A, B, C and E",
       "sourceLanguage": "en",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
@@ -69,10 +96,21 @@
       "evidenceIds": [
         "ev-bos-1"
       ]
+    },
+    {
+      "subjectId": "svc-bos-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-bos-wifi"
+      ]
     }
   ],
   "copyEn": {
-    "bos.rail.city": "Direct rail or metro link connects BOS to the city rail network."
+    "bos.rail.city": "Take the free shuttle from the lower-level curb to Airport Station, then board the MBTA Blue Line toward downtown Boston.",
+    "bos.wifi.v1": "Free Wi-Fi is available in terminals A, B, C and E."
   },
   "coverage": [
     {
@@ -87,6 +125,23 @@
       ],
       "topics": [
         "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a",
+        "b",
+        "c",
+        "e"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
       ],
       "status": "VERIFIED"
     }

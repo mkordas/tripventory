@@ -65,16 +65,7 @@
       "instructionKey": "slc.rail.city"
     }
   ],
-  "offers": [
-    {
-      "id": "off-slc-water-a15",
-      "serviceId": "svc-slc-water-a15",
-      "priceType": "FREE",
-      "amount": "0.00",
-      "currency": "USD",
-      "unit": "PER_USE"
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
       "id": "ev-slc-1",

@@ -19,23 +19,54 @@
       "active": true
     }
   ],
-  "places": [],
-  "services": [],
+  "places": [
+    {
+      "id": "p-sgn-wifi",
+      "airportId": "030f67b7-eff5-3715-bb1a-7cd14db1033f",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sgn-wifi",
+      "placeId": "p-sgn-wifi",
+      "category": "WIFI",
+      "operator": "Airports Corporation of Vietnam",
+      "instructionKey": "sgn.wifi.v1"
+    }
+  ],
   "journeys": [],
   "offers": [],
   "evidence": [
     {
-      "id": "ev-sgn-1",
-      "url": "https://en.baochinhphu.vn/long-thanh-intl-airport-set-for-commercial-launch-by-late-2026-111260330102151795.htm",
-      "publisher": "Government Portal of Viet Nam",
-      "locator": "Official rail/transit access (CITY_RAIL_LINK=NO)",
-      "sourceLanguage": "en",
+      "id": "ev-sgn-wifi",
+      "url": "https://acv.vn/vi/sgn/thong-tin-dich-vu-sgn/wifi-mien-phi-sgn-1?id=117335",
+      "publisher": "Airports Corporation of Vietnam",
+      "locator": "WiFi miễn phí — domestic and international terminals",
+      "sourceLanguage": "vi",
       "verifiedOn": "2026-12-25",
       "reviewDue": "2027-03-25"
     }
   ],
-  "claims": [],
-  "copyEn": {},
+  "claims": [
+    {
+      "subjectId": "svc-sgn-wifi",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sgn-wifi"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sgn.wifi.v1": "Free Wi-Fi is available around the clock in T1, T2 and T3 with no time limit."
+  },
   "coverage": [
     {
       "terminals": [
@@ -44,13 +75,14 @@
         "t3"
       ],
       "scenarios": [
-        "city_arrival"
+        "arrival",
+        "departure",
+        "transit"
       ],
       "topics": [
-        "CITY_RAIL"
+        "WIFI"
       ],
-      "status": "EXPLICIT_NO",
-      "notes": "No direct operational airport rail/metro link verified on official source."
+      "status": "VERIFIED"
     }
   ]
 }

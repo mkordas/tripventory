@@ -25,15 +25,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-yyz-rail",
-      "airportId": "fe15833d-c430-3867-b511-172f9060d8d3",
-      "terminal": "t1",
-      "gateOrLandmark": "Airport rail/metro station",
-      "flow": "ARRIVALS",
-      "securitySide": "LANDSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-yyz-up-station",
       "airportId": "fe15833d-c430-3867-b511-172f9060d8d3",
       "terminal": "t1",
@@ -53,21 +44,6 @@
     }
   ],
   "journeys": [
-    {
-      "id": "jrn-yyz-city-rail",
-      "origin": "p-yyz-rail",
-      "destination": "City center",
-      "modes": [
-        "RAIL"
-      ],
-      "instructionKey": "yyz.rail.city",
-      "legs": [
-        {
-          "rideMinutes": 28,
-          "direction": "YYZ to city center"
-        }
-      ]
-    },
     {
       "id": "jrn-yyz-up-express",
       "origin": "p-yyz-up-station",
@@ -109,15 +85,6 @@
       "reviewDue": "2027-03-25"
     },
     {
-      "id": "ev-yyz-2",
-      "url": "https://www.torontopearson.com/en/transportation-and-parking/up-express",
-      "publisher": "Greater Toronto Airports Authority",
-      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
-      "sourceLanguage": "en",
-      "verifiedOn": "2026-12-25",
-      "reviewDue": "2027-03-25"
-    },
-    {
       "id": "ev-yyz-up",
       "url": "https://www.torontopearson.com/en/transportation-and-parking/up-express",
       "publisher": "Greater Toronto Airports Authority",
@@ -135,17 +102,6 @@
       ],
       "evidenceIds": [
         "ev-yyz-1"
-      ]
-    },
-    {
-      "subjectId": "jrn-yyz-city-rail",
-      "fields": [
-        "origin",
-        "modes",
-        "legs"
-      ],
-      "evidenceIds": [
-        "ev-yyz-2"
       ]
     },
     {
@@ -174,7 +130,6 @@
   ],
   "copyEn": {
     "yyz.wifi.v1": "Free Wi-Fi is available in passenger areas at YYZ.",
-    "yyz.rail.city": "Direct rail link connects YYZ to the city center (~28 min).",
     "yyz.rail.up_express": "UP Express from T1 to Union Station takes 28 min (every 15 min, CAD 12.35 adult / CAD 9.25 PRESTO). T3 uses free Terminal Link train to T1."
   },
   "coverage": [

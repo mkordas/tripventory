@@ -95,16 +95,7 @@
     }
   ],
   "journeys": [],
-  "offers": [
-    {
-      "id": "off-mel-t2-water-g5",
-      "serviceId": "svc-mel-t2-water-g5",
-      "priceType": "FREE",
-      "amount": "0.00",
-      "currency": "AUD",
-      "unit": "PER_USE"
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
       "id": "ev-mel-1",

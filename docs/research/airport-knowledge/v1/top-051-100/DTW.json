@@ -51,16 +51,7 @@
     }
   ],
   "journeys": [],
-  "offers": [
-    {
-      "id": "off-dtw-water-a34",
-      "serviceId": "svc-dtw-water-a34",
-      "priceType": "FREE",
-      "amount": "0.00",
-      "currency": "USD",
-      "unit": "PER_USE"
-    }
-  ],
+  "offers": [],
   "evidence": [
     {
       "id": "ev-dtw-1",

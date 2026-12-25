@@ -27,8 +27,8 @@
     {
       "id": "p-cph-rail",
       "airportId": "b14faaac-8e51-3974-bff9-d1b8ed85e326",
-      "terminal": "t2",
-      "gateOrLandmark": "Airport rail/metro station",
+      "terminal": "t3",
+      "gateOrLandmark": "Metro station at the end of Terminal 3",
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
@@ -64,17 +64,11 @@
     {
       "id": "jrn-cph-city-rail",
       "origin": "p-cph-rail",
-      "destination": "City center",
+      "destination": "Nørreport Station",
       "modes": [
         "RAIL"
       ],
-      "instructionKey": "cph.rail.city",
-      "legs": [
-        {
-          "rideMinutes": 15,
-          "direction": "CPH to city center"
-        }
-      ]
+      "instructionKey": "cph.rail.city"
     }
   ],
   "offers": [],
@@ -90,7 +84,7 @@
     },
     {
       "id": "ev-cph-2",
-      "url": "https://www.cph.dk/en/parking-transport/bus-train-metro-taxi/metro",
+      "url": "https://www.cph.dk/en/parkering-transport/bus-train-metro-taxi/metro",
       "publisher": "Copenhagen Airports A/S",
       "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
       "sourceLanguage": "en",
@@ -121,8 +115,8 @@
       "subjectId": "jrn-cph-city-rail",
       "fields": [
         "origin",
-        "modes",
-        "legs"
+        "destination",
+        "modes"
       ],
       "evidenceIds": [
         "ev-cph-2"
@@ -141,7 +135,7 @@
   ],
   "copyEn": {
     "cph.wifi.v1": "Free Wi-Fi is available in passenger areas at CPH.",
-    "cph.rail.city": "Direct rail link connects CPH to the city center (~15 min).",
+    "cph.rail.city": "Follow signs to the metro at the end of Terminal 3 for trains to Nørreport.",
     "cph.lounge.v1": "Pay-per-use lounge access is available at CPH."
   },
   "coverage": [

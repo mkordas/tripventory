@@ -185,6 +185,16 @@
       "evidenceIds": [
         "ev-stn-water"
       ]
+    },
+    {
+      "subjectId": "off-stn-water-idl",
+      "fields": [
+        "amount",
+        "priceType"
+      ],
+      "evidenceIds": [
+        "ev-stn-water"
+      ]
     }
   ],
   "copyEn": {
