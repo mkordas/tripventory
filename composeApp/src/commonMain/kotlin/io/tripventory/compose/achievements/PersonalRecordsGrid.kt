@@ -32,11 +32,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -386,6 +396,25 @@ private fun RecordTile(
                 if (nextRequester != null) next = nextRequester
             }
             .onFocusChanged { focused = it.isFocused }
+            // Some browser focus traversal can leave the lazy Records group despite
+            // its explicit next/previous focus properties. Consume only a real Tab
+            // that successfully focuses the adjacent live record (or disclosure).
+            // At either boundary the platform retains its usual traversal, and
+            // modified browser shortcuts/native activation are not intercepted.
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown || event.key != Key.Tab ||
+                    event.isCtrlPressed || event.isMetaPressed || event.isAltPressed
+                ) return@onPreviewKeyEvent false
+                val target = if (event.isShiftPressed) previousRequester else nextRequester
+                if (target == null) return@onPreviewKeyEvent false
+                // A lazy item can detach between composition and dispatch. Never
+                // consume Tab or trap focus when the current requester is detached.
+                try {
+                    target.requestFocus(if (event.isShiftPressed) FocusDirection.Previous else FocusDirection.Next)
+                } catch (_: IllegalStateException) {
+                    false
+                }
+            }
             .clickable(role = Role.Button, onClick = open)
     } else row
     Surface(
