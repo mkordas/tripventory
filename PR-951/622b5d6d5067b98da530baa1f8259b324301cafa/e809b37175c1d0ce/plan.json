@@ -1,23 +1,24 @@
 {
   "pr": 951,
-  "head": "71d93d048ec3d22bc4318131b0632caac8baec0b",
-  "revision": "71d93d048ec3d22bc4318131b0632caac8baec0b",
+  "head": "622b5d6d5067b98da530baa1f8259b324301cafa",
+  "revision": "622b5d6d5067b98da530baa1f8259b324301cafa",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
     "airport-estimate-phone",
     "airport-verified-phone",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
     "wrapped-studio-cards-wide",
     "wrapped-studio-share-only-me-wide",
-    "wrapped-studio-share-prepared-phone",
-    "wrapped-studio-share-copy-confirmation-phone",
-    "wrapped-studio-video-wide",
-    "wrapped-studio-video-stat-wide",
-    "wrapped-studio-video-map-wide",
-    "wrapped-studio-video-flags-wide",
-    "wrapped-studio-cards-phone"
+    "wrapped-studio-share-prepared-phone"
   ],
   "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
     "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt",
@@ -27,15 +28,15 @@
     "airport-estimate-wide": "desktop",
     "airport-estimate-phone": "mobile",
     "airport-verified-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
     "wrapped-studio-cards-wide": "desktop",
     "wrapped-studio-share-only-me-wide": "desktop",
-    "wrapped-studio-share-prepared-phone": "mobile",
-    "wrapped-studio-share-copy-confirmation-phone": "mobile",
-    "wrapped-studio-video-wide": "desktop",
-    "wrapped-studio-video-stat-wide": "desktop",
-    "wrapped-studio-video-map-wide": "desktop",
-    "wrapped-studio-video-flags-wide": "desktop",
-    "wrapped-studio-cards-phone": "mobile"
+    "wrapped-studio-share-prepared-phone": "mobile"
   },
-  "key": "2ab70eaad6d8f3bd"
+  "key": "e809b37175c1d0ce"
 }
