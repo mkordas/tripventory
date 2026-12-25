@@ -1,7 +1,7 @@
 {
   "pr": 1003,
-  "head": "cef6f8c90cc51ae56b78768aa98c1bd7562adbb9",
-  "revision": "cef6f8c90cc51ae56b78768aa98c1bd7562adbb9",
+  "head": "12e390de417e93944bb770528e3f53e7e6d6eba4",
+  "revision": "12e390de417e93944bb770528e3f53e7e6d6eba4",
   "spec": "auto",
   "views": [
     "atlas-header-wide-dark",
@@ -37,5 +37,5 @@
     "worldmark-sight-detail-phone-dark": "mobile",
     "dark-only-overview-wide": "desktop"
   },
-  "key": "36acde7341f23ef3"
+  "key": "324f394e557f93dd"
 }
