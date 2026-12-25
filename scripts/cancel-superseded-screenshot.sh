@@ -15,7 +15,13 @@ if ! jq -e --arg repo "$repo" --arg id "$OLD_RUN" '
 # reservation to this PR using its immutable controller-uploaded plan artifact.
 # Missing/expired/unreadable or invalid evidence fails closed. Never execute it.
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-if ! timeout 20s gh run download "$OLD_RUN" --repo "$repo" --name pr-head-plan --dir "$work"; then
+download_cmd=(gh run download "$OLD_RUN" --repo "$repo" --name pr-head-plan --dir "$work")
+if command -v timeout >/dev/null 2>&1; then
+  download_cmd=(timeout 20s "${download_cmd[@]}")
+elif command -v gtimeout >/dev/null 2>&1; then
+  download_cmd=(gtimeout 20s "${download_cmd[@]}")
+fi
+if ! "${download_cmd[@]}"; then
   echo "Prior screenshot plan unavailable; leaving run untouched."
   exit 0
 fi

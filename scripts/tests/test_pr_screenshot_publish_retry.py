@@ -19,7 +19,7 @@ class ScreenshotPublishRetryTest(unittest.TestCase):
                 path.chmod(0o755)
             executable("python3", r"""
 printf 'check\n' >> "$CHECK_COUNTER"
-if [[ $(wc -l < "$CHECK_COUNTER") == 1 || "$REPEAT" == true ]]; then
+if [[ $(wc -l < "$CHECK_COUNTER") -eq 1 || "$REPEAT" == true ]]; then
   if [[ "$FIRST_ERROR" == stale ]]; then exit 3; fi
   echo "gh: HTTP $FIRST_ERROR" >&2
   exit 1
