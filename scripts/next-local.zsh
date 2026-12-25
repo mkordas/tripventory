@@ -128,33 +128,47 @@ typeset -a native_exa_args=()
 codex_native() {
   /usr/bin/env -u OPENAI_API_KEY -u CODEX_API_KEY -u OPENAI_BASE_URL -u OPENCODE_API_KEY "$cli" "$@"
 }
-check_native_exa() {
-  local other_servers name
-  other_servers="$(codex_native mcp list --json 2>/dev/null | python3 -I -c '
+native_exa_registry() {
+  codex_native "$@" mcp list --json 2>/dev/null | python3 -I -c '
 import json, re, sys
 try:
     entries = json.load(sys.stdin)
     assert isinstance(entries, list)
+    assert all(isinstance(x, dict) and isinstance(x["enabled"], bool) and
+               re.fullmatch(r"[A-Za-z0-9_-]{1,128}", x["name"]) for x in entries)
+    assert len({x["name"] for x in entries}) == len(entries)
     matches = [x for x in entries if x.get("name") == "tripventory_exa"]
     assert len(matches) == 1
     exa = matches[0]
     transport = exa["transport"]
-    assert exa["enabled"] is True and exa["auth_status"] == "oauth"
+    # Codex CLI serializes the authenticated OAuth enum as o_auth; older
+    # clients/fixtures may return oauth. No other authorization state is valid.
+    assert exa["enabled"] is True and exa["auth_status"] in ("oauth", "o_auth")
     assert transport["type"] == "streamable_http" and transport["url"] == sys.argv[1]
     assert not any(transport.get(k) for k in ("bearer_token_env_var", "http_headers",
                                            "env_http_headers", "http_headers_helper", "http_headers_helper_env_vars"))
     names = [entry["name"] for entry in entries if entry["enabled"] and entry["name"] != "tripventory_exa"]
-    assert all(re.fullmatch(r"[A-Za-z0-9_-]{1,128}", name) for name in names)
     print("\n".join(names))
 except (ValueError, KeyError, TypeError, AttributeError, AssertionError):
     sys.exit(1)
-' "$native_exa_url")" || return 1
+' "$native_exa_url"
+}
+check_native_exa() {
+  local other_servers name effective_servers
+  other_servers="$(native_exa_registry)" || return 1
   native_exa_args=(-c "mcp_servers.tripventory_exa.url=\"$native_exa_url\"" -c 'mcp_servers.tripventory_exa.enabled=true'
                    -c 'mcp_servers.tripventory_exa.enabled_tools=["web_search_exa","web_fetch_exa"]'
                    -c 'mcp_servers.tripventory_exa.required=true')
   for name in "${(@f)other_servers}"; do
-    [[ -z "$name" ]] || native_exa_args+=(-c "mcp_servers.\"$name\".enabled=false")
+    # Names have already passed the strict ASCII identifier allowlist.
+    # CLI -c treats quoted dotted segments literally; use the actual unquoted
+    # name and a complete disabled inert transport, avoiding invalid configs.
+    [[ -z "$name" ]] || native_exa_args+=(-c "mcp_servers.$name={command=\"/usr/bin/false\",enabled=false}")
   done
+  # Verify the exact effective config, not just the requested overrides.
+  # This is local registry inspection only: no MCP tool or model invocation.
+  effective_servers="$(native_exa_registry "${native_exa_args[@]}")" || return 1
+  [[ -z "$effective_servers" ]]
 }
 if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low && "$cmd" != (/ci|/wait) &&
       ( -e "$native_exa_marker" || -L "$native_exa_marker" ) ]]; then
@@ -1123,7 +1137,7 @@ PYTHON
             --ask-for-approval never "${native_probe_permissions[@]}" "${native_exa_args[@]}" \
             -c 'shell_environment_policy.inherit="none"' -c 'model_provider="openai"' -c 'web_search="disabled"' \
             -c "model_reasoning_effort=\"$local_effort\"" --model "$local_model" --disable apps \
-            exec --no-subagents --ephemeral --json
+            exec --no-subagents --no-read-memories --ephemeral --json
       fi
     }
     if ! run_research_probe; then

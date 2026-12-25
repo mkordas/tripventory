@@ -310,6 +310,12 @@ class ResearchPreflightTest(unittest.TestCase):
             json.dumps({"type": "error", "error": {"message": "Timed out waiting for response data"}}), "", 1))
         self.assertEqual("insufficient_evidence", probe.probe_failure("", "", 0))
         self.assertEqual("provider_error", probe.probe_failure("", "secret raw text", 1))
+        self.assertEqual("native_cli_configuration", probe.probe_failure(
+            "", "Error: failed to load bootstrap configuration: invalid transport; private log", 1, native=True))
+        self.assertEqual("native_startup_no_trace", probe.probe_failure(
+            "", "sandbox startup diagnostic; private log", 1, native=True))
+        self.assertEqual("provider_error", probe.probe_failure(
+            '{"type":"error","error":"model failure"}', "", 1, native=True))
 
     def test_cache_scope_and_bounded_transport_retry(self):
         import os

@@ -274,15 +274,17 @@ if [[ $1 == debug && $2 == models && $3 == --bundled ]]; then
   echo '{"models":[{"slug":"gpt-6.3-astra","supported_reasoning_levels":[{"effort":"low"},{"effort":"medium"}],"input_modalities":["text","image"]},{"slug":"gpt-6-astra","supported_reasoning_levels":[{"effort":"high"}],"input_modalities":["text","image"]}]}'
   exit
 fi
-if [[ $1 == mcp && $2 == list && $3 == --json ]]; then
-  python3 - <<'MCP'
-import json, os
+if [[ " $* " == *" mcp list --json "* ]]; then
+  python3 - "$@" <<'MCP'
+import json, os, sys
+inert = 'mcp_servers.other={command="/usr/bin/false",enabled=false}'
+other_enabled = inert not in sys.argv or os.getenv("NATIVE_EXA_OVERRIDE_IGNORED") == "1"
 url = "https://mcp.exa.ai/mcp/oauth?tools=web_search_exa,web_fetch_exa"
 if os.getenv("NATIVE_EXA_BAD_URL") == "1": url = "https://other.example.org/mcp"
 print(json.dumps([{"name":"tripventory_exa","enabled":True,
- "auth_status":"oauth" if os.getenv("NATIVE_EXA_ONLINE")=="1" else "not_logged_in",
+ "auth_status":os.getenv("NATIVE_EXA_AUTH_STATUS", "oauth" if os.getenv("NATIVE_EXA_ONLINE")=="1" else "not_logged_in"),
  "transport":{"type":"streamable_http","url":url,"bearer_token_env_var":None}},
- {"name":"other","enabled":True,"auth_status":"unsupported","transport":{"type":"stdio"}}]))
+ {"name":"other","enabled":other_enabled,"auth_status":"unsupported","transport":{"type":"stdio"}}]))
 MCP
   exit
 fi
@@ -1328,7 +1330,7 @@ esac
         self.assertIn("provenance codex:gpt-6.3-astra:med:medium:unset", events)
         self.assertIn("runtime caps=vision,render,web,web-research model=gpt-6.3-astra", events)
         self.assertIn('mcp_servers.tripventory_exa.enabled_tools=["web_search_exa","web_fetch_exa"]', "\n".join(events))
-        self.assertIn('mcp_servers."other".enabled=false', "\n".join(events))
+        self.assertIn('mcp_servers.other={command="/usr/bin/false",enabled=false}', "\n".join(events))
         self.assertIn('web_search="disabled"', "\n".join(events))
         probe_command = self.log.with_name(self.log.name + ".native-probe-command").read_text()
         self.assertIn("--model gpt-6.3-astra", probe_command)
@@ -1367,6 +1369,33 @@ esac
         self.assertIn("Brak zachowanego dowodu native Exa", refused.stderr)
         self.assertEqual(1, self.events().count("native-exa-probe"))
         self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_native_exa_accepts_installed_codex_o_auth_enum(self):
+        self.enable_native_exa()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                             NATIVE_EXA_ONLINE="0", NATIVE_EXA_AUTH_STATUS="o_auth")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertLess(self.events().index("native-exa-probe"), self.events().index("claim TV-27"))
+
+    def test_native_exa_rejects_all_other_auth_states(self):
+        self.enable_native_exa()
+        for status in ("unsupported", "not_logged_in", "not_authenticated", "no_auth", "bearer_token", "unknown", "OAuth", ""):
+            with self.subTest(status=status):
+                result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                                     NATIVE_EXA_ONLINE="1", NATIVE_EXA_AUTH_STATUS=status)
+                self.assertNotEqual(0, result.returncode, result.stderr)
+                if self.log.exists():
+                    self.assertNotIn("native-exa-probe", self.events())
+                    self.assertNotIn("claim TV-27", self.events())
+
+    def test_native_exa_requires_effective_registry_only_exa_enabled(self):
+        self.enable_native_exa()
+        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                             NATIVE_EXA_ONLINE="1", NATIVE_EXA_OVERRIDE_IGNORED="1")
+        self.assertNotEqual(0, result.returncode, result.stderr)
+        if self.log.exists():
+            self.assertNotIn("native-exa-probe", self.events())
+            self.assertNotIn("claim TV-27", self.events())
 
     def test_native_exa_auth_wrong_endpoint_or_failed_trace_never_claims_research(self):
         self.enable_native_exa()

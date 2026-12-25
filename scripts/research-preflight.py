@@ -380,7 +380,7 @@ def coordinate_sample(packet, root):
     return eligible[:8]
 
 
-def probe_failure(output, diagnostics, returncode):
+def probe_failure(output, diagnostics, returncode, *, native=False):
     """Safe categories only; never print raw provider output or request content."""
     signals = set()
     transport_markers = ("econnreset", "timed out", "couldn't reach google", "connection was closed")
@@ -417,6 +417,13 @@ def probe_failure(output, diagnostics, returncode):
         return "provider_transport"
     if "source" in signals:
         return "source_access"
+    if native and returncode:
+        # Distinguish the observed CLI bootstrap incompatibility from a
+        # model/provider failure without printing raw diagnostics or secrets.
+        if any(token in diagnostic for token in ("invalid transport", "failed to load bootstrap configuration")):
+            return "native_cli_configuration"
+        if not output.strip():
+            return "native_startup_no_trace"
     if "provider" in signals or returncode:
         return "provider_error"
     return "insufficient_evidence"
@@ -427,6 +434,8 @@ def fail(reason):
         "provider_transport": "przerwane połączenie z dostawcą modelu",
         "provider_timeout": "przekroczony limit czasu próby dostawcy",
         "provider_error": "błąd uruchomienia lub odpowiedzi modelu",
+        "native_cli_configuration": "niezgodna konfiguracja Codex CLI/MCP przed potwierdzeniem researchu",
+        "native_startup_no_trace": "Codex CLI zakończył się bez śladu JSONL; research nie został potwierdzony",
         "tool_permission": "odmowa dostępu do narzędzia; nie oznacza awarii Exa",
         "source_access": "wyszukiwanie lub otwarcie źródła nie powiodło się",
         "public_sample_unavailable": "brak trzech poprawnych publicznych miejsc w zakresie zadania",
@@ -539,7 +548,7 @@ def main():
                 parser = native_exa_evidence if native else evidence_from_events
                 evidence = parser(output, distinct_hosts=airport_work, sample=sample)
                 if process.returncode or not evidence:
-                    return None, probe_failure(output, diagnostics, process.returncode)
+                    return None, probe_failure(output, diagnostics, process.returncode, native=native)
                 return evidence, None
         except (OSError, UnicodeError):
             return None, "local_runtime_or_evidence_write"
@@ -602,7 +611,7 @@ def main():
             except (OSError, ValueError, KeyError, TypeError):
                 pass
             evidence, reason = probe_with_retry()
-            if reason != "local_runtime_or_evidence_write":
+            if reason not in {"local_runtime_or_evidence_write", "native_cli_configuration", "native_startup_no_trace"}:
                 fd, name = tempfile.mkstemp(prefix=cache.name + ".", suffix=".tmp", dir=directory)
                 temp = Path(name)
                 try:
