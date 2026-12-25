@@ -157,13 +157,16 @@ VERIFIED_NON_EU_ENTRY = {
             "https://odyseusz.gov.pl/GY"),
     "BRA": ("PASSPORT_VISA_FREE", 90, 0, "valid for duration of stay",
             "https://odyseusz.gov.pl/BR"),
-    "ARE": ("VISA_ON_ARRIVAL", None, 6, "at entry",
-            "https://odyseusz.gov.pl/AE"),
+    # Polish embassy and UAE MoFA agree on visa exemption, 90 days in 180.
+    "ARE": ("PASSPORT_VISA_FREE", 90, 6, "at entry",
+            "https://www.gov.pl/web/zea/praca-i-pobyt"),
 }
 VERIFIED_NON_EU_ENTRY = {**EXTRA_VERIFIED_NON_EU_ENTRY, **VERIFIED_NON_EU_ENTRY}
 ENTRY_MONTHS = {**EXTRA_ENTRY_MONTHS, "FJI": 4, "GBR": 6, "AUS": 3, "NZL": 3, "UGA": 3}
 TEMP_PASSPORT_ACCEPTED = frozenset({"SRB", "PRY", "RWA", "SWZ", "LSO", "BRA"}) | EXTRA_TEMP_PASSPORT_ACCEPTED
-ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180}
+# Only explicit official refusals: blank remains unknown for all other documents.
+TEMP_PASSPORT_REJECTED = frozenset({"ARE"})
+ENTRY_ROLLING_DAYS = {"ALB": 180, "TUR": 180, "ARE": 180}
 ENTRY_ID_MAX_DAYS = {"MNE": 30}
 # These scopes are localized in the client; the official link retains the full rule.
 ENTRY_CAVEATS = {
@@ -175,6 +178,7 @@ ENTRY_CAVEATS = {
 }
 ENTRY_REVIEW_DUE = "2027-01-23"
 ENTRY_SUPPORTING_URL = {
+    "ARE": "https://www.mofa.gov.ae/en/missions/stockholm/services/services-for-individuals/Visas",
     "BGD": "https://paris.mofa.gov.bd/pages/static-pages/visa-on-arrival-72qplv-6a7f16eb18224a6f09fdd573",
     "SGP": "https://www.gov.pl/web/singapur/praca-i-pobyt",
     "UGA": "https://www.immigration.go.ug/index.php/node/198",
@@ -211,7 +215,8 @@ def authoritative_entry_row(key: str) -> list:
     if key in VERIFIED_NON_EU_ENTRY:
         outcome, days, validity, event, url = VERIFIED_NON_EU_ENTRY[key]
         return [key, "PL", outcome, "true" if outcome == "ID_ONLY_OR_PASSPORT" else "false",
-                "true", "true" if key in TEMP_PASSPORT_ACCEPTED else "", validity, event, "", days,
+                "true", "false" if key in TEMP_PASSPORT_REJECTED else "true" if key in TEMP_PASSPORT_ACCEPTED else "",
+                validity, event, "", days,
                 ENTRY_ROLLING_DAYS.get(key), "true" if key in {"NZL", "BGD"} else "",
                 url, REVIEWED_AT, ENTRY_MONTHS.get(key), ENTRY_ID_MAX_DAYS.get(key),
                 ENTRY_CAVEATS.get(key), ENTRY_REVIEW_DUE, ENTRY_SUPPORTING_URL.get(key), "VERIFIED"]
@@ -791,7 +796,7 @@ def main() -> None:
         "Jan Mayen requires advance island-specific permission: official access is restricted during construction through winter 2027/28; no ordinary 90-day visa-free rule. New Caledonia's High Commission confirms EU identity-card/passport eligibility for short stays and separate long-stay rules; no fixed tourism cap is asserted, and carriers/transit may require a passport. Equatorial Guinea and Liberia remain UNKNOWN for Polish passports pending route-specific authority confirmation; British-citizen advice does not establish their entry rule.",
         "Residual leads for 6 emergency, 23 water and 90 power records remain in the research registry, not marked verified. Estimated mains data stay visible as reference only; unknown water and emergency contacts require local confirmation.",
         "",
-        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted.",
+        "Entry rules describe ordinary Polish passports for short tourism. A calendar-month limit is not converted into days. Canada has transport-specific eTA rules; New Zealand cruise visa rules differ, Montenegro ID stays are shorter, Namibia has an annual cap, and document validity in Türkiye and Serbia is not rounded into months. The app directs travellers to the official authority. Bangladesh is narrowly scoped to conditional single-entry tourism at Dhaka with return through the same port. Singapore uses the granted electronic visit pass; no fixed maximum is asserted. For the UAE, the Polish embassy and UAE MoFA confirm visa-free tourism for ordinary Polish passport holders for 90 days in 180, six months' passport validity at entry, and the Polish embassy explicitly rejects temporary passports for entry.",
         "Unknown source fields are not evidence. These records expire after their listed review date until rechecked.",
         "Power: Fiji utility official household socket standard (AS/NZS 3112, 240 V) and EFL nominal system frequency (50 Hz; https://efl.com.fj/wp-content/uploads/2024/01/MR-42-2024-Tender-Specs.pdf) supersede the generic 220 V travel guide. Japan has 50 and 60 Hz regions. Unverified reference values cannot produce a positive compatibility verdict.",
     ]

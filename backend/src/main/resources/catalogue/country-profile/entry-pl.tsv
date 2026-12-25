@@ -8,7 +8,7 @@ ALA	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/AX	2026-
 ALB	PL	ID_ONLY_OR_PASSPORT	true	true		3	after planned departure		90	180		https://www.gov.pl/web/albania/praca-i-pobyt	2026-12-24				2027-01-23		VERIFIED
 ALDERNEY	PL	PASSPORT_ETA	false	true								https://www.gov.gg/ETA_introduction_2026	2026-12-24	6			2027-01-23		VERIFIED
 AND	PL	ID_ONLY_OR_PASSPORT	true	true	true							https://odyseusz.gov.pl/AD	2026-12-24				2027-01-23		VERIFIED
-ARE	PL	VISA_ON_ARRIVAL	false	true		6	at entry					https://odyseusz.gov.pl/AE	2026-12-24				2027-01-23		VERIFIED
+ARE	PL	PASSPORT_VISA_FREE	false	true	false	6	at entry		90	180		https://www.gov.pl/web/zea/praca-i-pobyt	2026-12-24				2027-01-23	https://www.mofa.gov.ae/en/missions/stockholm/services/services-for-individuals/Visas	VERIFIED
 ARG	PL	PASSPORT_VISA_FREE	false	true	true				90			https://odyseusz.gov.pl/AR	2026-12-24				2027-01-23		VERIFIED
 ARM	PL	PASSPORT_VISA_FREE	false	true	true				180			https://odyseusz.gov.pl/AM	2026-12-24				2027-01-23		VERIFIED
 ASCENSION_ISLAND	PL	PASSPORT_E_VISA	false	true		6	from entry					https://www.ascension.gov.ac/travel-and-shipping/immigration	2026-12-24				2027-01-23		VERIFIED
