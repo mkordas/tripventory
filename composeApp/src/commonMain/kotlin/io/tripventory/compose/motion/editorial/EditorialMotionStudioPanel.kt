@@ -446,9 +446,12 @@ internal fun EditorialMotionStudioPanel(
                             modifier = Modifier.testTag("editorial-provenance-empty"),
                         )
                     } else {
+                        val factLabels = remember(controller.resolvedSnapshot) {
+                            controller.resolvedSnapshot?.facts.orEmpty().associate { it.id to it.label.orEmpty() }
+                        }
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             controller.attributions.forEach { attr ->
-                                EditorialAttributionCard(attr)
+                                EditorialAttributionCard(attr, factLabel = factLabels[attr.factId].orEmpty())
                             }
                         }
                         if (controller.excludedFacts.isNotEmpty()) {
@@ -511,6 +514,7 @@ internal fun EditorialMotionStudioPanel(
                             MotionCompositionPlayer(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
+                                showNoExportNote = false,
                             )
                         }
                         is EditorialPreviewPreparation.NeedsFacts -> {
@@ -586,7 +590,7 @@ private fun EditorialRevisionStatusBanner(rev: io.tripventory.shared.api.MotionE
 }
 
 @Composable
-private fun EditorialAttributionCard(attr: MotionEditorialFactAttributionDto) {
+private fun EditorialAttributionCard(attr: MotionEditorialFactAttributionDto, factLabel: String = "") {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -596,9 +600,10 @@ private fun EditorialAttributionCard(attr: MotionEditorialFactAttributionDto) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    attr.sourceName,
+                    if (factLabel.isNotBlank()) "$factLabel · ${attr.sourceName}" else attr.sourceName,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     "${attr.license} · ${attr.asOf}",

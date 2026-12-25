@@ -161,9 +161,9 @@ internal object EditorialMotionScriptBuilder {
                     nodes = buildList {
                         add(
                             MotionNode(
-                                id = "hook_card",
-                                content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 28), MotionColor.ACCENT),
-                                placement = MotionPlacement(width = 840, height = 280, x = 80, y = 260),
+                                id = "hook_bar",
+                                content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 4), MotionColor.ACCENT),
+                                placement = MotionPlacement(width = 140, height = 10, x = 120, y = 240),
                             )
                         )
                         add(
@@ -173,7 +173,7 @@ internal object EditorialMotionScriptBuilder {
                                     spans = listOf(MotionTextSpan.Editorial(safeHeadline, MotionTextStyle.HIGHLIGHT)),
                                     mandatory = true,
                                 ),
-                                placement = MotionPlacement(width = 760, height = 160, x = 120, y = 290),
+                                placement = MotionPlacement(width = 760, height = 180, x = 120, y = 280),
                             )
                         )
                         if (safeSubtitle.isNotBlank()) {
@@ -184,7 +184,7 @@ internal object EditorialMotionScriptBuilder {
                                         spans = listOf(MotionTextSpan.Editorial(safeSubtitle, MotionTextStyle.BODY)),
                                         mandatory = false,
                                     ),
-                                    placement = MotionPlacement(width = 760, height = 90, x = 120, y = 440),
+                                    placement = MotionPlacement(width = 760, height = 110, x = 120, y = 480),
                                 )
                             )
                         }
@@ -208,9 +208,9 @@ internal object EditorialMotionScriptBuilder {
                     nodes = buildList {
                         add(
                             MotionNode(
-                                id = "end_card",
-                                content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 24), MotionColor.NEUTRAL),
-                                placement = MotionPlacement(width = 840, height = 260, x = 80, y = 320),
+                                id = "end_bar",
+                                content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 4), MotionColor.ACCENT),
+                                placement = MotionPlacement(width = 140, height = 10, x = 120, y = 300),
                             )
                         )
                         add(
@@ -220,7 +220,7 @@ internal object EditorialMotionScriptBuilder {
                                     spans = listOf(MotionTextSpan.Editorial(safeClosing, MotionTextStyle.EMPHASIS)),
                                     mandatory = true,
                                 ),
-                                placement = MotionPlacement(width = 760, height = 120, x = 120, y = 350),
+                                placement = MotionPlacement(width = 760, height = 130, x = 120, y = 340),
                             )
                         )
                         if (creditLine.isNotBlank()) {
@@ -231,7 +231,7 @@ internal object EditorialMotionScriptBuilder {
                                         spans = listOf(MotionTextSpan.Editorial(creditLine, MotionTextStyle.BODY)),
                                         mandatory = true,
                                     ),
-                                    placement = MotionPlacement(width = 760, height = 80, x = 120, y = 480),
+                                    placement = MotionPlacement(width = 760, height = 90, x = 120, y = 490),
                                 )
                             )
                         }
@@ -280,9 +280,9 @@ internal object EditorialMotionScriptBuilder {
             nodes = buildList {
                 add(
                     MotionNode(
-                        id = "f${index + 1}_card",
-                        content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 24), MotionColor.INFO),
-                        placement = MotionPlacement(width = 840, height = 380, x = 80, y = 240),
+                        id = "f${index + 1}_bar",
+                        content = MotionNodeContent.Shape(MotionGeometry.Rect(radius = 4), MotionColor.INFO),
+                        placement = MotionPlacement(width = 140, height = 10, x = 120, y = 230),
                     )
                 )
                 if (label.isNotBlank()) {
