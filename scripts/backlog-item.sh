@@ -167,7 +167,7 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
         heads="$(cd "$root" && git ls-remote --heads origin)" || exit 3
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
-$(printf '%s\n' "$heads" | sed -n 's#.*refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \1#p')"
+$(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
       elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
         echo "backlog-item.sh: live dispatch requires gh and open PR visibility" >&2
         exit 3
@@ -180,7 +180,7 @@ fi
 export OPEN_PRS_TEXT
 
 python3 -I - "$@" <<'PY'
-import os, re, sys
+import os, re, subprocess, sys, time
 
 TIERS = ("low", "med", "high")
 TIER_ALIASES = {"medium": "med", "standard": "med", "advanced": "high"}
@@ -662,9 +662,9 @@ def routed_slot(it):
             return route_visual, "visual"
         light = route_light or route_visual
         return light if light in eligible else route_visual, "visual"
-    if "vision" in needs:
+    if "vision" in needs or ("render" in needs and "render" not in base_caps):
         light = route_light or route_visual
-        if it["profile"] == "ui-lite":
+        if it["profile"] == "ui-lite" or "vision" not in needs:
             if light in eligible:
                 return light, "visual"
         return route_visual, "visual"
@@ -989,16 +989,49 @@ claimed_ids = set()
 busy_lanes = set()
 stale_branches = set()
 branch_only = set()
+merged_branches = set()
+open_branch_names = {line.split()[-1] for line in open_prs_text.splitlines() if line.startswith("#")}
+
+merged_lookup_deadline = time.monotonic() + 15
+merged_lookup_unavailable = False
+
+def merged_branch(line):
+    """Release only an exact remote head already merged into main; uncertainty reserves."""
+    global merged_lookup_unavailable
+    if merged_lookup_unavailable or time.monotonic() >= merged_lookup_deadline:
+        return False
+    match = re.fullmatch(r"branch (tv-\d+-[^\s]+) ([0-9a-f]{40})", line)
+    if not match or match[1] in open_branch_names:
+        return False
+    branch, sha = match.groups()
+    try:
+        result = subprocess.run(["gh", "api", "--paginate", "-X", "GET",
+            "repos/mkordas/tripventory/pulls", "-f", "state=closed",
+            "-f", f"head=mkordas:{branch}", "-F", "per_page=100",
+            "--jq", '.[] | select(.merged_at != null) | '
+            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name] | @tsv'],
+            capture_output=True, text=True, timeout=max(0.1, merged_lookup_deadline - time.monotonic()), check=True)
+        return ["main", branch, sha, "mkordas/tripventory", "mkordas/tripventory"] in [
+            row.split("\t") for row in result.stdout.splitlines()]
+    except (OSError, ValueError, subprocess.SubprocessError):
+        merged_lookup_unavailable = True
+        return False
+
 pr_claims = set()
 untracked_prs = []
 for line in open_prs_text.splitlines():
-    ids = ticket_ids(line)
+    branch_ticket = re.match(r"^branch (tv-\d+)-", line)
+    ids = {branch_ticket[1].upper()} if branch_ticket else ticket_ids(line)
     if line.startswith("#") and not ids & by_id.keys():
         untracked_prs.append(line.split(" ", 1)[0])
     for tid in ids & by_id.keys():
         # Only runnable/actively claimed tickets reserve a branch-only lane. An open PR still owns it.
         if line.startswith("branch ") and by_id[tid]["status"] not in ("PLANNED", "IN_PROGRESS"):
             stale_branches.add(tid)
+            continue
+        if line.startswith("branch ") and merged_branch(line):
+            stale_branches.add(tid)
+            merged_branches.add(tid)
             continue
         claimed_ids.add(tid)
         if line.startswith("branch "):
@@ -1021,7 +1054,7 @@ def ready_items(tier=""):
     for it in items:
         if it["status"] != "PLANNED":
             continue
-        if it["id"] in claimed_ids:
+        if it["id"] in claimed_ids or it["id"] in merged_branches:
             continue
         if not all(is_implemented(d) for d in it["depends"]):
             continue
@@ -1048,7 +1081,9 @@ def dispatchable_items(tier=""):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if lanes_available(it["lanes"], busy_lanes)
-            and profile_ok(it) and caps_ok(it) and model_ok(it)]
+            and profile_ok(it) and caps_ok(it) and model_ok(it)
+            and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
+                     and "web-research" in effective_needs(it))]
 
 def explain_tier(tier, output=sys.stderr):
     """Explain the same selection snapshot without another GitHub query or a claim."""
@@ -1102,6 +1137,12 @@ def explain_tier(tier, output=sys.stderr):
             reasons.append(f"backlog state {it['status']} (not automatically selectable)")
         if tid in claimed_ids:
             reasons.append("already claimed: " + ticket_ref(tid))
+        if tid in merged_branches:
+            reasons.append("merged branch; reconcile ticket status before redispatch")
+        elif it["status"] == "IN_PROGRESS" and tid not in claimed_ids:
+            reasons.append("possible abandoned claim: no open PR or live branch; inspect before recovery")
+        if os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1" and "web-research" in needs:
+            reasons.append("research deferred for this invocation after failed preflight")
         blocked = [dep for dep in it["depends"] if not is_implemented(dep)]
         if blocked:
             reasons.append("dependencies: " + ", ".join(
@@ -1122,6 +1163,11 @@ def explain_tier(tier, output=sys.stderr):
             reasons.append("no compatible routed model/effort for a fresh claim")
         print(f"{tid} — {it['title']} [{it['status']}]", file=output)
         print("  Why not selected: " + ("; ".join(reasons) or "eligible on this snapshot"), file=output)
+        if lane_holders:
+            print("  Lane conflicts: " + "; ".join(
+                f"{ticket_ref(other)}: {a} ↔ {b}" for other in lane_holders
+                for a in it["lanes"] for b in by_id[other]["lanes"]
+                if not lanes_available([a], [b])), file=output)
         print("  Needs: " + csv_names(needs) + "; profile: " + (it["profile"] or "none"), file=output)
         eligible = [f"{m['id']} {effort} ({role})"
                     for role, m, effort in fresh_model_slots(it)]
@@ -1235,6 +1281,12 @@ def doctor():
     print(f"mixed wave={len(wave_items())}; stale branch reservations ignored={','.join(sorted(stale_branches)) or 'none'}")
     if branch_only - pr_claims:
         print("warning branch-only claims (inspect; never expire automatically): " + ",".join(sorted(branch_only - pr_claims)))
+    orphaned = sorted(it["id"] for it in items if it["status"] == "IN_PROGRESS"
+                      and it["id"] not in claimed_ids and it["id"] not in merged_branches)
+    if orphaned:
+        print("warning possible abandoned claims (inspect; never reset automatically): " + ",".join(orphaned))
+    if merged_branches:
+        print("warning merged branches with unresolved ticket status: " + ",".join(sorted(merged_branches)))
     if untracked_prs:
         print("warning open PRs without known ticket lanes (inspect changed paths): " + ",".join(untracked_prs))
     for it in sorted(planned, key=lambda it: -len(descendants(it["id"])))[:10]:

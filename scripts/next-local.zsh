@@ -99,6 +99,7 @@ fi
 cmd="${1-}"
 tier="${2-}"
 unset ticket fresh_claim
+research_deferred=0
 case "$cmd:$#" in
   /quit:1) exit 0 ;;
   /check:1) ;;
@@ -364,6 +365,7 @@ check_model_access() {
 # the same GitHub identity and permissions on both entry points.
 [[ "$(gh api user --jq .login)" == mkordas ]] || die 'GitHub CLI nie działa jako mkordas.'
 [[ "$(gh api repos/mkordas/tripventory --jq .permissions.push)" == true ]] || die 'brak prawa do publikacji w Tripventory.'
+while true; do
 if [[ "$cmd" != /resume ]]; then
   zsystem flock -t 45 -f checkout_fd "$coord/checkout.lock" || die 'nie można zająć blokady przygotowania checkoutu.'
   git -C "$repo" fetch --quiet origin main
@@ -405,7 +407,7 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
+  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -511,7 +513,8 @@ printf 'Model: %s (%s)\n' "$local_model" "$local_effort"
 
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
-git_config_count="${GIT_CONFIG_COUNT:-0}"
+original_git_config_count="${GIT_CONFIG_COUNT:-0}"
+git_config_count="$original_git_config_count"
 [[ "$git_config_count" == <0-999997> ]] || die 'nieprawidłowa wartość GIT_CONFIG_COUNT.'
 git_config_count=$(( 10#$git_config_count ))
 export "GIT_CONFIG_KEY_$git_config_count=maintenance.auto" "GIT_CONFIG_VALUE_$git_config_count=false"
@@ -639,10 +642,22 @@ if [[ -z "$branch" ]]; then
     [[ ! -L "$selection/research-evidence.json" ]] || die 'nieprawidłowy plik dowodów researchu.'
     rm -f -- "$selection/research-evidence.json"
     print -r -- "$local_model: sprawdzam rzeczywiste wyszukiwanie i źródła przed rezerwacją…"
-    if ! python3 -I "$research_probe_script" "$selection/packet.md" "$selection/research-evidence.json" \
+    if ! TRIPVENTORY_RESEARCH_CACHE_DIR="$coord/research-cache" TRIPVENTORY_RESEARCH_CACHE_REVISION="$config_revision" \
+        python3 -I "$research_probe_script" "$selection/packet.md" "$selection/research-evidence.json" \
         "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-research-probe \
         --model "google-ai-plan/$local_model#$local_effort" --format json; then
-      die 'Model nie potwierdził web-research. Nie zużyto próby claimu; sprawdź dostawcę lub użyj innego autoryzowanego klienta.'
+      print -ru2 -- 'Model nie potwierdził web-research. Nie zużyto próby claimu.'
+      if [[ "$cmd" == /next && "$research_deferred" == 0 ]]; then
+        print -ru2 -- 'Pomijam research w tym przebiegu; szukam kolejnego zgodnego zadania.'
+        print -ru2 -- "Niezarezerwowany worktree zachowany do /resume: $worktree"
+        research_deferred=1
+        zsystem flock -u "$owner_fd"
+        zsystem flock -u "$session_fd"
+        export GIT_CONFIG_COUNT="$original_git_config_count"
+        unset ticket run local_route
+        continue
+      fi
+      die 'Sprawdź dostawcę lub użyj innego autoryzowanego klienta.'
     fi
   fi
   claim_pinned
@@ -661,6 +676,9 @@ else
   [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json state,headRefName,isCrossRepository --jq 'select(.state == "OPEN" and .isCrossRepository == false) | .headRefName')" == "$branch" ]] ||
     die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
 fi
+
+break
+done
 
 prompt="Execute only $ticket ($tier). The launcher has already claimed this ticket on branch $branch and verified its existing PR; never select or claim again. Read AGENTS.md and .agents/skills/next/SKILL.md. Validate acceptance, dependencies and write scope before editing. Complete authorized independent work first. Stop only when a hard prerequisite or unresolved binding decision prevents all meaningful authorized work; ask for the smallest concrete missing owner decision or evidence at the point it is needed. Leave blocked acceptance and release gates PENDING and keep incomplete work draft; never invent evidence, bypass a gate or request credentials in model prompts."
 if [[ -f "$selection/packet.md" ]]; then

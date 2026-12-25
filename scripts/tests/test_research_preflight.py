@@ -171,6 +171,44 @@ class ResearchPreflightTest(unittest.TestCase):
         self.assertEqual("insufficient_evidence", probe.probe_failure("", "", 0))
         self.assertEqual("provider_error", probe.probe_failure("", "secret raw text", 1))
 
+    def test_cache_scope_and_bounded_transport_retry(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packet = root / "packet.md"
+            packet.write_text("### TV-27 - Research")
+            fake = root / "probe.py"
+            count = root / "count"
+            fake.write_text(
+                "import os, sys; from pathlib import Path\n"
+                "p=Path(sys.argv[1]); n=int(p.read_text()) if p.exists() else 0\n"
+                "p.write_text(str(n+1))\n"
+                "if n == 0: print('ECONNRESET', file=sys.stderr); sys.exit(1)\n"
+                "print(" + repr(trace()) + ")\n"
+            )
+            env = dict(os.environ, TRIPVENTORY_RESEARCH_CACHE_DIR=str(root / "cache"),
+                       TRIPVENTORY_RESEARCH_CACHE_REVISION="a" * 40)
+            def run(name, model="gemini-helium#medium", **overrides):
+                result = subprocess.run([sys.executable, probe.__file__, str(packet),
+                    str(root / name), sys.executable, str(fake), str(count), "--model", model],
+                    env=dict(env, **overrides), capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stderr)
+                return result
+            run("first")
+            self.assertEqual("2", count.read_text())
+            self.assertIn("cache", run("second").stderr)
+            self.assertEqual("2", count.read_text())
+            run("other-effort", "gemini-helium#high")
+            self.assertEqual("3", count.read_text())
+            run("other-revision", TRIPVENTORY_RESEARCH_CACHE_REVISION="b" * 40)
+            self.assertEqual("4", count.read_text())
+            packet.write_text("### TV-28 - Other research")
+            run("other-packet")
+            self.assertEqual("5", count.read_text())
+
     def test_exact_discovery_open_and_source_text(self):
         self.assertEqual(3, len(probe.evidence_from_events(trace())))
 

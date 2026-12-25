@@ -50,7 +50,8 @@ accessibility and independent design verdict gate; a vision-capable reviewer ins
 tested revision. Missing/failed evidence stays PENDING/FAIL; never mark an uninspected view passed or
 Ready. `render` is separate and only required at selection when the implementation itself needs
 a rendering path (CI may supply it); automatic downstream CI captures alone do not require local
-render capability. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
+render capability. With mixed Mac routes, render-only tickets use a compatible rendering route when
+the base environment lacks render; explicit render capability does not imply vision. Privacy/security and source-evidence requirements are unchanged. Device and owner evidence needed only after useful implementation belong to the acceptance or release gate, not to dispatch.
 
 ## Capability vocabulary (`Needs:`)
 
@@ -288,7 +289,11 @@ concrete permitted catalogue paths, never a repository-wide glob. Failure catego
 transport, timeouts, permission denial, source access, missing entries and insufficient evidence without
 printing provider logs. No permission, provider or evidence gate is relaxed.
 A failed or unsupported trace, timeout, empty range or insufficient source evidence leaves the candidate
-unclaimed; no inference of capability from a model name. Save and use the recorded evidence in the
+unclaimed; no inference of capability from a model name. A transient transport failure gets at most one
+retry; other failures do not. The Mac launcher caches the exact scope, config revision and model/effort
+proof locally for 10 minutes (failed probes for 2 minutes), then revalidates it. In /next only, a failed
+research preflight triggers one fresh selection excluding discovery for that invocation. /resume never
+changes the pinned ticket. No claim ambiguity or post-claim error triggers reselection. Save and use the recorded evidence in the
 PR, independently review its source authority and in-scope relevance, and keep inaccessible fields unknown.
 The execution agent `tripventory-research` may search/fetch public sources and is subject to the same scoped
 sandbox and Google AI Ultra privacy restrictions. Existing worktrees retain their pinned model and effort;

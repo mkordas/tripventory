@@ -1264,3 +1264,60 @@ echo "airport research dependency tests passed"
 
 wait_for_profiles
 echo "OK backlog-item self-test passed"
+
+# Render-only tickets need an actual rendering path, not a vision model if the
+# base environment already supplies render. Otherwise route capability-first.
+(
+  export BACKLOG_FILE="$tmp/render-reservation.md" STATUS_DIR="$tmp/render-status"
+  mkdir -p "$STATUS_DIR" "$tmp/reservation-bin"
+  cat >"$BACKLOG_FILE" <<'EOT'
+### TV-1 - Research
+**PLANNED** · Low · XS · P0 · Depends: none · Lanes: research
+- **Run:** source-research · Why: public research.
+### TV-2 - Render
+**PLANNED** · Low · XS · P1 · Depends: none · Lanes: render
+- **Run:** mech · Needs: render · Why: generate images.
+### TV-3 - Ordinary code
+**PLANNED** · Low · XS · P2 · Depends: none · Lanes: shared/lane
+- **Run:** code-low · Why: basic implementation.
+### TV-4 - Merged pending status
+**IN_PROGRESS** · Med · XS · P1 · Depends: none · Lanes: shared
+- **Run:** code · Why: fixture.
+### TV-5 - Orphan
+**IN_PROGRESS** · Low · XS · P1 · Depends: none · Lanes: orphan
+- **Run:** code-low · Why: fixture.
+EOT
+  export TRIPVENTORY_MODELS=glm-5.3,gemini-helium TRIPVENTORY_CAPS=vision,render,web,web-research
+  export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-helium
+  export TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium TRIPVENTORY_ROUTE_BASE_CAPS=none
+  export TRIPVENTORY_FIXED_EFFORT=medium TRIPVENTORY_FIXED_EFFORT_MODEL=glm-5.3
+  export OPEN_PRS_TEXT=''
+  select_fixture() { bash "$root/scripts/backlog-item.sh" "$@"; }
+  [[ "$(select_fixture --run-model TV-2)" == 'gemini-helium high' ]]
+  [[ "$(select_fixture --run-route TV-2)" == visual ]]
+  [[ "$(TRIPVENTORY_ROUTE_BASE_CAPS=render select_fixture --run-model TV-2)" == 'glm-5.3 medium' ]]
+  [[ "$(select_fixture --next low | head -n1)" == '### TV-1 - Research' ]]
+  [[ "$(TRIPVENTORY_DEFER_RESEARCH=1 select_fixture --next low | head -n1)" == '### TV-2 - Render' ]]
+  [[ "$(select_fixture --run-model TV-3)" == 'glm-5.3 medium' ]]
+  sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  export MERGED_FIXTURE_SHA="$sha"
+  cat >"$tmp/reservation-bin/gh" <<'EOT'
+#!/usr/bin/env bash
+[[ ${DENY_MERGED_LOOKUP:-0} == 0 ]] || exit 1
+printf 'main\ttv-4-merged\t%s\tmkordas/tripventory\tmkordas/tripventory\n' "$MERGED_FIXTURE_SHA"
+EOT
+  chmod +x "$tmp/reservation-bin/gh"
+  export PATH="$tmp/reservation-bin:$PATH"
+  export OPEN_PRS_TEXT="branch tv-4-merged $sha"
+  select_fixture --claimable TV-3
+  select_fixture --explain-tier low | grep -q 'possible abandoned claim: no open PR or live branch'
+  if select_fixture --claimable TV-4 >/dev/null 2>&1; then echo 'FAIL reclaimed merged ticket'; exit 1; fi
+  export OPEN_PRS_TEXT="branch tv-4-merged bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  if select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released changed branch'; exit 1; fi
+  select_fixture --explain-tier low | grep -q 'shared/lane ↔ shared'
+  export OPEN_PRS_TEXT="branch tv-4-merged $sha"
+  if DENY_MERGED_LOOKUP=1 select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released unverified branch'; exit 1; fi
+  export OPEN_PRS_TEXT="#77 ticket TV-4 tv-4-merged"$'\n'"branch tv-4-merged $sha"
+  if select_fixture --claimable TV-3 >/dev/null 2>&1; then echo 'FAIL released open PR'; exit 1; fi
+)
+echo 'OK capability-first and reservation reconciliation tests passed'
