@@ -58,15 +58,44 @@ class PortableWorkflowTest(unittest.TestCase):
         self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()), named.stderr)
         self.assertFalse(self.events.exists())
 
+    def install_real_packet(self):
+        # Origin validation belongs to the real packet entry point. Stub only the
+        # downstream dispatcher, so this test never reaches GitHub or claims.
+        shutil.copyfile(WORKFLOW.with_name("next-packet.py"), self.scripts / "next-packet.py")
+        (self.scripts / "backlog-item.sh").write_text(
+            'set -eu\n'
+            '[[ "$GH_HOST" == github.com && "$GH_REPO" == github.com/mkordas/tripventory ]]\n'
+            '[[ -z "${SKIP_GH+x}${OPEN_PRS_TEXT+x}${BACKLOG_FILE+x}${STATUS_DIR+x}${MODEL_GUIDE_FILE+x}" ]]\n'
+            'printf "%s\\n" "$*" >> "$EVENTS"\n'
+            'printf "### TV-27 - Example\\n"\n'
+        )
+
     def test_fork_cannot_supply_branch_claims_but_named_packet_is_available(self):
+        self.install_real_packet()
         subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin",
                         "https://github.com/other/tripventory.git"], check=True)
         auto = self.run_workflow("plan", "med")
         self.assertEqual(3, auto.returncode)
         self.assertEqual("", auto.stdout)
         self.assertIn("canonical Tripventory origin", auto.stderr)
+        self.assertFalse(self.events.exists(), "Foreign origin must not reach the dispatcher")
         named = self.run_workflow("plan", "--ticket", "TV-27")
-        self.assertEqual((0, "--ticket TV-27"), (named.returncode, named.stdout.strip()))
+        self.assertEqual(0, named.returncode, named.stderr)
+        self.assertEqual("### TV-27 - Example", named.stdout.splitlines()[0])
+        self.assertEqual(["TV-27"], self.events.read_text().splitlines())
+
+    def test_authenticated_origin_can_plan_without_exposing_or_rewriting_userinfo(self):
+        self.install_real_packet()
+        url = "https://fixture-user:fixture-password@github.com/mkordas/tripventory.git"
+        subprocess.run(["git", "-C", str(self.root), "remote", "set-url", "origin", url], check=True)
+        auto = self.run_workflow("plan", "med")
+        self.assertEqual(0, auto.returncode, auto.stderr)
+        self.assertEqual("### TV-27 - Example", auto.stdout.splitlines()[0])
+        self.assertEqual(["--next med"], self.events.read_text().splitlines())
+        self.assertNotIn("fixture-user", auto.stdout + auto.stderr)
+        self.assertNotIn("fixture-password", auto.stdout + auto.stderr)
+        self.assertEqual(url, subprocess.check_output(
+            ["git", "-C", str(self.root), "config", "--get", "remote.origin.url"], text=True).strip())
 
     def test_ci_is_exact_read_only_and_preserves_verdict(self):
         sha = "aB" * 20
