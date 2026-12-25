@@ -29,15 +29,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-zrh-shower",
-      "airportId": "3fec2648-f5ff-3912-96c0-5148401049a9",
-      "terminal": "main",
-      "gateOrLandmark": "Airside shower facility",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-zrh-hotel",
       "airportId": "3fec2648-f5ff-3912-96c0-5148401049a9",
       "terminal": "main",
@@ -64,13 +55,6 @@
       "category": "WIFI",
       "operator": "Flughafen Zürich AG",
       "instructionKey": "zrh.wifi.v1"
-    },
-    {
-      "id": "svc-zrh-shower",
-      "placeId": "p-zrh-shower",
-      "category": "SHOWER",
-      "operator": "Flughafen Zürich AG",
-      "instructionKey": "zrh.shower.v1"
     },
     {
       "id": "svc-zrh-hotel",
@@ -184,15 +168,6 @@
       ]
     },
     {
-      "subjectId": "svc-zrh-shower",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-zrh-3"
-      ]
-    },
-    {
       "subjectId": "svc-zrh-hotel",
       "fields": [
         "category"
@@ -225,7 +200,6 @@
   "copyEn": {
     "zrh.wifi.v1": "Free Wi-Fi is available in passenger areas at ZRH.",
     "zrh.rail.city": "Direct rail link connects ZRH to the city center (~15 min).",
-    "zrh.shower.v1": "Airside shower facilities are available at ZRH; check eligibility and fee.",
     "zrh.hotel.v1": "An airside transit hotel is available at ZRH for eligible transit passengers.",
     "zrh.shower.transit": "Showers at Transit Hotel & Dayrooms (Gates D non-Schengen airside); CHF 25 incl. towel & toiletries."
   },

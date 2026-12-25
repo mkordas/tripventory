@@ -34,15 +34,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-vie-lounge",
-      "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
-      "terminal": "t1",
-      "gateOrLandmark": "Pay-per-use lounge area",
-      "flow": "DEPARTURES",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-vie-vienna-lounge",
       "airportId": "452cab88-89cd-36f1-a2e5-99794b53a8e7",
       "terminal": "t1",
@@ -70,14 +61,6 @@
       "category": "WIFI",
       "operator": "Flughafen Wien AG",
       "instructionKey": "vie.wifi.v1"
-    },
-    {
-      "id": "svc-vie-lounge",
-      "placeId": "p-vie-lounge",
-      "category": "LOUNGE",
-      "operator": "Flughafen Wien AG",
-      "eligibility": "Pay-per-use / eligible cards",
-      "instructionKey": "vie.lounge.v1"
     },
     {
       "id": "svc-vie-vienna-lounge",
@@ -195,16 +178,6 @@
       ]
     },
     {
-      "subjectId": "svc-vie-lounge",
-      "fields": [
-        "category",
-        "eligibility"
-      ],
-      "evidenceIds": [
-        "ev-vie-3"
-      ]
-    },
-    {
       "subjectId": "svc-vie-vienna-lounge",
       "fields": [
         "category",
@@ -250,7 +223,6 @@
   "copyEn": {
     "vie.wifi.v1": "Free Wi-Fi is available in passenger areas at VIE.",
     "vie.rail.city": "Direct rail link connects VIE to the city center (~25 min).",
-    "vie.lounge.v1": "Pay-per-use lounge access is available at VIE.",
     "vie.lounge.vienna": "VIENNA Lounge T1 L2 after security (04:30-22:00); EUR 59 for up to 3h.",
     "vie.lounge.sky": "SKY Lounge T3 L2 after security (04:30-23:00); EUR 49 for up to 3h."
   },

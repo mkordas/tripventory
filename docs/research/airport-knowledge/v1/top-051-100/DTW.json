@@ -25,15 +25,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-dtw-water",
-      "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
-      "flow": "MIXED",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-dtw-water-a34",
       "airportId": "8a62296b-b240-3ddc-bb86-9d481642ef28",
       "terminal": "mcnamara",
@@ -50,13 +41,6 @@
       "category": "WIFI",
       "operator": "Wayne County Airport Authority",
       "instructionKey": "dtw.wifi.v1"
-    },
-    {
-      "id": "svc-dtw-water",
-      "placeId": "p-dtw-water",
-      "category": "WATER_REFILL",
-      "operator": "Wayne County Airport Authority",
-      "instructionKey": "dtw.water.v1"
     },
     {
       "id": "svc-dtw-water-a34",
@@ -117,15 +101,6 @@
       ]
     },
     {
-      "subjectId": "svc-dtw-water",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-dtw-2"
-      ]
-    },
-    {
       "subjectId": "svc-dtw-water-a34",
       "fields": [
         "category",
@@ -138,7 +113,6 @@
   ],
   "copyEn": {
     "dtw.wifi.v1": "Free Wi-Fi is available in passenger areas at DTW.",
-    "dtw.water.v1": "Free drinking water bottle refill stations are available at DTW; exact gate locations vary.",
     "dtw.water.exact": "Water bottle refill stations at McNamara Gates A34, A50, Central Link entrance, and Evans Gates D8, D10, D17, D23, D26."
   },
   "coverage": [

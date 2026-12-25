@@ -32,35 +32,17 @@
     {
       "id": "p-muc-rail",
       "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
-      "terminal": "t1",
-      "gateOrLandmark": "Airport rail/metro station",
+      "terminal": "mac",
+      "gateOrLandmark": "Munich Airport Center (MAC) S-Bahn station",
       "flow": "ARRIVALS",
       "securitySide": "LANDSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-muc-shower",
-      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
-      "terminal": "t1",
-      "gateOrLandmark": "Airside shower facility",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-muc-sleep",
-      "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
-      "terminal": "t1",
-      "gateOrLandmark": "Airside rest / sleeping pods",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
     },
     {
       "id": "p-muc-shower-mac",
       "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
       "terminal": "mac",
-      "gateOrLandmark": "Munich Airport Center (MAC), barrier-free, key at Service Center",
+      "gateOrLandmark": "Munich Airport Center (MAC) Level 03, public area, barrier-free (key at Service Center)",
       "flow": "MIXED",
       "securitySide": "LANDSIDE",
       "borderSide": "UNKNOWN"
@@ -69,7 +51,7 @@
       "id": "p-muc-shower-t2",
       "airportId": "8f04d612-9605-34bb-8cd3-fdbac80cf271",
       "terminal": "t2",
-      "gateOrLandmark": "Terminal 2 behind security check (key at Service Center)",
+      "gateOrLandmark": "Terminal 2 Gates K, L Level 05 behind security check (key at Service Center)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
@@ -91,20 +73,6 @@
       "category": "WIFI",
       "operator": "Flughafen München GmbH",
       "instructionKey": "muc.wifi.v1"
-    },
-    {
-      "id": "svc-muc-shower",
-      "placeId": "p-muc-shower",
-      "category": "SHOWER",
-      "operator": "Flughafen München GmbH",
-      "instructionKey": "muc.shower.v1"
-    },
-    {
-      "id": "svc-muc-sleep",
-      "placeId": "p-muc-sleep",
-      "category": "SLEEP_AREA",
-      "operator": "Flughafen München GmbH",
-      "instructionKey": "muc.sleep.v1"
     },
     {
       "id": "svc-muc-shower-mac",
@@ -262,24 +230,6 @@
       ]
     },
     {
-      "subjectId": "svc-muc-shower",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-muc-3"
-      ]
-    },
-    {
-      "subjectId": "svc-muc-sleep",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-muc-4"
-      ]
-    },
-    {
       "subjectId": "svc-muc-shower-mac",
       "fields": [
         "category",
@@ -344,8 +294,6 @@
   "copyEn": {
     "muc.wifi.v1": "Free Wi-Fi is available in passenger areas at MUC.",
     "muc.rail.city": "Direct rail link connects MUC to the city center (~40 min).",
-    "muc.shower.v1": "Airside shower facilities are available at MUC; check eligibility and fee.",
-    "muc.sleep.v1": "Airside sleeping area or rest pods are available at MUC.",
     "muc.shower.mac": "Barrier-free showers in Munich Airport Center (MAC), landside; EUR 25 + EUR 20 deposit.",
     "muc.shower.t2": "Showers in Terminal 2 behind security; key/towels at Service Center; EUR 25 + EUR 20 deposit.",
     "muc.napcabs": "24/7 napcabs sleep cabins in Terminal 2 (napcabsXL near G06 & H33); EUR 17/h day, EUR 12/h night, min EUR 34."

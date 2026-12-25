@@ -34,24 +34,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-lgw-water",
-      "airportId": "65ad84e9-f457-32b0-a542-a723d9500e5f",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
-      "flow": "MIXED",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-lgw-lounge",
-      "airportId": "65ad84e9-f457-32b0-a542-a723d9500e5f",
-      "terminal": "north",
-      "gateOrLandmark": "Pay-per-use lounge area",
-      "flow": "DEPARTURES",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-lgw-water-n",
       "airportId": "65ad84e9-f457-32b0-a542-a723d9500e5f",
       "terminal": "north",
@@ -86,21 +68,6 @@
       "category": "WIFI",
       "operator": "Gatwick Airport Limited",
       "instructionKey": "lgw.wifi.v1"
-    },
-    {
-      "id": "svc-lgw-water",
-      "placeId": "p-lgw-water",
-      "category": "WATER_REFILL",
-      "operator": "Gatwick Airport Limited",
-      "instructionKey": "lgw.water.v1"
-    },
-    {
-      "id": "svc-lgw-lounge",
-      "placeId": "p-lgw-lounge",
-      "category": "LOUNGE",
-      "operator": "Gatwick Airport Limited",
-      "eligibility": "Pay-per-use / eligible cards",
-      "instructionKey": "lgw.lounge.v1"
     },
     {
       "id": "svc-lgw-water-n",
@@ -240,25 +207,6 @@
       ]
     },
     {
-      "subjectId": "svc-lgw-water",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-lgw-3"
-      ]
-    },
-    {
-      "subjectId": "svc-lgw-lounge",
-      "fields": [
-        "category",
-        "eligibility"
-      ],
-      "evidenceIds": [
-        "ev-lgw-4"
-      ]
-    },
-    {
       "subjectId": "svc-lgw-water-n",
       "fields": [
         "category",
@@ -303,8 +251,6 @@
   "copyEn": {
     "lgw.wifi.v1": "Free Wi-Fi is available in passenger areas at LGW.",
     "lgw.rail.city": "Direct rail link connects LGW to the city center (~30 min).",
-    "lgw.water.v1": "Free drinking water bottle refill stations are available at LGW; exact gate locations vary.",
-    "lgw.lounge.v1": "Pay-per-use lounge access is available at LGW.",
     "lgw.water.n": "Two water fountains right of World Duty Free entrance (North Terminal, airside).",
     "lgw.water.s": "Water fountains on upper level near Assisted Travel and in immigration halls (South Terminal).",
     "lgw.lounge.no1_s": "No1 Lounge South Terminal (04:00-21:00, upper level); GBP 38 adult (3h max)."

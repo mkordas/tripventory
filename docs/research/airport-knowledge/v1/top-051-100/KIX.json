@@ -39,15 +39,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-kix-shower",
-      "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
-      "terminal": "t1",
-      "gateOrLandmark": "Airside shower facility",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-kix-lounge",
       "airportId": "fd953e2c-f6d8-3309-854e-f4f95f5f16db",
       "terminal": "t1",
@@ -84,13 +75,6 @@
       "category": "WIFI",
       "operator": "Kansai Airports",
       "instructionKey": "kix.wifi.v1"
-    },
-    {
-      "id": "svc-kix-shower",
-      "placeId": "p-kix-shower",
-      "category": "SHOWER",
-      "operator": "Kansai Airports",
-      "instructionKey": "kix.shower.v1"
     },
     {
       "id": "svc-kix-lounge",
@@ -216,15 +200,6 @@
       ]
     },
     {
-      "subjectId": "svc-kix-shower",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-kix-3"
-      ]
-    },
-    {
       "subjectId": "svc-kix-lounge",
       "fields": [
         "category",
@@ -280,7 +255,6 @@
   "copyEn": {
     "kix.wifi.v1": "Free Wi-Fi is available in passenger areas at KIX.",
     "kix.rail.city": "Direct rail or metro link connects KIX to the city rail network.",
-    "kix.shower.v1": "Airside shower facilities are available at KIX; check eligibility and fee.",
     "kix.lounge.v1": "Pay-per-use lounge access is available at KIX.",
     "kix.shower.t1": "T1 2F airside international shower rooms (07:00-23:00); JPY 800 per 15 min.",
     "kix.shower.nodoka": "KIX Airport Cafe Lounge NODOKA (Aeroplaza 2F landside, 24h); shower JPY 1,400 per 40 min."

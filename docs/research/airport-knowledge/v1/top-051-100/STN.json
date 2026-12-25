@@ -29,15 +29,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-stn-water",
-      "airportId": "3bdd9dfc-3791-3887-8cca-8de33e8ef655",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
-      "flow": "MIXED",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-stn-lounge",
       "airportId": "3bdd9dfc-3791-3887-8cca-8de33e8ef655",
       "terminal": "main",
@@ -63,13 +54,6 @@
       "category": "WIFI",
       "operator": "London Stansted Airport (MAG)",
       "instructionKey": "stn.wifi.v1"
-    },
-    {
-      "id": "svc-stn-water",
-      "placeId": "p-stn-water",
-      "category": "WATER_REFILL",
-      "operator": "London Stansted Airport (MAG)",
-      "instructionKey": "stn.water.v1"
     },
     {
       "id": "svc-stn-lounge",
@@ -183,15 +167,6 @@
       ]
     },
     {
-      "subjectId": "svc-stn-water",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-stn-3"
-      ]
-    },
-    {
       "subjectId": "svc-stn-lounge",
       "fields": [
         "category",
@@ -215,7 +190,6 @@
   "copyEn": {
     "stn.wifi.v1": "Free Wi-Fi is available in passenger areas at STN.",
     "stn.rail.city": "Direct rail link connects STN to the city center (~48 min).",
-    "stn.water.v1": "Free drinking water bottle refill stations are available at STN; exact gate locations vary.",
     "stn.lounge.v1": "Pay-per-use lounge access is available at STN.",
     "stn.water.exact": "Free water refill stations behind Pret A Manger in IDL, around Gates 1-19 and 40-59, and at restaurants/bars."
   },

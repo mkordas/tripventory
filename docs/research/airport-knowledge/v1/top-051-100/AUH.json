@@ -20,15 +20,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-auh-lounge",
-      "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
-      "terminal": "t_a",
-      "gateOrLandmark": "Pay-per-use lounge area",
-      "flow": "DEPARTURES",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-auh-hotel",
       "airportId": "07cf4d35-d4a8-32eb-804e-168882435196",
       "terminal": "t_a",
@@ -55,14 +46,6 @@
       "category": "WIFI",
       "operator": "Zayed International Airport (Abu Dhabi Airports)",
       "instructionKey": "auh.wifi.v1"
-    },
-    {
-      "id": "svc-auh-lounge",
-      "placeId": "p-auh-lounge",
-      "category": "LOUNGE",
-      "operator": "Zayed International Airport (Abu Dhabi Airports)",
-      "eligibility": "Pay-per-use / eligible cards",
-      "instructionKey": "auh.lounge.v1"
     },
     {
       "id": "svc-auh-hotel",
@@ -142,16 +125,6 @@
       ]
     },
     {
-      "subjectId": "svc-auh-lounge",
-      "fields": [
-        "category",
-        "eligibility"
-      ],
-      "evidenceIds": [
-        "ev-auh-2"
-      ]
-    },
-    {
       "subjectId": "svc-auh-hotel",
       "fields": [
         "category"
@@ -184,7 +157,6 @@
   ],
   "copyEn": {
     "auh.wifi.v1": "Free Wi-Fi is available in passenger areas at AUH.",
-    "auh.lounge.v1": "Pay-per-use lounge access is available at AUH.",
     "auh.hotel.v1": "An airside transit hotel is available at AUH for eligible transit passengers.",
     "auh.lounge.pearl": "Pearl Lounge at Departure Level 3, Pier D (24h); pay-to-access AED 265 for 3 hours."
   },

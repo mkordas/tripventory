@@ -39,15 +39,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-nrt-shower",
-      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
-      "terminal": "t1",
-      "gateOrLandmark": "Airside shower facility",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-nrt-sleep",
       "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
       "terminal": "t1",
@@ -84,13 +75,6 @@
       "category": "WIFI",
       "operator": "Narita International Airport Corporation",
       "instructionKey": "nrt.wifi.v1"
-    },
-    {
-      "id": "svc-nrt-shower",
-      "placeId": "p-nrt-shower",
-      "category": "SHOWER",
-      "operator": "Narita International Airport Corporation",
-      "instructionKey": "nrt.shower.v1"
     },
     {
       "id": "svc-nrt-sleep",
@@ -215,15 +199,6 @@
       ]
     },
     {
-      "subjectId": "svc-nrt-shower",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-nrt-3"
-      ]
-    },
-    {
       "subjectId": "svc-nrt-sleep",
       "fields": [
         "category"
@@ -278,7 +253,6 @@
   "copyEn": {
     "nrt.wifi.v1": "Free Wi-Fi is available in passenger areas at NRT.",
     "nrt.rail.city": "Direct rail or metro link connects NRT to the city rail network.",
-    "nrt.shower.v1": "Airside shower facilities are available at NRT; check eligibility and fee.",
     "nrt.sleep.v1": "Airside sleeping area or rest pods are available at NRT.",
     "nrt.shower.t1_airside": "T1 Central 3F airside showers (07:00-21:00, last entry 20:30); JPY 1,500 first 30 min.",
     "nrt.shower.9h": "nine hours T2 B1F landside (24h); shower-only JPY 1,000/hour."

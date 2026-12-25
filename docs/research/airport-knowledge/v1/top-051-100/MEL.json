@@ -35,24 +35,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-mel-water",
-      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
-      "flow": "MIXED",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
-      "id": "p-mel-shower",
-      "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
-      "terminal": "t1",
-      "gateOrLandmark": "Airside shower facility",
-      "flow": "TRANSIT",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-mel-lounge",
       "airportId": "3894e0e7-5f1c-3a72-a418-5b3d8548c879",
       "terminal": "t1",
@@ -88,20 +70,6 @@
       "category": "WIFI",
       "operator": "Melbourne Airport (APAM)",
       "instructionKey": "mel.wifi.v1"
-    },
-    {
-      "id": "svc-mel-water",
-      "placeId": "p-mel-water",
-      "category": "WATER_REFILL",
-      "operator": "Melbourne Airport (APAM)",
-      "instructionKey": "mel.water.v1"
-    },
-    {
-      "id": "svc-mel-shower",
-      "placeId": "p-mel-shower",
-      "category": "SHOWER",
-      "operator": "Melbourne Airport (APAM)",
-      "instructionKey": "mel.shower.v1"
     },
     {
       "id": "svc-mel-lounge",
@@ -186,24 +154,6 @@
       ]
     },
     {
-      "subjectId": "svc-mel-water",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-mel-1"
-      ]
-    },
-    {
-      "subjectId": "svc-mel-shower",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-mel-1"
-      ]
-    },
-    {
       "subjectId": "svc-mel-lounge",
       "fields": [
         "category",
@@ -236,8 +186,6 @@
   ],
   "copyEn": {
     "mel.wifi.v1": "Free Wi-Fi is available in passenger areas at MEL.",
-    "mel.water.v1": "Free drinking water bottle refill stations are available at MEL; exact gate locations vary.",
-    "mel.shower.v1": "Airside shower facilities are available at MEL; check eligibility and fee.",
     "mel.lounge.v1": "Pay-per-use lounge access is available at MEL.",
     "mel.water.t2_g5": "Filtered drinking water fountain at T2 Level 1 after security between Gates 5 & 7 (plus multiple T1-T4 points).",
     "mel.shower.t2_air": "T2 International Departures showers near Lotte Duty Free (airside) and near Grill'd (landside); no towel rental."

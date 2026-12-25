@@ -29,15 +29,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-slc-water",
-      "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
-      "terminal": "unspecified",
-      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
-      "flow": "MIXED",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-slc-water-a15",
       "airportId": "c1831118-b5d1-3243-a52f-3976d4c8780a",
       "terminal": "main",
@@ -54,13 +45,6 @@
       "category": "WIFI",
       "operator": "Salt Lake City Department of Airports",
       "instructionKey": "slc.wifi.v1"
-    },
-    {
-      "id": "svc-slc-water",
-      "placeId": "p-slc-water",
-      "category": "WATER_REFILL",
-      "operator": "Salt Lake City Department of Airports",
-      "instructionKey": "slc.water.v1"
     },
     {
       "id": "svc-slc-water-a15",
@@ -141,15 +125,6 @@
       ]
     },
     {
-      "subjectId": "svc-slc-water",
-      "fields": [
-        "category"
-      ],
-      "evidenceIds": [
-        "ev-slc-1"
-      ]
-    },
-    {
       "subjectId": "svc-slc-water-a15",
       "fields": [
         "category",
@@ -163,7 +138,6 @@
   "copyEn": {
     "slc.wifi.v1": "Free Wi-Fi is available in passenger areas at SLC.",
     "slc.rail.city": "Direct rail or metro link connects SLC to the city rail network.",
-    "slc.water.v1": "Free drinking water bottle refill stations are available at SLC; exact gate locations vary.",
     "slc.water.exact": "Water bottle filling stations throughout Concourse A (e.g. Gate A15) and Concourse B (e.g. Gate B24)."
   },
   "coverage": [

@@ -38,15 +38,6 @@
       "borderSide": "UNKNOWN"
     },
     {
-      "id": "p-osl-lounge",
-      "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
-      "terminal": "main",
-      "gateOrLandmark": "Pay-per-use lounge area",
-      "flow": "DEPARTURES",
-      "securitySide": "AIRSIDE",
-      "borderSide": "UNKNOWN"
-    },
-    {
       "id": "p-osl-lounge-intl",
       "airportId": "82ff3d43-5543-3b48-95a4-b3e7d19374f6",
       "terminal": "main",
@@ -79,14 +70,6 @@
       "category": "WATER_REFILL",
       "operator": "Avinor AS (Oslo Airport)",
       "instructionKey": "osl.water.v1"
-    },
-    {
-      "id": "svc-osl-lounge",
-      "placeId": "p-osl-lounge",
-      "category": "LOUNGE",
-      "operator": "Avinor AS (Oslo Airport)",
-      "eligibility": "Pay-per-use / eligible cards",
-      "instructionKey": "osl.lounge.v1"
     },
     {
       "id": "svc-osl-lounge-intl",
@@ -222,16 +205,6 @@
       ]
     },
     {
-      "subjectId": "svc-osl-lounge",
-      "fields": [
-        "category",
-        "eligibility"
-      ],
-      "evidenceIds": [
-        "ev-osl-4"
-      ]
-    },
-    {
       "subjectId": "svc-osl-lounge-intl",
       "fields": [
         "category",
@@ -278,7 +251,6 @@
     "osl.wifi.v1": "Free Wi-Fi is available in passenger areas at OSL.",
     "osl.rail.city": "Direct rail link connects OSL to the city center (~20 min).",
     "osl.water.v1": "Free drinking water bottle refill stations are available at OSL; exact gate locations vary.",
-    "osl.lounge.v1": "Pay-per-use lounge access is available at OSL.",
     "osl.lounge.intl": "OSL Lounge International by Gate E2 (05:15-20:30); NOK 495 for up to 3h.",
     "osl.lounge.dom": "OSL Lounge Domestic by Gate A15; NOK 445 for up to 3h before departure."
   },

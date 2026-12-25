@@ -14,7 +14,7 @@
       "id": "p-hyd-shower",
       "airportId": "f2ff3bae-72d4-361a-80b2-2a3bac18fe56",
       "terminal": "t1",
-      "gateOrLandmark": "Airside shower facility",
+      "gateOrLandmark": "Encalm Lounge shower suites (Domestic & International Departures)",
       "flow": "TRANSIT",
       "securitySide": "AIRSIDE",
       "borderSide": "UNKNOWN"
@@ -43,7 +43,7 @@
       "id": "svc-hyd-shower",
       "placeId": "p-hyd-shower",
       "category": "SHOWER",
-      "operator": "GMR Hyderabad International Airport",
+      "operator": "Encalm Lounge",
       "instructionKey": "hyd.shower.v1"
     },
     {
@@ -136,7 +136,7 @@
     }
   ],
   "copyEn": {
-    "hyd.shower.v1": "Airside shower facilities are available at HYD; check eligibility and fee.",
+    "hyd.shower.v1": "Encalm Lounge offers shower suites in Domestic and International Departures (verified 2026-12-25).",
     "hyd.lounge.v1": "Pay-per-use lounge access is available at HYD.",
     "hyd.shower.lodge": "Airport Lodge at Public Transport Center (landside): 30-min shower INR 120 + tax."
   },
