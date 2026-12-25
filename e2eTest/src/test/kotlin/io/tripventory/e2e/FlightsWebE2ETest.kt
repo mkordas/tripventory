@@ -68,23 +68,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
         // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
-        // Keyboard traversal brings the focused tile into view. Wait for that scroll
-        // to finish without sending a wheel event or another Tab during the reflow.
-        val highest = page.locator("#record-observed-highest-focused")
-        page.waitForCondition {
-            highest.evaluate("""
-                async tile => {
-                    const initial = tile.getBoundingClientRect();
-                    for (let frame = 0; frame < 4; frame++) {
-                        await new Promise(requestAnimationFrame);
-                        const next = tile.getBoundingClientRect();
-                        if (!tile.isConnected || tile.id !== 'record-observed-highest-focused' ||
-                            next.top !== initial.top || next.left !== initial.left) return false;
-                    }
-                    return initial.width > 0 && initial.height > 0;
-                }
-            """.trimIndent()) == true
-        }
         // A genuine forward/reverse step must follow the record order, even after
         // the asynchronously populated grid changes its size.
         page.keyboard().press("Tab")
@@ -172,8 +155,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            if (focused.isVisible) return
+            // The accessibility tree can lag actual focus during a scroll or reflow.
+            // Check the same focused node across frames before sending Enter or Tab.
+            val stable = page.evaluate("""
+                async id => {
+                    const tile = document.getElementById(id);
+                    if (!tile) return false;
+                    let previous = tile.getBoundingClientRect();
+                    let still = 0;
+                    for (let frame = 0; frame < 60; frame++) {
+                        await new Promise(requestAnimationFrame);
+                        if (!tile.isConnected || tile.id !== id) return false;
+                        const next = tile.getBoundingClientRect();
+                        still = next.top === previous.top && next.left === previous.left ? still + 1 : 0;
+                        if (still >= 4 && next.width > 0 && next.height > 0) return true;
+                        previous = next;
+                    }
+                    return false;
+                }
+            """.trimIndent(), "$tag-focused") == true
+            if (stable && focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
