@@ -29,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,7 +40,7 @@ import io.tripventory.compose.map.CountryMapPicker
 import io.tripventory.compose.map.collectedLandmarkPins
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.timeline.LogbookApi
-import io.tripventory.shared.common.bestEffort
+import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -88,6 +90,7 @@ internal fun OverviewTravelCard(
     sectionPrefs: OverviewSectionPrefs,
     onToggleSection: (OverviewSection) -> Unit,
     onVisitsChanged: () -> Unit = {},
+    funnelTelemetry: FunnelTelemetryController? = null,
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     /** Opens the screen that owns a Margin Note fact (TV-396). */
@@ -102,8 +105,10 @@ internal fun OverviewTravelCard(
     var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
     // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a period change.
     var stats by remember(accountNamespace, year, through) { mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())) }
+    var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
+    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
@@ -129,10 +134,12 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
     }
     LaunchedEffect(api, accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) {
+        freshAtlasStats = false
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val fresh = cancellableRunCatching { api.overviewStats(year, zone, through) }.getOrNull()
         if (fresh != null) {
             stats = fresh
+            freshAtlasStats = true
             cache(readCache, year, through, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
@@ -157,6 +164,12 @@ internal fun OverviewTravelCard(
     val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through)
     val selection = remember(progress) { CountryCategorySelection.fromProgress(progress) }
     val current = stats
+    LaunchedEffect(atlasHeroVisible, freshAtlasStats, current, year, through, funnelTelemetry) {
+        // This is the rendered all-time atlas, not a precomposed placeholder or cached summary.
+        if (atlasHeroVisible && freshAtlasStats && year == null && through == null && current != null) {
+            funnelTelemetry?.onPersonalAtlasPresented(current.visitedCountries > 0 || current.flights > 0)
+        }
+    }
     // In a single-year (or Era) view the map highlights the countries of that period, not everything ever visited.
     val mapCountries = remember(progress, current, year, through) {
         val all = progress?.countries.orEmpty()
@@ -180,12 +193,21 @@ internal fun OverviewTravelCard(
         val target = if (action.kind == DefinitionAction.Kind.SPLIT) units.first() else composite
         updated.countries.firstOrNull { it.mapKey == target }?.let { selectedId = it.geoEntityId }
     }
-    fun markVisited(geoEntityId: String, year: Int?) {
+    fun markVisited(geoEntityId: String, year: Int?, manualMarkingOptedIn: Boolean) {
+        // Use the all-time authoritative progress, not the selected period or optimistic map state.
+        val wasUnvisited = progress?.countries?.firstOrNull { it.geoEntityId == geoEntityId }?.visited == false
+        val capturedEpoch = funnelTelemetry?.captureOnboardingFactEpoch()
         marking = true
         scope.launch {
             val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
             else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
-            bestEffort { api.createVisit(request) }
+            cancellableRunCatching { api.createVisit(request) }.onSuccess { visit ->
+                // The server rejects duplicate direct visits and checks the account's manual-marking permission.
+                funnelTelemetry?.onManualCountryCommitSucceeded(
+                    capturedEpoch, manualMarkingOptedIn,
+                    newlyMarked = wasUnvisited && visit.geoEntityId == geoEntityId && visit.source == "MANUAL_USER"
+                )
+            }
             marking = false
             reload++
             onVisitsChanged()
@@ -316,7 +338,7 @@ internal fun OverviewTravelCard(
                     actions = CountryCardActions.Record(
                         onAddFlight = onOpenFlights,
                         onAddTrip = onOpenTrips,
-                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear) },
+                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear, manualMarking) },
                         marking = marking,
                         manualAllowed = manualMarking,
                         onAllowManualAndMark = {
@@ -329,7 +351,7 @@ internal fun OverviewTravelCard(
                                     progress = it
                                     readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
                                     onCountryPreferencesChanged()
-                                    markVisited(country.geoEntityId, null)
+                                    markVisited(country.geoEntityId, null, it.allowManualCountryMarking)
                                 }
                             }
                         }
@@ -338,7 +360,9 @@ internal fun OverviewTravelCard(
                 )
             }
             if (current != null) {
-                WorldHero(current, onOpenUnvisited = { showUnvisited = true })
+                WorldHero(current, onOpenUnvisited = { showUnvisited = true }, modifier = Modifier.onGloballyPositioned { coordinates ->
+                    atlasHeroVisible = coordinates.isAttached && !coordinates.boundsInWindow().isEmpty
+                })
                 if (year == null && through == null) {
                     io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
                 }

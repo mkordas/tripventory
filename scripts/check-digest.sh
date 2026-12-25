@@ -65,7 +65,7 @@ python3 - "$root/scripts/tests" <<'PYTEST'
 import sys
 import unittest
 
-for pattern in ("test_research_preflight.py", "test_bootstrap_experience_candidates.py"):
+for pattern in ("test_research_preflight.py", "test_research_source.py", "test_preflight_push.py", "test_bootstrap_experience_candidates.py"):
     suite = unittest.TestLoader().discover(sys.argv[1], pattern=pattern)
     if not suite.countTestCases():
         raise SystemExit(f"Required tests not discovered: {pattern}")

@@ -5,6 +5,7 @@ import io.tripventory.shared.api.SessionClientPlatform
 import io.tripventory.shared.api.SessionDeliveryMode
 import io.tripventory.shared.auth.SessionTokenRules
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
@@ -59,10 +60,10 @@ class FirstPartySessionAuthProvider(
     private var account: GoogleAccount? = null
     private var accessToken: String? = null
     private var accessTokenExpiresAtMillis: Long? = null
-    private var onSessionExpired: (() -> Unit)? = null
+    private val onSessionExpired = MutableStateFlow<(suspend () -> Unit)?>(null)
 
-    override fun setOnSessionExpired(listener: (() -> Unit)?) {
-        onSessionExpired = listener
+    override fun setOnSessionExpired(listener: (suspend () -> Unit)?) {
+        onSessionExpired.value = listener
     }
 
     override fun currentAccountOrNull(): GoogleAccount? = account
@@ -141,7 +142,7 @@ class FirstPartySessionAuthProvider(
             return snapshotToken
         }
 
-        var expiredCallback: (() -> Unit)? = null
+        var expiredCallback: (suspend () -> Unit)? = null
         val resolved = mutex.withLock {
             val currentToken = accessToken
             if (currentToken != null && !SessionTokenRules.shouldRefreshAccessToken(nowEpochMillis(), accessTokenExpiresAtMillis, refreshSkewMillis)) {
@@ -149,7 +150,7 @@ class FirstPartySessionAuthProvider(
             }
             val result = refreshLocked()
             if (result.expired) {
-                expiredCallback = onSessionExpired
+                expiredCallback = onSessionExpired.value
                 null
             } else {
                 result.accessToken ?: currentToken
@@ -160,7 +161,7 @@ class FirstPartySessionAuthProvider(
     }
 
     override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
-        var expiredCallback: (() -> Unit)? = null
+        var expiredCallback: (suspend () -> Unit)? = null
         val resolved = mutex.withLock {
             val currentToken = accessToken
             if (currentToken != null && currentToken != failedToken &&
@@ -170,7 +171,7 @@ class FirstPartySessionAuthProvider(
             }
             val result = refreshLocked()
             if (result.expired) {
-                expiredCallback = onSessionExpired
+                expiredCallback = onSessionExpired.value
                 null
             } else {
                 result.accessToken

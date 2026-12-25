@@ -1068,13 +1068,13 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 
 ### TV-334 - Explain a collected member from its source in Explore
 **PLANNED** · Med · M · P1 · Depends: TV-325, TV-327, TV-284 · Lanes: backend-footprint/evidence, compose-ui/explore, file/entity-card, file/user-footprint-repository
-- **Run:** code · Why: pinned owner-scoped batch evidence and reuse of existing entity rows; preserve privacy and review evidence.
+- **Run:** secure-pinned · Needs: vision, render · Why: pinned owner-scoped batch evidence, private-source identity and denial tests; the new evidence sheet and receipt require actual visual and interaction review.
 - **Tier:** Med, because one sufficient reason per member, batch resolution and owner scoping are pinned.
 - **Source:** PI-08, NH-07, LW-17 · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#actual-evidence)
 - **Touch:** `FootprintResult`, `CountryReasonsService`, `UserFootprintRepository.describeSources`, `CountryReasonLines`, `explore/{WorldSetCard,EntityDetailPage}`.
 - **Spec:** Open an owner-scoped evidence sheet from a collected set member. Batch-resolve one sufficient reason per visible member with path/precision and a link to the existing flight, trip, visit or confirmed checklist. Completed sets show a paged receipt grouped by shared source; incomplete chains explicitly unavailable. Reuse this sheet downstream. No public receipt or exhaustive history fetch.
 - **Accept:** Same visit in two sets opens same source, two independent visits retain alternate credit after delete, TV-238 confirmation opens parent checklist. Cross-account IDs fail closed. Verify duplicate/tied evidence and return to same item after editing. No per-member SQL/network calls.
-- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke
+- **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`, Explore smoke; independent exact-head privacy/authorization review and actual compact/wide evidence-sheet, receipt, incomplete-evidence and return-after-edit captures using synthetic fixtures only (never real travel source IDs or personal data in public evidence).
 
 ### TV-335 - Find the last member of an almost-complete set
 **PLANNED** · Med · S · P1 · Depends: TV-327 · Lanes: backend-places/set-read, compose-ui/explore, file/world-set-card

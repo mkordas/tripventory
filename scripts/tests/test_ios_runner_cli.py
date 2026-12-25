@@ -142,6 +142,36 @@ class IosRunnerArgumentsTest(unittest.TestCase):
         self.assertIn("steps.ios-framework-cache.outputs.cache-hit != 'true'", job[prep:save])
         self.assertIn("steps.ios-framework-cache.outputs.cache-primary-key", job[save:tests])
 
+    def test_konan_cache_warming_is_bounded_and_only_after_successful_tests(self):
+        workflow = (SCRIPT.parents[1] / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        job = workflow.split("  verify-ios:\n", 1)[1].split("  build-web-e2e:\n", 1)[0]
+        restore = job.split("      - name: Restore Kotlin/Native toolchain and compiler caches\n", 1)[1].split("      - ", 1)[0]
+        self.assertIn("id: ios-konan-cache", restore)
+        self.assertIn("steps.ios-framework-verified.outputs.reuse != 'true'", restore)
+        self.assertIn("uses: actions/cache/restore@v5", restore)
+        self.assertIn("path: ~/.konan", restore)
+        self.assertIn("key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}", restore)
+        self.assertIn("${{ runner.os }}-konan-", restore)
+        xcuitest = job.split("      - name: Build framework, Xcode app, and run XCUITest\n", 1)[1].split("      - ", 1)[0]
+        self.assertIn("id: ios-xcuitest", xcuitest)
+        self.assertNotIn("continue-on-error", xcuitest)
+        save_name = "      - name: Save Kotlin/Native toolchain and compiler caches (optional)\n"
+        save = job.split(save_name, 1)[1].split("      - ", 1)[0]
+        for guard in ("success()", "steps.ios-framework-build.outcome == 'success'",
+                      "steps.ios-xcuitest.outcome == 'success'",
+                      "steps.ios-konan-cache.outputs.cache-hit != 'true'",
+                      "steps.ios-konan-cache.outputs.cache-primary-key != ''"):
+            self.assertIn(guard, save)
+        self.assertIn("continue-on-error: true", save)
+        self.assertIn("timeout-minutes: 4", save)
+        self.assertIn("uses: actions/cache/save@v5", save)
+        self.assertIn("path: ~/.konan", save)
+        self.assertIn("key: ${{ steps.ios-konan-cache.outputs.cache-primary-key }}", save)
+        self.assertLess(job.index("name: ios-xcresult"), job.index(save_name))
+        self.assertLess(job.index("name: ios-swiftpm-resolved"), job.index(save_name))
+        self.assertLess(job.index(save_name), job.index("name: Collect CoreSimulator logs"))
+        self.assertEqual(2, job.count("path: ~/.konan"))
+
     def test_default_still_checks_the_exact_xcode_version(self):
         result, calls = self.invoke()
         self.assertEqual(1, result.returncode, result.stderr)

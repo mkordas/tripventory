@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Quiet exact-HEAD CI status; opt-in narrowly scoped draft retry, not a merge verdict."""
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import runpy
+import signal
+import stat
 import subprocess
 import sys
 import time
@@ -14,6 +17,7 @@ from dataclasses import dataclass
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
+WAIT_LOCK_ROOT = Path("/tmp")  # same host for worktrees, sandbox and trusted /wait
 CI_PATH = ".github/workflows/ci.yml"
 CORE = {
     CI_PATH: "Tripventory CI",
@@ -313,9 +317,17 @@ def evaluate(pages, extra=(), fail_fast=True, pr=None, ready_since="", metadata=
 
 def gh(endpoint, paginate=False):
     flags = ["--paginate"] if paginate else []
-    output = subprocess.check_output(
-        ["gh", "api", *flags, endpoint], cwd=ROOT, text=True, timeout=30,
-        stderr=subprocess.PIPE)
+    command = ["gh", "api", *flags, endpoint]
+    # Only idempotent API reads go through this helper. A transient CLI timeout
+    # gets one quiet retry, never a retry of an HTTP error, invalid evidence
+    # or a write request (rerun/dispatch are separate code paths).
+    try:
+        output = subprocess.check_output(command, cwd=ROOT, text=True, timeout=30,
+                                         stderr=subprocess.PIPE)
+    except subprocess.TimeoutExpired:
+        time.sleep(2)
+        output = subprocess.check_output(command, cwd=ROOT, text=True, timeout=30,
+                                         stderr=subprocess.PIPE)
     if not paginate:
         return json.loads(output)
     # Older gh versions can paginate but do not support --slurp.
@@ -370,7 +382,7 @@ def show(code, lines, failed):
         print("\n".join(lines))
 
 
-def screenshot_publication(repo, number, expected, deadline):
+def screenshot_publication(repo, number, expected, deadline, required=()):
     """Read the trusted publication manifest, not pull_request workflow runs.
 
     The screenshot pipeline is pull_request_target/issue_comment/dispatch.
@@ -395,9 +407,13 @@ def screenshot_publication(repo, number, expected, deadline):
         if status == "ready":
             if result.returncode != 0 or data.get("previous") or not data.get("views"):
                 return "unavailable"
+        if required and status in {"ready", "incomplete", "none"}:
+            missing = sorted(set(required) - {v["id"] for v in data.get("views", [])})
+            if missing:
+                return "missing:" + ",".join(missing)
         if status in {"ready", "none", "incomplete", "failed", "pending", "stale", "legacy"}:
             return status
-    except (OSError, ValueError, TypeError, AttributeError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, subprocess.SubprocessError):
         pass
     return "unavailable"
 
@@ -410,6 +426,8 @@ def wait(repo, opts):
     proofs = {}
     expected = getattr(opts, "expect_head", None)
     visual = getattr(opts, "wait_screenshots", False)
+    required_views = getattr(opts, "require_view", [])
+    requested_views = False
     retried = None
     retry_note = []
     retry_candidates = {}
@@ -498,7 +516,33 @@ def wait(repo, opts):
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")
         if visual and code not in (4, 5):
-            publication = screenshot_publication(repo, opts.pr, expected, deadline)
+            publication = (screenshot_publication(repo, opts.pr, expected, deadline, required_views)
+                           if required_views else screenshot_publication(repo, opts.pr, expected, deadline))
+            if (required_views and getattr(opts, "recover_screenshots", False)
+                    and (publication in {"incomplete", "none"} or publication.startswith("missing:"))):
+                if not requested_views and time.monotonic() < deadline:
+                    current = get_pr(repo, opts.pr)
+                    if current.state != "open" or current.head != expected or current.evidence != pr.evidence:
+                        print(current.summary())
+                        show(4, ["PR changed before screenshot request; not refreshing."], [])
+                        return 4
+                    requested_views = True
+                    # The trusted controller checks the requested SHA before changing the selector.
+                    try:
+                        subprocess.run(["gh", "api", "--method", "POST", "--silent",
+                                         f"repos/{repo}/issues/{opts.pr}/comments", "-f",
+                                         "body=/screenshots --head " + expected + " " + ",".join(required_views)],
+                                       cwd=ROOT, timeout=30, check=True, stdout=subprocess.DEVNULL,
+                                       stderr=subprocess.DEVNULL)
+                    except (OSError, subprocess.SubprocessError):
+                        lines.append("Screenshot request unconfirmed; never replayed.")
+                        print(current.summary())
+                        show(3, lines, failed)
+                        return 3
+                if requested_views:
+                    lines.append("Requested exact named evidence once; waiting for publication.")
+                    publication = "pending"
+
             lines += [f"CI status before screenshot gate: {('PASS', 'FAIL', 'PENDING', 'EVIDENCE_UNAVAILABLE')[code]}",
                       f"SCREENSHOTS {publication} (publication only; inspect originals separately)"]
             if publication in {"awaiting", "pending", "stale", "legacy"}:
@@ -605,6 +649,33 @@ def head_sha(value):
     return value.lower()
 
 
+def exclusive_wait(repo, opts):
+    """One bounded exact-HEAD waiter per host; one-shot read-only snapshots remain independent."""
+    if opts.once or not opts.expect_head:
+        return wait(repo, opts)
+    directory = WAIT_LOCK_ROOT / f"tripventory-ci-waits-{os.getuid()}"
+    directory.mkdir(mode=0o700, exist_ok=True)
+    info = directory.lstat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+        raise ValueError("unsafe CI waiter lock directory")
+    key = hashlib.sha256(f"{repo.lower()}:{opts.pr}:{opts.expect_head}".encode()).hexdigest()
+    fd = os.open(directory / key, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
+            raise ValueError("unsafe CI waiter lock file")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            show(2, ["A bounded waiter already owns this PR/HEAD on this host. Rejoin it or wait for its terminal result."], [])
+            return 2
+        return wait(repo, opts)
+    finally:
+        # Keep the inode stable; the kernel releases the lock on exit,
+        # including a killed process. No stale PID files or lease expiry.
+        os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr", nargs="?", type=positive)
@@ -621,6 +692,10 @@ def main():
     parser.add_argument("--no-fail-fast", action="store_true")
     parser.add_argument("--wait-screenshots", action="store_true",
                         help="also await trusted exact-HEAD screenshot publication (V1–V3; no image downloads)")
+    parser.add_argument("--require-view", action="append", default=[], metavar="CHECKPOINT",
+                        help="required registered checkpoint (repeat for every applicable view)")
+    parser.add_argument("--recover-screenshots", action="store_true",
+                        help="once request the exact named selector when publication is incomplete or missing views")
     parser.add_argument("--require-workflow", action="append", default=[], metavar="NAME",
                         help="also require this path-scoped workflow by its displayed name")
     opts = parser.parse_args()
@@ -628,6 +703,12 @@ def main():
         parser.error("provide a PR number or --evaluate-json")
     if opts.wait_screenshots and (not opts.expect_head or not opts.pr or opts.once):
         parser.error("--wait-screenshots requires a live PR, --expect-head and a bounded wait (no --once)")
+    if opts.require_view and (not opts.wait_screenshots or len(opts.require_view) > 12
+                              or len(set(opts.require_view)) != len(opts.require_view)
+                              or any(not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v) for v in opts.require_view)):
+        parser.error("--require-view requires --wait-screenshots and up to 12 distinct checkpoint IDs")
+    if opts.recover_screenshots and not opts.require_view:
+        parser.error("--recover-screenshots requires explicit --require-view checkpoints")
     if opts.retry_query_budget and (opts.once or not opts.pr or not opts.expect_head):
         parser.error("--retry-query-budget requires a bounded exact-HEAD PR wait")
     if opts.evaluate_json and opts.expect_head:
@@ -646,12 +727,28 @@ def main():
             repo = re.sub(r"^.*github\.com[:/]", "", remote).removesuffix(".git")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
             raise ValueError("not a GitHub owner/repository")
-        return wait(repo, opts)
+        return exclusive_wait(repo, opts)
+    except (KeyboardInterrupt, WaitInterrupted):
+        show(3, ["CI wait interrupted; no terminal CI evidence was accepted."], [])
+        return 130
     except (OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
         show(3, [], [])
         print(f"CI status unavailable: {exc}", file=sys.stderr)
         return 3
 
 
+class WaitInterrupted(BaseException):
+    """CLI signal: unwind subprocess cleanup without KeyboardInterrupt's short grace wait."""
+
+
+def terminate_wait(signum, frame):
+    # subprocess.run kills and waits for its child on an ordinary unwind.
+    # Do not raise KeyboardInterrupt here: Popen.__exit__ treats it specially
+    # and may leave an unreaped process after its short grace wait.
+    raise WaitInterrupted
+
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGINT, terminate_wait)
+    signal.signal(signal.SIGTERM, terminate_wait)
     sys.exit(main())

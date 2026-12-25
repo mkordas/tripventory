@@ -28,6 +28,17 @@ run_case "coordinate evidence-only uses mandatory validators without Gradle defe
   $'python3 scripts/data-doctor.py --baseline scripts/data/quality-baseline.json\npython3 scripts/validate-coordinate-provenance.py\npython3 -m unittest discover -s scripts/tests -p test_data_doctor.py\npython3 -m unittest discover -s scripts/tests -p test_validate_coordinate_provenance.py\npython3 -m unittest discover -s scripts/tests -p test_import_gnis_coordinates.py\npython3 -m unittest discover -s scripts/tests -p test_import_tigerweb_park_coordinates.py' \
   'scripts/data/coordinate-provenance.json' --ci-only --digest-already-passed
 
+for country_path in \
+  backend/src/main/resources/catalogue/country-profile/phrases.tsv \
+  composeApp/src/commonMain/composeResources/font/cp_native_cjk_jp.otf \
+  composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryNativeFontCoverage.kt \
+  composeApp/src/commonMain/composeResources/files/legal/country_native_fonts_license.txt \
+  docs/legal/COUNTRY_NATIVE_FONTS.json \
+  scripts/country_profile/build_native_fonts.py; do
+  run_case "country native corpus gate: $country_path" \
+    "python3 scripts/country_profile/validate_country_profile_data.py" "$country_path" --ci-only --digest-already-passed
+done
+
 run_case "docs only" \
   "scripts/check-digest.sh" \
   $'docs/architecture/PRODUCT_PRINCIPLES.md\nAGENTS.md'
@@ -51,6 +62,31 @@ for path in scripts/check-flyway-versions.py scripts/tests/test_flyway_versions.
   run_case "Flyway digest already passed local: $path" "" "$path" --digest-already-passed
   run_case "Flyway digest already passed CI-only: $path" "" "$path" --ci-only --digest-already-passed
 done
+
+for helper in scripts/research-source.py scripts/tests/test_research_source.py scripts/preflight-push.sh scripts/tests/test_preflight_push.py scripts/test-claim-integration.sh scripts/next-workflow.sh; do
+  run_case "runner evidence helper local: $helper" "scripts/check-digest.sh" "$helper"
+  run_case "runner evidence helper CI-only: $helper" "scripts/check-digest.sh" "$helper" --ci-only
+  run_case "runner evidence helper after digest: $helper" "" "$helper" --ci-only --digest-already-passed
+done
+
+run_case "portable claim digest plus backend preserves local product checks" \
+  "scripts/check.sh backend" \
+  $'scripts/test-claim-integration.sh\nscripts/next-workflow.sh\nbackend/src/main/kotlin/Service.kt' --digest-already-passed
+
+run_case "portable claim digest plus backend defers only selected CI checks" \
+  "" $'scripts/test-claim-integration.sh\nscripts/next-workflow.sh\nbackend/src/main/kotlin/Service.kt' --ci-only --digest-already-passed
+
+# Exact comparator-only changes have their own Python tests, not phantom Gradle deferrals.
+for comparator in scripts/performance_compare.py scripts/tests/test_performance_compare.py; do
+  run_case "performance policy local: $comparator" "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" "$comparator"
+  run_case "performance policy CI-only: $comparator" "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" "$comparator" --ci-only --digest-already-passed
+done
+run_case "performance policy mixed with backend keeps local backend checks" \
+  $'python3 -m unittest discover -s scripts/tests -p \'test_performance*.py\'\nscripts/check.sh backend' \
+  $'scripts/performance_compare.py\nbackend/src/main/kotlin/Service.kt' --digest-already-passed
+run_case "performance policy mixed with backend defers only selected CI checks" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_performance*.py'" \
+  $'scripts/performance_compare.py\nbackend/src/main/kotlin/Service.kt' --ci-only --digest-already-passed
 
 run_case "Flyway digest plus migration preserves local backend checks" \
   "scripts/check.sh backend" \
@@ -170,6 +206,10 @@ else
   echo 'FAIL E2E checkpoint check did not validate the actual CI-only entry point'
   fail=1
 fi
+
+run_case "exact screenshot controller batch retains contract tests in CI only" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
+  $'docs/architecture/SCREENSHOT_REGISTRY.md\nscripts/pr-screenshots.py\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py' --ci-only --digest-already-passed
 
 run_case "screenshot contract test edit runs contract tests" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \

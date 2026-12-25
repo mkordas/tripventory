@@ -18,6 +18,8 @@ import io.tripventory.shared.auth.SessionTokenRules
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -176,7 +178,7 @@ class FirstPartySessionAuthTest {
             { nowMillis }
         )
         var expiredNotified = false
-        provider.setOnSessionExpired { expiredNotified = true }
+        provider.setOnSessionExpired { withContext(Dispatchers.Default) { delay(10); expiredNotified = true } }
 
         val restored = provider.restoreSession()
         assertEquals("sub-a", restored?.subject)

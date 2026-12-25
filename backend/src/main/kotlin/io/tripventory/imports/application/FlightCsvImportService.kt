@@ -84,15 +84,17 @@ class FlightCsvImportService(
 
     @Transactional
     fun commit(userId: UUID, batchId: UUID): CsvImportPreview {
-        applyCommit(userId, batchId)
-        return readPreview(userId, batchId)
+        val result = applyCommit(userId, batchId)
+        return readPreview(userId, batchId).copy(
+            newlyCommittedCount = result.accepted + result.pending,
+            newlyConfirmedActualCount = result.accepted,
+        )
     }
 
     /** Commits the reviewed batch without loading rows; backs the compact view (`TV-326`). */
     @Transactional
-    fun applyCommit(userId: UUID, batchId: UUID) {
+    fun applyCommit(userId: UUID, batchId: UUID): io.tripventory.shared.api.ConfirmedChangeDto =
         committer.applyCommitInternal(userId, batchId, captureResult = false)
-    }
 
     /** Commits and returns bounded attributable discoveries (`?view=result`, `TV-331`). */
     @Transactional
