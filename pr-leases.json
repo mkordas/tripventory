@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:status-1234-1268": {
+      "owner": "dot-F-1430-status-reconciliation",
+      "expectedHead": "36e0419207e318dafcd7f9f4a67fea94ff7c3e61",
+      "baseHead": "36e0419207e318dafcd7f9f4a67fea94ff7c3e61",
+      "leaseUntil": "2026-12-25T13:34:42.307Z"
+    }
+  }
 }
