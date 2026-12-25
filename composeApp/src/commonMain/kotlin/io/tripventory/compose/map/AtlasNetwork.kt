@@ -112,18 +112,18 @@ internal class AtlasNetwork(map: FlightRouteMap?, private val width: Float, priv
     }
 
     fun visibleHubs(zoom: Float, selected: String?): List<AtlasHub> {
-        val occupied = mutableMapOf<Int, AtlasHub>()
+        val occupied = mutableMapOf<Int, MutableList<AtlasHub>>()
         val step = (if (width / dp < 500) 7f else 5.5f) * dp / zoom
         val visible = mutableListOf<AtlasHub>()
         for (hub in hubs) {
             val k = (hub.point.y / step).toInt() * 65536 + (hub.point.x / step).toInt()
             var blocked = false
             for (dy in -1..1) for (dx in -1..1) {
-                val other = occupied[k + dx + dy * 65536] ?: continue
-                if ((other.point - hub.point).getDistanceSquared() < step * step) blocked = true
+                val others = occupied[k + dx + dy * 65536] ?: continue
+                if (others.any { (it.point - hub.point).getDistanceSquared() < step * step }) blocked = true
             }
             if (!blocked || hub.code == selected) {
-                occupied[k] = hub
+                occupied.getOrPut(k) { mutableListOf() }.add(hub)
                 visible.add(hub)
             }
         }
@@ -195,4 +195,12 @@ internal fun DrawScope.drawAtlasHubs(hubs: List<AtlasHub>, focus: Set<String>, s
         drawRect(Color(0xE0102034), bounds.topLeft, bounds.size)
         withTransform({ scale(1 / zoom, 1 / zoom, at) }) { drawText(label, topLeft = at) }
     }
+}
+
+/** Repeated taps at a shared anchor reveal each collected sight, including exact coordinate ties. */
+internal fun nextLandmark(candidates: List<Pair<CollectedLandmarkPin, Float>>, current: CollectedLandmarkPin?): CollectedLandmarkPin? {
+    val nearest = candidates.minByOrNull { it.second } ?: return null
+    val tied = candidates.filter { it.second == nearest.second }
+    val index = tied.indexOfFirst { it.first.geoEntityId == current?.geoEntityId }
+    return tied[(index + 1) % tied.size].first
 }

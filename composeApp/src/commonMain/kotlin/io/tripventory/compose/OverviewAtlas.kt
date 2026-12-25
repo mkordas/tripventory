@@ -131,12 +131,12 @@ internal fun AtlasHeader(stats: OverviewStatsDto?, controls: AtlasControls) {
 }
 
 @Composable
-internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: Int?,
+internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: Int?, committedThrough: Int?,
                        ready: Boolean, changeYear: (Int?) -> Unit, changeThrough: (Int?) -> Unit) {
     if (stops.years.isEmpty()) return
     val strings = LocalUiStrings.current
     val all = strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
-    val period = year?.toString() ?: through?.let { strings.text(UiTextWorld.ATLAS_THROUGH, it) } ?: all
+    val period = year?.toString() ?: committedThrough?.let { strings.text(UiTextWorld.ATLAS_THROUGH, it) } ?: all
     var open by remember { mutableStateOf(false) }
     val lifecycle = io.tripventory.compose.motion.rememberMotionAppLifecycle()
     val generation = lifecycle.current.pauseGeneration
@@ -161,7 +161,8 @@ internal fun AtlasTime(stops: EraStops, years: List<Int>, year: Int?, through: I
             Box(Modifier.widthIn(max = 144.dp)) {
                 TextButton(onClick = { playing = false; open = !open }, modifier = Modifier.testTag("atlas-period")) {
                     Text(period, Modifier.weight(1f, fill = false).testTag("overview-era-label"))
-                    Icon(Icons.Default.ArrowDropDown, strings.text(UiText.YEAR))
+                    if (through != committedThrough) Text("…")
+                    else Icon(Icons.Default.ArrowDropDown, strings.text(UiText.YEAR))
                 }
             }
             if (open) {
@@ -265,7 +266,7 @@ internal fun CorridorDetail(route: io.tripventory.shared.flight.FlightRoute, his
     Surface(modifier.testTag("flight-route-popup"), shape = MaterialTheme.shapes.medium) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f, fill = false).padding(start = 12.dp)) {
-                Text("${route.originIata} ↔ ${route.destinationIata}", style = MaterialTheme.typography.titleSmall)
+                Text("${route.originIata} – ${route.destinationIata}", style = MaterialTheme.typography.titleSmall)
                 Text(strings.text(UiTextAviation.FM_POPUP_DETAIL, strings.text(status), route.flightCount),
                     style = MaterialTheme.typography.labelSmall)
             }
@@ -277,7 +278,7 @@ internal fun CorridorDetail(route: io.tripventory.shared.flight.FlightRoute, his
     }
     if (expanded) AlertDialog(
         onDismissRequest = { expanded = false },
-        title = { Text("${route.originIata} ↔ ${route.destinationIata}") },
+        title = { Text("${route.originIata} – ${route.destinationIata}") },
         text = {
             androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 400.dp)) {
                 items(matches.size) { i ->
@@ -287,7 +288,7 @@ internal fun CorridorDetail(route: io.tripventory.shared.flight.FlightRoute, his
                         expanded = false
                         history.open(flight.id)
                     }) {
-                        Text(listOfNotNull(flight.flightNumber, "${flight.fromIata()} → ${flight.toIata()}",
+                        Text(listOfNotNull(flight.flightNumber, "${flight.fromIata()} – ${flight.toIata()}",
                             flight.year()?.toString()).filter { it.isNotBlank() }.joinToString("  ·  "))
                     }
                 }

@@ -131,6 +131,7 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
                         Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
                         androidx.compose.material3.LinearProgressIndicator(
                             progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
+                            drawStopIndicator = {},
                             modifier = Modifier.fillMaxWidth()
                         )
                         if (lifetimeOutsidePeriod) {

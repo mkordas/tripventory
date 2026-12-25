@@ -308,7 +308,7 @@ internal fun OverviewTravelCard(
             )
         }
         val timeline: @Composable () -> Unit = {
-            AtlasTime(eraStops, years, year, requestedThrough, current != null && requestedThrough == through,
+            AtlasTime(eraStops, years, year, requestedThrough, through, current != null && requestedThrough == through,
                 changeYear = { selectedId = null; onYearSelected(it) },
                 changeThrough = { selectedId = null; requestedThrough = it })
         }

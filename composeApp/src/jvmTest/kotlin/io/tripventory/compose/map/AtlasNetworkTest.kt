@@ -7,7 +7,11 @@ import io.tripventory.shared.flight.FlightRouteMapBuilder
 import kotlin.random.Random
 import kotlin.test.*
 
+@OptIn(androidx.compose.ui.InternalComposeUiApi::class)
 class AtlasNetworkTest {
+    @BeforeTest fun graphics() = androidx.compose.ui.platform.registerSkikoComposeImplementation()
+    @AfterTest fun clear() = androidx.compose.ui.platform.clearSkikoComposeImplementation()
+
     @Test
     fun isolatedLinesKeepContrastAndFrequencyIsBounded() {
         val pacific = corridorInk(1200, 1, 1, 1f)
@@ -98,7 +102,12 @@ class AtlasNetworkTest {
         val network = AtlasNetwork(map, 350f, 177f, 1f)
         assertEquals(3, network.hubs.size)
         assertEquals(2, network.visibleHubs(1f, null).size)
-        assertEquals(1, pins.map { it.latitude to it.longitude }.distinct().size)
-        assertEquals(3, pins.distinctBy { it.geoEntityId }.size)
+        val candidates = pins.map { it to 0f }
+        var selected: CollectedLandmarkPin? = null
+        for (pin in pins + pins.first()) {
+            selected = nextLandmark(candidates, selected)
+            assertEquals(pin, selected)
+        }
+        assertNull(nextLandmark(emptyList(), selected))
     }
 }

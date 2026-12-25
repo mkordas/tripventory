@@ -288,7 +288,7 @@ internal fun CountryMapPicker(
                         }
                         .pointerInput(
                             countries, mapRings, includeUkConstituents, isoExpandedGroups, includeDisputedOverlays,
-                            flightRoutes, landmarkPoints, landmarkGlyphs, zoom, panX, panY, hidden, network, sights
+                            flightRoutes, landmarkPoints, landmarkGlyphs, zoom, panX, panY, hidden, network, sights, pad
                         ) {
                             detectTapGestures(onDoubleTap = { transform(it, Offset.Zero, 2f) }) { tap ->
                                 val cx = widthPx * 0.5f
@@ -300,7 +300,7 @@ internal fun CountryMapPicker(
                                 val hitRadius = (if (overview) 4.dp else 10.dp).toPx() / zoom
                                 val hitRadiusSq = hitRadius * hitRadius
                                 // A tap on a landmark names it and does not pick a country underneath.
-                                val landmark = if (sights) landmarkPoints.asSequence()
+                                val landmark = if (sights) nextLandmark(landmarkPoints.asSequence()
                                     .map { (pin, p) ->
                                         val dx = mapX - p.first * widthPx
                                         val dy = mapY - p.second * heightPx
@@ -308,7 +308,7 @@ internal fun CountryMapPicker(
                                         pin to (dx * dx + dy * dy).takeIf { it <= hit * hit }
                                     }
                                     .mapNotNull { (pin, distance) -> distance?.let { pin to it } }
-                                    .minByOrNull { it.second }?.first else null
+                                    .toList(), tappedLandmark) else null
                                 val point = Offset(mapX, mapY)
                                 val hub = if (airports && landmark == null) hubs.minByOrNull {
                                     (it.point - point).getDistanceSquared()
