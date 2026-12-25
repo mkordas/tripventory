@@ -82,6 +82,14 @@ internal fun FunnelConsentSettingsCard(
                         .testTag("privacy-telemetry-switch"),
                 )
             }
+            if (!capability.enabled) {
+                Text(
+                    text = strings.text(UiTextTelemetry.INACTIVE_NOTE),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("privacy-telemetry-inactive-note"),
+                )
+            }
             Text(
                 text = strings.text(UiTextTelemetry.DESCRIPTION),
                 style = MaterialTheme.typography.bodySmall,
@@ -91,6 +99,13 @@ internal fun FunnelConsentSettingsCard(
                 text = strings.text(UiTextTelemetry.DETAILS_LIMITS),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("privacy-telemetry-retention"),
+            )
+            Text(
+                text = strings.text(UiTextTelemetry.DETAILS_TRANSPORT_CONTROL),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("privacy-telemetry-transport-control"),
             )
             if (consentState.storageUnavailable) {
                 Text(
@@ -102,14 +117,6 @@ internal fun FunnelConsentSettingsCard(
                 OutlinedButton(onClick = { onToggle(false) }, modifier = Modifier.testTag("privacy-telemetry-retry-off")) {
                     Text(strings.text(UiText.STATE_RETRY))
                 }
-            }
-            if (!capability.enabled) {
-                Text(
-                    text = strings.text(UiTextTelemetry.INACTIVE_NOTE),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("privacy-telemetry-inactive-note"),
-                )
             }
         }
     }
@@ -149,6 +156,11 @@ internal fun FunnelOnboardingConsentCard(
             )
             Text(
                 text = strings.text(UiTextTelemetry.DETAILS_LIMITS),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = strings.text(UiTextTelemetry.DETAILS_TRANSPORT_CONTROL),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

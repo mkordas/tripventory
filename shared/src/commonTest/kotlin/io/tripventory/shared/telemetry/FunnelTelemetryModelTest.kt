@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
@@ -406,10 +407,10 @@ class FunnelTelemetryModelTest {
         controller.optIn()
         assertTrue(controller.dispatch(FunnelEvent.FEATURE_OPENED_EXPLORE))
         // A worker-side fence is the only mutable state operation before the UI reset.
-        withContext(Dispatchers.Default) { controller.fenceAccountBoundary() }
+        val boundary = withContext(Dispatchers.Default) { controller.fenceAccountBoundary() }
         assertFalse(controller.isSendingActive)
         assertFalse(controller.dispatch(FunnelEvent.FEATURE_OPENED_FLIGHTS))
-        controller.resetForAccountBoundary()
+        controller.completeAccountBoundary(boundary)
         sendScheduler.advanceUntilIdle()
         assertTrue(sent.isEmpty())
         controller.optIn()
@@ -417,6 +418,65 @@ class FunnelTelemetryModelTest {
         sendScheduler.advanceUntilIdle()
         assertEquals(listOf(FunnelEvent.FEATURE_OPENED_SETS), sent)
         sendScope.cancel()
+    }
+
+    @Test
+    fun `account cleanup and signout stay fenced through suspension overlapping expiry and failure`() = runTest {
+        val sent = mutableListOf<FunnelEvent>()
+        val store = InMemoryFunnelConsentStore()
+        val controller = FunnelTelemetryController(
+            capability = FunnelCapability(enabled = true), consentStore = store,
+            transport = { sent += it; FunnelSendOutcome.ACCEPTED }, scope = this,
+        )
+        controller.optIn()
+        val cleanupStarted = CompletableDeferred<Unit>()
+        val allowCleanup = CompletableDeferred<Unit>()
+        val signOutStarted = CompletableDeferred<Unit>()
+        val allowSignOut = CompletableDeferred<Unit>()
+        val boundary = controller.beginAccountBoundary()
+        val signOut = launch {
+            runCatching {
+                controller.withAccountBoundary(boundary) {
+                    cleanupStarted.complete(Unit)
+                    allowCleanup.await()
+                    signOutStarted.complete(Unit)
+                    allowSignOut.await()
+                    error("synthetic sign-out failure")
+                }
+            }
+        }
+
+        suspend fun assertFenced() {
+            controller.optIn()
+            assertFalse(controller.isSendingActive)
+            assertFalse(controller.consentState.value.isOptedIn)
+            assertFalse(store.load().isOptedIn)
+            assertFalse(controller.dispatch(FunnelEvent.FEATURE_OPENED_FLIGHTS))
+        }
+
+        cleanupStarted.await()
+        assertFenced()
+        val expiryBoundary = withContext(Dispatchers.Default) { controller.fenceAccountBoundary() }
+        controller.completeAccountBoundary(expiryBoundary)
+        assertFenced() // Finishing expiry cannot release the still-running sign-out.
+        allowCleanup.complete(Unit)
+        signOutStarted.await()
+        controller.resetForAccountBoundary() // Synchronous namespace change cannot release sign-out either.
+        assertFenced()
+        val laterExpiry = withContext(Dispatchers.Default) { controller.fenceAccountBoundary() }
+        allowSignOut.complete(Unit)
+        signOut.join()
+        assertFenced() // Older sign-out completion cannot release a newer expiry.
+        controller.completeAccountBoundary(boundary) // Stale duplicate completion is a no-op.
+        assertFenced()
+        controller.completeAccountBoundary(laterExpiry)
+        assertFalse(controller.isSendingActive)
+        assertFalse(store.load().isOptedIn)
+        assertTrue(sent.isEmpty())
+        controller.optIn()
+        assertTrue(controller.dispatch(FunnelEvent.FEATURE_OPENED_SETS))
+        advanceUntilIdle()
+        assertEquals(listOf(FunnelEvent.FEATURE_OPENED_SETS), sent)
     }
 
     @Test

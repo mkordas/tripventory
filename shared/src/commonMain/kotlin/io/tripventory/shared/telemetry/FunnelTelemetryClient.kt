@@ -66,8 +66,11 @@ class FunnelTelemetryController(
     )
     val consentState: StateFlow<FunnelConsentState> = _consentState.asStateFlow()
 
-    // The only worker-thread operation: immediately close the send gate before UI account cleanup.
-    private val accountBoundaryPending = MutableStateFlow(false)
+    // The only worker-thread mutation: acquire an independent fence before UI cleanup.
+    // Overlapping expiry/sign-out/erasure must not reopen dispatch when just one finishes.
+    private data class AccountBoundaryState(val nextToken: Long = 1L, val pending: Set<Long> = emptySet())
+    private val accountBoundaries = MutableStateFlow(AccountBoundaryState())
+    private val accountBoundaryPending: Boolean get() = accountBoundaries.value.pending.isNotEmpty()
 
     private var epoch: Long = 0L
     private var disabledForRun: Boolean = false
@@ -93,11 +96,11 @@ class FunnelTelemetryController(
     )
 
     val isSendingActive: Boolean
-        get() = !accountBoundaryPending.value && capability.enabled && isEligibleEnvironment && !disabledForRun && _consentState.value.isOptedIn
+        get() = !accountBoundaryPending && capability.enabled && isEligibleEnvironment && !disabledForRun && _consentState.value.isOptedIn
 
     /** Explicit opt-in from Settings or onboarding choice. Never backfills earlier events. */
     fun optIn() {
-        if (accountBoundaryPending.value) return
+        if (accountBoundaryPending) return
         val next = FunnelConsentState(FUNNEL_CONSENT_SCHEMA_VERSION, FunnelConsentChoice.OPTED_IN)
         if (runCatching { consentStore.save(next) }.isSuccess) {
             _consentState.value = next
@@ -137,11 +140,42 @@ class FunnelTelemetryController(
      * Resets local consent choice and ephemeral state on sign-out, account erasure, or account switch so the next
      * account requires its own explicit choice and never inherits consent.
      */
-    fun fenceAccountBoundary() {
-        accountBoundaryPending.value = true
+    fun fenceAccountBoundary(): Long {
+        while (true) {
+            val current = accountBoundaries.value
+            val token = current.nextToken
+            val next = AccountBoundaryState(token + 1L, current.pending + token)
+            if (accountBoundaries.compareAndSet(current, next)) return token
+        }
     }
 
+    /** UI dispatcher only; close consent immediately and keep the fence through suspended cleanup. */
+    fun beginAccountBoundary(): Long = fenceAccountBoundary().also { clearAccountConsent() }
+
+    /** UI dispatcher only; idempotent and cannot release an independently acquired fence. */
+    fun completeAccountBoundary(token: Long) {
+        if (token !in accountBoundaries.value.pending) return
+        clearAccountConsent()
+        while (true) {
+            val current = accountBoundaries.value
+            if (token !in current.pending) return
+            if (accountBoundaries.compareAndSet(current, current.copy(pending = current.pending - token))) return
+        }
+    }
+
+    /** Use for a suspended sign-out or erasure; a caller may acquire the fence before launching the job. */
+    suspend fun <T> withAccountBoundary(token: Long = beginAccountBoundary(), action: suspend () -> T): T =
+        try {
+            action()
+        } finally {
+            completeAccountBoundary(token)
+        }
+
     fun resetForAccountBoundary() {
+        completeAccountBoundary(beginAccountBoundary())
+    }
+
+    private fun clearAccountConsent() {
         _consentState.value = FunnelConsentState.DEFAULT_OFF
         cancelInFlightAndBumpEpoch()
         clearEphemeralGuards()
@@ -153,7 +187,6 @@ class FunnelTelemetryController(
             }
             _consentState.value = FunnelConsentState.DEFAULT_OFF.copy(storageUnavailable = true)
         }
-        accountBoundaryPending.value = false
     }
 
     /** First actual source chooser presentation during a first-run flow (never a returning-user atlas visit). */

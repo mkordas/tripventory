@@ -272,13 +272,14 @@ fun App(
     DisposableEffect(motionExportController) { onDispose { motionExportController.close() } }
     LaunchedEffect(cleanupGuard) { // An earlier cleanup failed, or the app was closed during it.
         val account = cleanupGuard.erasedAccount()?.takeIf { accountCleanupWarning } ?: return@LaunchedEffect
-        funnelTelemetry.resetForAccountBoundary()
-        runCatching {
-            cleanUpErasedAccount(
-                account,
-                { reportAccountCleanup(account, it) },
-                eraseMotion = { motionExportController.eraseAccount(account) },
-            ) { googleAuthProvider?.signOut() }
+        funnelTelemetry.withAccountBoundary {
+            runCatching {
+                cleanUpErasedAccount(
+                    account,
+                    { reportAccountCleanup(account, it) },
+                    eraseMotion = { motionExportController.eraseAccount(account) },
+                ) { googleAuthProvider?.signOut() }
+            }
         }
     }
 
@@ -288,14 +289,17 @@ fun App(
         googleAuthProvider?.setOnSessionExpired {
             // Catalogue refresh can expire the session from a worker dispatcher. Stop dispatch
             // immediately, then await the serialized account reset on the UI dispatcher.
-            funnelTelemetry.fenceAccountBoundary()
+            val boundary = funnelTelemetry.fenceAccountBoundary()
             withContext(dispatcher + NonCancellable) {
-                if (active && scope.coroutineContext[Job]?.isActive == true) {
-                    funnelTelemetry.resetForAccountBoundary()
-                    if (googleAuthProvider?.currentAccountOrNull() == null) {
-                        googleAccount = null
-                        googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+                try {
+                    if (active && scope.coroutineContext[Job]?.isActive == true) {
+                        if (googleAuthProvider?.currentAccountOrNull() == null) {
+                            googleAccount = null
+                            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+                        }
                     }
+                } finally {
+                    funnelTelemetry.completeAccountBoundary(boundary)
                 }
             }
         }

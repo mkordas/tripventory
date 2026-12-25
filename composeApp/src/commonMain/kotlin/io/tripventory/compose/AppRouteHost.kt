@@ -315,11 +315,12 @@ internal fun AppRouteHost(
                     googleAccount = googleAccount,
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
-                            funnelTelemetry.resetForAccountBoundary()
-                            try {
-                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                            } finally {
-                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                            funnelTelemetry.withAccountBoundary {
+                                try {
+                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                } finally {
+                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                }
                             }
                         }
                     } else null,
@@ -340,23 +341,24 @@ internal fun AppRouteHost(
                     },
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
-                        funnelTelemetry.resetForAccountBoundary()
-                        // Remote erasure has succeeded. Attempt each local cleanup even
-                        // if another fails; never leave the old authenticated session active.
-                        io.tripventory.compose.settings.cleanUpErasedAccount(
-                            accountNamespace, onAccountCleanup, readCache, offlineOutbox,
-                            eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
-                        ) {
-                            navigate(AppRoute.Overview)
-                            if (googleAuthProvider != null) {
-                                try {
-                                    googleAuthProvider.signOut()
-                                } finally {
-                                    googleAccount = null
+                        funnelTelemetry.withAccountBoundary {
+                            // Remote erasure has succeeded. Attempt each local cleanup even
+                            // if another fails; never leave the old authenticated session active.
+                            io.tripventory.compose.settings.cleanUpErasedAccount(
+                                accountNamespace, onAccountCleanup, readCache, offlineOutbox,
+                                eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
+                            ) {
+                                navigate(AppRoute.Overview)
+                                if (googleAuthProvider != null) {
+                                    try {
+                                        googleAuthProvider.signOut()
+                                    } finally {
+                                        googleAccount = null
+                                    }
                                 }
                             }
+                            if (googleAuthProvider == null) controller.start()
                         }
-                        if (googleAuthProvider == null) controller.start()
                     },
                     funnelConsentState = funnelConsentState,
                     funnelCapability = funnelTelemetry.capability,
@@ -495,12 +497,14 @@ internal fun AppRouteHost(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
-                                        funnelTelemetry.resetForAccountBoundary()
+                                        val boundary = funnelTelemetry.beginAccountBoundary()
                                         scope.launch {
-                                            try {
-                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                            } finally {
-                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                            funnelTelemetry.withAccountBoundary(boundary) {
+                                                try {
+                                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                                } finally {
+                                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
+                                                }
                                             }
                                         }
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }

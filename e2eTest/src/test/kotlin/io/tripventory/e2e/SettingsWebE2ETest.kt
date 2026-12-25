@@ -181,16 +181,33 @@ class SettingsWebE2ETest : WebE2ESupport() {
         val card = page.locator("#privacy-telemetry-card")
         val status = page.locator("#privacy-telemetry-status")
         val note = page.locator("#privacy-telemetry-inactive-note")
+        val toggle = page.locator("#privacy-telemetry-switch")
+        val retention = page.locator("#privacy-telemetry-retention")
+        val controls = page.locator("#privacy-telemetry-transport-control")
         card.scrollComposeIntoView(bottomInset = 12.0, minimumStableMillis = 400L)
         assertThat(note).containsText("no events are sent")
         assertThat(status).containsText("Off (default)")
+        assertThat(retention).containsText("35 days")
+        assertThat(retention).containsText("13 months")
+        assertThat(retention).containsText("Low counts are withheld")
+        assertThat(controls).containsText("connection metadata")
+        assertThat(controls).containsText("accepted counts cannot be recalled")
+        assertThat(controls).containsText("Sharing turns off when the app restarts")
         val pane = page.locator("#settings-detail-pane")
         page.waitForCondition {
             val viewport = requireNotNull(page.viewportSize())
             val bounds = pane.boundingBox() ?: return@waitForCondition false
             val top = maxOf(0.0, bounds.y)
             val bottom = minOf(viewport.height - 12.0, bounds.y + bounds.height)
-            listOf(card, status, note).all { locator ->
+            val toggleBox = toggle.boundingBox() ?: return@waitForCondition false
+            val noteBox = note.boundingBox() ?: return@waitForCondition false
+            val retentionBox = retention.boundingBox() ?: return@waitForCondition false
+            val controlsBox = controls.boundingBox() ?: return@waitForCondition false
+            if (noteBox.y < toggleBox.y + toggleBox.height ||
+                noteBox.y + noteBox.height > retentionBox.y ||
+                retentionBox.y + retentionBox.height > controlsBox.y
+            ) return@waitForCondition false
+            listOf(card, toggle, status, note, retention, controls).all { locator ->
                 val box = locator.boundingBox() ?: return@all false
                 box.width > 0 && box.height > 0 && box.y >= top && box.y + box.height <= bottom
             }
