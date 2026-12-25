@@ -25,6 +25,23 @@ Your existing `tripventory` shell function can still call `~/.local/bin/tripvent
 
 `/ci` loads its helpers from the same commit as the runner. If the normal fetch for `/next` or `/check` brings down a different runner, the current invocation stops before selecting or claiming a task. Run the same command once more to use the new runner; unrelated changes on main don't require another invocation.
 
+## On-demand owner demo
+
+After installing the bootstrap above, refresh the local runner with `git -C "$HOME/GitHub/tripventory" fetch origin main`. Use the existing `tripventory` function or substitute `~/.local/bin/tripventory-next` for it.
+
+```sh
+tripventory /next demo
+tripventory status
+tripventory update
+tripventory stop
+```
+
+`/next demo` and `/demo` default to start and accept the same actions. At the interactive prompt type `/next demo resume` to skip Actions and reuse the installed build. `/resume med <worktree>` still resumes development. No demo command runs a model, claims a ticket or starts Gradle. Normal tiers never deploy.
+
+From a trusted checkout, `scripts/run-local-demo.sh --codespace [action]` uses the same pinned owner launcher. Without this first flag the script still runs the local synthetic demo. The Codespace runs a CI build from main regardless of the checked-out branch. Use a prepared owner Codespace and keep exports, backups and keys outside Git. Only use `public --full` if anyone may read, edit and delete the separate copy and spend API quota. This preference persists on that Mac until `unshare`. The 30-minute app inactivity monitor needs an awake, connected Mac. See [owner setup and recovery](../../scripts/codespaces-owner/README.md).
+
+## Development routing
+
 Routing defaults and claim policy live in the repo. OpenCode Go profile/credentials and ChatGPT sign-in stay in your local Codex setup, and `TRIPVENTORY_CODEX_BIN` and `TRIPVENTORY_JAVA_HOME` may point to alternate local installs. Do not copy a home config or API key into the repo.
 
 - `tripventory /next low|med|high`: fetch main, create a local linked worktree, select exactly one ticket and save its bounded packet and model/effort. Before starting a model, the launcher probes the actual Codex sandbox with the configured permissions, then performs the existing canonical claim under its local claim lock. It starts the model only after the claim and draft are verified. No eligible ticket, failure, or collision starts a replacement. The agent validates scope before editing, reports blockers on the existing draft and never claims again. One session lock prevents concurrent local sessions on the same worktree. Push explicitly to the existing draft branch without setting upstream.

@@ -1550,6 +1550,39 @@ class LocalBootstrapTest(unittest.TestCase):
             text=True, capture_output=True, timeout=5,
         )
 
+    def test_owner_demo_uses_pinned_blob_for_cli_prompt_and_local_wrapper(self):
+        shutil.copyfile(LAUNCHER, self.runner)
+        owner = self.runner.parent / "codespaces-owner" / "tripventory.py"
+        owner.parent.mkdir()
+        owner.write_text("import sys\nassert sys.flags.isolated\nprint(repr(sys.argv[1:]))\n")
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Pin owner demo")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        owner.write_text("raise SystemExit(98)\n")
+        for args, forwarded in [
+            (("/next", "demo"), ["start"]),
+            (("/demo", "update", "--byair", "my file.json"), ["update", "--byair", "my file.json"]),
+            (("status",), ["status"]),
+            (("/next", "demo", "public", "--full"), ["public", "--full"]),
+        ]:
+            result = self.launch(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), repr(forwarded))
+        for args in [("/demo", "_remote"), ("/next", "demo", "--fresh"), ("/next", "typo")]:
+            self.assertEqual(self.launch(*args).returncode, 2)
+        env = {**isolated_tripventory_env(), "HOME": str(self.home)}
+        prompt = subprocess.run(["sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh"))],
+                                env=env, input="/next demo stop\n", capture_output=True, text=True, timeout=5)
+        self.assertEqual(prompt.returncode, 0, prompt.stderr)
+        self.assertIn("['stop']", prompt.stdout)
+        wrapper = ["bash", str(LAUNCHER.with_name("run-local-demo.sh"))]
+        for args, expected in [(["--codespace"], ["start"]), (["--codespace", "resume"], ["resume"])]:
+            result = subprocess.run(wrapper + args, env=env, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), repr(expected))
+        self.assertFalse((self.home / ".local" / "demo").exists())
+
     def test_runs_cached_trusted_ref_without_fetch_and_preserves_args(self):
         # The origin is a real URL but the fixture commit exists only locally.
         result = self.launch("/resume", "med", "my worktree; not shell", GIT_DIR=str(self.home / "absent"))

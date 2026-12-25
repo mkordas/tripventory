@@ -14,7 +14,7 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
+  print -r -- 'Tripventory: /next demo [start|update|resume|status|stop|backup|rollback|public|unshare|logs|diagnose|repair] | /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
 valid_tier() { [[ "$1" == low || "$1" == med || "$1" == high ]]; }
@@ -31,6 +31,12 @@ if (( ! $# )); then
   args=( ${=request} )
   set -- "${args[@]}"
 fi
+# Owner preview is explicit. Never treat a typo in a tier as a deployment.
+case "${1-}:${2-}" in
+  /next:demo) shift 2; set -- /demo "$@" ;;
+  start:*|update:*|stop:*|resume:*|status:*|backup:*|rollback:*|public:*|unshare:*|logs:*|diagnose:*|repair:*)
+    set -- /demo "$@" ;;
+esac
 cmd="${1-}"
 tier="${2-}"
 unset ticket fresh_claim
@@ -39,6 +45,15 @@ idle_revision=""
 locked_ticket=""
 sync_pending=0
 case "$cmd:$#" in
+  /demo:*)
+    tier=''
+    shift
+    (( $# )) || set -- start
+    case "$1" in
+      start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair|-h|--help) ;;
+      *) usage; exit 2 ;;
+    esac
+    ;;
   /quit:1) exit 0 ;;
   /check:1) ;;
   /ci:3|/wait:3)
@@ -84,7 +99,7 @@ file_mode() {
   else /usr/bin/stat -c %a -- "$1"; fi
 }
 policy_marker="$base/local-model-policy"
-if [[ "$cmd" != (/ci|/wait) && ( -e "$policy_marker" || -L "$policy_marker" ) ]]; then
+if [[ "$cmd" != (/ci|/wait|/demo) && ( -e "$policy_marker" || -L "$policy_marker" ) ]]; then
   [[ -f "$policy_marker" && -O "$policy_marker" && ! -L "$policy_marker" &&
      "$(file_mode "$policy_marker")" == 600 && "$(<"$policy_marker")" == astra ]] ||
     die 'Nieprawidłowy local-model-policy. Wymagany własny zwykły plik 600, treść astra.'
@@ -96,7 +111,7 @@ api_marker="$base/gemini-api.enabled"
 google_provider=google-ai-plan
 google_label='Google AI Ultra'
 google_auth_label='Google AI Ultra plan'
-if [[ "$cmd" != (/ci|/wait) && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
+if [[ "$cmd" != (/ci|/wait|/demo) && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
   [[ -f "$api_marker" && -O "$api_marker" && ! -L "$api_marker" &&
      "$(file_mode "$api_marker")" == 600 && "$(<"$api_marker")" == google ]] ||
     die 'Nieprawidłowy gemini-api.enabled. Wymagany własny zwykły plik 600, treść google; nie zmieniam dostawcy.'
@@ -171,7 +186,7 @@ check_native_exa() {
   effective_servers="$(native_exa_registry "${native_exa_args[@]}")" || return 1
   [[ -z "$effective_servers" ]]
 }
-if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low && "$cmd" != (/ci|/wait) &&
+if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low && "$cmd" != (/ci|/wait|/demo) &&
       ( -e "$native_exa_marker" || -L "$native_exa_marker" ) ]]; then
   [[ -f "$native_exa_marker" && -O "$native_exa_marker" && ! -L "$native_exa_marker" &&
      "$(file_mode "$native_exa_marker")" == 600 && "$(<"$native_exa_marker")" == exa-oauth ]] ||
@@ -332,6 +347,22 @@ repo_local_git() {
   /usr/bin/env -i HOME="$HOME" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1 /usr/bin/git -C "$repo" "$@"
 }
+if [[ "$cmd" == /demo ]]; then
+  revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  # Keep a versioned copy for the detached idle watcher after the shell exits.
+  cache="$base/owner-launchers"
+  mkdir -p "$cache"
+  [[ -O "$cache" && ! -L "$cache" ]] || die 'nieprawidłowy katalog launchera.'
+  tmp="$(mktemp "$cache/.launcher.XXXXXXXX")"
+  trap 'rm -f -- "$tmp"' EXIT
+  repo_local_git cat-file blob "${revision}:scripts/codespaces-owner/tripventory.py" > "$tmp" ||
+    die 'brak launchera demo w origin/main. Odśwież zaufany klon.'
+  target="$cache/$revision.py"
+  [[ ! -d "$target" ]] || die 'nieprawidłowa ścieżka launchera.'
+  mv -f -- "$tmp" "$target"
+  trap - EXIT
+  exec python3 -I "$target" "$@"
+fi
 # Read the verified scripts from the locally fetched main, never from a dirty checkout.
 if [[ "$cmd" == (/ci|/wait) ]]; then
   (

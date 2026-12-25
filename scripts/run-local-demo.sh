@@ -2,6 +2,8 @@
 # One command to try the Tripventory web app with a large synthetic travel history, already signed in.
 #
 #   scripts/run-local-demo.sh            build (when inputs changed), start everything, and auto-reload on branch/code changes
+#   scripts/run-local-demo.sh --codespace [action]  use the trusted Mac launcher for the existing owner Codespace
+#       Defaults to start. Try --codespace --help for remote commands. Never mix with local build options.
 #   scripts/run-local-demo.sh --no-watch disable automatic rebuild & browser live-reload when files or branches change
 #   scripts/run-local-demo.sh --fresh    throw the demo database away and start from scratch
 #   scripts/run-local-demo.sh --rebuild  force Gradle to run even when build inputs appear unchanged
@@ -27,6 +29,12 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Dispatch before local cleanup, PostgreSQL, tool installation or Gradle.
+if [[ "${1:-}" == --codespace ]]; then
+  shift
+  exec /bin/sh "$ROOT_DIR/scripts/tripventory-bootstrap.sh" /demo "$@"
+fi
 
 FRESH=false
 CLEAN=false
