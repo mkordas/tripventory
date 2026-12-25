@@ -1,8 +1,8 @@
 {
   "pr": 928,
-  "head": "04c8d928327cd7cdb06e7637851c3f55f911d21b",
-  "revision": "04c8d928327cd7cdb06e7637851c3f55f911d21b",
-  "spec": "country-profile-isl-phone, country-profile-isl-wide, country-profile-jpn-phone, country-profile-landing-phone, country-profile-bgd-entry-phone, country-profile-settings-phone, country-profile-currency-phone, country-profile-emergency-phone, country-profile-settings-saved-phone, country-profile-bgd-detail-phone, country-profile-offline-currency-phone",
+  "head": "861eb1c6c875018d4927b6867bfaf486f511d2ba",
+  "revision": "861eb1c6c875018d4927b6867bfaf486f511d2ba",
+  "spec": "country-profile-isl-phone, country-profile-isl-wide, country-profile-jpn-phone, country-profile-landing-phone, country-profile-bgd-entry-phone, country-profile-settings-phone, country-profile-currency-phone, country-profile-emergency-phone, country-profile-settings-saved-phone, country-profile-bgd-detail-phone, country-profile-offline-currency-phone, country-profile-jpn-native-phrase-phone",
   "views": [
     "country-profile-isl-phone",
     "country-profile-isl-wide",
@@ -14,13 +14,15 @@
     "country-profile-emergency-phone",
     "country-profile-settings-saved-phone",
     "country-profile-bgd-detail-phone",
-    "country-profile-offline-currency-phone"
+    "country-profile-offline-currency-phone",
+    "country-profile-jpn-native-phrase-phone"
   ],
   "unmapped": [],
   "viewports": {
     "country-profile-isl-phone": "mobile",
     "country-profile-isl-wide": "desktop",
     "country-profile-jpn-phone": "mobile",
+    "country-profile-jpn-native-phrase-phone": "mobile",
     "country-profile-landing-phone": "mobile",
     "country-profile-bgd-entry-phone": "mobile",
     "country-profile-settings-phone": "mobile",
@@ -30,5 +32,5 @@
     "country-profile-bgd-detail-phone": "mobile",
     "country-profile-offline-currency-phone": "mobile"
   },
-  "key": "0f1973fe0277ed55"
+  "key": "6e56d4b1202ff729"
 }
