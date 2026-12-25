@@ -1,4 +1,53 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:969": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "239b9962d19feda4a8208472fcdd024f2b0b1c73",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:972": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "1b3a6b7ff5e2666dfdcc86aeac81d05767dbe4cb",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:973": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "1937730a1802f84d23e42fc051e0bc1a66257f8b",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:971": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "4130d07bc3069dc9792bc793676398a19688740c",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:965": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "1ba770c2a9202e1e35accaf582a7dbf44c4c529d",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:944": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "77030a9d390f33e0ecba56b548dd53e9b9b7dbb6",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "pr:981": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "519e315a4a1cb19f93ff441a69041c34ff37101f",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    },
+    "new:owner-local-astra": {
+      "owner": "dot-takeover-1220",
+      "expectedHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "baseHead": "6de82d5525851886df761ff36043ac27b45d3803",
+      "leaseUntil": "2026-12-25T11:24:34.937Z"
+    }
+  }
 }
