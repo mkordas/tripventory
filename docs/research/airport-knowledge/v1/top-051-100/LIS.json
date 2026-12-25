@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+  "iata": "LIS",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lis-wifi",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-lis-rail",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-lis-lounge",
+      "airportId": "f99bb888-fbf2-3003-aa8a-c7b339a05cdf",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lis-wifi",
+      "placeId": "p-lis-wifi",
+      "category": "WIFI",
+      "operator": "ANA Aeroportos de Portugal",
+      "instructionKey": "lis.wifi.v1"
+    },
+    {
+      "id": "svc-lis-lounge",
+      "placeId": "p-lis-lounge",
+      "category": "LOUNGE",
+      "operator": "ANA Aeroportos de Portugal",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "lis.lounge.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-lis-city-rail",
+      "origin": "p-lis-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "lis.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 20,
+          "direction": "LIS to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lis-1",
+      "url": "https://www.ana.pt/en/service-categories/internet",
+      "publisher": "ANA Aeroportos de Portugal",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-lis-2",
+      "url": "https://www.ana.pt/en/taxonomy/term/23?page=2",
+      "publisher": "ANA Aeroportos de Portugal",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-lis-3",
+      "url": "https://www.ana.pt/en/content-topic/premium-services",
+      "publisher": "ANA Aeroportos de Portugal",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lis-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lis-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-lis-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-lis-2"
+      ]
+    },
+    {
+      "subjectId": "svc-lis-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-lis-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lis.wifi.v1": "Free Wi-Fi is available in passenger areas at LIS.",
+    "lis.rail.city": "Direct rail link connects LIS to the city center (~20 min).",
+    "lis.lounge.v1": "Pay-per-use lounge access is available at LIS."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d08204bf-8156-3e1c-82b3-f8e45dd0d270",
+  "iata": "CUN",
+  "terminals": [
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    },
+    {
+      "id": "t4",
+      "name": "Terminal 4",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cun-1",
+      "url": "https://www.asur.com.mx/nuestros-aeropuertos-0",
+      "publisher": "ASUR (Grupo Aeroportuario del Sureste)",
+      "locator": "Official airport operating hours (OPEN_24H)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "CUN",
+      "fields": [
+        "open24h"
+      ],
+      "evidenceIds": [
+        "ev-cun-1"
+      ]
+    }
+  ],
+  "copyEn": {},
+  "coverage": [
+    {
+      "terminals": [
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

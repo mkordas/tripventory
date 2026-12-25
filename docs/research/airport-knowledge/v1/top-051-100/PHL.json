@@ -1,0 +1,198 @@
+{
+  "schemaVersion": "1",
+  "airportId": "dfef8146-d921-3b34-b17a-0fa83999bf5b",
+  "iata": "PHL",
+  "terminals": [
+    {
+      "id": "a_west",
+      "name": "Terminal A-West",
+      "active": true
+    },
+    {
+      "id": "b_c",
+      "name": "Terminals B & C",
+      "active": true
+    },
+    {
+      "id": "d_e",
+      "name": "Terminals D & E",
+      "active": true
+    },
+    {
+      "id": "f",
+      "name": "Terminal F",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-phl-wifi",
+      "airportId": "dfef8146-d921-3b34-b17a-0fa83999bf5b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phl-rail",
+      "airportId": "dfef8146-d921-3b34-b17a-0fa83999bf5b",
+      "terminal": "a_west",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-phl-water",
+      "airportId": "dfef8146-d921-3b34-b17a-0fa83999bf5b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Confirmed water bottle refill stations (see terminal map)",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-phl-wifi",
+      "placeId": "p-phl-wifi",
+      "category": "WIFI",
+      "operator": "City of Philadelphia Division of Aviation",
+      "instructionKey": "phl.wifi.v1"
+    },
+    {
+      "id": "svc-phl-water",
+      "placeId": "p-phl-water",
+      "category": "WATER_REFILL",
+      "operator": "City of Philadelphia Division of Aviation",
+      "instructionKey": "phl.water.v1"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-phl-city-rail",
+      "origin": "p-phl-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "phl.rail.city"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-phl-1",
+      "url": "https://www.phl.org/faqs",
+      "publisher": "City of Philadelphia Division of Aviation",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-phl-2",
+      "url": "https://www.phl.org/getting-around/public-transportation",
+      "publisher": "City of Philadelphia Division of Aviation",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-phl-3",
+      "url": "https://www.phl.org/newsroom/plastic-free",
+      "publisher": "City of Philadelphia Division of Aviation",
+      "locator": "Official water refill information (WATER_REFILL)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-phl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-phl-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-phl-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-phl-2"
+      ]
+    },
+    {
+      "subjectId": "svc-phl-water",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-phl-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "phl.wifi.v1": "Free Wi-Fi is available in passenger areas at PHL.",
+    "phl.rail.city": "Direct rail or metro link connects PHL to the city rail network.",
+    "phl.water.v1": "Free drinking water bottle refill stations are available at PHL; exact gate locations vary."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "a_west",
+        "b_c",
+        "d_e",
+        "f"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a_west",
+        "b_c",
+        "d_e",
+        "f"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "a_west",
+        "b_c",
+        "d_e",
+        "f"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

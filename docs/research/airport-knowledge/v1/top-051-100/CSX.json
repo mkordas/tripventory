@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d402516c-a4dc-3625-a35c-50b7b5b44d86",
+  "iata": "CSX",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-csx-rail",
+      "airportId": "d402516c-a4dc-3625-a35c-50b7b5b44d86",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-csx-city-rail",
+      "origin": "p-csx-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "csx.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 16,
+          "direction": "CSX to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-csx-1",
+      "url": "https://www.hunan.gov.cn/hnszf/hnyw/sy/hnyw1/202206/t20220628_26527232.html",
+      "publisher": "People's Government of Hunan Province",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-csx-2",
+      "url": "https://www.hunan.gov.cn/hnszf/hnyw/sy/hnyw1/202107/t20210702_19833481.html",
+      "publisher": "People's Government of Hunan Province",
+      "locator": "Official rail duration (CITY_RAIL_MIN=16)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-csx-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-csx-2",
+        "ev-csx-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "csx.rail.city": "Direct rail link connects CSX to the city center (~16 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

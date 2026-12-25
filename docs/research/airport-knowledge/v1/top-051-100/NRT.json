@@ -1,0 +1,320 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+  "iata": "NRT",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nrt-wifi",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-nrt-rail",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "terminal": "t1",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-nrt-sleep",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "terminal": "t1",
+      "gateOrLandmark": "Airside rest / sleeping pods",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-nrt-t1-dayroom",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "terminal": "t1",
+      "level": "3F",
+      "gateOrLandmark": "T1 Central Building 3F after security (international)",
+      "flow": "TRANSIT",
+      "securitySide": "AIRSIDE",
+      "borderSide": "INTERNATIONAL_TRANSIT"
+    },
+    {
+      "id": "p-nrt-t2-9h",
+      "airportId": "ca1d260f-f908-3f62-b480-3022a449f54e",
+      "terminal": "t2",
+      "level": "B1F",
+      "gateOrLandmark": "T2 B1F before security (Car Park No. 2)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-nrt-wifi",
+      "placeId": "p-nrt-wifi",
+      "category": "WIFI",
+      "operator": "Narita International Airport Corporation",
+      "instructionKey": "nrt.wifi.v1"
+    },
+    {
+      "id": "svc-nrt-sleep",
+      "placeId": "p-nrt-sleep",
+      "category": "SLEEP_AREA",
+      "operator": "Narita International Airport Corporation",
+      "instructionKey": "nrt.sleep.v1"
+    },
+    {
+      "id": "svc-nrt-t1-dayroom-shower",
+      "placeId": "p-nrt-t1-dayroom",
+      "category": "SHOWER",
+      "operator": "Narita International Airport Corp.",
+      "hours": "07:00-21:00",
+      "instructionKey": "nrt.shower.t1_airside"
+    },
+    {
+      "id": "svc-nrt-t2-9h-shower",
+      "placeId": "p-nrt-t2-9h",
+      "category": "SHOWER",
+      "operator": "nine hours Narita Airport",
+      "hours": "24/7",
+      "instructionKey": "nrt.shower.9h"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-nrt-city-rail",
+      "origin": "p-nrt-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "nrt.rail.city"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-nrt-t1-shower",
+      "serviceId": "svc-nrt-t1-dayroom-shower",
+      "priceType": "FIXED",
+      "amount": "1500",
+      "currency": "JPY",
+      "unit": "PER_USE",
+      "conditions": "First 30 min; JPY 750 per additional 15 min. Last reception 20:30."
+    },
+    {
+      "id": "off-nrt-9h-shower",
+      "serviceId": "svc-nrt-t2-9h-shower",
+      "priceType": "FIXED",
+      "amount": "1000",
+      "currency": "JPY",
+      "unit": "PER_HOUR",
+      "conditions": "Landside capsule hotel shower only (up to 1h); free for day-use/overnight guests."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-nrt-1",
+      "url": "https://www.narita-airport.jp/en/service/internet/power-outlet/",
+      "publisher": "Narita International Airport Corporation",
+      "locator": "Official free Wi-Fi guide (FREE_WIFI)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-nrt-2",
+      "url": "https://www.narita-airport.jp/en/access/train/",
+      "publisher": "Narita International Airport Corporation",
+      "locator": "Official rail/transit access (CITY_RAIL_LINK=YES)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-nrt-3",
+      "url": "https://www.narita-airport.jp/en/service/transportation/shower/",
+      "publisher": "Narita International Airport Corporation",
+      "locator": "Official shower availability (AIRSIDE_SHOWERS)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    },
+    {
+      "id": "ev-nrt-shower",
+      "url": "https://www.narita-airport.jp/en/service/transportation/shower/",
+      "publisher": "Narita International Airport Corporation",
+      "locator": "T1 Central 2F landside / T1 Central 3F airside / T2 Satellite 3F airside showers & nap rooms",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    },
+    {
+      "id": "ev-nrt-9h",
+      "url": "https://www.narita-airport.jp/en/service/transportation/capsule-hotel/",
+      "publisher": "Narita International Airport Corporation",
+      "locator": "nine hours T2 B1F landside, 24h reception, shower JPY 1000",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-01-24"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-nrt-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-nrt-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-nrt-city-rail",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-nrt-2"
+      ]
+    },
+    {
+      "subjectId": "svc-nrt-sleep",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-nrt-3"
+      ]
+    },
+    {
+      "subjectId": "svc-nrt-t1-dayroom-shower",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-nrt-shower"
+      ]
+    },
+    {
+      "subjectId": "off-nrt-t1-shower",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-nrt-shower"
+      ]
+    },
+    {
+      "subjectId": "svc-nrt-t2-9h-shower",
+      "fields": [
+        "category",
+        "placeId",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-nrt-9h"
+      ]
+    },
+    {
+      "subjectId": "off-nrt-9h-shower",
+      "fields": [
+        "amount",
+        "currency"
+      ],
+      "evidenceIds": [
+        "ev-nrt-9h"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nrt.wifi.v1": "Free Wi-Fi is available in passenger areas at NRT.",
+    "nrt.rail.city": "Direct rail or metro link connects NRT to the city rail network.",
+    "nrt.sleep.v1": "Airside sleeping area or rest pods are available at NRT.",
+    "nrt.shower.t1_airside": "T1 Central 3F airside showers (07:00-21:00, last entry 20:30); JPY 1,500 first 30 min.",
+    "nrt.shower.9h": "nine hours T2 B1F landside (24h); shower-only JPY 1,000/hour."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "PARTIAL"
+    },
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

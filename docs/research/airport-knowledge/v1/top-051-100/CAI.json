@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1",
+  "airportId": "dc6a824d-61a6-3c49-a5e7-0305be81a4d0",
+  "iata": "CAI",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Terminal 1",
+      "active": true
+    },
+    {
+      "id": "t2",
+      "name": "Terminal 2",
+      "active": true
+    },
+    {
+      "id": "t3",
+      "name": "Terminal 3",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cai-lounge",
+      "airportId": "dc6a824d-61a6-3c49-a5e7-0305be81a4d0",
+      "terminal": "t1",
+      "gateOrLandmark": "Pay-per-use lounge area",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cai-lounge",
+      "placeId": "p-cai-lounge",
+      "category": "LOUNGE",
+      "operator": "Cairo Airport Company",
+      "eligibility": "Pay-per-use / eligible cards",
+      "instructionKey": "cai.lounge.v1"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cai-1",
+      "url": "https://www.cairo-airport.com/en-us/Airport/Cairo-Airport-Lounges",
+      "publisher": "Cairo Airport Company",
+      "locator": "Official pay-per-use lounge directory (PAY_PER_USE_LOUNGE)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-25",
+      "reviewDue": "2027-03-25"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cai-lounge",
+      "fields": [
+        "category",
+        "eligibility"
+      ],
+      "evidenceIds": [
+        "ev-cai-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cai.lounge.v1": "Pay-per-use lounge access is available at CAI."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}
