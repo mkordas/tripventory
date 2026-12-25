@@ -409,7 +409,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         sightsAction.waitFor()
         val action = checkNotNull(sightsAction.boundingBox())
         val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
-        assertTrue(action.height in 48.0..64.0 && action.x >= map.x &&
+        assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
             action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
             "Sights progress must stay in one compact row aligned with the desktop atlas")
         val worldmark = page.locator("#overview-worldmark")

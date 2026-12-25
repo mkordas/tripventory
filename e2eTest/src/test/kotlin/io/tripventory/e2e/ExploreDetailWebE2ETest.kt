@@ -106,9 +106,6 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 y >= viewport.y && y <= viewport.y + viewport.height, "Rome must be inside the actual scroll viewport")
             // Rome at zoom 1, normalized Robinson projection; the pin hit target is 7 dp.
             page.mouse().click(x, y)
-            // Allow Compose to process the pointer input and publish the resulting semantics,
-            // including the negative case when the underlying country is selected instead.
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
         checkLandmarks(true)
         tapColosseum()
@@ -116,6 +113,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         checkLandmarks(false, toggle = true)
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         tapColosseum()
+        // Single taps resolve after the double-tap window. Wait for the underlying
+        // geography to respond before checking that the hidden pin did not open.
+        assertThat(page.locator("#atlas-country")).isVisible()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         checkLandmarks(true, toggle = true)
         tapColosseum()
