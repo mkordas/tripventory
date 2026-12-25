@@ -208,8 +208,8 @@ internal fun WrappedVideoPanel(
     DisposableEffect(exportController) {
         onDispose { exportController?.cancelRender() }
     }
-    LaunchedEffect(exportController, story, motionFormat) {
-        exportController?.updateSelection(story, motionFormat)
+    LaunchedEffect(exportController, accountNamespace, story, motionFormat, year, locale) {
+        exportController?.updateSelection(story, motionFormat, year, locale)
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0

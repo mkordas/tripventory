@@ -26,6 +26,10 @@ import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
 import io.tripventory.shared.domain.wrapped.WrappedTrip
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -90,8 +94,16 @@ class WrappedMotionExportControllerTest {
         var authOverride: MotionRevisionAuthorizationResult? = null,
     ) : MotionExportAuthority {
         var lastAuthorizedScript: MotionScript? = null
+        var lastAuthorizedRevision: MotionRevisionAuthorizationResult = MotionRevisionAuthorizationResult.Offline
+        var ownerGate: CompletableDeferred<Unit>? = null
+        var revalidateGate: CompletableDeferred<Unit>? = null
+        var revalidationOverride: MotionRevisionAuthorizationResult? = null
 
-        override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult = ownerAccess
+        override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult {
+            val result = ownerAccess
+            ownerGate?.await()
+            return result
+        }
 
         override suspend fun authorizeRevision(
             year: Int?,
@@ -101,11 +113,14 @@ class WrappedMotionExportControllerTest {
             lastAuthorizedScript = script
             authOverride?.let { return it }
             val dto = validRevisionDto(script)
-            return verifyAuthorizedRevision(dto)
+            return verifyAuthorizedRevision(dto).also { lastAuthorizedRevision = it }
         }
 
-        override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult =
-            authOverride ?: MotionRevisionAuthorizationResult.Offline
+        override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult {
+            val result = revalidationOverride ?: authOverride ?: lastAuthorizedRevision
+            revalidateGate?.await()
+            return result
+        }
     }
 
     private fun sampleStory(format: MotionFormat = MotionFormat.STORY_9_16, showGeography: Boolean = false): WrappedMotionStory {
@@ -429,7 +444,9 @@ class WrappedMotionExportControllerTest {
         assertTrue(store.published.isEmpty())
         assertIs<WrappedMotionExportJobPhase.Idle>(controller.state.value.phase)
 
-        // Render for owner-B, then delete account -> purges artifacts and hides controls.
+        // Render for owner-B, with a new explicit legacy disclosure choice, then erase.
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
         controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
         advanceUntilIdle()
         assertEquals(1, store.published.size)
@@ -437,6 +454,118 @@ class WrappedMotionExportControllerTest {
         controller.onAccountDeletedOrLoggedOut()
         assertTrue(store.published.isEmpty())
         assertFalse(controller.state.value.visible)
+    }
+
+    @Test
+    fun accountSwitchHidesImmediatelyAndIgnoresOldOwnerAuthorization() = runTest {
+        val authority = FakeAuthority()
+        val gate = CompletableDeferred<Unit>()
+        authority.ownerGate = gate
+        val controller = WrappedMotionExportController(this, WrappedMotionExportEnvironment(
+            PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), { InMemoryArtifactStore() }),
+            authority,
+        ))
+        val first = launch { controller.syncAccount("owner-A") }
+        runCurrent()
+        authority.ownerAccess = MotionOwnerAccessResult.Denied
+        val second = launch { controller.syncAccount("user-B") }
+        runCurrent()
+        assertFalse(controller.state.value.visible)
+        gate.complete(Unit)
+        first.join()
+        second.join()
+        assertFalse(controller.state.value.visible)
+        assertEquals(MotionOwnerAccessResult.Denied, controller.state.value.ownerAccess)
+    }
+
+    @Test
+    fun cancelledRenderOwnsSlotUntilCleanupAndCannotPublishIntoNewSelection() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val store = InMemoryArtifactStore()
+        val encoder = FakeLocalMotionEncoder(onStep = { step ->
+            if (step == 2) withContext(NonCancellable) { gate.await() }
+        })
+        val controller = WrappedMotionExportController(this, WrappedMotionExportEnvironment(
+            PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, encoder, { store }), FakeAuthority(),
+        ))
+        controller.syncAccount("owner")
+        val original = sampleStory()
+        val revised = sampleStory(MotionFormat.PORTRAIT_4_5)
+        controller.updateSelection(original, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(original, 2025, "en", MotionFormat.STORY_9_16)
+        runCurrent()
+        assertIs<WrappedMotionExportJobPhase.Rendering>(controller.state.value.phase)
+        controller.cancelRender()
+        controller.updateSelection(revised, MotionFormat.PORTRAIT_4_5)
+        assertTrue(controller.state.value.renderBusy)
+        controller.startRender(revised, 2025, "en", MotionFormat.PORTRAIT_4_5)
+        assertEquals(1, encoder.encodeCalls)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(controller.state.value.renderBusy)
+        assertIs<WrappedMotionExportJobPhase.Idle>(controller.state.value.phase)
+        assertTrue(store.staged.isEmpty() && store.published.isEmpty())
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(revised, 2025, "en", MotionFormat.PORTRAIT_4_5)
+        advanceUntilIdle()
+        assertEquals(2, encoder.encodeCalls)
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+    }
+
+    @Test
+    fun deliveryRevalidatesExactRevisionAndCannotCrossIdentityOrSelection() = runTest {
+        val authority = FakeAuthority()
+        val store = InMemoryArtifactStore()
+        val controller = WrappedMotionExportController(this, WrappedMotionExportEnvironment(
+            PlatformMotionExportBridge(MotionExportPlatformTarget.DESKTOP, FakeLocalMotionEncoder(), { store }), authority,
+        ))
+        val story = sampleStory()
+        controller.syncAccount("owner-A")
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        val gate = CompletableDeferred<Unit>()
+        authority.revalidateGate = gate
+        var delivered = 0
+        val pending = async { controller.deliverArtifact(share = true) { _, _, _, _ -> delivered++; true } }
+        runCurrent()
+        controller.syncAccount("owner-B")
+        gate.complete(Unit)
+        assertFalse(pending.await())
+        assertEquals(0, delivered)
+        assertTrue(store.published.isEmpty())
+
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        authority.revalidationOverride = MotionRevisionAuthorizationResult.StaleFacts
+        assertFalse(controller.deliverArtifact(share = false) { _, _, _, _ -> delivered++; true })
+        assertEquals(0, delivered)
+        assertTrue(store.published.isEmpty())
+        assertEquals(MotionExportFailureReason.STALE_FACTS,
+            assertIs<WrappedMotionExportJobPhase.Failed>(controller.state.value.phase).reason)
+    }
+
+    @Test
+    fun selfConsistentServerRevisionCannotSubstituteAnotherStoryOrApproval() {
+        val wanted = validRevisionDto(sampleStory().plannerScript!!)
+        val other = validRevisionDto(sampleStory(MotionFormat.PORTRAIT_4_5).plannerScript!!)
+        val valid = verifyAuthorizedRevision(wanted)
+        val substituted = verifyAuthorizedRevision(other)
+        assertIs<MotionRevisionAuthorizationResult.Authorized>(substituted)
+        assertEquals(valid, bindRequestedMotionRevision(valid, wanted.scriptHash, wanted.approvedFactsHash))
+        assertEquals(MotionRevisionAuthorizationResult.InvalidManifest,
+            bindRequestedMotionRevision(substituted, wanted.scriptHash, wanted.approvedFactsHash))
+        assertEquals(MotionRevisionAuthorizationResult.InvalidManifest,
+            bindRequestedMotionRevision(valid, wanted.scriptHash, "different-approval"))
+        assertIs<MotionRevisionAuthorizationResult.Superseded>(
+            verifyAuthorizedRevision(wanted.copy(currentRevision = wanted.revision + 1)),
+        )
     }
 
     companion object {

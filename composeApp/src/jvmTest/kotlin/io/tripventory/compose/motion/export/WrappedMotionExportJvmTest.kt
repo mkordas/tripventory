@@ -45,11 +45,11 @@ class WrappedMotionExportJvmTest {
         try {
             val encoder = FakeLocalMotionEncoder(steps = 2)
             val authority = object : MotionExportAuthority {
+                private var current: MotionRevisionAuthorizationResult = MotionRevisionAuthorizationResult.Offline
                 override suspend fun checkOwnerDesktopAccess() = MotionOwnerAccessResult.Authorized
                 override suspend fun authorizeRevision(year: Int?, locale: String, script: io.tripventory.shared.domain.motion.MotionScript) =
-                    verifyAuthorizedRevision(WrappedMotionExportControllerTest.validRevisionDto(script))
-                override suspend fun revalidateRevision(projectId: String, revision: Int) =
-                    MotionRevisionAuthorizationResult.Offline
+                    verifyAuthorizedRevision(WrappedMotionExportControllerTest.validRevisionDto(script)).also { current = it }
+                override suspend fun revalidateRevision(projectId: String, revision: Int) = current
             }
             val controller = WrappedMotionExportController(
                 scope = this,

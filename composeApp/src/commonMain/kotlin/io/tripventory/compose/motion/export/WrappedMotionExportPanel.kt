@@ -155,6 +155,12 @@ internal fun WrappedMotionExportPanel(
                 WrappedMotionExportJobPhase.Authorizing -> {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth().testTag("motion-export-progress"))
                     ExportStatusBanner(text = strings.text(UiTextMotion.EXPORT_AUTHORIZING), isError = false)
+                    OutlinedButton(
+                        onClick = onCancel,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("motion-export-cancel"),
+                    ) {
+                        Text(strings.text(UiTextMotion.EXPORT_CANCEL))
+                    }
                 }
 
                 is WrappedMotionExportJobPhase.Rendering -> {

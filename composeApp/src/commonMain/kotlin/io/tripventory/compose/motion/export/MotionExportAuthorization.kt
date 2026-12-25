@@ -75,6 +75,7 @@ internal fun verifyAuthorizedRevision(dto: MotionProjectRevisionDto): MotionRevi
         MotionRevisionStatus.SUPERSEDED -> return MotionRevisionAuthorizationResult.Superseded
         MotionRevisionStatus.CURRENT -> Unit
     }
+    if (dto.currentRevision != dto.revision) return MotionRevisionAuthorizationResult.Superseded
     val manifest = dto.manifestHash?.takeIf { it.isNotBlank() } ?: return MotionRevisionAuthorizationResult.InvalidManifest
     if (!MotionTextHash.matches(dto.script, dto.scriptHash)) return MotionRevisionAuthorizationResult.InvalidManifest
     if (!MotionTextHash.matches(dto.facts, dto.factsHash)) return MotionRevisionAuthorizationResult.InvalidManifest
@@ -133,6 +134,16 @@ internal fun deterministicMotionRequestId(scriptHash: String, approvedFactsHash:
     }
 }
 
+/** A valid revision must also be for the exact story and approval the caller requested. */
+internal fun bindRequestedMotionRevision(
+    result: MotionRevisionAuthorizationResult,
+    scriptHash: String,
+    approvedFactsHash: String,
+): MotionRevisionAuthorizationResult =
+    if (result is MotionRevisionAuthorizationResult.Authorized &&
+        (result.revision.scriptHash != scriptHash || result.revision.approvedFactsHash != approvedFactsHash)
+    ) MotionRevisionAuthorizationResult.InvalidManifest else result
+
 /** Computes the device-local export pin binding server manifest, renderer version and legacy-resampling choice. */
 internal fun localExportPin(serverManifestHash: String, rendererVersion: String, acceptLegacyResample: Boolean): String =
     MotionFactIds.derive("motion-local-export", "$serverManifestHash|$rendererVersion|legacy=$acceptLegacyResample")
@@ -174,14 +185,28 @@ internal class TravelDataMotionExportAuthority(
             return MotionRevisionAuthorizationResult.Offline
         } ?: return MotionRevisionAuthorizationResult.Unauthorized
 
+        // A self-consistent response for a different request is not authorization for this story.
+        if (created.scriptHash != scriptHash || created.approvedFactsHash != facts.privacySnapshotHash) {
+            return MotionRevisionAuthorizationResult.InvalidManifest
+        }
         // Always read back right before export so freshness is confirmed against current travel data.
-        return revalidateRevision(created.projectId, created.revision)
+        return bindRequestedMotionRevision(
+            revalidateRevision(created.projectId, created.revision), scriptHash, facts.privacySnapshotHash,
+        )
     }
 
     override suspend fun revalidateRevision(projectId: String, revision: Int): MotionRevisionAuthorizationResult {
+        when (checkOwnerDesktopAccess()) {
+            MotionOwnerAccessResult.Denied -> return MotionRevisionAuthorizationResult.Unauthorized
+            MotionOwnerAccessResult.Offline -> return MotionRevisionAuthorizationResult.Offline
+            MotionOwnerAccessResult.Authorized -> Unit
+        }
         val current = cancellableRunCatching { api.readMotionProject(projectId, revision) }.getOrElse {
             return MotionRevisionAuthorizationResult.Offline
         } ?: return MotionRevisionAuthorizationResult.Unauthorized
+        if (current.projectId != projectId || current.revision != revision) {
+            return MotionRevisionAuthorizationResult.InvalidManifest
+        }
         return verifyAuthorizedRevision(current)
     }
 }

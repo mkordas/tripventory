@@ -7,14 +7,24 @@ import io.tripventory.compose.motion.artifacts.MotionArtifactFailure
 import io.tripventory.compose.motion.artifacts.MotionArtifactLifecycle
 import io.tripventory.compose.motion.artifacts.MotionArtifactPart
 import io.tripventory.compose.motion.artifacts.MotionArtifactStore
+import io.tripventory.compose.motion.artifacts.artifactFailure
 import io.tripventory.compose.wrapped.WrappedMotionStory
 import io.tripventory.shared.domain.motion.MotionFormat
+import io.tripventory.shared.domain.motion.MotionCanonical
+import io.tripventory.shared.domain.motion.MotionScript
 import io.tripventory.shared.domain.motion.MotionJobStateMachine
 import io.tripventory.shared.domain.motion.MotionOutputProfile
 import io.tripventory.shared.domain.motion.MotionProfileResolution
 import io.tripventory.shared.domain.motion.MotionProfileResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +56,8 @@ internal sealed interface WrappedMotionExportJobPhase {
         val expiresAtMs: Long,
         val videoBytes: Long,
         val manifestHash: String,
+        val projectId: String,
+        val revision: Int,
         val fileName: String,
         val legacyResampled: Boolean,
     ) : WrappedMotionExportJobPhase
@@ -70,11 +82,12 @@ internal data class WrappedMotionExportUiState(
     val legacyResampleAccepted: Boolean = false,
     val phase: WrappedMotionExportJobPhase = WrappedMotionExportJobPhase.Idle,
     val retryAttempts: Int = 0,
+    val renderBusy: Boolean = false,
     val exportedCopyDelivered: Boolean = false,
     val deletedManagedCopy: Boolean = false,
 ) {
     val canStartRender: Boolean
-        get() = visible &&
+        get() = visible && !renderBusy &&
             capability.supportsProfile(profile) &&
             (!needsLegacyResampleChoice || legacyResampleAccepted) &&
             phase !is WrappedMotionExportJobPhase.Authorizing &&
@@ -82,7 +95,7 @@ internal data class WrappedMotionExportUiState(
             phase !is WrappedMotionExportJobPhase.Unsupported
 
     val canRetry: Boolean
-        get() = visible &&
+        get() = visible && !renderBusy &&
             capability.supportsProfile(profile) &&
             phase is WrappedMotionExportJobPhase.Failed &&
             phase.retryable &&
@@ -120,7 +133,11 @@ internal class WrappedMotionExportController(
     private var session: MotionArtifactLifecycle.Session? = null
     private var activeAccountId: String? = null
     private var activeRenderJob: Job? = null
-    private var activeRenderHandle: MotionArtifactLifecycle.Render? = null
+    private val accountLock = Mutex()
+    private var accountEpoch = 0L
+    private var operationEpoch = 0L
+    private data class Selection(val script: MotionScript?, val format: MotionFormat, val year: Int?, val locale: String?)
+    private var selectedStory: Selection? = null
     private var jobCounter = 0
 
     private val _state = MutableStateFlow(
@@ -132,66 +149,62 @@ internal class WrappedMotionExportController(
     )
     val state: StateFlow<WrappedMotionExportUiState> = _state.asStateFlow()
 
-    /** Activates or switches account scope. Cancels any in-flight render and clears previous account artifacts. */
+    /** Retire prior identity before any suspension. Account lifecycle operations are serialized. */
     suspend fun syncAccount(accountId: String?) {
         val normalized = accountId?.trim()?.takeIf { it.isNotEmpty() }
-        if (normalized == activeAccountId && (normalized == null || session != null)) return
-        clearActiveAccount(purge = true)
+        if (normalized == activeAccountId && (normalized == null && session == null && activeRenderJob?.isCompleted != false ||
+                session != null && _state.value.visible)) return
+        val epoch = ++accountEpoch
+        ++operationEpoch
         activeAccountId = normalized
-        if (normalized == null) return
-        if (!encoder.capability.isDesktop) {
-            _state.value = WrappedMotionExportUiState(
-                visible = false,
-                ownerAccess = MotionOwnerAccessResult.Denied,
-                capability = encoder.capability,
-                phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
-            )
-            return
+        selectedStory = null
+        activeRenderJob?.cancel()
+        _state.value = WrappedMotionExportUiState(capability = encoder.capability)
+        accountLock.withLock {
+            if (epoch != accountEpoch) return@withLock
+            withContext(NonCancellable) { clearActiveAccount(purge = true) }
+            if (epoch != accountEpoch || normalized == null) return@withLock
+            if (!encoder.capability.isDesktop) {
+                _state.value = _state.value.copy(
+                    phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
+                )
+                return@withLock
+            }
+            val access = environment.authority.checkOwnerDesktopAccess()
+            currentCoroutineContext().ensureActive()
+            if (epoch != accountEpoch) return@withLock
+            if (access !is MotionOwnerAccessResult.Authorized) {
+                _state.value = _state.value.copy(
+                    ownerAccess = access,
+                    phase = if (access is MotionOwnerAccessResult.Offline) WrappedMotionExportJobPhase.Offline
+                    else WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.OWNER_NOT_AUTHORIZED),
+                )
+                return@withLock
+            }
+            val activated = withContext(NonCancellable) { activateArtifactLifecycle(normalized) }
+            if (epoch != accountEpoch) return@withLock
+            val initialPhase = when {
+                !encoder.capability.canEncode -> WrappedMotionExportJobPhase.Unsupported(
+                    encoder.capability.unsupportedReason ?: MotionExportUnavailableReason.CLEARANCE_PENDING,
+                )
+                !activated -> WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE)
+                else -> WrappedMotionExportJobPhase.Idle
+            }
+            _state.value = _state.value.copy(visible = true, ownerAccess = access, phase = initialPhase)
         }
-        val access = environment.authority.checkOwnerDesktopAccess()
-        val visible = access is MotionOwnerAccessResult.Authorized
-        if (!visible) {
-            _state.value = _state.value.copy(
-                visible = false,
-                ownerAccess = access,
-                phase = if (access is MotionOwnerAccessResult.Offline) WrappedMotionExportJobPhase.Offline
-                else WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.OWNER_NOT_AUTHORIZED),
-            )
-            return
-        }
-        val activated = activateArtifactLifecycle(normalized)
-        val initialPhase = when {
-            !encoder.capability.canEncode -> WrappedMotionExportJobPhase.Unsupported(
-                encoder.capability.unsupportedReason ?: MotionExportUnavailableReason.CLEARANCE_PENDING,
-            )
-            !activated -> WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE)
-            else -> WrappedMotionExportJobPhase.Idle
-        }
-        _state.value = _state.value.copy(
-            visible = true,
-            ownerAccess = access,
-            phase = initialPhase,
-            retryAttempts = 0,
-            exportedCopyDelivered = false,
-            deletedManagedCopy = false,
-        )
     }
 
-    /** Called when the signed-in account is deleted or logged out; cancels active renders and purges managed copies. */
-    suspend fun onAccountDeletedOrLoggedOut() {
-        clearActiveAccount(purge = true)
-        activeAccountId = null
-        _state.value = WrappedMotionExportUiState(
-            visible = false,
-            ownerAccess = MotionOwnerAccessResult.Denied,
-            capability = encoder.capability,
-        )
-    }
+    /** Called when the signed-in account is deleted or logged out. */
+    suspend fun onAccountDeletedOrLoggedOut() = syncAccount(null)
 
     /** Updates target 4K/60 profile, resource estimate, and legacy 30 fps disclosure for the current Studio selection. */
-    fun updateSelection(story: WrappedMotionStory?, format: MotionFormat) {
+    fun updateSelection(story: WrappedMotionStory?, format: MotionFormat, year: Int? = null, locale: String? = null) {
         val profile = MotionOutputProfile.native(format)
         val plannerScript = story?.plannerScript
+        val nextSelection = Selection(plannerScript, format, year, locale)
+        val selectionChanged = selectedStory != nextSelection
+        selectedStory = nextSelection
+        if (selectionChanged) retireRender()
         val resolution = plannerScript?.let { MotionProfileResolver.resolve(it, acceptLegacyResample = false) }
         val needsLegacy = resolution is MotionProfileResolution.NeedsExplicitChoice
         val outputFrames = when (resolution) {
@@ -202,10 +215,12 @@ internal class WrappedMotionExportController(
         }.coerceIn(profile.minFrames, profile.maxFrames)
         val estimate = MotionResourceEstimate.forProfile(profile, outputFrames)
         val current = _state.value
-        val resetPhase = if (current.phase is WrappedMotionExportJobPhase.Ready ||
+        val resetPhase = if (selectionChanged && (current.phase is WrappedMotionExportJobPhase.Ready ||
+            current.phase is WrappedMotionExportJobPhase.Authorizing ||
+            current.phase is WrappedMotionExportJobPhase.Rendering ||
             current.phase is WrappedMotionExportJobPhase.Failed ||
             current.phase is WrappedMotionExportJobPhase.Cancelled ||
-            current.phase is WrappedMotionExportJobPhase.Evicted
+            current.phase is WrappedMotionExportJobPhase.Evicted)
         ) {
             if (!encoder.capability.canEncode) {
                 WrappedMotionExportJobPhase.Unsupported(
@@ -217,21 +232,21 @@ internal class WrappedMotionExportController(
             profile = profile,
             resourceEstimate = estimate,
             needsLegacyResampleChoice = needsLegacy,
-            legacyResampleAccepted = if (!needsLegacy) false else current.legacyResampleAccepted,
+            legacyResampleAccepted = if (!needsLegacy || selectionChanged) false else current.legacyResampleAccepted,
             phase = resetPhase,
-            exportedCopyDelivered = false,
-            deletedManagedCopy = false,
+            exportedCopyDelivered = if (selectionChanged) false else current.exportedCopyDelivered,
+            deletedManagedCopy = if (selectionChanged) false else current.deletedManagedCopy,
         )
     }
 
     fun setLegacyResampleAccepted(accepted: Boolean) {
-        _state.value = _state.value.copy(legacyResampleAccepted = accepted)
+        if (!_state.value.renderBusy) _state.value = _state.value.copy(legacyResampleAccepted = accepted)
     }
 
     /** Starts an explicit local desktop render after server revision verification and single-slot acquisition. */
     fun startRender(story: WrappedMotionStory?, year: Int?, locale: String, format: MotionFormat, isRetry: Boolean = false) {
         val current = _state.value
-        if (!current.visible) return
+        if (!current.visible || current.renderBusy || activeRenderJob?.isCompleted == false) return
         val profile = MotionOutputProfile.native(format)
         if (!encoder.capability.supportsProfile(profile)) {
             _state.value = current.copy(
@@ -247,6 +262,10 @@ internal class WrappedMotionExportController(
             )
             return
         }
+        val selection = selectedStory ?: return
+        if (selection.script != plannerScript || selection.format != format ||
+            selection.locale != null && (selection.locale != locale || selection.year != year)
+        ) return
         val resolution = when (val resolved = MotionProfileResolver.resolve(plannerScript, current.legacyResampleAccepted)) {
             is MotionProfileResolution.Resolved -> resolved
             is MotionProfileResolution.NeedsExplicitChoice -> {
@@ -263,7 +282,6 @@ internal class WrappedMotionExportController(
                 return
             }
         }
-        if (activeRenderJob?.isActive == true) return
         val currentLifecycle = lifecycle
         val currentSession = session
         if (currentLifecycle == null || currentSession == null) {
@@ -280,91 +298,77 @@ internal class WrappedMotionExportController(
             resourceEstimate = MotionResourceEstimate.forProfile(resolution.profile, resolution.outputFrames),
             phase = WrappedMotionExportJobPhase.Authorizing,
             retryAttempts = nextAttempt,
+            renderBusy = true,
             exportedCopyDelivered = false,
             deletedManagedCopy = false,
         )
 
-        activeRenderJob = scope.launch {
-            val authResult = environment.authority.authorizeRevision(year, locale, plannerScript)
-            val authorized = when (authResult) {
-                is MotionRevisionAuthorizationResult.Authorized -> authResult.revision
-                MotionRevisionAuthorizationResult.Offline -> {
-                    currentLifecycle.onContact(currentSession, MotionArtifactContact.OFFLINE)
-                    _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Offline)
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.Unauthorized -> {
-                    currentLifecycle.onContact(currentSession, MotionArtifactContact.REVOKED)
-                    _state.value = _state.value.copy(
-                        visible = false,
-                        ownerAccess = MotionOwnerAccessResult.Denied,
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.UNAUTHORIZED, retryable = false),
-                    )
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.StaleFacts -> {
-                    _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.STALE_FACTS, retryable = true),
-                    )
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.StaleRules -> {
-                    _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.STALE_RULES, retryable = false),
-                    )
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.Superseded -> {
-                    _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SUPERSEDED, retryable = true),
-                    )
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.InvalidManifest -> {
-                    _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.INVALID_MANIFEST, retryable = false),
-                    )
-                    return@launch
-                }
-                MotionRevisionAuthorizationResult.QuotaReached -> {
-                    _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.QUOTA_EXCEEDED, retryable = false),
-                    )
-                    return@launch
-                }
-            }
-
-            currentLifecycle.onContact(currentSession, MotionArtifactContact.VERIFIED)
-            val pin = localExportPin(authorized.manifestHash, RENDERER_VERSION, current.legacyResampleAccepted)
-            val jobId = "wrapped-export-${++jobCounter}"
-            val render = try {
-                currentLifecycle.begin(currentSession, jobId, authorized.scriptHash, JOB_TTL_MS)
-            } catch (e: MotionArtifactException) {
-                _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
-                return@launch
-            }
-            activeRenderHandle = render
-            val request = MotionLocalExportRequest(
-                authorizedRevision = authorized,
-                profile = resolution.profile,
-                outputFrames = resolution.outputFrames,
-                acceptLegacyResample = current.legacyResampleAccepted,
-                rendererVersion = RENDERER_VERSION,
-                localExportPin = pin,
-                jobRevision = render.revision,
-            )
+        val epoch = ++operationEpoch
+        val identity = accountEpoch
+        fun currentOperation() = identity == accountEpoch && epoch == operationEpoch && session === currentSession
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            var pending: MotionArtifactLifecycle.Render? = null
+            var publishedArtifact: MotionArtifact? = null
+            var retained = false
+            var acceptProgress = true
             try {
+                val authResult = environment.authority.authorizeRevision(year, locale, plannerScript)
+                currentCoroutineContext().ensureActive()
+                if (!currentOperation()) return@launch
+                val authorized = (authResult as? MotionRevisionAuthorizationResult.Authorized)?.revision
+                if (authorized == null) {
+                    if (authResult == MotionRevisionAuthorizationResult.Unauthorized) {
+                        _state.value = _state.value.copy(visible = false, ownerAccess = MotionOwnerAccessResult.Denied)
+                        currentLifecycle.onContact(currentSession, MotionArtifactContact.REVOKED)
+                    }
+                    if (currentOperation()) _state.value = _state.value.copy(phase = authorizationFailure(authResult))
+                    return@launch
+                }
+                if (authorized.scriptHash != MotionCanonical.hash(plannerScript) || authorized.format != format) {
+                    _state.value = _state.value.copy(phase = authorizationFailure(MotionRevisionAuthorizationResult.InvalidManifest))
+                    return@launch
+                }
+                currentLifecycle.onContact(currentSession, MotionArtifactContact.VERIFIED)
+                currentCoroutineContext().ensureActive()
+                if (!currentOperation()) return@launch
+                val pin = localExportPin(authorized.manifestHash, RENDERER_VERSION, current.legacyResampleAccepted)
+                val jobId = "wrapped-export-${++jobCounter}"
+                val render = currentLifecycle.begin(currentSession, jobId, authorized.scriptHash, JOB_TTL_MS)
+                pending = render
+                currentCoroutineContext().ensureActive()
+                if (!currentOperation()) return@launch
+                val request = MotionLocalExportRequest(
+                    authorizedRevision = authorized,
+                    profile = resolution.profile,
+                    outputFrames = resolution.outputFrames,
+                    acceptLegacyResample = current.legacyResampleAccepted,
+                    rendererVersion = RENDERER_VERSION,
+                    localExportPin = pin,
+                    jobRevision = render.revision,
+                )
                 val outcome = encoder.encode(
                     request = request,
                     onProgress = { progress ->
-                        _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Rendering(progress))
+                        if (acceptProgress && currentOperation()) _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Rendering(progress))
                     },
-                    writeVideo = { bytes -> appendChunked(currentLifecycle, currentSession, render, MotionArtifactPart.VIDEO, bytes) },
-                    writePoster = { bytes -> appendChunked(currentLifecycle, currentSession, render, MotionArtifactPart.POSTER, bytes) },
+                    writeVideo = { bytes ->
+                        if (!currentOperation()) throw CancellationException("Export retired")
+                        appendChunked(currentLifecycle, currentSession, render, MotionArtifactPart.VIDEO, bytes)
+                    },
+                    writePoster = { bytes ->
+                        if (!currentOperation()) throw CancellationException("Export retired")
+                        appendChunked(currentLifecycle, currentSession, render, MotionArtifactPart.POSTER, bytes)
+                    },
                 )
+                acceptProgress = false
+                currentCoroutineContext().ensureActive()
+                if (!currentOperation()) return@launch
                 when (outcome) {
                     is MotionLocalEncodeOutcome.Succeeded -> {
                         val published = currentLifecycle.publish(currentSession, render, outcome.validatedRevision)
+                        publishedArtifact = published
+                        currentCoroutineContext().ensureActive()
+                        if (!currentOperation()) return@launch
                         val period = year?.toString() ?: "all-time"
                         val fileName = "tripventory-wrapped-$period-${resolution.profile.width}x${resolution.profile.height}-60fps.mp4"
                         _state.value = _state.value.copy(
@@ -373,59 +377,74 @@ internal class WrappedMotionExportController(
                                 expiresAtMs = published.expiresAtMs,
                                 videoBytes = published.videoBytes,
                                 manifestHash = authorized.manifestHash,
+                                projectId = authorized.projectId,
+                                revision = authorized.revision,
                                 fileName = fileName,
                                 legacyResampled = !resolution.claimsNativeCadence,
                             ),
                         )
+                        retained = true
                     }
-                    MotionLocalEncodeOutcome.Cancelled -> {
-                        runCatching { currentLifecycle.cancel(currentSession, render) }
+                    MotionLocalEncodeOutcome.Cancelled ->
                         _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Cancelled)
-                    }
-                    is MotionLocalEncodeOutcome.Failed -> {
-                        runCatching { currentLifecycle.cancel(currentSession, render) }
-                        _state.value = _state.value.copy(
-                            phase = WrappedMotionExportJobPhase.Failed(
-                                reason = MotionExportFailureReason.ENCODE_FAILED,
-                                retryable = outcome.retryable,
-                            ),
-                        )
-                    }
+                    is MotionLocalEncodeOutcome.Failed ->
+                        _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.ENCODE_FAILED, outcome.retryable))
                 }
             } catch (_: CancellationException) {
-                runCatching { currentLifecycle.cancel(currentSession, render) }
-                if (_state.value.visible) {
-                    _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Cancelled)
-                }
+                if (currentOperation()) _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Cancelled)
             } catch (e: MotionArtifactException) {
-                runCatching { currentLifecycle.cancel(currentSession, render) }
-                _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
+                if (currentOperation()) _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
             } finally {
-                activeRenderHandle = null
+                acceptProgress = false
+                withContext(NonCancellable) {
+                    if (!retained) {
+                        publishedArtifact?.let { runCatching { currentLifecycle.delete(currentSession, it.id) } }
+                        pending?.let { runCatching { currentLifecycle.cancel(currentSession, it) } }
+                    }
+                }
+                if (identity == accountEpoch && epoch == operationEpoch) {
+                    _state.value = _state.value.copy(renderBusy = false)
+                }
             }
+        }
+        activeRenderJob = job
+        job.start()
+    }
+
+    /** Retire callbacks synchronously; do not release the active slot before cleanup finishes. */
+    private fun retireRender() {
+        val epoch = ++operationEpoch
+        val identity = accountEpoch
+        val job = activeRenderJob ?: return
+        if (job.isCompleted) {
+            _state.value = _state.value.copy(renderBusy = false)
+            return
+        }
+        job.cancel()
+        scope.launch {
+            job.join()
+            if (identity == accountEpoch && epoch == operationEpoch) _state.value = _state.value.copy(renderBusy = false)
         }
     }
 
-    /** Explicitly cancels an active render and discards any staged temporary files. */
     fun cancelRender() {
-        val job = activeRenderJob
-        val render = activeRenderHandle
-        val currentLifecycle = lifecycle
-        val currentSession = session
-        activeRenderJob = null
-        activeRenderHandle = null
-        job?.cancel()
-        if (render != null && currentLifecycle != null && currentSession != null) {
-            scope.launch {
-                runCatching { currentLifecycle.cancel(currentSession, render) }
-            }
-        }
-        if (_state.value.visible) {
-            _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Cancelled)
-        }
+        if (activeRenderJob?.isCompleted != false) return
+        retireRender()
+        if (_state.value.visible) _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Cancelled)
     }
 
-    /** Hands the managed local MP4 to the OS save/share sheet. Detects storage eviction or 7-day expiry honestly. */
+    private fun authorizationFailure(result: MotionRevisionAuthorizationResult): WrappedMotionExportJobPhase = when (result) {
+        MotionRevisionAuthorizationResult.Offline -> WrappedMotionExportJobPhase.Offline
+        MotionRevisionAuthorizationResult.Unauthorized -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.UNAUTHORIZED, false)
+        MotionRevisionAuthorizationResult.StaleFacts -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.STALE_FACTS, true)
+        MotionRevisionAuthorizationResult.StaleRules -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.STALE_RULES, false)
+        MotionRevisionAuthorizationResult.Superseded -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SUPERSEDED, true)
+        MotionRevisionAuthorizationResult.InvalidManifest -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.INVALID_MANIFEST, false)
+        MotionRevisionAuthorizationResult.QuotaReached -> WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.QUOTA_EXCEEDED, false)
+        is MotionRevisionAuthorizationResult.Authorized -> error("Expected authorization refusal")
+    }
+
+    /** Revalidate the exact revision and current scope before handing private bytes to the OS. */
     suspend fun deliverArtifact(
         share: Boolean,
         deliver: (fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean,
@@ -433,23 +452,54 @@ internal class WrappedMotionExportController(
         val ready = _state.value.phase as? WrappedMotionExportJobPhase.Ready ?: return false
         val currentLifecycle = lifecycle ?: return false
         val currentSession = session ?: return false
-        val bytes = try {
-            readAllVideoBytes(currentLifecycle, currentSession, ready.artifactId, ready.videoBytes)
-        } catch (e: MotionArtifactException) {
-            if (e.failure == MotionArtifactFailure.MISSING || e.failure == MotionArtifactFailure.EXPIRED) {
-                _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Evicted)
-            } else {
-                _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
+        val identity = accountEpoch
+        val epoch = operationEpoch
+        fun stillCurrent() = identity == accountEpoch && epoch == operationEpoch &&
+            session === currentSession && _state.value.visible && _state.value.phase == ready
+        val check = environment.authority.revalidateRevision(ready.projectId, ready.revision)
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent()) return false
+        val authorized = (check as? MotionRevisionAuthorizationResult.Authorized)?.revision
+        val refusal = when {
+            authorized == null -> check
+            authorized.projectId != ready.projectId || authorized.revision != ready.revision ||
+                authorized.manifestHash != ready.manifestHash -> MotionRevisionAuthorizationResult.InvalidManifest
+            else -> null
+        }
+        if (refusal != null) {
+            // Offline cannot establish authorization. Preserve the local copy until
+            // retention/contact, but never hand it to the OS on an unverified claim.
+            if (refusal == MotionRevisionAuthorizationResult.Unauthorized) {
+                _state.value = _state.value.copy(visible = false, ownerAccess = MotionOwnerAccessResult.Denied)
+                currentLifecycle.onContact(currentSession, MotionArtifactContact.REVOKED)
+            } else if (refusal != MotionRevisionAuthorizationResult.Offline) {
+                runCatching { currentLifecycle.delete(currentSession, ready.artifactId) }
+            }
+            if (identity == accountEpoch && epoch == operationEpoch && session === currentSession && _state.value.phase == ready) {
+                _state.value = _state.value.copy(phase = authorizationFailure(refusal))
             }
             return false
         }
+        val bytes = try {
+            readAllVideoBytes(currentLifecycle, currentSession, ready.artifactId, ready.videoBytes, ::stillCurrent)
+        } catch (_: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            return false
+        } catch (e: MotionArtifactException) {
+            if (stillCurrent()) _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
+            return false
+        }
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent()) return false
         val ok = deliver(ready.fileName, "video/mp4", bytes, share)
-        if (ok) {
-            _state.value = _state.value.copy(exportedCopyDelivered = true)
-        } else {
-            _state.value = _state.value.copy(
-                phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SHARE_FAILED, retryable = true),
-            )
+        if (stillCurrent()) {
+            if (ok) {
+                _state.value = _state.value.copy(exportedCopyDelivered = true)
+            } else {
+                _state.value = _state.value.copy(
+                    phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SHARE_FAILED, retryable = true),
+                )
+            }
         }
         return ok
     }
@@ -459,15 +509,16 @@ internal class WrappedMotionExportController(
         val ready = _state.value.phase as? WrappedMotionExportJobPhase.Ready ?: return
         val currentLifecycle = lifecycle ?: return
         val currentSession = session ?: return
+        val epoch = ++operationEpoch
+        val identity = accountEpoch
+        fun stillCurrent() = identity == accountEpoch && epoch == operationEpoch && session === currentSession && _state.value.phase == ready
         try {
             currentLifecycle.delete(currentSession, ready.artifactId)
         } catch (e: MotionArtifactException) {
-            if (e.failure == MotionArtifactFailure.MISSING || e.failure == MotionArtifactFailure.EXPIRED) {
-                _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Evicted)
-                return
-            }
+            if (stillCurrent()) _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
+            return
         }
-        _state.value = _state.value.copy(
+        if (stillCurrent()) _state.value = _state.value.copy(
             phase = WrappedMotionExportJobPhase.Idle,
             deletedManagedCopy = true,
         )
@@ -478,13 +529,16 @@ internal class WrappedMotionExportController(
         val ready = _state.value.phase as? WrappedMotionExportJobPhase.Ready ?: return
         val currentLifecycle = lifecycle ?: return
         val currentSession = session ?: return
+        val identity = accountEpoch
+        val epoch = operationEpoch
+        fun stillCurrent() = identity == accountEpoch && epoch == operationEpoch && session === currentSession && _state.value.phase == ready
         val available = try {
             currentLifecycle.available(currentSession)
-        } catch (_: MotionArtifactException) {
-            _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Evicted)
+        } catch (e: MotionArtifactException) {
+            if (stillCurrent()) _state.value = _state.value.copy(phase = mapArtifactFailure(e.failure))
             return
         }
-        if (available.none { it.id == ready.artifactId }) {
+        if (stillCurrent() && available.none { it.id == ready.artifactId }) {
             _state.value = _state.value.copy(phase = WrappedMotionExportJobPhase.Evicted)
         }
     }
@@ -506,16 +560,15 @@ internal class WrappedMotionExportController(
     }
 
     private suspend fun clearActiveAccount(purge: Boolean) {
-        activeRenderJob?.cancel()
+        val job = activeRenderJob
+        job?.cancel()
+        job?.join()
         activeRenderJob = null
-        val render = activeRenderHandle
-        activeRenderHandle = null
         val currentLifecycle = lifecycle
         val currentSession = session
         session = null
-        if (currentLifecycle != null && currentSession != null) {
-            if (render != null) runCatching { currentLifecycle.cancel(currentSession, render) }
-            if (purge) runCatching { currentLifecycle.logout(currentSession) }
+        if (purge && currentLifecycle != null && currentSession != null) {
+            runCatching { currentLifecycle.logout(currentSession) }
         }
     }
 
@@ -540,23 +593,21 @@ internal class WrappedMotionExportController(
         activeSession: MotionArtifactLifecycle.Session,
         artifactId: String,
         expectedBytes: Long,
+        stillCurrent: () -> Boolean,
     ): ByteArray {
-        val chunks = mutableListOf<ByteArray>()
-        var offset = 0L
-        var total = 0
-        while (offset < expectedBytes) {
-            val length = minOf(MotionArtifactLifecycle.MAX_CHUNK_BYTES.toLong(), expectedBytes - offset).toInt()
-            val chunk = manager.read(activeSession, artifactId, MotionArtifactPart.VIDEO, offset, length)
-            if (chunk.isEmpty()) break
-            chunks += chunk
-            total += chunk.size
-            offset += chunk.size
+        if (expectedBytes !in 1..minOf(environment.maxArtifactBytes, Int.MAX_VALUE.toLong())) {
+            artifactFailure(MotionArtifactFailure.INVALID_OUTPUT)
         }
-        val out = ByteArray(total)
-        var pos = 0
-        for (chunk in chunks) {
-            chunk.copyInto(out, pos)
-            pos += chunk.size
+        val out = ByteArray(expectedBytes.toInt())
+        var offset = 0
+        while (offset < out.size) {
+            currentCoroutineContext().ensureActive()
+            if (!stillCurrent()) throw CancellationException("Export retired")
+            val length = minOf(MotionArtifactLifecycle.MAX_CHUNK_BYTES, out.size - offset)
+            val chunk = manager.read(activeSession, artifactId, MotionArtifactPart.VIDEO, offset.toLong(), length)
+            if (chunk.isEmpty() || chunk.size > length) artifactFailure(MotionArtifactFailure.MISSING)
+            chunk.copyInto(out, offset)
+            offset += chunk.size
         }
         return out
     }
