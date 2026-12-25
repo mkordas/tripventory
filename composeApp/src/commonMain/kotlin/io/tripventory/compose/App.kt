@@ -531,16 +531,14 @@ fun App(
         route == AppRoute.Overview -> overviewScroll
         else -> destinationScroll
     }
+    // The address-bar observer lives across navigation; read the current list, not its first composition.
+    val latestMainListState by rememberUpdatedState(mainListState)
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
         }
-        if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
-                ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
-                    (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
-        ) {
+        if (shouldResetSharedDestinationScroll(route, target)) {
             mainListState.requestScrollToItem(0)
         }
         logbookMemory.navigating(route, target)
@@ -581,10 +579,8 @@ fun App(
                 if (route !is AppRoute.Settings && current is AppRoute.Settings) {
                     settingsOriginRoute = route
                 }
-                if (route.destination() == current.destination() &&
-                    (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
-                ) {
-                    mainListState.requestScrollToItem(0)
+                if (shouldResetSharedDestinationScroll(route, current)) {
+                    latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()

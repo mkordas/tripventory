@@ -727,15 +727,36 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-counter-complete")).isVisible()
         assertThat(counter).containsText("Inked ")
         val before = counter.textContent()
-        // The row tag gains a suffix when asynchronous artwork finishes. Compare the
-        // ordered canonical identities atomically, not that presentation-only state.
-        fun resultIdentities(): List<String> =
-            (page.locator("#explore-place-list [id^='explore-result-']")
-                .evaluateAll("rows => rows.map(row => row.id)") as List<*>).map {
-                (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
+        // This is a virtualized LazyColumn: mounted prefetch rows can appear/disappear
+        // as card art loads, even without changing the model. Compare a fixed, fully
+        // visible ordered prefix; ExploreViewModelTest checks the entire result instead.
+        fun visibleDesktopResultIdentities(): List<String> {
+            var visible = emptyList<String>()
+            page.waitForCondition {
+                visible = (page.locator("#explore-place-list [id^='explore-result-']")
+                    .evaluateAll("""rows => {
+                        const first = rows.slice(0, 3);
+                        const list = document.getElementById('explore-place-list');
+                        if (!list || first.length !== 3) return [];
+                        const clip = list.getBoundingClientRect();
+                        const fits = first.every(row => {
+                            const b = row.getBoundingClientRect();
+                            return b.width > 0 && b.height > 0 &&
+                                b.left >= Math.max(0, clip.left) - 1 &&
+                                b.right <= Math.min(innerWidth, clip.right) + 1 &&
+                                b.top >= Math.max(0, clip.top) - 1 &&
+                                b.bottom <= Math.min(innerHeight, clip.bottom) + 1;
+                        });
+                        return fits ? first.map(row => row.id) : [];
+                    }""".trimIndent()) as List<*>).map {
+                    (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
+                }
+                visible.size == 3
             }
-        val rowsBefore = resultIdentities()
-        assertTrue(rowsBefore.isNotEmpty())
+            return visible
+        }
+        val rowsBefore = visibleDesktopResultIdentities()
+        assertEquals(3, rowsBefore.size)
         assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
         pins.first().waitFor()
@@ -758,13 +779,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-airport-layer"))
             .hasAccessibleName(Pattern.compile("Commercial airport context \\([1-9][0-9,]*\\)", Pattern.CASE_INSENSITIVE))
         assertEquals(before, counter.textContent())
-        assertEquals(rowsBefore, resultIdentities())
+        assertEquals(rowsBefore, visibleDesktopResultIdentities())
         assertThat(page.locator("#explore-density-show-pins")).isVisible()
         page.locator("#explore-density-show-pins").clickCompose()
         assertThat(page.locator("#explore-density-layer")).isHidden()
         pins.first().waitFor()
         assertEquals(before, counter.textContent())
-        assertEquals(rowsBefore, resultIdentities())
+        assertEquals(rowsBefore, visibleDesktopResultIdentities())
         density.clickComposeInMainList()
         assertThat(page.locator("#explore-density-layer")).isVisible()
         captureEvidence("explore-density-airports-wide")
@@ -803,10 +824,17 @@ class UnescoWebE2ETest : WebE2ESupport() {
             var snapshot: Triple<String?, List<String>, Pair<Double, Double>>? = null
             var unchangedSince = 0L
             page.waitForCondition {
-                val rows = resultIdentities()
+                // Phone controls can cover most of the list. Sample the first mounted
+                // canonical identity synchronously; the complete logical result is
+                // asserted in ExploreViewModelTest, not by a variable prefetch count.
+                val rows = (page.locator("#explore-place-list [id^='explore-result-']")
+                    .evaluateAll("rows => rows.slice(0, 1).map(row => row.id)") as List<*>).map {
+                    (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
+                }
                 val box = if (map.count() > 0) map.boundingBox() else null
-                if (rows.isEmpty() || box == null) {
+                if (rows.size != 1 || box == null) {
                     snapshot = null
+                    unchangedSince = 0L
                     false
                 } else {
                     val current = Triple(counter.textContent(), rows, box.width to box.height)
