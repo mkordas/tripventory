@@ -243,6 +243,15 @@ interface TravelDataApi {
         throw ApiCallException(403, "Editorial Motion projects unavailable")
     suspend fun deleteEditorialMotionProject(projectId: String): Unit =
         throw ApiCallException(403, "Editorial Motion projects unavailable")
+    /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
+    suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
+        io.tripventory.shared.api.SharingCirclesResponseDto()
+    /** Live "I'm here now" capture (`POST /api/v1/live/here-now`, TV-1060). */
+    suspend fun recordHereNow(request: io.tripventory.shared.api.HereNowRequestDto): io.tripventory.shared.api.HereNowResponseDto =
+        throw UnsupportedOperationException("Live check-in not configured")
+    /** Owner-only Undo for a live moment inside its 30s window (`DELETE /api/v1/live/moments/{id}`, TV-1061/TV-1060). */
+    suspend fun undoLiveMoment(momentId: String): Unit =
+        throw UnsupportedOperationException("Live moment undo not configured")
     /** Server-verified product-owner desktop export access (TV-515); defaults to false (fail-closed). */
     suspend fun motionExportOwnerAccess(): Boolean = false
     /** Server-resolved authorized aggregate facts for local Motion export (`GET /api/v1/motion/export-facts`, TV-512). */
@@ -803,6 +812,25 @@ class KtorTravelDataApi(
 
     override suspend fun deleteEditorialMotionProject(projectId: String) = call { token ->
         http.delete("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/sharing/circles") { auth(token) }.body()
+    }
+
+    override suspend fun recordHereNow(
+        request: io.tripventory.shared.api.HereNowRequestDto,
+    ): io.tripventory.shared.api.HereNowResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/live/here-now") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    override suspend fun undoLiveMoment(momentId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/live/moments/$momentId") { auth(token) }
         Unit
     }
 
