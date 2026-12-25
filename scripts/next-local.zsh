@@ -14,7 +14,8 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
-  print -r -- 'Tripventory: /next demo [start|update|resume|status|stop|backup|rollback|public|unshare|logs|diagnose|repair] | /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
+  print -r -- 'Tripventory: /next low | /next med | /next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
+  print -r -- 'Codespace: start | update | resume | status | stop | backup | rollback | public | unshare | logs | diagnose | repair'
 }
 die() { print -ru2 -- "Tripventory: $*"; exit 1; }
 valid_tier() { [[ "$1" == low || "$1" == med || "$1" == high ]]; }
@@ -32,9 +33,8 @@ if (( ! $# )); then
   set -- "${args[@]}"
 fi
 # Owner preview is explicit. Never treat a typo in a tier as a deployment.
-case "${1-}:${2-}" in
-  /next:demo) shift 2; set -- /demo "$@" ;;
-  start:*|update:*|stop:*|resume:*|status:*|backup:*|rollback:*|public:*|unshare:*|logs:*|diagnose:*|repair:*)
+case "${1-}" in
+  start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair)
     set -- /demo "$@" ;;
 esac
 cmd="${1-}"

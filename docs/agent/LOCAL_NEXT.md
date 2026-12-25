@@ -30,13 +30,13 @@ Your existing `tripventory` shell function can still call `~/.local/bin/tripvent
 After installing the bootstrap above, refresh the local runner with `git -C "$HOME/GitHub/tripventory" fetch origin main`. Use the existing `tripventory` function or substitute `~/.local/bin/tripventory-next` for it.
 
 ```sh
-tripventory /next demo
+tripventory start
 tripventory status
 tripventory update
 tripventory stop
 ```
 
-`/next demo` and `/demo` default to start and accept the same actions. At the interactive prompt type `/next demo resume` to skip Actions and reuse the installed build. `/resume med <worktree>` still resumes development. No demo command runs a model, claims a ticket or starts Gradle. Normal tiers never deploy.
+At the interactive prompt type `resume` to skip Actions and reuse the installed build. `/resume med <worktree>` still resumes development. No demo command runs a model, claims a ticket or starts Gradle. Normal tiers never deploy.
 
 From a trusted checkout, `scripts/run-local-demo.sh --codespace [action]` uses the same pinned owner launcher. Without this first flag the script still runs the local synthetic demo. The Codespace runs a CI build from main regardless of the checked-out branch. Use a prepared owner Codespace and keep exports, backups and keys outside Git. Only use `public --full` if anyone may read, edit and delete the separate copy and spend API quota. This preference persists on that Mac until `unshare`. The 30-minute app inactivity monitor needs an awake, connected Mac. See [owner setup and recovery](../../scripts/codespaces-owner/README.md).
 

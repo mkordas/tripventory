@@ -7,18 +7,18 @@ Skrypt do istniejącego Codespace „Tripventory Owner byAir” w mkordas/tripve
 Po scaleniu użyj [bootstrapu z zaufanego klonu](../../docs/agent/LOCAL_NEXT.md). Jeżeli na Macu masz już zapisany import, nie musisz pobierać go ponownie. Przy pierwszym imporcie umieść prywatny plik Tripventory-byAir.json w Downloads albo podaj --byair z pełną ścieżką.
 
 ```bash
-tripventory /next demo
+tripventory start
 # lub z zaufanego klonu na Macu
 scripts/run-local-demo.sh --codespace start
 ```
 
-Polecenia tripventory /demo i tripventory /next demo wywołują ten sam skrypt z lokalnego origin/main. Samo start otwiera 8081 w przeglądarce przy interaktywnym uruchomieniu na Macu. Opcja --no-open pomija otwarcie. Domyślnie oba porty są prywatne. Wcześniejsza świadoma zgoda na public --full zapisana na tym Macu przywraca publiczny dostęp przy kolejnym starcie współdzielonej wersji. Aby wycofać zgodę, użyj unshare.
+Polecenie tripventory start uruchamia skrypt z lokalnego origin/main i otwiera 8081 w przeglądarce przy interaktywnym uruchomieniu na Macu. Opcja --no-open pomija otwarcie. Domyślnie oba porty są prywatne. Wcześniejsza świadoma zgoda na public --full zapisana na tym Macu przywraca publiczny dostęp przy kolejnym starcie współdzielonej wersji. Aby wycofać zgodę, użyj unshare.
 
 Jeśli Pęk kluczy nie ma wpisu, skopiuj pełne klucze RapidAPI i Gemini w odpowiedzi na ukryte pytania terminala. Limit AeroDataBox domyślnie wynosi 30 na godzinę. Skrypt zapisuje je w Pęku kluczy macOS i przekazuje do prywatnego backendu przez SSH. Zmiana kluczy przez start --reset-keys. Nowe wersje z main wykonują kod z dostępem do danych i kluczy. Używaj tylko z zaufanym repozytorium.
 
 ## Polecenia
 
-| Polecenie po tripventory /demo | Działanie |
+| Polecenie po tripventory | Działanie |
 | --- | --- |
 | start lub update | Wznawia maszynę, pobiera najnowszy dostępny komplet CI z main, wykonuje backup i uruchamia obie wersje. |
 | status | Pokazuje stan maszyny, SHA i identyfikatory kopii po pierwszym udanym wdrożeniu. |
@@ -54,21 +54,21 @@ Polecenia start i update nie uruchamiają Gradle. Mac potrzebuje dostępu do odc
 
 Mac pobiera archiwa przez gh api do ~/.tripventory/NAZWA/ci i przesyła brakujące ZIP-y do ~/.tv-launcher/archives. Pomijane są paczki zgodne z sumą SHA-256. Instalacja w ~/.tv-launcher/bundles sprawdza sumy, rewizję, zawartość JAR i wariant produkcyjny Wasm. Backend startuje przez java -jar. Poprzednie wydania z classpath są obsługiwane przy wznawianiu lub powrocie do kopii.
 
-Jeśli wszystkie komplety wygasły, start próbuje wznowić ostatnie wdrożenie CI. Update zgłasza brak wydania. Aby pominąć wyszukiwanie w CI, użyj tripventory /demo resume. Ta komenda korzysta z ostatniej zainstalowanej wersji lub pierwotnej aplikacji. Polecenie logs pokazuje ostatnią zapisaną wersję lub diagnostykę starszej kompilacji. Po wdrożeniu porównaj SHA i liczbę lotów w terminalu, sprawdź oba adresy oraz wykonaj test przywracania na kopii danych.
+Jeśli wszystkie komplety wygasły, start próbuje wznowić ostatnie wdrożenie CI. Update zgłasza brak wydania. Aby pominąć wyszukiwanie w CI, użyj tripventory resume. Ta komenda korzysta z ostatniej zainstalowanej wersji lub pierwotnej aplikacji. Polecenie logs pokazuje ostatnią zapisaną wersję lub diagnostykę starszej kompilacji. Po wdrożeniu porównaj SHA i liczbę lotów w terminalu, sprawdź oba adresy oraz wykonaj test przywracania na kopii danych.
 
 ## Tylko publiczne demo
 
-Uruchom tripventory /demo public na Macu. Polecenie pobiera komplet z CI, uruchamia wyłącznie demo na osobnej bazie, bez wczytywania byAir i kluczy API. Nie zatrzymuje procesu właściciela. W razie braku przekierowania 8082 tworzy je przez gh codespace ports forward przed zmianą widoczności. Po zmianie pobiera stronę i listę 10 lotów bez poświadczeń. Przy nieudanej weryfikacji próbuje ponownie ustawić port jako prywatny. Przed wysłaniem linku sprawdź komunikat „Publiczne demo bez logowania”. Po zatrzymaniu całej maszyny link nie działa. Uruchom ponownie public, by wystartować samo demo, albo update dla obu wersji.
+Uruchom tripventory public na Macu. Polecenie pobiera komplet z CI, uruchamia wyłącznie demo na osobnej bazie, bez wczytywania byAir i kluczy API. Nie zatrzymuje procesu właściciela. W razie braku przekierowania 8082 tworzy je przez gh codespace ports forward przed zmianą widoczności. Po zmianie pobiera stronę i listę 10 lotów bez poświadczeń. Przy nieudanej weryfikacji próbuje ponownie ustawić port jako prywatny. Przed wysłaniem linku sprawdź komunikat „Publiczne demo bez logowania”. Po zatrzymaniu całej maszyny link nie działa. Uruchom ponownie public, by wystartować samo demo, albo update dla obu wersji.
 
 
 ## Publiczna kopia z możliwością edycji
 
-Polecenie tripventory /demo public --full uruchamia obie aplikacje z artefaktów CI. Używaj go tylko wtedy, gdy zgadzasz się na publiczne ujawnienie wszystkich danych dostępnych w aplikacji, w tym przyszłych lotów. Każdy może przeglądać, kopiować, zmieniać i usuwać dane publicznej kopii oraz wykorzystywać limity usług. Wyłączenie portu nie cofa wcześniejszego pobrania danych. Nie ma osobnych kont gości.
+Polecenie tripventory public --full uruchamia obie aplikacje z artefaktów CI. Używaj go tylko wtedy, gdy zgadzasz się na publiczne ujawnienie wszystkich danych dostępnych w aplikacji, w tym przyszłych lotów. Każdy może przeglądać, kopiować, zmieniać i usuwać dane publicznej kopii oraz wykorzystywać limity usług. Wyłączenie portu nie cofa wcześniejszego pobrania danych. Nie ma osobnych kont gości.
 
 Pierwsza publikacja wykonuje kopię zapasową, weryfikuje zestaw byAir w bazie prywatnej, kopiuje tę bazę do osobnego klastra i sprawdza obecność lotów również tam. Późniejsze start, update, resume i public --full zachowują niezależne edycje na 8082. Nowe zmiany prywatne nie są automatycznie kopiowane. Rollback przywraca tryb i dane z kopii. Klucze są przekazywane w środowisku backendów, poza paczką Wasm. Każdy backend liczy własny limit AeroDataBox. Wybrane publiczne żądania AI mają wspólny limit 30 na godzinę w pamięci procesu, co nie stanowi gwarancji maksymalnego kosztu. Ustaw limity u dostawców. Test gotowości konfiguracji nie sprawdza odpowiedzi zewnętrznych usług.
 
-Polecenie tripventory /demo unshare ustawia 8082 jako prywatny na działającej maszynie i zapamiętuje wyłączenie na tym Macu. Ponowne udostępnienie wymaga public --full. Polecenie stop zatrzymuje cały Codespace. Samo public bez flagi uruchamia wyłącznie przykładowe dane bez edycji. Nie dodawaj kluczy, prywatnego JSON ani kopii baz do repozytorium.
+Polecenie tripventory unshare ustawia 8082 jako prywatny na działającej maszynie i zapamiętuje wyłączenie na tym Macu. Ponowne udostępnienie wymaga public --full. Polecenie stop zatrzymuje cały Codespace. Samo public bez flagi uruchamia wyłącznie przykładowe dane bez edycji. Nie dodawaj kluczy, prywatnego JSON ani kopii baz do repozytorium.
 
 ## Naprawa zasobów publicznych
 
-Polecenie tripventory /demo repair aktualizuje tylko działającą bramę 8082. Wymaga działającego Codespace oraz backendu na 18082. Zachowuje bieżący tryb, bazy i widoczność portu. Sprawdza plik tłumaczeń Compose en.properties i odpowiedź tv-active.txt lokalnie oraz przez publiczny adres, jeśli port jest już publiczny. Gdy maszyna została zatrzymana, użyj public --full dla edytowalnej kopii lub public dla demo. Nie trzeba uruchamiać obu trybów.
+Polecenie tripventory repair aktualizuje tylko działającą bramę 8082. Wymaga działającego Codespace oraz backendu na 18082. Zachowuje bieżący tryb, bazy i widoczność portu. Sprawdza plik tłumaczeń Compose en.properties i odpowiedź tv-active.txt lokalnie oraz przez publiczny adres, jeśli port jest już publiczny. Gdy maszyna została zatrzymana, użyj public --full dla edytowalnej kopii lub public dla demo. Nie trzeba uruchamiać obu trybów.

@@ -1561,19 +1561,19 @@ class LocalBootstrapTest(unittest.TestCase):
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         owner.write_text("raise SystemExit(98)\n")
         for args, forwarded in [
-            (("/next", "demo"), ["start"]),
+            (("start",), ["start"]),
             (("/demo", "update", "--byair", "my file.json"), ["update", "--byair", "my file.json"]),
             (("status",), ["status"]),
-            (("/next", "demo", "public", "--full"), ["public", "--full"]),
+            (("public", "--full"), ["public", "--full"]),
         ]:
             result = self.launch(*args)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), repr(forwarded))
-        for args in [("/demo", "_remote"), ("/next", "demo", "--fresh"), ("/next", "typo")]:
+        for args in [("/demo", "_remote"), ("/next", "demo"), ("/next", "demo", "start"), ("/next", "typo")]:
             self.assertEqual(self.launch(*args).returncode, 2)
         env = {**isolated_tripventory_env(), "HOME": str(self.home)}
         prompt = subprocess.run(["sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh"))],
-                                env=env, input="/next demo stop\n", capture_output=True, text=True, timeout=5)
+                                env=env, input="stop\n", capture_output=True, text=True, timeout=5)
         self.assertEqual(prompt.returncode, 0, prompt.stderr)
         self.assertIn("['stop']", prompt.stdout)
         wrapper = ["bash", str(LAUNCHER.with_name("run-local-demo.sh"))]
