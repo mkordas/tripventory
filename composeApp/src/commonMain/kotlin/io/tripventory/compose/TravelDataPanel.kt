@@ -401,14 +401,6 @@ internal fun CollectionsCard(
                         showArrow = true,
                         modifier = Modifier.weight(1f).testTag("collection-picker")
                     )
-                    if (selected.memberCount > 0 && selected.visitedCount == selected.memberCount && !choosing) {
-                        TextButton(
-                            onClick = { focus.clearFocus(force = true); receiptOpen = !receiptOpen },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("collection-receipt-${selected.id}"),
-                        ) {
-                            Text(strings.text(UiTextEvidence.RECEIPT_OPEN))
-                        }
-                    }
                     if (editable && !choosing && (selected.memberCount > 0 || editingMembers)) {
                         FilledTonalButton(
                             onClick = {
@@ -425,6 +417,14 @@ internal fun CollectionsCard(
                             Text(strings.text(if (editingMembers) UiText.DONE else UiText.EDIT),
                                 modifier = Modifier.padding(start = 4.dp))
                         }
+                    }
+                }
+                if (selected.memberCount > 0 && selected.visitedCount == selected.memberCount && !choosing) {
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); receiptOpen = !receiptOpen },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("collection-receipt-${selected.id}"),
+                    ) {
+                        Text(strings.text(UiTextEvidence.RECEIPT_OPEN))
                     }
                 }
                 if (receiptOpen && selected.memberCount > 0 && selected.visitedCount == selected.memberCount) {
