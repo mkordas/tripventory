@@ -51,6 +51,16 @@ def current():
 
 
 class AccessTest(unittest.TestCase):
+    def test_large_manifest_validates_every_view(self):
+        snapshot, manifest = fixture()
+        manifest["views"] = [dict(VIEW, id=f"sample-{i}") for i in range(20)]
+        result = a.evidence(snapshot, [comment(manifest)], REPO, 42)
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["views"], manifest["views"])
+        manifest["views"][-1]["sha256"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "Invalid screenshot view"):
+            a.evidence(snapshot, [comment(manifest)], REPO, 42)
+
     def test_download_accepts_only_the_published_compact_viewport(self):
         _, manifest = fixture()
         with tempfile.TemporaryDirectory() as temp:

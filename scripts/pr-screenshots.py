@@ -23,7 +23,6 @@ PUBLISH_PROTOCOL = 3
 FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-MAX_IMAGES = 12
 VIEWPORT_SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
 MAX_GROUPS = 128
 MAX_MANIFEST = 16 * 1024
@@ -215,13 +214,6 @@ def select(spec, files, views=None):
                     selected.append(group)
             else:
                 raise ValueError("Unknown screenshot view: " + group + ". Available: " + ", ".join(catalogue))
-    if len(selected) > MAX_IMAGES:
-        if spec in ("", "auto"):
-            # Never silently truncate; explicitly mark unreviewed coverage.
-            unknown.append("Automatic selection exceeds image budget; specify affected views.")
-            selected = selected[:MAX_IMAGES]
-        else:
-            raise ValueError(f"At most {MAX_IMAGES} screenshots per request.")
     return selected, unknown
 
 def gh(*args, timeout=None):

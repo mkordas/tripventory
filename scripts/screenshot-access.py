@@ -85,7 +85,7 @@ def evidence(snapshot, comments, repo, pr):
             return dict(result, status="stale")
     elif targets != [m["key"]]:
         return dict(result, status="stale")
-    if type(m["unmapped"]) is not int or m["unmapped"] < 0 or not isinstance(m["views"], list) or len(m["views"]) > 12:
+    if type(m["unmapped"]) is not int or m["unmapped"] < 0 or not isinstance(m["views"], list):
         raise ValueError("Invalid screenshot manifest")
     seen = set()
     for v in m["views"]:
