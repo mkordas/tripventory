@@ -44,11 +44,12 @@ data class FlightProposal(
     val destinationCountryId: UUID? = null
 ) : ProposalDetails {
     init {
-        require((originAirportId == null) != (originCountryId == null))
-        require((destinationAirportId == null) != (destinationCountryId == null))
+        require(originAirportId == null || originCountryId == null)
+        require(destinationAirportId == null || destinationCountryId == null)
+        require(placeIds().isNotEmpty()) { "A flight needs at least one known endpoint" }
     }
 
-    fun placeIds() = listOf(originAirportId ?: requireNotNull(originCountryId), destinationAirportId ?: requireNotNull(destinationCountryId))
+    fun placeIds() = listOfNotNull(originAirportId ?: originCountryId, destinationAirportId ?: destinationCountryId)
 }
 
 data class TripProposal(

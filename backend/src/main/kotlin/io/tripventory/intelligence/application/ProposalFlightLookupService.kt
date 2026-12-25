@@ -31,6 +31,10 @@ class ProposalFlightLookupService(
             ?: throw IllegalArgumentException("Pick the date of the flight first")
         fun options(airport: UUID?, country: UUID?, selected: UUID?): List<JdbcStagedProposalRepository.AirportOption> {
             val id = requireNotNull(selected ?: airport) { "Choose an airport" }
+            if (airport == null && country == null) {
+                require(proposals.canonicalEntityTypes(setOf(id))[id] == "AIRPORT") { "Choose an airport" }
+                return listOf(requireNotNull(proposals.airportOptionsOfSameCity(id).find { it.id == id }))
+            }
             val offered = proposals.airportOptions(airport, country).associateBy { it.id }
             val chosen = requireNotNull(offered[id]) { "Choose one of the offered airports" }
             if (!wholeCity) return listOf(chosen)

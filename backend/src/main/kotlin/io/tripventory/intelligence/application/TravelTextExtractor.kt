@@ -14,7 +14,9 @@ data class ExtractedFlight(
     val arrivalTime: String? = null,
     val confidence: Double? = null,
     /** Given names as read from the text; used in memory only until the server applies [io.tripventory.shared.domain.NameMatchPolicy]. */
-    val passengerNames: List<String> = emptyList()
+    val passengerNames: List<String> = emptyList(),
+    val missingOrigin: Boolean = false,
+    val missingDestination: Boolean = false
 )
 
 data class ExtractedVisit(
@@ -35,12 +37,23 @@ data class ExtractedSailing(
     val confidence: Double? = null
 )
 
+data class ExtractedStop(val city: String?, val country: String? = null)
+
+data class ExtractedGroundTrip(
+    val mode: String?,
+    val stops: List<ExtractedStop>,
+    val departureDate: String? = null,
+    val arrivalDate: String? = null,
+    val confidence: Double? = null
+)
+
 data class ExtractedTravel(
     val flights: List<ExtractedFlight> = emptyList(),
     val visits: List<ExtractedVisit> = emptyList(),
     /** Only for spoken input: the words the parser heard. */
     val transcript: String? = null,
-    val sailings: List<ExtractedSailing> = emptyList()
+    val sailings: List<ExtractedSailing> = emptyList(),
+    val groundTrips: List<ExtractedGroundTrip> = emptyList()
 )
 
 /** A short spoken clip, used once and never stored. Only formats the provider reads directly are accepted. */

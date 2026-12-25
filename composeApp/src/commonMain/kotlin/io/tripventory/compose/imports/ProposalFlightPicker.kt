@@ -42,6 +42,12 @@ import kotlinx.coroutines.launch
 internal fun FlightCandidateDto.departureClock() = scheduledDeparture.localDateTime.substring(11, 16)
 internal fun FlightCandidateDto.arrivalClock() = scheduledArrival.localDateTime.substring(11, 16)
 
+/** ISO days come from the step picker. Partial clock pairs cannot be confirmed even for past flights. */
+internal fun validProposalTimes(required: Boolean, pickedDay: String?, today: String, departure: String, arrival: String): Boolean {
+    if (departure.isNotBlank() || arrival.isNotBlank()) return departure.isNotBlank() && arrival.isNotBlank()
+    return !required && (pickedDay == null || pickedDay <= today)
+}
+
 internal fun List<AirportOptionDto>.hasOtherAirport(selected: String?, country: Boolean): Boolean {
     val airport = firstOrNull { it.id == selected } ?: return false
     return any { it.id != selected && (!country || (airport.cityId != null && it.cityId == airport.cityId)) }

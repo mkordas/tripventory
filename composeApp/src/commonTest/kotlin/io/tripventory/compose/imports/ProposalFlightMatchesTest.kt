@@ -12,6 +12,16 @@ import kotlin.test.assertTrue
 
 class ProposalFlightMatchesTest {
     @Test
+    fun pickingAFutureDayRequiresBothClocks() {
+        val today = "2026-03-10"
+        assertFalse(validProposalTimes(false, "2026-03-11", today, "", ""))
+        assertTrue(validProposalTimes(false, "2026-03-11", today, "23:00", "01:00"))
+        assertFalse(validProposalTimes(true, null, today, "", ""))
+        assertTrue(validProposalTimes(false, "2026-03-09", today, "", ""))
+        assertFalse(validProposalTimes(false, "2026-03-09", today, "09:00", ""))
+    }
+
+    @Test
     fun broaderSearchRequiresAnotherAirportInTheSameCity() {
         val haneda = AirportOptionDto("h", "HND", "Haneda", "tokyo")
         val sydney = AirportOptionDto("s", "SYD", "Sydney", "sydney")

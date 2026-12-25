@@ -85,9 +85,21 @@ class TravelTextParsingService(
                 skipped++
             }
         }
+        val tripStops = mutableSetOf<UUID>()
+        fun route(mode: TravelMode?, stops: List<ExtractedStop>, start: String?, end: String?, confidence: Double?) {
+            val label = stops.joinToString(" → ") { it.city?.take(40) ?: "?" }.take(160)
+            val trip = mode?.let { tripDetails(it, stops, start, end) }
+            stage(trip, confidence, label)
+            if (trip != null) tripStops.addAll(trip.cityIds)
+        }
         extracted.sailings.forEach { sailing ->
-            val route = listOf(sailing.origin, sailing.destination).joinToString(" → ") { it?.take(40) ?: "?" }
-            stage(sailingDetails(sailing), sailing.confidence, route)
+            route(TravelMode.FERRY, listOf(
+                ExtractedStop(sailing.origin, sailing.originCountry), ExtractedStop(sailing.destination, sailing.destinationCountry)
+            ), sailing.departureDate, sailing.arrivalDate, sailing.confidence)
+        }
+        extracted.groundTrips.forEach { trip ->
+            val mode = TravelMode.fromApi(trip.mode).takeUnless { it in setOf(TravelMode.OTHER, TravelMode.UNKNOWN, TravelMode.FERRY) }
+            route(mode, trip.stops, trip.departureDate, trip.arrivalDate, trip.confidence)
         }
         val flights = extracted.flights.map { it to flightDetails(it) }
         flights.forEach { (flight, details) -> stage(details, flight.confidence, routeLabel(flight), flight.passengerNames) }
@@ -98,29 +110,30 @@ class TravelTextParsingService(
         val flightCities = (countries + flightAirports.mapNotNull(catalogue::cityOfAirport) + flightAirports.mapNotNull(catalogue::countryOfAirport)).toSet()
         extracted.visits.forEach { visit ->
             val details = visitDetails(visit)
-            if (details == null || details.geoEntityId !in flightCities) stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
+            val repeatedStop = details != null && visit.date.isNullOrBlank() && details.geoEntityId in tripStops
+            if (details == null || (details.geoEntityId !in flightCities && !repeatedStop)) {
+                stage(details, visit.confidence, visit.placeName.orEmpty().take(60))
+            }
         }
         val transcript = extracted.transcript.takeIf { audio != null && source != ProposalSource.BOOKING }
         return TravelTextOutcome(staged, skipped, skippedLabels.distinct().take(10), transcript)
     }
 
-    private fun sailingDetails(sailing: ExtractedSailing): TripProposal? {
-        fun city(name: String?, country: String?): UUID? {
-            val place = name?.trim()?.takeIf { it.length in 1..120 } ?: return null
-            return catalogue.uniquePlaceByName(place, country?.takeIf { it.length <= 80 })
+    private fun tripDetails(mode: TravelMode, stops: List<ExtractedStop>, start: String?, end: String?): TripProposal? {
+        // Reject an unresolved intermediate stop instead of silently joining the cities on either side.
+        if (stops.size !in 2..20) return null
+        val ids = stops.map { stop ->
+            val name = stop.city?.trim()?.takeIf { it.length in 1..120 } ?: return null
+            catalogue.uniquePlaceByName(name, stop.country?.takeIf { it.length <= 80 }) ?: return null
         }
-        val origin = city(sailing.origin, sailing.originCountry) ?: return null
-        val destination = city(sailing.destination, sailing.destinationCountry) ?: return null
-        if (origin == destination) return null
-        val stops = listOf(origin, destination)
-        val types = catalogue.canonicalEntityTypes(stops.toSet())
-        if (!stops.all { types[it] == "CITY" }) return null
+        if (ids.zipWithNext().any { (a, b) -> a == b }) return null
+        val types = catalogue.canonicalEntityTypes(ids.toSet())
+        if (!ids.all { types[it] == "CITY" }) return null
         return try {
-            TripProposal(
-                stops, TravelMode.FERRY,
-                sailing.departureDate?.let(LocalDate::parse),
-                sailing.arrivalDate?.let(LocalDate::parse)
-            )
+            val first = start?.let(LocalDate::parse)
+            val last = end?.let(LocalDate::parse)
+            if (first != null && last != null && last < first) return null
+            TripProposal(ids, mode, first, last)
         } catch (_: java.time.DateTimeException) {
             null
         }
@@ -138,7 +151,6 @@ class TravelTextParsingService(
         val departureDate = when {
             knownYear != null -> LocalDate.of(knownYear, 1, 1)
             dateUnknown -> LocalDate.now(java.time.ZoneOffset.UTC)
-            rawDeparture == null -> LocalDate.now(java.time.ZoneOffset.UTC)
             yearUnknown -> nextOccurrence(rawDeparture)
             dayUnknown -> YearMonth.parse(rawDeparture).atDay(1)
             else -> LocalDate.parse(rawDeparture)
@@ -147,14 +159,16 @@ class TravelTextParsingService(
         // An arrival date more than a day from the departure is a misreading (a return leg, a typo), not a flight length.
         val stated = if (placeholder) null else flight.arrivalDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
         val arrivalDate = stated?.takeIf { java.time.temporal.ChronoUnit.DAYS.between(departureDate, it) in 0..1 } ?: departureDate
-        val origin = resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
-        val destination = resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
+        val origin = if (flight.missingOrigin && flight.originIata == null && flight.originPlace == null) Endpoint(null, null)
+            else resolveAirport(flight.originIata, flight.originPlace, departureDate, "Origin") ?: return null
+        val destination = if (flight.missingDestination && flight.destinationIata == null && flight.destinationPlace == null) Endpoint(null, null)
+            else resolveAirport(flight.destinationIata, flight.destinationPlace, arrivalDate, "Destination") ?: return null
         val number = flight.flightNumber?.uppercase()?.replace(" ", "")?.takeIf { FLIGHT_NUMBER.matches(it) }
         val departure = localTime(departureDate, flight.departureTime, origin.zone)
         val arrival = localTime(arrivalDate, flight.arrivalTime, destination.zone)
         // Times are kept only as a complete, verifiable pair (never with a placeholder year); an unreadable time never becomes a made-up one.
         val timed = departure != null && arrival != null && !placeholder
-        val needsClocks = placeholder || origin.countryId != null || destination.countryId != null
+        val needsClocks = placeholder || origin.airportId == null || destination.airportId == null
         FlightProposal(
             origin.airportId, destination.airportId, departureDate, arrivalDate,
             departure.takeIf { timed }, arrival.takeIf { timed }, number, yearUnknown, dayUnknown, dateUnknown, knownYear,

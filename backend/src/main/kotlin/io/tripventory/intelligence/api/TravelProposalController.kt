@@ -132,7 +132,7 @@ class TravelProposalController(
     }
 
     private fun options(airportId: UUID?, countryId: UUID?) =
-        catalogue.airportOptions(airportId, countryId).map { io.tripventory.shared.api.AirportOptionDto(it.id.toString(), it.code, it.name, it.cityId?.toString()) }
+        if (airportId == null && countryId == null) emptyList() else catalogue.airportOptions(airportId, countryId).map { io.tripventory.shared.api.AirportOptionDto(it.id.toString(), it.code, it.name, it.cityId?.toString()) }
 
     private fun placeIds(d: io.tripventory.intelligence.application.ProposalDetails) = when (d) {
         is FlightProposal -> d.placeIds()
@@ -158,8 +158,10 @@ class TravelProposalController(
             flightNumber = (details as? FlightProposal)?.flightNumber,
             originOptions = (details as? FlightProposal)?.let { options(it.originAirportId, it.originCountryId) }.orEmpty(),
             destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId, it.destinationCountryId) }.orEmpty(),
-            chooseOrigin = (details as? FlightProposal)?.originCountryId != null,
-            chooseDestination = (details as? FlightProposal)?.destinationCountryId != null,
+            chooseOrigin = details is FlightProposal && details.originAirportId == null,
+            searchOrigin = details is FlightProposal && details.originAirportId == null && details.originCountryId == null,
+            chooseDestination = details is FlightProposal && details.destinationAirportId == null,
+            searchDestination = details is FlightProposal && details.destinationAirportId == null && details.destinationCountryId == null,
             hasClockTimes = (details as? FlightProposal)?.departure != null,
             yearUnknown = (details as? FlightProposal)?.yearUnknown == true,
             datePrecision = (details as? VisitProposal)?.precision?.name,

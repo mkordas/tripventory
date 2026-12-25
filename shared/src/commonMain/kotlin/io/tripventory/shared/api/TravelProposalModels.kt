@@ -61,7 +61,10 @@ data class StagedProposalDto(
     /** Country-only endpoints need an explicit airport choice. */
     val chooseOrigin: Boolean = false,
     val chooseDestination: Boolean = false,
-    val travelMode: String? = null
+    val travelMode: String? = null,
+    /** No place was given for this endpoint. Ask for an airport without assuming a home city. */
+    val searchOrigin: Boolean = false,
+    val searchDestination: Boolean = false
 )
 
 @Serializable

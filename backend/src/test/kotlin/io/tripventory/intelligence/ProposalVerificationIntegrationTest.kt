@@ -17,6 +17,8 @@ import io.tripventory.intelligence.api.TravelProposalController
 import io.tripventory.intelligence.application.AudioClip
 import io.tripventory.intelligence.application.ExtractedFlight
 import io.tripventory.intelligence.application.ExtractedSailing
+import io.tripventory.intelligence.application.ExtractedGroundTrip
+import io.tripventory.intelligence.application.ExtractedStop
 import io.tripventory.intelligence.application.ExtractedTravel
 import io.tripventory.intelligence.application.ExtractedVisit
 import io.tripventory.intelligence.application.FlightProposal
@@ -212,6 +214,67 @@ class ProposalVerificationIntegrationTest {
         val blob = row["details"].toString()
         assertTrue("Łukasz" !in blob)
         assertTrue("Łucja" !in blob)
+    }
+
+    private fun controllerFor(extracted: ExtractedTravel): TravelProposalController {
+        val extractor = object : TravelTextExtractor {
+            override fun extract(text: String, audio: AudioClip?) = extracted
+        }
+        val factory = StaticListableBeanFactory().apply { addBean("testExtractor", extractor) }
+        val parsing = TravelTextParsingService(
+            factory.getBeanProvider(TravelTextExtractor::class.java), airports, service, catalogue, profiles, aiParseQuota
+        )
+        return TravelProposalController(parsing, service, confirmation, flightLookup, catalogue, object : CurrentUserProvider {
+            override fun requireUserId() = user
+        })
+    }
+
+    @Test
+    fun `mixed travel keeps ordered road stops and refuses broken routes`() {
+        transaction.executeWithoutResult { status ->
+            status.setRollbackOnly()
+            val krk = ExtractedStop("Kraków", "Poland")
+            val fra = ExtractedStop("Frankfurt", "Germany")
+            val paris = ExtractedStop("Paris", "France")
+            val controller = controllerFor(ExtractedTravel(
+                groundTrips = listOf(
+                    ExtractedGroundTrip("TRAIN", listOf(krk, fra)),
+                    ExtractedGroundTrip("CAR", listOf(fra, paris, krk, fra), "2024-01-03", "2024-01-06"),
+                    ExtractedGroundTrip("BUS", listOf(krk, ExtractedStop("Unknown Synthetic Stop"), paris)),
+                    ExtractedGroundTrip("OTHER", listOf(krk, paris)),
+                    ExtractedGroundTrip("BUS", listOf(krk, paris), "2024-01-03", "2024-01-01")
+                ),
+                visits = listOf(ExtractedVisit(placeName = "Frankfurt"))
+            ))
+            val response = controller.parse(ParseTravelTextRequestDto("Synthetic rail and road journey", true))
+            assertEquals(3, response.skipped)
+            assertEquals(listOf("TRAIN", "CAR"), response.proposals.map { it.travelMode })
+            val car = response.proposals.last()
+            assertEquals(listOf("Frankfurt", "Paris", "Kraków", "Frankfurt").map { catalogue.uniquePlaceByName(it).toString() }, car.placeIds)
+            controller.confirm(UUID.fromString(car.id), ConfirmProposalRequestDto())
+            assertEquals("CAR", jdbc.queryForObject("SELECT travel_mode FROM road_trip_entry WHERE user_id = ?", String::class.java, user))
+        }
+    }
+
+    @Test
+    fun `a missing departure must be supplied before confirmation and unknown named airports stay unmatched`() {
+        transaction.executeWithoutResult { status ->
+            status.setRollbackOnly()
+            val controller = controllerFor(ExtractedTravel(flights = listOf(
+                ExtractedFlight(missingOrigin = true, destinationIata = "FRA", departureDate = "2024-01-03"),
+                ExtractedFlight(originPlace = "Unknown Synthetic Airport", destinationIata = "FRA")
+            )))
+            val response = controller.parse(ParseTravelTextRequestDto("Leciałem do Frankfurtu", true))
+            assertEquals(1, response.skipped)
+            val flight = response.proposals.single()
+            assertTrue(flight.searchOrigin && flight.chooseOrigin && flight.originOptions.isEmpty())
+            assertEquals("FRA", flight.destinationOptions.first().code)
+            val id = UUID.fromString(flight.id)
+            assertFailsWith<IllegalArgumentException> { flightLookup.lookup(user, id, null, null, null, false) }
+            val krk = airports.resolve("KRK", date, "Origin").airport.geoEntityId
+            controller.confirm(id, ConfirmProposalRequestDto(passengerNameMatches = true, originAirportId = krk.toString()))
+            assertEquals(1, activityCount(user))
+        }
     }
 
     @Test
