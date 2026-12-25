@@ -1,7 +1,7 @@
 # A minimal selection of country/city marks and all date precisions.
-C	GE	UNKNOWN			
-C	IE	YEAR	2012-01-01	2012-12-31	Year only
-C	BE	MONTH	2015-05-01	2015-05-31	Month only
-C	UA	DATE_RANGE	2013-07-01	2013-07-10	Dated entry
-K	Kraków	EXACT_DAY	2018-09-08	2018-09-08	Day trip
+C	AU	UNKNOWN			
+C	PE	YEAR	2012-01-01	2012-12-31	Across the Andes
+C	ZA	MONTH	2015-05-01	2015-05-31	Garden Route
+C	IS	DATE_RANGE	2013-07-01	2013-07-10	Iceland ring road
+K	Kraków	EXACT_DAY	2018-09-08	2018-09-08	Kraków old town
 K	Warsaw	UNKNOWN			
