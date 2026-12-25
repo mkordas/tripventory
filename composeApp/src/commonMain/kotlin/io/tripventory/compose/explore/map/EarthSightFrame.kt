@@ -178,24 +178,76 @@ internal object EarthSightFraming {
 
     private fun isValidPolygon(rings: List<List<GeoPoint>>): Boolean =
         rings.isNotEmpty() && rings.all { ring ->
-            ring.size >= 3 && ring.all { it.isValid } && hasThreeDistinctPositions(ring) && hasNonZeroArea(ring)
+            ring.size >= 3 && ring.all { it.isValid } && hasValidTopology(ring)
         }
 
-    private fun hasThreeDistinctPositions(ring: List<GeoPoint>): Boolean =
-        ring.map { GeoPoint(it.lat, Geodesic.normalizeLonHalfOpen(it.lon)) }.distinct().size >= 3
+    private fun hasValidTopology(ring: List<GeoPoint>): Boolean {
+        val vertices = projectedRing(ring)
+        return vertices.size >= 3 && hasNonZeroArea(vertices) && !ringSelfIntersects(vertices)
+    }
 
-    private fun hasNonZeroArea(ring: List<GeoPoint>): Boolean {
+    private fun hasNonZeroArea(vertices: List<Pair<Double, Double>>): Boolean {
+        var twiceArea = 0.0
+        for (index in vertices.indices) {
+            val next = (index + 1) % vertices.size
+            twiceArea += vertices[index].first * vertices[next].second -
+                vertices[next].first * vertices[index].second
+        }
+        return abs(twiceArea) > 0.0
+    }
+
+    private fun ringSelfIntersects(vertices: List<Pair<Double, Double>>): Boolean {
+        for (first in vertices.indices) {
+            for (second in first + 1 until vertices.size) {
+                if (second == first + 1 || (first == 0 && second == vertices.lastIndex)) continue
+                if (
+                    segmentsIntersect(
+                        vertices[first],
+                        vertices[(first + 1) % vertices.size],
+                        vertices[second],
+                        vertices[(second + 1) % vertices.size],
+                    )
+                ) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    private fun segmentsIntersect(
+        firstStart: Pair<Double, Double>,
+        firstEnd: Pair<Double, Double>,
+        secondStart: Pair<Double, Double>,
+        secondEnd: Pair<Double, Double>,
+    ): Boolean {
+        if (
+            maxOf(firstStart.first, firstEnd.first) < minOf(secondStart.first, secondEnd.first) ||
+                maxOf(secondStart.first, secondEnd.first) < minOf(firstStart.first, firstEnd.first) ||
+                maxOf(firstStart.second, firstEnd.second) < minOf(secondStart.second, secondEnd.second) ||
+                maxOf(secondStart.second, secondEnd.second) < minOf(firstStart.second, firstEnd.second)
+        ) return false
+
+        fun orientation(
+            start: Pair<Double, Double>,
+            end: Pair<Double, Double>,
+            point: Pair<Double, Double>,
+        ) = (end.first - start.first) * (point.second - start.second) -
+            (end.second - start.second) * (point.first - start.first)
+
+        val firstStartOrientation = orientation(firstStart, firstEnd, secondStart)
+        val firstEndOrientation = orientation(firstStart, firstEnd, secondEnd)
+        val secondStartOrientation = orientation(secondStart, secondEnd, firstStart)
+        val secondEndOrientation = orientation(secondStart, secondEnd, firstEnd)
+        return firstStartOrientation * firstEndOrientation <= 0.0 &&
+            secondStartOrientation * secondEndOrientation <= 0.0
+    }
+
+    private fun projectedRing(ring: List<GeoPoint>): List<Pair<Double, Double>> {
         val longitudes = unwrappedLongitudes(ring)
         val latitudes = ring.map { MapCameraState.latToMercatorY(it.lat) }
-        var twiceArea = 0.0
-        for (index in longitudes.indices) {
-            val next = (index + 1) % longitudes.size
-            twiceArea += longitudes[index] * latitudes[next] - longitudes[next] * latitudes[index]
-        }
-        val width = longitudes.maxOf { it } - longitudes.minOf { it }
-        val height = latitudes.maxOf { it } - latitudes.minOf { it }
-        val threshold = 1e-12 * maxOf(1.0, width * height)
-        return abs(twiceArea) > threshold
+        val vertices = longitudes.indices.map { index -> longitudes[index] to latitudes[index] }
+        return if (vertices.size > 1 && vertices.first() == vertices.last()) vertices.dropLast(1) else vertices
     }
 
     private fun unwrappedLongitudes(ring: List<GeoPoint>): List<Double> {

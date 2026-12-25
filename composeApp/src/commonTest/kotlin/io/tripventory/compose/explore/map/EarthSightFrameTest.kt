@@ -112,6 +112,30 @@ class EarthSightFrameTest {
     }
 
     @Test
+    fun `approximately one metre square polygon remains valid geometry`() {
+        val vertices = listOf(
+            GeoPoint(0.0, 0.0),
+            GeoPoint(0.0, 0.000008983153),
+            GeoPoint(0.000008983153, 0.000008983153),
+            GeoPoint(0.000008983153, 0.0),
+            GeoPoint(0.0, 0.0),
+        )
+        val camera = MapCameraState(GeoPoint(0.0, 0.0), zoom = 2.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+
+        val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(vertices)), insets)
+
+        assertTrue(frame != null, "small valid polygon should frame")
+        vertices.map(camera::project).forEach { point ->
+            assertTrue(point.x >= 16f + padding, "left safe padding violated: $point")
+            assertTrue(point.x <= 784f - padding, "right safe padding violated: $point")
+            assertTrue(point.y >= 48f + padding, "top safe padding violated: $point")
+            assertTrue(point.y <= 576f - padding, "bottom safe padding violated: $point")
+        }
+    }
+
+    @Test
     fun `asymmetric safe insets center height and width limiting bounds`() {
         val asymmetricInsets = EarthSightSafeInsets(left = 64.dp, top = 48.dp, right = 16.dp, bottom = 24.dp)
         val limitingBounds = listOf(
@@ -153,6 +177,18 @@ class EarthSightFrameTest {
                 listOf(listOf(GeoPoint(0.0, 0.0), GeoPoint(1.0, 1.0), GeoPoint(2.0, 2.0)))
             ),
             EarthSightGeometry.Bounds(GeoBounds(south = 10.0, west = 20.0, north = 10.0, east = 21.0)),
+            EarthSightGeometry.Polygon(
+                listOf(
+                    listOf(
+                        GeoPoint(0.0, 0.0),
+                        GeoPoint(0.0, 4.0),
+                        GeoPoint(4.0, 4.0),
+                        GeoPoint(3.0, 0.0),
+                        GeoPoint(4.0, 0.0),
+                        GeoPoint(0.0, 0.0),
+                    )
+                )
+            ),
         )
         invalid.forEach { geometry ->
             val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
