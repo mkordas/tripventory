@@ -7,6 +7,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.math.log2
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -37,11 +38,11 @@ internal data class EarthSightFrame(
  * Fits approved attraction geometry with a 12% margin outside directional safe insets.
  *
  * Point-only records use the map's detail zoom, capped by the imagery source. Invalid geometry
- * returns `null` instead of falling back to a point or an inferred boundary.
+ * returns `null` instead of falling back to a point or an inferred boundary. Geometry outside
+ * the Mercator extent, inconsistent ring wrapping, or an impossible safe area is unsupported.
  */
 internal object EarthSightFraming {
     private const val PADDING_FRACTION = 0.12
-    private const val EPSILON = 1e-9
 
     fun fit(
         geometry: EarthSightGeometry,
@@ -66,101 +67,86 @@ internal object EarthSightFraming {
         if (availableWidth <= 0.0 || availableHeight <= 0.0) return null
 
         val maxZoom = min(sourceMaxZoom, MapCameraState.MAX_ZOOM)
-        if (geometry is EarthSightGeometry.Point) {
-            if (!geometry.point.isValid) return null
-            val zoom = MapCameraState.SINGLE_POINT_FIT_ZOOM.coerceAtMost(maxZoom)
-            return EarthSightFrame(
-                center = contentCenter(
-                    geometricCenter = geometry.point.normalized(),
-                    zoom = zoom,
-                    viewportWidthPx = viewportWidthPx,
-                    viewportHeightPx = viewportHeightPx,
-                    renderDensity = renderDensity,
-                    leftPx = leftPx,
-                    topPx = topPx,
-                    rightPx = rightPx,
-                    bottomPx = bottomPx,
-                    paddingPx = paddingPx,
-                ),
-                zoom = zoom,
-            )
-        }
-
         val bounds = when (geometry) {
+            is EarthSightGeometry.Point -> {
+                val point = geometry.point
+                if (!point.isRenderable) return null
+                GeoBounds(point.lat, point.lon, point.lat, point.lon)
+            }
             is EarthSightGeometry.Bounds -> geometry.bounds.takeIf(::isValidBounds) ?: return null
             is EarthSightGeometry.Polygon -> {
-                if (!isValidPolygon(geometry.rings)) return null
-                GeoBounds.fromPoints(geometry.rings.flatten())
+                val rings = geometry.rings
+                if (rings.isEmpty() || rings.any { ring -> ring.size < 3 || ring.any { !it.isRenderable } }) return null
+                val candidate = GeoBounds.fromPoints(rings.flatten())
+                if (!hasValidPolygonTopology(rings, candidate)) return null
+                candidate
             }
-            is EarthSightGeometry.Point -> return null
         }
-        val south = bounds.south.coerceIn(-Geodesic.MAX_MERCATOR_LAT, Geodesic.MAX_MERCATOR_LAT)
-        val north = bounds.north.coerceIn(-Geodesic.MAX_MERCATOR_LAT, Geodesic.MAX_MERCATOR_LAT)
-        val southY = MapCameraState.latToMercatorY(south)
-        val northY = MapCameraState.latToMercatorY(north)
-        val ySpan = abs(southY - northY)
+        val northY = MapCameraState.latToMercatorY(bounds.north)
+        val southY = MapCameraState.latToMercatorY(bounds.south)
+        val ySpan = southY - northY
         val lonSpan = longitudeSpan(bounds)
-        val centerLat = MapCameraState.mercatorYToLat((southY + northY) * 0.5)
+        // Both extreme longitudes would represent the same map point for a whole-world box.
+        if (lonSpan >= 360.0) return null
         val centerLon = Geodesic.normalizeLon(bounds.west + lonSpan * 0.5)
-
-        val targetZoom = if (lonSpan < EPSILON && ySpan < EPSILON) {
+        val centerY = (northY + southY) * 0.5
+        val baseWorldPx = MapCameraState.TILE_SIZE_DP * renderDensity
+        val targetZoom = if (geometry is EarthSightGeometry.Point) {
             MapCameraState.SINGLE_POINT_FIT_ZOOM
         } else {
-            val zoomX = if (lonSpan > EPSILON) {
-                log2((availableWidth / (MapCameraState.TILE_SIZE_DP * renderDensity)) * (360.0 / lonSpan))
-            } else {
-                MapCameraState.MAX_ZOOM
-            }
-            val zoomY = if (ySpan > EPSILON) {
-                log2(availableHeight / (MapCameraState.TILE_SIZE_DP * renderDensity) / ySpan)
-            } else {
-                MapCameraState.MAX_ZOOM
-            }
+            val zoomX = if (lonSpan > 0.0) log2(availableWidth / baseWorldPx / (lonSpan / 360.0))
+                else MapCameraState.MAX_ZOOM
+            val zoomY = if (ySpan > 0.0) log2(availableHeight / baseWorldPx / ySpan)
+                else MapCameraState.MAX_ZOOM
             min(zoomX, zoomY)
         }
         if (targetZoom < MapCameraState.MIN_ZOOM) return null
         val zoom = targetZoom.coerceAtMost(maxZoom)
-        return EarthSightFrame(
-            center = contentCenter(
-                geometricCenter = GeoPoint(centerLat, centerLon),
-                zoom = zoom,
-                viewportWidthPx = viewportWidthPx,
-                viewportHeightPx = viewportHeightPx,
-                renderDensity = renderDensity,
-                leftPx = leftPx,
-                topPx = topPx,
-                rightPx = rightPx,
-                bottomPx = bottomPx,
-                paddingPx = paddingPx,
-            ),
-            zoom = zoom,
+        val worldPx = baseWorldPx * 2.0.pow(zoom)
+        val halfWidth = viewportWidthPx * 0.5
+        val halfHeight = viewportHeightPx * 0.5
+        val safeLeft = leftPx + paddingPx
+        val safeRight = viewportWidthPx - rightPx - paddingPx
+        val safeTop = topPx + paddingPx
+        val safeBottom = viewportHeightPx - bottomPx - paddingPx
+        val halfSpanX = worldPx * (lonSpan / 360.0) * 0.5
+        val halfSpanY = worldPx * ySpan * 0.5
+        // The camera renders each point in its closest world copy. The entire interval must
+        // remain on that copy, in addition to remaining inside the padded viewport.
+        val screenTolerance = max(viewportWidthPx, viewportHeightPx) * 1e-9
+        // Stay just inside the copy boundary: +/-180° is ambiguous under floating-point wrap.
+        val wrapGuard = max(screenTolerance, worldPx * 1e-12)
+        val minX = max(safeLeft, halfWidth - worldPx * 0.5 + wrapGuard) + halfSpanX
+        val maxX = min(safeRight, halfWidth + worldPx * 0.5 - wrapGuard) - halfSpanX
+        if (minX > maxX + screenTolerance) return null
+        val desiredX = ((safeLeft + safeRight) * 0.5).coerceIn(minX, max(minX, maxX))
+        val desiredY = (safeTop + safeBottom) * 0.5
+        val target = GeoPoint(
+            lat = MapCameraState.mercatorYToLat(centerY - (desiredY - halfHeight) / worldPx),
+            lon = Geodesic.normalizeLon(centerLon - (desiredX - halfWidth) / worldPx * 360.0),
         )
+        val center = MapCameraState.clampCenterForViewport(target, zoom, viewportHeightPx, density)
+        // Verify the exact camera arithmetic after normalization and vertical clamping, before
+        // changing state. An asymmetric viewport or polar frame can be impossible at this zoom.
+        val cameraX = MapCameraState.lonToMercatorX(center.lon)
+        fun screenX(lon: Double): Double {
+            var dx = MapCameraState.lonToMercatorX(Geodesic.normalizeLon(lon)) - cameraX
+            if (dx > 0.5) dx -= 1.0 else if (dx < -0.5) dx += 1.0
+            return halfWidth + dx * worldPx
+        }
+        val westX = screenX(bounds.west)
+        val eastX = screenX(bounds.east)
+        val actualY = halfHeight + (centerY - MapCameraState.latToMercatorY(center.lat)) * worldPx
+        if (westX < safeLeft - screenTolerance || eastX > safeRight + screenTolerance ||
+            abs(eastX - westX - 2 * halfSpanX) > screenTolerance ||
+            actualY - halfSpanY < safeTop - screenTolerance ||
+            actualY + halfSpanY > safeBottom + screenTolerance
+        ) return null
+        return EarthSightFrame(center, zoom)
     }
 
-    private fun contentCenter(
-        geometricCenter: GeoPoint,
-        zoom: Double,
-        viewportWidthPx: Int,
-        viewportHeightPx: Int,
-        renderDensity: Double,
-        leftPx: Double,
-        topPx: Double,
-        rightPx: Double,
-        bottomPx: Double,
-        paddingPx: Double,
-    ): GeoPoint {
-        val worldPx = MapCameraState.TILE_SIZE_DP * renderDensity * 2.0.pow(zoom)
-        val desiredCenterX = (leftPx + paddingPx + (viewportWidthPx - rightPx - paddingPx)) * 0.5
-        val desiredCenterY = (topPx + paddingPx + (viewportHeightPx - bottomPx - paddingPx)) * 0.5
-        val centerXOffsetPx = desiredCenterX - viewportWidthPx * 0.5
-        val centerYOffsetPx = desiredCenterY - viewportHeightPx * 0.5
-        val cameraMercatorY = MapCameraState.latToMercatorY(geometricCenter.lat) - centerYOffsetPx / worldPx
-        val lonShiftDegrees = centerXOffsetPx / worldPx * 360.0
-        return GeoPoint(
-            lat = MapCameraState.mercatorYToLat(cameraMercatorY),
-            lon = Geodesic.normalizeLon(geometricCenter.lon - lonShiftDegrees),
-        )
-    }
+    private val GeoPoint.isRenderable: Boolean
+        get() = isValid && abs(lat) <= Geodesic.MAX_MERCATOR_LAT
 
     private val EarthSightSafeInsets.isValid: Boolean
         get() = listOf(left, top, right, bottom).all { it.value.isFinite() && it.value >= 0f }
@@ -168,7 +154,9 @@ internal object EarthSightFraming {
     private fun isValidBounds(bounds: GeoBounds): Boolean {
         if (!bounds.south.isFinite() || !bounds.north.isFinite()) return false
         if (!bounds.west.isFinite() || !bounds.east.isFinite()) return false
-        if (bounds.south < -90.0 || bounds.north > 90.0 || bounds.south > bounds.north) return false
+        if (bounds.south < -Geodesic.MAX_MERCATOR_LAT || bounds.north > Geodesic.MAX_MERCATOR_LAT ||
+            bounds.south > bounds.north
+        ) return false
         if (bounds.west < -180.0 || bounds.west > 180.0 || bounds.east < -180.0 || bounds.east > 180.0) return false
         if (bounds.south == bounds.north || bounds.west == bounds.east) return false
         return if (bounds.west <= bounds.east) {
@@ -178,12 +166,8 @@ internal object EarthSightFraming {
         }
     }
 
-    private fun isValidPolygon(rings: List<List<GeoPoint>>): Boolean =
-        rings.isNotEmpty() && rings.all { ring -> ring.size >= 3 && ring.all { it.isValid } } &&
-            hasValidPolygonTopology(rings)
-
-    private fun hasValidPolygonTopology(rings: List<List<GeoPoint>>): Boolean {
-        val projectedRings = projectedRings(rings)
+    private fun hasValidPolygonTopology(rings: List<List<GeoPoint>>, bounds: GeoBounds): Boolean {
+        val projectedRings = rings.map { ring -> projectedRing(ring, bounds) ?: return false }
         if (projectedRings.any { ring ->
                 ring.size < 3 || !hasNonZeroArea(ring) || ringSelfIntersects(ring)
             }
@@ -299,40 +283,21 @@ internal object EarthSightFraming {
         return false
     }
 
-    private fun projectedRing(ring: List<GeoPoint>): List<Pair<Double, Double>> {
-        return projectedRingWithStart(ring, Geodesic.normalizeLon(ring.first().lon))
-    }
-
-    private fun projectedRingWithStart(ring: List<GeoPoint>, startLon: Double): List<Pair<Double, Double>> {
-        val longitudes = unwrappedLongitudes(ring, startLon)
-        val latitudes = ring.map { MapCameraState.latToMercatorY(it.lat) }
-        val vertices = longitudes.indices.map { index -> longitudes[index] to latitudes[index] }
-        return if (vertices.size > 1 && vertices.first() == vertices.last()) vertices.dropLast(1) else vertices
-    }
-
-    private fun projectedRings(rings: List<List<GeoPoint>>): List<List<Pair<Double, Double>>> {
-        val outer = projectedRing(rings.first())
-        val remaining = rings.drop(1).map { ring ->
-            val holeStart = Geodesic.normalizeLon(ring.first().lon)
-            val anchor = outer.minByOrNull { vertex ->
-                abs(MapCameraState.shortestLongitudeDelta(vertex.first, holeStart))
-            } ?: return emptyList()
-            projectedRingWithStart(ring, anchor.first)
-        }
-        return listOf(outer) + remaining
-    }
-
-    private fun unwrappedLongitudes(ring: List<GeoPoint>, startLon: Double): List<Double> {
-        var previous = startLon + MapCameraState.shortestLongitudeDelta(
-            startLon,
-            Geodesic.normalizeLon(ring.first().lon),
-        )
-        val result = mutableListOf(previous)
-        for (index in 1 until ring.size) {
-            previous += MapCameraState.shortestLongitudeDelta(previous, ring[index].lon)
-            result += previous
-        }
-        return result
+    private fun projectedRing(ring: List<GeoPoint>, bounds: GeoBounds): List<Pair<Double, Double>>? {
+        // Use the same minimal circular interval as the frame for every shell/hole vertex.
+        // Rolling a ring independently can invent a closing edge for a whole-world winding.
+        val vertices = ring.map { point ->
+            val lon = Geodesic.normalizeLonHalfOpen(point.lon)
+            val eastward = ((lon - bounds.west) % 360.0 + 360.0) % 360.0
+            eastward to MapCameraState.latToMercatorY(point.lat)
+        }.let { if (it.first() == it.last()) it.dropLast(1) else it }
+        if (vertices.size < 3) return null
+        // No edge may cross the interval's omitted seam or have an ambiguous 180° direction.
+        if (vertices.indices.any { index ->
+                abs(vertices[index].first - vertices[(index + 1) % vertices.size].first) >= 180.0
+            }
+        ) return null
+        return vertices
     }
 
     private fun longitudeSpan(bounds: GeoBounds): Double =
@@ -357,12 +322,7 @@ internal fun MapCameraState.frameEarthSight(
         sourceMaxZoom = sourceMaxZoom,
     ) ?: return null
     if (frame.zoom < minimumZoom) return null
-    val previousCenter = center
-    val previousZoom = zoom
+    // fit already applies the shared viewport constraint and checks projected visibility.
     moveTo(frame.center, frame.zoom)
-    if (center != frame.center || zoom != frame.zoom) {
-        moveTo(previousCenter, previousZoom)
-        return null
-    }
     return frame
 }

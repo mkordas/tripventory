@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -278,4 +279,83 @@ class EarthSightFrameTest {
         assertEquals(GeoPoint(10.0, 20.0), camera.center)
         assertEquals(3.0, camera.zoom)
     }
+
+    @Test
+    fun `asymmetric safe area cannot split a geometry across primary world copies`() {
+        val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
+            updateViewport(IntSize(800, 400))
+        }
+        val geometry = EarthSightGeometry.Bounds(GeoBounds(-1.0, -90.0, 1.0, 90.0))
+        val asymmetric = EarthSightSafeInsets(left = 400.dp)
+        assertNull(EarthSightFraming.fit(geometry, 800, 400, 1f, asymmetric))
+        assertNull(camera.frameEarthSight(geometry, asymmetric))
+        assertEquals(GeoPoint(10.0, 20.0), camera.center)
+        assertEquals(3.0, camera.zoom)
+    }
+
+    @Test
+    fun `source capped frame shifts toward the primary world when a centered fit would wrap`() {
+        val camera = MapCameraState().apply { updateViewport(IntSize(1000, 400)) }
+        val geometry = EarthSightGeometry.Bounds(GeoBounds(-1.0, -60.0, 1.0, 60.0))
+        val frame = camera.frameEarthSight(geometry, EarthSightSafeInsets(left = 400.dp), sourceMaxZoom = 1.0)
+        assertTrue(frame != null)
+        assertEquals(1.0, frame.zoom)
+        val west = camera.project(GeoPoint(0.0, -60.0)).x
+        val east = camera.project(GeoPoint(0.0, 60.0)).x
+        assertTrue(west >= 448f && east <= 952f)
+        assertEquals((512.0 / 3.0).toFloat(), east - west, 0.01f)
+    }
+
+    @Test
+    fun `closed whole world winding is not an approved planar sight polygon`() {
+        val vertices = listOf(
+            GeoPoint(0.0, 0.0), GeoPoint(10.0, 120.0), GeoPoint(10.0, -120.0), GeoPoint(0.0, 0.0),
+        )
+        assertNull(EarthSightFraming.fit(EarthSightGeometry.Polygon(listOf(vertices)), 1600, 800, 1f))
+        assertNull(EarthSightFraming.fit(EarthSightGeometry.Polygon(listOf(vertices.dropLast(1))), 1600, 800, 1f))
+    }
+
+    @Test
+    fun `dateline hole and equivalent seam closure remain visible in dense portrait`() {
+        val shell = listOf(
+            GeoPoint(-18.0, 180.0), GeoPoint(-18.0, -178.0), GeoPoint(-14.0, -178.0),
+            GeoPoint(-14.0, 178.0), GeoPoint(-18.0, 178.0), GeoPoint(-18.0, -180.0),
+        )
+        val hole = listOf(
+            GeoPoint(-17.0, 179.0), GeoPoint(-17.0, -179.0), GeoPoint(-15.0, -179.0),
+            GeoPoint(-15.0, 179.0), GeoPoint(-17.0, 179.0),
+        )
+        val camera = MapCameraState().apply { updateViewport(IntSize(720, 1440), density = 2f) }
+        val frame = camera.frameEarthSight(EarthSightGeometry.Polygon(listOf(shell, hole)), insets)
+        assertTrue(frame != null)
+        val margin = 0.12 * 720
+        (shell + hole).map(camera::project).forEach { point ->
+            assertTrue(point.x >= 32 + margin - 0.01 && point.x <= 720 - 32 - margin + 0.01)
+            assertTrue(point.y >= 96 + margin - 0.01 && point.y <= 1440 - 48 - margin + 0.01)
+        }
+    }
+
+    @Test
+    fun `polar limit is unavailable rather than a silently flattened sight`() {
+        val camera = MapCameraState(GeoPoint(10.0, 20.0), zoom = 3.0).apply {
+            updateViewport(IntSize(800, 600))
+        }
+        val impossible = listOf(
+            EarthSightGeometry.Point(GeoPoint(90.0, 12.0)),
+            EarthSightGeometry.Point(GeoPoint(Geodesic.MAX_MERCATOR_LAT, 12.0)),
+            EarthSightGeometry.Bounds(GeoBounds(85.1, 0.0, 86.0, 1.0)),
+        )
+        impossible.forEach { geometry ->
+            assertNull(EarthSightFraming.fit(geometry, 800, 600, 1f, insets))
+            assertNull(camera.frameEarthSight(geometry, insets))
+            assertEquals(GeoPoint(10.0, 20.0), camera.center)
+            assertEquals(3.0, camera.zoom)
+        }
+        val nearPole = GeoPoint(84.9, 12.0)
+        val frame = camera.frameEarthSight(EarthSightGeometry.Point(nearPole), insets, sourceMaxZoom = 10.0)
+        assertTrue(frame != null)
+        assertEquals(10.0, frame.zoom)
+        assertTrue(camera.project(nearPole).y in 120f..504f)
+    }
+
 }
