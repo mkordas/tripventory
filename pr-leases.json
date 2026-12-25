@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:981": {
-      "owner": "dot-981-fresh-green-base-2038",
-      "expectedHead": "9870eba1d2e9a28879a1d7ca704fc3e2c21b8748",
-      "baseHead": "f2ac865bbbbaadd6ea73bfa01df242996556a4bb",
-      "leaseUntil": "2026-12-25T19:40:20.052Z"
-    }
-  }
+  "leases": {}
 }
