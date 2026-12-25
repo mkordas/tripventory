@@ -67,7 +67,9 @@ class RoadTripLocationService : Service() {
                     accuracyMeters = location.accuracy.toDouble().coerceAtLeast(0.0),
                     altitudeMeters = if (location.hasAltitude()) location.altitude else null,
                     speedMetersPerSecond = if (location.hasSpeed()) location.speed.toDouble().coerceAtLeast(0.0) else null,
-                    headingDegrees = if (location.hasBearing()) location.bearing.toDouble().mod(360.0).coerceAtLeast(0.0) else null
+                    headingDegrees = if (location.hasBearing()) location.bearing.toDouble().mod(360.0).coerceAtLeast(0.0) else null,
+                    ageMillis = location.ageMillis(),
+                    isMock = location.isSimulated()
                 )
                 scope.launch { AndroidLocationBus.samples.emit(sample) }
             }

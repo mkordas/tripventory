@@ -1,6 +1,5 @@
 package io.tripventory.shared.flight.preview
 
-import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.isSunUp
@@ -9,8 +8,8 @@ import kotlinx.datetime.Instant
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
-import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.roundToLong
 import kotlin.math.sin
 
 enum class PreviewSunWindowSide { LEFT, RIGHT }
@@ -62,7 +61,7 @@ object PreviewSun {
         sightPoint: GeoPoint? = null,
     ): PreviewSunPass {
         val fraction = distanceFraction.coerceIn(0.0, 1.0)
-        val position = positionAt(input.geometry, fraction)
+        val position = RouteGeometry(input.geometry).positionAt(fraction)
         val clock = PreviewClock.at(input.utcBounds, fraction)
         return PreviewSunPass(
             distanceFraction = fraction,
@@ -82,54 +81,45 @@ object PreviewSun {
         val startMs = bounds.departureUtc.toEpochMilliseconds()
         val endMs = bounds.arrivalUtc.toEpochMilliseconds()
         if (endMs <= startMs) return null
-        val samples = buildList {
-            add(startMs)
-            val sampleCount = ceil((endMs - startMs).toDouble() / SAMPLE_INTERVAL_MS).toInt()
-            for (step in 1 until sampleCount) add(startMs + step * SAMPLE_INTERVAL_MS)
-            if (endMs > startMs) add(endMs)
-        }
-
-        val daylightSamples = samples.map { time ->
-            val sample = RouteSample(time, fractionAt(startMs, endMs, time))
-            val position = positionAt(input.geometry, sample.distanceFraction)
-            sample to isSunUp(position.point, time, position.assumedHeightMeters)
-        }
-        val events = daylightChanges(input.geometry, daylightSamples)
-            .map { (time, rising) ->
-                val position = positionAt(input.geometry, fractionAt(startMs, endMs, time))
-                val sun = FlightJourneyEngine.subsolarPoint(time)
-                val bearing = Geodesic.initialBearingDegrees(position.point, GeoPoint(sun.latitude, sun.longitude))
-                PreviewSunEvent(
-                    approximateUtc = Instant.fromEpochMilliseconds(time),
-                    rising = rising,
-                    bearingDegrees = bearing,
-                    windowSide = windowSide(position.courseDegrees, bearing),
-                )
+        val geometry = RouteGeometry(input.geometry)
+        val samplesByPart = geometry.samplesByPart(startMs, endMs)
+        val events = samplesByPart.flatMap { samples ->
+            val daylightSamples = samples.map { sample ->
+                val position = geometry.positionAt(sample)
+                sample to isSunUp(position.point, sample.timeMs, position.assumedHeightMeters)
             }
-            .distinctBy { it.approximateUtc to it.rising }
+            daylightChanges(geometry, daylightSamples)
+        }.map { (sample, rising) ->
+            val position = geometry.positionAt(sample)
+            val sun = FlightJourneyEngine.subsolarPoint(sample.timeMs)
+            val bearing = Geodesic.initialBearingDegrees(position.point, GeoPoint(sun.latitude, sun.longitude))
+            PreviewSunEvent(
+                approximateUtc = Instant.fromEpochMilliseconds(sample.timeMs),
+                rising = rising,
+                bearingDegrees = bearing,
+                windowSide = windowSide(position.courseDegrees, bearing),
+            )
+        }.distinctBy { it.approximateUtc to it.rising }
 
-        val glareSamples = samples.map { time ->
-            val sample = RouteSample(time, fractionAt(startMs, endMs, time))
-            val position = positionAt(input.geometry, sample.distanceFraction)
-            sample to glareState(position, time)
-        }
         return PreviewSunRoute(
-            assumedHeightMeters = positionAt(input.geometry, 0.5).assumedHeightMeters,
+            assumedHeightMeters = geometry.positionAt(0.5).assumedHeightMeters,
             sunriseSunsetEvents = events,
-            glareIntervals = glareIntervals(input.geometry, glareSamples),
+            glareIntervals = samplesByPart.flatMap { samples ->
+                glareIntervals(geometry, samples.map { sample -> sample to glareState(geometry.positionAt(sample), sample.timeMs) })
+            },
         )
     }
 
     private fun daylightChanges(
-        geometry: List<PreviewPathPart>,
+        geometry: RouteGeometry,
         samples: List<Pair<RouteSample, Boolean?>>,
-    ): List<Pair<Long, Boolean>> {
-        val changes = mutableListOf<Pair<Long, Boolean>>()
+    ): List<Pair<RouteSample, Boolean>> {
+        val changes = mutableListOf<Pair<RouteSample, Boolean>>()
         for (index in 1 until samples.size) {
             val (lowTime, before) = samples[index - 1]
             val (highTime, after) = samples[index]
             if (before == null || after == null || before == after) continue
-            if (differentParts(geometry, lowTime, highTime)) continue
+            if (lowTime.timeMs == highTime.timeMs) continue
 
             var low = lowTime
             var high = highTime
@@ -141,18 +131,18 @@ object PreviewSun {
                     high = mid
                 }
             }
-            changes += high.timeMs to after
+            changes += high to after
         }
         return changes
     }
 
-    private fun sunUpAt(geometry: List<PreviewPathPart>, sample: RouteSample): Boolean? {
-        val position = positionAt(geometry, sample.distanceFraction)
+    private fun sunUpAt(geometry: RouteGeometry, sample: RouteSample): Boolean? {
+        val position = geometry.positionAt(sample)
         return isSunUp(position.point, sample.timeMs, position.assumedHeightMeters)
     }
 
     private fun glareIntervals(
-        geometry: List<PreviewPathPart>,
+        geometry: RouteGeometry,
         samples: List<Pair<RouteSample, GlareState>>,
     ): List<PreviewGlareInterval> {
         val intervals = mutableListOf<PreviewGlareInterval>()
@@ -162,21 +152,6 @@ object PreviewSun {
         for (index in 1 until samples.size) {
             val (lowTime, before) = samples[index - 1]
             val (highTime, after) = samples[index]
-            if (differentParts(geometry, lowTime, highTime)) {
-                // A missing route part is not an observed solar transition.
-                val intervalStart = start
-                val intervalSide = side
-                if (before.active && intervalStart != null && intervalSide != null && lowTime.timeMs > intervalStart) {
-                    intervals += PreviewGlareInterval(
-                        startUtc = Instant.fromEpochMilliseconds(intervalStart),
-                        endUtc = Instant.fromEpochMilliseconds(lowTime.timeMs),
-                        windowSide = intervalSide,
-                    )
-                }
-                start = if (after.active) highTime.timeMs else null
-                side = if (after.active) after.windowSide else null
-                continue
-            }
             if (before.active == after.active && before.windowSide == after.windowSide) continue
 
             var low = lowTime
@@ -223,13 +198,10 @@ object PreviewSun {
         return intervals
     }
 
-    private fun glareStateAt(geometry: List<PreviewPathPart>, sample: RouteSample): GlareState {
-        val position = positionAt(geometry, sample.distanceFraction)
+    private fun glareStateAt(geometry: RouteGeometry, sample: RouteSample): GlareState {
+        val position = geometry.positionAt(sample)
         return glareState(position, sample.timeMs)
     }
-
-    private fun differentParts(geometry: List<PreviewPathPart>, low: RouteSample, high: RouteSample): Boolean =
-        positionAt(geometry, low.distanceFraction).pathPartIndex != positionAt(geometry, high.distanceFraction).pathPartIndex
 
     private fun sampleAt(low: RouteSample, high: RouteSample, midTime: Long): RouteSample {
         val fractionRange = high.distanceFraction - low.distanceFraction
@@ -239,14 +211,13 @@ object PreviewSun {
         } else {
             low.distanceFraction + fractionRange * ((midTime - low.timeMs) / timeRange)
         }
-        return RouteSample(midTime, fraction)
+        return RouteSample(midTime, fraction, low.pathPartIndex)
     }
 
     private data class RoutePosition(
         val point: GeoPoint,
         val courseDegrees: Double,
         val assumedHeightMeters: Double,
-        val pathPartIndex: Int,
     )
 
     private data class GlareState(
@@ -257,57 +228,76 @@ object PreviewSun {
     private data class RouteSample(
         val timeMs: Long,
         val distanceFraction: Double,
-    )
-
-    private data class Segment(
-        val start: GeoPoint,
-        val end: GeoPoint,
-        val lengthMeters: Double,
-        val startDistanceMeters: Double,
         val pathPartIndex: Int,
     )
 
-    private fun positionAt(geometry: List<PreviewPathPart>, fraction: Double): RoutePosition {
-        val segments = geometry.flatMapIndexed { partIndex, part ->
-            part.points.zipWithNext().map { (start, end) ->
-                Segment(start, end, Geodesic.distanceMeters(start, end), 0.0, partIndex)
+    /** Build the normalized preview path and cumulative lengths once per solar route.
+     * Each contiguous part uses the same seek engine as rendering and closest-pass timing.
+     */
+    private class RouteGeometry(geometry: List<PreviewPathPart>) {
+        private data class Part(val path: PreviewPath, val startDistanceMeters: Double, val index: Int)
+
+        private val parts: List<Part>
+        private val distanceMeters: Double
+
+        init {
+            require(geometry.isNotEmpty()) { "A preview route needs at least one segment" }
+            var distance = 0.0
+            parts = geometry.mapIndexed { index, part ->
+                val path = PreviewPath(part)
+                Part(path, distance, index).also { distance += path.totalDistanceMeters }
+            }
+            distanceMeters = distance
+        }
+
+        /**
+         * Include both sides of each part boundary as separate samples. A solar
+         * change in the final/initial minutes of a known part is then visible,
+         * without treating the discontinuity itself as a sunrise or sunset.
+         */
+        fun samplesByPart(startMs: Long, endMs: Long): List<List<RouteSample>> {
+            val positive = parts.filter { it.path.totalDistanceMeters > 0.0 }
+            val sampledParts = positive.ifEmpty { listOf(parts.first()) }
+            return sampledParts.mapNotNull { part ->
+                val lowFraction = if (distanceMeters == 0.0) 0.0 else part.startDistanceMeters / distanceMeters
+                val highFraction = if (distanceMeters == 0.0) 1.0 else
+                    (part.startDistanceMeters + part.path.totalDistanceMeters) / distanceMeters
+                val lowTime = startMs + ((endMs - startMs) * lowFraction).roundToLong()
+                val highTime = startMs + ((endMs - startMs) * highFraction).roundToLong()
+                if (highTime <= lowTime) return@mapNotNull null
+                buildList {
+                    add(RouteSample(lowTime, lowFraction, part.index))
+                    var time = startMs + ((lowTime - startMs) / SAMPLE_INTERVAL_MS + 1) * SAMPLE_INTERVAL_MS
+                    while (time < highTime) {
+                        add(RouteSample(time, fractionAt(startMs, endMs, time), part.index))
+                        time += SAMPLE_INTERVAL_MS
+                    }
+                    add(RouteSample(highTime, highFraction, part.index))
+                }
             }
         }
-        require(segments.isNotEmpty()) { "A preview route needs at least one segment" }
 
-        var distance = 0.0
-        val cumulative = segments.map { item ->
-            val segment = item.copy(startDistanceMeters = distance)
-            distance += item.lengthMeters
-            segment
+        fun positionAt(fraction: Double): RoutePosition {
+            val target = distanceMeters * fraction
+            // A junction belongs to the next positive part; a final endpoint
+            // belongs to the last positive part. Never interpolate across a gap.
+            val part = parts.firstOrNull {
+                it.path.totalDistanceMeters > 0.0 && target < it.startDistanceMeters + it.path.totalDistanceMeters
+            } ?: parts.lastOrNull { it.path.totalDistanceMeters > 0.0 } ?: parts.first()
+            return positionAt(target, part)
         }
-        val target = distance * fraction
-        // Choose the segment containing the cumulative distance, not the last
-        // segment whose end exceeds it. At a junction use the next positive
-        // segment's outgoing course; never bridge gaps between path parts.
-        val segment = cumulative.firstOrNull {
-            it.lengthMeters > 0.0 && target < it.startDistanceMeters + it.lengthMeters
-        } ?: cumulative.lastOrNull { it.lengthMeters > 0.0 } ?: cumulative.first()
-        val segmentFraction = if (segment.lengthMeters == 0.0) {
-            0.0
-        } else {
-            ((target - segment.startDistanceMeters) / segment.lengthMeters).coerceIn(0.0, 1.0)
+
+        fun positionAt(sample: RouteSample): RoutePosition =
+            positionAt(distanceMeters * sample.distanceFraction, parts[sample.pathPartIndex])
+
+        private fun positionAt(target: Double, part: Part): RoutePosition {
+            val position = requireNotNull(part.path.seek(target - part.startDistanceMeters))
+            val height = minOf(
+                MAX_ASSUMED_HEIGHT_M,
+                minOf(target, distanceMeters - target) * 0.05,
+            )
+            return RoutePosition(position.point, position.courseDegrees, height)
         }
-        val (coordinate, course) = FlightJourneyEngine.interpolateGreatCircle(
-            origin = coordinate(segment.start),
-            destination = coordinate(segment.end),
-            fraction = segmentFraction,
-        )
-        val height = minOf(
-            MAX_ASSUMED_HEIGHT_M,
-            minOf(target, distance - target) * 0.05,
-        )
-        return RoutePosition(
-            point = GeoPoint(coordinate.latitude, coordinate.longitude),
-            courseDegrees = course,
-            assumedHeightMeters = height,
-            pathPartIndex = segment.pathPartIndex,
-        )
     }
 
     private fun fractionAt(startMs: Long, endMs: Long, timeMs: Long): Double =
@@ -339,6 +329,4 @@ object PreviewSun {
             else -> PreviewSunWindowSide.RIGHT
         }
     }
-
-    private fun coordinate(point: GeoPoint): GeoCoordinate = GeoCoordinate(point.lat, point.lon)
 }

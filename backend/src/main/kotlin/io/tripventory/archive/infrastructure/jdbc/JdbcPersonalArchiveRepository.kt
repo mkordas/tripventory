@@ -11,6 +11,8 @@ import io.tripventory.shared.api.ArchiveFlightAuditDto
 import io.tripventory.shared.api.ArchiveFlightDto
 import io.tripventory.shared.api.ArchiveFlightStayOverrideDto
 import io.tripventory.shared.api.ArchiveImportBatchDto
+import io.tripventory.shared.api.ArchiveMotionProjectDto
+import io.tripventory.shared.api.ArchiveMotionRevisionDto
 import io.tripventory.shared.api.ArchiveRejectedBaseInferenceDto
 import io.tripventory.shared.api.ArchiveRoadTripDto
 import io.tripventory.shared.api.ArchiveRoadTripStopDto
@@ -576,6 +578,12 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["live_moment"] = jdbc.update("DELETE FROM live_moment WHERE user_id = ?", userId)
         counts["live_moment_suppression"] = jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", userId)
 
+        counts["motion_project_revision"] = jdbc.update(
+            "DELETE FROM motion_project_revision WHERE project_id IN (SELECT id FROM motion_project WHERE user_id = ?)",
+            userId
+        )
+        counts["motion_project"] = jdbc.update("DELETE FROM motion_project WHERE user_id = ?", userId)
+
         counts["auth_access_token"] = jdbc.update("DELETE FROM auth_access_token WHERE user_id = ?", userId)
         counts["auth_refresh_token"] = jdbc.update(
             "DELETE FROM auth_refresh_token WHERE session_id IN (SELECT id FROM auth_session WHERE user_id = ?)",
@@ -585,6 +593,47 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
         counts["oidc_identity"] = jdbc.update("DELETE FROM oidc_identity WHERE user_id = ?", userId)
         counts["app_user"] = jdbc.update("DELETE FROM app_user WHERE id = ?", userId)
         return counts
+    }
+
+    fun loadMotionProjects(userId: UUID): List<ArchiveMotionProjectDto> {
+        val revisions = jdbc.query(
+            """
+            SELECT r.*
+              FROM motion_project_revision r
+              JOIN motion_project p ON p.id = r.project_id
+             WHERE p.user_id = ? AND p.project_kind = 'PERSONAL'
+             ORDER BY r.project_id, r.revision
+            """.trimIndent(),
+            { rs, _ ->
+                rs.getObject("project_id", UUID::class.java) to ArchiveMotionRevisionDto(
+                    revision = rs.getInt("revision"),
+                    createdAt = rs.getTimestamp("created_at").toInstant().toString(),
+                    script = rs.getString("script_json"),
+                    scriptHash = rs.getString("script_hash"),
+                    facts = rs.getString("facts_json"),
+                    factsHash = rs.getString("facts_hash"),
+                    approvedFactsHash = rs.getString("approved_facts_hash"),
+                    timeZonePolicy = rs.getString("time_zone_policy"),
+                    rulesVersion = rs.getString("rules_version"),
+                    catalogueVersion = rs.getString("catalogue_version")
+                )
+            },
+            userId
+        ).groupBy({ it.first }, { it.second })
+        // A project created between the two reads has no revisions here yet; it belongs to the next export.
+        return jdbc.query(
+            "SELECT id, created_at, updated_at FROM motion_project WHERE user_id = ? AND project_kind = 'PERSONAL' ORDER BY created_at, id",
+            { rs, _ ->
+                val id = rs.getObject("id", UUID::class.java)
+                ArchiveMotionProjectDto(
+                    projectId = id.toString(),
+                    createdAt = rs.getTimestamp("created_at").toInstant().toString(),
+                    updatedAt = rs.getTimestamp("updated_at").toInstant().toString(),
+                    revisions = revisions[id].orEmpty()
+                )
+            },
+            userId
+        ).filter { it.revisions.isNotEmpty() }
     }
 
     fun loadTravelContext(userId: UUID): PersonalArchiveTravelContextDto? {

@@ -39,6 +39,7 @@ class AutoVisitDetector(
         val lastAtEpochMs: Long,
         val previousInsideAtEpochMs: Long?,
         val insideFixCount: Int,
+        val worstAccuracyM: Double,
     ) {
         val overlapsWith: (CandidateWindow) -> Boolean = { other ->
             maxOf(startedAtEpochMs, other.startedAtEpochMs) <=
@@ -104,6 +105,7 @@ class AutoVisitDetector(
                     lastAtEpochMs = fix.sampleEpochMs,
                     previousInsideAtEpochMs = existing.lastAtEpochMs,
                     insideFixCount = existing.insideFixCount + 1,
+                    worstAccuracyM = maxOf(existing.worstAccuracyM, fix.accuracyM),
                 )
             } else {
                 CandidateWindow(
@@ -117,6 +119,7 @@ class AutoVisitDetector(
                     lastAtEpochMs = fix.sampleEpochMs,
                     previousInsideAtEpochMs = null,
                     insideFixCount = 1,
+                    worstAccuracyM = fix.accuracyM,
                 )
             }
         }
@@ -147,6 +150,7 @@ class AutoVisitDetector(
                         startedAtEpochMs = window.startedAtEpochMs,
                         completedAtEpochMs = window.lastAtEpochMs,
                         insideFixCount = window.insideFixCount,
+                        worstAccuracyM = window.worstAccuracyM,
                     ),
                 )
                 emittedOccupancies += placeId

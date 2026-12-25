@@ -135,6 +135,18 @@ object Geodesic {
         return if (wrapped >= 180.0) -180.0 else wrapped
     }
 
+    /** Distance to the geometric horizon from [heightMeters] above a spherical Earth. */
+    fun horizonMeters(heightMeters: Double): Double {
+        require(heightMeters.isFinite() && heightMeters >= 0.0) {
+            "Height must be finite and non-negative"
+        }
+        return sqrt(heightMeters * (2.0 * EARTH_RADIUS_M + heightMeters))
+    }
+
+    /** Preview paths treat numerically equivalent fixes as zero-length legs, including pole/dateline aliases. */
+    internal fun previewSegmentDistanceMeters(a: GeoPoint, b: GeoPoint): Double =
+        distanceMeters(a, b).let { if (it <= 1e-6) 0.0 else it }
+
     /** Great-circle haversine distance in meters between [a] and [b]. */
     fun distanceMeters(a: GeoPoint, b: GeoPoint): Double =
         distanceMeters(a.lat, a.lon, b.lat, b.lon)

@@ -8,7 +8,6 @@ import io.tripventory.compose.App
 import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
 import io.tripventory.compose.platform.AndroidStoryAudioHost
-import io.tripventory.compose.platform.initAndroidOfflineStorage
 import io.tripventory.compose.platformGoogleAuthProvider
 
 class MainActivity : ComponentActivity() {
@@ -16,12 +15,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        initAndroidOfflineStorage(filesDir)
+        AndroidTravelMode.install(this) // also opens the offline store
         AndroidVoiceInput.install(this)
         AndroidStoryAudioHost.install(this)
         locationRecorder = AndroidGpsLocationRecorder(this)
         val googleAuthProvider = platformGoogleAuthProvider(this, BuildConfig.GOOGLE_WEB_CLIENT_ID)
         initializePlatformWebBaseUrl(BuildConfig.TRIPVENTORY_WEB_BASE_URL.takeIf { it.isNotBlank() })
         setContent { App(googleAuthProvider = googleAuthProvider, locationRecorder = locationRecorder) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AndroidTravelMode.onActivityStart(this)
+    }
+
+    override fun onStop() {
+        AndroidTravelMode.onActivityStop()
+        super.onStop()
+    }
+
+    @Deprecated("Deprecated by Android")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        AndroidTravelMode.onPermissionsResult(requestCode)
     }
 }

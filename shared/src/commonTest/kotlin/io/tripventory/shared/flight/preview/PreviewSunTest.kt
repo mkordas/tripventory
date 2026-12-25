@@ -1,6 +1,7 @@
 package io.tripventory.shared.flight.preview
 
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import io.tripventory.shared.explore.isSunUp
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
@@ -12,6 +13,64 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PreviewSunTest {
+    @Test
+    fun `solar pass follows normalized preview seek even near antipodes and aliases`() {
+        val routes = listOf(
+            listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 180.0)),
+            listOf(GeoPoint(0.0, 0.0), GeoPoint(0.0, 179.99996)),
+            listOf(GeoPoint(0.0, 179.0), GeoPoint(0.0, 180.0), GeoPoint(0.0, -180.0)),
+            listOf(GeoPoint(89.0, 0.0), GeoPoint(90.0, 0.0), GeoPoint(90.0, 120.0)),
+        )
+        for (points in routes) {
+            val part = PreviewPathPart(points)
+            val path = PreviewPath(part)
+            val input = route(points.first(), points.last(), null, null).copy(geometry = listOf(part))
+            for (fraction in listOf(0.0, 0.25, 0.5, 0.75, 0.999999, 1.0)) {
+                val expected = assertNotNull(path.seek(path.totalDistanceMeters * fraction))
+                val actual = PreviewSun.atPass(input, fraction)
+                assertEquals(expected.point, actual.point)
+                assertEquals(expected.courseDegrees, actual.courseDegrees, 1e-9)
+            }
+        }
+        // Independent expected position rejects the raw ambiguous great-circle path.
+        val nearAntipode = route(GeoPoint(0.0, 0.0), GeoPoint(0.0, 179.99996), null, null)
+        assertTrue(Geodesic.distanceMeters(PreviewSun.atPass(nearAntipode, 0.25).point, GeoPoint(45.0, 0.0)) < 10.0)
+        assertTrue(
+            Geodesic.distanceMeters(PreviewSun.atPass(nearAntipode, 0.999999).point, nearAntipode.destination.point) < 30.0,
+        )
+    }
+
+    @Test
+    fun `real sunrise just before a route gap survives the sampling boundary`() {
+        val input = route(
+            origin = GeoPoint(0.0, 60.0),
+            destination = GeoPoint(0.0, 120.0),
+            departureUtc = "2026-12-24T23:00:00Z",
+            arrivalUtc = "2026-12-25T02:00:00Z",
+        )
+        val event = assertNotNull(assertNotNull(PreviewSun.along(input)).sunriseSunsetEvents.singleOrNull())
+        val bounds = assertNotNull(input.utcBounds)
+        val start = bounds.departureUtc.toEpochMilliseconds()
+        val end = bounds.arrivalUtc.toEpochMilliseconds()
+        val eventTime = event.approximateUtc.toEpochMilliseconds()
+        // The known first part ends after sunrise, but before the next 5-minute
+        // grid sample. Former cross-gap suppression discarded this transition.
+        val nextGrid = start + ((eventTime - start) / 300_000 + 1) * 300_000
+        val boundaryTime = eventTime + (nextGrid - eventTime) / 2
+        val boundaryFraction = (boundaryTime - start).toDouble() / (end - start)
+        val boundary = 60.0 + 60.0 * boundaryFraction
+        val gapRoute = input.copy(
+            destination = PreviewAirport("BBB", GeoPoint(0.0, 120.1)),
+            geometry = listOf(
+                PreviewPathPart(listOf(input.origin.point, GeoPoint(0.0, boundary))),
+                PreviewPathPart(listOf(GeoPoint(0.0, boundary + 0.1), GeoPoint(0.0, 120.1))),
+            ),
+        )
+        val retained = assertNotNull(assertNotNull(PreviewSun.along(gapRoute)).sunriseSunsetEvents.singleOrNull())
+        assertTrue(retained.rising)
+        assertTrue(kotlin.math.abs(retained.approximateUtc.toEpochMilliseconds() - eventTime) < 60_000)
+    }
+
     @Test
     fun `reports polar day and night without boundary events`() {
         val day = route(

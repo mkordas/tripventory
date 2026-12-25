@@ -12,6 +12,27 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 
 class PreflightTest(unittest.TestCase):
+    def test_coordinate_evidence_runs_replay_tests_even_in_ci_only(self):
+        self.write("scripts/data/coordinate-provenance.json", "{}\n")
+        for validator in ("data-doctor.py", "validate-coordinate-provenance.py"):
+            self.write("scripts/" + validator, "pass\n")
+        self.write("scripts/data-doctor.py",
+                   "import sys\nassert sys.argv[1:] == ['--baseline', 'scripts/data/quality-baseline.json']\n")
+        patterns = ("test_data_doctor.py", "test_validate_coordinate_provenance.py",
+                    "test_import_gnis_coordinates.py", "test_import_tigerweb_park_coordinates.py")
+        for pattern in patterns:
+            self.write("scripts/tests/" + pattern,
+                       "import unittest\nclass Test(unittest.TestCase):\n def test_valid(self): pass\n")
+        self.commit("coordinate evidence")
+        self.assertIn("PASS coordinate evidence replay", self.preflight(0, "--ci-only"))
+        self.write("scripts/tests/" + patterns[-1],
+                   "import unittest\nclass Test(unittest.TestCase):\n def test_replay(self): self.fail('replay')\n")
+        self.commit("broken importer replay")
+        self.assertIn("FAIL coordinate evidence replay", self.preflight(1, "--ci-only"))
+        (self.repo / "scripts/tests" / patterns[-1]).unlink()
+        self.commit("missing importer replay")
+        self.assertIn("FAIL coordinate evidence replay", self.preflight(1, "--ci-only"))
+
     def setUp(self):
         # The launcher environment must not change fixtures that exercise local mode.
         environment = patch.dict(os.environ)
