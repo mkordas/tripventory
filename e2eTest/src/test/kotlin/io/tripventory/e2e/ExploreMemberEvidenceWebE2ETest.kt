@@ -137,11 +137,12 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             assertEquals(200, receiptResponse.status())
             val receiptSheet = page.locator("#receipt-sheet")
             receiptSheet.waitFor()
-            page.locator("#receipt-group-$firstVisitId").waitFor()
+            val firstReceiptGroup = page.locator("#receipt-group-$firstVisitId")
+            firstReceiptGroup.waitFor()
             captureResponsiveEvidence(
                 "explore-evidence-receipt-wide",
                 "explore-evidence-receipt-phone",
-                receiptSheet,
+                firstReceiptGroup,
                 phoneBottomInset = 112.0,
                 phoneFrame = page.locator("#receipt-open-source-$firstVisitId"),
             )

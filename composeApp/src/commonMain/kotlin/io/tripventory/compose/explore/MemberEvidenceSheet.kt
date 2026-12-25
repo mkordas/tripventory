@@ -587,35 +587,23 @@ internal fun SetCompletionReceiptSheet(
                         modifier = Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "${sourceKindLabel(group.source.sourceKind, strings)} · ${group.source.title}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            val subtitle = listOfNotNull(
+                                group.source.subtitle?.takeIf { it.isNotBlank() },
+                                formatEvidenceDate(group.source.occurredOn, group.source.endedOn, strings),
+                                precisionLabel(group.source.precision, strings),
+                            ).joinToString(" · ")
+                            if (subtitle.isNotBlank()) {
                                 Text(
-                                    "${sourceKindLabel(group.source.sourceKind, strings)} · ${group.source.title}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
+                                    subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                val subtitle = listOfNotNull(
-                                    group.source.subtitle?.takeIf { it.isNotBlank() },
-                                    formatEvidenceDate(group.source.occurredOn, group.source.endedOn, strings),
-                                    precisionLabel(group.source.precision, strings),
-                                ).joinToString(" · ")
-                                if (subtitle.isNotBlank()) {
-                                    Text(
-                                        subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            FilledTonalButton(
-                                onClick = { focus.clearFocus(force = true); onOpenTarget(group.source.target) },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("receipt-open-source-${group.source.target.id}"),
-                            ) {
-                                Text(openTargetLabel(group.source.target.kind, strings))
                             }
                         }
                         if (group.members.size > 1) {
@@ -642,6 +630,17 @@ internal fun SetCompletionReceiptSheet(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     )
                                 }
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            FilledTonalButton(
+                                onClick = { focus.clearFocus(force = true); onOpenTarget(group.source.target) },
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("receipt-open-source-${group.source.target.id}"),
+                            ) {
+                                Text(openTargetLabel(group.source.target.kind, strings))
                             }
                         }
                     }
