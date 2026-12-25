@@ -91,7 +91,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
                 """.trimIndent()))
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-import").clickComposeInMainList()
+        page.openFlightImport()
         page.locator("#flight-csv-open-quality-inbox").getByRole(AriaRole.BUTTON).clickComposeInMainList()
 
         val dialog = page.locator("#flight-quality-inbox-dialog")
@@ -189,13 +189,13 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/imports/flights/csv/review-batch-1") { route -> restore = route }
 
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-import").clickComposeInMainList()
+        page.openFlightImport()
         page.fillCompose("CSV content", firstCsv)
         val preview = page.locator("#flight-csv-preview")
         preview.clickComposeInMainList()
         page.locator("#flight-csv-new").waitFor()
         page.locator("#flight-import-back").clickComposeInMainList()
-        page.locator("#open-flight-import").clickComposeInMainList()
+        page.openFlightImport()
         page.waitForCondition { restore != null }
 
         page.fillCompose("CSV content", nextCsv)
@@ -312,8 +312,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights")
-        page.waitForReadyFlightHistory()
-        page.locator("#open-flight-import").clickComposeInMainList()
+        page.openFlightImport()
         page.locator("#flight-import-tab-ics").clickComposeInMainList()
         page.fillCompose("Flight import", "BEGIN:VCALENDAR", testTagOverride = "flight-ics-input")
         page.locator("#flight-ics-preview").clickComposeInMainList()
@@ -436,7 +435,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#open-flight-import").clickComposeInMainList()
+        page.openFlightImport()
         page.locator("#flight-import-tab-$kind").clickComposeInMainList()
         page.fillCompose("Flight import", input, testTagOverride = "flight-$kind-input")
         page.locator("#flight-$kind-preview").clickComposeInMainList()
