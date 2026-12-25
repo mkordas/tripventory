@@ -1,0 +1,34 @@
+{
+  "pr": 928,
+  "head": "04c8d928327cd7cdb06e7637851c3f55f911d21b",
+  "revision": "04c8d928327cd7cdb06e7637851c3f55f911d21b",
+  "spec": "country-profile-isl-phone, country-profile-isl-wide, country-profile-jpn-phone, country-profile-landing-phone, country-profile-bgd-entry-phone, country-profile-settings-phone, country-profile-currency-phone, country-profile-emergency-phone, country-profile-settings-saved-phone, country-profile-bgd-detail-phone, country-profile-offline-currency-phone",
+  "views": [
+    "country-profile-isl-phone",
+    "country-profile-isl-wide",
+    "country-profile-jpn-phone",
+    "country-profile-landing-phone",
+    "country-profile-bgd-entry-phone",
+    "country-profile-settings-phone",
+    "country-profile-currency-phone",
+    "country-profile-emergency-phone",
+    "country-profile-settings-saved-phone",
+    "country-profile-bgd-detail-phone",
+    "country-profile-offline-currency-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-profile-isl-phone": "mobile",
+    "country-profile-isl-wide": "desktop",
+    "country-profile-jpn-phone": "mobile",
+    "country-profile-landing-phone": "mobile",
+    "country-profile-bgd-entry-phone": "mobile",
+    "country-profile-settings-phone": "mobile",
+    "country-profile-currency-phone": "mobile",
+    "country-profile-emergency-phone": "mobile",
+    "country-profile-settings-saved-phone": "mobile",
+    "country-profile-bgd-detail-phone": "mobile",
+    "country-profile-offline-currency-phone": "mobile"
+  },
+  "key": "0f1973fe0277ed55"
+}
