@@ -25,6 +25,10 @@ Your existing `tripventory` shell function can still call `~/.local/bin/tripvent
 
 `/ci` loads its helpers from the same commit as the runner. If the normal fetch for `next` or `/check` brings down a different runner, the current invocation stops before selecting or claiming a task. Run the same command once more to use the new runner; unrelated changes on main don't require another invocation.
 
+## Built-in help
+
+Use `tripventory help`, `tripventory --help` or `help` at the interactive prompt for the Polish quick start. `tripventory help public` and `tripventory public --help` show the same topic without starting a machine. Try `help next` to distinguish a development worktree from a saved Codespace release. The help text comes from the pinned local runner revision.
+
 ## On-demand owner demo
 
 After installing the bootstrap above, refresh the local runner with `git -C "$HOME/GitHub/tripventory" fetch origin main`. Use the existing `tripventory` function or substitute `~/.local/bin/tripventory-next` for it.

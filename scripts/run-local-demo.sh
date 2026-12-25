@@ -35,7 +35,7 @@ if [[ "${1:-}" == --codespace ]]; then
   shift
   if [[ $# == 0 ]]; then set -- start; fi
   case "$1" in
-    -h|--help) set -- start "$@" ;;
+    -h|--help|help) set -- help "${@:2}" ;;
     start|update|stop|resume|status|backup|rollback|public|unshare|logs|diagnose|repair) ;;
     *) echo "Unknown Codespace action (try --codespace --help)" >&2; exit 2 ;;
   esac

@@ -14,6 +14,7 @@ jdk="${TRIPVENTORY_JAVA_HOME:-/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/C
 key_file="$HOME/.codex/opencode-go-secret/api-key"
 cli="${TRIPVENTORY_CODEX_BIN:-/opt/homebrew/bin/codex}"
 usage() {
+  print -r -- 'Pomoc: help | help start | help public | help rollback | help next'
   print -r -- 'Tripventory: next low | next med | next high | /check | /ci <PR> <pełny SHA> | /wait <PR> <pełny SHA> | /resume low|med|high <katalog> | /quit'
   print -r -- 'Codespace: start | update | resume | status | stop | backup | rollback | public | unshare | logs | diagnose | repair'
 }
@@ -29,9 +30,15 @@ export TRIPVENTORY_VERIFY_MODE="$verify_mode"
 if (( ! $# )); then
   usage
   IFS= read -r 'request?Tripventory> ' || exit 0
-  args=( ${=request} )
+  args=( "${(@Q)${(z)request}}" )
   set -- "${args[@]}"
 fi
+# Treat help as a read-only command before resolving tiers, credentials or tools.
+case "${1-}" in
+  -h|--help) shift; set -- help "$@" ;;
+  help) ;;
+  *) if (( $# == 2 )) && [[ "$2" == (-h|--help) ]]; then set -- help "$1"; fi ;;
+esac
 owner_action=0
 cmd="${1-}"
 # Older shell shortcuts may still pass the original slash form.
@@ -47,7 +54,7 @@ case "$cmd:$#" in
     owner_action=1
     tier=''
     ;;
-  --help:1|-h:1) usage; exit 0 ;;
+  help:1|help:2) owner_action=1; tier="" ;;
   /quit:1) exit 0 ;;
   /check:1) ;;
   /ci:3|/wait:3)
@@ -343,6 +350,11 @@ repo_local_git() {
 }
 if (( owner_action )); then
   revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
+  if [[ "$cmd" == help ]]; then
+    repo_local_git cat-file blob "${revision}:scripts/codespaces-owner/tripventory.py" |
+      python3 -I - "$@"
+    exit $?
+  fi
   # Keep a versioned copy for the detached idle watcher after the shell exits.
   cache="$base/owner-launchers"
   mkdir -p "$cache"

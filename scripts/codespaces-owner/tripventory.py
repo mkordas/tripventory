@@ -1007,6 +1007,19 @@ def credentials(name,reset):
     return [a,b,q]
 
 REMOTE='python3 -u "$HOME/.tv-launcher/launcher.py" _remote '
+def stop_if_idle(name, token, flag):
+    # A backup, deployment or download holds this same lock until it finishes.
+    with (flag.parent/'client.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+        if read(flag) != token:
+            return True
+        gh('codespace','stop','-c',name,timeout=90)
+        return True
+
+
 def watch(name,token):
     flag=LOCAL/name/'watch.json'
     while flag.exists() and read(flag)==token:
@@ -1015,8 +1028,7 @@ def watch(name,token):
             info=json.loads(gh('api','user/codespaces/'+name,timeout=25))
             if info['state']!='Available': return
             idle=int(output(*ssh(name,REMOTE+'idle'),timeout=35).splitlines()[-1])
-            if idle>=IDLE and read(flag)==token:
-                gh('codespace','stop','-c',name,timeout=90)
+            if idle>=IDLE and stop_if_idle(name,token,flag):
                 return
         except (OSError,ValueError,subprocess.SubprocessError,IndexError):
             log('Ponawiam odczyt aktywności.')
@@ -1050,10 +1062,180 @@ def select_release(action, packet):
     return action
 
 
+# One source for shell, interactive prompt, and the local demo wrapper.
+GUIDE = """Tripventory — szybki start na Macu
+
+  tripventory status           sprawdź stan maszyny i identyfikatory kopii
+  tripventory start            uruchom najnowszą dostępną wersję z CI
+  tripventory update           zaktualizuj aplikację i wykonaj kopię
+  tripventory stop             zatrzymaj Codespace po zakończeniu pracy
+
+Pierwsze uruchomienie
+  1. Potrzebujesz Pythona 3.9+, gh, dostępu do Actions i istniejącego Codespace
+     z przygotowaną bazą i katalogami. Launcher nie tworzy maszyny.
+     Wymagane na serwerze: użytkownik dev, JDK 21, PostgreSQL 18, PostGIS
+     oraz baza właściciela w ~/.tv-owner/db.
+     W Terminalu sprawdź dostęp i odśwież zaufany klon.
+       gh auth status
+       gh codespace list
+       git -C "$HOME/GitHub/tripventory" fetch origin main
+  2. Jeśli masz już zapisany import i klucze, wystarczy tripventory start.
+     Przy pierwszym imporcie użyj kompletnego eksportu JSON launchera byAir.
+       tripventory start --byair "$HOME/Downloads/Tripventory-byAir.json"
+     Wpisz klucze AeroDataBox (RapidAPI) i Gemini tylko w ukrytych pytaniach.
+     Pęk kluczy macOS zapamięta je dla tej maszyny. Domyślny limit to 30/h
+     na backend. Import nie łączy się bezpośrednio z kontem byAir.
+  3. Poczekaj na adres 8081 i potwierdzenie kopii. W interaktywnym Terminalu
+     start i resume otwierają prywatną aplikację. Zaloguj się do GitHuba.
+     Monitor zatrzymuje maszynę po 30 min bez aktywności w obu aplikacjach.
+     Mac musi być wybudzony i online. Przed uśpieniem użyj tripventory stop.
+
+Wersje i odzyskiwanie
+  resume             uruchom zapisaną wersję bez sprawdzania Actions
+  backup             pobierz obie bazy na Maca i sprawdź sumy kontrolne
+  rollback [ID]      przywróć kod i bazy z kopii na tym samym Codespace
+  logs               sprawdź zapisaną wersję lub diagnostykę starego buildu
+  diagnose           testuj Gemini i AeroDataBox na żywo, możliwy koszt i szkic
+  repair             napraw działającą bramę 8082 bez zmiany jej widoczności
+
+Udostępnianie
+  public             przykładowe dane na 8082, tylko odczyt, bez kluczy
+  public --full      każdy może czytać, zmieniać i usuwać kopię danych,
+                     także przyszłe loty, oraz zużywać limity obu API
+  unshare            wyłącz publikację i zapamiętaj to na tym Macu
+  Po public --full kolejne starty mogą ponownie udostępnić kopię.
+  Przed kolejnym prywatnym startem wykonaj tripventory unshare.
+
+Praca nad kodem
+  tripventory next med         wybierz zadanie z poziomu low, med lub high
+  tripventory /resume med KATALOG   wznów pracę nad istniejącym zadaniem
+  tripventory /check           sprawdź konfigurację runnera
+  tripventory /ci PR SHA       odczytaj wynik CI dla pełnego SHA
+  tripventory /wait PR SHA     czekaj na CI do godziny bez uruchamiania modelu
+  scripts/run-local-demo.sh    lokalne demo syntetyczne z bieżącego checkoutu
+  scripts/run-local-demo.sh --codespace   odpowiednik tripventory start
+
+W promptcie Tripventory> wpisuj samo polecenie, np. next med, start lub help.
+W Terminalu użyj tripventory help POLECENIE lub tripventory POLECENIE --help.
+Przykłady: tripventory help start, tripventory help public, tripventory help next.
+"""
+
+TOPICS = {
+    'start': """tripventory start [--byair PLIK] [--reset-keys] [--no-open]
+  Wznawia przygotowany Codespace. Wybiera najnowszy kompletny JAR i Wasm
+  z udanego zadania Build web E2E bundle po pushu na main. Sprawdza SHA-256.
+  Gdy main jeszcze się buduje, może wybrać starszy commit. Sprawdź wypisany SHA.
+  Gdy brak kompletu, start próbuje ostatniego wdrożenia CI na maszynie.
+  Nie kompiluje lokalnie. Otwiera 8081 w Terminalu, chyba że podasz --no-open.
+  Bez --byair używa ostatniego importu, potem ~/Downloads/Tripventory-byAir.json.
+  Format JSON: rows (numer, IATA wylotu i przylotu, dwa czasy ISO z przesunięciem,
+  status landed, landed_actual, scheduled lub cancelled) i zones (IATA → strefa IANA).
+  Istniejące loty rozpoznaje po numerze, trasie i dacie. Nie aktualizuje ich.
+  Nowy plik musi zawierać wszystkie poprzednie loty. Użyj pełnej ścieżki.
+  --reset-keys zastępuje wpis w Pęku kluczy. Nie wpisuj kluczy w poleceniu.
+  Przykład: tripventory start --byair "$HOME/Downloads/Tripventory-byAir.json"
+  Więcej o pierwszym uruchomieniu: tripventory help""",
+    'update': """tripventory update [--byair PLIK] [--reset-keys]
+  Pobiera najnowszy kompletny zestaw CI z main. Brak zestawu przerywa update.
+  Na czas zmiany wersji oba serwisy są zatrzymane. Powstaje kopia obu baz.
+  Przy nieudanym starcie launcher próbuje przywrócić poprzednie wydanie.
+  Porównaj SHA w tripventory status. Po wdrożeniu odśwież stronę Cmd+Shift+R.
+  To polecenie aktualizuje aplikację. Sam runner odśwież przez
+  git -C "$HOME/GitHub/tripventory" fetch origin main.""",
+    'resume': """tripventory resume [--no-open] [--byair PLIK] [--reset-keys]
+  Wznawia ostatnią zainstalowaną wersję bez pobierania artefaktów CI.
+  Nadal korzysta z kluczy, kopii baz i importu byAir. Jeśli brakuje plików
+  wydania, użyj tripventory start. Do wznowienia zadania służy /resume.""",
+    'status': """tripventory status
+  Sprawdza stan i limit bezczynności GitHuba bez uruchamiania maszyny.
+  Przy aktywnym Codespace pokazuje zapisany stan wydania i dostępne ID kopii.
+  To nie jest test odpowiedzi Gemini ani AeroDataBox.""",
+    'stop': """tripventory stop
+  Zatrzymuje monitor i cały Codespace, także 8082. Dane zostają do końca
+  retencji maszyny. Zatrzymanie nie cofa zgody na przyszłą publikację.
+  Jeśli chcesz wycofać zgodę, najpierw użyj tripventory unshare.""",
+    'backup': """tripventory backup
+  Tworzy kopię obu baz i manifestu w ~/.tv-launcher/backups na Codespace.
+  Sprawdza sumy po pobraniu do ~/.tripventory/NAZWA/backups/ID na Macu.
+  Pliki nie są szyfrowane przez skrypt. Chroń je i nie dodawaj do Git.
+  Zapisz ID. Przykład następnego kroku: tripventory help rollback.""",
+    'rollback': """tripventory rollback [YYYYMMDD-HHMMSS] [--reset-keys]
+  1. Użyj tripventory status na działającej maszynie i wybierz ID kopii (UTC).
+  2. Wpisz tripventory rollback ID, zastępując ID wybraną wartością.
+     Bez ID wracasz do punktu sprzed ostatniej zmiany wersji lub baz.
+  3. Sprawdź SHA, loty i widoczność 8082. Przywracane są obie bazy i kod.
+  Nowsze zmiany pozostają w kopii sprzed operacji. Potrzebujesz katalogu
+  wydania i kopii na tym samym Codespace. Sam plik z Maca nie wystarczy.""",
+    'public': """tripventory public
+  Udostępnia tylko syntetyczne demo do odczytu na porcie 8082 bez logowania.
+  Sprawdź komunikat testu anonimowego przed przekazaniem linku.
+
+tripventory public --full [--byair PLIK] [--reset-keys]
+  UWAGA! Każdy może skopiować, zmienić i usunąć dane publicznej kopii,
+  w tym przyszłe loty. Każdy może zużywać limity Gemini i AeroDataBox.
+  Klucze pozostają na serwerze. Ustaw limity kosztów u dostawców.
+  Pierwsza publikacja kopiuje bazę prywatną. Potem obie bazy są niezależne.
+  Kolejne starty współdzielonej wersji na tym Macu przywracają publikację.
+  Aby ją wyłączyć, użyj tripventory unshare. Port 8081 pozostaje prywatny.""",
+    'unshare': """tripventory unshare
+  Ustawia port 8082 jako prywatny na działającej maszynie. Zapamiętuje
+  wyłączenie na tym Macu. Nie usuwa kopii ani danych pobranych przez gości.
+  Aby ponownie udostępnić dane, wybierz jawnie public lub public --full.""",
+    'logs': """tripventory logs
+  Pokazuje zapisany SHA i numer CI lub diagnostykę starszej kompilacji.
+  Może wybudzić maszynę. Jeśli tylko sprawdzasz jej stan, użyj status.
+  Po przerwaniu SSH sprawdź najpierw tripventory status. Nie ponawiaj
+  wdrożenia w ciemno. Logi serwera są w ~/.tv-launcher na Codespace,
+  log monitora w ~/.tripventory/NAZWA/watch.log na Macu. Nie publikuj logów.""",
+    'diagnose': """tripventory diagnose
+  Wymaga działającego backendu 8081. Wysyła fikcyjny tekst o Paryżu do
+  Gemini i szuka LH400 w AeroDataBox. Może zużyć płatny limit i utworzyć
+  szkic. W razie odmowy sprawdź subskrypcję i tripventory start --reset-keys.""",
+    'repair': """tripventory repair
+  Restartuje działającą bramę 8082 i sprawdza zasoby Compose oraz sygnał
+  aktywności. Nie zmienia widoczności. Jeśli maszyna jest zatrzymana,
+  najpierw uruchom wybrany tryb przez start lub public.""",
+}
+
+DEV_HELP = """tripventory next low | tripventory next med | tripventory next high
+  Pobiera main, wybiera jedno zadanie i rezerwuje je przed startem modelu.
+  W promptcie wpisz np. next med. Jeśli zadanie ma już worktree, użyj
+  tripventory /resume med KATALOG z oryginalnym poziomem i ścieżką worktree.
+  Samo tripventory resume wznawia aplikację w Codespace.
+  tripventory /check sprawdza środowisko. /quit zamyka prompt.
+  tripventory /ci PR SHA odczytuje stan raz, /wait PR SHA czeka do godziny.
+  Podaj numer PR i pełny 40-znakowy SHA gałęzi. Nie uruchamiają modelu."""
+
+
+def show_help(topic=None):
+    if topic is None:
+        print(GUIDE)
+    elif topic in ('next', '/next', '/check', '/ci', '/wait', '/resume', '/quit'):
+        print(DEV_HELP)
+    elif topic in TOPICS:
+        print(TOPICS[topic])
+        print("""
+  Wybór maszyny: dopisz --codespace NAZWA lub ustaw TRIPVENTORY_CODESPACE.
+  Domyślnie wymagany jest jeden własny Codespace „Tripventory Owner byAir”.
+  Nazwę znajdziesz przez gh codespace list.""")
+        if topic in ('start', 'resume', 'update', 'rollback'):
+            print("  Po public --full kopia może znów być publiczna. Wyłącz ją przez tripventory unshare.")
+    else:
+        print("Nieznany temat. Wpisz tripventory help.", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def client():
-    p=argparse.ArgumentParser(prog='tripventory',allow_abbrev=False,
-        description='Existing owner Codespace. Start uses main CI. Public --full allows anonymous edits and API usage.')
-    p.add_argument('action',choices=['start','update','stop','backup','rollback','status','diagnose','logs','resume','public','unshare','repair'])
+    args=sys.argv[1:]
+    if args and args[0]=='help':
+        if len(args)>2:
+            raise SystemExit(2)
+        return show_help(args[1] if len(args)==2 else None)
+    if any(flag in args for flag in ('-h','--help')):
+        return show_help(args[0] if args[0] in TOPICS else None)
+    p=argparse.ArgumentParser(prog='tripventory',allow_abbrev=False,add_help=False,
+        usage='tripventory POLECENIE [opcje]  •  tripventory help POLECENIE')
+    p.add_argument('action',choices=list(TOPICS))
     p.add_argument('id',nargs='?')
     p.add_argument('--codespace',default=os.getenv('TRIPVENTORY_CODESPACE'))
     p.add_argument('--byair',type=Path)
@@ -1061,8 +1243,15 @@ def client():
     p.add_argument('--reset-keys',action='store_true')
     p.add_argument('--full',action='store_true',help='Publiczna edycja i usuwanie, cała kopia danych, limity obu API')
     opt=p.parse_args()
-    require(not opt.full or opt.action=='public','Użyj public --full.')
     action=opt.action
+    if opt.full and action!='public':
+        p.error('--full wymaga polecenia public.')
+    if opt.byair and not (opt.full or action in ('start','update','resume')):
+        p.error('--byair działa z poleceniami start, update, resume i public --full.')
+    if opt.reset_keys and not (opt.full or action in ('start','update','resume','rollback')):
+        p.error('--reset-keys wymaga start, update, resume, rollback lub public --full.')
+    if opt.no_open and action not in ('start','resume'):
+        p.error('--no-open działa tylko z poleceniami start i resume.')
     if opt.id and (action!='rollback' or not re.fullmatch(r'[0-9]{8}-[0-9]{6}',opt.id)):
         p.error('Identyfikator kopii wymaga rollback YYYYMMDD-HHMMSS.')
     name,info=choose(opt.codespace)
@@ -1075,8 +1264,10 @@ def client():
         return
     with (folder/'client.lock').open('w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if action=='diagnose':
+            require(info['state']=='Available','Diagnose wymaga działającej aplikacji. Użyj start.')
         if action=='repair':
-            require(info['state']=='Available','Codespace nie działa. Uruchom public --full, aby wznowić pełną kopię.')
+            require(info['state']=='Available','Codespace nie działa. Użyj start, a potem sprawdź stan bramy.')
             upload(name)
             retry_tunnel(lambda: execute_remote(name,action,{}))
             arm(name,folder)
@@ -1092,7 +1283,11 @@ def client():
             if info['state']=='Available':
                 if check_ports(name)=='public': visibility(name,'private')
                 require(check_ports(name) in (None,'private'),'Nie potwierdzono wyłączenia portu.')
-            log('Dostęp publiczny wyłączony. Ponowne udostępnienie przez public albo public --full.')
+                log('Dostęp publiczny wyłączony. Ponowne udostępnienie przez public albo public --full.')
+            elif info['state']=='Shutdown':
+                log('Maszyna zatrzymana. Zapamiętano wyłączenie publikacji na tym Macu.')
+            else:
+                raise RuntimeError('Zapamiętano wyłączenie, ale nie potwierdzono widoczności 8082. Ponów unshare po uruchomieniu maszyny.')
             return
         if action=='stop':
             atomic(folder/'watch.json',None)

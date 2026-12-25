@@ -1586,7 +1586,7 @@ class LocalBootstrapTest(unittest.TestCase):
         self.assertNotIn("/demo", prompt.stdout)
         wrapper = ["bash", str(LAUNCHER.with_name("run-local-demo.sh"))]
         for args, expected in [(["--codespace"], ["start"]), (["--codespace", "resume"], ["resume"]),
-                               (["--codespace", "--help"], ["start", "--help"])]:
+                               (["--codespace", "--help"], ["help"])]:
             result = subprocess.run(wrapper + args, env=env, capture_output=True, text=True, timeout=5)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.strip(), repr(expected))
@@ -1595,6 +1595,41 @@ class LocalBootstrapTest(unittest.TestCase):
         self.assertEqual(blocked.returncode, 2)
         self.assertIn("Unknown Codespace action", blocked.stderr)
         self.assertFalse((self.home / ".local" / "demo").exists())
+
+    def test_pinned_help_is_read_only_for_shell_prompt_and_wrapper(self):
+        shutil.copyfile(LAUNCHER, self.runner)
+        owner = self.runner.parent / "codespaces-owner" / "tripventory.py"
+        owner.parent.mkdir()
+        shutil.copyfile(LAUNCHER.parent / "codespaces-owner" / "tripventory.py", owner)
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Pin help")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        owner.write_text("raise SystemExit(98)\n")
+        general = self.launch("help")
+        self.assertEqual(general.returncode, 0, general.stderr)
+        self.assertIn("tripventory start", general.stdout)
+        self.assertIn("tripventory next med", general.stdout)
+        self.assertNotIn("/demo", general.stdout)
+        for flag in ("--help", "-h"):
+            self.assertEqual(general.stdout, self.launch(flag).stdout)
+        for action in ("public", "start", "rollback", "next", "stop", "diagnose"):
+            detail = self.launch("help", action)
+            self.assertEqual(detail.returncode, 0, detail.stderr)
+            self.assertEqual(detail.stdout, self.launch(action, "--help").stdout)
+            self.assertIn("tripventory " + action, detail.stdout)
+        self.assertEqual(self.launch("help", "_remote").returncode, 2)
+        env = {**isolated_tripventory_env(), "HOME": str(self.home)}
+        for script, args, stdin in [
+            ("tripventory-bootstrap.sh", [], "help public\n"),
+            ("run-local-demo.sh", ["--codespace", "help", "public"], ""),
+        ]:
+            result = subprocess.run(["bash", str(LAUNCHER.with_name(script)), *args],
+                                    env=env, input=stdin, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("public --full", result.stdout)
+        self.assertFalse((self.home / ".tripventory").exists())
+        self.assertFalse((self.home / "Library").exists())
 
     def test_runs_cached_trusted_ref_without_fetch_and_preserves_args(self):
         # The origin is a real URL but the fixture commit exists only locally.

@@ -2,6 +2,10 @@
 
 Skrypt do istniejącego Codespace „Tripventory Owner byAir” w mkordas/tripventory. Wymaga macOS z Pythonem 3.9 lub nowszym, zalogowanego gh ze scope codespace i przygotowanej maszyny z runtime-v3, JDK 21, PostgreSQL 18, PostGIS oraz prywatną bazą z katalogami w ~/.tv-owner/db. Nie tworzy drugiej maszyny. Dane użytkownika, kopie baz i klucze muszą pozostać poza repozytorium.
 
+## Pomoc w terminalu
+
+Wpisz `tripventory help` lub `tripventory --help`. Szczegóły polecenia znajdziesz przez `tripventory help rollback` albo `tripventory rollback --help`. W promptcie `Tripventory>` wystarczy `help` lub `help public`. Pomoc nie wykonuje operacji na GitHubie. W zaufanym klonie możesz też użyć `scripts/run-local-demo.sh --codespace help start`.
+
 ## Pierwsze uruchomienie
 
 Po scaleniu użyj [bootstrapu z zaufanego klonu](../../docs/agent/LOCAL_NEXT.md). Jeżeli na Macu masz już zapisany import, nie musisz pobierać go ponownie. Przy pierwszym imporcie umieść prywatny plik Tripventory-byAir.json w Downloads albo podaj --byair z pełną ścieżką.
