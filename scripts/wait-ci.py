@@ -412,6 +412,14 @@ def wait(repo, opts):
     visual = getattr(opts, "wait_screenshots", False)
     retried = None
     retry_note = []
+    retry_candidates = {}
+
+    def retry_job(candidate):
+        key = candidate["id"], candidate["run_attempt"]
+        if key not in retry_candidates:
+            helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+            retry_candidates[key] = helper["sole_query_budget_failure"](repo, candidate)
+        return retry_candidates[key]
 
     def head_status(snapshot):
         actual = live_head(snapshot)
@@ -481,9 +489,11 @@ def wait(repo, opts):
                 if (candidate and workflow_path(candidate) == CI_PATH
                         and candidate.get("run_attempt") == 1
                         and (any(r.get("status") != "completed" for r in latest)
-                             or not {workflow_path(r) for r in latest} >= set(CORE))):
+                             or not {workflow_path(r) for r in latest} >= set(CORE))
+                        and retried is None and retry_job(candidate) is not None
+                        and time.monotonic() < deadline):
                     code = 2
-                    lines.append("Awaiting remaining workflows before classifying a possible retry.")
+                    lines.append("Awaiting remaining workflows before retrying the classified query-budget failure.")
             if code == 0 and pr.mergeable is not True:
                 code = 2
                 lines.append("Awaiting a current mergeable PR revision.")
@@ -530,8 +540,7 @@ def wait(repo, opts):
                         and all(r.get("conclusion") == "success" for r in latest
                                 if workflow_path(r) in CORE and r is not candidate)):
                     if retried is None:
-                        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
-                        job = helper["sole_query_budget_failure"](repo, candidate)
+                        job = retry_job(candidate)
                         # Evidence collection may take time: recheck the branch/run first.
                         fresh_pages = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={current.head}&per_page=100",
                                          paginate=True) if job is not None else []

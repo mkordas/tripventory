@@ -73,6 +73,45 @@ class WaitCiTest(unittest.TestCase):
                 self.assertEqual(2, sleep.call_count)
                 self.assertIn("Retried query-budget job 77 once", " ".join(show.call_args.args[1]))
 
+    def test_fail_fast_classifies_before_waiting_for_other_workflow(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", return_value=pending), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: None}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(1, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            sleep.assert_not_called()
+            rerun.assert_not_called()
+
+    def test_classified_retry_waits_for_peer_and_reuses_evidence(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, retry_query_budget=True)
+        failed = run(conclusion="failure")
+        pending = [pages(failed, run(1, status="in_progress", conclusion=None))]
+        terminal = [pages(failed, *green()[1:])]
+        successful = [pages(run(run_attempt=2), *green()[1:])]
+        with patch.object(ci, "get_pr", return_value=PR), \
+             patch.object(ci, "live_head", return_value=HEAD), \
+             patch.object(ci, "gh", side_effect=[pending, pending, terminal, terminal, successful]), \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE), \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci.runpy, "run_path", return_value={"sole_query_budget_failure": lambda *_: 77}) as helper, \
+             patch.object(ci.subprocess, "run") as rerun, patch.object(ci.time, "sleep") as sleep, \
+             patch.object(ci, "show"):
+            self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+            helper.assert_called_once()
+            rerun.assert_called_once()
+            self.assertEqual(3, sleep.call_count)
+
     def test_retry_rejects_branch_move_during_diagnosis(self):
         opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
                                no_fail_fast=False, once=False, summary_only=True,

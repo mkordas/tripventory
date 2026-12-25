@@ -29,32 +29,84 @@ class RetryClassifierTest(unittest.TestCase):
                      '<failure type="org.opentest4j.AssertionFailedError" '
                      'message="Overview p95 (ms) {all time=50.993, year=21.0, era=42.0}"/>'
                      '</testcase>')
-        for xml, expected in ((assertion, 77), (assertion.replace("50.993", "80.0"), None),
-                              (assertion + '<testcase><error/></testcase>', None)):
+        valid_xml = "<testsuite>" + assertion + "</testsuite>"
+        for xml, expected, damage in (
+            (valid_xml, 77, ""),
+            (valid_xml.replace("50.993", "80.0"), None, ""),
+            ("<testsuite>" + assertion + '<testcase><error/></testcase></testsuite>', None, ""),
+            ('<?xml version="1.0" encoding="invalid-codec"?>' + valid_xml, None, ""),
+            (valid_xml, None, "encrypted"),
+            (valid_xml, None, "corrupt"),
+        ):
             data = io.BytesIO()
-            with zipfile.ZipFile(data, "w") as archive:
-                archive.writestr("TEST-budget.xml", "<testsuite>" + xml + "</testsuite>")
+            with zipfile.ZipFile(data, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("TEST-budget.xml", xml)
+            payload = bytearray(data.getvalue())
+            if damage == "encrypted":
+                # Mark the ZIP member encrypted in both the local and central header.
+                payload[6] |= 1
+                central = payload.index(b"PK\x01\x02")
+                payload[central + 8] |= 1
+            elif damage == "corrupt":
+                # First deflate block has reserved type 3, rejected by zlib.
+                offset = 30 + len("TEST-budget.xml")
+                payload[offset] = 0xff
             def gh(repo, path, **kwargs):
                 if path.endswith("/zip"):
-                    kwargs["output"].write(data.getvalue())
+                    kwargs["output"].write(payload)
                     return None
                 return [{"artifacts": [dict(id=4, name="jvm-test-reports", expired=False,
-                    created_at=STARTED, size_in_bytes=len(data.getvalue()))]}]
-            with self.subTest(expected=expected), patch.dict(helper["sole_query_budget_failure"].__globals__, {
+                    created_at=STARTED, size_in_bytes=len(payload))]}]
+            with self.subTest(expected=expected, damage=damage, xml=xml[:50]), patch.dict(helper["sole_query_budget_failure"].__globals__, {
                 "jobs_for_attempt": lambda *_: [job], "gh": gh,
             }):
                 self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
 
     def test_compiler_log_extracts_only_repo_location(self):
         helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        tracked = {"shared/src/commonMain/Foo.kt", "scripts/tests/test_import.py"}
         def fake_run(cmd, **kwargs):
-            self.assertIn("--allow-escape-sequences", cmd)
+            flags = ["--allow-escape-sequences"] if modern else []
+            self.assertEqual(["gh", "api", *flags, "repos/repo/name/actions/jobs/77/logs"], cmd)
             kwargs["stdout"].write(b"\x1b[31me: file:///home/private/shared/src/commonMain/Foo.kt:12:34 secret\x1b[0m\n")
             kwargs["stdout"].write(b'File "/home/private/scripts/tests/test_import.py", line 94, in test_replay\nsecret\n')
-        with patch("subprocess.run", side_effect=fake_run):
-            self.assertEqual(["  Kotlin compiler error at shared/src/commonMain/Foo.kt:12:34",
-                              "  Python traceback at scripts/tests/test_import.py:94"],
-                             helper["compiler_locations"]("repo/name", {"id": 77}))
+            kwargs["stdout"].write(b'File "/tmp/private/scripts/customer-token.py", line 42\n')
+            kwargs["stdout"].write(b"e: file:///tmp/private/shared/src/private/Secret.kt:4:5\n")
+        for modern in (False, True):
+            with self.subTest(modern=modern), patch("subprocess.run", side_effect=fake_run) as called, \
+                 patch("subprocess.check_output", return_value="--allow-escape-sequences" if modern else "--paginate") as help_cmd:
+                self.assertEqual([], helper["compiler_locations"]("repo/name", {"id": 77}, set()))
+                called.assert_not_called()
+                flag = helper["gh_supports_escape_flag"]()
+                help_cmd.assert_called_once()
+                self.assertEqual(modern, flag)
+                self.assertEqual(["  Kotlin compiler error at shared/src/commonMain/Foo.kt:12:34",
+                                  "  Python traceback at scripts/tests/test_import.py:94"],
+                                 helper["compiler_locations"]("repo/name", {"id": 77}, tracked, flag))
+
+    def test_tracked_sources_pin_commit_exclude_untracked_symlink_and_later_files(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL).decode().strip()
+            git("init")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            (root / "scripts").mkdir()
+            (root / "scripts/old.py").write_text("pass\n")
+            (root / "scripts/link.py").symlink_to("old.py")
+            git("add", "scripts")
+            git("commit", "-m", "old")
+            head = git("rev-parse", "HEAD")
+            (root / "scripts/later.py").write_text("pass\n")
+            git("add", "scripts/later.py")
+            git("commit", "-m", "later")
+            (root / "scripts/untracked.py").write_text("pass\n")
+            with patch.dict(helper["tracked_sources"].__globals__, {"ROOT": root}):
+                self.assertEqual({"scripts/old.py"}, helper["tracked_sources"](head))
+                self.assertEqual(set(), helper["tracked_sources"]("f" * 40))
+
 
 
 class CiFailuresEntrypointTest(unittest.TestCase):
@@ -70,6 +122,8 @@ class CiFailuresEntrypointTest(unittest.TestCase):
         gh.write_text("""#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
+if "--slurp" in sys.argv or "--allow-escape-sequences" in sys.argv:
+    raise SystemExit(2)
 endpoint = sys.argv[-1]
 with open(os.environ["CI_FAKE_CALLS"], "a") as out:
     print(endpoint, file=out)
@@ -78,6 +132,9 @@ if reply is None:
     raise SystemExit(1)
 if isinstance(reply, dict) and "file" in reply:
     sys.stdout.buffer.write(Path(reply["file"]).read_bytes())
+elif "--paginate" in sys.argv:
+    for page in reply:
+        print(json.dumps(page), end="")
 else:
     print(json.dumps(reply))
 """, encoding="utf-8")
