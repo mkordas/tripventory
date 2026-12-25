@@ -23,6 +23,26 @@ case "$verify_mode" in ci-only|local) ;; *) die 'TRIPVENTORY_VERIFY_MODE musi by
 # Do not infer extra capabilities from a model name or an installed executable.
 export TRIPVENTORY_CAPS="${TRIPVENTORY_CAPS-}"
 export TRIPVENTORY_VERIFY_MODE="$verify_mode"
+if (( ! $# )); then
+  usage
+  IFS= read -r 'request?Tripventory> ' || exit 0
+  args=( ${=request} )
+  set -- "${args[@]}"
+fi
+cmd="${1-}"
+tier="${2-}"
+unset ticket fresh_claim
+research_deferred=0
+case "$cmd:$#" in
+  /quit:1) exit 0 ;;
+  /check:1) ;;
+  /ci:3)
+    [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
+    ;;
+  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
+  /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
+  *) usage; exit 2 ;;
+esac
 # Shared by the actual Codex invocation and the frozen claim provenance. The model stays pinned per tier;
 # GLM (LOW/MED) and Neon (HIGH) have fixed effort; visual/research routes keep their profile floor. Resume retains provenance.
 model_for() {
@@ -39,9 +59,28 @@ visual_model_for() {
     *) return 2 ;;
   esac
 }
+# The owner may explicitly change the Google transport on this Mac without
+# changing the model, reasoning effort, capability route, claim or worktree.
+# API inference is metered; never switch providers automatically after a failure.
+file_mode() {
+  if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
+  else /usr/bin/stat -c %a -- "$1"; fi
+}
 visual_enabled=0
 visual_marker="$base/google-ai-ultra.enabled"
-if [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
+api_marker="$base/gemini-api.enabled"
+google_provider=google-ai-plan
+google_label='Google AI Ultra'
+google_auth_label='Google AI Ultra plan'
+if [[ "$cmd" != /ci && ( -e "$api_marker" || -L "$api_marker" ) ]]; then
+  [[ -f "$api_marker" && -O "$api_marker" && ! -L "$api_marker" &&
+     "$(file_mode "$api_marker")" == 600 && "$(<"$api_marker")" == google ]] ||
+    die 'Nieprawidłowy gemini-api.enabled. Wymagany własny zwykły plik 600, treść google; nie zmieniam dostawcy.'
+  google_provider=google
+  google_label='Gemini API (metered)'
+  google_auth_label='Gemini API key'
+  visual_enabled=1
+elif [[ -f "$visual_marker" && -O "$visual_marker" && ! -L "$visual_marker" ]]; then
   visual_enabled=1
 fi
 opencode_bin="${TRIPVENTORY_OPENCODE_BIN:-/opt/homebrew/bin/opencode}"
@@ -90,26 +129,6 @@ run_for() {
   if [[ "$cmd" == /next && "$1" == high && ( "$model" != gemini-4-neon || "$effort" != xhigh ) ]]; then return 1; fi
   print -r -- "$model $effort"
 }
-if (( ! $# )); then
-  usage
-  IFS= read -r 'request?Tripventory> ' || exit 0
-  args=( ${=request} )
-  set -- "${args[@]}"
-fi
-cmd="${1-}"
-tier="${2-}"
-unset ticket fresh_claim
-research_deferred=0
-case "$cmd:$#" in
-  /quit:1) exit 0 ;;
-  /check:1) ;;
-  /ci:3)
-    [[ "$2" =~ '^[1-9][0-9]*$' && "$3" =~ '^[a-fA-F0-9]{40}$' ]] || { usage; exit 2; }
-    ;;
-  /next:2|/resume:3) valid_tier "$tier" || { usage; exit 2; } ;;
-  /claim:*) die 'claim wykonuje launcher przed uruchomieniem modelu; użyj /resume tego worktree.' ;;
-  *) usage; exit 2 ;;
-esac
 # Explicit GLM needs are text-only. Network fetches of pinned links are not
 # authorization to claim a ticket needing any web research or visual judgement.
 if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
@@ -131,7 +150,7 @@ if valid_tier "$tier"; then
       low) export TRIPVENTORY_FIXED_EFFORT=medium ;;
       med) export TRIPVENTORY_FIXED_EFFORT=high ;;
       high)
-        (( visual_enabled )) || die 'HIGH wymaga Google AI Ultra i Neon XHigh; nie uruchamiam innego modelu.'
+        (( visual_enabled )) || die 'HIGH wymaga Google AI Ultra lub jawnie włączonego Gemini API oraz Neon XHigh; nie uruchamiam innego modelu.'
         export TRIPVENTORY_FIXED_EFFORT=xhigh ;;
     esac
   fi
@@ -289,10 +308,6 @@ claim_pinned() {
   print -r -- "$branch" > "$selection/claimed-branch"
   zsystem flock -u "$claim_fd"
 }
-file_mode() {
-  if [[ "$OSTYPE" == darwin* ]]; then /usr/bin/stat -f %Lp "$1"
-  else /usr/bin/stat -c %a -- "$1"; fi
-}
 check_go() {
   local key
   [[ -d "${key_file:h}" && -O "${key_file:h}" && ! -L "${key_file:h}" && "$(file_mode "${key_file:h}")" == 700 ]] &&
@@ -318,19 +333,19 @@ codex_go_med() {
   [[ "$key" == oc_sk_* && "$key" != *[[:space:]]* ]] || die 'nieprawidłowy format klucza Go.'
   OPENCODE_API_KEY="$key" "$cli" --profile go --model "$local_model" "$@"
 }
-# No inference request or paid model call: verify the subscribed provider and the
+# No inference request or paid model call: verify the chosen provider and the
 # exact catalog entries. In /next and /resume use the same sandbox as execution.
-check_ultra_access() {
+check_google_access() {
   local required="$1" auth_summary model_list model
   shift
   auth_summary="$("$@" "$opencode_bin" auth list 2>&1)" ||
     die 'nie można sprawdzić logowania OpenCode.'
-  [[ "$auth_summary" == *'Google AI Ultra plan'* ]] || die 'brak aktywnego logowania Google AI Ultra w OpenCode.'
+  [[ "$auth_summary" == *"$google_auth_label"* ]] || die "brak aktywnego logowania $google_label w OpenCode."
   model_list="$("$@" "$opencode_bin" models 2>/dev/null)" ||
     die 'nie można sprawdzić modeli OpenCode.'
   for model in ${=required}; do
-    printf '%s\n' "$model_list" | grep -Fx "google-ai-plan/$model" >/dev/null ||
-      die "model $model nie jest dostępny w Google AI Ultra."
+    printf '%s\n' "$model_list" | grep -Fx "$google_provider/$model" >/dev/null ||
+      die "model $model nie jest dostępny w $google_label."
   done
 }
 check_research_version() {
@@ -349,12 +364,12 @@ check_model_access() {
   if [[ "$cmd" == /check ]]; then
     check_go
     if (( visual_enabled )); then
-      [[ -x "$opencode_bin" ]] || die 'brak OpenCode dla Google AI Ultra.'
-      check_ultra_access "gemini-helium gemini-4-neon"
+      [[ -x "$opencode_bin" ]] || die "brak OpenCode dla $google_label."
+      check_google_access "gemini-helium gemini-4-neon"
       if (( research_enabled )); then check_research_version; fi
     fi
   elif is_google_model "$local_model"; then
-    (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die 'Google AI Ultra nie jest włączony; nie zmieniam przypiętego modelu.'
+    (( visual_enabled )) && [[ -x "$opencode_bin" ]] || die "Google AI Ultra/Gemini API nie jest włączony; nie zmieniam przypiętego modelu."
   elif [[ "$local_model" == glm-5.3 ]]; then
     check_go
   else
@@ -382,11 +397,11 @@ if [[ "$cmd" != /resume ]]; then
   if [[ "$cmd" == /check ]]; then
     zsystem flock -u "$checkout_fd"
     check_model_access
-    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → Neon XHigh / Google AI Ultra; /resume zachowuje zapisany model i wysiłek.\n' "$revision"
+    printf 'OK: origin/main %.8s, JDK 21, GitHub mkordas, LOW → GLM-5.3 Medium / Go, MED → GLM-5.3 High / Go, HIGH → Neon XHigh / %s; /resume zachowuje zapisany model i wysiłek.\n' "$revision" "$google_label"
     if (( visual_enabled )); then
-      print -r -- "Development wizualny: LOW Helium High / MED Helium High lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh (Google AI Ultra; logowanie sprawdzane przed claimem)."
+      print -r -- "Development wizualny: LOW Helium High / MED Helium High lub Neon / HIGH Neon XHigh; MED secure-pinned: Neon Medium; secure: Neon XHigh ($google_label; logowanie sprawdzane przed claimem)."
     else
-      print -r -- "Google AI Ultra disabled: HIGH and visual work unavailable; no fallback."
+      print -r -- "Google AI Ultra/Gemini API disabled: HIGH and visual work unavailable; no fallback."
     fi
     if (( research_enabled )); then
       print -r -- 'Research: Helium LOW/MED, Neon High dla ocen MED i Neon XHigh dla HIGH, Exa; live proof before claim.'
@@ -510,6 +525,9 @@ if [[ "$cmd" == /resume && "$local_model" == glm-5.3 ]]; then
 fi
 check_model_access
 printf 'Model: %s (%s)\n' "$local_model" "$local_effort"
+if is_google_model "$local_model"; then
+  printf 'Dostawca: %s\n' "$google_label"
+fi
 
 # A normal commit can trigger opportunistic pack-refs in the shared Git directory.
 # Scope these two overrides to the interactive session; preserve inherited Git config.
@@ -589,7 +607,7 @@ if ! "$cli" "${probe_args[@]}" -- /bin/zsh -f -c '
   die 'sandbox Codex nie może zapisać metadanych Git; model nie został uruchomiony. Nie zmieniaj polityki approvals.'
 fi
 
-# Confirm the subscription and exact provider before a new claim, inside the same sandbox.
+# Confirm the explicitly selected provider and exact model before a new claim, inside the same sandbox.
 if is_google_model "$local_model"; then
   config_revision="${bootstrap_sha:-$(repo_local_git rev-parse --verify 'refs/remotes/origin/main^{commit}')}"
   checked_configs=("$visual_agent_config")
@@ -604,7 +622,7 @@ if is_google_model "$local_model"; then
       die "konfiguracja nieaktualna lub zmodyfikowana: $config_path. Nie rezerwuję zadania."
   done
   if is_research_route; then check_research_version "$cli" "${probe_args[@]}" --; fi
-  check_ultra_access "$local_model" "$cli" "${probe_args[@]}" --
+  check_google_access "$local_model" "$cli" "${probe_args[@]}" --
 fi
 # On resume, an older unattempted pinned worktree (e.g. a denied claim) can be
 # claimed exactly once. An attempted but unverified claim is never retried.
@@ -645,7 +663,7 @@ if [[ -z "$branch" ]]; then
     if ! TRIPVENTORY_RESEARCH_CACHE_DIR="$coord/research-cache" TRIPVENTORY_RESEARCH_CACHE_REVISION="$config_revision" \
         python3 -I "$research_probe_script" "$selection/packet.md" "$selection/research-evidence.json" \
         "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent tripventory-research-probe \
-        --model "google-ai-plan/$local_model#$local_effort" --format json; then
+        --model "$google_provider/$local_model#$local_effort" --format json; then
       print -ru2 -- 'Model nie potwierdził web-research. Nie zużyto próby claimu.'
       if [[ "$cmd" == /next && "$research_deferred" == 0 ]]; then
         print -ru2 -- 'Pomijam research w tym przebiegu; szukam kolejnego zgodnego zadania.'
@@ -662,7 +680,7 @@ if [[ -z "$branch" ]]; then
   fi
   claim_pinned
   # The old conversation, if any, still instructs the agent to claim itself.
-  # Start a new conversation with the same pinned ticket and provider.
+  # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
 else
   [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
@@ -696,7 +714,7 @@ else
   prompt+=' Text-only visual handoff: GLM cannot inspect images. For any applicable UI change, keep visual review PENDING and delegate to an available vision-capable reviewer; never download screenshots into this model or claim a visual pass. Continue independent code/test fixes and report the exact requested views/HEAD.'
 fi
 if is_google_model "$local_model"; then
-  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The Google AI Ultra pilot may retain prompts, code, tool calls and outputs for improvement and human review."
+  prompt+=" Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The selected Google provider may retain prompts, code, tool calls and outputs; keep this same public-only boundary for both transports."
 fi
 if is_research_route; then
   prompt+=' Use live search via the reviewed Exa provider and open exact primary pages. Cite the checked URL, fact and date; unsupported facts stay unknown. Do not discover via other providers or spend extra quota. For public HTTP/XML/HTML probes, parse locally and return only relevant fields, counts and bounded excerpts. Allowlist response headers needed for the contract (e.g. status, CORS, content length/type); never print Set-Cookie, cookies, authorization headers or full HTML/XML. Reuse an existing response for multiple queries where valid. Batch source IDs; on HTTP 429 honor Retry-After and at most one bounded retry, otherwise record unavailable; never bypass a limit via another client/provider.'
@@ -739,9 +757,10 @@ export TRIPVENTORY_MODELS="$local_model"
 if is_google_model "$local_model"; then
   agent_name=tripventory-visual
   if is_research_route; then agent_name=tripventory-research; fi
-  # The exact provider/effort was pinned before claim. Resume the worktree, not an
+  # The exact model/effort and capability route are pinned before claim. The owner selects the transport
+  # explicitly, including on resume; a provider failure never changes transport. Resume the worktree, not an
   # unrelated OpenCode conversation. The durable branch/status is the source of truth.
-  if "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "google-ai-plan/$local_model#$local_effort" -- "$prompt"; then
+  if "$cli" "${probe_args[@]}" -- "$opencode_bin" run --standalone --agent "$agent_name" --model "$google_provider/$local_model#$local_effort" -- "$prompt"; then
     exit 0
   else
     run_status=$?
