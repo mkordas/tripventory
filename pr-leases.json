@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:ci-cache-screenshot-scope": {
+      "owner": "dot-E-20261225T0718Z",
+      "expectedHead": "4425ccf92cb06da4b2d85cd2f9aaafb467648b36",
+      "baseHead": "9d13845cc3fb9cc682c7764d93858aaff7a35b27",
+      "leaseUntil": "2026-12-25T07:20:27.693Z"
+    }
+  }
 }
