@@ -1,7 +1,7 @@
 {
   "pr": 944,
-  "head": "d728a7d7d7aec14d23898712752590d05b163c91",
-  "revision": "d728a7d7d7aec14d23898712752590d05b163c91",
+  "head": "77030a9d390f33e0ecba56b548dd53e9b9b7dbb6",
+  "revision": "77030a9d390f33e0ecba56b548dd53e9b9b7dbb6",
   "spec": "place-detail-here-now-phone, flight-detail-live-phone, flight-detail-phone-dark, flight-detail-wide-dark",
   "views": [
     "place-detail-here-now-phone",
@@ -16,5 +16,5 @@
     "place-detail-here-now-phone": "mobile",
     "flight-detail-live-phone": "mobile"
   },
-  "key": "3987ef99bb7a15d3"
+  "key": "be6d7850b68411bf"
 }
