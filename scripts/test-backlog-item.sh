@@ -1556,7 +1556,8 @@ echo 'OK capability-first and reservation reconciliation tests passed'
 
 # Exercise the owner-only mutation against throwaway Git refs (not GitHub).
 (
-  recovery="$tmp/closed-recovery"
+  # Match next-packet.py's resolved root even when macOS mktemp returns /var via a symlink.
+  recovery="$(cd "$tmp" && pwd -P)/closed-recovery"
   mkdir -p "$recovery/bin" "$recovery/work/scripts" "$recovery/work/docs/implementation/status" "$recovery/work/docs/agent"
   git init -q --bare --initial-branch=main "$recovery/origin"
   cd "$recovery/work"
