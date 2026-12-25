@@ -16,7 +16,7 @@ remote="$(git ls-remote --exit-code origin "refs/heads/$branch")"
 remote_head="${remote%%[[:space:]]*}"
 open_claim() {
   local open
-  open="$(gh api --paginate -X GET repos/mkordas/tripventory/pulls -f state=open -f "head=mkordas:$branch" -F per_page=100 --jq '.[] | select(.state == "open" and .base.ref == "main" and .head.repo.full_name == "mkordas/tripventory" and .base.repo.full_name == "mkordas/tripventory") | [.head.ref,.head.sha] | @tsv')" || return 1
+  open="$(gh api --paginate -X GET repos/mkordas/tripventory/pulls -f state=open -f "head=mkordas:$branch" -F per_page=100 --jq '.[] | select(.state == "open" and .draft == true and .base.ref == "main" and .head.repo.full_name == "mkordas/tripventory" and .base.repo.full_name == "mkordas/tripventory") | [.head.ref,.head.sha] | @tsv')" || return 1
   [[ "$open" == "$branch"$'\t'"$remote_head" ]]
 }
 open_claim || { echo 'No verified open claim for the remote head; not pushing.' >&2; exit 2; }

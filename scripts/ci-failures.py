@@ -461,7 +461,8 @@ def inspect(repo, ident, expected, compiler_logs=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pr_or_run", type=int, nargs="?", help="PR number or Actions run ID (>= 1000000000)")
-    parser.add_argument("--expect-head", help="verify the exact pushed SHA in PR or explicit run mode")
+    parser.add_argument("--expect-head", type=CI["head_sha"],
+                        help="verify the exact pushed SHA, or HEAD to resolve the local commit once")
     parser.add_argument("--safe-logs", "--compiler-logs", dest="compiler_logs", action="store_true",
                         help="retrieve safe Kotlin compiler/Python traceback locations when JUnit has no assertions")
     parser.add_argument("--from-dir", type=Path, help="read JUnit XML offline")

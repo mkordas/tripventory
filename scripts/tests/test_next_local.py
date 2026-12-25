@@ -293,7 +293,17 @@ esac
         return subprocess.run(
             ["zsh", "-fc", """
              gh() {
-               if [[ $2 == user ]]; then print mkordas; elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"; else print true; fi
+               if [[ $2 == user ]]; then
+                 print mkordas
+               elif [[ $2 == view && "$*" == *headRefOid* ]]; then
+                 local is_draft="${RESUME_DRAFT:-true}"
+                 [[ ! -f "$EVENTS.draft" ]] || is_draft=true
+                 print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
+               elif [[ $2 == ready ]]; then
+                 [[ $4 == --undo ]] || return 1
+                 : > "$EVENTS.draft"
+               elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
+               else print true; fi
              }
              git() {
                if [[ $3 == fetch ]]; then return 0; fi
@@ -823,6 +833,73 @@ esac
         self.assertIn("różnią się od zapisanego uruchomienia", changed.stderr)
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(["packet --next med"], self.events())
+
+    def test_resume_ready_restores_draft_before_model(self):
+        self.assertEqual(0, self.launch("/next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              RESUME_DRAFT="false")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
+    def test_wait_is_model_free_and_bounded(self):
+        result = self.launch("/wait", "300", "A" * 40)
+        self.assertEqual(2, result.returncode, result.stderr)
+        self.assertEqual(["ci 300 --expect-head " + "a" * 40 + " --timeout 3600 --summary-only"], self.events())
+        self.assertIn("STATUS PENDING", result.stdout)
+
+    def test_resume_refuses_independent_remote_head(self):
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        before = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD="a" * 40)
+        self.assertNotEqual(0, resumed.returncode)
+        self.assertIn("zdalny HEAD claimu zmienił się", resumed.stderr)
+        self.assertEqual(before, self.events())
+
+    def test_resume_repairs_protected_main_files_before_model(self):
+        self.write("shared.txt", "base\n")
+        self.git("add", "shared.txt")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree = next(self.root.iterdir())
+        def feature_git(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+        (worktree / "shared.txt").write_text("feature\n")
+        feature_git("add", "shared.txt")
+        feature_git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "feature")
+        remote_head = feature_git("rev-parse", "HEAD")
+        self.write("shared.txt", "main\n")
+        self.write(".agents/skills/next/SKILL.md", "# Updated canonical skill\n")
+        self.git("add", "shared.txt", ".agents")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "main changes")
+        main = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, resumed.returncode, resumed.stderr + resumed.stdout)
+        self.assertEqual(remote_head, feature_git("rev-parse", "HEAD"))
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual("shared.txt", feature_git("diff", "--name-only", "--diff-filter=U"))
+        self.assertEqual("# Updated canonical skill\n", (worktree / ".agents/skills/next/SKILL.md").read_text())
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        again = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                            REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(0, again.returncode, again.stderr)
+        self.assertIn("Trusted launcher has begun a merge", self.events()[-1])
+        self.assertEqual(main, feature_git("rev-parse", "MERGE_HEAD"))
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        (worktree / ".agents/skills/next/SKILL.md").write_text("unexpected change\n")
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertIn("nie zachowuje chronionych plików", denied.stderr)
 
     def test_resume_refuses_unverified_pr_without_reclaiming(self):
         started = self.launch("/next", "med")
