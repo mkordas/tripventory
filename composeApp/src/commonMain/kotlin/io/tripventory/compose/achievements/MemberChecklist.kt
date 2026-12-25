@@ -1,0 +1,148 @@
+package io.tripventory.compose.achievements
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.explore.UnescoProgressCache
+import io.tripventory.shared.api.SightCatalogItemDto
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.ListSerializer
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.shared.api.AchievementFamilyDto
+import io.tripventory.shared.api.AchievementMemberDto
+
+@Composable
+internal fun MemberChecklist(family: AchievementFamilyDto) {
+    val strings = LocalUiStrings.current
+    val countries = family.setId.startsWith("UN_CONTINENT_") || family.setId in setOf("UN_193_COUNTRIES", "ISO_249_TERRITORIES")
+    val (done, missing) = remember(family.checklist) { family.checklist.partition { it.collected } }
+    Column(Modifier.testTag("achievement-checklist"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (missing.isNotEmpty()) MemberGroup(
+            strings.text(if (countries) "achievements.to_visit" else "achievements.missing"), missing, family.setId,
+        )
+        if (done.isNotEmpty()) MemberGroup(
+            strings.text(if (countries) "achievements.visited" else "achievements.done"), done, family.setId,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MemberGroup(title: String, members: List<AchievementMemberDto>, setId: String) {
+    val strings = LocalUiStrings.current
+    val palette = MaterialTheme.colorScheme
+    val success = TripventorySemanticColors.onSuccessContainer
+    var limit by remember(members) { mutableStateOf(12) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("$title · ${members.size}", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            members.take(limit).forEach { member ->
+                val state = strings.text(if (member.collected) "achievements.done" else "achievements.missing")
+                val label = if (setId == "FLOWN_M49_CONTINENT_PAIRS") {
+                    member.code.split(':').joinToString(" ↔ ") { strings.text("explore.continent_${it.lowercase()}") }
+                } else member.label
+                Row(
+                    Modifier.testTag("achievement-member-${member.code}")
+                        .semantics(mergeDescendants = true) { stateDescription = state }
+                        .background(
+                            if (member.collected) TripventorySemanticColors.successContainer else palette.onSurface.copy(alpha = 0.06f),
+                            RoundedCornerShape(10.dp),
+                        ).padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    if (member.collected) {
+                        Icon(Icons.Filled.Check, null, Modifier.size(15.dp), tint = success)
+                    } else {
+                        Box(Modifier.size(12.dp).border(1.dp, palette.onSurfaceVariant, CircleShape))
+                    }
+                    Text(label, style = MaterialTheme.typography.bodySmall, color = if (member.collected) success else palette.onSurface)
+                }
+            }
+        }
+        if (members.size > limit) {
+            TextButton(onClick = { limit += 24 }) {
+                Text(strings.text("explore.set_show_more", members.size - limit))
+            }
+        }
+    }
+}
+
+internal val sightEditions = setOf("WORLD_ICONS_250", "UNESCO_SITES", "UNESCO_NATURAL", "UNESCO_CULTURAL", "UNESCO_MIXED")
+
+/** Don't infer missing visits from a partial catalogue or one inconsistent with the score. */
+internal fun matchingSights(family: AchievementFamilyDto, rows: List<SightCatalogItemDto>): List<AchievementMemberDto> {
+    if (family.setId !in sightEditions) return emptyList()
+    val members = when (family.setId) {
+        "WORLD_ICONS_250" -> rows
+        else -> {
+            if (!UnescoProgressCache.isCompleteRoster(rows)) return emptyList()
+            rows.filter { family.setId == "UNESCO_SITES" || "UNESCO_${it.unescoKind}" == family.setId }
+        }
+    }
+    if (members.size != family.total || members.distinctBy { it.geoEntityId }.size != members.size) return emptyList()
+    val visited = members.filter { it.visited }.mapTo(hashSetOf()) { it.geoEntityId }
+    if (visited.size != family.collected || family.tiers.any { !visited.containsAll(it.evidenceIds) }) return emptyList()
+    return members.map { AchievementMemberDto(it.geoEntityId, it.name, it.visited) }
+}
+
+@Composable
+internal fun SightChecklist(family: AchievementFamilyDto, api: TravelDataApi, readCache: OfflineReadCache) {
+    val strings = LocalUiStrings.current
+    val language = strings.language.code
+    var open by remember(family) { mutableStateOf(false) }
+    var items by remember(family, api, readCache, language) { mutableStateOf<List<AchievementMemberDto>?>(null) }
+    TextButton(onClick = { open = !open }, modifier = Modifier.testTag("achievement-places-toggle")) {
+        Text(strings.text(if (open) "overview.flags_show_less" else "achievements.places"))
+    }
+    if (!open) return
+    LaunchedEffect(family, api, readCache, language) {
+        if (!items.isNullOrEmpty()) return@LaunchedEffect
+        val icons = family.setId == "WORLD_ICONS_250"
+        val rows = cancellableRunCatching {
+            if (icons) api.listTopSights() else api.listUnescoSights()
+        }.getOrNull() ?: if (icons) {
+            readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()))
+        } else {
+            readCache.load(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer())
+                ?.takeIf { it.isUsableFor(language) }?.items
+        }
+        items = matchingSights(family, rows.orEmpty())
+    }
+    val list = items
+    when {
+        list == null -> Text(strings.text("common.state.loading"))
+        list.isEmpty() -> Text(strings.text("achievements.detail_unknown"))
+        else -> MemberChecklist(family.copy(checklist = list))
+    }
+}

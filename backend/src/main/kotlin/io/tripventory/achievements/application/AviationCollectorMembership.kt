@@ -15,7 +15,24 @@ internal class AviationCollectorMembership(
         listOfNotNull(airline.icao, airline.iata).distinct().map { it to airline }
     }.groupBy({ it.first }, { it.second })
 
-    fun resolve(inputs: AchievementInputs): Map<String, Set<String>> = buildMap {
+    fun resolve(inputs: AchievementInputs): Map<String, Set<String>> = resolveWithCalendar(inputs).collected
+
+    fun resolveWithCalendar(inputs: AchievementInputs): ResolvedMembership {
+        val events = inputs.completedFlightFacts?.let(::uniqueFlightEvents)
+        val counts = events?.mapNotNull { it.departureMonth?.takeIf { month -> month in 1..12 } }
+            ?.groupingBy { it }?.eachCount()
+        return ResolvedMembership(
+            collected = collect(inputs, events, counts.orEmpty().keys),
+            tpEntities = emptyList(),
+            monthlyFlights = counts?.let { byMonth -> (1..12).map { byMonth[it] ?: 0 } },
+        )
+    }
+
+    private fun collect(
+        inputs: AchievementInputs,
+        uniqueEvents: List<CompletedFlightFact>?,
+        months: Set<Int>,
+    ): Map<String, Set<String>> = buildMap {
         val knownTypes = inputs.aircraftTypeIds.mapNotNull { types[it.trim().uppercase(Locale.ROOT)] }.distinct()
         put("KNOWN_AIRCRAFT_TYPES", knownTypes.mapTo(linkedSetOf()) { it.icao })
         put("AIRCRAFT_FAMILIES", knownTypes.mapTo(linkedSetOf()) { "${it.manufacturer}:${it.family}" })
@@ -30,7 +47,7 @@ internal class AviationCollectorMembership(
 
         // ID-only consumers cannot manufacture event counts. Real history and event-aware reveals pass the same facts.
         val events = inputs.completedFlightFacts ?: return@buildMap
-        val uniqueEvents = uniqueFlightEvents(events)
+        requireNotNull(uniqueEvents)
         put("COMPLETED_FLIGHTS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.segmentId })
         val distanceWitnesses = measuredFlights(events)
         if (events.isEmpty() || distanceWitnesses.isNotEmpty()) {
@@ -50,7 +67,7 @@ internal class AviationCollectorMembership(
             !fact.operatingCarrierCode.isNullOrBlank() && fact.actualEndpointKnown && fact.originAirportId != fact.destinationAirportId
         }.groupBy({ route(it.first) }, { key(it.second) })
         put("MULTI_CARRIER_ROUTES", operatorsByRoute.filterValues { it.toSet().size >= 2 }.keys)
-        put("FLIGHT_MONTHS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.departureMonth?.takeIf { m -> m in 1..12 }?.toString() })
+        put("FLIGHT_MONTHS", months.mapTo(linkedSetOf()) { it.toString() })
         put("FLIGHT_YEARS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.departureYear?.toString() })
     }
 

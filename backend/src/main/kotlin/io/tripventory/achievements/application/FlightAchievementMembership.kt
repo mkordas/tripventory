@@ -61,17 +61,23 @@ class FlightAchievementMembership(
             }
         }
 
-        val collectorSets = collector.resolve(inputs) + inputs.completedFlightFacts?.let { TravelPatternMembership.resolve(it) + seatMembership.resolve(it) }.orEmpty()
+        val aviation = collector.resolveWithCalendar(inputs)
+        val collectorSets = aviation.collected + inputs.completedFlightFacts?.let { TravelPatternMembership.resolve(it) + seatMembership.resolve(it) }.orEmpty()
+        val airportCodes = airportEditions.knownCodes(airportRows, collectorSets.getValue("FLOWN_AIRPORTS"))
         return ResolvedMembership(
+            airportCodes = airportCodes,
             collected = mapOf(
                 "AIRPORTS_RARE_OR_BETTER" to rareOrBetter,
                 "AIRPORTS_VAULTED" to vaulted,
                 "AIRCRAFT_RARE_OR_BETTER" to rareAircraft,
-            ) + collectorSets + airportEditions.resolve(airportRows, collectorSets.getValue("FLOWN_AIRPORTS")),
+            ) + collectorSets + airportEditions.resolveCodes(airportCodes),
             tpEntities = entities,
             measuredCounts = collector.measuredCounts(inputs),
+            monthlyFlights = aviation.monthlyFlights,
         )
     }
+
+    fun checklists(resolved: ResolvedMembership) = airportEditions.checklists(resolved)
 
     fun resolvedSets(): Set<String> = RESOLVED + AviationCollectorMembership.SET_IDS + airportEditions.setIds + TravelPatternMembership.SET_IDS + AircraftSeatMembership.SET_IDS
 

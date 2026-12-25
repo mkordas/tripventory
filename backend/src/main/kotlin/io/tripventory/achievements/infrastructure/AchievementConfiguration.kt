@@ -68,6 +68,7 @@ class CountryAchievementMembership(
         val bestYear = AnnualDiscoveryMembership.bestYear(members, presenceYears)
         fun ids(category: String) = members.filter { category in it.categoryCodes }.mapTo(linkedSetOf()) { it.geoEntityId.toString() }
         return ResolvedMembership(
+            countryCodes = members.mapNotNull { item -> item.isoAlpha3?.let { item.geoEntityId.toString() to it } }.toMap(),
             collected = mapOf(UN_SET to ids("UN_MEMBER_STATE"), ISO_SET to ids("ISO_3166_1_ENTITY")) + continents.resolve(members) +
                 bestYear?.let { mapOf(AnnualDiscoveryMembership.SET_ID to it.countryIds) }.orEmpty() +
                 AnnualDiscoveryMembership.patterns(members, presenceYears) + depth.resolve(members, footprint, sightSets) + modeSets,
@@ -161,8 +162,14 @@ class CompositeAchievementMembership(
         val c = countries.resolve(inputs.countryIds, inputs.countryPresenceYears, inputs.footprint, sightSets, inputs.completedFlightFacts)
         val f = flights.resolve(inputs)
         val collected = c.collected + f.collected + sightSets + journeys.resolve(inputs)
-        return ResolvedMembership(collected, c.tpEntities + f.tpEntities, collected.keys, f.measuredCounts, c.periodYears)
+        return ResolvedMembership(
+            collected, c.tpEntities + f.tpEntities, collected.keys, f.measuredCounts, c.periodYears,
+            monthlyFlights = f.monthlyFlights, countryCodes = c.countryCodes, airportCodes = f.airportCodes,
+        )
     }
+
+    override fun checklists(resolved: ResolvedMembership, language: String) =
+        CabinetRosters.checklists(resolved, language) + flights.checklists(resolved) + journeys.checklists(resolved, language)
 
     override fun collectedBySet(userId: UUID): Map<String, Set<String>> = resolve(userId).collected
 

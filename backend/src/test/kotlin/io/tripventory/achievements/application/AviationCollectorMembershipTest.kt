@@ -28,6 +28,20 @@ class AviationCollectorMembershipTest {
         )
 
     @Test
+    fun `calendar counts each eligible segment once across years and preserves missing history`() {
+        val first = fact("1", 2024, null)
+        val result = membership.resolveWithCalendar(AchievementInputs(completedFlightFacts = listOf(
+            first, first, fact("2", 2025, null), fact("3", 2025, null).copy(departureMonth = 1),
+            first.copy(segmentId = "4", departureMonth = null), first.copy(segmentId = "5", departureMonth = 13),
+            first.copy(segmentId = "6"), first.copy(segmentId = "6", departureMonth = 2),
+        )))
+        assertEquals(setOf("1", "12"), result.collected["FLIGHT_MONTHS"])
+        assertEquals(listOf(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2), result.monthlyFlights)
+        assertEquals(List(12) { 0 }, membership.resolveWithCalendar(AchievementInputs(completedFlightFacts = emptyList())).monthlyFlights)
+        assertEquals(null, membership.resolveWithCalendar(AchievementInputs()).monthlyFlights)
+    }
+
+    @Test
     fun `known types group by lineage without counting unknown codes or variants twice`() {
         val sets = membership.resolve(AchievementInputs(aircraftTypeIds = setOf(" a320 ", "A321", "AT72", "ZZZZ")))
         assertEquals(3, sets.getValue("KNOWN_AIRCRAFT_TYPES").size)
