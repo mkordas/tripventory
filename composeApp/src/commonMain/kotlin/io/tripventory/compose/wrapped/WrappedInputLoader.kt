@@ -63,7 +63,7 @@ internal suspend fun loadWrappedInput(
         .mapNotNull { (code, name) -> RarityTier.entries.firstOrNull { it.name == name }?.let { code to it } }.toMap()
     val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val flown = cachedFlights.orEmpty()
-        .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        .filter { it.inWrapped() }
     val flights = flown.mapNotNull { a ->
         val destination = a.actualDestinationIata ?: a.flight.destinationIata
         val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
@@ -78,7 +78,7 @@ internal suspend fun loadWrappedInput(
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
             distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
-            span = if (worldmarkOnly) null else flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
+            span = if (worldmarkOnly) null else a.journeySpan()
         )
     }
     val flownCodes = flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()

@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.timeline.LogbookRow
+import io.tripventory.shared.api.LogbookEntryDto
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -121,6 +123,37 @@ class RoadTripGpxLayoutJvmTest {
             } finally {
                 scene.close()
             }
+        }
+    }
+
+    @Test
+    fun `logbook exposes selection changes on the actionable row only`() {
+        val selected = androidx.compose.runtime.mutableStateOf<Boolean?>(false)
+        val scene = ImageComposeScene(width = 390, height = 300, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl"))) {
+                    LogbookRow(LogbookEntryDto("id", "TRIP", "2025-03-08", title = "Route"),
+                        onOpen = { selected.value = true }, selected = selected.value)
+                }
+            }
+        }
+        try {
+            var frame = 0L
+            fun row(): SemanticsNode {
+                repeat(2) {
+                    scene.render(frame).close()
+                    frame += 32_000_000L
+                }
+                return scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                    .single { it.config.getOrNull(SemanticsActions.OnClick) != null }
+            }
+            assertTrue(row().config.getOrNull(SemanticsProperties.Selected) == false)
+            assertTrue(row().config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+            assertTrue(row().config.getOrNull(SemanticsProperties.Selected) == true)
+            selected.value = null
+            assertTrue(row().config.getOrNull(SemanticsProperties.Selected) == null)
+        } finally {
+            scene.close()
         }
     }
 

@@ -88,11 +88,11 @@ class JdbcDashboardSummaryRepository(
                 UNION
                 SELECT stop.city_geo_entity_id AS place_id
                 FROM road_trip_city_stop stop
-                JOIN geo_entity city ON city.id = stop.city_geo_entity_id AND city.entity_type = 'CITY'
+                JOIN geo_entity place ON place.id = stop.city_geo_entity_id AND place.entity_type IN ('CITY', 'ATTRACTION')
                 JOIN road_trip_entry trip
                   ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
                 JOIN activity a ON a.id = trip.activity_id AND a.user_id = trip.user_id
-                WHERE stop.user_id = ?
+                WHERE stop.user_id = ? AND NOT stop.is_transit
                   AND trip.capture_mode = 'HISTORICAL_CITIES'
                   AND trip.status = 'COMPLETED'
                   AND a.deleted_at IS NULL

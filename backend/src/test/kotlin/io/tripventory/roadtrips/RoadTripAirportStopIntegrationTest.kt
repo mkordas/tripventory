@@ -1,6 +1,8 @@
 package io.tripventory.roadtrips
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.dashboard.application.DashboardSummaryRepository
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.backend.seedPolishDemoCityNames
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
@@ -32,6 +34,9 @@ class RoadTripAirportStopIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var roadTrips: RoadTripService
+
+    @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var dashboard: DashboardSummaryRepository
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -79,6 +84,32 @@ class RoadTripAirportStopIntegrationTest {
         val stops = roadTrips.get(userId, trip.id).cityStops
         assertEquals(listOf(airport, attraction), stops.map { it.geoEntityId })
         assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.entityType })
+    }
+
+    @Test
+    fun `direct sights count in the footprint and country progress only outside transit`() {
+        val sight = geoId("""SELECT p.id FROM geo_entity p
+            JOIN geo_entity_relationship r ON r.child_geo_entity_id = p.id
+            JOIN territorial_unit_detail u ON u.geo_entity_id = r.parent_geo_entity_id
+            WHERE p.entity_type = 'ATTRACTION' AND p.lifecycle_status = 'ACTIVE'
+              AND r.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+              AND u.iso_3166_1_alpha2 = 'IT' ORDER BY p.id LIMIT 1""")
+        val airport = geoId("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'KRK'")
+        fun save(transit: Boolean) = roadTrips.createHistorical(userId, null, LocalDate.of(2023, 5, 2), null,
+            listOf(HistoricalCityStopInput(airport), HistoricalCityStopInput(sight, transit = transit)), null, TravelMode.CAR)
+        val passing = save(true)
+        assertTrue(passing.countriesVisited.isEmpty())
+        assertTrue(passing.countryFlags.isEmpty())
+        assertFalse(visited("IT"))
+        assertTrue(footprint.presentAmong(userId, listOf(sight)).isEmpty())
+        assertEquals(0, dashboard.findVisitedPlaceCount(userId))
+        val staying = save(false)
+        assertTrue(staying.countriesVisited.isNotEmpty())
+        assertTrue(visited("IT"))
+        assertFalse(visited("PL"))
+        assertEquals(setOf(sight), footprint.presentAmong(userId, listOf(sight, airport)))
+        assertEquals(1, footprint.footprint(userId).places.getValue(sight.toString()).size)
+        assertEquals(1, dashboard.findVisitedPlaceCount(userId))
     }
 
     @Test

@@ -35,12 +35,12 @@ interface UserFootprintRepository {
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
 
     /**
-     * Only visits, reviewed trip-stop targets, and achievement confirmations whose own subject is in [entityIds] (no flights).
+     * Only visits, direct and reviewed trip-stop places, and achievement confirmations whose own subject is in [entityIds] (no flights).
      * Candidate-scoped: it must not read the rest of the user's facts. Default filters [loadFacts]; JDBC narrows in SQL.
      */
     fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts = loadFacts(userId).let { all ->
         all.copy(
-            flights = emptyList(), stops = all.stops.filter { stop -> stop.visitEntityId?.let { it in entityIds } == true },
+            flights = emptyList(), stops = all.stops.filter { stop -> (stop.visitEntityId ?: stop.entityId) in entityIds },
             visits = all.visits.filter { it.entityId in entityIds },
             achievements = all.achievements.filter { it.parentAttractionId in entityIds },
         )
@@ -75,7 +75,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
 
     /**
      * Which of [candidates] (attractions or transport hubs) are in the footprint, from the facts about those places alone.
-     * Exact for places, whose presence comes from their own visits, reviewed trip-stop targets and confirmations; never use it for cities or
+     * Exact for places, whose presence comes from their own visits, direct and reviewed trip-stop places and confirmations; never use it for cities or
      * countries, which also depend on propagation and flights. Cost is bounded by the candidates, not by the whole footprint.
      */
     fun presentAmong(userId: UUID, candidates: Collection<UUID>): Set<UUID> {

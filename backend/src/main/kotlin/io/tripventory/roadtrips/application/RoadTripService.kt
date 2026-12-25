@@ -367,7 +367,8 @@ class RoadTripService(
         val stops = repository.findCityStops(userId, tripId, language.exactTag, language.baseTag)
         val trackStats = repository.findTrackStats(userId, tripId)
         val count = trackStats.first
-        val countries = stops.flatMap { it.countryNames }.distinct().sorted()
+        val visitedStops = stops.filterNot { it.transit }
+        val countries = visitedStops.flatMap { it.countryNames }.distinct().sorted()
         val gpsDistanceKm = if (trip.captureMode == "GPS_RECORDING" && count >= 2) repository.findGpsDistanceKm(userId, tripId) else null
         val cityDistance = if (trip.captureMode == "HISTORICAL_CITIES" && trip.orderMode == "ORDERED") {
             calculateHistoricalDistance(userId, tripId, stops)
@@ -382,7 +383,7 @@ class RoadTripService(
             cityDistance?.measuredLegs ?: 0,
             cityDistance?.missingLegs ?: 0,
             trip.startTime, trip.endTime, trip.timeZoneId, trip.titleIsCustom,
-            stops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) },
+            visitedStops.flatMap { it.countryCodes }.distinct().sorted().mapNotNull { flagToken(it) },
             datePrecision = trip.datePrecision,
             dateSemantics = trip.dateSemantics,
             orderMode = trip.orderMode,

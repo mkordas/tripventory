@@ -1,6 +1,10 @@
 package io.tripventory.compose.timeline
 
 import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.compose.LocalOfflineCopyStatus
+import io.tripventory.compose.wrapped.journeyActivities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -119,8 +123,15 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     var wrapExpanded by remember { mutableStateOf(false) }
     var selection by remember(state.year, wrapExpanded) { mutableStateOf<WrapSelection?>(null) }
     val range = selection?.range
-    val included = remember(range, state.entries) {
-        if (range == null) emptySet() else state.entries.filter { range.contains(it.wrapSpan()) }.map { it.activityId }.toSet()
+    val revision = if (wrapExpanded) LocalOfflineCopyStatus.current?.journeyRevision else null
+    val cached = remember(readCache, wrapExpanded, revision) {
+        if (wrapExpanded) readCache?.journeyActivities().orEmpty() else emptyMap()
+    }
+    val eligible = remember(cached, state.entries) {
+        state.entries.selectableActivities(cached)
+    }
+    val included = remember(range, eligible) {
+        if (range == null) emptySet() else eligible.filterValues { range.contains(it) }.keys
     }
 
     fun resetAppend() {
@@ -221,7 +232,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
             state.entries.forEachIndexed { index, entry ->
                 key(entry.activityId) {
                     LogbookTimelineItem(first = index == 0, last = index == state.entries.lastIndex) {
-                        val span = entry.wrapSpan()
+                        val span = eligible[entry.activityId]
                         if (wrapExpanded) {
                             LogbookRow(entry, onOpen = span?.let { day ->
                                 {
@@ -269,7 +280,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 }
 
 @Composable
-private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?, selected: Boolean? = null) {
+internal fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?, selected: Boolean? = null) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
     val date = when {
@@ -313,6 +324,7 @@ private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?, selected: 
         }
     }
     val modifier = Modifier.fillMaxWidth().testTag("logbook-entry")
+        .then(if (selected != null && onOpen != null) Modifier.semantics { this.selected = selected } else Modifier)
     // One whole-row button (no nested targets); a row whose record id is unknown stays readable but is not a button.
     val colors = CardDefaults.cardColors(containerColor = if (selected == true) MaterialTheme.colorScheme.secondaryContainer
         else MaterialTheme.colorScheme.surfaceContainer)
