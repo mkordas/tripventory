@@ -28,11 +28,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.heightIn
@@ -479,17 +474,7 @@ internal fun AppRouteHost(
                                     }
                                 }
                                 if (route == AppRoute.Overview && !isFirstRunOverview) {
-                                    // Keep the 40 dp circle aligned with Settings and the entire 48 dp target tappable.
-                                    Box(
-                                        Modifier.size(48.dp).clip(CircleShape)
-                                            .clickable(role = Role.Button) { showQuickCapture = true }
-                                            .testTag("global-quick-capture")
-                                            .padding(4.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE),
-                                            tint = MaterialTheme.colorScheme.onSecondaryContainer)
-                                    }
+                                    OverviewQuickCaptureAction(strings) { showQuickCapture = true }
                                 }
                             }
                         }

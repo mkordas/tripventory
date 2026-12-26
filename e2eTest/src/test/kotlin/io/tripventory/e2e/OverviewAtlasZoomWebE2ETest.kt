@@ -1,5 +1,7 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -36,14 +38,53 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
         assertThat(panel.locator("#overview-country-definition-include")).isVisible()
         panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 104.0)
-        val phoneFrame = checkNotNull(panel.boundingBox())
-        for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include")) {
-            val control = checkNotNull(panel.locator("#$tag").boundingBox())
-            assertTrue(control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
-                minOf(phoneFrame.y + phoneFrame.height, checkNotNull(page.viewportSize()).height - 96.0),
-                "Affected territories and switch must be visible above navigation")
+        fun assertDefinitionControls() {
+            val phoneFrame = checkNotNull(panel.boundingBox())
+            val navigation = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
+            for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include", "overview-mark-visited")) {
+                val control = checkNotNull(panel.locator("#$tag").boundingBox())
+                assertTrue(control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
+                    minOf(phoneFrame.y + phoneFrame.height, navigation.y),
+                    "Expanded definition and separate visit action must be visible above navigation: $tag")
+                if (tag == "overview-mark-visited") assertTrue(control.height >= 48.0, "Visit action must keep a 48dp target")
+            }
         }
+        assertDefinitionControls()
         captureEvidence("country-card-definition-phone", stable = true)
+        // Scroll the actual bounded list with a physical touch; the card must keep its visit action visible.
+        val list = panel.locator("#overview-country-definition-affected")
+        val box = checkNotNull(list.boundingBox())
+        val cardBeforeScroll = checkNotNull(panel.boundingBox())
+        val clip = Page.ScreenshotOptions().setClip(box.x + 4, box.y + 4, box.width - 8, box.height - 8)
+        val before = page.screenshot(clip)
+        val touch = page.context().newCDPSession(page)
+        try {
+            fun send(type: String, y: Double?) = touch.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", type)
+                add("touchPoints", JsonArray().apply {
+                    if (y != null) add(JsonObject().apply {
+                        addProperty("id", 0); addProperty("x", box.x + box.width / 2); addProperty("y", y)
+                    })
+                })
+            })
+            val start = box.y + box.height - 8
+            val end = box.y + 8
+            send("touchStart", start)
+            try {
+                for (step in 1..8) {
+                    send("touchMove", start + (end - start) * step / 8.0)
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
+                }
+            } finally { send("touchEnd", null) }
+        } finally { touch.detach() }
+        page.waitForCondition { !before.contentEquals(page.screenshot(clip)) }
+        val afterScroll = checkNotNull(list.boundingBox())
+        val cardAfterScroll = checkNotNull(panel.boundingBox())
+        assertTrue(listOf(abs(afterScroll.x - box.x), abs(afterScroll.y - box.y),
+            abs(afterScroll.width - box.width), abs(afterScroll.height - box.height),
+            abs(cardAfterScroll.y - cardBeforeScroll.y)).all { it <= 1.0 },
+            "Touch must scroll only the affected list, not the surrounding card or page")
+        assertDefinitionControls()
         affected.tapCompose(bottomInset = 152.0)
         panel.locator("#overview-country-close").tapCompose(bottomInset = 104.0)
         assertThat(panel).hasCount(0)
