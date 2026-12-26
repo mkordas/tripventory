@@ -1,22 +1,32 @@
 package io.tripventory.compose.achievements
 
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,31 +41,48 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.tripventory.compose.CardDetailsDisclosure
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.UiTextEntity
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.OfflineOrStaleNotice
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.ScreenStateKind
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.labelKey
 import io.tripventory.compose.wrapped.WrappedOpenAction
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
-import io.tripventory.shared.domain.wrapped.WrappedInput
-import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
-import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.labelKey
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.TpScoreDto
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.wrapped.WrappedInput
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -95,8 +122,13 @@ private fun AccountAchievementsScreen(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    var data by remember(accountNamespace, readCache) {
-        mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
+    val language = strings.language.code
+    var data by remember(accountNamespace, readCache, language) {
+        val cached = readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer())
+        mutableStateOf(
+            if (cached == null || cached.checklistLanguage == language) cached
+            else cached.copy(families = cached.families.map { it.copy(checklist = emptyList()) })
+        )
     }
     var failed by remember(accountNamespace) { mutableStateOf(false) }
     // A refresh that failed while saved data is on screen: the data stays, flagged as possibly out of date.
@@ -116,7 +148,7 @@ private fun AccountAchievementsScreen(
                 if (dto == null) { if (data == null) failed = true else refreshFailed = true; return@onSuccess }
                 failed = false
                 refreshFailed = false
-                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto)
+                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = language))
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
@@ -125,7 +157,7 @@ private fun AccountAchievementsScreen(
             }
             .onFailure { fetched = true; if (data == null) failed = true else refreshFailed = true }
     }
-    LaunchedEffect(api, accountNamespace) { load() }
+    LaunchedEffect(api, accountNamespace, language) { load() }
 
     // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
     // The link is used once: after Back, the normal Open button starts on All time again.
@@ -155,7 +187,7 @@ private fun AccountAchievementsScreen(
         )
         return
     }
-    Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         toasts.firstOrNull()?.let { trophy ->
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),
@@ -189,13 +221,7 @@ private fun AccountAchievementsScreen(
                 OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
                 TpBanner(dto, preparingWrapped, openWrapped)
                 if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
-                val vault = remember(dto.families) { AchievementsLogic.vault(dto.families) }
-                if (vault.isNotEmpty()) {
-                    CardDetailsDisclosure("achievement-vault", "achievement-vault-toggle", strings.text(UiTextAchievements.VAULT_TITLE)) {
-                        RarityVaultSection(vault)
-                    }
-                }
-                if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(dto, filter) { filter = it }
+                if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(dto, filter, api, readCache) { filter = it }
             }
         }
     }
@@ -205,43 +231,178 @@ private fun AccountAchievementsScreen(
 @Composable
 private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrapped: () -> Unit) {
     val strings = LocalUiStrings.current
-    Card(Modifier.fillMaxWidth().testTag("achievements-banner"), shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column(Modifier.padding(end = 8.dp)) {
-                    Text(strings.text(UiTextAchievements.TP_LABEL), style = MaterialTheme.typography.labelLarge)
-                    Text(
-                        strings.integer(dto.totalTp.total.toLong()),
-                        style = tabularStyle(MaterialTheme.typography.displaySmall),
-                        fontWeight = FontWeight.Black,
-                        modifier = Modifier.testTag("achievements-tp"),
-                    )
+    val gold = TripventorySemanticColors.achievement
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth().testTag("achievements-banner"),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, gold.copy(alpha = 0.32f)),
+    ) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Brush.linearGradient(listOf(scheme.surfaceContainerHigh, scheme.background)))
+                .drawBehind { drawFlightGlobe(gold, scheme.primary) }
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(48.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ScoreMedallion(dto.totalTp)
+                    Column(Modifier.align(Alignment.CenterVertically)) {
+                        Text(strings.text(UiTextAchievements.TP_LABEL), color = gold, style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            strings.integer(dto.totalTp.total.toLong()),
+                            style = tabularStyle(MaterialTheme.typography.displaySmall),
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.testTag("achievements-tp"),
+                        )
+                    }
                 }
-                WrappedOpenAction(
-                    title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.OPEN),
-                    enabled = !preparingWrapped, onClick = openWrapped,
-                    modifier = Modifier.testTag("wrapped-open"),
+                FlowRow(
+                    Modifier.align(Alignment.CenterVertically),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ScoreSource(scheme.primary, strings.text("achievements.collection"), dto.totalTp.entityTp)
+                    ScoreSource(gold, strings.text("achievements.trophies"), dto.totalTp.trophyTp)
+                }
+            }
+            dto.explorerRank?.let { rank ->
+                Text(
+                    strings.text(UiTextAchievements.RANK, strings.text(UiTextAchievements.rankName(rank))),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("achievements-rank"),
                 )
             }
-            Text(
-                strings.text(
-                    UiTextAchievements.TP_BREAKDOWN,
-                    strings.integer(dto.totalTp.entityTp.toLong()),
-                    strings.integer(dto.totalTp.trophyTp.toLong()),
-                ),
-                style = tabularStyle(MaterialTheme.typography.bodySmall),
-            )
-            // The rank comes from total TP (OD-14); with no TP there is no rank yet.
-            Text(
-                dto.explorerRank?.let { strings.text(UiTextAchievements.RANK, strings.text(UiTextAchievements.rankName(it))) } ?: strings.text(UiTextAchievements.RANK_PENDING),
-                modifier = Modifier.testTag("achievements-rank")
-            )
         }
+    }
+    val vault = remember(dto.families) { AchievementsLogic.vault(dto.families) }
+    var vaultExpanded by remember { mutableStateOf(false) }
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (vault.isNotEmpty()) {
+            TrophyDisclosure(strings.text(UiTextAchievements.VAULT_TITLE), "achievement-vault-toggle", vaultExpanded) {
+                vaultExpanded = !vaultExpanded
+            }
+        }
+        WrappedOpenAction(
+            title = strings.text(if (preparingWrapped) UiTextWrapped.LOADING else UiTextWrapped.TITLE),
+            enabled = !preparingWrapped, onClick = openWrapped,
+            modifier = Modifier.testTag("wrapped-open"),
+        )
+    }
+    if (vault.isNotEmpty() && vaultExpanded) RarityVaultSection(vault)
+}
+
+@Composable
+private fun TrophyDisclosure(label: String, tag: String, expanded: Boolean, toggle: () -> Unit) {
+    val strings = LocalUiStrings.current
+    TextButton(
+        onClick = toggle,
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        modifier = Modifier.testTag(tag).semantics {
+            stateDescription = strings.text(if (expanded) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
+        },
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
+    }
+}
+
+/** Decorative globe and a departure arc, clipped to the edge of the score card. */
+private fun DrawScope.drawFlightGlobe(gold: Color, blue: Color) {
+    val wide = size.width > 920.dp.toPx()
+    val r = (if (wide) 108.dp else 96.dp).toPx()
+    val c = Offset(size.width - r * (if (wide) 0.68f else -0.22f), r * 0.92f)
+    val line = blue.copy(alpha = if (wide) 0.30f else 0.16f)
+    drawCircle(Brush.radialGradient(listOf(blue.copy(alpha = 0.24f), Color.Transparent), c, r * 1.5f), r * 1.5f, c)
+    rotate(-23f, c) {
+        for (i in 1..5) {
+            val x = r * i / 5f
+            drawOval(line, c - Offset(x, r), Size(2*x, 2*r), style = Stroke(1.dp.toPx()))
+        }
+        for (i in -4..4) {
+            val y = i * r / 5f
+            val x = kotlin.math.sqrt(r*r - y*y)
+            drawLine(line, c + Offset(-x, y), c + Offset(x, y), 1.dp.toPx())
+        }
+    }
+    val start = c - Offset(1.37f*r, 0.10f*r)
+    val end = c - Offset(0.52f*r, 0.66f*r)
+    val ink = gold.copy(alpha = if (wide) 1f else 0.72f)
+    drawPath(Path().apply {
+        moveTo(start.x, start.y)
+        quadraticTo(start.x + r*0.25f, end.y + r*0.16f, end.x, end.y)
+    }, ink, style = Stroke(1.5.dp.toPx()))
+    drawCircle(ink, 3.dp.toPx(), start)
+    drawCircle(ink, 7.dp.toPx(), start, style = Stroke(1.dp.toPx()))
+    val u = r / 100f
+    rotate(-15f, end) {
+        drawPath(Path().apply {
+            moveTo(end.x + 17*u, end.y)
+            quadraticTo(end.x + 16*u, end.y - 2*u, end.x + 7*u, end.y - 2*u)
+            for ((x,y) in listOf(1 to -12, -2 to -12, 1 to -2, -6 to -2, -9 to -6, -11 to -6,
+                -9 to 0, -11 to 6, -9 to 6, -6 to 2, 1 to 2, -2 to 12, 1 to 12, 7 to 2)) {
+                lineTo(end.x + x*u, end.y + y*u)
+            }
+            quadraticTo(end.x + 16*u, end.y + 2*u, end.x + 17*u, end.y)
+            close()
+        }, ink)
     }
 }
 
 @Composable
-private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (RarityTier?) -> Unit) {
+private fun ScoreSource(color: Color, label: String, points: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(10.dp).background(color, CircleShape))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("${LocalUiStrings.current.integer(points.toLong())} TP", style = tabularStyle(MaterialTheme.typography.titleSmall))
+    }
+}
+
+@Composable
+private fun ScoreMedallion(score: TpScoreDto) {
+    val gold = TripventorySemanticColors.achievement
+    val blue = MaterialTheme.colorScheme.primary
+    val track = MaterialTheme.colorScheme.outlineVariant
+    Box(Modifier.size(80.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(72.dp)) {
+            drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = 0.22f), Color.Transparent)))
+            val stroke = Stroke(width = 3.dp.toPx())
+            drawCircle(track, style = stroke)
+            if (score.total > 0) {
+                val share = 360f * score.entityTp / score.total
+                drawArc(blue, -90f, share, false, style = stroke)
+                drawArc(gold, share - 90f, 360f - share, false, style = stroke)
+            }
+        }
+        Canvas(Modifier.size(56.dp)) { drawGoldCup() }
+    }
+}
+
+/** Fade clipped labels at either edge without taking space from the chips. */
+@Composable
+private fun Modifier.scrollBadgeFilters(): Modifier {
+    val scroll = rememberScrollState()
+    val background = MaterialTheme.colorScheme.background
+    return drawWithContent {
+        drawContent()
+        val edge = 30.dp.toPx()
+        if (scroll.canScrollBackward) {
+            drawRect(Brush.horizontalGradient(listOf(background, Color.Transparent), endX = edge))
+        }
+        if (scroll.canScrollForward) {
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - edge, endX = size.width))
+        }
+    }.horizontalScroll(scroll)
+}
+
+@Composable
+private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: TravelDataApi, readCache: OfflineReadCache, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
     var progress by remember { mutableStateOf(CabinetProgress.ALL) }
     var domain by remember { mutableStateOf<VaultDomain?>(null) }
@@ -255,55 +416,78 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
     }
     val selectedGroup = selectedFamilyId?.let { id -> groups.firstOrNull { it.primary.family.familyId == id } }
     if (selectedGroup != null) {
-        TrophyDetailDialog(
-            group = selectedGroup,
-            onDismiss = { selectedFamilyId = null },
-        )
+        // Dialog text lives in a separate layout tree from the page selection root on Web.
+        DisableSelection {
+            TrophyDetailDialog(
+                group = selectedGroup,
+                api = api, readCache = readCache,
+                onDismiss = { selectedFamilyId = null },
+            )
+        }
     }
 
-    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(strings.text(UiTextAchievements.CABINET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        // Compact segmented progress selector
-        Row(
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(vertical = 1.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            CabinetProgress.entries.forEach { phase ->
-                FilterChip(
-                    selected = progress == phase,
-                    onClick = { progress = phase },
-                    label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}"),
-                )
+    var filtersExpanded by remember { mutableStateOf(false) }
+    val active = listOfNotNull(
+        progress.takeUnless { it == CabinetProgress.ALL }?.labelKey,
+        domain?.labelKey, filter?.labelKey(),
+    )
+    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(strings.text(UiTextAchievements.CABINET_TITLE), modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            val filters = strings.text("explore.filters")
+            TrophyDisclosure(
+                if (active.isEmpty()) filters else "$filters (${active.size})",
+                "cabinet-filters-toggle", filtersExpanded,
+            ) { filtersExpanded = !filtersExpanded }
+        }
+        if (active.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = { domain = null; progress = CabinetProgress.ALL; onFilter(null) },
+                    modifier = Modifier.testTag("cabinet-clear")) {
+                    Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
-        // Compact domain filter pills
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterChip(
-                selected = domain == null,
-                onClick = { domain = null },
-                label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelMedium) },
-                modifier = Modifier.testTag("cabinet-domain-all"),
-            )
-            VaultDomain.entries.forEach { choice ->
-                FilterChip(
-                    selected = domain == choice,
-                    onClick = { domain = choice },
-                    label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"),
-                )
+        if (filtersExpanded) {
+            // Compact segmented progress selector
+            Row(
+                modifier = Modifier
+                    .scrollBadgeFilters()
+                    .padding(vertical = 1.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                CabinetProgress.entries.forEach { phase ->
+                    FilterChip(
+                        selected = progress == phase,
+                        onClick = { progress = phase },
+                        label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}"),
+                    )
+                }
             }
-        }
-        CardDetailsDisclosure(
-            "cabinet-rarity", "cabinet-rarity-toggle",
-            filter?.let { strings.text(it.labelKey()) } ?: strings.text("achievements.filter_rarity")
-        ) {
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.scrollBadgeFilters(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilterChip(
+                    selected = domain == null,
+                    onClick = { domain = null },
+                    label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelMedium) },
+                    modifier = Modifier.testTag("cabinet-domain-all"),
+                )
+                VaultDomain.entries.forEach { choice ->
+                    FilterChip(
+                        selected = domain == choice,
+                        onClick = { domain = choice },
+                        label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"),
+                    )
+                }
+            }
+            Row(Modifier.scrollBadgeFilters(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(
                     selected = filter == null, onClick = { onFilter(null) },
                     label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelMedium) },
@@ -325,9 +509,9 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
                 val scaledWidth = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val columns = when {
                     scaledWidth >= 1040.dp -> 6
-                    scaledWidth >= 760.dp -> 5
-                    scaledWidth >= 560.dp -> 4
-                    scaledWidth >= 340.dp -> 3
+                    scaledWidth >= 820.dp -> 5
+                    scaledWidth >= 620.dp -> 4
+                    scaledWidth >= 450.dp -> 3
                     scaledWidth >= 250.dp -> 2
                     else -> 1
                 }
@@ -379,4 +563,42 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, onFilter: (
             }
         }
     }
+}
+
+// Polished gold, drawn on a 64-unit grid so the fine rim stays sharp at any density.
+private fun DrawScope.drawGoldCup() = scale(size.minDimension / 64f, pivot = Offset.Zero) {
+    val light = Color(0xFFFFF3C6)
+    val gold = Color(0xFFEAC176)
+    val shade = Color(0xFF986029)
+    fun metal(left: Float, right: Float) = Brush.horizontalGradient(
+        listOf(shade, gold, light, gold, Color(0xFFB87A35), shade, gold, light), left, right,
+    )
+    val handles = Path().apply {
+        moveTo(16f, 14f)
+        cubicTo(-4f, 6f, 6f, 32f, 23f, 33f)
+        moveTo(48f, 14f)
+        cubicTo(68f, 6f, 58f, 32f, 41f, 33f)
+    }
+    drawPath(handles, Brush.verticalGradient(listOf(light, shade, gold), 12f, 32f), style = Stroke(3f))
+    drawPath(Path().apply {
+        moveTo(26f, 36f)
+        cubicTo(32f, 42f, 30f, 49f, 20f, 51f)
+        lineTo(44f, 51f)
+        cubicTo(34f, 49f, 32f, 42f, 38f, 36f)
+        close()
+    }, metal(25f, 39f))
+    drawPath(Path().apply {
+        moveTo(14f, 9f)
+        cubicTo(15f, 26f, 19f, 35f, 32f, 40f)
+        cubicTo(45f, 35f, 49f, 26f, 50f, 9f)
+        close()
+    }, metal(14f, 50f))
+    drawOval(gold, Offset(13f, 5f), Size(38f, 8f))
+    drawOval(Brush.verticalGradient(listOf(shade, Color(0xFF613412)), 6f, 12f), Offset(15f, 6f), Size(34f, 5f))
+    drawOval(light, Offset(13f, 5f), Size(38f, 8f), style = Stroke(0.9f))
+    drawRect(metal(27f, 37f), Offset(27f, 39f), Size(10f, 2f))
+    drawRect(metal(19f, 45f), Offset(19f, 51f), Size(26f, 2f))
+    drawRect(Color(0xFF394257), Offset(18f, 53f), Size(28f, 5f))
+    drawRect(metal(24f, 40f), Offset(24f, 54f), Size(16f, 3f))
+    drawRect(metal(16f, 48f), Offset(16f, 58f), Size(32f, 2f))
 }

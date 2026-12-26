@@ -93,6 +93,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             val dialog = page.locator("#trophy-detail-dialog")
             assertThat(dialog).isVisible()
             assertThat(dialog.locator("#trophy-detail-title")).containsText(title)
+            assertThat(dialog.locator("#trophy-progress-unit")).containsText("Flights")
             val how = dialog.locator("#trophy-detail-how")
             assertThat(how).containsText("fewer than $seats passenger seats")
             assertThat(how).isVisible()
@@ -110,6 +111,8 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
 
     private fun verifyAirlineCabinet(touch: Boolean) {
         val cabinet = page.locator("#trophy-cabinet")
+        val toggle = cabinet.locator("#cabinet-filters-toggle")
+        if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
         val airlineDomain = cabinet.locator("#cabinet-domain-airlines")
         cabinet.locator("#cabinet-domain-all").scrollComposeInMainList()
         if (touch) {
@@ -128,6 +131,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val dialog = page.locator("#trophy-detail-dialog")
         assertThat(dialog).isVisible()
         assertThat(dialog.locator("#trophy-detail-title")).containsText("Airline passport")
+        assertThat(dialog.locator("#trophy-progress-unit")).containsText("Airlines")
         assertThat(dialog.locator("#trophy-detail-how")).isVisible()
         assertThat(dialog.locator("#trophy-detail-milestones")).isVisible()
         val close = dialog.locator("#trophy-detail-close")
@@ -188,9 +192,12 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
         val root = page.locator("#achievements-page")
         root.locator("#achievements-tp").waitFor()
-        val wrapped = root.locator("#achievements-banner #wrapped-open")
+        val wrapped = root.locator("#wrapped-open")
         assertThat(wrapped).isVisible()
-        assertThat(wrapped).containsText("Create Travel Wrapped")
-        assertThat(root).containsText("Trophy Points")
+        assertThat(wrapped).hasText("Travel Wrapped")
+        val banner = root.locator("#achievements-banner")
+        assertThat(banner).containsText("Trophy Points")
+        assertThat(banner).containsText("Collection")
+        assertThat(banner).containsText("Trophies")
     }
 }

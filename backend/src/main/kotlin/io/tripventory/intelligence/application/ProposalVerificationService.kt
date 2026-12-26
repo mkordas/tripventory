@@ -87,15 +87,20 @@ class ProposalVerificationService(
 
     private fun requireCanonicalEntities(details: ProposalDetails) {
         val ids = when (details) {
-            is FlightProposal -> setOf(details.originAirportId, details.destinationAirportId)
+            is FlightProposal -> details.placeIds().toSet()
             is TripProposal -> details.cityIds.toSet()
             is VisitProposal -> setOf(details.geoEntityId)
         }
         val types = proposals.canonicalEntityTypes(ids)
         require(types.size == ids.size) { "Each proposal place must match a canonical catalogue entity" }
         when (details) {
-            is FlightProposal -> require(ids.size == 2 && types.values.all { it == "AIRPORT" }) {
-                "Flight proposals require two different canonical airports"
+            is FlightProposal -> {
+                val airports = listOfNotNull(details.originAirportId, details.destinationAirportId)
+                val countries = listOfNotNull(details.originCountryId, details.destinationCountryId)
+                require(airports.distinct().size == airports.size && airports.all { types[it] == "AIRPORT" } &&
+                    countries.all { types[it] == "TERRITORIAL_UNIT" }) {
+                    "Flight proposals require distinct canonical airports or a country awaiting selection"
+                }
             }
             is TripProposal -> require(types.values.all { it == "CITY" }) {
                 "Trip stops must match canonical cities"

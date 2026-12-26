@@ -55,6 +55,30 @@ run_bl() {
     bash "$root/scripts/backlog-item.sh" "${@:2}"
 }
 
+# A stale status, merge link or partial SHA cannot create new work.
+(
+  unset TRIPVENTORY_MODELS TRIPVENTORY_CAPS TRIPVENTORY_LOCAL_MODEL_POLICY
+  file="$tmp/status/TV-100.md"
+  printf 'Previous delivery #12 merged.\n' >"$file"
+  if run_bl '' --claimable TV-100; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '**Status:** PLANNED (reopened)\nPrevious delivery #12 merged.\n' >"$file"
+  if run_bl '' --claimable TV-100; then exit 1; else [[ "$?" == 4 ]]; fi
+  run_bl '' --explain-tier low | grep -q 'review prior acceptance'
+  printf '**Remaining acceptance:** #12 @ abcd — Validate the fixture.\n' >>"$file"
+  if run_bl '' --claimable TV-100; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '**Status:** PLANNED\n**Remaining acceptance:** #12 @ %040d — Validate the fixture.\n' 1 >"$file"
+  run_bl '' --claimable TV-100
+  run_bl '' TV-100 | grep -q 'Validate the fixture'
+  if run_bl '#21 active (TV-100)' --claimable TV-100; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '**Dispatch:** Verification only\n' >>"$file"
+  run_bl '' --verification low | grep -q '^TV-100 #12 '
+  [[ "$(run_bl '' --ready low)" != *TV-100* ]]
+  [[ "$(run_bl '' --wave low)" != *TV-100* ]]
+  if run_bl '' --next low >/dev/null 2>&1; then exit 1; else [[ "$?" == 1 ]]; fi
+  run_bl '' --claimable TV-100
+  [[ -z "$(run_bl '#21 active (TV-100)' --verification)" ]]
+  rm "$file"
+)
 # Claim provenance is rendered from the authoritative parser, without GitHub writes. TV-117 has no Run: line,
 # so only label rules apply; profiled tickets add the compatibility gate tested further below.
 # Fixtures exercise their own model and capability combinations, not any
@@ -329,7 +353,7 @@ BACKLOG
 | code | Features | — | Model A | high | Model B · medium | Model C · high |
 <!-- profiles:end -->
 GUIDE
-    : >"$claim_repo/docs/implementation/status/.keep"
+    printf '**Status:** PLANNED\n**Remaining acceptance:** #123 @ %040d — Check outstanding rendering.\n' 1 >"$claim_repo/docs/implementation/status/TV-900.md"
     "$real_git" init -q --bare "$tmp/claim-origin"
     "$real_git" init -q -b main "$claim_repo"
     cd "$claim_repo"
@@ -338,6 +362,9 @@ GUIDE
     "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm base
     pinned="$("$real_git" rev-parse HEAD)"
     "$real_git" push -q origin main
+    old=tv-900-claim-base-fixture
+    "$real_git" branch "$old" "$pinned"
+    "$real_git" branch "$old-resume-${pinned:0:8}" "$pinned"
     printf '%s\n' 'This checkout deliberately lacks a valid profile table.' >docs/agent/MODEL_GUIDE.md
     "$real_git" add docs/agent/MODEL_GUIDE.md
     "$real_git" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm advance
@@ -364,6 +391,7 @@ archive)
   "$REAL_GIT" update-ref refs/remotes/origin/main "$ADVANCED_SHA"
   ;;
 switch)
+  printf '%s\n' "${@: -2:1}" >"$SWITCH_BASE.branch"
   # The exact base is at the end of the invocation. No switch, push, or draft.
   printf '%s\n' "${@: -1}" >"$SWITCH_BASE"
   exit 79
@@ -404,6 +432,9 @@ GH
       TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high \
       PATH="$tmp/fake-bin:$PATH" bash scripts/backlog-item.sh --claim TV-900 || rc=$?
     [[ "$rc" == 79 && "$(<"$tmp/switch-base")" == "$pinned" ]]
+    [[ "$(<"$tmp/switch-base.branch")" == "$old-resume-${pinned:0:8}-2" ]]
+    [[ "$("$real_git" rev-parse "$old")" == "$pinned" ]]
+    [[ "$("$real_git" rev-parse "$old-resume-${pinned:0:8}")" == "$pinned" ]]
     [[ "$("$real_git" rev-parse origin/main)" == "$advanced" ]]
     [[ -z "$("$real_git" status --porcelain)" ]]
 )
@@ -1536,6 +1567,9 @@ import sys
 p = Path(sys.argv[1])
 p.write_text(p.read_text().replace("### TV-5 - Orphan", "- **Resume merged claim:** `tv-4-merged` @ `" + sys.argv[2] + "`.\n\n### TV-5 - Orphan"))
 PYTEST
+  # Exact branch provenance does not say which acceptance remains.
+  if select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
+  printf '**Remaining acceptance:** #4 @ %s — Cover the missing case.\n' "$sha" >>"$STATUS_DIR/TV-4.md"
   TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_FIXED_EFFORT=high select_fixture --claimable TV-4
   if CLOSED_FIXTURE_STATE=closed select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi
   if DENY_MERGED_LOOKUP=1 select_fixture --claimable TV-4; then exit 1; else [[ "$?" == 4 ]]; fi

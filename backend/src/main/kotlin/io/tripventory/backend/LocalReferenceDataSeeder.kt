@@ -226,3 +226,23 @@ class LocalHistoricAirportFixtureSeeder(private val jdbc: JdbcTemplate) : Applic
         val FIXTURE_ID = UUID.fromString("30000000-0000-4000-8000-000000000004")
     }
 }
+
+/** Singapore becomes available after territory sync. Link only the browser fixture for the landing card. */
+@Component
+@Profile("local")
+@Order(41)
+class LocalChangiLandingFixture(
+    private val jdbc: JdbcTemplate,
+    @Value("\${tripventory.local.e2e-knowledge-fixture:false}") private val enabled: Boolean,
+) : ApplicationRunner {
+    override fun run(args: ApplicationArguments) {
+        if (!enabled) return
+        jdbc.update(
+            """UPDATE airport_detail SET country_geo_entity_id = unit.geo_entity_id
+               FROM territorial_unit_detail unit
+               WHERE unit.iso_3166_1_alpha2 = 'SG' AND airport_detail.geo_entity_id = ?
+                 AND current_iata_code = 'SIN' AND country_geo_entity_id IS NULL""".trimIndent(),
+            UUID.nameUUIDFromBytes("OURAIRPORTS:WSSS".toByteArray(Charsets.UTF_8))
+        )
+    }
+}

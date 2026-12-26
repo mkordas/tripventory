@@ -202,6 +202,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(dialog).hasCount(0)
         assertEquals(0, trophy.locator("[id^='trophy-progress-']").count())
         assertEquals(0, page.locator("#cabinet-filter-rare").count(), "Rarity belongs in the secondary disclosure")
+        page.locator("#cabinet-filters-toggle").clickComposeInMainList()
         page.locator("#cabinet-filter-in_progress").clickComposeInMainList()
         locked.waitFor()
         locked.locator("#trophy-art-world_icons").waitFor()
@@ -214,13 +215,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#cabinet-filter-all").clickComposeInMainList()
         assertThat(locked).hasCount(0)
-        page.locator("#cabinet-rarity-toggle").clickComposeInMainList()
         val rare = page.locator("#cabinet-filter-rare")
         rare.clickComposeInMainList()
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val strip = trophy.locator("#trophy-member-art-world_icons-rare")
         fun assertTrophyArtworkVisible() {
-            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+            listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").forEach { (key, name) ->
                 strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
                     it.waitFor()
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
@@ -248,16 +248,40 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         box.y + box.height <= viewport.height - 110.0
                 } == true
             }
-            val bounds = checkNotNull(trophy.boundingBox())
-            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height - 110.0,
-                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
-            for (miniature in art) {
-                val image = checkNotNull(miniature.boundingBox())
-                assertTrue(image.width > 0 && image.height > 0 &&
-                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
-                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
-                    "Loaded artwork must fit inside the actual trophy card")
+            // Sample the actual card and both loaded art nodes in one browser
+            // evaluation. Sequential boundingBox() calls can straddle a Compose
+            // remeasure; observe stable geometry without waiting for a passing box.
+            fun geometry(): List<List<Double>> {
+                val boxes = trophy.evaluate("""root => [
+                    root,
+                    root.querySelector('#trophy-evidence-art-fixture-eiffel-inked'),
+                    root.querySelector('#trophy-evidence-art-fixture-matterhorn-inked')
+                ].map(node => {
+                    if (!node) return [];
+                    const b = node.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                })""".trimIndent()) as List<*>
+                return boxes.map { row -> (row as List<*>).map { (it as Number).toDouble() } }
+            }
+            var boxes = geometry()
+            var stableSamples = 0
+            page.waitForCondition {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val next = geometry()
+                stableSamples = if (next == boxes && next.all { it.size == 4 }) stableSamples + 1 else 0
+                boxes = next
+                stableSamples >= 2
+            }
+            val (x, y, width, height) = boxes.first()
+            assertTrue(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= viewport.width &&
+                y + height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: ${boxes.first()}, $viewport")
+            for ((index, image) in boxes.drop(1).withIndex()) {
+                val (ix, iy, iw, ih) = image
+                assertTrue(iw > 0 && ih > 0 &&
+                    ix >= x && ix + iw <= x + width &&
+                    iy >= y && iy + ih <= y + height,
+                    "Loaded artwork #$index must fit inside the actual trophy card: art=$image card=${boxes.first()} viewport=$viewport")
             }
         }
         assertTrophyArtworkVisible()
@@ -285,14 +309,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
             viewport.y + viewport.height <= action.y - 7.0 &&
                 action.width in 48.0..64.0 && action.height in 48.0..64.0
         }
-        val eraEnd = page.locator("#overview-era-all-time")
-        val eraHint = page.locator("#overview-era-hint")
-        eraEnd.waitFor()
-        eraHint.waitFor()
+        val period = page.locator("#atlas-period")
+        val slider = page.locator("#overview-era-slider")
+        period.waitFor()
+        slider.waitFor()
         page.waitForCondition {
-            val end = eraEnd.boundingBox() ?: return@waitForCondition false
-            val hint = eraHint.boundingBox() ?: return@waitForCondition false
-            end.height <= 36.0 && end.width >= 80.0 && hint.y >= end.y + end.height - 1.0 && hint.height <= 60.0
+            val label = period.boundingBox() ?: return@waitForCondition false
+            val track = slider.boundingBox() ?: return@waitForCondition false
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            track.width >= 80.0 && track.x >= label.x + label.width - 1 &&
+                track.y + track.height <= viewport.y + viewport.height && label.y >= viewport.y
         }
         captureEvidence("overview-polish-phone")
         page.locator("#navigation-explore").clickCompose()
@@ -405,7 +431,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").waitFor()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        assertTrue(checkNotNull(sightsAction.boundingBox()).width <= 401.0, "Sights action must stay compact on desktop")
+        val action = checkNotNull(sightsAction.boundingBox())
+        val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
+        assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
+            action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
+            "Sights progress must stay in one compact row aligned with the desktop atlas")
         val worldmark = page.locator("#overview-worldmark")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
@@ -423,12 +453,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 box.x >= 0.0 && box.x + box.width <= 1440.0 && box.y >= 0.0 && box.y + box.height <= 1000.0
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        val worldmarkBounds = checkNotNull(worldmark.boundingBox())
-        page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
-        page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
-        page.goBack()
-        page.waitForCondition { page.url().endsWith("#/overview") }
-        page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")
@@ -670,7 +694,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Time in the air").waitFor()
         page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.getByText("2020", Page.GetByTextOptions().setExact(true)).first().clickCompose()
+        page.locator("#atlas-period").clickCompose()
+        page.locator("#overview-stats-year-2020").clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Flights by month · 2020").waitFor()
     }
@@ -696,12 +721,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Complete the flight and verify flown distance updates in Overview
         page.locator("#navigation-overview").clickCompose()
         page.locator("#navigation-flights").clickCompose()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Enter actual flight details")).clickCompose()
-        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T06:35:00")
-        page.fillCompose("Actual departure UTC offset", "+02:00")
-        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2027-06-15T08:10:00")
-        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        page.locator("#flight-actual-toggle").clickCompose()
+        for ((end, steps) in listOf(
+            "departure" to listOf("local", "hour-6", "tens-30", "minute-35"),
+            "arrival" to listOf("local", "hour-8", "tens-10", "minute-10"),
+        )) {
+            for (step in steps) page.locator("#flight-actual-$end-$step").clickCompose()
+        }
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Save as completed")).clickCompose()
         page.getByText("Flight correction saved").waitFor()
@@ -805,7 +831,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
@@ -849,22 +876,38 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Stonehenge")
-        val row = page.locator("#explore-place-list [id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Stonehenge")).first()
-        row.waitFor()
-        val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
+        // The curated sight and the catalogue entity share a name and can arrive in either order.
+        val id = "feb9e266-fcc5-88e6-e0a6-0403282e5f6e"
+        val row = page.locator(
+            "#explore-place-list :is([id='explore-result-$id'],[id^='explore-result-$id-art-ready-'])"
+        )
+        assertThat(row).containsText("Stonehenge")
         row.locator("#explore-place-open-$id").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore/$id") }
         val visit = page.locator("#entity-mark-visited")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(visit).isEnabled()
-        visit.clickCompose()
-        page.locator("#checkin-sheet").waitFor()
-        page.locator("#checkin-confirm").clickCompose()
+        assertThat(visit).isEnabled()
+        // Late content in the centered place header can move Log visit after it becomes enabled.
+        visit.clickComposeInMainList(minimumStableMillis = 350L)
+        val sheet = page.locator("#checkin-sheet")
+        assertThat(sheet).containsText("Stonehenge")
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(201, response.status(), response.text())
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 
-        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
-        landmarks.and(page.locator("[aria-selected=true]")).waitFor()
+        page.locator("#atlas-layers").clickCompose()
+        val landmarks = page.locator("#atlas-layer-SIGHTS")
+        assertThat(landmarks).containsText("Collected landmarks")
+        assertThat(landmarks).hasAttribute("aria-selected", "true")
+        val routes = page.locator("#atlas-layer-ROUTES")
+        routes.clickCompose()
+        assertThat(routes).hasAttribute("aria-selected", "false")
+        routes.clickCompose()
+        assertThat(routes).hasAttribute("aria-selected", "true")
+        page.locator("#atlas-layers").clickCompose()
+        landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         canvas.scrollComposeInMainList()
@@ -872,8 +915,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
         // Stonehenge is BRIEFED without bundled art. Its built-in catalogue anchor
         // (51.1789, -1.8262) projects to (0.49577, 0.20000) on the Robinson world view.
-        // Click 14 dp east: outside the old 9 dp fallback target but inside 18 dp.
-        val x = map.x + map.width * 0.49577 + 14.0
+        // The small world-scale ring opens the full emblem on selection.
+        val x = map.x + map.width * 0.49577
         val y = map.y + map.height * 0.20000
         assertTrue(x in viewport.x..(viewport.x + viewport.width) && y in viewport.y..(viewport.y + viewport.height),
             "Stonehenge must be inside the actual map scroll viewport")

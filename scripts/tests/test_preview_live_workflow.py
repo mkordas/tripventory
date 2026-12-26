@@ -2,6 +2,7 @@
 from pathlib import Path
 import re
 import unittest
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = (ROOT / ".github/workflows/preview-live.yml").read_text()
@@ -36,9 +37,28 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
         self.assertNotIn("contents: write", build)
         self.assertNotIn("actions/cache", build)
 
+    def test_ai_frame_and_backend_isolation(self):
+        runtime = (ROOT / "scripts/preview-live-runtime.sh").read_text()
+        frame = runtime[runtime.index("  IFS= read -r live_key"):runtime.index('\nfi\nif [[ "$action" == launch')]
+        backend = runtime[runtime.index("  ai_enabled=false"):runtime.index("  exec java")]
+        stub = "synthetic_value_for_testing"
+        for ai, valid in (("disabled", True), (stub, True), ("", False), ("fail", False),
+                          ("bad key" * 5, False), (stub + "\nextra", False)):
+            code = "set -eu; provider=true;\n" + frame + "\n" + backend + '\necho "$ai_enabled"'
+            result = subprocess.run(["bash", "-c", code], input=f"{stub}\n{ai}\n",
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode == 0, valid)
+            self.assertNotIn(stub, result.stdout + result.stderr)
+            if valid:
+                self.assertEqual(result.stdout.strip(), str(ai != "disabled").lower())
+        seed = 'set -eu; provider=false;\n' + backend + '\n[[ "$ai_enabled" == false && -z "${TRIPVENTORY_GEMINI_API_KEY:-}" ]]'
+        subprocess.run(["bash", "-c", seed], check=True)
+
     def test_paid_credentials_exist_in_one_armed_launch_after_reservation(self):
         deploy = job("deploy")
         self.assertEqual(WORKFLOW.count("secrets.TRIPVENTORY_AERODATABOX_API_KEY"), 1)
+        self.assertEqual(WORKFLOW.count("secrets.TRIPVENTORY_GEMINI_API_KEY"), 1)
+        self.assertIn("vars.TRIPVENTORY_PREVIEW_GEMINI == 'true' && secrets.TRIPVENTORY_GEMINI_API_KEY", deploy)
         self.assertIn("environment: tripventory-preview", deploy)
         self.assertIn("vars.TRIPVENTORY_PREVIEW_LIVE_ARMED", deploy)
         self.assertEqual(deploy.count(".bypass_actors == []"), 2)
@@ -53,6 +73,7 @@ class PreviewLiveWorkflowTest(unittest.TestCase):
             "bash scripts/preview-live-launch.sh verify-fixture",
             "python3 scripts/preview-live-reserve.py",
             "secrets.TRIPVENTORY_AERODATABOX_API_KEY",
+            "secrets.TRIPVENTORY_GEMINI_API_KEY",
             "bash scripts/preview-live-launch.sh start",
             "always() && steps.budget.outputs.run_id == github.run_id",
             "bash scripts/preview-live-launch.sh stop",

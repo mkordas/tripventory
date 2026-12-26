@@ -83,13 +83,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }
         page.locator("#navigation-overview").clickCompose()
         val sights = page.locator("#home-sights-browse-all")
-        val landmarks = page.getByLabel("Collected landmarks", Page.GetByLabelOptions().setExact(true))
+        val layers = page.locator("#atlas-layers")
+        val landmarks = page.locator("#atlas-layer-SIGHTS")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
-        landmarks.waitFor()
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
-        fun waitForLandmarks(visible: Boolean) {
-            landmarks.and(page.locator("[aria-selected=$visible]")).waitFor()
+        fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
+            layers.clickComposeInMainList()
+            assertThat(landmarks).containsText("Collected landmarks")
+            if (toggle) landmarks.clickComposeInMainList()
+            assertThat(landmarks).hasAttribute("aria-selected", visible.toString())
+            layers.clickComposeInMainList()
+            assertThat(landmarks).hasCount(0)
         }
         fun tapColosseum() {
             canvas.scrollComposeInMainList()
@@ -99,22 +104,20 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             val y = box.y + box.height * 0.253
             assertTrue(x >= viewport.x && x <= viewport.x + viewport.width &&
                 y >= viewport.y && y <= viewport.y + viewport.height, "Rome must be inside the actual scroll viewport")
-            // Rome at zoom 1, normalized Robinson projection; the pin hit target is 9 dp.
+            // Rome at zoom 1, normalized Robinson projection; the pin hit target is 7 dp.
             page.mouse().click(x, y)
-            // Allow Compose to process the pointer input and publish the resulting semantics,
-            // including the negative case when the underlying country is selected instead.
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
-        waitForLandmarks(true)
+        checkLandmarks(true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
-        landmarks.clickComposeInMainList()
-        waitForLandmarks(false)
+        checkLandmarks(false, toggle = true)
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         tapColosseum()
+        // Single taps resolve after the double-tap window. Wait for the underlying
+        // geography to respond before checking that the hidden pin did not open.
+        assertThat(page.locator("#atlas-country")).isVisible()
         popup.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        landmarks.clickComposeInMainList()
-        waitForLandmarks(true)
+        checkLandmarks(true, toggle = true)
         tapColosseum()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(popup).containsText("Colosseum")
         assertEquals(0, detailRequests, "Collected pins must not request individual entity details")
@@ -130,7 +133,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             simulatedFailures.isNotEmpty() && simulatedFailures.all { it in serverErrorResponses }
         }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
-        landmarks.waitFor()
+        checkLandmarks(true)
         assertEquals(0, detailRequests)
         // The deliberately injected response is not a production error. Remove only matching
         // diagnostics, once per intercepted response; all other errors still fail teardown.
@@ -1246,21 +1249,40 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             else captureEvidence("signature-explore-taj-mahal-map-phone-dark")
             // Open from the visible phone map before resizing: a desktop row can move
             // under the pointer while the responsive Compose tree is being rebuilt.
-            mapMarker.clickCompose()
-            page.locator("[id^='explore-preview-open-']").clickCompose()
+            // Leaving the preview cancels its request. Wait for the real result first.
+            val impact = page.waitForResponse({ response ->
+                response.url().endsWith("/api/v1/achievements/place-impact") && response.request().method() == "POST"
+            }) { mapMarker.clickCompose() }
+            assertTrue(impact.ok(), "Place impact failed for $name: ${impact.status()}")
+            val open = page.locator("[id^='explore-preview-open-']")
+            val placeId = checkNotNull(open.getAttribute("id")).removePrefix("explore-preview-open-")
+            assertThat(page.locator("[id='explore-preview-impact-$placeId']")).isEnabled()
+            open.clickCompose()
             page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
             page.setViewportSize(1440, 1000)
             page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
             page.locator("#entity-place-art-ready-ghost").waitFor()
             page.locator("#entity-no-visits").waitFor()
+            // The async sharing row shifts the vertically centered visit button.
+            // Wait for either sharing state before capturing the header and clicking it.
+            page.locator("#entity-setup-live-sharing, #entity-live-capture-bar").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
-            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark")
-            else captureEvidence("signature-taj-mahal-inked-detail-dark")
+            // The first-visit animation is separately evidenced. A detail screenshot
+            // must show the finished, interactive card, not a blocking mid-animation overlay.
+            val inkMoment = page.locator("#ink-in-moment")
+            val continueButton = inkMoment.locator("#ink-in-continue")
+            assertThat(inkMoment).isVisible()
+            assertThat(continueButton).isEnabled()
+            continueButton.clickCompose()
+            inkMoment.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark", stable = true)
+            else captureEvidence("signature-taj-mahal-inked-detail-dark", stable = true)
             prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
             if (key == "eiffel") captureEvidence("signature-eiffel-map-dark")
             else captureEvidence("signature-taj-mahal-map-dark")
@@ -1288,13 +1310,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         context.waitFor()
         assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
         // Rarity provenance is still accessible, but must not clutter the default card.
+        // The centered header shifts when live sharing becomes available.
         assertEquals(0, page.locator("#entity-because").count())
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor()
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         // Both country sides can be ticked; confirming stays disabled until at least one is.
         val sides = page.locator("[id^='checkin-side-']")
@@ -1396,7 +1419,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         assertThat(page.locator("#ink-in-moment")).isVisible()

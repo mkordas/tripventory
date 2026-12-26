@@ -194,5 +194,9 @@ object MotionFactValidator {
     fun canonicalJson(s: MotionFactSnapshot): String =
         MotionCanonical.render(MotionCanonical.json.encodeToJsonElement(MotionFactSnapshot.serializer(), s))
 
+    /** Decodes a canonical JSON snapshot returned by the server. */
+    fun decodeCanonical(jsonText: String): MotionFactSnapshot =
+        MotionCanonical.json.decodeFromString(MotionFactSnapshot.serializer(), jsonText)
+
     fun hash(s: MotionFactSnapshot): String = Sha256.hex(canonicalJson(s).encodeToByteArray())
 }

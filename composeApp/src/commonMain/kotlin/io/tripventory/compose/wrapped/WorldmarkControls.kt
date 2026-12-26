@@ -35,7 +35,10 @@ internal fun AtlasRingDomain.statKey(): String = when (this) {
     AtlasRingDomain.AIRCRAFT -> "wrapped.line.aircraft_types"
 }
 
-internal fun worldmarkRingDescription(ring: AtlasRing, strings: UiStrings): String {
+internal fun worldmarkRingDescription(ring: AtlasRing, strings: UiStrings): String =
+    "${strings.text(ring.domain.statKey())}: ${worldmarkValueDescription(ring, strings)}"
+
+internal fun worldmarkValueDescription(ring: AtlasRing, strings: UiStrings): String {
     val count = ring.collected
     val total = ring.total
     val value = when {
@@ -43,7 +46,7 @@ internal fun worldmarkRingDescription(ring: AtlasRing, strings: UiStrings): Stri
         total == null || total <= 0 -> strings.text(UiTextWrapped.WORLDMARK_UNKNOWN_TOTAL, strings.integer(count.toLong()))
         else -> WrappedValue.Progress(count, total).format(strings)
     }
-    return "${strings.text(ring.domain.statKey())}: $value"
+    return value
 }
 
 internal fun defaultCoverDomains(slide: WrappedSlide): Set<AtlasRingDomain> =

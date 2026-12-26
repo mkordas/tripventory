@@ -3,6 +3,7 @@
 #   scripts/backlog-item.sh TV-210            print one item spec (~130 tokens)
 #   scripts/backlog-item.sh --list            all ids and titles
 #   scripts/backlog-item.sh --open            unimplemented items: "TV-xxx - title [STATUS]"
+#   scripts/backlog-item.sh --verification [tier]  review outstanding evidence without claiming
 #   scripts/backlog-item.sh --ready [tier]   unblocked, unclaimed PLANNED items (tier: low|med|high)
 #   scripts/backlog-item.sh --next [tier]    top ready item, default med (requires all write lanes free)
 #   scripts/backlog-item.sh --explain-tier [tier]  all unfinished tickets and exact dispatch requirements
@@ -126,8 +127,16 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     "$lc"-*) ;;
     *) branch="$lc-$branch" ;;
   esac
-  if [ "$#" = 2 ] && printf '%s\n' "$ticket_spec" | grep -Fq -- "- **Resume merged claim:** \`$branch\` @ "; then
-    branch="$branch-resume-${claim_base:0:8}"
+  # Only an admitted continuation may use a new name. Never move or delete
+  # an earlier worktree. Remote ownership is still checked before and after push.
+  if [ "$#" = 2 ] && [ -f "$base_docs/docs/implementation/status/$tid.md" ]; then
+    stem="$branch-resume-${claim_base:0:8}"
+    branch="$stem"
+    index=1
+    while git show-ref --verify --quiet "refs/heads/$branch"; do
+      index=$((index + 1))
+      branch="$stem-$index"
+    done
   fi
   git check-ref-format --branch "$branch" >/dev/null
   if claim_transport ls-remote --exit-code --heads origin "refs/heads/$branch"; then
@@ -143,6 +152,10 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
       exit 2
     fi
   else
+    if git show-ref --verify --quiet "refs/heads/$branch"; then
+      echo "Local branch $branch exists; preserving the existing worktree." >&2
+      exit 4
+    fi
     git switch --quiet -c "$branch" "$claim_base"
   fi
   mkdir -p "$STATUS_DIR"
@@ -209,7 +222,7 @@ fi
 
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
-    --ready|--next|--explain-tier|--wave|--claimable|--doctor|--closed-recovery-check)
+    --ready|--verification|--next|--explain-tier|--wave|--claimable|--doctor|--closed-recovery-check)
       if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
         # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
         if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
@@ -1050,24 +1063,36 @@ def status_problems(text, ticket_id):
             problems.append(f"line {number}: PENDING without a named external dependency")
     return problems
 
+# A status override returning a ticket to the queue needs a reviewed gap.
+# Ordinary backlog-only PLANNED tickets have never been claimed.
+remaining_acceptance = {}
+verification_only = set()
 def status_from_file(tid):
     p = os.path.join(status_dir, f"{tid}.md")
     if not os.path.isfile(p):
         return None
     with open(p, encoding="utf-8") as f:
-        for ln in f:
-            m = re.match(r"^\*\*Status:\*\*\s*(.+)$", ln.strip())
-            if m:
-                raw = m.group(1).strip()
-                head = re.split(r"\s*\(", raw, maxsplit=1)[0].strip()
-                return head or raw
-    return None
+        text = f.read()
+    statuses = re.findall(r"^\*\*Status:\*\*[ \t]*([^\n]+)", text, re.M)
+    if len(statuses) != 1:
+        return "INVALID"
+    head = statuses[0].split("(", 1)[0].strip()
+    if head == "PLANNED":
+        gaps = re.findall(r"^\*\*Remaining acceptance:\*\* #([1-9][0-9]*) @ ([0-9a-f]{40}) — (\S[^\n]*)$", text, re.M)
+        if len(gaps) == 1:
+            remaining_acceptance[tid] = gaps[0]
+            if "**Dispatch:** Verification only" in text.splitlines():
+                verification_only.add(tid)
+    return head or "INVALID"
 
+unreviewed = set()
 for it in items:
     override = status_from_file(it["id"])
     if override:
         it["status"] = override
         it["status_override"] = override
+        if override == "PLANNED" and it["id"] not in remaining_acceptance:
+            unreviewed.add(it["id"])
 
 by_id = {it["id"]: it for it in items}
 focus_lines = [line for line in lines if line.lstrip().startswith("<!-- active-sprint-next:")]
@@ -1230,7 +1255,7 @@ def lanes_available(requested, occupied):
     return not any(a == b or a.startswith(b + "/") or b.startswith(a + "/")
                    for a in requested for b in occupied)
 
-def ready_items(tier=""):
+def ready_items(tier="", *, include_verification=False):
     tier = canonical_tier(tier)
     if tier and tier not in TIERS:
         sys.stderr.write(f"Unknown tier '{tier}' (use low, med or high)\n")
@@ -1239,7 +1264,9 @@ def ready_items(tier=""):
     for it in items:
         if it["status"] != "PLANNED":
             continue
-        if it["id"] in claimed_ids or it["id"] in merged_branches or it["id"] in closed_branches:
+        if not include_verification and it["id"] in verification_only:
+            continue
+        if it["id"] in unreviewed or it["id"] in claimed_ids or it["id"] in merged_branches or it["id"] in closed_branches:
             continue
         if not all(is_implemented(d) for d in it["depends"]):
             continue
@@ -1332,6 +1359,10 @@ def explain_tier(tier, output=sys.stderr, compact=False):
         reasons = []
         if it["status"] != "PLANNED":
             reasons.append(f"backlog state {it['status']} (not automatically selectable)")
+        if tid in verification_only:
+            reasons.append("verification only (see --verification)")
+        if tid in unreviewed:
+            reasons.append("review prior acceptance before dispatch; missing PR, head or remaining scope")
         if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET"):
             reasons.append("local owner lock unavailable in this invocation")
         if tid in claimed_ids:
@@ -1481,6 +1512,8 @@ def doctor():
     if errors:
         print("\n".join(sorted(set(errors))), file=sys.stderr)
         return 2
+    if unreviewed - claimed_ids:
+        print("warning missing reviewed acceptance: " + ",".join(sorted(unreviewed - claimed_ids)), file=sys.stderr)
     if "--summary-only" in args[1:]:
         print(f"Backlog validation PASS ({len(items)} tickets); branch-only reservations={len(branch_only - pr_claims)}; reconciled={len(stale_branches)}.")
         return 0
@@ -1556,6 +1589,9 @@ def print_item(it):
     if it.get("status_override"):
         print(f"*(Effective status from status/{it['id']}.md: {it['status_override']})*")
         if it["status_override"] == "PLANNED":
+            if it["id"] in remaining_acceptance:
+                pr, sha, gap = remaining_acceptance[it["id"]]
+                print(f"Remaining acceptance after #{pr} @ {sha}: {gap}")
             print(f"*(Resume: read docs/implementation/status/{it['id']}.md for previous evidence before changing code; "
                   "after claim follow its immutable previous-status link. Verify existing acceptance evidence first; "
                   "do not reimplement delivered work.)*")
@@ -1568,6 +1604,12 @@ elif cmd == "--open":
     for it in items:
         if not it["status"].startswith("IMPLEMENTED"):
             print(f"{it['id']} - {it['title']} [{it['status']}]")
+elif cmd == "--verification":
+    for it in ready_items(args[1] if len(args) > 1 else "", include_verification=True):
+        tid = it["id"]
+        if tid in verification_only:
+            pr, sha, gap = remaining_acceptance[tid]
+            print(f"{tid} #{pr} @ {sha} — {gap}")
 elif cmd == "--ready":
     tier = args[1] if len(args) > 1 else ""
     for it in ready_items(tier):
@@ -1649,7 +1691,7 @@ elif cmd == "--closed-recovery-check":
         sys.exit(4)
 elif cmd == "--claimable":
     tid = args[1] if len(args) > 1 else ""
-    if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items()):
+    if not any(it["id"] == tid and lanes_available(it["lanes"], busy_lanes) for it in ready_items(include_verification=True)):
         sys.stderr.write(f"{tid} is unavailable (status, dependency, claim or busy write lane).\n")
         sys.exit(4)
     if by_id[tid]["run_lines"] and not profile_ok(by_id[tid]):
@@ -1729,6 +1771,6 @@ elif cmd.startswith("TV-"):
     if it:
         print_item(it)
 else:
-    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --next [low|med|high] | --explain-tier [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --run-route TV-xxx | --check-env]\n")
+    sys.stderr.write("Usage: backlog-item.sh [TV-xxx | --list | --open | --ready [low|med|high] | --verification [low|med|high] | --next [low|med|high] | --explain-tier [low|med|high] | --wave [low|med|high] | --doctor | --release-ready TV-xxx | --claim-metadata TV-xxx | --run-model TV-xxx | --run-route TV-xxx | --check-env]\n")
     sys.exit(2)
 PY

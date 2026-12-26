@@ -484,7 +484,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(page.locator("#flight-detail-tz-summary"))
         assertEquals(0, timeZones.getByText("Europe/Warsaw").count())
         assertEquals(0, timeZones.getByText("Europe/Berlin").count())
-        page.getByText("No time change: both airports are on UTC+2.").waitFor()
+        assertThat(page.locator("#flight-detail-tz-summary")).containsText("0h")
+        assertThat(timeZones.getByText("UTC+2")).hasCount(2)
         page.locator("#flight-detail-comparison-headings").waitFor()
         assertEquals(0, page.locator("[id^='flight-detail-aircraft-'], #flight-detail-aircraft").count(),
             "A flight without a type or registration should have no empty aircraft panel")
@@ -748,6 +749,108 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("polish")
+    fun `flight briefing shows the A380 and five marks across widths`() = withFailureArtifact {
+        seedManualFlight("SQ325", "FRA", "SIN", "2026-12-31T22:00", "2027-01-01T17:00", status = "PLANNED")
+        // A manual flight has no equipment field. Change only the model on the seeded segment.
+        page.route("**/api/v1/flights") { route ->
+            val response = route.fetch()
+            assertTrue(response.ok())
+            val history = JsonParser.parseString(response.text()).asJsonArray
+            val segment = history.map { it.asJsonObject.getAsJsonObject("flight") }
+                .single { it.get("flightNumber").asString == "SQ325" }
+            segment.addProperty("aircraftTypeCode", "388")
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(history.toString()))
+        }
+        page.route("https://api.open-meteo.com/**") { route ->
+            val frankfurt = route.request().url().contains("latitude=50")
+            val temperature = if (frankfurt) 6 else 24
+            val weather = if (frankfurt) 3 else 1
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
+                .setBody("""{"current":{"temperature_2m":$temperature,"wind_speed_10m":10,"weather_code":$weather}}"""))
+        }
+        page.setViewportSize(1440, 1800)
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        openFlight("SQ325")
+        page.locator("#flight-map-label-SIN").waitFor()
+        val badges = listOf("long", "cancer", "night", "super", "newyear")
+        for (key in badges) assertThat(page.locator("#flight-mark-$key")).isVisible()
+        assertThat(page.locator("#flight-mark-super")).containsText("A380 Superjumbo")
+        assertThat(page.locator("#flight-zone-FRA")).containsText("10:00")
+        assertThat(page.locator("#flight-zone-SIN")).containsText("17:00")
+        assertThat(page.locator("#flight-detail-tz-summary")).containsText("+7h")
+        assertThat(page.locator("#flight-mark-dateline")).hasCount(0)
+        fun frameMarks(phone: Boolean) {
+            // The screenshot registry validates the PNG dimensions. Scroll the marks into
+            // the registered viewport instead of resizing the viewport to the content.
+            if (phone) page.setViewportSize(390, 844) else page.setViewportSize(1440, 1000)
+            page.locator(if (phone) "#flight-header-compact" else "#flight-header-wide").waitFor()
+            if (phone) page.locator("#flight-mark-newyear").scrollComposeIntoView(bottomInset = 200.0)
+            // Measure all three controls in the same frame. The stay chip can move the row
+            // between successive Playwright calls while the completed flight is loading.
+            val actions = page.locator("#flight-detail-share, #flight-detail-copy-route, #flight-detail-calendar")
+            assertThat(actions).hasCount(3)
+            val tops = (actions.evaluateAll("els => els.map(el => el.getBoundingClientRect().top)") as List<*>)
+                .map { (it as Number).toDouble() }
+            assertTrue(tops.max() - tops.min() < 3, "Quick actions must fit one row")
+        }
+        page.locator("#flight-potential-toggle").waitFor()
+        if (evidenceRequested("flight-marks-wide")) {
+            frameMarks(phone = false)
+            captureEvidence("flight-marks-wide", stable = true)
+        }
+        if (evidenceRequested("flight-marks-phone")) {
+            frameMarks(phone = true)
+            captureEvidence("flight-marks-phone", stable = true)
+        }
+        page.setViewportSize(1440, 2100)
+        page.locator("#flight-header-wide").waitFor()
+        page.locator("#flight-map-zoom-in").clickCompose()
+        page.locator("#flight-map-zoom-out").clickCompose()
+        page.locator("#flight-map-zoom-fit").clickCompose()
+        page.setViewportSize(1440, 1000)
+        page.locator("#flight-detail-map").clickCompose()
+        page.locator("#flight-route-globe").waitFor()
+        captureEvidence("flight-map-globe", stable = true)
+        page.locator("#flight-globe-zoom-in").clickCompose()
+        page.locator("#flight-globe-zoom-fit").clickCompose()
+        page.locator("#flight-globe-close").clickCompose()
+        page.setViewportSize(1440, 2400)
+        val edit = page.locator("#flight-actual-toggle")
+        revealBelow(edit)
+        edit.clickCompose()
+        for (part in listOf("local", "hour-17", "tens-10", "minute-15")) {
+            val control = page.locator("#flight-actual-arrival-$part")
+            revealBelow(control, frame = false)
+            control.clickCompose()
+        }
+        val save = page.locator("#flight-actual-save")
+        revealBelow(save)
+        val correction = page.waitForResponse(
+            { it.request().method() == "PATCH" && it.url().contains("/api/v1/flights/") },
+            { save.clickCompose() }
+        )
+        assertTrue(correction.ok(), "Flight correction failed: ${correction.status()} ${correction.text()}")
+        page.reload()
+        page.locator("#flight-map-label-SIN").waitFor()
+        page.locator("#flight-detail-stay-counted").waitFor()
+        assertThat(page.locator("#flight-zone-SIN")).containsText("17:15")
+        assertThat(page.locator("#flight-potential")).hasCount(0)
+        for (key in badges) assertThat(page.locator("#flight-mark-$key")).isVisible()
+        if (evidenceRequested("flight-after-wide")) {
+            frameMarks(phone = false)
+            captureEvidence("flight-after-wide", stable = true)
+        }
+        if (evidenceRequested("flight-after-phone")) {
+            frameMarks(phone = true)
+            captureEvidence("flight-after-phone", stable = true)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `planned briefing reopens offline without replaying scenario totals and hides after history denial`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
         openSeededFlight("SCHEDULED")
@@ -772,7 +875,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val cached = page.locator("#flight-potential-cached")
         cached.waitFor()
         assertThat(cached.locator("#flight-briefing-cached-notice")).isVisible()
-        assertThat(cached.locator("#flight-briefing-loaded-at")).isVisible()
+        assertThat(cached.locator("#flight-briefing-loaded-at")).hasCount(0)
+        assertThat(cached.locator("#flight-briefing-distance")).isVisible()
         assertThat(page.locator("#flight-potential-row-airport")).hasCount(0)
         page.waitForCondition { historyOutages > 0 }
         assertTrue(historyOutages > 0, "The timed history must actually be unavailable")
@@ -814,11 +918,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#flight-potential-unavailable")).hasCount(0)
         assertThat(page.locator("#flight-potential-stale")).hasCount(0)
         val upgrades = page.locator("#flight-potential-row-airport")
+        assertThat(upgrades).hasCount(0)
+        val distance = page.locator("#flight-briefing-distance")
+        assertThat(page.locator("#flight-zone-KRK")).containsText("09:40")
+        assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
+        assertThat(distance).containsText("km")
+        assertThat(page.locator("#flight-distance-info")).hasCount(0)
+        distance.clickCompose()
+        assertThat(page.locator("#flight-distance-info")).containsText("great circle")
+        distance.clickCompose()
+        page.locator("#flight-potential-toggle").clickCompose()
         assertThat(upgrades.first()).containsText("KRK")
         assertThat(upgrades.first()).containsText("FRA")
         assertThat(upgrades.first()).containsText("Not recorded")
         assertThat(upgrades.first()).containsText("Transit only")
         assertThat(upgrades.first()).containsText("Visited by air")
+        page.locator("#flight-potential-toggle").clickCompose()
+        assertThat(upgrades).hasCount(0)
         val briefingHeading = page.locator("#flight-potential-heading")
         captureResponsiveEvidence("flight-potential-wide", "flight-potential-phone", briefingHeading, phoneBottomInset = 640.0)
         if (evidenceRequested("flight-potential-wide") || evidenceRequested("flight-potential-phone")) {
@@ -854,22 +970,24 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val edit = page.locator("#flight-actual-toggle")
         revealBelow(edit)
-        page.getByText("Enter actual flight details", Page.GetByTextOptions().setExact(true)).waitFor()
         edit.clickCompose()
-        revealBelow(page.locator("#flight-actual-departure-local"), frame = false)
-        page.fillCompose("Local departure (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T08:00:00")
-        revealBelow(page.locator("#flight-actual-departure-offset"), frame = false)
-        page.fillCompose("Actual departure UTC offset", "+02:00")
-        val arrival = page.locator("#flight-actual-arrival-local")
-        revealBelow(arrival, frame = false)
-        page.fillCompose("Local arrival (YYYY-MM-DDTHH:MM:SS)", "2020-05-01T10:10:00")
-        revealBelow(page.locator("#flight-actual-arrival-offset"), frame = false)
-        page.fillCompose("Actual arrival UTC offset", "+02:00")
+        assertThat(page.locator("#flight-actual-departure-local")).containsText("08:00")
+        assertThat(page.locator("#flight-actual-arrival-local")).containsText("09:40")
+        for (part in listOf("local", "hour-10", "tens-10", "minute-10")) {
+            val control = page.locator("#flight-actual-arrival-$part")
+            revealBelow(control, frame = false)
+            control.clickCompose()
+        }
+        assertThat(page.locator("#flight-actual-arrival-local")).containsText("10:10")
+        assertThat(page.locator("#flight-actual-destination")).hasCount(0)
+        page.locator("#flight-actual-diversion").clickCompose()
         revealBelow(page.locator("#flight-actual-registration"), frame = false)
         page.fillCompose("Aircraft registration (optional)", "D-AIZX", testTagOverride = "flight-actual-registration")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
-        page.fillCompose("Actual destination IATA, only if diverted", "CDG")
+        page.fillCompose("Destination", "CDG", testTagOverride = "flight-actual-destination")
+        page.locator("#flight-actual-destination-result-CDG").clickCompose()
+        assertThat(page.locator("#flight-actual-destination-selected")).containsText("CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)
         val correction = page.waitForResponse(
@@ -1729,6 +1847,29 @@ class FlightsWebE2ETest : WebE2ESupport() {
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         suggestion.clickComposeInMainList(browserBottomInset = 112.0)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
+
+        // A second independent airport selection exercises the same actionable label
+        // after changing focus. Do not retry the first click or replace it with a DOM action.
+        val destination = page.getByLabel("Destination airport")
+        val destinationSearch = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports") &&
+                it.url().substringAfter('?').split('&').contains("query=FRA") },
+            { page.fillCompose("Destination airport", "FRA", inMainList = true) },
+        )
+        assertTrue(destinationSearch.ok(), "Airport search must return a successful response for FRA")
+        val fra = JsonParser.parseString(destinationSearch.text()).asJsonArray.singleOrNull {
+            it.asJsonObject.get("iataCode")?.takeUnless { code -> code.isJsonNull }?.asString == "FRA"
+        }
+        assertEquals("Frankfurt Airport", requireNotNull(fra).asJsonObject.get("name").asString)
+        assertThat(destination).hasText("FRA")
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
+        val destinationSuggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("FRA · Frankfurt Airport"))
+        destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        destinationSuggestion.clickComposeInMainList(browserBottomInset = 112.0)
+        destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(destination).hasText("FRA · Frankfurt Airport")
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
         page.locator("#departure-date-field-step-year").waitFor()
