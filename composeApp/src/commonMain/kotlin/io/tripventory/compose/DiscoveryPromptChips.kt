@@ -252,6 +252,7 @@ internal fun ChipCardShell(
     onDismiss: () -> Unit,
     primaryLabel: String? = null,
     onPrimary: (() -> Unit)? = null,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     content: @Composable () -> Unit
 ) {
     // A dialog has its own layout root; never register its text with the page selection manager.
@@ -279,7 +280,7 @@ internal fun ChipCardShell(
                     Box(
                         Modifier.size(52.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center
-                    ) { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp)) }
+                    ) { Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(28.dp)) }
                     Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     content()
                     if (primaryLabel != null && onPrimary != null) {

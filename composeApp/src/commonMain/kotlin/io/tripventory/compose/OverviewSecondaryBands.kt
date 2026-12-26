@@ -247,7 +247,7 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
     val accent = set.set.overviewAccent()
     var selected by remember(set) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     ChipCardShell(set.set.highlightIcon(), strings.text(set.set.overviewTitleKey()),
-        "overview-airport-highlight", strings.text(UiTextDiscovery.CARD_CLOSE), onClose) {
+        "overview-airport-highlight", strings.text(UiTextDiscovery.CARD_CLOSE), onClose, iconTint = accent) {
         Column {
             set.visited.forEach { airport ->
                 Row(

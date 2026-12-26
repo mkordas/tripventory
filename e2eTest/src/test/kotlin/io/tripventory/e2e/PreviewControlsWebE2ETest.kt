@@ -129,6 +129,14 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
             captureEvidence("preview-airport-collections-phone", stable = true)
         }
+        val catalogueCount = "Airports in this catalogue category:"
+        assertEquals(0, airportSets.getByText(catalogueCount).count())
+        megaHubs.clickComposeInMainList(browserBottomInset = 104.0)
+        val details = page.locator("#overview-airport-highlight")
+        details.getByText("KRK").waitFor()
+        details.getByText(catalogueCount).waitFor()
+        details.locator("#discovery-card-close").clickCompose()
+        details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
     }
