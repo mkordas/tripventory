@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1071": {
+      "owner": "dot-D-1071-measured-viewport",
+      "expectedHead": "dd240e1959f997e83703aea83cc97f4a990ac3b9",
+      "baseHead": "27eab29f4524d3abb84b8a25a335a65a5f341d1b",
+      "leaseUntil": "2026-12-26T10:22:31.271Z"
+    }
+  }
 }
