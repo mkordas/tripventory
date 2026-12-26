@@ -663,7 +663,6 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -901,7 +900,35 @@ internal fun AppRouteHost(
                         else -> null
                     }
                     val albumRoute = route as? AppRoute.StampAlbum
-                    item {
+                    if (exploreSection == "country-memories") {
+                        item("country-memories-back") {
+                            TextButton(
+                                onClick = { navigate(AppRoute.Explore("countries")) },
+                                modifier = Modifier.testTag("country-memories-back")
+                            ) { Text("‹  " + strings.text(UiTextWorld.COUNTRY_LOG)) }
+                        }
+                        item("country-memories") {
+                            androidx.compose.runtime.key(accountNamespace) {
+                                io.tripventory.compose.imports.CountryHistoryImportCard(
+                                    cache = readCache,
+                                    outbox = offlineOutbox,
+                                    api = activeTravelDataApi,
+                                    flightApi = activeFlightApi,
+                                    onQueued = { send ->
+                                        controller.refreshPendingMutations()
+                                        if (send) controller.performOfflineSync()
+                                    },
+                                    queue = pendingMutations,
+                                    onCountryChanged = {
+                                        countryPrefsVersion++
+                                        overviewVisitRevision++
+                                        readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                        controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
+                                    }
+                                )
+                            }
+                        }
+                    } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
                             airportCatalogue = airportCatalogue,

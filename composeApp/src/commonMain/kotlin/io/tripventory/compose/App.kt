@@ -473,6 +473,20 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    // A disconnected session may stay open for hours. Retry its pending work with bounded backoff.
+    LaunchedEffect(controller) {
+        controller.pendingMutations.collect { queue ->
+            var delayMillis = 15_000L
+            while (queue.any { it.state == io.tripventory.shared.offline.MutationState.PENDING } &&
+                controller.pendingMutations.value == queue) {
+                kotlinx.coroutines.delay(delayMillis)
+                if (controller.pendingMutations.value != queue) break
+                val summary = cancellableRunCatching { controller.performOfflineSync() }.getOrNull()
+                if (summary?.remaining == 0) break
+                delayMillis = (delayMillis * 2).coerceAtMost(120_000L)
+            }
+        }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState

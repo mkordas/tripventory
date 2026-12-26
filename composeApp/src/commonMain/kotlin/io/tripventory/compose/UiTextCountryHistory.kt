@@ -2,10 +2,13 @@ package io.tripventory.compose
 
 /** TV-701 keys for reviewing remembered countries staged by TV-700. */
 object UiTextCountryHistory {
-    const val TAB = "import_hub.tab_countries"
+    const val TAB = "country_history.open"
     const val TITLE = "country_history.title"
     const val HINT = "country_history.hint"
     const val INPUT = "country_history.input"
+    const val EXAMPLE = "country_history.example"
+    const val PREVIEW = "country_history.preview"
+    const val QUEUED = "country_history.queued"
     const val STAGE = "country_history.stage"
     const val TOO_MANY = "country_history.too_many"
     const val STAGE_FAILED = "country_history.stage_failed"

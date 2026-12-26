@@ -18,6 +18,8 @@ val OFFLINE_MUTATION_TYPES: Set<String> = setOf(
     "VISIT_CREATE",
     "ROAD_TRIP_TRACK_APPEND",
     "COUNTRY_PREFERENCES_UPDATE",
+    "COUNTRY_MEMORY",
+    "COUNTRY_MANUAL_MARKING",
     "TRIP_HISTORICAL_UPSERT",
     "VISIT_UPDATE",
     "ACTIVITY_SOFT_DELETE",
@@ -69,7 +71,7 @@ fun streamOf(mutation: PendingMutation): MutationStream {
     val payload = runCatching { streamJson.parseToJsonElement(mutation.payloadJson).jsonObject }.getOrNull()
         ?: return MutationStream.TIMELINE
     return when (mutation.mutationType) {
-        "COUNTRY_PREFERENCES_UPDATE" -> MutationStream.PREFS
+        "COUNTRY_PREFERENCES_UPDATE", "COUNTRY_MANUAL_MARKING", "COUNTRY_MEMORY" -> MutationStream.PREFS
         AUTO_VISIT_CONSENT_MUTATION -> MutationStream.AUTO_VISIT
         "VISIT_CREATE" -> if (payload.text("visit", "source") == AUTOMATIC_VISIT_SOURCE) MutationStream.AUTO_VISIT else MutationStream.TIMELINE
         "ROAD_TRIP_TRACK_APPEND" -> payload.text("roadTripTrackAppend", "tripId")?.let(MutationStream::tripTrack) ?: MutationStream.TIMELINE

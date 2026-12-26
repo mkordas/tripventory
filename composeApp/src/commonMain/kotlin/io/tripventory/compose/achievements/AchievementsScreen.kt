@@ -314,7 +314,7 @@ private fun TrophyDisclosure(label: String, tag: String, expanded: Boolean, togg
 }
 
 /** Decorative globe and a departure arc, clipped to the edge of the score card. */
-private fun DrawScope.drawFlightGlobe(gold: Color, blue: Color) {
+internal fun DrawScope.drawFlightGlobe(gold: Color, blue: Color) {
     val wide = size.width > 920.dp.toPx()
     val r = (if (wide) 108.dp else 96.dp).toPx()
     val c = Offset(size.width - r * (if (wide) 0.68f else -0.22f), r * 0.92f)

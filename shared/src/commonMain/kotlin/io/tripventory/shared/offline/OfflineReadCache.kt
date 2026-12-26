@@ -137,6 +137,9 @@ class OfflineReadCache(
         const val KEY_FLIGHTS = "flights"
         const val KEY_DATE_ONLY_FLIGHTS = "flights_date_only"
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
+        const val KEY_COUNTRY_DRAFT = "country_memory_draft"
+        const val KEY_COUNTRY_DIRECTORY = "country_directory"
+        const val KEY_COUNTRY_HISTORY_PROPOSALS = "country_history_proposals"
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_UNESCO_SIGHTS = "unesco_sights"
         const val KEY_VISITS = "visits"
@@ -162,7 +165,8 @@ class OfflineReadCache(
 
         val ALL_KEYS = listOf(
             KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
+            KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_DRAFT, KEY_COUNTRY_DIRECTORY, KEY_COUNTRY_HISTORY_PROPOSALS,
+            KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
             KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,

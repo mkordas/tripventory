@@ -53,6 +53,8 @@ data class SyncMutationCommand(
     val collectionMember: SyncCollectionMemberPayload? = null,
     val wantMutation: SyncWantMutationPayload? = null,
     val autoVisitConsent: io.tripventory.visits.api.AutoVisitConsentEpochRequest? = null,
+    val countryMemory: io.tripventory.intelligence.application.CountryMemoryCommand? = null,
+    val manualMarking: Boolean? = null,
 )
 data class SyncTripUpsertPayload(
     /** null creates a trip, otherwise the historical trip is replaced. */
@@ -152,6 +154,7 @@ class SyncMutationService(
     private val autoVisits: AutoVisitCommitService,
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
+    private val memories: io.tripventory.intelligence.application.CountryMemorySync,
     private val collections: CollectionService,
     private val activityTrash: ActivityTrashService,
     private val explore: ExploreService,
@@ -172,6 +175,8 @@ class SyncMutationService(
                 "VISIT_CREATE",
                 "ROAD_TRIP_TRACK_APPEND",
                 "COUNTRY_PREFERENCES_UPDATE",
+                "COUNTRY_MEMORY",
+                "COUNTRY_MANUAL_MARKING",
                 "TRIP_HISTORICAL_UPSERT",
                 "VISIT_UPDATE",
                 "ACTIVITY_SOFT_DELETE",
@@ -263,6 +268,16 @@ class SyncMutationService(
                         it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
                 })
                 mapOf("accepted" to result.accepted, "alreadyStored" to result.alreadyStored, "lastSequenceNo" to result.lastSequenceNo) to null
+            }
+            "COUNTRY_MEMORY" -> {
+                val count = memories.apply(userId, requireNotNull(command.countryMemory))
+                mapOf("processed" to count) to null
+            }
+            "COUNTRY_MANUAL_MARKING" -> {
+                timelineLock.lock(userId)
+                val enabled = requireNotNull(command.manualMarking)
+                countries.setManualMarking(userId, enabled)
+                mapOf("allowManualCountryMarking" to enabled) to null
             }
             "COUNTRY_PREFERENCES_UPDATE" -> {
                 val prefs = command.countryPreferences ?: throw IllegalArgumentException("countryPreferences payload is required")
