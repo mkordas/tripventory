@@ -1,0 +1,16 @@
+{
+  "pr": 1047,
+  "head": "d4f78bcb9581bf41af1ad1f5c836d7cd572512d0",
+  "revision": "d4f78bcb9581bf41af1ad1f5c836d7cd572512d0",
+  "spec": "rarest-finds-wide-dark, rarest-finds-phone-dark",
+  "views": [
+    "rarest-finds-wide-dark",
+    "rarest-finds-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "rarest-finds-wide-dark": "desktop",
+    "rarest-finds-phone-dark": "mobile"
+  },
+  "key": "e14727fc82e0abd1"
+}
