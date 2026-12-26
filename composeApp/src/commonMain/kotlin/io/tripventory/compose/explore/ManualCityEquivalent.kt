@@ -18,6 +18,7 @@ internal suspend fun resolveManualCityEquivalent(
     api: TravelDataApi,
     entityId: String,
     entityType: String,
+    allowOfflineCity: Boolean = false,
 ): ManualCityEquivalent {
     if (entityType != "CITY") return ManualCityEquivalent.None
     return try {
@@ -32,10 +33,15 @@ internal suspend fun resolveManualCityEquivalent(
         ManualCityEquivalent.Mapped(equivalent.copy(attractionName = attraction.name), attraction)
     } catch (cancelled: CancellationException) {
         throw cancelled
-    } catch (_: Exception) {
-        ManualCityEquivalent.Unavailable
+    } catch (error: Exception) {
+        cityLookupFailure(error, allowOfflineCity)
     }
 }
+
+internal fun cityLookupFailure(error: Exception, allowOfflineCity: Boolean): ManualCityEquivalent =
+    if (allowOfflineCity && io.tripventory.compose.isRetryableForOffline(error) &&
+        error !is kotlinx.serialization.SerializationException && error !is UnsupportedOperationException
+    ) ManualCityEquivalent.None else ManualCityEquivalent.Unavailable
 
 internal fun ManualCityEquivalent.canConfirm(justTheTown: Boolean): Boolean =
     justTheTown || this is ManualCityEquivalent.None || this is ManualCityEquivalent.Mapped

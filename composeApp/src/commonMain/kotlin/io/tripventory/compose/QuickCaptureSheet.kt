@@ -56,7 +56,7 @@ internal object UiTextQuickCapture {
 }
 
 internal enum class QuickCaptureTarget(val route: AppRoute) {
-    FLIGHT(AppRoute.Flights), TRIP(AppRoute.RoadTrips), CHECK_IN(AppRoute.Explore()), IMPORT(AppRoute.FlightImport)
+    FLIGHT(AppRoute.Flights), TRIP(AppRoute.RoadTrips), CHECK_IN(AppRoute.Explore("visits")), IMPORT(AppRoute.FlightImport)
 }
 
 /** The existing editors retain ownership of all save and validation rules. */

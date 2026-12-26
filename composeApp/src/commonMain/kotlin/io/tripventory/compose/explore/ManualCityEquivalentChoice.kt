@@ -55,7 +55,7 @@ internal fun rememberManualCityEquivalentChoice(
     var attempt by remember(api, accountNamespace, entityId, entityType, language) { mutableIntStateOf(0) }
     LaunchedEffect(api, accountNamespace, entityId, entityType, language, attempt) {
         if (entityId != null && entityType == "CITY") {
-            resolution = resolveManualCityEquivalent(api, entityId, entityType)
+            resolution = resolveManualCityEquivalent(api, entityId, entityType, allowOfflineCity = true)
         }
     }
     val historicalOnlyTown = resolution is ManualCityEquivalent.Mapped && dates != null &&

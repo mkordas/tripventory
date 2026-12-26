@@ -58,6 +58,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.ManualVisitResult
+import io.tripventory.compose.allowsManualVisit
+import io.tripventory.compose.saveManualVisit
+import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.cancellableRunCatching
@@ -103,6 +107,7 @@ private fun entityTypeKey(type: String) = when (type) {
 @Composable
 internal fun EntityDetailPage(
     api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     entityId: String,
     onBack: () -> Unit,
@@ -453,7 +458,7 @@ internal fun EntityDetailPage(
                                                     }
                                                 }
                                                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-notice")) }
-                                                if (!sheetOpen) {
+                                                if (!sheetOpen && allowsManualVisit(card.entityType)) {
                                                     val store = exploreStore
                                                     if (store != null && card.lifecycleStatus == "ACTIVE" && (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())) {
                                                         EntityWantActions(
@@ -526,7 +531,7 @@ internal fun EntityDetailPage(
                                     ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
                                 var overviewConfirmed by remember(card.id, sheetOpen) { mutableStateOf(false) }
-                                if (sheetOpen && card.sightParts.isNotEmpty() && !overviewConfirmed) {
+                                if (sheetOpen && allowsManualVisit(card.entityType) && card.sightParts.isNotEmpty() && !overviewConfirmed) {
                                     LaunchedEffect(card.id) {
                                         androidx.compose.runtime.withFrameNanos { }
                                         checkInPosition.bringIntoView()
@@ -552,7 +557,7 @@ internal fun EntityDetailPage(
                                             Text(strings.text(UiTextEntity.CHECKIN_CANCEL))
                                         }
                                     }
-                                } else if (sheetOpen) {
+                                } else if (sheetOpen && allowsManualVisit(card.entityType)) {
                                     LaunchedEffect(openCheckIn) {
                                         if (openCheckIn || overviewConfirmed) {
                                             androidx.compose.runtime.withFrameNanos { }
@@ -571,8 +576,23 @@ internal fun EntityDetailPage(
                                                 val wasVisited = target.visited
                                                 val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(target.id)
                                                 try {
-                                                    val visit = api.createVisit(CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
-                                                        countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() }))
+                                                    val request = CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                        countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() })
+                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, create = api::createVisit)) {
+                                                        is ManualVisitResult.Saved -> result.visit
+                                                        is ManualVisitResult.Rejected -> throw result.error
+                                                        ManualVisitResult.StorageFailed -> {
+                                                            saveFailed = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)
+                                                            return@launch
+                                                        }
+                                                        ManualVisitResult.Queued -> {
+                                                            sheetOpen = false
+                                                            notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
+                                                            refreshOfflineQueue()
+                                                            exploreStore?.recompute()
+                                                            return@launch
+                                                        }
+                                                    }
                                                     enqueueInkInMoment(
                                                         controller = inkInMoment,
                                                         entityType = target.entityType,
@@ -595,8 +615,9 @@ internal fun EntityDetailPage(
                                                     throw cancelled
                                                 } catch (error: Exception) {
                                                     saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                                                } finally {
+                                                    saving = false
                                                 }
-                                                saving = false
                                             }
                                         }
                                     )
@@ -704,7 +725,7 @@ internal fun EntityDetailPage(
                 val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
                     (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
                 val exploreSnap = exploreStore?.snapshot?.collectAsState()?.value
-                val repeatVisitInSection = usesExploreActions &&
+                val repeatVisitInSection = allowsManualVisit(card.entityType) && usesExploreActions &&
                     exploreSnap?.serverRevision != null &&
                     !exploreSnap.editionMismatch &&
                     !sheetOpen &&
