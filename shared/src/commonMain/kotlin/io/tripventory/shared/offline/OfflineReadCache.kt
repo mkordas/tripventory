@@ -10,6 +10,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -83,29 +85,48 @@ class OfflineReadCache(
         try {
             val result = fetch()
             currentCoroutineContext().ensureActive()
-            if (regionalReads.value[namespace] !== request) return null
-            require(result.code == code)
-            if (result.state == "UNAVAILABLE" || result.edition == null) {
-                remove(KEY_REGIONAL_COLLECTION)
-            } else {
-                // Navigation links are live owner-only data. Only cache the last confirmed progress.
-                val snapshot = result.copy(members = result.members.map { it.copy(evidence = emptyList()) })
-                save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), snapshot)
+            return regionalPublication.withLock {
+                if (regionalReads.value[namespace] !== request) return@withLock null
+                require(result.code == code)
+                if (result.state == "UNAVAILABLE" || result.edition == null) {
+                    clearRegionalSnapshot()
+                } else {
+                    // Never persist owner-only navigation links.
+                    val snapshot = result.copy(members = result.members.map { it.copy(evidence = emptyList()) })
+                    save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), snapshot)
+                }
+                // A synchronous history write or account cleanup can invalidate this request
+                // even during manifest publication. Undo it before allowing another publisher.
+                if (regionalReads.value[namespace] !== request) {
+                    clearRegionalSnapshot()
+                    return@withLock null
+                }
+                result
             }
-            return result
         } finally {
             regionalReads.update { if (it[namespace] === request) it - namespace else it }
         }
     }
 
-    private fun invalidateRegionalCollection() {
+    fun invalidateRegionalCollection() {
         regionalReads.update { if (namespace in it) it - namespace else it }
-        if (store(KEY_REGIONAL_COLLECTION).storedLabel() != null) remove(KEY_REGIONAL_COLLECTION)
+        if (store(KEY_REGIONAL_COLLECTION).storedLabel() != null) clearRegionalSnapshot()
     }
 
-    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? =
-        load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer())
-            ?.takeIf { it.code == code && it.edition == edition }
+    private fun clearRegionalSnapshot() {
+        store(KEY_REGIONAL_COLLECTION).clear()
+        bestEffort { storage.remove(legacyStorageKey(KEY_REGIONAL_COLLECTION)) }
+    }
+
+    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? {
+        if (!regionalPublication.tryLock()) return null
+        return try {
+            load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer())
+                ?.takeIf { it.code == code && it.edition == edition }
+        } finally {
+            regionalPublication.unlock()
+        }
+    }
 
     /**
      * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
@@ -189,6 +210,7 @@ class OfflineReadCache(
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_ON_THIS_DAY = "on_this_day"
         // The same account can have multiple cache handles. Keep only active request identities.
+        private val regionalPublication = Mutex()
         private val regionalReads = MutableStateFlow<Map<String, Any>>(emptyMap())
         private const val KEY_REGIONAL_COLLECTION = "regional_collection"
         const val KEY_COLLECTIONS = "collections"

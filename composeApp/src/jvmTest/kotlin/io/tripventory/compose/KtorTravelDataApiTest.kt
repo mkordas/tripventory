@@ -438,6 +438,8 @@ class KtorTravelDataApiTest {
     @Test
     fun `regional reads partition summaries and invalidate late reads without storing private links`() = runBlocking {
         val client = testClient(MockEngine { request ->
+            if (request.method.value == "DELETE") return@MockEngine respond("", HttpStatusCode.NoContent)
+            if (request.url.encodedPath.contains("/visits")) return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
             assertEquals("/api/v1/collections/regional/quartet", request.url.encodedPath)
             assertEquals("pl", request.headers[HttpHeaders.AcceptLanguage])
             respond(
@@ -450,9 +452,13 @@ class KtorTravelDataApiTest {
         })
         try {
             val rows = mutableMapOf<String, String>()
+            var beforeManifest: (() -> Unit)? = null
             val storage = object : OfflineCacheStorage {
                 override fun getStringOrNull(key: String) = rows[key]
-                override fun putString(key: String, value: String) { rows[key] = value }
+                override fun putString(key: String, value: String) {
+                    if (key.endsWith(".manifest")) beforeManifest?.invoke()
+                    rows[key] = value
+                }
                 override fun remove(key: String) { rows.remove(key) }
             }
             val api = KtorTravelDataApi(client, "https://api.example.test", languageTag = "pl")
@@ -465,6 +471,15 @@ class KtorTravelDataApiTest {
             assertEquals(1, secondHandle.cachedRegionalCollection("quartet", "v1")?.collected)
             assertNull(other.cachedRegionalCollection("quartet", "v1"))
             assertNull(cache.cachedRegionalCollection("quartet", "v2"))
+            val writes = api.invalidateRegionalAfterWrites(cache)
+            writes.deleteVisit("test-visit")
+            assertFailsWith<ApiCallException> { writes.listVisitTimeline() }
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            beforeManifest = { secondHandle.clearAll() }
+            assertNull(cache.refreshRegionalCollection("quartet") { result })
+            beforeManifest = null
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            cache.refreshRegionalCollection("quartet") { result }
             assertNull(cache.refreshRegionalCollection("quartet") {
                 secondHandle.remove(OfflineReadCache.KEY_FLIGHTS)
                 result
