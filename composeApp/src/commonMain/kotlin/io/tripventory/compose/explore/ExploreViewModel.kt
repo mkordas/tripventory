@@ -4,11 +4,9 @@ import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.cancellableRunCatching
 import kotlinx.coroutines.withTimeoutOrNull
-import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.api.EditorialSightDto
-import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
 import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.ExploreCatalogue
@@ -414,26 +412,6 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     /** Updates visited countries and territory overlay rules for the `ATLAS` basemap. */
-    fun updateCountryProgress(progress: CountryProgressDto?) {
-        if (progress == null) return
-        val selection = CountryCategorySelection.fromProgress(progress)
-        val visited = progress.countries
-            .filter { it.visited && selection.isCounted(it) }
-            .mapNotNullTo(HashSet()) { it.mapKey.takeIf(String::isNotBlank) }
-        val options = AtlasTerritoryOptions(
-            includeUkConstituents = selection.includeUkConstituents,
-            isoExpandedGroups = selection.isoExpandedGroups,
-            includeDisputedOverlays = selection.includeDisputedOverlays,
-        )
-        _uiState.value = _uiState.value.copy(
-            visitedCountryKeys = visited,
-            countryNamesByIso3 = progress.countries.mapNotNull { country ->
-                country.isoAlpha3?.let { it.uppercase() to country.name }
-            }.toMap(),
-            territoryOptions = options,
-        )
-    }
-
     /**
      * Initializes the viewport when the map measures for the first time or resizes while
      * still at overview zoom, preserving any user pan/zoom across detail navigation.

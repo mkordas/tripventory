@@ -700,6 +700,48 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `reconnect flights survive navigation away while sync is held`() = runTest {
+        val syncGate = CompletableDeferred<Unit>()
+        val syncStarted = CompletableDeferred<Unit>()
+        val s = setup(transport = MutationTransport {
+            syncStarted.complete(Unit)
+            syncGate.await()
+            MutationSendResult.Conflict("synthetic held sync")
+        })
+        s.controller.start(offline = false)
+        advanceUntilIdle()
+        assertEquals(listOf("myFlights"), s.api.calls)
+        s.outbox.enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 1L)
+        val flightGate = CompletableDeferred<Unit>()
+        s.api.flightsGate = flightGate
+        s.api.flights = listOf(flight("fresh-after-reconnect"))
+        s.controller.markDisconnected()
+
+        // This mirrors the route effect: navigation may cancel it while sync and GET are held.
+        val formerRoute = launch {
+            s.controller.resumeWhenOnline()
+            s.controller.loadForDestination(AppDestination.FLIGHTS)
+        }
+        runCurrent()
+        assertTrue(syncStarted.isCompleted)
+        assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
+        formerRoute.cancel()
+        formerRoute.join()
+
+        // Navigation cancels only the waiting effect. The account-owned history request survives.
+        val nextRoute = launch { s.controller.loadForDestination(AppDestination.EXPLORE) }
+        syncGate.complete(Unit)
+        flightGate.complete(Unit)
+        advanceUntilIdle()
+        nextRoute.join()
+        assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
+        assertEquals(listOf("fresh-after-reconnect"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        s.controller.resumeWhenOnline()
+        assertEquals(listOf("myFlights", "myFlights"), s.api.calls)
+    }
+
+    @Test
     fun `online to offline to online refreshes flights and pending sync once`() = runTest {
         val sent = mutableListOf<String>()
         val s = setup(transport = MutationTransport {

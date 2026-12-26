@@ -60,7 +60,6 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
 import io.tripventory.compose.explore.lens.AroundMeResults
 import io.tripventory.compose.explore.lens.AroundMeSession
@@ -80,6 +79,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -112,13 +112,23 @@ internal fun ExploreMapScreen(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val uiState by viewModel.uiState.collectAsState()
+    val rawUiState by viewModel.uiState.collectAsState()
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    val countryFrame = io.tripventory.compose.privateHistoryFrame(readCache, exploreCountryProjectionKeys)
+    var countryProjection by remember(viewModel, readCache, accountNamespace) {
+        mutableStateOf<io.tripventory.compose.PrivateHistoryProjection<CountryProgressDto>?>(null)
+    }
+    val visibleCountryProgress = if (countryFrame.denied) null
+        else countryProjection?.visible(readCache, exploreCountryProjectionKeys)
+    val uiState = remember(rawUiState, visibleCountryProgress) { rawUiState.withCountryProjection(visibleCountryProgress) }
     val editorial by viewModel.editorial.collectAsState()
     // The basic catalogue is useful immediately, but the count is final only after the
     // validated edition, editorial additions and personal progress have all arrived.
     val countSourcesReady = uiState.catalogueFresh && editorial.loaded && !editorial.loading &&
         !editorial.failed && uiState.stateKnown && !uiState.statusFilterPending && !uiState.stateSnapshot.editionMismatch
-    LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
+    LaunchedEffect(active, api, disconnected) {
+        if (active && !disconnected) viewModel.loadEditorialSights(api)
+    }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
@@ -155,7 +165,6 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
@@ -168,15 +177,25 @@ internal fun ExploreMapScreen(
         if (active && !disconnected && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
+    // Other account surfaces can revalidate this scope. Rehydrate only the stamped local copy
+    // on a revocation/grant transition; do not start a new network read or retry a denial here.
+    LaunchedEffect(readCache, viewModel, accountNamespace, active, countryPrefsVersion, strings.language.code,
+        countryFrame.key, countryFrame.denied) {
+        if (!active) return@LaunchedEffect
+        if (countryFrame.denied || readCache.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS)) {
+            countryProjection = null
+        } else if (countryProjection?.visible(readCache, exploreCountryProjectionKeys) == null) {
+            cachedExploreCountryProjection(readCache)?.let { countryProjection = it }
+        }
+    }
+
     LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected) {
         if (!active) return@LaunchedEffect
-        val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        viewModel.updateCountryProgress(cachedCountries)
-        if (disconnected) return@LaunchedEffect
-        cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
-            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
-            viewModel.updateCountryProgress(progress)
-        }
+        if (disconnected || io.tripinventory.compose.OfflineMode.disconnected.value) return@LaunchedEffect
+        val fresh = refreshExploreCountryProjection(readCache) { api.countriesProgress() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (fresh?.visible(readCache, exploreCountryProjectionKeys) != null) countryProjection = fresh
+        else if (countryProjection?.visible(readCache, exploreCountryProjectionKeys) == null) countryProjection = null
     }
 
     val openEntity: (String) -> Unit = { id ->

@@ -226,13 +226,15 @@ internal class AppSessionController(
         if (!controllerClosed) startupRemotePending = true
     }
 
-    suspend fun resumeWhenOnline(skipFlights: Boolean = false) = coroutineScope {
-        if (controllerClosed || !startupRemotePending) return@coroutineScope
+    /** A reconnect belongs to the account session, not the route effect that first noticed it. */
+    suspend fun resumeWhenOnline() {
+        if (controllerClosed || !startupRemotePending) return
         val session = recapSessionGeneration
         startupRemotePending = false
-        if (!skipFlights) launch { if (sessionActive(session)) loadMyFlights() }
+        val history = launchForSession(cancelOnClose = true) { if (sessionActive(session)) loadMyFlights() }
         val sync = launchForSession(cancelOnClose = true) { if (sessionActive(session)) performOfflineSync() }
         sync.join()
+        history.join()
     }
 
     /** Loads what opening [destination] needs, side by side. */

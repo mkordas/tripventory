@@ -687,7 +687,7 @@ fun App(
         if (disconnected) {
             controller.markDisconnected()
         } else {
-            controller.resumeWhenOnline(skipFlights = AppLoad.FLIGHTS in loadsOnOpen(selectedDestination))
+            controller.resumeWhenOnline()
             controller.loadForDestination(selectedDestination)
         }
     }
