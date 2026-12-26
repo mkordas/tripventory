@@ -172,7 +172,9 @@ class GetPlaceDetailsTool(
                     "significance" to it.score.significance,
                     "atmosphere" to it.score.atmosphere,
                     "experience" to it.score.experience,
-                    "rationale" to it.score.rationale,
+                    "rationale" to it.score.explanationFor(locale)?.forSurface(
+                        supportsAttribution = false, authoredSourceText = it.score.publicExplanations["en"]?.text,
+                    )?.text,
                     "reviewedOn" to it.reviewedOn
                 )
             },

@@ -178,7 +178,7 @@ def run(mode, unit, cap, db, limit=0, project="", provider=translate):
                 raise Error("Incomplete or unsafe Google response")
             with db:
                 db.executemany("INSERT OR IGNORE INTO translations VALUES (?,?)",
-                               [(item[0], value) for item, value in zip(group, results, strict=True)])
+                               [(item[0], value) for item, value in zip(group, results)])
         return
     if missing or review:
         raise Error("Resolve editorial rows with --apply and fetch missing translations first")

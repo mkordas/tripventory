@@ -19,6 +19,8 @@ class CatalogueI18nFixtureTest(unittest.TestCase):
         self.unit.mkdir()
         self.registry = Path(self.temp.name) / "catalogues.tsv"
         self.registry.write_text(f"root\tfield_cap\tlayout\n{self.unit}\t140\tflat\n", encoding="utf-8")
+        for name in ("ROOT", "REGISTRY", "GLOSSARY"):
+            self.addCleanup(setattr, catalogue_i18n, name, getattr(catalogue_i18n, name))
         self._patch_paths()
 
     def tearDown(self):

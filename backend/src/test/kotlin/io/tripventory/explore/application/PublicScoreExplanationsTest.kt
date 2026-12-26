@@ -42,7 +42,10 @@ class PublicScoreExplanationsTest {
             .digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
         val key = "explanation.airport.TEST"
         val policy = CatalogueTranslationPolicy("test", listOf("en"), listOf("explanation."), true)
-        val state = TranslationStateRow(key, "pl", hash("Public"), TranslationMethod.GOOGLE, "2026-12-26", hash("Opis"))
+        val state = TranslationStateRow(
+            key, "pl", hash("Public"), TranslationMethod.GOOGLE, "2026-12-26", hash("Opis"),
+            cacheId = "e6143a7b8e352b7eed36799ed7906cc4b359346ace91ce6e0e22de1eb123c24f",
+        )
         fun resolve(row: TranslationStateRow?, polish: String? = null, source: String = "Public") =
             PublicScoreExplanations.resolve(key, source, polish, CatalogueTranslationPack(
                 mapOf("en" to mapOf(key to "Public"), "pl" to mapOf(key to "Opis")),
@@ -52,7 +55,10 @@ class PublicScoreExplanationsTest {
         assertEquals(setOf("en"), resolve(null).keys)
         assertEquals(setOf("en"), resolve(state.copy(sourceSha256 = hash("Earlier"))).keys)
         assertEquals(setOf("en"), resolve(state.copy(targetSha256 = hash("Edited"))).keys)
-        assertTrue(resolve(state).getValue("pl").isGoogleTranslated)
+        assertEquals(setOf("en"), resolve(state.copy(cacheId = hash("old context"))).keys)
+        val automatic = resolve(state).getValue("pl")
+        assertTrue(automatic.isGoogleTranslated)
+        assertEquals("Public", automatic.forSurface(false, "Public").text)
         assertEquals("Redakcja", resolve(state, "Redakcja").getValue("pl").text)
         assertEquals(TranslationMethod.HUMAN, resolve(state.copy(method = TranslationMethod.HUMAN), "Redakcja").getValue("pl").method)
     }

@@ -54,8 +54,14 @@ internal object PublicScoreExplanations {
             val row = state ?: continue
             val text = pack.lookup(key, locale) ?: continue
             if (text.isFallbackFor(locale)) continue
-            if (text.isGoogleTranslated && (row.sourceSha256 != digest(source) ||
-                    row.targetSha256 != digest(text.text) || pack.locales["en"]?.get(key) != source)) continue
+            if (text.isGoogleTranslated) {
+                val context = pack.policy?.context ?: continue
+                if (row.sourceSha256 != digest(source) || row.targetSha256 != digest(text.text) ||
+                    pack.locales["en"]?.get(key) != source) continue
+                // Match catalogue_i18n.cache_id including the publisher's JSON separators.
+                val identity = """["google-v3-general-nmt-en-plain-v1", "$context", "$locale", "${row.sourceSha256}"]"""
+                if (row.cacheId != digest(identity)) continue
+            }
             put(locale, text)
         }
     }
