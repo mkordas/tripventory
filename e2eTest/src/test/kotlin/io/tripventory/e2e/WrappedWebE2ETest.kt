@@ -770,7 +770,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         onInk: () -> Unit,
         onAtlas: () -> Unit,
     ) {
-        val inset = if (phone) 112.0 else 10.0
+        // The last action can reach the list end. Measure the actual navigation bar,
+        // as in the Cards flow, so a fully exposed button remains reachable.
+        val inset = if (phone) {
+            val navTop = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+            requireNotNull(page.viewportSize()).height - navTop
+        } else 10.0
         fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset)
         tap("motion-settings-toggle")
         // The desktop test has just exercised reduced motion in the personal film.
@@ -811,6 +816,13 @@ class WrappedWebE2ETest : WebE2ESupport() {
         onAtlas()
         tap("motion-reduced")
         assertThat(preview).hasAccessibleName(Pattern.compile("Atlas through the years .*All visits.*Algeria"))
+        if (phone) {
+            val close = page.locator("#motion-mini-close")
+            close.scrollComposeInMainList(browserBottomInset = inset)
+            val bounds = requireNotNull(close.boundingBox())
+            val nav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
+            assertTrue(bounds.y >= 0 && bounds.y + bounds.height <= nav.y, "Back to my video must clear navigation")
+        }
         tap("motion-mini-close")
         assertThat(page.locator("#motion-counter")).hasText("0:00 / 0:15")
     }
