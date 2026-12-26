@@ -1,7 +1,7 @@
 {
   "pr": 1056,
-  "head": "3e7392f135d5d5ad62a13325fb12d435a0bedcb1",
-  "revision": "3e7392f135d5d5ad62a13325fb12d435a0bedcb1",
+  "head": "611db83f7e2690a1ee6bda5a7f434ce25af98294",
+  "revision": "611db83f7e2690a1ee6bda5a7f434ce25af98294",
   "spec": "next-trip-chip-wide, next-trip-chip-phone, next-trip-results-wide, next-trip-results-phone, next-trip-flight-wide, next-trip-flight-phone, next-trip-stops-wide, next-trip-stops-phone, next-trip-track-phone",
   "views": [
     "next-trip-chip-wide",
@@ -26,5 +26,5 @@
     "next-trip-stops-phone": "mobile",
     "next-trip-track-phone": "mobile"
   },
-  "key": "e282533d7b02dace"
+  "key": "e8c8c923e272fcc4"
 }
