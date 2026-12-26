@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
@@ -48,10 +49,13 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
 import kotlinx.serialization.builtins.ListSerializer
 
+private val emblemSize = 72.dp
+
 @Composable
 internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // The asynchronous history snapshot must not push the atlas down during zoom.
+        modifier = Modifier.fillMaxWidth().heightIn(min = emblemSize),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -155,7 +159,7 @@ internal fun OverviewWorldmark(
             )
         }
         Box(
-            Modifier.size(72.dp)
+            Modifier.size(emblemSize)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), CircleShape),
