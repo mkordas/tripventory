@@ -1292,17 +1292,33 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertFlightToolbarAligned()
         captureEvidence("flight-list-wide")
 
+        val search = page.locator("#flight-filter-search")
+        val filters = page.locator("#flight-filter-toggle")
         page.setViewportSize(390, 844)
         val list = page.locator("#main-scroll-list")
-        // No scrolling or shrinking the cards in the test. The complete bounds must
-        // fit inside the actual Compose viewport, which excludes navigation and docks.
+        // Wait for the Compose canvas and semantics boxes to finish resizing to phone width
+        // (resizing the browser does not synchronously remeasure the canvas or swap rail -> bottom bar),
+        // then confirm the complete card bounds fit inside the Compose viewport.
+        var previous: List<Double>? = null
+        var stableFrames = 0
         page.waitForCondition {
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
             if (first.count() != 1 || second.count() != 1) return@waitForCondition false
             val viewport = list.boundingBox() ?: return@waitForCondition false
             val a = first.boundingBox() ?: return@waitForCondition false
             val b = second.boundingBox() ?: return@waitForCondition false
-            a.y >= viewport.y && b.y >= a.y + a.height &&
-                b.y + b.height <= viewport.y + viewport.height + 1
+            val sb = search.boundingBox() ?: return@waitForCondition false
+            val fb = filters.boundingBox() ?: return@waitForCondition false
+            val fitsPhone = viewport.width <= 391.0 &&
+                sb.x + sb.width <= viewport.x + viewport.width + 1.0 &&
+                fb.x + fb.width <= viewport.x + viewport.width + 1.0 &&
+                a.y >= viewport.y && b.y >= a.y + a.height &&
+                b.y + b.height <= viewport.y + viewport.height + 1.0
+            val snapshot = listOf(viewport.x, viewport.y, viewport.width, viewport.height, sb.y, sb.height, fb.y, fb.height, a.y, b.y)
+            val settled = previous?.zip(snapshot)?.all { (old, cur) -> kotlin.math.abs(old - cur) < 1.0 } == true
+            previous = snapshot
+            stableFrames = if (fitsPhone && settled) stableFrames + 1 else 0
+            stableFrames >= 2
         }
         assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
         assertEquals(0, page.locator("#origin-airport-field").count())
