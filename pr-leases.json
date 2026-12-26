@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1058": {
+      "owner": "dot-pr1058-redfix-20261226T2136Z",
+      "expectedHead": "53617f7af46b3762123c60e277bc9a14526acb9f",
+      "baseHead": "6a34bdfa8775e74ccb1b3e6cbdbf248a77f2666e",
+      "leaseUntil": "2026-12-26T21:46:00Z"
+    }
+  }
 }
