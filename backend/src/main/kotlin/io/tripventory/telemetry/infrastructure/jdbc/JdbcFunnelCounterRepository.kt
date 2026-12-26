@@ -7,14 +7,15 @@ import io.tripventory.telemetry.domain.FunnelMaintenanceStatus
 import io.tripventory.telemetry.domain.SealedWeekStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
-import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
 import org.springframework.transaction.annotation.Transactional
 import java.sql.Date
 import java.sql.Timestamp
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /**
@@ -26,7 +27,11 @@ import java.time.temporal.TemporalAdjusters
 @Repository
 class JdbcFunnelCounterRepository(
     private val jdbc: JdbcTemplate,
+    transactionManager: PlatformTransactionManager,
 ) : FunnelCounterRepository {
+    private val maintenanceTransaction = TransactionTemplate(transactionManager).apply {
+        propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+    }
 
     @Transactional
     override fun incrementDaily(
@@ -34,7 +39,11 @@ class JdbcFunnelCounterRepository(
         receiptUtcDate: LocalDate,
         minAllowedDay: LocalDate,
     ): FunnelIncrementResult {
-        if (receiptUtcDate.isBefore(minAllowedDay) || !maintenanceAllowsAccess()) {
+        if (receiptUtcDate.isBefore(minAllowedDay)) {
+            return FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED
+        }
+        val retainedFrom = maintenanceAccessStatus()?.lastPurgedBeforeDay
+        if (retainedFrom == null || receiptUtcDate.isBefore(retainedFrom)) {
             return FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED
         }
         val weekMonday = receiptUtcDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -64,27 +73,60 @@ class JdbcFunnelCounterRepository(
         return if (updated > 0) FunnelIncrementResult.INCREMENTED else FunnelIncrementResult.DROPPED_OVERFLOW
     }
 
-    @Transactional
     override fun runDailyMaintenance(
         nowUtc: Instant,
         todayUtc: LocalDate,
         dailyRetentionDays: Int,
         weeklyRetentionMonths: Long,
     ): FunnelMaintenanceStatus {
-        // Single logical daily maintenance job across instances.
+        val attempt = beginMaintenanceAttempt(nowUtc)
+        return completeMaintenanceAttempt(attempt, nowUtc, todayUtc, dailyRetentionDays, weeklyRetentionMonths)
+    }
+
+    /**
+     * Commit a pessimistic FAILED marker before any work that may roll back. The timestamp is
+     * an exact database-generated attempt version: even simultaneous fixed clocks get distinct
+     * versions. The last successful purge and its retained boundaries are preserved.
+     */
+    internal fun beginMaintenanceAttempt(nowUtc: Instant): Instant = checkNotNull(maintenanceTransaction.execute {
         jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
+        jdbc.queryForObject(
+            """
+            INSERT INTO funnel_maintenance_state (job_name, last_attempted_run_at, last_status)
+            VALUES (?, ?, 'FAILED')
+            ON CONFLICT (job_name) DO UPDATE SET
+                last_attempted_run_at = GREATEST(
+                    EXCLUDED.last_attempted_run_at,
+                    funnel_maintenance_state.last_attempted_run_at + INTERVAL '1 microsecond'
+                ),
+                last_status = 'FAILED'
+            RETURNING last_attempted_run_at
+            """.trimIndent(),
+            { rs, _ -> rs.getTimestamp("last_attempted_run_at").toInstant() },
+            JOB_NAME,
+            Timestamp.from(nowUtc),
+        )
+    })
 
-        val minKeptDay = todayUtc.minusDays((dailyRetentionDays - 1).toLong())
-        // Another instance may have finished between beginMaintenance and lock acquisition.
-        // Reuse a covering purge, never start work that could roll back to an OK checkpoint.
-        val checkpoint = checkNotNull(loadMaintenanceStatus())
-        if (checkpoint.lastStatus == "OK" && checkpoint.lastPurgedBeforeDay == minKeptDay) {
-            return checkpoint
+    internal fun completeMaintenanceAttempt(
+        attempt: Instant,
+        nowUtc: Instant,
+        todayUtc: LocalDate,
+        dailyRetentionDays: Int,
+        weeklyRetentionMonths: Long,
+    ): FunnelMaintenanceStatus = checkNotNull(maintenanceTransaction.execute {
+        // A superseded or interrupted attempt cannot reopen access or advance stale boundaries.
+        jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
+        val current = checkNotNull(loadMaintenanceStatus())
+        check(current.lastStatus == "FAILED" && current.lastAttemptedRunAt == attempt) {
+            "Retention maintenance attempt superseded"
         }
-        check(checkpoint.lastStatus == "FAILED")
-        // A delayed worker from yesterday must not consume today's barrier with an older cutoff.
-        check(checkpoint.lastAttemptedRunAt?.atZone(ZoneOffset.UTC)?.toLocalDate() == todayUtc)
+        check(current.lastSuccessfulRunAt?.isAfter(nowUtc) != true) {
+            "Retention maintenance clock predates the last successful purge"
+        }
 
+        val requestedMinDay = todayUtc.minusDays((dailyRetentionDays - 1).toLong())
+        val minKeptDay = maxOf(requestedMinDay, current.lastPurgedBeforeDay ?: requestedMinDay)
         val currentWeekMonday = todayUtc.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val previousWeekMonday = currentWeekMonday.minusWeeks(1)
 
@@ -165,11 +207,12 @@ class JdbcFunnelCounterRepository(
         // Subtracting months gives only a candidate. Several month-end dates can expire on the same day.
         val candidate = todayUtc.minusMonths(weeklyRetentionMonths)
             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        val minKeptWeekStart = if (isWeekExpired(candidate.plusWeeks(1), todayUtc, weeklyRetentionMonths)) {
+        val requestedMinWeek = if (isWeekExpired(candidate.plusWeeks(1), todayUtc, weeklyRetentionMonths)) {
             candidate.plusWeeks(1)
         } else {
             candidate
         }
+        val minKeptWeekStart = maxOf(requestedMinWeek, current.lastPurgedBeforeWeek ?: requestedMinWeek)
         jdbc.update(
             "DELETE FROM funnel_counter WHERE period_type = 'WEEK' AND period_start < ?",
             Date.valueOf(minKeptWeekStart),
@@ -192,40 +235,24 @@ class JdbcFunnelCounterRepository(
             """.trimIndent(),
             JOB_NAME,
             Timestamp.from(nowUtc),
-            Timestamp.from(nowUtc),
+            Timestamp.from(attempt),
             Date.valueOf(minKeptDay),
             Date.valueOf(minKeptWeekStart),
         )
 
-        return FunnelMaintenanceStatus(
+        FunnelMaintenanceStatus(
             lastSuccessfulRunAt = nowUtc,
-            lastAttemptedRunAt = nowUtc,
+            lastAttemptedRunAt = attempt,
             lastStatus = "OK",
             lastPurgedBeforeDay = minKeptDay,
             lastPurgedBeforeWeek = minKeptWeekStart,
         )
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    override fun beginMaintenance(nowUtc: Instant) {
-        jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
-        jdbc.update(
-            """
-            INSERT INTO funnel_maintenance_state (job_name, last_attempted_run_at, last_status)
-            VALUES (?, ?, 'FAILED')
-            ON CONFLICT (job_name) DO UPDATE SET
-                last_attempted_run_at = EXCLUDED.last_attempted_run_at,
-                last_status = 'FAILED'
-            """.trimIndent(),
-            JOB_NAME,
-            Timestamp.from(nowUtc),
-        )
-    }
+    })
 
     // Recheck under the maintenance lock in case the service's SLA check preceded a failed job.
-    private fun maintenanceAllowsAccess(): Boolean {
+    private fun maintenanceAccessStatus(): FunnelMaintenanceStatus? {
         jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
-        return loadMaintenanceStatus()?.lastStatus == "OK"
+        return loadMaintenanceStatus()?.takeIf { it.lastStatus == "OK" }
     }
 
     @Transactional
@@ -255,7 +282,10 @@ class JdbcFunnelCounterRepository(
         if (isWeekExpired(weekEndExclusive, todayUtc, weeklyRetentionMonths)) {
             return null
         }
-        if (!maintenanceAllowsAccess()) return null
+        val retainedFrom = maintenanceAccessStatus()?.lastPurgedBeforeWeek
+        if (retainedFrom == null || weekStart.isBefore(retainedFrom)) return null
+        // Match disclosure's exclusive week lock: reads linearize before or after withholding.
+        jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, weekLockKey(weekStart))
         val status = loadSealedWeekStatus(weekStart)
         if (status != SealedWeekStatus.FINALIZED) {
             return null
