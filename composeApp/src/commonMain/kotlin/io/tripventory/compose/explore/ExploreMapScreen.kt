@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -108,6 +108,7 @@ internal fun ExploreMapScreen(
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
+    onVisitsChanged: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -167,7 +168,8 @@ internal fun ExploreMapScreen(
         if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active) {
+    var visitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, visitRevision) {
         if (!active) return@LaunchedEffect
         val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
         viewModel.updateCountryProgress(cachedCountries)
@@ -183,7 +185,19 @@ internal fun ExploreMapScreen(
         onOpenEntity(id)
     }
     val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
-    actionSession.onBeen = onCheckIn
+    val refreshVisits: () -> Unit = {
+        visitRevision++
+        onVisitsChanged()
+    }
+    actionSession.onBeen = { id ->
+        actionSession.launch {
+            actionSession.quickVisit(id) {
+                if (!viewModel.uiState.value.timeMachineActive) {
+                    markFirstExploreVisit(api, id, onCheckIn) { refreshVisits() }
+                }
+            }
+        }
+    }
     actionSession.afterChange = refreshOfflineQueue
     LaunchedEffect(uiState.timeMachineActive) {
         if (uiState.timeMachineActive) actionSession.stopSelecting()
@@ -389,15 +403,15 @@ internal fun ExploreMapScreen(
         timeMachineActive = uiState.timeMachineActive,
     )
 
-    val lensActions: @Composable (Boolean) -> Unit = { compact ->
+    val lensActions: @Composable () -> Unit = {
         AroundMeLensChip(
             selected = aroundMeSession != null,
-            compact = compact,
+            compact = true,
             onToggle = { toggleAroundMeLens() },
         )
         ExploreTimeMachineToggle(
             active = uiState.timeMachineActive,
-            compact = compact,
+            compact = true,
             onToggle = {
                 focusManager.clearFocus(force = true)
                 viewModel.setTimeMachineActive(!uiState.timeMachineActive)
@@ -406,7 +420,7 @@ internal fun ExploreMapScreen(
         SurpriseMe(
             candidateIds = surpriseCandidates,
             seed = surpriseSeed,
-            compact = compact,
+            compact = true,
             onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
         )
     }
@@ -429,7 +443,7 @@ internal fun ExploreMapScreen(
             onExpandedChange = { sortMenuExpanded = it },
             hasPublishedScores = hasPublishedScores,
         )
-        FilterChip(
+        ExploreChip(
             selected = uiState.mapHidden,
             onClick = {
                 focusManager.clearFocus(force = true)
@@ -442,7 +456,7 @@ internal fun ExploreMapScreen(
             },
             modifier = Modifier.heightIn(min = 48.dp).testTag("explore-toggle-map"),
         )
-        FilterChip(
+        ExploreChip(
             selected = uiState.query.filter.unescoKinds.isNotEmpty(),
             onClick = { viewModel.toggleUnescoBarVisible() },
             label = {
@@ -465,7 +479,7 @@ internal fun ExploreMapScreen(
             airportLayerVisible = uiState.airportLayerVisible,
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
-        FilterChip(
+        ExploreChip(
             selected = uiState.dreamMapActive,
             onClick = toggleDreamMap,
             label = { Text(dreamMapLabel) },
@@ -494,8 +508,7 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
-        if (!compact) lensActions(false)
+    val toolbarChips: @Composable () -> Unit = {
         ExploreFilterToggle(
             activeCount = activeFilterCount,
             expanded = filterBarVisible,
@@ -512,7 +525,7 @@ internal fun ExploreMapScreen(
     androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val window = flightWindow
         if (window != null && active) {
@@ -522,9 +535,8 @@ internal fun ExploreMapScreen(
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
             }, openEntity, { flightWindow = null })
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
-            val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
+            val wideToolbar = if (onOpenCandidatePreview == null) 1560.dp else 1800.dp
             val phoneChrome = maxWidth < 840.dp
             // A narrow toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
@@ -561,11 +573,12 @@ internal fun ExploreMapScreen(
             } else if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     movableSearchField(Modifier.weight(1f), false, false)
-                    toolbarChips(false)
+                    lensActions()
+                    toolbarChips()
                 }
             } else {
                 Column(
@@ -578,14 +591,14 @@ internal fun ExploreMapScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         movableSearchField(Modifier.weight(1f), true, shortSearchHint)
-                        lensActions(true)
+                        lensActions()
                     }
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        toolbarChips(true)
+                        toolbarChips()
                     }
                 }
             }
@@ -734,17 +747,21 @@ internal fun ExploreMapScreen(
         CompositionLocalProvider(LocalExploreActions provides actionSession.takeUnless { uiState.timeMachineActive }) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val wide = maxWidth >= 840.dp
+            val windowHeight = with(LocalDensity.current) {
+                androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp()
+            }
+            val paneHeight = if (constraints.hasBoundedHeight) maxHeight else (windowHeight - 200.dp).coerceIn(540.dp, 1140.dp)
             if (wide) {
                 if (uiState.mapHidden) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-                        modifier = Modifier.fillMaxWidth().height(560.dp).testTag("explore-full-list-mode"),
+                        modifier = Modifier.fillMaxWidth().height(paneHeight).testTag("explore-full-list-mode"),
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             ExploreCounterLine(
                                 countSourcesReady = countSourcesReady,
@@ -784,11 +801,17 @@ internal fun ExploreMapScreen(
                         }
                     }
                 } else {
+                    val paired = maxWidth >= 1040.dp && fontScale <= 1.15f &&
+                        uiState.query.filter.queryText.isNullOrBlank() && !uiState.showUnmapped &&
+                        !uiState.huntLensActive && !uiState.dreamMapActive && aroundMeSession == null
+                    val listWidth = if (paired) (maxWidth * .51f).coerceIn(560.dp, 740.dp)
+                        else (maxWidth * .38f).coerceIn(320.dp, 460.dp)
+                    val mapWidth = maxWidth - listWidth - 12.dp
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(560.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxWidth().height(paneHeight),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Box(modifier = Modifier.weight(1.35f).fillMaxHeight()) {
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             ExploreInteractiveMapPane(
                                 viewModel = viewModel,
                                 uiState = uiState,
@@ -800,20 +823,26 @@ internal fun ExploreMapScreen(
                                 dockPreview = (uiState.selectedPlaceId?.let { id ->
                                     uiState.catalogue?.index?.findById(id)?.componentCount
                                 } ?: 0) > 1,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxWidth().weight(1f),
                             )
+                            if (paired && paneHeight >= 610.dp && paneHeight > mapWidth * .85f &&
+                                !uiState.timeMachineActive && window == null
+                            ) {
+                                ExploreCategoryShortcuts(uiState, viewModel::toggleCategory)
+                            }
                         }
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            modifier = Modifier.width(listWidth).fillMaxHeight(),
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxSize().padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 ExploreCounterLine(
+                                    compactBulkSelect = true,
                                     countSourcesReady = countSourcesReady,
                                     nearbyScope = aroundMeSession != null,
                                     counts = when {
@@ -844,6 +873,7 @@ internal fun ExploreMapScreen(
                                     )
                                 } else {
                                     ExploreSynchronizedList(
+                                        paired = paired,
                                         uiState = uiState,
                                         viewModel = viewModel,
                                         onOpenEntity = openEntity,
@@ -858,6 +888,11 @@ internal fun ExploreMapScreen(
                 }
             } else {
                 PhoneExploreSheetLayout(
+                    phoneRows = maxWidth >= 312.dp && fontScale <= 1.15f &&
+                        uiState.query.filter.queryText.isNullOrBlank() && !uiState.mapHidden &&
+                        !uiState.showUnmapped && !uiState.huntLensActive && !uiState.dreamMapActive &&
+                        aroundMeSession == null,
+                    windowHeightDp = windowHeight.value,
                     viewModel = viewModel,
                     uiState = uiState,
                     countSourcesReady = countSourcesReady,
@@ -896,6 +931,8 @@ internal fun ExploreMapScreen(
 
 @Composable
 private fun PhoneExploreSheetLayout(
+    phoneRows: Boolean,
+    windowHeightDp: Float,
     viewModel: ExploreViewModel,
     uiState: ExploreUiState,
     countSourcesReady: Boolean,
@@ -929,8 +966,12 @@ private fun PhoneExploreSheetLayout(
                 dockSerialPreview -> 368.dp
                 uiState.selectedPlaceId != null -> 272.dp
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
-                // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
-                else -> 504.dp
+                // Keep the first pair of actions visible below the enlarged counter and title.
+                showList && LocalDensity.current.fontScale >= 1.5f -> 336.dp
+                // Reserve ten rows of results below the map, including the app tabs and navigation.
+                phoneRows && showList -> (windowHeightDp - 686f).coerceIn(152f, 308f).dp
+                !showList -> 466.dp
+                else -> 248.dp
             }
             ExploreInteractiveMapPane(
                 viewModel = viewModel,
@@ -953,14 +994,14 @@ private fun PhoneExploreSheetLayout(
             Modifier.fillMaxWidth()
         }
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
             modifier = sheetModifier,
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 Column(
                     modifier = Modifier
@@ -1009,6 +1050,7 @@ private fun PhoneExploreSheetLayout(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         ExploreCounterLine(
+                            narrow = phoneRows,
                             countSourcesReady = countSourcesReady,
                             nearbyScope = aroundMeSession != null,
                             counts = when {
@@ -1082,10 +1124,11 @@ private fun PhoneExploreSheetLayout(
                             onOpenPlace = onOpenEntity,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(if (isExpandedList) 500.dp else 320.dp),
+                                .height(if (isExpandedList) (windowHeightDp - 225f).coerceAtLeast(500f).dp else 510.dp),
                         )
                     } else {
                         ExploreSynchronizedList(
+                            phoneRows = phoneRows,
                             uiState = uiState,
                             viewModel = viewModel,
                             onOpenEntity = onOpenEntity,
@@ -1093,7 +1136,7 @@ private fun PhoneExploreSheetLayout(
                             onClearFilters = onClearFilters,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(if (isExpandedList) 500.dp else 320.dp),
+                                .height(if (isExpandedList) (windowHeightDp - 225f).coerceAtLeast(500f).dp else 510.dp),
                         )
                     }
                 }

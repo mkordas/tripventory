@@ -318,12 +318,19 @@ class ExploreViewModelTest {
             )
         )
 
+        vm.onMapSettled(GeoBounds.WORLD, 16)
+        val visited = vm.uiState.value
+        assertEquals(6, visited.displayedIds.size)
+        assertEquals(setOf("p-eiffel", "p-fjord"), visited.nodes.map { (it as MapNode.Place).id }.toSet())
+        vm.setShowAllPins(true)
+        assertEquals(visited.viewportResult, vm.uiState.value.viewportResult)
         for (zoom in listOf(1, 6, 12, 16)) {
             vm.onMapSettled(GeoBounds.WORLD, zoom)
             val ui = vm.uiState.value
             val expectedIds = ui.viewportResult.mappedIds
             assertEquals(6, expectedIds.size, "Only mappable places should count in viewport at zoom $zoom")
-            assertEquals(expectedIds, ui.displayedIds)
+            val seen = setOf("p-eiffel", "p-fjord")
+            assertEquals(expectedIds.filterNot { it in seen } + expectedIds.filter { it in seen }, ui.displayedIds)
 
             var nodeTotal = 0
             var nodeBeen = 0
@@ -408,6 +415,7 @@ class ExploreViewModelTest {
         val outside = attraction("p-far", "Far Sight", lat = -33.86, lon = 151.21, prominence = 9)
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-serial", listOf(serial, outside))) }
         val vm = ExploreViewModel("acct-serial")
+        vm.setShowAllPins(true)
         vm.camera.updateViewport(IntSize(800, 560), 1f)
         vm.loadCatalogue(cat, "en")
 
@@ -429,11 +437,33 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `world view separates landmarks even inside a single legacy grid cell`() = runTest {
+        val places = listOf(
+            attraction("a", "Arch", lat = 0.0, lon = 3.0, prominence = 1, unescoRef = "600", unescoKind = UnescoKind.CULTURAL),
+            attraction("b", "Bridge", lat = 0.0, lon = 16.0, prominence = 2).let {
+                it.copy(explore = it.explore?.copy(artKey = null))
+            },
+            attraction("c", "Castle", lat = 0.0, lon = 17.0, prominence = 3),
+        )
+        val (catalogue, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-grid", places)) }
+        val vm = ExploreViewModel("grid")
+        vm.setShowAllPins(true)
+        vm.loadCatalogue(catalogue, "en")
+        vm.onMapSettled(GeoBounds.WORLD, 1)
+        val nodes = vm.uiState.value.nodes
+        assertEquals("a", nodes.filterIsInstance<MapNode.Place>().single().id)
+        val cluster = nodes.filterIsInstance<MapNode.Cluster>().single()
+        assertEquals(setOf("b", "c"), cluster.memberIds.toSet())
+        assertEquals("c", cluster.topPlaceId, "A nearby illustrated landmark represents the group")
+    }
+
+    @Test
     fun `maximum zoom collision opens overlap cluster member list and dismisses cleanly`() = runTest {
         val a = attraction("p-col-a", "Monument A", lat = 48.8566, lon = 2.3522, prominence = 1, unescoRef = "600", unescoKind = UnescoKind.CULTURAL)
         val b = attraction("p-col-b", "Monument B", lat = 48.856601, lon = 2.352201, prominence = 2)
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-overlap", listOf(a, b))) }
         val vm = ExploreViewModel("acct-overlap")
+        vm.setShowAllPins(true)
         vm.camera.updateViewport(IntSize(800, 560), 1f)
         vm.loadCatalogue(cat, "en")
 
@@ -465,6 +495,7 @@ class ExploreViewModelTest {
         val paris = attraction("p-paris", "Eiffel Tower", lat = 48.8584, lon = 2.2945, prominence = 3)
         val (cat, _) = testCatalogue { PlaceSnapshotFetch.Updated(validSnapshot("v-pacific", listOf(fiji, samoa, paris))) }
         val vm = ExploreViewModel("acct-pacific")
+        vm.setShowAllPins(true)
         vm.camera.updateViewport(IntSize(800, 560), 1f)
         vm.loadCatalogue(cat, "en")
 

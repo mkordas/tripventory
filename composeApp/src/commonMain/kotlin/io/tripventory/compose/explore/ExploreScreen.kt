@@ -106,6 +106,7 @@ internal fun ExploreScreen(
     onOpenPrivacySettings: (() -> Unit)? = null,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
+    onVisitsChanged: () -> Unit = {},
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -297,6 +298,7 @@ internal fun ExploreScreen(
                 searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+                onVisitsChanged = onVisitsChanged,
                 onOpenCandidatePreview = if (canOpenCandidatePreview) ({
                     focusManager.clearFocus(force = true)
                     candidatePreviewOpen = true

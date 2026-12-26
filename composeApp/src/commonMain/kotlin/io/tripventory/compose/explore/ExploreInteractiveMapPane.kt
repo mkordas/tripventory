@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -265,8 +266,10 @@ internal fun ExploreInteractiveMapPane(
 
     @Composable
     fun MapViewport(viewportModifier: Modifier) {
-        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
+        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(12.dp))) {
             val widthDp = maxWidth.value
+            val showPinSwitch = windowMode == null && !densityMode && !uiState.hasActiveFilters && selectedPlace == null
+            var pinSwitchBounds by remember { mutableStateOf<Rect?>(null) }
             var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
             var densityExitBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
@@ -275,11 +278,20 @@ internal fun ExploreInteractiveMapPane(
                 }
             }
 
+            // A list selection previews just that destination on top of the visited layer.
+            val pins = when {
+                windowMode != null || densityMode -> emptyList()
+                uiState.visitedPinsOnly && selectedPlace != null &&
+                    selectedPlace.id in uiState.viewportResult.mappedIds &&
+                    (!uiState.stateKnown || state.inkStateOf(selectedPlace.id) in setOf(InkState.GHOST, InkState.WANT)) ->
+                    uiState.nodes + MapNode.Place(selectedPlace.id, viewModel.anchorFor(selectedPlace.id))
+                else -> uiState.nodes
+            }
             ExploreMap(
                 camera = viewModel.camera,
                 // A density view is a thematic map of cells, not competing clusters on
                 // top of the labels. The query, list, selected place and counts stay intact.
-                nodes = if (windowMode == null && !densityMode) uiState.nodes else emptyList(),
+                nodes = pins,
                 selectedId = requestedId.takeUnless { densityMode },
                 basemap = requestedBasemap,
                 osmBasemapContent = osmTiles?.let { tiles ->
@@ -292,6 +304,7 @@ internal fun ExploreInteractiveMapPane(
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
+                pinSwitchBounds = pinSwitchBounds.takeIf { showPinSwitch },
                 contextLayer = if (uiState.cityLayerVisible || uiState.airportLayerVisible || densityMode || windowMode != null) {
                     { _, layerModifier ->
                         if (uiState.cityLayerVisible || windowMode != null) {
@@ -322,12 +335,28 @@ internal fun ExploreInteractiveMapPane(
                 onAuxiliaryTap = { tap ->
                     val hit = !densityMode && selectedPlace != null &&
                         hitsSerialComponent(tap, componentPoints, viewModel.camera, componentHitRadiusPx)
-                    if (hit) viewModel.selectPlace(selectedPlace?.id)
+                    if (hit) viewModel.selectPlace(selectedPlace.id)
                     hit
                 },
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
+            if (showPinSwitch) {
+                Row(
+                    Modifier.align(Alignment.TopStart).padding(horizontal = 10.dp, vertical = 4.dp)
+                        .onGloballyPositioned { pinSwitchBounds = it.boundsInParent() },
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(false, true).forEach { all ->
+                        ExploreChip(
+                            selected = uiState.showAllPins == all,
+                            onClick = { viewModel.setShowAllPins(all) },
+                            label = { Text(strings.text(if (all) UiTextWorld.EXPLORE_CAT_ALL else UiTextWorld.HOME_SIGHTS_FILTER_VISITED)) },
+                            modifier = Modifier.testTag(if (all) "explore-pins-all" else "explore-pins-visited"),
+                        )
+                    }
+                }
+            }
             if (windowMode != null) {
                 WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
                 if (windowMode.following && maxHeight >= 260.dp) {

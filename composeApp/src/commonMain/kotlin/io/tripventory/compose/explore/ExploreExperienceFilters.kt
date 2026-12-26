@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -83,7 +82,7 @@ internal fun ExploreExperienceFilterStrip(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     val displayedMonth = activeMonth ?: currentMonth
-                    FilterChip(
+                    ExploreChip(
                         selected = activeMonth != null,
                         onClick = {
                             if (activeMonth == null) {
@@ -110,7 +109,7 @@ internal fun ExploreExperienceFilterStrip(
                             .heightIn(min = 48.dp)
                             .testTag("explore-experience-best-month"),
                     )
-                    FilterChip(
+                    ExploreChip(
                         selected = filter.detourLevels.isNotEmpty(),
                         onClick = onToggleDetour,
                         label = { Text(strings.text(UiTextExperience.FILTER_DETOUR)) },
@@ -118,7 +117,7 @@ internal fun ExploreExperienceFilterStrip(
                             .heightIn(min = 48.dp)
                             .testTag("explore-experience-detour"),
                     )
-                    FilterChip(
+                    ExploreChip(
                         selected = filter.stepFreeOnly,
                         onClick = onToggleStepFree,
                         label = { Text(strings.text(UiTextExperience.FILTER_STEP_FREE)) },
@@ -126,7 +125,7 @@ internal fun ExploreExperienceFilterStrip(
                             .heightIn(min = 48.dp)
                             .testTag("explore-experience-step-free"),
                     )
-                    FilterChip(
+                    ExploreChip(
                         selected = filter.excludeHighCrowdRisk,
                         onClick = onToggleExcludeHighCrowdRisk,
                         label = { Text(strings.text(UiTextExperience.FILTER_AVOID_PEAK_CROWDS)) },
@@ -190,7 +189,7 @@ internal fun ExploreExperienceFilterStrip(
                     ) {
                         for (month in 1..12) {
                             val selected = activeMonth == month
-                            FilterChip(
+                            ExploreChip(
                                 selected = selected,
                                 onClick = {
                                     if (selected) {

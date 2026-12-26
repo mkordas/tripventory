@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ internal fun ExploreCounterLine(
     showBulkSelect: Boolean = false,
     compactBulkSelect: Boolean = false,
     nearbyScope: Boolean = false,
+    narrow: Boolean = false,
     countSourcesReady: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
@@ -82,12 +82,12 @@ internal fun ExploreCounterLine(
         modifier = modifier.fillMaxWidth().then(
             if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
         ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) 0.dp else 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Text(
             text = summaryText,
-            style = MaterialTheme.typography.titleSmall,
+            style = if (narrow) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
@@ -102,7 +102,7 @@ internal fun ExploreCounterLine(
             }
         }
         if (!nearbyScope && unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
-            FilterChip(
+            ExploreChip(
                 selected = showingUnmapped,
                 onClick = onToggleUnmapped,
                 label = {

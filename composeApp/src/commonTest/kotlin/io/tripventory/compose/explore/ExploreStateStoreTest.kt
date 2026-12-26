@@ -1,5 +1,9 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityRefDto
+import io.tripventory.shared.api.VisitEpisodeDto
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -127,6 +131,39 @@ private class FakeExploreApi(
 private data class SoftDeleteEnvelope(val activitySoftDelete: ActivitySoftDeletePayload)
 
 class ExploreStateStoreTest {
+    @Test
+    fun quickVisitWritesOnlyAnUndatedFirstVisitAndRequiresExplicitSideOrPartChoices() = runTest {
+        val place = EntityDetailDto("place", "ATTRACTION", "Test arch", "ACTIVE")
+        var detail = place
+        val writes = mutableListOf<CreateVisitRequestDto>()
+        val api = object : TravelDataApi by FakeExploreApi() {
+            override suspend fun entityDetail(entityId: String) = detail
+            override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto {
+                writes += request
+                return VisitEpisodeDto("visit", "activity", request.geoEntityId, place.name, request.precision,
+                    source = "MANUAL_USER", rowVersion = 1L)
+            }
+        }
+        val choices = mutableListOf<String>()
+        val savedIds = mutableListOf<String>()
+        suspend fun tap() = markFirstExploreVisit(api, place.id, { choices += it }) { visit -> savedIds += visit.id }
+        tap()
+        assertEquals(listOf(CreateVisitRequestDto(place.id, "UNKNOWN", firstVisitOnly = true)), writes)
+        assertEquals(listOf("visit"), savedIds)
+        assertTrue(choices.isEmpty())
+        detail = place.copy(visited = true)
+        tap()
+        detail = place.copy(countrySides = listOf(EntityRefDto("a", "COUNTRY", "A"), EntityRefDto("b", "COUNTRY", "B")))
+        tap()
+        detail = place.copy(sightParts = listOf(EntityRefDto("part", "ATTRACTION", "Test arch gate")))
+        tap()
+        detail = place.copy(id = "different")
+        assertFailsWith<IllegalArgumentException> { tap() }
+        assertEquals(listOf(place.id, place.id), choices)
+        assertEquals(1, writes.size)
+        assertEquals(1, savedIds.size)
+    }
+
     @Test
     fun experienceInterestsPersistPerAccountAndClearOnSignOut() = runTest {
         val storage = TestCacheStorage()

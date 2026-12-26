@@ -136,7 +136,7 @@ internal fun ExploreShareButton(
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
-    FilterChip(
+    ExploreChip(
         selected = false,
         onClick = {
             focusManager.clearFocus(force = true)

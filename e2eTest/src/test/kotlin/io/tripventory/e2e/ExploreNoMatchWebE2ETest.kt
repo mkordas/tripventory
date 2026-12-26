@@ -10,7 +10,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `phone Explore gives the map at least 55 percent of the first viewport and hides research tools`() = withFailureArtifact {
+    fun `phone Explore fits the map and ten discovery results and hides research tools`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
         page.locator("[id^='explore-result-']").first().waitFor()
@@ -21,11 +21,13 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         val toolbarBox = checkNotNull(page.locator("#explore-phone-toolbar").boundingBox())
         val navBox = checkNotNull(page.locator("#navigation-explore").boundingBox())
 
-        // D3: >= 55% of 390x844 viewport height, at most two chrome rows above the map.
-        assertTrue(
-            mapBox.height >= viewport.height * 0.55,
-            "Expected explore map height >= 55% of ${viewport.height}, was ${mapBox.height}",
-        )
+        // A compact map leaves room for ten full-width destinations before scrolling.
+        assertTrue(mapBox.height >= 150 && mapBox.height < viewport.height * 0.4)
+        val results = page.locator("[id^='explore-result-']")
+        results.nth(9).waitFor()
+        val tenth = checkNotNull(results.nth(9).boundingBox())
+        assertTrue(tenth.width >= viewport.width * .8, "Each phone result must occupy its own row")
+        assertTrue(tenth.y + tenth.height <= navBox.y + 1.0, "Ten places must fit above navigation")
         assertTrue(headerBox.y + headerBox.height <= toolbarBox.y + 1.0, "Header row must sit above toolbar row")
         assertTrue(toolbarBox.y + toolbarBox.height <= mapBox.y + 1.0, "Toolbar row must sit above map")
         assertTrue(mapBox.y + mapBox.height <= navBox.y + 1.0, "Map must fit above mobile navigation")

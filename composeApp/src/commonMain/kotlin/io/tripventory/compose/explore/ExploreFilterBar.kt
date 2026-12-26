@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
@@ -138,7 +137,7 @@ internal fun ExploreFilterToggle(
             }
         }
     } else {
-        FilterChip(
+        ExploreChip(
             selected = active,
             onClick = onToggle,
             label = { Text(if (activeCount > 0) "$label · $activeCount" else label) },
@@ -222,7 +221,7 @@ internal fun ExploreFilterBar(
                 if (facet == ExploreFacet.STATUS || available || count > 0) {
                     val label = strings.text(facet.labelKey)
                     val status = if (facet == ExploreFacet.STATUS && available) strings.text(filter.status.label()) else null
-                    FilterChip(
+                    ExploreChip(
                         selected = status != null || count > 0,
                         onClick = { open(facet) },
                         label = { Text(status ?: if (count > 0) "$label · $count" else label) },

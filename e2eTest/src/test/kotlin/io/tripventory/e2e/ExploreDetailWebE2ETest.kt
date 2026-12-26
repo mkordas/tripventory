@@ -915,6 +915,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
         prepareSignatureEvidence(map)
+        assertThat(page.locator("#explore-pins-visited")).isVisible()
+        page.locator("#explore-pins-all").clickComposeInMainList()
         val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
         fun targetCluster(): Locator? {
             val viewport = requireNotNull(page.viewportSize())
@@ -925,7 +927,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 val y = b.y + b.height / 2
                 // Playwright resolves Compose's shadow-root semantics and returns viewport CSS coordinates.
                 // Leave clearance for the map controls and bottom navigation before sending a real touch.
-                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 16 &&
+                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 56 &&
                     y < m.y + m.height - 16 && y > 0 && y < viewport.height - 100
             }
         }
@@ -1222,7 +1224,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/explore")
             page.waitForCondition { page.url().endsWith("#/explore") }
             page.locator("#explore-omni-search").waitFor()
-            val oldRow = page.locator("[id='explore-result-sight:machu-picchu']")
+            val oldRow = page.locator(CURATED_MACHU_PICCHU_RESULT)
             page.fillCompose("Search countries, cities, sights or airports", "Machu Picchu")
             assertThat(oldRow).isVisible()
             // Change the query in place so the new result must replace an already visible row.

@@ -78,6 +78,12 @@ internal class ExploreActionSession(
         if (!busy && !selecting) onBeen(placeId)
     }
 
+    suspend fun quickVisit(placeId: String, save: suspend () -> Unit) = runChange {
+        val current = snapshot.value
+        require(current.serverRevision != null && !current.editionMismatch)
+        if (!selecting && !current.state.project(placeId).isBeen) save()
+    }
+
     fun toggle(placeId: String) {
         if (!busy) selected = if (placeId in selected) selected - placeId else selected + placeId
     }

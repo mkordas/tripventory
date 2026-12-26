@@ -235,12 +235,13 @@ internal fun AppRouteHost(
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
                 val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
-                val isExploreMapPhone = !expandedLayout &&
-                    selectedDestination == AppDestination.EXPLORE &&
+                val isExploreMap = selectedDestination == AppDestination.EXPLORE &&
                     (route as? AppRoute.Explore)?.let {
                         it.section == null || it.section.equals("map", ignoreCase = true)
                     } == true
+                val isExploreMapPhone = !expandedLayout && isExploreMap
                 val mainContentMaxWidth = when {
+                    isExploreMap -> 1920.dp
                     isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
@@ -920,6 +921,7 @@ internal fun AppRouteHost(
                             },
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
+                            onVisitsChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
                             onCheckInPlace = { id ->
                                 navigate(AppRoute.EntityCard(id))
                                 captureCheckInEntity = id
