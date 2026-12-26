@@ -16,6 +16,7 @@ import java.sql.Timestamp
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /**
@@ -256,7 +257,15 @@ class JdbcFunnelCounterRepository(
     }
 
     @Transactional
-    override fun withholdWeekForDisclosure(weekStart: LocalDate, nowUtc: Instant) {
+    override fun withholdWeekForDisclosure(weekStart: LocalDate, nowUtc: Instant, weeklyRetentionMonths: Long) {
+        val todayUtc = LocalDate.ofInstant(nowUtc, ZoneOffset.UTC)
+        if (isWeekExpired(weekStart.plusDays(7), todayUtc, weeklyRetentionMonths)) return
+        // Serialize with the purge before checking its persisted boundary. A FAILED
+        // checkpoint must not prevent withholding a retained week, but a stale caller
+        // must never recreate a seal that a successful purge already removed.
+        jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
+        val retainedFrom = loadMaintenanceStatus()?.lastPurgedBeforeWeek
+        if (retainedFrom != null && weekStart.isBefore(retainedFrom)) return
         jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, weekLockKey(weekStart))
         jdbc.update(
             """

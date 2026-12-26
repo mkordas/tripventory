@@ -140,7 +140,7 @@ class FunnelTelemetryService(
     /** Marks a finalized week as withheld if disclosure or abuse is suspected (never publishes a revised version). */
     fun withholdWeekForDisclosure(weekStart: LocalDate) {
         require(weekStart.dayOfWeek == DayOfWeek.MONDAY) { "weekStart must be an ISO Monday" }
-        repository.withholdWeekForDisclosure(weekStart, clock.instant())
+        repository.withholdWeekForDisclosure(weekStart, clock.instant(), properties.weeklyRetentionMonths)
     }
 
     /**

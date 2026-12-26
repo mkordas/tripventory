@@ -407,6 +407,35 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
     }
 
     @Test
+    fun `withholding never recreates expired seals but remains available while maintenance is failed`() {
+        val before = Instant.parse("2023-02-27T23:59:59Z")
+        val boundary = before.plusSeconds(1)
+        val beforeDay = LocalDate.of(2023, 2, 27)
+        val boundaryDay = LocalDate.of(2023, 2, 28)
+        val expired = LocalDate.of(2022, 1, 24) // Exclusive Monday Jan 31 + 13 months = Feb 28.
+        val retained = LocalDate.of(2023, 2, 13)
+        repository.runDailyMaintenance(before, beforeDay, 35, 13)
+        val attempt = repository.beginMaintenanceAttempt(boundary)
+        assertEquals("FAILED", repository.loadMaintenanceStatus()?.lastStatus)
+        // The last successful cutoff predates today's expiry; withholding still
+        // cannot create an expired seal solely because the purge has not run.
+        assertNull(repository.loadSealedWeekStatus(expired))
+        repository.withholdWeekForDisclosure(expired, boundary, 13)
+        assertNull(repository.loadSealedWeekStatus(expired))
+        repository.withholdWeekForDisclosure(retained, boundary, 13)
+        assertEquals(SealedWeekStatus.DISCLOSURE_WITHHELD, repository.loadSealedWeekStatus(retained))
+        assertEquals("FAILED", repository.loadMaintenanceStatus()?.lastStatus)
+        repository.completeMaintenanceAttempt(attempt, boundary, boundaryDay, 35, 13)
+        assertNull(repository.loadSealedWeekStatus(expired))
+        assertEquals(SealedWeekStatus.DISCLOSURE_WITHHELD, repository.loadSealedWeekStatus(retained))
+        // A stale peer's local clock and wider policy still regard the old week
+        // as eligible, but the committed purge boundary takes precedence.
+        repository.withholdWeekForDisclosure(expired, before, 24)
+        assertNull(repository.loadSealedWeekStatus(expired))
+        assertNull(repository.loadFinalizedWeekCounts(retained, boundaryDay, 13))
+    }
+
+    @Test
     fun `report cannot bypass an in-flight disclosure seal`() {
         val now = Instant.parse("2026-12-24T12:00:00Z")
         val today = LocalDate.of(2026, 12, 24)
@@ -418,7 +447,7 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
         val worker = Executors.newSingleThreadExecutor()
         try {
             transaction.executeWithoutResult {
-                repository.withholdWeekForDisclosure(week, now)
+                repository.withholdWeekForDisclosure(week, now, 13)
                 val attempt = worker.submit<Boolean> {
                     val failure = assertThrows(Exception::class.java) {
                         transaction.executeWithoutResult {
