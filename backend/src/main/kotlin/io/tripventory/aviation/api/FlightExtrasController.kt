@@ -70,14 +70,24 @@ class FlightExtrasController(
 
     /** Private, non-cacheable read-only scenario for one saved planned flight; nothing is written. */
     @GetMapping("/api/v1/flights/{flightId}/potential")
-    fun potential(@PathVariable flightId: UUID): ResponseEntity<FlightPotentialDto> {
-        val result = potential.evaluate(currentUser.requireUserId(), flightId)
+    fun potential(@PathVariable flightId: UUID): ResponseEntity<FlightPotentialDto> =
+        potentialResponse(potential.evaluate(currentUser.requireUserId(), flightId), single = true)
+
+    @PostMapping("/api/v1/flights/potential")
+    fun selection(@Valid @RequestBody request: FlightPotentialRequest): ResponseEntity<FlightPotentialDto> {
+        val owner = currentUser.requireUserId()
+        val ids = request.flightIds.map { requireNotNull(it) { "Missing flight ID" } }
+        val result = potential.evaluateSelection(owner, ids, request.expectedVersions)
+        return potentialResponse(result, single = ids.distinct().size == 1)
+    }
+
+    private fun potentialResponse(result: FlightPotential, single: Boolean): ResponseEntity<FlightPotentialDto> {
         val touched = result.variants.flatMap { it.airports }.map { UUID.fromString(it.airportId) }.toSet()
         val airports = if (touched.isEmpty()) emptyMap() else
             airportSnapshot.airportsByIds(touched).associateBy { it.geoEntityId.toString() }
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noStore())
-            .body(result.toDto(airports))
+            .body(result.toDto(airports, single))
     }
 
     @PutMapping("/api/v1/flights/{flightId}/booking")
@@ -94,12 +104,17 @@ class FlightExtrasController(
     fun remove(@PathVariable flightId: UUID) = extras.remove(currentUser.requireUserId(), flightId)
 }
 
+data class FlightPotentialRequest(
+    @field:Size(min = 1, max = FlightPotentialService.MAX_SELECTED_PLANS) val flightIds: List<UUID?>,
+    @field:Size(max = FlightPotentialService.MAX_SELECTED_PLANS) val expectedVersions: Map<UUID, Long>? = null,
+)
+
 data class BookingRequest(@field:Size(max = 16) val bookingCode: String? = null)
 data class BookingResponse(val bookingCode: String?)
 data class StayOverrideRequest(@field:Size(min = 4, max = 12) val mode: String)
 data class StayOverrideResponse(val overrideMode: String?)
 
-private fun FlightPotential.toDto(airports: Map<String, Airport>) = FlightPotentialDto(
+private fun FlightPotential.toDto(airports: Map<String, Airport>, single: Boolean) = FlightPotentialDto(
     flightId = flightId.toString(),
     version = version,
     variants = variants.map { variant ->
@@ -112,7 +127,8 @@ private fun FlightPotential.toDto(airports: Map<String, Airport>) = FlightPotent
             truncated = variant.truncated,
         )
     },
-    briefing = FlightPotentialBriefingDto(
+    // The existing ID/version identify the first requested leg. A route briefing is only meaningful for one.
+    briefing = if (!single) null else FlightPotentialBriefingDto(
         loadedAt = briefing.loadedAt.toString(),
         distanceKilometers = briefing.distanceKilometers.toDto(),
         distanceEarthSharePercent = briefing.distanceEarthSharePercent.toDto(),
