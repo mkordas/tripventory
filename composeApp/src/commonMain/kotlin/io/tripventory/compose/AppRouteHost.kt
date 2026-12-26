@@ -412,6 +412,9 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
+            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
+                flightConnections(historyFlights, airportsByIata)
+            } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
@@ -778,7 +781,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings,
+                        flightHistory, strings, connections, readCache,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
