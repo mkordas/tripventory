@@ -10,7 +10,7 @@ class FlightCsvExportWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun openFlightsDownload() = withFailureArtifact {
-        download("openflights", "OpenFlights", "2020-05-01,KRK,FRA,LH1363") {
+        download("openflights", "OpenFlights", "2020-05-01,KRK,FRA,LH1363", phone = false) {
             captureEvidence("flight-csv-export-wide")
         }
     }
@@ -19,12 +19,13 @@ class FlightCsvExportWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun myFr24Download() = withFailureArtifact {
-        download("myfr24", "myFlightradar24", "2020-05-01,LH1363,KRK,FRA") {
+        download("myfr24", "myFlightradar24", "2020-05-01,LH1363,KRK,FRA", phone = true) {
             captureEvidence("flight-csv-export-phone")
         }
     }
 
-    private fun download(slug: String, label: String, expected: String, capture: () -> Unit) {
+    private fun download(slug: String, label: String, expected: String, phone: Boolean, capture: () -> Unit) {
+        val bottomInset = if (phone) 88.0 else 0.0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01", "2020-05-01", timePrecision = "DATE_ONLY")
         page.navigate("$webBaseUrl/#/flights")
         page.waitForReadyFlightHistory()
@@ -33,9 +34,9 @@ class FlightCsvExportWebE2ETest : WebE2ESupport() {
         page.locator("#open-flight-export").clickComposeInMainList()
         val button = page.locator("#flight-export-$slug")
         assertThat(button).hasText("$label · 1 flight")
-        page.locator("#flight-export-panel").scrollComposeInMainList(verticalInset = 16.0, browserBottomInset = 88.0)
+        page.locator("#flight-export-panel").scrollComposeInMainList(verticalInset = 16.0, browserBottomInset = bottomInset)
         capture()
-        val file = page.waitForDownload { button.clickComposeInMainList(browserBottomInset = 88.0) }
+        val file = page.waitForDownload { button.clickComposeInMainList(browserBottomInset = bottomInset) }
         assertEquals("tripventory-$slug.csv", file.suggestedFilename())
         val row = Files.readAllLines(file.path()).drop(1).single()
         assertEquals(expected, row.split(',').take(4).joinToString(","))
