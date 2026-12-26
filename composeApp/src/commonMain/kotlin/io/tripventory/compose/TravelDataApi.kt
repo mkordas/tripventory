@@ -67,6 +67,7 @@ import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.SetMemberPageDto
+import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.api.SetProgressDto
 import io.tripventory.shared.api.SetProgressRequestDto
 import io.tripventory.shared.api.TopSightsProgressDto
@@ -167,6 +168,8 @@ interface TravelDataApi {
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
+    /** Editions remain unavailable until reviewed publication. */
+    suspend fun regionalPresence(code: String): RegionalCollectionDto = RegionalCollectionDto(code)
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
     /** Entities that would finish started, almost-complete sets (TV-335). */
@@ -470,6 +473,11 @@ class KtorTravelDataApi(
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000") { auth(token) }.body()
+    }
+
+    override suspend fun regionalPresence(code: String): RegionalCollectionDto = call { token ->
+        require(code.matches(Regex("[a-zA-Z0-9_-]{1,64}")))
+        http.get("$baseUrl/api/v1/collections/regional/$code") { auth(token) }.body()
     }
 
     override suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = call { token ->
