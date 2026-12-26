@@ -217,6 +217,9 @@ internal fun FlightDetailPage(
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
+                        io.tripventory.compose.flight.preview.BestWindowCard(
+                            flight, airports, briefingReadCache, strings, onOpenPlace,
+                        )
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }

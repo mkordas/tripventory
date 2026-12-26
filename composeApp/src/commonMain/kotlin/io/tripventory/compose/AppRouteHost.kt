@@ -208,6 +208,7 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))

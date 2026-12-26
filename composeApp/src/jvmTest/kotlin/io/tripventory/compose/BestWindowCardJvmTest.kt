@@ -1,0 +1,197 @@
+package io.tripventory.compose
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+import io.tripventory.compose.flight.preview.*
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.builtins.ListSerializer
+import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.explore.*
+import io.tripventory.shared.flight.preview.*
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
+
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class BestWindowCardJvmTest {
+    @BeforeTest fun setup() = registerSkikoComposeImplementation()
+    @AfterTest fun cleanup() = clearSkikoComposeImplementation()
+
+    private val departure = Instant.parse("2032-12-21T20:00:00Z")
+    private val arrival = Instant.parse("2032-12-21T22:00:00Z")
+    private val a = GeoPoint(0.0, -5.0)
+    private val b = GeoPoint(0.0, 5.0)
+    private val route = PreviewInput("TEST", PreviewAirport("AAA", a), PreviewAirport("BBB", b),
+        listOf(PreviewPathPart(listOf(a, b))), PreviewPathKind.GREAT_CIRCLE)
+    private val strings = UiStrings(UiLanguages.fromTag("en"))
+
+    private fun peak(id: String, latitude: Double) = ExplorePlace(
+        id, id, latitude, 0.0, "PEAK", null, null, 100, emptyList(), emptyList(), null, 0, emptyList(), AutoVisitMode.OFF
+    )
+
+    @Test
+    fun unpreparedOfflineFlightNeedsBothAirportsAndNoWrites() = runBlocking {
+        val data = mutableMapOf<String, String>()
+        val cache = OfflineReadCache(object : OfflineCacheStorage {
+            override fun getStringOrNull(key: String) = data[key]
+            override fun putString(key: String, value: String) { data[key] = value }
+            override fun remove(key: String) { data.remove(key) }
+        })
+        val dto = DateOnlyFlightDto("TEST", "PLANNED", originIata = "AAA", destinationIata = "BBB", departureDate = "2099-12-21")
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(dto))
+        val before = data.toMap()
+        fun airport(code: String, lon: Double) = AirportSnapshotEntryDto(
+            code, code, name = code, latitude = 0.0, longitude = lon, timeZoneId = "UTC", lifecycleStatus = "ACTIVE"
+        )
+        val airports = mapOf("AAA" to airport("AAA", -5.0), "BBB" to airport("BBB", 5.0))
+        val flight = dto.toSavedOption()
+        assertNull(loadWindow(flight, airports - "BBB", cache, null, "en"))
+        assertNull(loadWindow(flight.copy(scheduledDepartureLocal = "2001-01-01"), airports, cache, null, "en"))
+        val model = assertNotNull(loadWindow(flight, airports, cache, null, "en"))
+        assertEquals(route, model.input)
+        assertNull(model.advice)
+        assertEquals(before, data)
+    }
+
+    @Test
+    fun switchingFlightDiscardsPendingComputation() {
+        val first = SavedFlightOption("TEST", "AB123", "AAA → BBB", "PLANNED", departureZone = "UTC", arrivalZone = "UTC")
+        val selected = androidx.compose.runtime.mutableStateOf(first)
+        val pending = CompletableDeferred<WindowModel>()
+        val scene = ImageComposeScene(width = 360, height = 900, density = Density(1f)) {
+            val flight = selected.value
+            TripventoryTheme {
+                WindowContent(flight, strings, null) {
+                    if (flight == first) pending.await() else null
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            selected.value = first.copy(id = "TEST-2")
+            scene.render(32_000_000L).close()
+            pending.complete(WindowModel(departure, null, route, null))
+            scene.render(64_000_000L).close()
+            assertNull(findByTag(scene, "flight-best-window"))
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun expiryUsesRevisionsAndInclusiveCalendarPeriods() {
+        val flight = SavedFlightOption("TEST", "AB123", "AAA → BBB", "PLANNED",
+            departureZone = "UTC", arrivalZone = "UTC", scheduledDepartureInstant = departure.toString())
+        assertEquals(departure, flight.windowDeadline(TimeZone.UTC, null))
+        assertEquals(arrival, flight.windowDeadline(TimeZone.UTC, arrival.toString()))
+        for (status in listOf("CANCELLED", "COMPLETED", "DIVERTED")) {
+            assertNull(flight.copy(status = status).windowDeadline(TimeZone.UTC, null))
+        }
+        assertNull(flight.copy(actualDepartureLocal = "2032-12-21T19:00").windowDeadline(TimeZone.UTC, null))
+        val date = flight.copy(dateOnly = true, scheduledDepartureLocal = "2032-12-21")
+        val zone = TimeZone.of("Europe/Zurich")
+        assertEquals(Instant.parse("2032-12-21T23:00:00Z"), date.windowDeadline(zone, null))
+        assertEquals(Instant.parse("2032-12-31T23:00:00Z"),
+            date.copy(departureSpanEnd = "2032-12-31").windowDeadline(zone, null))
+    }
+
+    @Test
+    fun winterDarknessAndUnknownTimeDoNotShareClockLabels() {
+        val catalogue = WindowAdviceCatalogue(listOf(peak("TEST-peak", -0.35)), emptyList())
+        val winter = route.copy(utcBounds = PreviewUtcBounds(departure, arrival))
+        val night = catalogue.advice(winter)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, night.verdict)
+        assertEquals("Known sights pass in darkness", night.verdictText(strings, route.pathKind))
+        val unknown = catalogue.advice(route)
+        assertEquals(WindowAdviceVerdict.FIRM, unknown.verdict)
+        assertEquals("Planned route: right side", unknown.verdictText(strings, PreviewPathKind.FILED))
+        var opened: String? = null
+        val current = androidx.compose.runtime.mutableStateOf(WindowModel(departure, TimeZone.UTC, winter, night))
+        val scene = ImageComposeScene(width = 360, height = 1800, density = Density(1f)) {
+            TripventoryTheme { WindowPanel(current.value, strings) { opened = it } }
+        }
+        try {
+            scene.render(0L).close()
+            assertNull(findByTag(scene, "flight-best-window-sight-TEST-peak"))
+            current.value = WindowModel(departure, TimeZone.UTC, route, unknown)
+            scene.render(32_000_000L).close()
+            val panel = semanticText(assertNotNull(findByTag(scene, "flight-best-window")))
+            assertTrue("Flight time unknown" in panel && "UTC" !in panel && !Regex("[0-9]:[0-9]").containsMatchIn(panel))
+            assertNull(findByTag(scene, "flight-best-window-sun"))
+            val sight = assertNotNull(findByTag(scene, "flight-best-window-sight-TEST-peak"))
+            sight.config[SemanticsActions.OnClick].action?.invoke()
+            assertEquals("TEST-peak", opened)
+            current.value = current.value.copy(advice = null)
+            scene.render(64_000_000L).close()
+            assertTrue(strings.text("flight_journey.no_catalogue") in semanticText(assertNotNull(findByTag(scene, "flight-best-window"))))
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun germanVerdictsFitAtDoubleTextSize() {
+        val de = UiStrings(UiLanguages.fromTag("de"))
+        val advice = WindowAdviceCatalogue(listOf(peak("Nordgipfel", 0.54), peak("Südgipfel", -0.11)), emptyList()).advice(route)
+        assertEquals(WindowAdviceVerdict.DEPENDS, advice.verdict)
+        for (width in listOf(360, 412)) {
+            val density = Density(1f, 2f)
+            val state = androidx.compose.runtime.mutableStateOf(advice)
+            val scene = ImageComposeScene(width = width, height = 2400, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density) {
+                        WindowPanel(WindowModel(departure, null, route, state.value), de, null)
+                    }
+                }
+            }
+            try {
+                for (verdict in WindowAdviceVerdict.entries) {
+                    state.value = advice.copy(verdict = verdict)
+                    scene.render(verdict.ordinal * 32_000_000L).close()
+                    val node = assertNotNull(findByTag(scene, "flight-best-window-verdict"))
+                    assertEquals(state.value.verdictText(de, route.pathKind), semanticText(node))
+                    assertTrue(node.boundsInRoot.width > 0 && node.boundsInRoot.right <= width)
+                    assertTrue(assertNotNull(findByTag(scene, "flight-best-window-note")).boundsInRoot.bottom < 2400)
+                }
+            } finally {
+                scene.close()
+            }
+        }
+    }
+
+    private fun semanticText(node: SemanticsNode): String =
+        (node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } +
+            " " + node.children.joinToString(" ") { semanticText(it) }).trim()
+    private fun findByTag(scene: ImageComposeScene, tag: String): SemanticsNode? =
+        scene.semanticsOwners.firstNotNullOfOrNull { findByTag(it.unmergedRootSemanticsNode, tag) }
+
+    private fun findByTag(node: SemanticsNode, tag: String): SemanticsNode? {
+        if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) return node
+        for (child in node.children) {
+            findByTag(child, tag)?.let { return it }
+        }
+        return null
+    }
+}

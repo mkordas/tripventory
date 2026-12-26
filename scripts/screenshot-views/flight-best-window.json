@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    [
+      "flight-best-window-zrh-wide",
+      "desktop"
+    ],
+    [
+      "flight-best-window-zrh-phone",
+      "mobile"
+    ],
+    [
+      "flight-best-window-zrh-360",
+      "mobile-compact"
+    ],
+    [
+      "flight-best-window-depends-wide",
+      "desktop"
+    ],
+    [
+      "flight-best-window-depends-phone",
+      "mobile"
+    ],
+    [
+      "flight-best-window-depends-360",
+      "mobile-compact"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 120,
+      "order": 1,
+      "patterns": [
+        "*bestwindow*"
+      ]
+    }
+  ]
+}
