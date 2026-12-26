@@ -1648,8 +1648,6 @@ class LocalBootstrapTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="tripventory bootstrap ")
         self.addCleanup(temp.cleanup)
-        # next-local.zsh canonicalizes its worktree root with :A; HOME must
-        # use the same physical path when macOS exposes /var via /private/var.
         self.home = Path(temp.name).resolve()
         self.repo = self.home / "GitHub" / "tripventory"
         self.repo.mkdir(parents=True)
