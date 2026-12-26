@@ -109,11 +109,23 @@ internal class LedgerFlights(
 }
 
 @Composable
-internal fun LedgerFlyover(index: ExploreIndex, airports: AirportOfflineCatalogue, flights: LedgerFlights, year: Int?) {
+internal fun LedgerFlyover(
+    index: ExploreIndex,
+    airports: AirportOfflineCatalogue,
+    flights: LedgerFlights,
+    year: Int?,
+    airportCatalogueRefreshPending: Boolean,
+) {
     val revision by airports.revision.collectAsState()
     var result by remember(index, airports, revision, flights, year) { mutableStateOf<FlyoverEstimate?>(null) }
-    LaunchedEffect(index, airports, revision, flights, year) {
-        result = withContext(Dispatchers.Default) { flights.estimate(index, airports.all(), year) }
+    LaunchedEffect(index, airports, revision, flights, year, airportCatalogueRefreshPending) {
+        result = withContext(Dispatchers.Default) {
+            val entries = airports.all()
+            // An empty cold-start cache is not evidence that the logged route is unplottable.
+            // Keep the existing loading state while the singleton catalogue refresh is pending.
+            if (entries.isEmpty() && airportCatalogueRefreshPending) null
+            else flights.estimate(index, entries, year)
+        }
     }
     FlyoverCard(result, flights.availability == FlightHistoryAvailability.CACHED)
 }

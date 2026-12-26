@@ -902,6 +902,7 @@ internal fun AppRouteHost(
                                 io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
                             },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
