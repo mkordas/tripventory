@@ -7,6 +7,7 @@ import io.tripventory.telemetry.domain.FunnelMaintenanceStatus
 import io.tripventory.telemetry.domain.SealedWeekStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import java.sql.Date
 import java.sql.Timestamp
@@ -32,7 +33,7 @@ class JdbcFunnelCounterRepository(
         receiptUtcDate: LocalDate,
         minAllowedDay: LocalDate,
     ): FunnelIncrementResult {
-        if (receiptUtcDate.isBefore(minAllowedDay)) {
+        if (receiptUtcDate.isBefore(minAllowedDay) || !maintenanceAllowsAccess()) {
             return FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED
         }
         val weekMonday = receiptUtcDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -150,16 +151,19 @@ class JdbcFunnelCounterRepository(
         )
 
         // Hard-delete expired weekly rows: retain at most weeklyRetentionMonths from ISO week end (week_start + 7 days).
-        val minKeptWeekEndExclusive = todayUtc.minusMonths(weeklyRetentionMonths)
-        val minKeptWeekStart = minKeptWeekEndExclusive.minusDays(7)
+        // Subtracting months gives only a candidate. Several month-end dates can expire on the same day.
+        val candidate = todayUtc.minusMonths(weeklyRetentionMonths)
+            .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val minKeptWeekStart = if (isWeekExpired(candidate.plusWeeks(1), todayUtc, weeklyRetentionMonths)) {
+            candidate.plusWeeks(1)
+        } else {
+            candidate
+        }
         jdbc.update(
-            "DELETE FROM funnel_counter WHERE period_type = 'WEEK' AND (period_start + INTERVAL '7 days')::DATE <= ?",
-            Date.valueOf(minKeptWeekEndExclusive),
+            "DELETE FROM funnel_counter WHERE period_type = 'WEEK' AND period_start < ?",
+            Date.valueOf(minKeptWeekStart),
         )
-        jdbc.update(
-            "DELETE FROM funnel_sealed_week WHERE (week_start + INTERVAL '7 days')::DATE <= ?",
-            Date.valueOf(minKeptWeekEndExclusive),
-        )
+        jdbc.update("DELETE FROM funnel_sealed_week WHERE week_start < ?", Date.valueOf(minKeptWeekStart))
 
         jdbc.update(
             """
@@ -191,6 +195,28 @@ class JdbcFunnelCounterRepository(
         )
     }
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    override fun recordMaintenanceFailure(nowUtc: Instant) {
+        jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
+        jdbc.update(
+            """
+            INSERT INTO funnel_maintenance_state (job_name, last_attempted_run_at, last_status)
+            VALUES (?, ?, 'FAILED')
+            ON CONFLICT (job_name) DO UPDATE SET
+                last_attempted_run_at = EXCLUDED.last_attempted_run_at,
+                last_status = 'FAILED'
+            """.trimIndent(),
+            JOB_NAME,
+            Timestamp.from(nowUtc),
+        )
+    }
+
+    // Recheck under the maintenance lock in case the service's SLA check preceded a failed job.
+    private fun maintenanceAllowsAccess(): Boolean {
+        jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
+        return loadMaintenanceStatus()?.lastStatus == "OK"
+    }
+
     @Transactional
     override fun withholdWeekForDisclosure(weekStart: LocalDate, nowUtc: Instant) {
         jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, weekLockKey(weekStart))
@@ -208,6 +234,7 @@ class JdbcFunnelCounterRepository(
         )
     }
 
+    @Transactional
     override fun loadFinalizedWeekCounts(
         weekStart: LocalDate,
         todayUtc: LocalDate,
@@ -217,6 +244,7 @@ class JdbcFunnelCounterRepository(
         if (isWeekExpired(weekEndExclusive, todayUtc, weeklyRetentionMonths)) {
             return null
         }
+        if (!maintenanceAllowsAccess()) return null
         val status = loadSealedWeekStatus(weekStart)
         if (status != SealedWeekStatus.FINALIZED) {
             return null
@@ -294,8 +322,7 @@ class JdbcFunnelCounterRepository(
     }
 
     private fun isWeekExpired(weekEndExclusive: LocalDate, todayUtc: LocalDate, weeklyRetentionMonths: Long): Boolean {
-        val cutoff = todayUtc.minusMonths(weeklyRetentionMonths)
-        return !weekEndExclusive.isAfter(cutoff)
+        return !todayUtc.isBefore(weekEndExclusive.plusMonths(weeklyRetentionMonths))
     }
 
     companion object {

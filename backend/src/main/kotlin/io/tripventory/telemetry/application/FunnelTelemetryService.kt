@@ -12,6 +12,7 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /** Fixed operational outcome categories only — never arbitrary strings or event names in metric labels. */
@@ -38,6 +39,10 @@ class FunnelTelemetryService(
     private val metrics: MeterRegistry,
     private val clock: Clock,
 ) {
+    // A recent checkpoint from a different process cannot authorize this instance after restart.
+    @Volatile
+    private var maintenanceSucceededLocally = false
+
     fun isEnabled(): Boolean = properties.enabled
 
     fun isShareEventApproved(): Boolean = properties.shareEventApproved
@@ -53,12 +58,13 @@ class FunnelTelemetryService(
      * Fails closed when maintenance has previously failed or is stale beyond [FunnelTelemetryProperties.maintenanceStaleThreshold].
      */
     fun isRetentionSlaHealthy(): Boolean {
+        if (!maintenanceSucceededLocally) return false
         val status = try {
             repository.loadMaintenanceStatus()
         } catch (_: Exception) {
             return false
         } ?: return false
-        if (status.lastStatus == "FAILED") return false
+        if (status.lastStatus != "OK") return false
         val lastOk = status.lastSuccessfulRunAt ?: return false
         val age = Duration.between(lastOk, clock.instant())
         return !age.isNegative && age <= properties.maintenanceStaleThreshold
@@ -107,9 +113,11 @@ class FunnelTelemetryService(
     fun maintenanceNeeded(): Boolean = properties.enabled || repository.hasRetainedData()
 
     /** Runs the transactional daily retention purge and completed ISO week closure. */
+    @Synchronized
     fun runDailyMaintenance(): FunnelMaintenanceStatus {
+        maintenanceSucceededLocally = false
         val now = clock.instant()
-        val today = LocalDate.now(clock)
+        val today = LocalDate.ofInstant(now, ZoneOffset.UTC)
         val status = try {
             repository.runDailyMaintenance(
                 nowUtc = now,
@@ -118,10 +126,13 @@ class FunnelTelemetryService(
                 weeklyRetentionMonths = properties.weeklyRetentionMonths,
             )
         } catch (ex: Throwable) {
+            // The database itself may be unavailable. Keep this instance closed even if the marker fails.
+            runCatching { repository.recordMaintenanceFailure(now) }
             metrics.counter(METRIC_MAINTENANCE_RUN, "status", "failed").increment()
             recordMaintenanceFailureMetric()
             throw ex
         }
+        maintenanceSucceededLocally = status.lastStatus == "OK"
         metrics.counter(METRIC_MAINTENANCE_RUN, "status", status.lastStatus.lowercase()).increment()
         return status
     }
