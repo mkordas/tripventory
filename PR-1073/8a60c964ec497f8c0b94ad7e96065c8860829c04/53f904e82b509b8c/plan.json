@@ -1,7 +1,7 @@
 {
   "pr": 1073,
-  "head": "64e99e1d6e9ae2e1995d94a9f088418778603c05",
-  "revision": "64e99e1d6e9ae2e1995d94a9f088418778603c05",
+  "head": "8a60c964ec497f8c0b94ad7e96065c8860829c04",
+  "revision": "8a60c964ec497f8c0b94ad7e96065c8860829c04",
   "spec": "country-history-load-error-phone, country-history-phone, country-history-wide",
   "views": [
     "country-history-load-error-phone",
@@ -14,5 +14,5 @@
     "country-history-phone": "mobile",
     "country-history-load-error-phone": "mobile"
   },
-  "key": "d035946740de11ce"
+  "key": "53f904e82b509b8c"
 }
