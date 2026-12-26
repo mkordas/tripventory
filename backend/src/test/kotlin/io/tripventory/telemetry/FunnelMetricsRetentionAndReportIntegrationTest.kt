@@ -24,6 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
+import java.sql.SQLException
+import java.util.concurrent.TimeUnit
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -48,6 +52,9 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
 
     @Autowired
     private lateinit var repository: JdbcFunnelCounterRepository
+
+    @Autowired
+    private lateinit var transactionManager: PlatformTransactionManager
 
     @BeforeEach
     fun clean() {
@@ -80,6 +87,7 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
     fun `concurrent increments are atomic and overflow-safe`() {
         val day = LocalDate.of(2026, 12, 24)
         val minAllowed = day.minusDays(34)
+        repository.runDailyMaintenance(day.atStartOfDay().toInstant(ZoneOffset.UTC), day, 35, 13)
         val pool = Executors.newFixedThreadPool(8)
         try {
             val tasks = (1..40).map {
@@ -197,6 +205,7 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
             metrics = SimpleMeterRegistry(),
             clock = Clock.fixed(now.plusSeconds(60), ZoneOffset.UTC),
         )
+        service.runDailyMaintenance()
         val report = service.getFinalizedWeeklyReport(closedWeekMonday)
         assertNotNull(report)
         assertEquals(FunnelReportCell.Published(25L), report!!.counts[FunnelEvent.IMPORT_STARTED])
@@ -253,6 +262,208 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
         assertTrue(service.isRetentionSlaHealthy())
     }
 
+    private fun serviceAt(clock: Clock) =
+        FunnelTelemetryService(FunnelTelemetryProperties(enabled = true), repository, SimpleMeterRegistry(), clock)
+
+    @Test
+    fun `failed startup rolls back purge but closes peers until repair and requires local success`() {
+        val before = Instant.parse("2023-02-27T23:59:59Z")
+        val boundary = before.plusSeconds(1)
+        val week = LocalDate.of(2022, 1, 24) // Exclusive Monday Jan 31 + 13 months = Feb 28.
+        val recent = LocalDate.of(2023, 2, 13)
+        jdbc.update("INSERT INTO funnel_sealed_week VALUES (?, 'FINALIZED', ?)", Date.valueOf(week), Timestamp.from(before))
+        jdbc.update("INSERT INTO funnel_counter VALUES ('WEEK', ?, 'import_started', 25)", Date.valueOf(week))
+        val peer = serviceAt(Clock.fixed(before, ZoneOffset.UTC))
+        peer.runDailyMaintenance()
+        assertEquals(FunnelReportCell.Published(25L), peer.getFinalizedWeeklyReport(week)?.counts?.get(FunnelEvent.IMPORT_STARTED))
+        assertNotNull(peer.getFinalizedWeeklyReport(recent))
+
+        val restarted = serviceAt(Clock.fixed(boundary, ZoneOffset.UTC))
+        assertFalse(restarted.isRetentionSlaHealthy())
+        assertNull(restarted.getFinalizedWeeklyReport(recent))
+        assertEquals(FunnelIngestOutcome.UNAVAILABLE, restarted.ingest(FunnelEvent.IMPORT_STARTED))
+        // Check expiry independently of SLA failure while the old rows and OK checkpoint still exist.
+        assertNull(repository.loadFinalizedWeekCounts(week, LocalDate.of(2023, 2, 28), 13))
+        jdbc.execute("ALTER TABLE funnel_maintenance_state ADD CONSTRAINT test_reject_success CHECK (last_status <> 'OK') NOT VALID")
+        try {
+            io.tripventory.telemetry.api.FunnelMaintenanceLifecycle(
+                FunnelTelemetryProperties(enabled = true), restarted,
+            ).onApplicationReady()
+            val failed = checkNotNull(repository.loadMaintenanceStatus())
+            assertEquals("FAILED", failed.lastStatus)
+            assertEquals(before, failed.lastSuccessfulRunAt)
+            assertEquals(boundary, failed.lastAttemptedRunAt)
+            assertEquals(SealedWeekStatus.FINALIZED, repository.loadSealedWeekStatus(week))
+            assertEquals(1, weeklyRows(week))
+            for (instance in listOf(peer, restarted)) {
+                assertFalse(instance.isRetentionSlaHealthy())
+                assertEquals(FunnelIngestOutcome.UNAVAILABLE, instance.ingest(FunnelEvent.IMPORT_STARTED))
+                assertNull(instance.getFinalizedWeeklyReport(recent))
+            }
+        } finally {
+            jdbc.execute("ALTER TABLE funnel_maintenance_state DROP CONSTRAINT test_reject_success")
+        }
+
+        val repair = serviceAt(Clock.fixed(boundary, ZoneOffset.UTC))
+        repair.runDailyMaintenance()
+        assertNull(repository.loadSealedWeekStatus(week))
+        assertEquals(0, weeklyRows(week))
+        assertNotNull(repair.getFinalizedWeeklyReport(recent))
+        assertFalse(restarted.isRetentionSlaHealthy())
+        restarted.runDailyMaintenance()
+        assertEquals(FunnelIngestOutcome.ACCEPTED, restarted.ingest(FunnelEvent.IMPORT_STARTED))
+        assertNotNull(restarted.getFinalizedWeeklyReport(recent))
+    }
+
+    @Test
+    fun `durable attempt closes peers before purge and a superseded attempt cannot reopen access`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        val recent = LocalDate.of(2026, 12, 14)
+        val service = serviceAt(Clock.fixed(now, ZoneOffset.UTC))
+        service.runDailyMaintenance()
+        assertTrue(service.isRetentionSlaHealthy())
+        assertNotNull(service.getFinalizedWeeklyReport(recent))
+
+        // Simulate process death after the first commit and before opening the purge transaction.
+        val abandoned = repository.beginMaintenanceAttempt(now)
+        assertFalse(service.isRetentionSlaHealthy())
+        assertEquals(FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.IMPORT_STARTED))
+        assertNull(service.getFinalizedWeeklyReport(recent))
+        assertNull(repository.loadFinalizedWeekCounts(recent, today, 13))
+        assertEquals(FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, today, today.minusDays(34)))
+
+        // A peer begins at exactly the same clock instant; attempt versions must still be distinct.
+        val recovery = repository.beginMaintenanceAttempt(now)
+        assertTrue(recovery.isAfter(abandoned))
+        assertThrows(IllegalStateException::class.java) {
+            repository.completeMaintenanceAttempt(abandoned, now, today, 35, 13)
+        }
+        assertFalse(service.isRetentionSlaHealthy())
+        repository.completeMaintenanceAttempt(recovery, now, today, 35, 13)
+        assertTrue(service.isRetentionSlaHealthy())
+        assertNotNull(service.getFinalizedWeeklyReport(recent))
+        assertThrows(IllegalStateException::class.java) {
+            repository.completeMaintenanceAttempt(abandoned, now, today, 35, 13)
+        }
+        assertTrue(service.isRetentionSlaHealthy())
+    }
+
+    @Test
+    fun `older clock cannot reverse a completed retention purge`() {
+        val today = LocalDate.of(2026, 12, 24)
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        repository.runDailyMaintenance(now, today, 35, 13)
+        val original = checkNotNull(repository.loadMaintenanceStatus())
+        assertThrows(IllegalStateException::class.java) {
+            repository.runDailyMaintenance(now.minusSeconds(86400), today.minusDays(1), 35, 13)
+        }
+        val blocked = checkNotNull(repository.loadMaintenanceStatus())
+        assertEquals("FAILED", blocked.lastStatus)
+        assertEquals(original.lastSuccessfulRunAt, blocked.lastSuccessfulRunAt)
+        assertEquals(original.lastPurgedBeforeDay, blocked.lastPurgedBeforeDay)
+        assertEquals(original.lastPurgedBeforeWeek, blocked.lastPurgedBeforeWeek)
+        val repaired = repository.runDailyMaintenance(now, today, 35, 13)
+        assertEquals(original.lastPurgedBeforeDay, repaired.lastPurgedBeforeDay)
+        assertEquals(original.lastPurgedBeforeWeek, repaired.lastPurgedBeforeWeek)
+    }
+
+    @Test
+    fun `persisted purge boundaries reject stale callers even with wider local retention`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        // A peer may have a shorter approved retention configuration; another caller must
+        // never reconstruct purged days or read restored weeks under a wider local policy.
+        val status = repository.runDailyMaintenance(now, today, 7, 1)
+        val dayFloor = checkNotNull(status.lastPurgedBeforeDay)
+        val weekFloor = checkNotNull(status.lastPurgedBeforeWeek)
+        // The entire older week (including its seal) has expired. The old implementation
+        // would accept this unsealed day because its caller-provided floor is permissive.
+        val expiredDay = weekFloor.minusDays(1)
+        assertTrue(expiredDay.isBefore(dayFloor))
+        assertNull(repository.loadSealedWeekStatus(weekFloor.minusWeeks(1)))
+        assertEquals(FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, expiredDay, expiredDay.minusDays(34)))
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT COUNT(*) FROM funnel_counter WHERE period_type = 'DAY' AND period_start = ?",
+            Int::class.java, Date.valueOf(expiredDay),
+        ))
+        // The current day is still accepted; this is not a blanket denial.
+        assertEquals(FunnelIncrementResult.INCREMENTED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, today, dayFloor))
+
+        // Simulate inconsistent/restored old aggregates after purge. Even if a stale caller's
+        // local 13-month window and a seal would otherwise allow access, the shared floor wins.
+        val expiredWeek = weekFloor.minusWeeks(1)
+        for (week in listOf(expiredWeek, weekFloor)) {
+            jdbc.update("INSERT INTO funnel_sealed_week VALUES (?, 'FINALIZED', ?) ON CONFLICT (week_start) DO NOTHING",
+                Date.valueOf(week), Timestamp.from(now))
+            jdbc.update("INSERT INTO funnel_counter VALUES ('WEEK', ?, 'import_started', 25) ON CONFLICT DO NOTHING",
+                Date.valueOf(week))
+        }
+        assertNull(repository.loadFinalizedWeekCounts(expiredWeek, today, 13))
+        assertEquals(25L, repository.loadFinalizedWeekCounts(weekFloor, today, 13)?.get(FunnelEvent.IMPORT_STARTED))
+    }
+
+    @Test
+    fun `report cannot bypass an in-flight disclosure seal`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        val week = LocalDate.of(2026, 12, 14)
+        val service = serviceAt(Clock.fixed(now, ZoneOffset.UTC))
+        service.runDailyMaintenance()
+        assertNotNull(service.getFinalizedWeeklyReport(week))
+        val transaction = TransactionTemplate(transactionManager)
+        val worker = Executors.newSingleThreadExecutor()
+        try {
+            transaction.executeWithoutResult {
+                repository.withholdWeekForDisclosure(week, now)
+                val attempt = worker.submit<Boolean> {
+                    val failure = assertThrows(Exception::class.java) {
+                        transaction.executeWithoutResult {
+                            jdbc.execute("SET LOCAL lock_timeout = '500ms'")
+                            repository.loadFinalizedWeekCounts(week, today, 13)
+                        }
+                    }
+                    generateSequence<Throwable>(failure) { it.cause }
+                        .filterIsInstance<SQLException>().any { it.sqlState == "55P03" }
+                }
+                assertTrue(attempt.get(5, TimeUnit.SECONDS))
+            }
+            assertNull(service.getFinalizedWeeklyReport(week))
+        } finally {
+            worker.shutdownNow()
+        }
+    }
+
+    private fun weeklyRows(week: LocalDate) = jdbc.queryForObject(
+        "SELECT COUNT(*) FROM funnel_counter WHERE period_type = 'WEEK' AND period_start = ?",
+        Int::class.java,
+        Date.valueOf(week),
+    )
+
+    @Test
+    fun `leap February expires January 30 week end on February 29 and keeps adjacent week`() {
+        val week = LocalDate.of(2023, 1, 23)
+        val next = week.plusWeeks(1)
+        val before = Instant.parse("2024-02-28T23:59:59Z")
+        for (start in listOf(week, next)) {
+            jdbc.update("INSERT INTO funnel_sealed_week VALUES (?, 'FINALIZED', ?)", Date.valueOf(start), Timestamp.from(before))
+            jdbc.update("INSERT INTO funnel_counter VALUES ('WEEK', ?, 'import_started', 20)", Date.valueOf(start))
+        }
+        val service = serviceAt(Clock.fixed(before, ZoneOffset.UTC))
+        service.runDailyMaintenance()
+        assertNotNull(service.getFinalizedWeeklyReport(week))
+        val midnight = serviceAt(Clock.fixed(before.plusSeconds(1), ZoneOffset.UTC))
+        midnight.runDailyMaintenance()
+        assertNull(midnight.getFinalizedWeeklyReport(week))
+        assertNull(repository.loadSealedWeekStatus(week))
+        assertEquals(0, weeklyRows(week))
+        assertEquals(1, weeklyRows(next))
+        assertNotNull(midnight.getFinalizedWeeklyReport(next))
+    }
+
     @Test
     fun `retention SLA breach fails closed for both ingestion and reporting`() {
         val closedWeekMonday = LocalDate.of(2026, 12, 14)
@@ -268,21 +479,15 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
             "INSERT INTO funnel_counter VALUES ('WEEK', ?, 'import_started', 30)",
             Date.valueOf(closedWeekMonday),
         )
-        jdbc.update(
-            """
-            INSERT INTO funnel_maintenance_state (job_name, last_successful_run_at, last_attempted_run_at, last_status)
-            VALUES ('anonymous_funnel_daily_maintenance', ?, ?, 'OK')
-            """.trimIndent(),
-            Timestamp.from(staleRunAt),
-            Timestamp.from(staleRunAt),
-        )
-
         val service = FunnelTelemetryService(
             properties = FunnelTelemetryProperties(enabled = true, maintenanceStaleThreshold = Duration.ofHours(36)),
             repository = repository,
             metrics = SimpleMeterRegistry(),
             clock = Clock.fixed(now, ZoneOffset.UTC),
         )
+        service.runDailyMaintenance()
+        assertTrue(service.isRetentionSlaHealthy())
+        jdbc.update("UPDATE funnel_maintenance_state SET last_successful_run_at = ?", Timestamp.from(staleRunAt))
         assertEquals(FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.FEATURE_OPENED_EXPLORE))
         assertNull(service.getFinalizedWeeklyReport(closedWeekMonday))
     }

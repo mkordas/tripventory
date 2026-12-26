@@ -22,7 +22,7 @@ interface FunnelCounterRepository {
      */
     fun incrementDaily(event: FunnelEvent, receiptUtcDate: LocalDate, minAllowedDay: LocalDate): FunnelIncrementResult
 
-    /** Runs daily retention purge and ISO week closure under a single transactional DB lock across instances. */
+    /** Durably closes access before the locked purge; only the current attempt may reopen it. */
     fun runDailyMaintenance(
         nowUtc: Instant,
         todayUtc: LocalDate,
