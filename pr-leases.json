@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1050": {
+      "owner": "dot-C-1242-live-consent",
+      "expectedHead": "f01b94bf3c90132895d97ecf2edf90e0538e003c",
+      "baseHead": "6adf1ced4117f14cd7ce67342bd91c87fae2020d",
+      "leaseUntil": "2026-12-26T11:45:04.312Z"
+    }
+  }
 }
