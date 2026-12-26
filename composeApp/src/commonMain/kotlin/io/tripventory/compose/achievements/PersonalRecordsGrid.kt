@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,23 +103,34 @@ internal fun PersonalRecordsCard(
     entryFocusRequester: FocusRequester? = null,
     onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
 ) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
     var records by remember { mutableStateOf<PersonalRecords?>(null) }
     var loadedOnce by remember { mutableStateOf(false) }
     var refreshComplete by remember { mutableStateOf(false) }
-    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
+    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey, disconnected) {
         refreshComplete = false
         val airports = catalogue.all()
-        val visited = loadVisitedAirportIds(airports, readCache, outbox)
-        val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+        val visited = if (privateAirportHistoryKeys.any(readCache::privateReadDenied)) emptySet()
+            else loadVisitedAirportIds(airports, readCache, outbox)
+        val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
+            .takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS) }.orEmpty()
         var countries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        var sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
-        var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+            .takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS) }
+        var sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()))
+            .takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_TOP_SIGHTS) }.orEmpty()
+        var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
+            .takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE) }.orEmpty()
         var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
         val labelOf: (RoadTripDto) -> String = { roadTripDisplayName(it, strings) }
         // Null is "unavailable" (never shown as 0 m); an extrema DTO with both sides null is a known-empty answer.
         var observed = readCache.load(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
 
         records = buildPersonalRecords(airports, visited, flown, emptyList(), countries, sights, timeline, trips, labelOf, observed)
+
+        if (disconnected) {
+            refreshComplete = true
+            return@LaunchedEffect
+        }
 
         val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {

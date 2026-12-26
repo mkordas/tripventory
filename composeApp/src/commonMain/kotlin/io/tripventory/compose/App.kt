@@ -440,11 +440,15 @@ fun App(
             }
         }
     }
+    val tripSyncRevision = remember(offlineOutbox) { kotlinx.coroutines.flow.MutableStateFlow(0L) }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
         KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             readCache.invalidateRegionalCollection()
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
+            if (mutation.mutationType == io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE) {
+                tripSyncRevision.value++
+            }
         }
     }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -467,10 +471,22 @@ fun App(
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
-    LaunchedEffect(controller) { controller.start(offline = OfflineMode.disconnected.value) }
-    val state by controller.state.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val unreachable by OfflineMode.unreachable.collectAsState()
+    LaunchedEffect(controller) { controller.start(offline = OfflineMode.disconnected.value) }
+    LaunchedEffect(controller, activeRoadTripApi, disconnected) {
+        if (!disconnected) {
+            tripSyncRevision.collect {
+                refreshOfflineRoadTrips(readCache, offlineCopyStatus) { activeRoadTripApi.list() }
+            }
+        }
+    }
+    LaunchedEffect(controller, disconnected) {
+        if (!disconnected) {
+            retryOfflineTrips(offlineOutbox, controller::refreshPendingMutations) { controller.performOfflineSync() }
+        }
+    }
+    val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()

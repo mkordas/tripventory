@@ -45,8 +45,8 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     private fun openUnseenAirportOffline(): OfflineReadAudit {
         page.navigate("$webBaseUrl/#/flights")
         page.openAirportTools()
-        // This form is only composed once the verified snapshot is available.
-        page.locator("#offline-capture").scrollComposeInMainList()
+        // This form is only composed once the verified snapshot is available (card can exceed phone height).
+        page.locator("#offline-capture").scrollComposeIntoView(bottomInset = 96.0)
         page.locator("#manual-flight-form").waitFor()
         page.locator("#airport-search").scrollComposeInMainList()
         val audit = OfflineReadAudit()

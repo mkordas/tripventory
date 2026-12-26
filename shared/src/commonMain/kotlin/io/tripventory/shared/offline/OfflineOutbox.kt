@@ -8,6 +8,9 @@ import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
@@ -63,6 +66,21 @@ class OfflineOutbox(
     // One lock per process, not per instance: a background Travel Mode burst and the open app each hold an outbox
     // for the same account, and every write replaces the whole queue.
     private val mutex get() = processMutex
+    private val tripChanges = MutableStateFlow(0L)
+    val tripRevisions = tripChanges.asStateFlow()
+    internal fun tripChanged() = tripChanges.update { it + 1 }
+
+    suspend fun hasReadyTrip(): Boolean {
+        for (item in pending()) {
+            if (streamOf(item) != MutationStream.TIMELINE) continue
+            if (item.state == MutationState.CONFLICT) return false
+            if (item.mutationType == QueuedPastTrips.MUTATION_TYPE) {
+                return !OfflineTripDraft.isEditing(item.clientMutationId)
+            }
+        }
+        return false
+    }
+
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     // Recent receipts support session Undo after the corresponding cache refresh.
     private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
@@ -158,7 +176,7 @@ class OfflineOutbox(
      * Keeps one queued command per [clientMutationId] while a form is still being edited: a still-pending
      * item gets the newest payload (so autosave never queues the same trip twice). A conflicted item is
      * never overwritten; callers must not reuse the id of an item that already left the queue (the server
-     * would replay the old result and drop the new payload), see `queuePastTripOffline`.
+     * would replay the old result and drop the new payload), see `OfflineTripDraft`.
      */
     suspend fun upsertPending(
         clientMutationId: String, mutationType: String, payloadJson: String, createdAtEpochMillis: Long
@@ -210,6 +228,7 @@ class OfflineOutbox(
         }
         write(current.filterNot { it.clientMutationId in removed })
         removed.forEach { wantReceipts.remove(it) }
+        if (current.any { it.mutationType == QueuedPastTrips.MUTATION_TYPE }) tripChanged()
     }
 
     suspend fun resolveConflict(clientMutationId: String, replacementPayloadJson: String, newBaseVersion: Long?) = mutex.withLock {
@@ -222,6 +241,7 @@ class OfflineOutbox(
                 state = MutationState.PENDING, conflictMessage = null
             ) else it
         })
+        if (read().any { it.mutationType == QueuedPastTrips.MUTATION_TYPE }) tripChanged()
     }
 
     /**
@@ -400,7 +420,12 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
             val stream = streamOf(mutation)
             if (stream in blocked) continue
             val current = outbox.pendingById(mutation.clientMutationId) ?: continue
-            if (current.state == MutationState.CONFLICT) { blocked += stream; continue }
+            if (current.state == MutationState.CONFLICT ||
+                (current.mutationType == QueuedPastTrips.MUTATION_TYPE && OfflineTripDraft.isEditing(current.clientMutationId))
+            ) {
+                blocked += stream
+                continue
+            }
             // A cancelled account's durable replay must not start another transport call,
             // even when an uncontended local mutex did not suspend after the previous ACK.
             currentCoroutineContext().ensureActive()

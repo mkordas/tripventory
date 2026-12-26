@@ -44,7 +44,10 @@ internal fun EntityCardRouteContent(
         ExploreViewModelStore.getOrCreate(accountNamespace)
     }
     val editorial by mapModel.editorial.collectAsState()
-    LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(mapModel, activeTravelDataApi, disconnected) {
+        if (!disconnected) mapModel.loadEditorialSights(activeTravelDataApi)
+    }
     if (AppRoutes.isEditorialSubject(card.entityId)) {
         EditorialSightDetail(
             subjectId = card.entityId,
