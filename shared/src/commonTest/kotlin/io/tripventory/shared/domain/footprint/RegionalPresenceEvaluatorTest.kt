@@ -128,4 +128,62 @@ class RegionalPresenceEvaluatorTest {
             RegionalPresenceEvaluator.evaluate(listOf(catalonia, catalonia), footprint(), emptyList())
         }
     }
+
+    @Test
+    fun boundedReadUsesExistingThresholdDecisionAndPlannedOnwardContext() {
+        val arrival = flight("in", "KRK", "BCN").copy(
+            precision = FlightPrecision.TIMED, departUtcMs = 0L, arriveUtcMs = 3_600_000L,
+        )
+        val onward = flight("out", "BCN", "GRO").copy(
+            precision = FlightPrecision.TIMED, departUtcMs = 25_200_000L, arriveUtcMs = 28_800_000L,
+            contextOnly = true,
+        )
+        fun sources(threshold: Int, override: LandingOverride? = null): List<String> {
+            val facts = listOf(arrival.copy(landingOverride = override), onward)
+            val fp = FootprintPolicy.evaluate(facts, emptyList(), emptyList(), nodes, threshold)
+            return RegionalPresenceEvaluator.evaluateBounded(quartet, fp, facts, setOf("AD"))
+                .first().evidence.map { it.because.sourceId }
+        }
+        assertEquals(listOf("in"), sources(360))
+        assertEquals(emptyList(), sources(361))
+        assertEquals(listOf("in"), sources(361, LandingOverride.COUNT))
+        assertEquals(emptyList(), sources(360, LandingOverride.TRANSIT))
+    }
+
+    @Test
+    fun fixedIsoExcludesAncestorOnlyAndAcceptsFirstUnitWithoutPersonalCountryCredit() {
+        val graph = nodes + listOf(
+            GeoNode("AD", GeoType.TERRITORIAL_UNIT, countsAsCountry = false),
+            GeoNode("child", GeoType.TERRITORIAL_UNIT, territorialUnitIds = listOf("AD")),
+            GeoNode("nested", GeoType.ATTRACTION, territorialUnitIds = listOf("child")),
+            GeoNode("capital", GeoType.CITY, territorialUnitIds = listOf("AD")),
+        ).associateBy { it.id }
+        val visits = listOf("child", "nested", "capital", "AD").map { DirectVisitFact("at-$it", it) }
+        val fp = FootprintPolicy.evaluate(emptyList(), emptyList(), visits, graph)
+        assertTrue(fp.countedCountries.isEmpty())
+        assertEquals(4, fp.territorialUnits.getValue("AD").size)
+        val results = RegionalPresenceEvaluator.evaluateBounded(quartet, fp, emptyList(), setOf("AD"))
+        assertEquals(listOf("andorra"), results.filter { it.collected }.map { it.criterionId })
+        assertEquals(setOf("at-AD", "at-capital"), results[1].evidence.map { it.because.sourceId }.toSet())
+        assertFalse(RegionalPresenceEvaluator.evaluateBounded(quartet, fp, emptyList(), emptySet())[1].collected)
+    }
+
+    @Test
+    fun boundedReadDeduplicatesOneVisitThroughTwoTargetsAndKeepsStableAlternatives() {
+        fun read(visits: List<DirectVisitFact>): List<String> {
+            val fp = FootprintPolicy.evaluate(
+                emptyList(), emptyList(), visits, nodes,
+                achievements = listOf(AchievementVisitFact("badge", "montserrat")),
+            )
+            return RegionalPresenceEvaluator.evaluateBounded(quartet, fp, emptyList(), emptySet())
+                .first().evidence.map { it.because.sourceId }
+        }
+        val church = DirectVisitFact("church", "sagrada")
+        assertEquals(listOf("church"), read(listOf(church)))
+        val alternatives = (1..100).map { DirectVisitFact("sight-$it", "montserrat") }
+        val all = alternatives + church
+        assertEquals(listOf("sight-1", "sight-10", "sight-100"), read(all))
+        assertEquals(read(all), read(all.reversed()))
+        assertEquals(emptyList(), read(emptyList()))
+    }
 }

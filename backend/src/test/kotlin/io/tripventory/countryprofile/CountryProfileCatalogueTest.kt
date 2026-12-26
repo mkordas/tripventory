@@ -139,6 +139,29 @@ class CountryProfileCatalogueTest {
     }
 
     @Test
+    fun `emergency dispatch and water scope follow dedicated service sources`() {
+        fun emergency(key: String) = catalogue.byMapKey.getValue(key).essentials.emergency
+        fun numbers(key: String) = emergency(key).let { listOf(it.general, it.police, it.ambulance, it.fire) }
+        assertEquals(listOf(null, "100", "911", "911"), numbers("ABW"))
+        assertEquals(listOf(null, "984 0141", null, null), numbers("PCN"))
+        assertEquals(listOf("999", null, null, null), numbers("COK"))
+        assertEquals(listOf("999", null, null, null), numbers("NIU"))
+        assertEquals(listOf(null, "911", "999", "000"), numbers("TUV"))
+        assertEquals(listOf(null, "110", "119", "119"), numbers("TWN"))
+        assertEquals(listOf(null, "10111", "10177", "10177"), numbers("ZAF"))
+        assertEquals(listOf(null, "102", "103", "101"), numbers("BLR"))
+        assertEquals(listOf("112", null, null, null), numbers("GRL"))
+        assertTrue(emergency("PCN").provenance!!.sourceUrl!!.contains("pitcairn-island/getting-help"))
+        assertEquals(TapWaterVerdict.BOIL_FIRST, catalogue.byMapKey.getValue("TUV").essentials.tapWater.verdict)
+        for (key in listOf("VIR", "SJM", "SVALBARD")) {
+            assertEquals(TapWaterVerdict.CHECK_LOCAL_NOTICE, catalogue.byMapKey.getValue(key).essentials.tapWater.verdict)
+        }
+        for (key in listOf("ABW", "ARE", "LUX")) {
+            assertEquals(TapWaterVerdict.SAFE_TO_DRINK, catalogue.byMapKey.getValue(key).essentials.tapWater.verdict)
+        }
+    }
+
+    @Test
     fun `keeps closed reserves honest and enforces official-evidence entry and water rules`() {
         val vat = catalogue.byMapKey["VAT"]!!
         assertEquals(FactState.VERIFIED, vat.score.state)

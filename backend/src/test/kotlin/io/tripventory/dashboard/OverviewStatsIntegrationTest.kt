@@ -192,6 +192,37 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `planned onward with the same clock as another completed flight cannot prove measured days`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        fly("FRA", "CDG", "2020-05-04T08:00", "2020-05-04T10:30", "LH1041")
+        val inbound = jdbc.queryForObject("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number = 'LH1363'", UUID::class.java, userId)!!
+        val outbound = jdbc.query("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number IN ('LH1364', 'LH1041') ORDER BY activity_id::text",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        val (planned, completed) = outbound
+        // Explicit synthetic legacy tie, never a relaxation of the public flight validator.
+        jdbc.update("""UPDATE flight_activity planned SET flight_status = 'PLANNED',
+            scheduled_departure_at = COALESCE(completed.actual_departure_at, completed.scheduled_departure_at),
+            scheduled_departure_local = COALESCE(completed.actual_departure_local, completed.scheduled_departure_local),
+            scheduled_arrival_at = COALESCE(completed.actual_arrival_at, completed.scheduled_arrival_at),
+            scheduled_arrival_local = COALESCE(completed.actual_arrival_local, completed.scheduled_arrival_local),
+            actual_departure_at = NULL, actual_departure_local = NULL,
+            actual_departure_zone = NULL, actual_departure_offset = NULL,
+            actual_arrival_at = NULL, actual_arrival_local = NULL,
+            actual_arrival_zone = NULL, actual_arrival_offset = NULL
+            FROM flight_activity completed WHERE planned.activity_id = ? AND completed.activity_id = ?""".trimIndent(),
+            planned, completed)
+        val plannedDecision = countryCatalog.overviewFlights(userId).second
+        assertTrue(plannedDecision.landings.single { it.flightId == inbound }.counted)
+        assertTrue(inbound !in plannedDecision.knownStayEnds, "A planned first onward does not prove a stay duration")
+        jdbc.update("UPDATE flight_activity SET flight_status = 'CANCELLED' WHERE activity_id = ?", planned)
+        val measured = countryCatalog.overviewFlights(userId).second
+        assertTrue(inbound in measured.knownStayEnds, "Removing planned tie restores completed-flight duration evidence")
+        assertTrue(countryCatalog.overviewFlights(userId, includeMeasuredStays = false).second.knownStayEnds.isEmpty())
+    }
+
+    @Test
     fun `a dated city visit counts its country in that year and is explained as a visit, not a flight`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!

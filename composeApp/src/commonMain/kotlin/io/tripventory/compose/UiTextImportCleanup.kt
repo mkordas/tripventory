@@ -22,6 +22,7 @@ object UiTextImportCleanup {
     const val IMPORT_FILE_TOO_LARGE = "import_hub.file_too_large"
     const val IMPORT_OUTCOME_TOTAL = "import_hub.outcome_total"
     const val IMPORT_OUTCOME_COMPLETED = "import_hub.outcome_completed"
+    const val IMPORT_OUTCOME_CONFIRMED = "import_hub.outcome_confirmed"
     const val IMPORT_OUTCOME_READY = "import_hub.outcome_ready"
     const val IMPORT_OUTCOME_AWAITING = "import_hub.outcome_awaiting"
     const val IMPORT_OUTCOME_REVIEW = "import_hub.outcome_review"

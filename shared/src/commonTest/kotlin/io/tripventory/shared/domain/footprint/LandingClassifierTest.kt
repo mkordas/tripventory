@@ -72,6 +72,17 @@ class LandingClassifierTest {
     }
 
     @Test
+    fun measured_stay_identifies_the_exact_onward_in_an_equal_clock_tie() {
+        val arrival = timed("a", "X", "Y", 0, 0)
+        val planned = timed("b-planned", "Y", "X", 400 * min, 460 * min).copy(contextOnly = true)
+        val completed = timed("c-completed", "Y", "Z", 400 * min, 460 * min)
+        val result = LandingClassifier(listOf(arrival, completed, planned), 360).decide(arrival)
+        assertEquals(LandingDecision(LandingClass.STAY, 400 * min, "b-planned"), result)
+        assertEquals(LandingDecision(LandingClass.STAY, 400 * min, "c-completed"),
+            LandingClassifier(listOf(arrival, completed), 360).decide(arrival))
+    }
+
+    @Test
     fun unconfirmed_and_cancelled_onward_are_excluded_by_the_caller() {
         // Callers pass only eligible candidates, so an excluded onward leaves a plain stay.
         assertEquals(LandingClass.STAY, classify(timed("a", "X", "Y", 0, 0)))
@@ -81,7 +92,7 @@ class LandingClassifierTest {
     fun override_keeps_the_measured_stay() {
         val a = timed("a", "X", "Y", 0, 0, o = LandingOverride.COUNT)
         val d = LandingClassifier(listOf(a, timed("b", "Y", "X", 120 * min, 130 * min)), 360).decide(a)
-        assertEquals(LandingDecision(LandingClass.STAY, 120 * min), d)
+        assertEquals(LandingDecision(LandingClass.STAY, 120 * min, "b"), d)
     }
 
     @Test
@@ -91,7 +102,7 @@ class LandingClassifierTest {
         val onward = timed("onward", "Y", "W", 120 * min, 160 * min)
         val later = timed("later", "Z", "Y", 180 * min, 200 * min)
         val classifier = LandingClassifier(listOf(later, arrival, onward, before), 360)
-        assertEquals(LandingDecision(LandingClass.TRANSIT, 60 * min), classifier.decide(arrival))
+        assertEquals(LandingDecision(LandingClass.TRANSIT, 60 * min, "onward"), classifier.decide(arrival))
         assertEquals(LandingDecision(LandingClass.STAY, null), LandingClassifier(listOf(arrival, before), 360).decide(arrival))
     }
 

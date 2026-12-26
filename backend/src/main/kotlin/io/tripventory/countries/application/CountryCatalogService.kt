@@ -184,9 +184,9 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         )
     }
 
-    fun overviewFlights(userId: UUID): Pair<CountryCountingOptions, CountryFlightOverview> {
+    fun overviewFlights(userId: UUID, includeMeasuredStays: Boolean = true): Pair<CountryCountingOptions, CountryFlightOverview> {
         val options = loadCountingOptions(userId)
-        return options to repository.findFlightOverview(userId, options.transitThresholdMinutes)
+        return options to repository.findFlightOverview(userId, options.transitThresholdMinutes, includeMeasuredStays)
     }
 
     fun overviewCountries(

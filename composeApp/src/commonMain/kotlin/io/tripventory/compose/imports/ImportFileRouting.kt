@@ -49,12 +49,14 @@ data class ImportOutcome(
     val needsReview: Int,
     val unresolved: Int,
     val duplicates: Int,
-    val excluded: Int
+    val excluded: Int,
+    val completedTimed: Int = 0
 )
 
 /** Buckets [rows] into an [ImportOutcome]; unknown row states are counted as [ImportOutcome.unresolved]. */
 fun importOutcomeOf(rows: List<CsvImportRowDto>): ImportOutcome {
     var completed = 0
+    var completedTimed = 0
     var readyDateOnly = 0
     var awaiting = 0
     var review = 0
@@ -64,8 +66,12 @@ fun importOutcomeOf(rows: List<CsvImportRowDto>): ImportOutcome {
     for (row in rows) {
         val dateOnly = row.timePrecision != CsvImportTimePrecision.EXACT_INSTANT
         when (row.state) {
-            // Only a committed DATE_ONLY row is a completed fact; a committed timed row still awaits confirmation.
-            "COMMITTED" -> if (dateOnly) completed++ else awaiting++
+            "COMMITTED" -> when {
+                dateOnly -> completed++
+                row.flightStatus == "COMPLETED" -> completedTimed++
+                row.flightStatus == null || row.flightStatus == "UNCONFIRMED" -> awaiting++
+                else -> unresolved++
+            }
             "READY" -> if (dateOnly) readyDateOnly++ else awaiting++
             "REQUIRES_REVIEW" -> review++
             "DUPLICATE" -> duplicates++
@@ -81,7 +87,8 @@ fun importOutcomeOf(rows: List<CsvImportRowDto>): ImportOutcome {
         needsReview = review,
         unresolved = unresolved,
         duplicates = duplicates,
-        excluded = excluded
+        excluded = excluded,
+        completedTimed = completedTimed
     )
 }
 

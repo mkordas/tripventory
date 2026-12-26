@@ -403,7 +403,8 @@ data class RoadTripCityStopDto(
     val transit: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val visitTargetId: String? = null
+    val visitTargetId: String? = null,
+    val entityType: String = "CITY"
 )
 
 @Serializable
@@ -610,7 +611,9 @@ data class CsvImportRowDto(
     val removed: Boolean = false,
     /** `DATE_ONLY` rows carry plain dates in [departureLocal]/[arrivalLocal]; no clock time was recorded (`TV-252`). */
     val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT,
-    val passengerHint: String? = null
+    val passengerHint: String? = null,
+    /** Current status of a linked flight when resuming an import after correction. */
+    val flightStatus: String? = null
 )
 
 /** Values of [CsvImportRowDto.timePrecision]. */

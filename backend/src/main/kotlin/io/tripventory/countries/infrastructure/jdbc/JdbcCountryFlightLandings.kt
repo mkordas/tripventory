@@ -56,6 +56,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         includeOverview: Boolean = false,
         includeContacts: Boolean = false,
         selectedFlightId: UUID? = null,
+        includeMeasuredStays: Boolean = includeOverview,
     ): CountryFlightOverview {
         require(selectedFlightId == null || (!includeOverview && !includeContacts))
         val arrivalOrder = if (includeOverview) "" else
@@ -137,10 +138,13 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         // landing but cannot prove a duration. Keep the actual local date across DST boundaries.
         val departures by lazy(LazyThreadSafetyMode.NONE) {
             buildMap {
-                for (flight in landed) {
+                for (index in projectedIndices) {
+                    val flight = flights[index]
+                    if (flight.status != "COMPLETED" && flight.status != "DIVERTED") continue
                     val departure = flight.departure
-                    val instant = departure.at ?: continue
-                    put(departure.airportId to instant.toEpochMilli(), departure.date)
+                    if (departure.at == null) continue
+                    // Use the canonical classifier ID already allocated once per flight.
+                    put(facts[index].id, departure.date)
                 }
             }
         }
@@ -156,8 +160,10 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val decision = classifier.decide(facts[index])
             val counted = decision.landingClass == LandingClass.STAY
             val stay = decision.stayMillis?.let { Duration.ofMillis(it) }
-            if (includeOverview && counted && stay != null && arrival.at != null) {
-                departures[flight.destinationId to (arrival.at.toEpochMilli() + stay.toMillis())]?.let {
+            if (includeMeasuredStays && counted && stay != null) {
+                // A planned onward can classify a stay, but never borrow the duration
+                // of a different completed flight with the same airport and timestamp.
+                decision.onwardFlightId?.let { departures[it] }?.let {
                     knownStayEnds[arrival.id] = it
                 }
             }

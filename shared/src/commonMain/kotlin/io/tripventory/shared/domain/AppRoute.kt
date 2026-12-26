@@ -21,7 +21,13 @@ sealed interface AppRoute {
     /** Stamp Album destination (`#/explore/album`, `#/explore/album/country/<iso3>`, `#/explore/album/continent/<code>`, `#/explore/album/set/<code>`, TV-828). */
     data class StampAlbum(val kind: String? = null, val code: String? = null) : AppRoute
     /** Collectible Entity Card of one place (`#/explore/<entity id>`, TV-235). */
-    data class EntityCard(val entityId: String, val overviewRoot: String? = null, val fromFlightRecords: Boolean = false) : AppRoute
+    data class EntityCard(
+        val entityId: String,
+        val overviewRoot: String? = null,
+        val fromFlightRecords: Boolean = false,
+        val focusChecklist: Boolean = false,
+        val focusVisitId: String? = null,
+    ) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
     /** Travel Wrapped studio opened on a journey range (`#/achievements?wrapped=<from>..<to>`, TV-375); both ISO days, [to] may equal [from]. */
@@ -81,6 +87,8 @@ object AppRoutes {
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
+            route.focusChecklist -> "?focus=checklist"
+            route.focusVisitId != null -> "?focusVisit=${route.focusVisitId}"
             else -> ""
         }
         AppRoute.Achievements -> "#/achievements"
@@ -148,9 +156,21 @@ object AppRoutes {
                     AppRoute.StampAlbum(kind, code)
                 }
                 else if (second != null && second.lowercase() !in EXPLORE_SECTIONS && isUuid(second)) {
-                    val root = query.split('&').firstOrNull { it.startsWith("overviewRoot=") }
+                    val params = query.split('&')
+                    val root = params.firstOrNull { it.startsWith("overviewRoot=") }
                         ?.removePrefix("overviewRoot=")?.takeIf(::isUuid)?.lowercase()
-                    AppRoute.EntityCard(second.lowercase(), root, root == null && "from=flight-records" in query.split('&'))
+                    val focusChecklist = root == null && "focus=checklist" in params
+                    val focusVisitId = if (root == null && !focusChecklist) {
+                        params.firstOrNull { it.startsWith("focusVisit=") }
+                            ?.removePrefix("focusVisit=")?.takeIf(::isUuid)?.lowercase()
+                    } else null
+                    AppRoute.EntityCard(
+                        entityId = second.lowercase(),
+                        overviewRoot = root,
+                        fromFlightRecords = root == null && "from=flight-records" in params,
+                        focusChecklist = focusChecklist,
+                        focusVisitId = focusVisitId,
+                    )
                 }
                 else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
                 else {

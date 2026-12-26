@@ -102,7 +102,7 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
-        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
+        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId, includeMeasuredStays = allTime) }
         val landings = flightOverview.landings
         val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double?>()
         val flown = flightOverview.flights.asSequence().map { flight ->
@@ -204,14 +204,28 @@ class OverviewStatsService(
                     mappa = if (!allTime) null else {
                         val measured = measuredStays[it.geoEntityId].orEmpty()
                         val open = (flightVisits[it.geoEntityId] ?: 0) - measured.size
+                        val visits = presence.episodes[id].orEmpty()
+                        // Avoid copying episode lists for the common cases where only one source contributes.
+                        val episodes = when {
+                            visits.isEmpty() -> measured
+                            measured.isEmpty() -> visits
+                            else -> visits + measured
+                        }
                         val totals = mappaTotals(
-                            presence.episodes[id].orEmpty() + measured,
+                            episodes,
                             presence.discoveries[id].orEmpty().size,
                             it.isoAlpha3?.let { code -> continents.assignmentOf(code)?.productContinent?.name },
                         )
+                        val firstMeasured = totals.firstYear
+                        val firstFlight = firstLanding[it.geoEntityId]
+                        val firstYear = when {
+                            firstMeasured == null -> firstFlight
+                            firstFlight == null -> firstMeasured
+                            else -> minOf(firstMeasured, firstFlight)
+                        }
                         totals.copy(
                             episodes = totals.episodes + open, visits = totals.visits + open,
-                            firstYear = listOfNotNull(totals.firstYear, firstLanding[it.geoEntityId]).minOrNull()
+                            firstYear = firstYear
                         )
                     },
                 )

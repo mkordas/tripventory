@@ -1,7 +1,12 @@
 package io.tripventory.shared.domain.footprint
 
 /** Outcome of [LandingClassifier.decide]: the class plus the same-airport stay it was based on, when timed. */
-data class LandingDecision(val landingClass: LandingClass, val stayMillis: Long? = null)
+data class LandingDecision(
+    val landingClass: LandingClass,
+    val stayMillis: Long? = null,
+    /** Exact onward segment that proves the measured duration, not merely an equal clock. */
+    val onwardFlightId: String? = null,
+)
 
 /**
  * The one pure landing classifier (`TV-371`, `RV-02`, `FP-02`), shared by the footprint, country reader/count, scenarios and offline.
@@ -50,7 +55,7 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
             if (onward.departureAirportId != f.arrivalAirportId) return LandingDecision(LandingClass.STAY)
             val stay = depart - arrive
             val cls = if (stay >= transitThresholdMinutes * MILLIS_PER_MINUTE) LandingClass.STAY else LandingClass.TRANSIT
-            return LandingDecision(cls, stay)
+            return LandingDecision(cls, stay, onward.id)
         }
         var i = start
         while (i < sorted.size && sorted[i].departLocalDate == f.arriveLocalDate) {
