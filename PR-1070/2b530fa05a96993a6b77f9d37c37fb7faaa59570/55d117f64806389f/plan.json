@@ -1,7 +1,7 @@
 {
   "pr": 1070,
-  "head": "8fa2754091f3e60bffec0075502113ac406457f9",
-  "revision": "8fa2754091f3e60bffec0075502113ac406457f9",
+  "head": "2b530fa05a96993a6b77f9d37c37fb7faaa59570",
+  "revision": "2b530fa05a96993a6b77f9d37c37fb7faaa59570",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -22,15 +22,16 @@
     "flight-detail-airport-details-wide-dark",
     "flight-detail-source-phone-dark",
     "flight-list-wide",
-    "flight-list-phone"
+    "flight-list-phone",
+    "flight-import-hub-wide",
+    "flight-import-hub-phone",
+    "flight-import-route-wide"
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppChrome.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextImportCleanup.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/common/ScreenStates.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/ImportLayout.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/imports/RouteChainPaste.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/common/ScreenStates.kt"
   ],
   "viewports": {
     "airport-estimate-wide": "desktop",
@@ -43,6 +44,9 @@
     "flight-detail-phone-dark": "mobile",
     "flight-detail-airport-details-wide-dark": "desktop",
     "flight-detail-source-phone-dark": "mobile",
+    "flight-import-hub-wide": "desktop",
+    "flight-import-hub-phone": "mobile",
+    "flight-import-route-wide": "desktop",
     "flight-potential-wide": "desktop",
     "flight-potential-phone": "mobile",
     "flight-history-unavailable-wide": "desktop",
@@ -53,5 +57,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "key": "9be632e3af4d8586"
+  "key": "55d117f64806389f"
 }
