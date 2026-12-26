@@ -1058,6 +1058,28 @@ EOT
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
 )
+# Luna can gather official sources with discovery tools at High effort.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/luna.md"
+  export TRIPVENTORY_MODELS=gpt-6-luna TRIPVENTORY_CLAIM_MODEL=gpt-6-luna
+  export TRIPVENTORY_CAPS=web-research TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  for tier in Low Med High; do
+    cat >"$BACKLOG_FILE" <<EOT
+### TV-823 - Discover official sources
+**PLANNED** · $tier · S · P0 · Depends: none
+- **Run:** source-research · Why: gather official evidence.
+EOT
+    if [[ "$tier" == High ]]; then
+      if dispatch --run-model TV-823 >/dev/null 2>&1; then exit 1; fi
+      if dispatch --claim-metadata TV-823 --direct >/dev/null 2>&1; then exit 1; fi
+      continue
+    fi
+    [[ "$(dispatch --run-model TV-823)" == 'gpt-6-luna high' ]]
+    dispatch --claim-metadata TV-823 --direct >/dev/null
+    if TRIPVENTORY_CAPS=web dispatch --run-model TV-823 >/dev/null 2>&1; then exit 1; fi
+    if TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-823 --direct >/dev/null 2>&1; then exit 1; fi
+  done
+)
 # Shared Astra MED eligibility and strict direct effort; local policy never downgrades security/rating.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
@@ -1097,6 +1119,39 @@ EOT
 **PLANNED** · Med · S · P0 · Depends: none
 - **Run:** code · Model: Gemini 4 Neon high · Why: demanding pinned implementation.
 EOT
+  (
+    export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=none TRIPVENTORY_FIXED_EFFORT=medium
+    export TRIPVENTORY_CLAIM_AGENT=antigravity TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+    cat >>"$BACKLOG_FILE" <<'EOT'
+### TV-822 - Physical qualification
+**PLANNED** · Med · S · P0 · Depends: none
+- **Run:** ops · Needs: device · Why: physical playback.
+EOT
+    if dispatch --run-model TV-822 >/dev/null 2>"$tmp/device.err"; then exit 1; fi
+    grep -q device "$tmp/device.err"
+    [[ "$(TRIPVENTORY_CAPS=device dispatch --run-model TV-822)" == 'claude-sonnet medium' ]]
+    [[ "$(dispatch --run-model TV-811)" == 'claude-sonnet medium' ]]
+    dispatch --claim-metadata TV-811 --direct >/dev/null
+    for version in 5.5 5-5 5.6 5-6; do
+      (
+        export TRIPVENTORY_MODELS="claude-sonnet-$version"
+        export TRIPVENTORY_CLAIM_MODEL="$TRIPVENTORY_MODELS" TRIPVENTORY_FIXED_EFFORT_MODEL="$TRIPVENTORY_MODELS"
+        [[ "$(dispatch --run-model TV-811)" == 'claude-sonnet medium' ]]
+        dispatch --claim-metadata TV-811 --direct | grep -Fxq -- '- model: `claude-sonnet`'
+        export TRIPVENTORY_MODELS="claude-opus-$version" TRIPVENTORY_CLAIM_MODEL="claude-opus-$version"
+        unset TRIPVENTORY_FIXED_EFFORT_MODEL
+        if dispatch --run-model TV-817 >/dev/null 2>&1; then exit 1; fi
+        export TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+        [[ "$(dispatch --run-model TV-817)" == "claude-opus-${version/./-} high" ]]
+        dispatch --claim-metadata TV-817 --direct >/dev/null
+      )
+    done
+    [[ "$(dispatch --run-model TV-818)" == 'claude-sonnet medium' ]]
+    dispatch --claim-metadata TV-818 --direct >/dev/null
+    if TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-818 --direct >/dev/null 2>&1; then
+      echo 'Sonnet High exceeded LOW ceiling'; exit 1
+    fi
+  )
   export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,render,web
   # Direct cloud has no Mac marker: same bounded eligibility, actual effort never promoted.
   [[ "$(TRIPVENTORY_FIXED_EFFORT=low dispatch --run-model TV-811)" == 'gpt-6.3-astra low' ]]

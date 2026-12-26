@@ -84,6 +84,7 @@ internal fun rememberPlaceContentRenderer(
                 focusSegment = (route as? AppRoute.Explore)?.section,
                 areaLink = (route as? AppRoute.Explore)?.areaLink,
                 onNavigate = { navigateFeature(AppRoute.Explore(it.routeSegment)) },
+                onCountryMemories = { navigateFeature(AppRoute.Explore("country-memories")) },
                 onOpenEntity = openPlace,
                 exploreStore = exploreStore,
                 onCheckInPlace = { id ->

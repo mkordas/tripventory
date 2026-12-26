@@ -45,6 +45,7 @@ object UiTextWorld {
     const val ROAD_QUEUED_WAITING = "road.queued_waiting"
     const val ROAD_QUEUED_DISCARD = "road.queued_discard"
     const val ROAD_QUEUED_PLACES = "road.queued_places"
+    const val ROAD_QUEUED_UNTITLED = "road.queued_untitled"
     const val ROAD_QUEUED_CONFLICT = "road.queued_conflict"
     const val ROAD_SAVED_OFFLINE = "road.saved_offline"
     const val LOGBOOK_TITLE = "logbook.title"

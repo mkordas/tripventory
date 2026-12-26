@@ -104,6 +104,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -440,11 +441,15 @@ fun App(
             }
         }
     }
+    val tripSyncRevision = remember(offlineOutbox) { kotlinx.coroutines.flow.MutableStateFlow(0L) }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
         KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             readCache.invalidateRegionalCollection()
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
+            if (mutation.mutationType == io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE) {
+                tripSyncRevision.value++
+            }
         }
     }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -468,6 +473,14 @@ fun App(
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
     LaunchedEffect(controller) { controller.start() }
+    LaunchedEffect(controller, activeRoadTripApi) {
+        tripSyncRevision.collect {
+            refreshOfflineRoadTrips(readCache, offlineCopyStatus) { activeRoadTripApi.list() }
+        }
+    }
+    LaunchedEffect(controller) {
+        retryOfflineTrips(offlineOutbox, controller::refreshPendingMutations) { controller.performOfflineSync() }
+    }
     val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
@@ -478,6 +491,20 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    // A disconnected session may stay open for hours. Retry its pending work with bounded backoff.
+    LaunchedEffect(controller) {
+        controller.pendingMutations.collectLatest { queue ->
+            var delayMillis = 15_000L
+            while (queue.any { it.state == io.tripventory.shared.offline.MutationState.PENDING } &&
+                controller.pendingMutations.value == queue) {
+                kotlinx.coroutines.delay(delayMillis)
+                if (controller.pendingMutations.value != queue) break
+                val summary = cancellableRunCatching { controller.performOfflineSync() }.getOrNull()
+                if (summary?.remaining == 0) break
+                delayMillis = (delayMillis * 2).coerceAtMost(120_000L)
+            }
+        }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState
@@ -510,7 +537,8 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
-    val showingOverview = route == AppRoute.Overview || (route is AppRoute.Explore && selectedDestination == AppDestination.OVERVIEW)
+    val showingOverview = route == AppRoute.Overview || (route is AppRoute.Explore &&
+        selectedDestination == AppDestination.OVERVIEW && route.section != "country-memories")
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
@@ -530,6 +558,7 @@ fun App(
     }
     val destinationScroll = remember(accountNamespace, scrollDestination) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    val countryMemoriesScroll = remember(accountNamespace, route.takeIf { it is AppRoute.Explore && it.section == "country-memories" }) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     // Retain the list anchor across detail navigation, but never across accounts.
     val journeysScroll = remember(accountNamespace) { LazyListState() }
@@ -553,6 +582,7 @@ fun App(
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
+        route is AppRoute.Explore && route.section == "country-memories" -> countryMemoriesScroll
         showingOverview -> overviewScroll
         route == AppRoute.RoadTrips -> journeysScroll
         route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll

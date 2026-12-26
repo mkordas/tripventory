@@ -25,8 +25,8 @@ interface RoadTripRepository {
     fun insertCityStops(tripId: UUID, userId: UUID, cityStops: List<HistoricalCityStopInput>)
     fun deleteCityStops(tripId: UUID, userId: UUID)
 
-    /** Locks the active trip row; returns (activity id, capture mode) or null. */
-    fun lockHistoricalTrip(tripId: UUID, userId: UUID): Pair<UUID, String>?
+    /** Locks the active trip row; returns (activity id, capture mode, row version) or null. */
+    fun lockHistoricalTrip(tripId: UUID, userId: UUID): Triple<UUID, String, Long>?
     fun updateHistoricalActivity(activityId: UUID, userId: UUID, travelMode: TravelMode, startAtMillis: Long?, endAtMillis: Long?)
     fun updateHistoricalTrip(
         tripId: UUID, userId: UUID, title: String, titleIsCustom: Boolean, travelMode: TravelMode,
@@ -51,6 +51,8 @@ interface RoadTripRepository {
     fun completeRecordingActivity(tripId: UUID, userId: UUID, startedAt: Instant, endedAt: Instant)
 
     fun listTripIds(userId: UUID): List<UUID>
+    /** Includes soft-deleted trips so a replay cannot recreate one. */
+    fun hasTripEntry(userId: UUID, tripId: UUID): Boolean
     fun findTrip(userId: UUID, tripId: UUID): RoadTripRow?
     fun findCityStops(userId: UUID, tripId: UUID, languageExactTag: String, languageBaseTag: String): List<RoadTripCityStop>
     /** (point count, last sequence number). */

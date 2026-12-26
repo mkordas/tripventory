@@ -91,6 +91,7 @@ internal fun OverviewDiscovery(
     /** Legacy route segment: `countries` / `collections` scroll the matching section into view. */
     focusSegment: String?,
     onOpenVisits: () -> Unit,
+    onCountryMemories: () -> Unit,
     onOpenRoadTrips: (() -> Unit)?,
     onOpenFlights: (() -> Unit)?,
     onOpenFlight: ((String) -> Unit)?,
@@ -680,6 +681,13 @@ internal fun OverviewDiscovery(
         )
         if (showCountries) {
             ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    focusManager.clearFocus(force = true)
+                    onCountryMemories()
+                },
+                modifier = Modifier.fillMaxWidth().testTag("country-memories-open")
+            ) { Text(strings.text(io.tripventory.compose.UiTextCountryHistory.TAB)) }
             var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
             var airportMarkedKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
             AirportContactsShelf(

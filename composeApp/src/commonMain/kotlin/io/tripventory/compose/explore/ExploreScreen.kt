@@ -77,6 +77,7 @@ internal fun PlaceContent(
     focusSegment: String?,
     areaLink: io.tripventory.shared.explore.ExploreAreaLink? = null,
     onNavigate: (ExploreSection) -> Unit,
+    onCountryMemories: () -> Unit,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a place. */
     onOpenEntity: ((String) -> Unit)? = null,
     onCheckInPlace: ((String) -> Unit)? = null,
@@ -138,6 +139,7 @@ internal fun PlaceContent(
             active = true,
             focusSegment = focusSegment,
             onOpenVisits = { selectSection(ExploreSection.VISITS) },
+            onCountryMemories = onCountryMemories,
             onOpenRoadTrips = onOpenRoadTrips,
             onOpenFlights = onOpenFlights,
             onOpenFlight = onOpenFlight,

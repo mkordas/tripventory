@@ -53,7 +53,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore -> when (section?.lowercase()) {
         "visits" -> AppDestination.ROAD_TRIPS
-        "countries", "collections", "ledger" -> AppDestination.OVERVIEW
+        "countries", "collections", "ledger", "country-memories" -> AppDestination.OVERVIEW
         "album" -> AppDestination.ALBUM
         else -> AppDestination.EXPLORE
     }
@@ -104,6 +104,7 @@ internal fun resolveAppChromeLayout(
     val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
+        route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE

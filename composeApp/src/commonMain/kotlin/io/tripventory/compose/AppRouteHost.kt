@@ -262,7 +262,9 @@ internal fun AppRouteHost(
                     bodyWidthDp = bodyWidth.value,
                     mainContentMaxWidthDp = mainContentMaxWidth.value,
                 )
-                val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
+                val isCountryMemories = (route as? AppRoute.Explore)?.section == "country-memories"
+                val isOverviewPage = selectedDestination == AppDestination.OVERVIEW && !isCountryMemories
+                val isFirstRunOverview = isOverviewPage &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
                 val overviewWidgetsVisible = io.tripventory.compose.overview.overviewDisclosuresVisible(
@@ -421,6 +423,9 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
+            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
+                flightConnections(historyFlights, airportsByIata)
+            } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
@@ -468,14 +473,14 @@ internal fun AppRouteHost(
                 onOpenEvidenceTarget = openEvidenceTarget,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
-            val showFirstAtlasFirst = selectedDestination == AppDestination.OVERVIEW &&
+            val showFirstAtlasFirst = isOverviewPage &&
                 route != AppRoute.Trash && route !is AppRoute.TravelStory &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0)
-            if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
@@ -520,7 +525,7 @@ internal fun AppRouteHost(
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                if (route == AppRoute.Flights) {
+                                if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
                                     IconButton(
                                         onClick = { showQuickCapture = true },
                                         modifier = Modifier.testTag("global-quick-capture")
@@ -538,7 +543,7 @@ internal fun AppRouteHost(
                                 }
                             }
                         }
-          if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
+          if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
@@ -581,7 +586,7 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-      if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+      if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (dashboardOverviewPanelVisible(dashboardState)) item {
               DashboardOverviewPanel(
@@ -719,7 +724,6 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -834,7 +838,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings,
+                        flightHistory, strings, connections, readCache,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
@@ -947,7 +951,14 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
+                if (isCountryMemories) {
+                    io.tripventory.compose.imports.addCountryMemoriesItems(
+                        this, accountNamespace, readCache, offlineOutbox,
+                        activeTravelDataApi, activeFlightApi, pendingMutations, controller,
+                        onBack = { navigate(AppRoute.Explore("countries")) },
+                        onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
+                    )
+                } else if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
                     item { placeContent(ExploreSection.MAP) }
                 }
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
@@ -965,9 +976,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                val showsGeoNamesData = (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
+                val showsGeoNamesData = isCountryMemories || (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
                     selectedDestination == AppDestination.ALBUM ||
-                    (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
+                    (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
                 if (showsGeoNamesData) {
                     item {
                         Spacer(Modifier.height(8.dp))

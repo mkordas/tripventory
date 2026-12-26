@@ -186,12 +186,14 @@ class EntityDetailApiIntegrationTest {
     @Test
     fun `rarest finds contain only confirmed canonical rare entities including retired airport codes`() {
         val airport = entity("AIRPORT", "Rarest historic test airport")
+        val country = entity("TERRITORIAL_UNIT", "Test country")
         val unvisited = entity("AIRPORT", "Unvisited equally rare airport")
         val common = entity("AIRPORT", "Common test airport")
         listOf(airport, unvisited).forEach { id ->
             jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 100, 2024)", id)
         }
         jdbc.update("INSERT INTO airport_detail(geo_entity_id, scheduled_service, annual_passengers, passengers_year) VALUES (?, TRUE, 9000000, 2024)", common)
+        jdbc.update("UPDATE airport_detail SET country_geo_entity_id = ? WHERE geo_entity_id = ?", country, airport)
         val airportVisit = call("POST", "/api/v1/visits", """{"geoEntityId":"$airport","precision":"UNKNOWN"}""")
         assertEquals(201, airportVisit.statusCode(), airportVisit.body())
         val airportVisitId = mapper.readTree(airportVisit.body()).path("id").asString()
@@ -206,11 +208,23 @@ class EntityDetailApiIntegrationTest {
         val row = items.single { it.path("geoEntityId").asString() == airport.toString() }
         assertEquals("MYTHIC", row.path("tier").asString())
         assertTrue(row.path("vaulted").asBoolean())
+        assertEquals("Test country", row.path("airportCountryName").asString())
+        jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type) VALUES (?, ?, 'Kraj testowy', 'pl', 'LOCAL')", UUID.randomUUID(), country)
         jdbc.update("INSERT INTO geo_entity_name(id, geo_entity_id, name, language_tag, name_type) VALUES (?, ?, 'Historyczne lotnisko', 'pl', 'LOCAL')", UUID.randomUUID(), airport)
         val localized = mapper.readTree(call("GET", "/api/v1/dashboard/rarest-finds", language = "pl").also {
             assertEquals(200, it.statusCode(), it.body())
         }.body()).path("items").values().single { it.path("geoEntityId").asString() == airport.toString() }
         assertEquals("Historyczne lotnisko", localized.path("name").asString())
+        assertEquals("Kraj testowy", localized.path("airportCountryName").asString())
+
+        val region = entity("TERRITORIAL_UNIT", "Test region")
+        val state = entity("TERRITORIAL_UNIT", "Test state")
+        val containment = """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+            VALUES (?, ?, ?, 'CONTAINS', ?)"""
+        jdbc.update(containment, UUID.randomUUID(), region, country, "TRIPVENTORY_SPECIAL")
+        jdbc.update(containment, UUID.randomUUID(), state, region, "TRIPVENTORY_INTEGRAL_OVERSEAS")
+        val island = rarestFindRows().single { it.path("geoEntityId").asString() == airport.toString() }
+        assertEquals("Test country · Test state", island.path("airportCountryName").asString())
         assertFalse(items.any { it.path("geoEntityId").asString() in setOf(unvisited.toString(), common.toString()) })
 
         assertEquals(204, call("DELETE", "/api/v1/visits/$airportVisitId").statusCode())

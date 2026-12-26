@@ -254,7 +254,14 @@ private fun RarestFindText(find: RarestFindDto) {
         if (heritageKind != null) UnescoKindLabel(heritageKind)
         else if (find.isUnesco) Text("UNESCO", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RarityBadge(find.tier)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            RarityBadge(find.tier)
+            if (find.kind == RarestFindKind.AIRPORT) {
+                airportCountryLabel(find)?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
         if (find.airportExplanation.isEstimatedRarityExplanation()) AirportEstimateLabel()
         if (find.vaulted) GoldenCrest()
         rarityEvidence(find, strings).forEach {
@@ -263,14 +270,14 @@ private fun RarestFindText(find: RarestFindDto) {
     }
 }
 
+internal fun airportCountryLabel(find: RarestFindDto): String? =
+    find.airportCountryName?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Localized evidence from the very facts used by the server's canonical rarity evaluator. */
 internal fun rarityEvidence(find: RarestFindDto, strings: UiStrings): List<String> = buildList {
     when (find.kind) {
         RarestFindKind.COUNTRY -> find.annualVolume?.let { add(strings.visitorsLine(it)) }
-        RarestFindKind.AIRPORT -> {
-            if (!find.vaulted) find.annualVolume?.let { add(strings.passengersLine(it, find.volumeYear)) }
-            find.airportExplanation?.let { add(strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it)) }
-        }
+        RarestFindKind.AIRPORT -> Unit
         RarestFindKind.SIGHT -> {
             find.annualVolume?.let { count ->
                 add(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_SIGHT_VISITORS, strings.integer(count), find.visitorSource.orEmpty()))
