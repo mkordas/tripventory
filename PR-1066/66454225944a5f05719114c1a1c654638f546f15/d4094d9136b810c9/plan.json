@@ -1,7 +1,7 @@
 {
   "pr": 1066,
-  "head": "ebcf3dd28fd067983b89941ec7b45a0edc1e7c79",
-  "revision": "ebcf3dd28fd067983b89941ec7b45a0edc1e7c79",
+  "head": "66454225944a5f05719114c1a1c654638f546f15",
+  "revision": "66454225944a5f05719114c1a1c654638f546f15",
   "spec": "flight-connection-wide, flight-connection-phone, flight-connection-accepted-wide, flight-connection-accepted-phone",
   "views": [
     "flight-connection-wide",
@@ -16,5 +16,5 @@
     "flight-connection-accepted-wide": "desktop",
     "flight-connection-accepted-phone": "mobile"
   },
-  "key": "91e207e047cbec6d"
+  "key": "d4094d9136b810c9"
 }
