@@ -63,6 +63,8 @@ internal fun AirportConnectionsSection(
     var connections by remember(accountNamespace, airportId) { mutableStateOf<AirportConnectionsDto?>(null) }
     var fromCache by remember(accountNamespace, airportId) { mutableStateOf(false) }
     var failed by remember(accountNamespace, airportId) { mutableStateOf(false) }
+    var failureIsError by remember(accountNamespace, airportId) { mutableStateOf(false) }
+    var failureMessageKey by remember(accountNamespace, airportId) { mutableStateOf(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED) }
     var drill by remember(accountNamespace, airportId) { mutableStateOf<AirportConnectionDto?>(null) }
     var names by remember(accountNamespace) { mutableStateOf<Map<String, AirportSnapshotEntryDto>>(emptyMap()) }
 
@@ -79,9 +81,10 @@ internal fun AirportConnectionsSection(
     val parentDenied = parentScope in denials || profileScope in denials || privateAirportHistoryKeys.any { it in denials }
     val blocked = parentDenied || privateScope in denials
     LaunchedEffect(airportId, api, collector, accountNamespace, disconnected, parentDenied) {
-        connections = null; fromCache = false; failed = false
+        connections = null; fromCache = false; failed = false; failureIsError = false
+        failureMessageKey = UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED
         drill = null
-        if (parentDenied) { failed = true; return@LaunchedEffect }
+        if (parentDenied) { failed = true; failureIsError = true; return@LaunchedEffect }
         if (!disconnected) {
             val attempt = readCache?.beginPrivateRead(privateScope)
             val result = cancellableRunCatching { api.airportConnections(airportId) }
@@ -94,13 +97,17 @@ internal fun AirportConnectionsSection(
                 connections = loaded
                 return@LaunchedEffect
             }
-            if (result.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
-                if (attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
-                failed = true
+            val error = result.exceptionOrNull()
+            val denied = isAuthoritativeDenial(error)
+            val retryable = error?.let(::isRetryableForOfflineRead) == true
+            if (!retryable) {
+                if (denied && attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+                failureMessageKey = if ((error as? ApiCallException)?.statusCode == 401) UiText.AUTH_SESSION_EXPIRED else UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED
+                failed = true; failureIsError = true
                 return@LaunchedEffect
             }
         }
-        if (readCache?.privateReadDenied(privateScope) == true || blocked) { failed = true; return@LaunchedEffect }
+        if (readCache?.privateReadDenied(privateScope) == true || blocked) { failed = true; failureIsError = true; return@LaunchedEffect }
         val cached = if (collector != null && !iataCode.isNullOrBlank()) {
             val (flights, _) = loadAirportFacts(collector.readCache, collector.outbox)
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -108,7 +115,7 @@ internal fun AirportConnectionsSection(
                 privateAirportHistoryKeys.any(collector.readCache::privateReadDenied)) null
             else AirportConnections.rank(airportId, iataCode, flights)
         } else null
-        connections = cached; fromCache = cached != null; failed = cached == null
+        connections = cached; fromCache = cached != null; failed = cached == null; failureIsError = false
     }
 
     Card(
@@ -121,7 +128,11 @@ internal fun AirportConnectionsSection(
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            if (failed) Text(
+                strings.text(failureMessageKey),
+                color = if (failureIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
             if (fromCache && !blocked) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-connections-offline")) {
                     Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_OFFLINE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
@@ -173,36 +184,65 @@ private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: Ai
     }
 }
 
+private fun connectionFlightsReadScope(airportId: String, otherAirportId: String): String =
+    "airport-connection-flights:$airportId:$otherAirportId"
+
 @Composable
 private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String, neighbor: AirportConnectionDto, accountNamespace: String,
                                      readCache: io.tripventory.shared.offline.OfflineReadCache?, onClose: () -> Unit) {
     val strings = LocalUiStrings.current
     val otherId = neighbor.otherAirportId ?: return
+    val disconnected by OfflineMode.disconnected.collectAsState()
     var items by remember(accountNamespace, airportId, otherId) { mutableStateOf(emptyList<AirportConnectionFlightDto>()) }
     var nextPage by remember(accountNamespace, airportId, otherId) { mutableStateOf<Int?>(0) }
     var failed by remember(accountNamespace, airportId, otherId) { mutableStateOf(false) }
+    var failureIsError by remember(accountNamespace, airportId, otherId) { mutableStateOf(false) }
+    var failureMessageKey by remember(accountNamespace, airportId, otherId) { mutableStateOf(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED) }
     var requested by remember(accountNamespace, airportId, otherId) { mutableStateOf(0) }
 
-    LaunchedEffect(airportId, otherId, requested, api) {
+    LaunchedEffect(airportId, otherId, requested, api, disconnected, readCache) {
+        val parent = connectionsReadScope(airportId)
+        if (readCache?.privateReadDenied(parent) == true) {
+            items = emptyList(); nextPage = null; failed = true; failureIsError = true
+            failureMessageKey = UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED
+            return@LaunchedEffect
+        }
+        if (disconnected) {
+            if (items.isEmpty()) {
+                failed = true; failureIsError = false
+                failureMessageKey = UiText.STATE_NO_COPY
+            }
+            return@LaunchedEffect
+        }
         val page = nextPage ?: return@LaunchedEffect
         if (page != items.size / PAGE_SIZE) return@LaunchedEffect
-        val parent = connectionsReadScope(airportId)
-        if (readCache?.privateReadDenied(parent) == true) return@LaunchedEffect
-        val attempt = readCache?.beginPrivateRead(parent)
+        val flightsScope = connectionFlightsReadScope(airportId, otherId)
+        val attempt = readCache?.beginPrivateRead(flightsScope)
         val response = cancellableRunCatching { api.airportConnectionFlights(airportId, otherId, page, PAGE_SIZE) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (attempt != null && readCache?.currentPrivateRead(parent, attempt) != true) return@LaunchedEffect
+        if (attempt != null && readCache?.currentPrivateRead(flightsScope, attempt) != true) return@LaunchedEffect
         val result = response.getOrNull()?.takeIf { it.page == page && it.pageSize == PAGE_SIZE }
         if (result != null) {
             items = items + result.items
             nextPage = if (result.hasNext) page + 1 else null
-            failed = false
+            failed = false; failureIsError = false
+            failureMessageKey = UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED
         } else {
+            val error = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(error)
+            val retryable = error?.let(::isRetryableForOfflineRead) == true
             failed = true
-            if (response.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
+            failureIsError = !retryable
+            failureMessageKey = if ((error as? ApiCallException)?.statusCode == 401) UiText.AUTH_SESSION_EXPIRED else UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED
+            if (denied) {
                 items = emptyList()
                 nextPage = null
-                if (attempt != null) readCache?.resolvePrivateRead(parent, attempt, false, privateAirportHistoryKeys)
+                readCache?.let { cache ->
+                    val revoke = cache.beginPrivateRead(parent)
+                    cache.resolvePrivateRead(parent, revoke, false, privateAirportHistoryKeys)
+                }
+            } else if (!retryable) {
+                nextPage = null
             }
         }
     }
@@ -210,7 +250,11 @@ private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().testTag("airport-connection-flights")) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode), style = MaterialTheme.typography.labelLarge)
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            if (failed) Text(
+                strings.text(failureMessageKey),
+                color = if (failureIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall
+            )
             items.forEach { flight ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(flight.effectiveDepartureDateLocal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(88.dp))
@@ -219,7 +263,7 @@ private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (nextPage != null) OutlinedButton(onClick = { requested++ }) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_MORE)) }
+                if (nextPage != null && !disconnected) OutlinedButton(onClick = { requested++ }) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_MORE)) }
                 TextButton(onClick = onClose) { Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_CLOSE)) }
             }
         }

@@ -33,6 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -82,6 +83,9 @@ class AppSessionControllerTest {
         var timedFailure = false
         var dateOnlyFailure = false
         var timedError: Throwable? = null
+        var dateOnlyError: Throwable? = null
+        var dashboardError: Throwable? = null
+        var statsError: Throwable? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
@@ -102,16 +106,21 @@ class AppSessionControllerTest {
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            dateOnlyError?.let { throw it }
             if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
             return dateOnlyFlights
         }
         override suspend fun flightTimeline(page: Int, size: Int, year: Int?, timeZoneId: String?, airline: String?, airport: String?, status: String?): FlightTimelinePageDto =
             error("not used")
         override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto {
-            calls += "flightStatistics"; error("offline")
+            calls += "flightStatistics"
+            statsError?.let { throw it }
+            error("offline")
         }
         override suspend fun dashboardSummary(timeZoneId: String?, year: Int?): DashboardSummaryDto {
-            calls += "dashboardSummary"; error("offline")
+            calls += "dashboardSummary"
+            dashboardError?.let { throw it }
+            error("offline")
         }
         override suspend fun correctFlight(flightId: String, request: FlightCorrectionRequestDto) { calls += "correctFlight" }
     }
@@ -467,5 +476,88 @@ class AppSessionControllerTest {
         s.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.CACHED, s.controller.flightHistoryAvailability.value)
         assertEquals(listOf("cached"), s.controller.state.value.savedFlights.map { it.id })
+    }
+
+    @Test
+    fun `non-auth errors on flight history do not persist denial or revoke briefings`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("cached")))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+        val s = setup(storage = storage)
+        s.api.timedError = kotlinx.serialization.SerializationException("corrupt")
+        s.api.dateOnlyError = ApiCallException(404, "")
+        s.controller.loadMyFlights()
+        val afterNonAuth = OfflineReadCache(storage, "acct-a")
+        assertFalse(afterNonAuth.privateReadDenied(OfflineReadCache.KEY_FLIGHTS))
+        assertFalse(afterNonAuth.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+        assertFalse(briefingHistoryWasDenied(afterNonAuth))
+        assertEquals(listOf("cached"), s.controller.state.value.savedFlights.map { it.id })
+    }
+
+    @Test
+    fun `year override 403 does not deny or wipe all-time dashboard and statistics cache`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val summary = DashboardSummaryDto(
+            referenceYear = 2026, timeZoneId = "UTC", totalFlights = 1, completedFlights = 1,
+            plannedFlights = 0, unconfirmedFlights = 0, cancelledFlights = 0,
+            airDistanceThisYearKm = 100.0, airDistanceAllTimeKm = 100.0,
+            flightsMissingDistanceThisYear = 0, flightsMissingDistance = 0, partialAirDistance = false,
+            visitedPlaces = 1, visitedCountries = 1, totalRoadTrips = 0, completedRoadTrips = 0,
+            activeRecordings = 0, gpsRecordedRoadDistanceKm = 0.0
+        )
+        cache.save(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer(), summary)
+        val period = io.tripventory.shared.api.FlightPeriodStatisticsDto(
+            completedFlightCount = 1, completedOnScheduledRouteCount = 1, divertedFlightCount = 0,
+            plannedFlightCount = 0, unconfirmedFlightCount = 0, cancelledFlightCount = 0,
+            flownDistanceKm = 100.0, plannedDistanceKm = 0.0, unconfirmedDistanceKm = 0.0,
+            flownSegmentsWithDistance = 1, flownSegmentsMissingCoordinates = 0,
+            plannedSegmentsWithDistance = 0, plannedSegmentsMissingCoordinates = 0,
+            unconfirmedSegmentsWithDistance = 0, unconfirmedSegmentsMissingCoordinates = 0,
+            partialFlownDistance = false
+        )
+        val stats = FlightStatisticsDto(
+            referenceYear = 2026, timeZoneId = "UTC", currentYear = period, allTime = period,
+            methodology = io.tripventory.shared.api.FlightDistanceMethodologyDto(
+                methodCode = "GREAT_CIRCLE", earthRadiusKm = 6371.0, unit = "km",
+                actualFlownGpsDistance = false, coordinateSource = "AIRPORT",
+                yearAttributionPolicy = "DEPARTURE_LOCAL", divertedRoutePolicy = "ACTUAL"
+            )
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer(), stats)
+        val s = setup(storage = storage)
+        s.api.dashboardError = ApiCallException(403, "")
+        s.api.statsError = ApiCallException(403, "")
+        s.controller.loadDashboardSummary(yearOverride = 2024)
+        s.controller.loadFlightStatistics(yearOverride = 2024)
+        val afterYearOverride = OfflineReadCache(storage, "acct-a")
+        assertFalse(afterYearOverride.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY))
+        assertFalse(afterYearOverride.privateReadDenied(OfflineReadCache.KEY_FLIGHT_STATISTICS))
+        assertEquals(summary, afterYearOverride.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()))
+        assertEquals(stats, afterYearOverride.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer()))
+
+        s.api.dashboardError = kotlinx.serialization.SerializationException("bad")
+        s.controller.loadDashboardSummary(yearOverride = null)
+        val afterDecodeError = OfflineReadCache(storage, "acct-a")
+        assertFalse(afterDecodeError.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY))
+        assertEquals(summary, afterDecodeError.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()))
+
+        s.api.dashboardError = ApiCallException(403, "")
+        s.controller.loadDashboardSummary(yearOverride = null)
+        val afterAllTime403 = OfflineReadCache(storage, "acct-a")
+        assertTrue(afterAllTime403.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY))
+        assertEquals(null, afterAllTime403.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()))
+    }
+
+    @Test
+    fun `offline start defers remote loads until resumeWhenOnline`() = runTest {
+        val s = setup()
+        s.controller.start(offline = true)
+        advanceUntilIdle()
+        assertEquals(emptyList(), s.api.calls)
+        s.controller.resumeWhenOnline()
+        advanceUntilIdle()
+        assertEquals(listOf("myFlights"), s.api.calls)
     }
 }

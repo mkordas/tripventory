@@ -49,6 +49,9 @@ internal fun entityReadScope(id: String): String = "entity:$id"
 internal fun airportProfileReadScope(id: String): String = "airport-profile:$id"
 internal fun connectionsReadScope(id: String): String = "airport-connections:$id"
 
+internal fun isAuthoritativeDenial(error: Throwable?): Boolean =
+    (error as? ApiCallException)?.statusCode.let { it == 401 || it == 403 }
+
 internal fun isRetryableForOfflineRead(error: Throwable): Boolean = when (error) {
     is ApiCallException -> error.statusCode == 408 || error.statusCode == 429 || error.statusCode >= 500
     is kotlinx.io.IOException -> true

@@ -26,9 +26,11 @@ import io.tripventory.shared.domain.DashboardDisplayState
 import io.tripventory.shared.domain.DashboardUiState
 
 /** Only allocate a lazy-list item when there is a visible state or notice. */
-internal fun dashboardOverviewPanelVisible(state: DashboardUiState): Boolean = when (state.displayState) {
+internal fun dashboardOverviewPanelVisible(state: DashboardUiState, disconnected: Boolean = false): Boolean = when (state.displayState) {
     DashboardDisplayState.LOADING, DashboardDisplayState.ERROR_NO_CACHE, DashboardDisplayState.EMPTY -> true
-    else -> state.summary?.let { state.errorMessage != null || (it.partialAirDistance && it.flightsMissingDistance > 0) } == true
+    else -> state.summary?.let {
+        (state.errorMessage != null && !disconnected) || (it.partialAirDistance && it.flightsMissingDistance > 0)
+    } == true
 }
 
 /**

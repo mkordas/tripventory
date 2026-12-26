@@ -100,7 +100,7 @@ internal fun rememberRarestFinds(
             readCache.save(key, RarestFindsCache.serializer(), next)
             state = RarestFindsState(cached = next, fresh = true, loading = false)
         } else {
-            val rejected = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true
+            val rejected = isAuthoritativeDenial(response.exceptionOrNull())
             state = RarestFindsState(cached = cached.takeUnless { rejected || readCache.privateReadDenied(key) },
                 loading = false, failed = true)
             if (rejected && readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
@@ -117,6 +117,7 @@ internal fun OverviewRarestFindsBand(
     onOpen: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     val focus = LocalFocusManager.current
     val finds = state.cached?.result?.items.orEmpty()
     // A verified empty collection is not a reason to take up space. An unknown result is not a verified empty collection.
@@ -167,10 +168,13 @@ internal fun OverviewRarestFindsBand(
         } else if (state.loading) {
             LoadingState(tag = "overview-rarest-finds-loading")
         } else {
-            Text(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                strings.text(if (disconnected) UiText.STATE_NO_COPY else UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        if (state.failed && !OfflineMode.disconnected.collectAsState().value) {
+        if (state.failed && !disconnected) {
             TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
                 modifier = Modifier.testTag("overview-rarest-finds-retry")) {
                 Text(strings.text(UiTextEntity.RETRY))

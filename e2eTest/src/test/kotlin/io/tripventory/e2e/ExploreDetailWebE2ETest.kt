@@ -42,9 +42,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#offline-mode")).isVisible()
             assertThat(edit).hasCount(1)
             page.route("**/api/v1/entities/$placeId") { route ->
-                expectedForbiddenResourceUrls += route.request().url()
-                route.fulfill(Route.FulfillOptions().setStatus(403)
-                    .setContentType("application/json").setBody("{}"))
+                if (route.request().method() == "GET") {
+                    expectedForbiddenResourceUrls += route.request().url()
+                    route.fulfill(Route.FulfillOptions().setStatus(403)
+                        .setContentType("application/json").setBody("{}"))
+                } else route.resume()
             }
             val response = page.waitForResponse(
                 { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },

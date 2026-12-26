@@ -91,7 +91,7 @@ internal fun rememberOverviewSights(
             val sorted = fresh.sortedBy(SightCatalogItemDto::rank)
             sights = sorted
             readCache.save(key, serializer, sorted)
-        } else if (result.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
+        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
             sights = null
             if (readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
         }
@@ -105,6 +105,7 @@ internal fun rememberOverviewSights(
 @Composable
 internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsidePeriod: Boolean) {
     val strings = LocalUiStrings.current
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     val sights = state.sights
     val focus = LocalFocusManager.current
     var expanded by remember { mutableStateOf(false) }
@@ -118,12 +119,12 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
+                strings.text(if (disconnected) UiText.STATE_NO_COPY else UiTextWorld.HOME_COLLECTIONS_ERROR),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
+            if (!disconnected) TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
         }
     } else if (sights != null) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

@@ -196,6 +196,7 @@ internal fun AppRouteHost(
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
+    val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -537,7 +538,7 @@ internal fun AppRouteHost(
       if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
-            if (dashboardOverviewPanelVisible(dashboardState)) item {
+            if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
               DashboardOverviewPanel(
                 dashboardState = dashboardState,
                 strings = strings,

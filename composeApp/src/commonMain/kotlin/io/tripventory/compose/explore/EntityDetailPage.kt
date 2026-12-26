@@ -218,7 +218,6 @@ internal fun EntityDetailPage(
                 clearPrivateState()
                 missing = loaded == null
                 loadFailed = loaded != null
-                if (attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
                 return@LaunchedEffect
             }
             if (attempt != null && readCache?.resolvePrivateRead(privateScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
@@ -229,12 +228,13 @@ internal fun EntityDetailPage(
         } catch (failure: Throwable) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (attempt != null && readCache?.currentPrivateRead(privateScope, attempt) != true) return@LaunchedEffect
+            val denied = io.tripventory.compose.isAuthoritativeDenial(failure)
             val retryable = isRetryableForOfflineRead(failure)
             allowLocal = retryable && readCache?.privateReadDenied(privateScope) != true
             if (!allowLocal) {
                 clearPrivateState()
                 missing = (failure as? ApiCallException)?.statusCode == 404
-                if (!retryable && attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+                if (denied && attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
             }
             loadFailed = true
         }

@@ -467,7 +467,7 @@ fun App(
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
-    LaunchedEffect(controller) { controller.start() }
+    LaunchedEffect(controller) { controller.start(offline = OfflineMode.disconnected.value) }
     val state by controller.state.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val unreachable by OfflineMode.unreachable.collectAsState()
@@ -644,12 +644,15 @@ fun App(
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
-        if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
+    LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue, disconnected) {
+        if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
     LaunchedEffect(selectedDestination, controller, disconnected) {
-        if (!disconnected) controller.loadForDestination(selectedDestination)
+        if (!disconnected) {
+            controller.resumeWhenOnline(skipFlights = AppLoad.FLIGHTS in loadsOnOpen(selectedDestination))
+            controller.loadForDestination(selectedDestination)
+        }
     }
 
     AutoVisitSessionEffects(autoVisit, route) {

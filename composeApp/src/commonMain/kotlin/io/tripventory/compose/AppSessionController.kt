@@ -156,7 +156,9 @@ internal class AppSessionController(
      * runs the independent startup requests side by side. The Overview and Flights screens load their own extras
      * through [loadForDestination].
      */
-    suspend fun start() = coroutineScope {
+    private var startupRemotePending = false
+
+    suspend fun start(offline: Boolean = false) = coroutineScope {
         close() // searches started under the previous user's token
         briefingHistoryResolved = false
         briefingPendingHydrated = false
@@ -177,11 +179,19 @@ internal class AppSessionController(
         }
         _pendingMutations.value = emptyList()
         _syncMessage.value = null
-        launch { loadMyFlights() }
+        startupRemotePending = offline
         launch {
             refreshPendingMutations()
-            scope.launch { performOfflineSync() }
+            if (!offline) scope.launch { performOfflineSync() }
         }
+        if (!offline) launch { loadMyFlights() }
+    }
+
+    suspend fun resumeWhenOnline(skipFlights: Boolean = false) = coroutineScope {
+        if (!startupRemotePending) return@coroutineScope
+        startupRemotePending = false
+        if (!skipFlights) launch { loadMyFlights() }
+        launch { performOfflineSync() }
     }
 
     /** Loads what opening [destination] needs, side by side. */
@@ -219,25 +229,28 @@ internal class AppSessionController(
 
     suspend fun loadDashboardSummary(yearOverride: Int? = _selectedRecapYear.value) {
         val key = OfflineReadCache.KEY_DASHBOARD_SUMMARY
-        val attempt = readCache.beginPrivateRead(key)
+        val scope = if (yearOverride == null) key else "$key:$yearOverride"
+        val attempt = readCache.beginPrivateRead(scope)
         _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadStarted)
         val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val response = cancellableRunCatching { flightApi.dashboardSummary(timeZoneId = timeZoneId, year = yearOverride) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(key, attempt)) return
+        if (!readCache.currentPrivateRead(scope, attempt)) return
         val summary = response.getOrNull()
         if (summary != null) {
-            if (!readCache.resolvePrivateRead(key, attempt, true, listOf(key))) return
+            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (yearOverride == null) readCache.save(key, DashboardSummaryDto.serializer(), summary)
             _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(summary))
         } else {
             val error = strings().text(UiTextWorld.DASHBOARD_ERROR)
-            val retryable = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true
-            if (!retryable || readCache.privateReadDenied(key)) {
+            val failure = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(failure)
+            val retryable = failure?.let(::isRetryableForOfflineRead) == true
+            if (denied || !retryable || (yearOverride == null && readCache.privateReadDenied(key))) {
                 _dashboard.value = DashboardUiState(loading = false, errorMessage = error)
-                if (!retryable) {
-                    if (readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
+                if (denied && yearOverride == null) {
+                    if (readCache.resolvePrivateRead(scope, attempt, false, listOf(key))) readCache.remove(key)
                 }
             } else _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadFailed(error))
         }
@@ -245,25 +258,28 @@ internal class AppSessionController(
 
     suspend fun loadFlightStatistics(yearOverride: Int? = _selectedRecapYear.value) {
         val key = OfflineReadCache.KEY_FLIGHT_STATISTICS
-        val attempt = readCache.beginPrivateRead(key)
+        val scope = if (yearOverride == null) key else "$key:$yearOverride"
+        val attempt = readCache.beginPrivateRead(scope)
         _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadStarted)
         val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val response = cancellableRunCatching { flightApi.flightStatistics(timeZoneId = timeZoneId, year = yearOverride) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(key, attempt)) return
+        if (!readCache.currentPrivateRead(scope, attempt)) return
         val stats = response.getOrNull()
         if (stats != null) {
-            if (!readCache.resolvePrivateRead(key, attempt, true, listOf(key))) return
+            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (yearOverride == null) readCache.save(key, FlightStatisticsDto.serializer(), stats)
             _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(stats))
         } else {
             val error = strings().text(UiTextAviation.FLIGHT_STATS_ERROR)
-            val retryable = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true
-            if (!retryable || readCache.privateReadDenied(key)) {
+            val failure = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(failure)
+            val retryable = failure?.let(::isRetryableForOfflineRead) == true
+            if (denied || !retryable || (yearOverride == null && readCache.privateReadDenied(key))) {
                 _flightStats.value = FlightStatisticsUiState(loading = false, errorMessage = error)
-                if (!retryable) {
-                    if (readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
+                if (denied && yearOverride == null) {
+                    if (readCache.resolvePrivateRead(scope, attempt, false, listOf(key))) readCache.remove(key)
                 }
             } else _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadFailed(error))
         }
@@ -281,7 +297,7 @@ internal class AppSessionController(
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         // An authoritative rejection must take effect before the independent date-only source returns.
         val historyError = timed.exceptionOrNull()
-        if (historyError != null && !isRetryableForOfflineRead(historyError)) {
+        if (isAuthoritativeDenial(historyError)) {
             briefingHistoryDenied = true
             updateBriefingAccess()
             timedHistoryKnown = false
@@ -297,7 +313,7 @@ internal class AppSessionController(
         val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         val dateError = dates.exceptionOrNull()
-        if (dateError != null && !isRetryableForOfflineRead(dateError)) {
+        if (isAuthoritativeDenial(dateError)) {
             dateOnlyHistoryKnown = false
             _state.update { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filterNot { row -> row.dateOnly })) }
             _flightHistoryAvailability.value = cachedHistoryAvailability()

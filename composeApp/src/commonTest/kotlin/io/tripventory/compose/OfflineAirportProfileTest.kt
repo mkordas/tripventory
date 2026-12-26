@@ -85,4 +85,18 @@ class OfflineAirportProfileTest {
             searchAirportDirectory(false, { throw ApiCallException(403, "") }) { listOf(airport) }
         }
     }
+
+    @Test
+    fun authoritativeDenialMatchesOnly401And403() {
+        assertTrue(isAuthoritativeDenial(ApiCallException(401, "")))
+        assertTrue(isAuthoritativeDenial(ApiCallException(403, "")))
+        for (status in listOf(400, 404, 408, 422, 429, 500, 503)) {
+            assertFalse(isAuthoritativeDenial(ApiCallException(status, "")), "status=$status")
+        }
+        assertFalse(isAuthoritativeDenial(null))
+        assertFalse(isAuthoritativeDenial(IOException("offline")))
+        assertFalse(isAuthoritativeDenial(kotlinx.serialization.SerializationException("corrupt")))
+        assertFalse(isAuthoritativeDenial(IllegalStateException("bad")))
+        assertFalse(isAuthoritativeDenial(UnsupportedOperationException("unsupported")))
+    }
 }

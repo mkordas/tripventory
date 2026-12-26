@@ -183,31 +183,40 @@ internal fun OverviewTravelCard(
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
         val response = cancellableRunCatching { api.overviewStats(year, zone, target) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(overviewScope, attempt)) return@LaunchedEffect
+        if (!readCache.currentPrivateRead(overviewScope, attempt) ||
+            !readCache.currentPrivateRead(periodKey, periodAttempt)) return@LaunchedEffect
         through = target
-        val fresh = response.getOrNull()?.takeIf { it.year == year && it.through == target }
+        val loaded = response.getOrNull()
+        val fresh = loaded?.takeIf { it.year == year && it.through == target }
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(overviewScope, attempt, true, readCache.overviewPeriodKeys().toList() + periodKey) ||
-                !readCache.resolvePrivateRead(periodKey, periodAttempt, true, listOf(periodKey))) return@LaunchedEffect
+            if (!readCache.resolvePrivateRead(periodKey, periodAttempt, true, listOf(periodKey)) ||
+                !readCache.resolvePrivateRead(overviewScope, attempt, true, readCache.overviewPeriodKeys().toList() + periodKey)) return@LaunchedEffect
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             stats = fresh
             freshAtlasStats = true
             cache(readCache, year, target, fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
-            val rejected = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true
-            if (rejected) {
+            val error = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(error)
+            val retryable = error?.let(::isRetryableForOfflineRead) == true
+            if (denied) {
                 val keys = readCache.overviewPeriodKeys().toList() + listOf(statsKey(null), periodKey)
                 stats = null; years = emptyList(); eraYears = emptyList()
                 if (readCache.resolvePrivateRead(overviewScope, attempt, false, keys)) keys.distinct().forEach(readCache::remove)
                 readCache.resolvePrivateRead(periodKey, periodAttempt, false, listOf(periodKey))
+            } else if (!retryable) {
+                // Mismatched period, null, 4xx validation, or decode failure must not display wrong figures or deny cached history.
+                stats = cached.takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
             } else stats = (cached ?: stats?.takeIf { it.year == year && it.through == target })
                 .takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
         }
     }
-    LaunchedEffect(logbook, accountNamespace, refreshKey) {
+    LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials) {
+        if (disconnected || overviewScope in denials) return@LaunchedEffect
         val eras = logbook?.let { cancellableRunCatching { it.eras() }.getOrNull() } ?: return@LaunchedEffect
-        eraYears = eras.map { it.year }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!readCache.privateReadDenied(overviewScope)) eraYears = eras.map { it.year }
     }
     LaunchedEffect(denials) {
         if (overviewScope in denials) { stats = null; years = emptyList(); eraYears = emptyList() }
@@ -230,7 +239,7 @@ internal fun OverviewTravelCard(
             if (!readCache.resolvePrivateRead(countryScope, attempt, true, listOf(countryScope))) return@LaunchedEffect
             progress = fresh
             readCache.save(countryScope, CountryProgressDto.serializer(), fresh)
-        } else if (result.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
+        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
             progress = null
             if (readCache.resolvePrivateRead(countryScope, attempt, false, listOf(countryScope))) readCache.remove(countryScope)
         }

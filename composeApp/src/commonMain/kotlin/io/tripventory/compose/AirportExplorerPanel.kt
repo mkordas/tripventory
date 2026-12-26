@@ -79,6 +79,7 @@ fun AirportExplorerPanel(
     var selectedBoardTab by remember(accountNamespace) { mutableStateOf("DEPARTURES") }
     var loading by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
+    var messageIsError by remember(accountNamespace) { mutableStateOf(false) }
     val airportSearchFocus = remember(accountNamespace) { FocusRequester() }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val latestSelected by rememberUpdatedState(selected)
@@ -91,6 +92,7 @@ fun AirportExplorerPanel(
         results = emptyList()
         resolvedDirectoryQuery = null
         message = null
+        messageIsError = false
     }
 
     val disconnected by OfflineMode.disconnected.collectAsState()
@@ -113,9 +115,12 @@ fun AirportExplorerPanel(
                     results = matches.orEmpty()
                     resolvedDirectoryQuery = if (matches == null) null else term
                     message = if (matches == null) strings.text(UiTextAviation.MF_NO_CATALOGUE) else null
-                }.onFailure {
+                    messageIsError = false
+                }.onFailure { error ->
                     results = emptyList()
-                    message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+                    val status = (error as? ApiCallException)?.statusCode
+                    message = strings.text(if (status == 401) UiText.AUTH_SESSION_EXPIRED else UiTextAviation.AIRPORT_LOAD_FAILED)
+                    messageIsError = !isRetryableForOfflineRead(error)
                 }
             }
         }
@@ -133,6 +138,7 @@ fun AirportExplorerPanel(
     LaunchedEffect(identifier, selected?.geoEntityId, api, accountNamespace, disconnected, readCache) {
         useLocal = selected != null && (disconnected || identifier == null)
         message = null
+        messageIsError = false
         if (identifier == null || disconnected || profileScope == null) {
             profile = null
             knowledge = null
@@ -154,12 +160,16 @@ fun AirportExplorerPanel(
             profile = loaded
             useLocal = false
         } else {
+            val error = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(error)
+            val status = (error as? ApiCallException)?.statusCode
             profile = null
             knowledge = null
-            useLocal = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true
+            useLocal = error?.let(::isRetryableForOfflineRead) == true
             if (!useLocal) {
-                if (attempt != null) readCache?.resolvePrivateRead(profileScope, attempt, false, privateAirportHistoryKeys)
-                message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+                if (denied && attempt != null) readCache?.resolvePrivateRead(profileScope, attempt, false, privateAirportHistoryKeys)
+                message = strings.text(if (status == 401) UiText.AUTH_SESSION_EXPIRED else UiTextAviation.AIRPORT_LOAD_FAILED)
+                messageIsError = true
             }
         }
         loading = false
@@ -242,7 +252,13 @@ fun AirportExplorerPanel(
                 )
             }
 
-            message?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+            message?.let {
+                Text(
+                    it,
+                    color = if (messageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
 
             if (selected == null && !disconnected) LostToTimeShelf(api, accountNamespace, onOpenFlight)
 

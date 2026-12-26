@@ -152,6 +152,39 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `duplicate denial skips redundant disk writes only after persistence succeeded`() = runTest {
+        var writes = 0
+        var failWrite = true
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (key.contains(OfflineReadCache.KEY_PRIVATE_READ_DENIALS)) {
+                    writes++
+                    if (failWrite) throw IllegalStateException("storage full")
+                }
+                values[key] = value
+            }
+            override fun remove(key: String) { values.remove(key) }
+        }
+        val cache = OfflineReadCache(storage, namespace = "A")
+        val scope = "entity:airport"
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        assertTrue(cache.privateReadDenied(scope))
+        val afterFailed = writes
+        assertTrue(afterFailed > 0)
+        failWrite = false
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        val afterPersisted = writes
+        assertTrue(afterPersisted > afterFailed)
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        assertEquals(afterPersisted, writes)
+        cache.clearAll()
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        assertTrue(writes > afterPersisted)
+    }
+
+    @Test
     fun `returns null gracefully when cached payload is corrupt`() {
         val storage = InMemoryCacheStorage()
         storage.putString("tripventory.cache.local.top_sights", "{corrupt-json")
