@@ -84,7 +84,7 @@ internal fun rememberFlightRouteMap(
                     airlineDepartureDate(f.departureSpanEnd))
             }
         val airspace = RouteAirspace.load()
-        val inputs = synced + dateOnly + queued
+        val inputs = if (airspace == null) emptyList() else synced + dateOnly + queued
         build = { single, through ->
             FlightRouteMapBuilder.build(inputs, airspace = airspace, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
         }

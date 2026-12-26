@@ -168,6 +168,8 @@ object FlightRouteMapBuilder {
                     else airspace?.predict(to, from, profile)
             }
             val path = predictions[lookup]
+            // Null allows a direct estimate. An empty path means no drawable route.
+            if (path != null && path.isEmpty()) continue
             val id = key to path
             val old = routes[id]
             routes[id] = if (old != null) old.copy(flightCount = old.flightCount + 1) else {
