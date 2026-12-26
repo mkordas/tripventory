@@ -68,10 +68,10 @@ private fun line(a: Vector, b: Vector): Arc? {
 internal fun crossesAirspace(origin: GeoCoordinate, destination: GeoCoordinate, areas: List<Airspace>): Boolean {
     val a = origin.vector()
     val b = destination.vector()
-    val direct = line(a, b) ?: return true
+    val direct = line(a, b)
     return areas.any {
         val cap = Cap(it)
-        max(cap.c.dot(a), cap.c.dot(b)) >= cap.cosR - EPS || direct.enters(cap)
+        max(cap.c.dot(a), cap.c.dot(b)) >= cap.cosR - EPS || (direct != null && direct.enters(cap))
     }
 }
 
@@ -229,7 +229,8 @@ internal fun sphericalDetour(
     val veto = uncertain.map(::Cap)
     fun List<Arc>.clear() = valid() && veto.none { cap -> any { it.enters(cap) } }
     if (!baseline.valid()) return null
-    if (veto.any { cap -> baseline.any { it.enters(cap) } }) {
+    val crossedUncertain = veto.any { cap -> baseline.any { it.enters(cap) } }
+    if (crossedUncertain) {
         // Uncertain areas may shape a confirmed detour, never trigger or erase it.
         // Retry once without increasing the distance budget. Keep the valid baseline
         // if the extra obstacles block an endpoint or make the bypass excessive.
@@ -237,11 +238,13 @@ internal fun sphericalDetour(
         sphericalDetour(origin, destination, active + guards, emptyList(), wind)?.let { return it }
     }
     // Only switch between genuinely different corridors when their lengths are close.
+    // On fallback after an unresolvable uncertain retry, enforce confirmed validity only.
     val path = if (wind == 0.0) baseline else {
         val polar = Cap(Airspace(GeoCoordinate(90.0, 0.0), 0.0, 15 * DEG * EARTH_KM))
         shortest(source, target, Double.POSITIVE_INFINITY, wind)?.takeIf {
             it.any { arc -> arc.enters(polar) } != baseline.any { arc -> arc.enters(polar) } &&
-                it.sumOf(Arc::length) <= min(limit, baseline.sumOf(Arc::length) * 1.06) && it.clear()
+                it.sumOf(Arc::length) <= min(limit, baseline.sumOf(Arc::length) * 1.06) &&
+                (if (crossedUncertain) it.valid() else it.clear())
         } ?: baseline
     }
     return buildList {

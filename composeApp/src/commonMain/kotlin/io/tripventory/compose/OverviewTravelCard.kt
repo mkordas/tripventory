@@ -317,6 +317,10 @@ internal fun OverviewTravelCard(
                 AtlasHeader(current, controls)
                 if (!controls.full) {
                     atlas()
+                    io.tripventory.compose.map.FlightRouteAirspaceNotice(
+                        shownRoutes,
+                        Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                    )
                     timeline()
                 }
             }

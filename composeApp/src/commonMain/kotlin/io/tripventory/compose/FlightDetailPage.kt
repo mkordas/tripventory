@@ -177,21 +177,26 @@ internal fun FlightDetailPage(
         val arrivalLocal = flight.actualArrivalLocal ?: flight.scheduledArrivalLocal
 
         var airspace by remember { mutableStateOf(RouteAirspace.current) }
-        LaunchedEffect(Unit) { airspace = RouteAirspace.load() }
-        val routeMap = remember(flight, airspace, airports) {
+        var airspaceReady by remember { mutableStateOf(RouteAirspace.current != null) }
+        LaunchedEffect(Unit) { airspace = RouteAirspace.load(); airspaceReady = true }
+        val routeMap = remember(flight, airspace, airspaceReady, airports) {
             FlightRouteMapBuilder.build(
-                if (airspace == null) emptyList() else listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata,
+                if (!airspaceReady) emptyList() else listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata,
                     departureDate = airlineDepartureDate(departureLocal ?: flight.departureSpanStart),
                     operatorCode = flight.routeOperatorCode, departureSpanEnd = airlineDepartureDate(flight.departureSpanEnd))),
                 airspace = airspace,
+                airspaceUnavailable = airspaceReady && airspace == null,
                 labelOf = { code -> airports[code]?.let { "${it.cityName ?: it.name} ($code)" } },
                 coordinateOf = { code -> airports[code]?.let { a -> if (a.latitude != null && a.longitude != null) GeoCoordinate(a.latitude!!, a.longitude!!) else null } }
             )
         }
+        val reserveMap = !airspaceReady && origin != shownDestination &&
+            airports[origin]?.let { it.latitude != null && it.longitude != null } == true &&
+            airports[shownDestination]?.let { it.latitude != null && it.longitude != null } == true
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val contentWidth = maxWidth
-            val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
+            val heroWide = contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
                 if (!briefingBlockedByPendingCorrection) {
@@ -219,6 +224,7 @@ internal fun FlightDetailPage(
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        io.tripventory.compose.map.FlightRouteAirspaceNotice(routeMap)
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         io.tripventory.compose.flight.preview.BestWindowCard(
                             flight, airports, briefingReadCache, strings, onOpenPlace,
@@ -391,7 +397,8 @@ private fun FlightHeaderCard(
                     }
                 }
                 if (heroWide) {
-                    FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true)
+                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true)
+                    else Box(Modifier.width(mapWidth).heightIn(min = 244.dp).testTag("flight-detail-map-loading"))
                 }
             }
         }

@@ -39,6 +39,25 @@ import io.tripventory.compose.UiText
 import io.tripventory.shared.flight.FlightRoute
 import io.tripventory.shared.flight.FlightRouteMap
 
+/** Shared notice for withheld (missing model) or closure-omitted flight route estimates. */
+@Composable
+internal fun FlightRouteAirspaceNotice(
+    map: FlightRouteMap?,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant
+) {
+    if (map == null || (!map.airspaceUnavailable && map.airspaceOmittedFlights == 0)) return
+    val strings = LocalUiStrings.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (map.airspaceUnavailable) {
+            Text(strings.text(UiTextAviation.FM_AIRSPACE_UNAVAILABLE), style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.testTag("flight-route-airspace-unavailable"))
+        }
+        if (map.airspaceOmittedFlights > 0) {
+            Text(strings.text(UiTextAviation.FM_AIRSPACE_OMITTED, map.airspaceOmittedFlights), style = MaterialTheme.typography.bodySmall, color = color, modifier = Modifier.testTag("flight-route-airspace-omitted"))
+        }
+    }
+}
+
 /**
  * Offline map of the user's flights as estimated routes. Completed flights are solid, planned dashed, unconfirmed dotted;
  * cancelled flights are not drawn. Lines and airport dots only show where flights went: they never mark a country, city or
@@ -64,7 +83,9 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
             Text(strings.text(UiTextAviation.FM_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextAviation.FM_INTRO), style = MaterialTheme.typography.bodySmall)
             if (map.routes.isEmpty()) {
-                Text(strings.text(UiTextAviation.FM_EMPTY), style = MaterialTheme.typography.bodyMedium)
+                if (!map.airspaceUnavailable && map.airspaceOmittedFlights == 0 && map.unplottableFlights == 0) {
+                    Text(strings.text(UiTextAviation.FM_EMPTY), style = MaterialTheme.typography.bodyMedium)
+                }
             } else {
                 val summary = strings.text(UiTextAviation.FM_SUMMARY, map.routes.size, map.airports.size)
                 androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -96,6 +117,7 @@ internal fun FlightRouteMapPanel(map: FlightRouteMap?) {
                 Text(summary, style = MaterialTheme.typography.bodySmall)
                 Text(strings.text(UiTextAviation.FM_LEGEND), style = MaterialTheme.typography.bodySmall)
             }
+            FlightRouteAirspaceNotice(map)
             if (map.unplottableFlights > 0) {
                 Text(strings.text(UiTextAviation.FM_UNPLOTTABLE, map.unplottableFlights), style = MaterialTheme.typography.bodySmall)
             }

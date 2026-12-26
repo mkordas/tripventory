@@ -120,13 +120,18 @@ data class FlightRouteMap(
     /** Flights that would be drawn but have an airport without coordinates. */
     val unplottableFlights: Int,
     /** Human-readable airport labels by IATA code, used by route popups; a missing entry falls back to the code. */
-    val airportLabels: Map<String, String> = emptyMap()
+    val airportLabels: Map<String, String> = emptyMap(),
+    /** Flights omitted because no route estimate clears a closed-airspace envelope. */
+    val airspaceOmittedFlights: Int = 0,
+    /** True when drawable flights exist but the offline airspace model failed to load. */
+    val airspaceUnavailable: Boolean = false
 )
 
 object FlightRouteMapBuilder {
     /**
      * Builds the map of [flights]; with a [year], only flights that departed in that calendar year are drawn or counted; with
      * [throughYear] (the Overview Era scrubber), only flights that departed in that year or earlier (an undated one belongs to all time).
+     * When [airspaceUnavailable] is true, drawable flights are withheld instead of falling back across closed airspace.
      */
     fun build(
         flights: List<FlightRouteInput>,
@@ -134,12 +139,15 @@ object FlightRouteMapBuilder {
         year: Int? = null,
         throughYear: Int? = null,
         airspace: FlightAirspace? = null,
+        airspaceUnavailable: Boolean = false,
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
         val predictions = mutableMapOf<Pair<Key, FlightAirspace.Profile>, List<GeoCoordinate>?>()
         val routes = linkedMapOf<Pair<Key, List<GeoCoordinate>?>, FlightRoute>()
         var unplottable = 0
+        var airspaceOmitted = 0
+        var withheld = 0
         for (flight in flights) {
             if (year != null && flight.departureYear != year) continue
             if (throughYear != null && (flight.departureYear ?: continue) > throughYear) continue
@@ -159,6 +167,10 @@ object FlightRouteMapBuilder {
                 unplottable++
                 continue
             }
+            if (airspaceUnavailable) {
+                withheld++
+                continue
+            }
             // Predict once per policy and pair. Merge identical paths even across eras and operators.
             val key = Key(minOf(origin, destination), maxOf(origin, destination), style)
             val profile = airspace?.profile(flight, from, to, origin != key.a) ?: FlightAirspace.Profile()
@@ -169,7 +181,10 @@ object FlightRouteMapBuilder {
             }
             val path = predictions[lookup]
             // Null allows a direct estimate. An empty path means no drawable route.
-            if (path != null && path.isEmpty()) continue
+            if (path != null && path.isEmpty()) {
+                airspaceOmitted++
+                continue
+            }
             val id = key to path
             val old = routes[id]
             routes[id] = if (old != null) old.copy(flightCount = old.flightCount + 1) else {
@@ -181,6 +196,10 @@ object FlightRouteMapBuilder {
         val sorted = routes.values.sortedWith(compareBy({ it.style }, { it.originIata }, { it.destinationIata }))
         val airports = sorted.flatMap { listOf(it.originIata, it.destinationIata) }.distinct().associateWith { coordinateOf(it)!! }
         val labels = airports.keys.mapNotNull { iata -> labelOf(iata)?.let { iata to it } }.toMap()
-        return FlightRouteMap(sorted, airports, unplottable, labels)
+        return FlightRouteMap(
+            sorted, airports, unplottable, labels,
+            airspaceOmittedFlights = airspaceOmitted,
+            airspaceUnavailable = withheld > 0
+        )
     }
 }
