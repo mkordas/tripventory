@@ -613,7 +613,7 @@ class AppSessionControllerTest {
         oldA.complete(recapStatistics(2019, 1))
         oldB.completeExceptionally(ApiCallException(403, "late denial"))
         runCurrent()
-        assertEquals(listOf(2020, 2019), dashboardYears)
+        assertEquals(listOf<Int?>(2020, 2019), dashboardYears.toList())
         assertEquals(3, s.controller.dashboard.value.summary?.totalFlights)
         assertEquals(3, s.controller.flightStats.value.statistics?.currentYear?.completedFlightCount)
         assertNull(s.controller.dashboard.value.errorMessage)
