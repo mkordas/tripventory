@@ -42,10 +42,9 @@ class TravelAnalyticsFactsLoader(
     private val continents by lazy { ContinentCatalogLoader.loadResource() }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun load(userId: UUID): AnalyticsFacts = loadSnapshot(userId).facts
+    fun load(userId: UUID): AnalyticsFacts = facts(userId)
 
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun loadSnapshot(userId: UUID): AnalyticsSnapshot {
+    private fun facts(userId: UUID): AnalyticsFacts {
         val (options, flightRead) = countries.overviewFlights(userId)
         val projection = footprint.analyticsProjection(userId)
         val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
@@ -54,9 +53,8 @@ class TravelAnalyticsFactsLoader(
             if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
             analyticsFlight(row, routeDistances[key])
         }
-        val raw = analyticsEvidence(flightRead, flightFacts, projection) +
-            countryEvidence.read(userId, options, flightRead.landings, projection)
-        val countryIds = raw.filter { it.kind == AnalyticsKind.COUNTRY }.map { UUID.fromString(it.entityId) }.toSet()
+        val countryEvents = countryEvidence.read(userId, options, flightRead.landings, projection)
+        val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
         // Reuse the Countries reader's exact categories and replacements, but not its date aggregate.
         val visibleCountries = countries.overviewCountries(
             userId, null, options, flightRead.landings, countryIds,
@@ -65,19 +63,30 @@ class TravelAnalyticsFactsLoader(
         val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
         val visibleCities = visibleCities(projection.result.cities.keys)
         val memberships = attractionMemberships(projection.result.places.keys)
-        val evidence = raw.flatMap { item ->
-            when (item.kind) {
-                AnalyticsKind.COUNTRY -> listOfNotNull(item.takeIf { it.entityId in countryKeys })
-                AnalyticsKind.CITY -> listOfNotNull(item.takeIf { it.entityId in visibleCities })
-                AnalyticsKind.SIGHT -> memberships[item.entityId].orEmpty().map { kind ->
-                    item.copy(kind = kind, source = item.source.copy(kind = kind))
+        val evidence = buildList {
+            addAll(airportAnalyticsEvidence(flightRead, flightFacts))
+            countryEvents.filterTo(this) { it.entityId in countryKeys }
+            if (visibleCities.isNotEmpty() || memberships.isNotEmpty()) {
+                placeEvidence(projection).forEach { item ->
+                    if (item.kind == AnalyticsKind.CITY) {
+                        if (item.entityId in visibleCities) add(item)
+                    } else {
+                        memberships[item.entityId].orEmpty().forEach { kind ->
+                            add(item.copy(kind = kind, source = item.source.copy(kind = kind)))
+                        }
+                    }
                 }
-                else -> listOf(item)
             }
         }
         val continentsOf = visibleCountries.associate { country ->
             country.geoEntityId.toString() to setOfNotNull(country.isoAlpha3?.let { continents.assignmentOf(it)?.productContinent?.name })
         }
+        return AnalyticsFacts(evidence, flightFacts, continentsOf)
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun loadSnapshot(userId: UUID): AnalyticsSnapshot {
+        val facts = facts(userId)
         val revision = jdbc.queryForObject(
             """SELECT COALESCE((SELECT EXTRACT(EPOCH FROM MAX(updated_at))::text FROM user_country_category_preference WHERE user_id = ?), '')
                     || '|' || COALESCE((SELECT EXTRACT(EPOCH FROM updated_at)::text FROM user_country_counting_options WHERE user_id = ?), '')""",
@@ -85,7 +94,7 @@ class TravelAnalyticsFactsLoader(
         ).orEmpty()
         val preferencesVersion = java.security.MessageDigest.getInstance("SHA-256")
             .digest("$userId|$revision".toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-        return AnalyticsSnapshot(AnalyticsFacts(evidence, flightFacts, continentsOf), preferencesVersion)
+        return AnalyticsSnapshot(facts, preferencesVersion)
     }
 
     /** Match entity cards using country, GeoNames and canonical name. Localize only returned rows. */
@@ -162,7 +171,9 @@ internal fun analyticsEvidence(
     flightRead: CountryFlightOverview,
     flights: List<AnalyticsFlight>,
     projection: FootprintProjection,
-): List<AnalyticsEvidence> = buildList<AnalyticsEvidence> {
+): List<AnalyticsEvidence> = airportAnalyticsEvidence(flightRead, flights) + placeEvidence(projection)
+
+private fun placeEvidence(projection: FootprintProjection): List<AnalyticsEvidence> = buildList<AnalyticsEvidence> {
     val sourceDates = buildMap<Pair<EvidenceSourceKind, String>, AnalyticsFactDate> {
         projection.facts.visits.forEach { put(EvidenceSourceKind.DIRECT_VISIT to it.id, visitFactDate(it)) }
         projection.facts.stops.forEach { put(EvidenceSourceKind.TRIP_STOP to it.id, stopFactDate(it)) }
@@ -178,29 +189,23 @@ internal fun analyticsEvidence(
     }
     projection.result.cities.forEach { (id, reasons) -> reasons.mapNotNullTo(this) { fact(id, AnalyticsKind.CITY, it) } }
     projection.result.places.forEach { (id, reasons) -> reasons.mapNotNullTo(this) { fact(id, AnalyticsKind.SIGHT, it) } }
-    addAll(airportAnalyticsEvidence(flightRead, flights))
-}.let { rows ->
-    // Propagation can reach the same entity by multiple paths. Each source counts once,
-    // except the two explicit endpoints of the same flight (including a circular flight).
-    val (airports, other) = rows.partition { it.kind == AnalyticsKind.AIRPORT }
-    airports + other.distinctBy { Triple(it.entityId, it.kind, it.source) }
-}
+}.distinctBy { Triple(it.entityId, it.kind, it.source) }
 
 /** Endpoint dates are independent of departure-year flight selection, including New Year arrivals. */
 internal fun airportAnalyticsEvidence(flightRead: CountryFlightOverview, flights: List<AnalyticsFlight>): List<AnalyticsEvidence> = buildList<AnalyticsEvidence> {
-    val rows = flightRead.flights.associateBy { checkNotNull(it.flightId).toString() }
-    flights.forEach { flight ->
-        val row = rows.getValue(flight.segmentId)
+    // Both callers map the same ordered eligible segments, including circular routes.
+    check(flights.size == flightRead.flights.size)
+    flights.forEachIndexed { index, flight ->
+        val row = flightRead.flights[index]
         val exact = flight.datePrecision == AnalyticsDatePrecision.EXACT_INSTANT || flight.datePrecision == AnalyticsDatePrecision.DATE_ONLY
         val arrival = when (flight.datePrecision) {
             AnalyticsDatePrecision.EXACT_INSTANT -> row.arrivalDate?.toKotlinLocalDate()?.let { WrappedSpan.day(it) }
             else -> flight.departureSpan
         }
-        add(AnalyticsEvidence(flight.originAirportId, AnalyticsKind.AIRPORT, flight.departureSpan, exact,
-            AnalyticsSource(AnalyticsKind.AIRPORT, flight.segmentId, EvidenceSourceKind.FLIGHT)))
+        val source = AnalyticsSource(AnalyticsKind.AIRPORT, flight.segmentId, EvidenceSourceKind.FLIGHT)
+        add(AnalyticsEvidence(flight.originAirportId, AnalyticsKind.AIRPORT, flight.departureSpan, exact, source))
         // Same airport is still two movements, not one deduplicated entity/source pair.
-        add(AnalyticsEvidence(flight.destinationAirportId, AnalyticsKind.AIRPORT, arrival, exact && arrival != null,
-            AnalyticsSource(AnalyticsKind.AIRPORT, flight.segmentId, EvidenceSourceKind.FLIGHT)))
+        add(AnalyticsEvidence(flight.destinationAirportId, AnalyticsKind.AIRPORT, arrival, exact && arrival != null, source))
 
     }
 }

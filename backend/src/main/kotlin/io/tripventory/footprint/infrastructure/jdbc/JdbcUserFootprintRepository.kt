@@ -138,15 +138,15 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID, subjects: Array<UUID>? = null, regional: Boolean = false): List<DirectVisitFact> = jdbc.query(
         """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision, v.date_semantics, v.source,
-                  ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
-                         WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
+                  (SELECT string_agg(s.country_geo_entity_id::text, ',' ORDER BY s.country_geo_entity_id)
+                     FROM visit_episode_country_scope s WHERE s.visit_episode_id = v.id) AS selected_units
              FROM visit_episode v
              JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
               AND $ACTIVE_ACTIVITY AND (NOT ? OR a.status = 'COMPLETED')
               AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ ->
-            val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
+            val selected = rs.getString("selected_units")?.split(',').orEmpty()
             val starts = rs.getDate("starts_on")?.toLocalDate()
             val ends = rs.getDate("ends_on")?.toLocalDate()
             val quarterKnown = starts != null && when (rs.getString("date_precision")) {

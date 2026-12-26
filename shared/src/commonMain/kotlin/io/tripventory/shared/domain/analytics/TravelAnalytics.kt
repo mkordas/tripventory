@@ -291,6 +291,17 @@ object TravelAnalytics {
         period: AnalyticsPeriod,
         range: WrappedRange?,
     ): AnalyticsKindSummary {
+        if (period is AnalyticsPeriod.Lifetime) {
+            val present = hashSetOf<String>()
+            val dated = hashSetOf<String>()
+            facts.evidence.forEach { event ->
+                if (event.kind == kind) {
+                    present.add(event.entityId)
+                    if (event.span != null) dated.add(event.entityId)
+                }
+            }
+            return AnalyticsKindSummary(kind, present.size, 0, 0, 0, 0, present.size - dated.size)
+        }
         val evidence = facts.evidence.filter { it.kind == kind }
         val groups = evidence.groupBy { it.entityId }
         val statuses = groups.values.mapNotNull { status(it, range, period) }
@@ -316,6 +327,13 @@ object TravelAnalytics {
         range: WrappedRange?,
         period: AnalyticsPeriod,
     ): AnalyticsContinents {
+        if (period is AnalyticsPeriod.Lifetime) {
+            val continents = hashSetOf<String>()
+            facts.evidence.forEach { item ->
+                if (item.kind == AnalyticsKind.COUNTRY) continents.addAll(facts.continentsOf[item.entityId].orEmpty())
+            }
+            return AnalyticsContinents(continents.size, 0)
+        }
         val byContinent = facts.evidence
             .asSequence()
             .filter { it.kind == AnalyticsKind.COUNTRY }

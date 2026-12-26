@@ -10,6 +10,7 @@ import io.tripventory.shared.domain.analytics.AnalyticsSource
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -67,6 +68,11 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                         AnalyticsSource(AnalyticsKind.COUNTRY, because.sourceId, because.sourceKind)))
                 }
             }
+        }.distinctBy { it.entityId to it.source }
+        return buildList {
+            addAll(events)
+            // One landing per eligible segment. The recursive UNION also makes
+            // each (root, ancestor) unique, so only propagated paths need deduplication.
             val counted = landings.filter { it.counted }
             val roots = counted.map { it.constituentId ?: it.countryId }.distinct().toTypedArray()
             val ancestors = if (roots.isEmpty()) emptyMap() else jdbc.query(
@@ -90,7 +96,6 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                 }
             }
         }
-        return events.distinctBy { it.entityId to it.source }
     }
 }
 
@@ -98,6 +103,7 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
 private val landingYearPattern = Regex("\\d{4}")
 private val landingMonthPattern = Regex("\\d{4}-\\d{2}")
 internal fun landingDate(date: String): Pair<WrappedSpan?, Boolean> = when {
+    date.length == 10 -> runCatching { WrappedSpan.day(java.time.LocalDate.parse(date).toKotlinLocalDate()) }.getOrNull().let { it to (it != null) }
     landingYearPattern.matches(date) -> runCatching { WrappedSpan.year(date.toInt()) }.getOrNull() to false
     landingMonthPattern.matches(date) -> runCatching {
         WrappedSpan.month(date.substring(0, 4).toInt(), date.substring(5).toInt())
