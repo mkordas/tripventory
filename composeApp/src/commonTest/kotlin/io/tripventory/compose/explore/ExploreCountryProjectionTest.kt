@@ -1,7 +1,7 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.ApiCallException
-import io.tripinventory.compose.autovisit.MapSettings
+import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryItemDto
