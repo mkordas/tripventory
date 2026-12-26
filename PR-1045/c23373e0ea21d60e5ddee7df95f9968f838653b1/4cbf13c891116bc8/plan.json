@@ -1,0 +1,16 @@
+{
+  "pr": 1045,
+  "head": "c23373e0ea21d60e5ddee7df95f9968f838653b1",
+  "revision": "c23373e0ea21d60e5ddee7df95f9968f838653b1",
+  "spec": "explore-ledger-wide, explore-ledger-phone",
+  "views": [
+    "explore-ledger-wide",
+    "explore-ledger-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "explore-ledger-wide": "desktop",
+    "explore-ledger-phone": "mobile"
+  },
+  "key": "4cbf13c891116bc8"
+}
