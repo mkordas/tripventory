@@ -608,14 +608,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 if (width == 390) b.width <= 391 else b.width > 390
             }
             val bottomInset = if (width == 390) {
-                val capture = page.locator("#global-action-dock #global-quick-capture")
-                capture.waitFor()
+                val navigation = page.locator("#main-bottom-navigation")
+                navigation.waitFor()
                 page.waitForCondition {
                     val viewport = list.boundingBox() ?: return@waitForCondition false
-                    val fab = capture.boundingBox() ?: return@waitForCondition false
-                    viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+                    val bar = navigation.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
                 }
-                height - checkNotNull(capture.boundingBox()).y + 8.0
+                height - checkNotNull(navigation.boundingBox()).y + 8.0
             } else 0.0
             // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
             for (step in 1..35) {
