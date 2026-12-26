@@ -160,38 +160,56 @@ class AirportFlightFactsTest {
 
     @Test
     fun currentAccountRowsWinEvenWhenNewFlightCacheGenerationCannotBeWritten() = runTest {
-        val settings = MapSettings()
-        val namespace = "ranking-account"
-        val cache = OfflineReadCache(settings, namespace)
-        val timedSerializer = ListSerializer(FlightActivityDto.serializer())
-        val historicSerializer = ListSerializer(DateOnlyFlightDto.serializer())
-        val visitSerializer = ListSerializer(VisitTimelineEntryDto.serializer())
-        assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(flight)))
-        assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, historicSerializer, emptyList()))
-        assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, visitSerializer, emptyList()))
-        val rejectWrites = object : Settings by settings {
-            override fun putString(key: String, value: String) = error("synthetic quota failure")
+        for (allowOldRestore in listOf(true, false)) {
+            val settings = MapSettings()
+            val namespace = "ranking-account-$allowOldRestore"
+            val cache = OfflineReadCache(settings, namespace)
+            val timedSerializer = ListSerializer(FlightActivityDto.serializer())
+            val historicSerializer = ListSerializer(DateOnlyFlightDto.serializer())
+            val visitSerializer = ListSerializer(VisitTimelineEntryDto.serializer())
+            assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(flight)))
+            assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, historicSerializer, emptyList()))
+            assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, visitSerializer, emptyList()))
+            val rejectWrites = object : Settings by settings {
+                override fun putString(key: String, value: String) {
+                    // Refuse the new generation in both cases; only one permits restoring the old copy.
+                    if (!allowOldRestore || value.contains("\"status\":\"COMPLETED\"") || value.contains("new-history")) {
+                        error("synthetic quota failure")
+                    }
+                    settings.putString(key, value)
+                }
+            }
+            val failedCache = OfflineReadCache(rejectWrites, namespace)
+            val refreshed = flight.copy(status = "COMPLETED", rowVersion = 4)
+            val historical = DateOnlyFlightDto(id = "new-history", originIata = "CDG", destinationIata = "LHR",
+                departureDate = "2019-01-01", arrivalDate = "2019-01-01")
+            assertTrue(failedCache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(refreshed)) != LocalWriteResult.Stored)
+            assertTrue(failedCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, historicSerializer, listOf(historical)) != LocalWriteResult.Stored)
+            val outbox = OfflineOutbox(settings, namespace)
+            val cached = loadAirportFactSnapshot(failedCache, outbox)
+            if (allowOldRestore) {
+                assertTrue(cached.complete)
+                assertEquals("PLANNED", cached.flights.single().status)
+            } else {
+                // Restoring an old generation is best-effort if the device refuses every write.
+                assertFalse(cached.complete)
+                assertFalse(cached.timedKnown)
+                assertFalse(cached.historicalKnown)
+                assertTrue(cached.flights.isEmpty())
+            }
+            val current = loadAirportFactSnapshot(failedCache, outbox,
+                currentSavedFlights = listOf(refreshed.toSavedOption(), historical.toSavedOption()))
+            assertTrue(current.complete)
+            assertEquals(listOf("COMPLETED", "COMPLETED"), current.flights.map { it.status })
+            assertEquals(listOf("FRA", "LHR"), current.flights.map { it.destinationIata })
+            val knownEmpty = loadAirportFactSnapshot(failedCache, outbox, currentSavedFlights = emptyList())
+            assertTrue(knownEmpty.complete)
+            assertTrue(knownEmpty.flights.isEmpty())
+            outbox.enqueue("ACTIVITY_RESTORE", """{"activityRestore":{"activityId":"missing"}}""", createdAtEpochMillis = 1L)
+            val unresolvedRestore = loadAirportFactSnapshot(failedCache, outbox, currentSavedFlights = emptyList())
+            assertFalse(unresolvedRestore.complete)
+            assertFalse(unresolvedRestore.pendingRestoresKnown)
         }
-        val failedCache = OfflineReadCache(rejectWrites, namespace)
-        val refreshed = flight.copy(status = "COMPLETED", rowVersion = 4)
-        val historical = DateOnlyFlightDto(id = "new-history", originIata = "CDG", destinationIata = "LHR",
-            departureDate = "2019-01-01", arrivalDate = "2019-01-01")
-        assertTrue(failedCache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(refreshed)) != LocalWriteResult.Stored)
-        assertTrue(failedCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, historicSerializer, listOf(historical)) != LocalWriteResult.Stored)
-        val outbox = OfflineOutbox(settings, namespace)
-        assertEquals("PLANNED", loadAirportFactSnapshot(failedCache, outbox).flights.single().status)
-        val current = loadAirportFactSnapshot(failedCache, outbox,
-            currentSavedFlights = listOf(refreshed.toSavedOption(), historical.toSavedOption()))
-        assertTrue(current.complete)
-        assertEquals(listOf("COMPLETED", "COMPLETED"), current.flights.map { it.status })
-        assertEquals(listOf("FRA", "LHR"), current.flights.map { it.destinationIata })
-        val knownEmpty = loadAirportFactSnapshot(failedCache, outbox, currentSavedFlights = emptyList())
-        assertTrue(knownEmpty.complete)
-        assertTrue(knownEmpty.flights.isEmpty())
-        outbox.enqueue("ACTIVITY_RESTORE", """{"activityRestore":{"activityId":"missing"}}""", createdAtEpochMillis = 1L)
-        val unresolvedRestore = loadAirportFactSnapshot(failedCache, outbox, currentSavedFlights = emptyList())
-        assertFalse(unresolvedRestore.complete)
-        assertFalse(unresolvedRestore.pendingRestoresKnown)
     }
 
     @Test
