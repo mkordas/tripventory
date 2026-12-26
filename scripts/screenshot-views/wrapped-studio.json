@@ -55,6 +55,26 @@
     [
       "wrapped-studio-closest-phone",
       "mobile"
+    ],
+    [
+      "wrapped-studio-atlas-wide",
+      "desktop"
+    ],
+    [
+      "wrapped-studio-atlas-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-studio-stamps-wide",
+      "desktop"
+    ],
+    [
+      "wrapped-studio-stamps-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-studio-figures-phone",
+      "mobile"
     ]
   ],
   "paths": [
@@ -63,6 +83,10 @@
     "composeApp/src/**/wrapped/WrappedMotionAssembler.kt",
     "composeApp/src/**/motion/**",
     "composeApp/src/**/UiTextMotion.kt",
-    "e2eTest/src/**/WrappedWebE2ETest.kt"
+    "e2eTest/src/**/WrappedWebE2ETest.kt",
+    "composeApp/src/**/wrapped/WrappedExploreLoader.kt",
+    "composeApp/src/**/wrapped/WrappedLayout.kt",
+    "composeApp/src/**/wrapped/CollectorCardCanvas.kt",
+    "e2eTest/src/**/WrappedExploreWebE2ETest.kt"
   ]
 }
