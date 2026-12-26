@@ -254,6 +254,8 @@ object UiTextAviation {
     const val FM_SUMMARY = "flight_map.summary"
     const val FM_LEGEND = "flight_map.legend"
     const val FM_UNPLOTTABLE = "flight_map.unplottable"
+    const val FM_AIRSPACE_OMITTED = "flight_map.airspace_omitted"
+    const val FM_AIRSPACE_UNAVAILABLE = "flight_map.airspace_unavailable"
     const val UV_TITLE = "unvisited.title"
     const val UV_INTRO = "unvisited.intro"
     const val UV_NO_DATA = "unvisited.no_data"
