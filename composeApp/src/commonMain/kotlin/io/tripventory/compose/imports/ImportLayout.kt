@@ -169,6 +169,11 @@ internal fun ImportHeading(icon: ImageVector, label: String) {
 
 @Composable
 internal fun ImportMethods(paste: @Composable () -> Unit, route: @Composable () -> Unit) {
+    // Keep form and recovery state alive when the same panels move between row and column.
+    val currentPaste by rememberUpdatedState(paste)
+    val currentRoute by rememberUpdatedState(route)
+    val pastePanel = remember { movableContentOf<Modifier> { modifier -> ImportPanel(modifier) { currentPaste() } } }
+    val routePanel = remember { movableContentOf<Modifier> { modifier -> ImportPanel(modifier) { currentRoute() } } }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
         if (wide) {
@@ -176,16 +181,16 @@ internal fun ImportMethods(paste: @Composable () -> Unit, route: @Composable () 
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                ImportPanel(Modifier.weight(1f).fillMaxHeight()) { paste() }
-                ImportPanel(Modifier.weight(1f).fillMaxHeight()) { route() }
+                pastePanel(Modifier.weight(1f).fillMaxHeight())
+                routePanel(Modifier.weight(1f).fillMaxHeight())
             }
         } else {
             Column(
                 Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                ImportPanel(Modifier.fillMaxWidth()) { paste() }
-                ImportPanel(Modifier.fillMaxWidth()) { route() }
+                pastePanel(Modifier.fillMaxWidth())
+                routePanel(Modifier.fillMaxWidth())
             }
         }
     }

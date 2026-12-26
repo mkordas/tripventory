@@ -83,7 +83,9 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
     private fun show(tag: String) {
         val target = page.locator("#$tag")
         val viewport = requireNotNull(page.viewportSize())
-        val inset = if (viewport.width < 600) 152.0 else 12.0
+        // FlightImport is now a focused fullscreen destination, without phone navigation.
+        if (viewport.width < 600) assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        val inset = 12.0
         target.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 250)
         val box = requireNotNull(target.boundingBox())
         assertTrue(box.height > 0 && box.y >= 0 && box.y + box.height <= viewport.height - inset)

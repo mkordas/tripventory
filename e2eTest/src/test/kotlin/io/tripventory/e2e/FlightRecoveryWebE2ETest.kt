@@ -264,6 +264,14 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-route-review").scrollComposeInMainList(minimumStableMillis = 350L)
         assertTrue(page.locator("#flight-route-review").isDisabled)
         captureEvidence("flight-import-route-wide")
+        // Both independently edited panes must survive a responsive breakpoint change.
+        page.fillCompose("CSV content", "resize-draft", inMainList = true)
+        page.setViewportSize(390, 844)
+        assertThat(page.locator("#flight-csv-input")).hasText("resize-draft")
+        assertThat(page.locator("#flight-route-input")).hasText("KRK-WAW-TPE")
+        assertThat(page.locator("#flight-route-leg-0-date")).hasCount(1)
+        assertThat(page.locator("#flight-route-leg-1-date")).hasCount(1)
+        assertTrue(page.locator("#flight-route-review").isDisabled)
     }
 
     @Test
@@ -584,7 +592,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         requireNotNull(delayed).preview("old-obsolete-batch")
         page.locator("#flight-$kind-loading").waitFor(hidden())
         assertThat(page.locator("#flight-$kind-new")).hasCount(0)
-        assertThat(page.locator("#flight-$kind-input")).hasValue(original)
+        assertThat(page.locator("#flight-$kind-input")).hasText(original)
         page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
         assertThat(submit).isEnabled()
         submit.clickComposeInMainList()
@@ -621,7 +629,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         requireNotNull(pending).preview("outdated-built-route")
         page.locator("#flight-csv-loading").waitFor(hidden())
         assertThat(page.locator("#flight-csv-new")).hasCount(0)
-        assertThat(page.locator("#flight-route-input")).hasValue("KRK-HEL")
+        assertThat(page.locator("#flight-route-input")).hasText("KRK-HEL")
         assertThat(review).hasCount(0)
     }
 
