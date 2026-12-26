@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["flight-import-hub-wide", "desktop"],
+    ["flight-import-hub-phone", "mobile"],
+    ["flight-import-route-wide", "desktop"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/importlayout.kt",
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/routechainpaste.kt"
+  ]
+}

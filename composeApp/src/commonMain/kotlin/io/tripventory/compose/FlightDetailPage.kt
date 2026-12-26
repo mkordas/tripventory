@@ -801,7 +801,8 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             } else {
                 RetryState(
                     error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
-                    onRetry = { reload++ }
+                    onRetry = { reload++ },
+                    quiet = true
                 )
             }
             return@FlightDetailPanel
