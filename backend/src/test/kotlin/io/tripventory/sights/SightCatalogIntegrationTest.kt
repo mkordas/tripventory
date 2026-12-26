@@ -1,7 +1,9 @@
 package io.tripventory.sights
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.geography.application.CatalanQuartet
 import io.tripventory.geography.imports.GeoNamesImportService
+import io.tripventory.geography.imports.OurAirportsImportService
 import io.tripventory.sights.application.CuratedSightCatalogLoader
 import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -361,7 +363,33 @@ class SightCatalogIntegrationTest {
         assertEquals(listOf("ZMB", "ZWE"), restoredVictoriaParents)
     }
 
-    private fun importSyntheticCountriesAndSightsHostCountries() {
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun regionalCatalogueResolvesOnlySyncedCanonicalSites(@Autowired airports: OurAirportsImportService) {
+        importSyntheticCountriesAndSightsHostCountries(includeQuartet = true)
+        sightCatalogRepository.syncCatalog(sightCatalogLoader.catalog("WORLD_ICONS_250"))
+        val csv = requireNotNull(javaClass.getResourceAsStream("/regional/airports.csv"))
+            .bufferedReader().use { it.readText() }
+        assertEquals(11, airports.import(csv).importedAirports)
+        val snapshot = CatalanQuartet.resolve(jdbc)
+        assertEquals(listOf(6, 2, 4, 3), snapshot.criteria.map { it.alternatives.size })
+        val country = jdbc.queryForObject(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'AD'", UUID::class.java
+        )
+        assertTrue(snapshot.criteria.single { it.id == "andorra" }.alternatives.any { it.entityId == country.toString() })
+        val leu = jdbc.queryForObject(
+            """SELECT a.geo_entity_id FROM airport_detail a JOIN territorial_unit_detail t
+               ON t.geo_entity_id = a.country_geo_entity_id WHERE a.source_ident = 'LESU' AND t.iso_3166_1_alpha2 = 'ES'""",
+            UUID::class.java
+        )
+        assertTrue(snapshot.criteria.flatMap { it.alternatives }.none { it.entityId == leu.toString() })
+        jdbc.update("UPDATE airport_detail SET latitude = 40 WHERE source_ident = 'LEGE'")
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            CatalanQuartet.resolve(jdbc)
+        }
+    }
+
+    private fun importSyntheticCountriesAndSightsHostCountries(includeQuartet: Boolean = false) {
         val dir = Files.createTempDirectory("sights-geonames-test")
         try {
             val countryInfo = dir.resolve("countryInfo.txt")
@@ -376,9 +404,22 @@ class SightCatalogIntegrationTest {
                 ZW	ZWE	716	ZI	Zimbabwe	Harare	390757	15000000	AF	.zw	ZWL	Dollar	263			en-ZW	878675		
                 """.trimIndent()
             )
+            if (includeQuartet) {
+                Files.writeString(
+                    countryInfo,
+                    "\nES\tESP\t724\t\tSpain" + "\t".repeat(12) + "2510769\n" +
+                        "AD\tAND\t020\t\tAndorra" + "\t".repeat(12) + "3041565\n",
+                    java.nio.file.StandardOpenOption.APPEND
+                )
+            }
             val allCountriesZip = dir.resolve("allCountries.zip")
             ZipOutputStream(Files.newOutputStream(allCountriesZip)).use { zip ->
                 zip.putNextEntry(ZipEntry("allCountries.txt"))
+                if (includeQuartet) {
+                    zip.write("3128760\tBarcelona\t\t\t41.39\t2.16\tP\tPPLA\tES\n".toByteArray())
+                    zip.write("2509954\tValencia\t\t\t39.47\t-0.38\tP\tPPLA\tES\n".toByteArray())
+                    zip.write("3041563\tAndorra la Vella\t\t\t42.51\t1.52\tP\tPPLC\tAD\n".toByteArray())
+                }
                 zip.write("3175395\tItaly\tItaly\t\t42.8333\t12.8333\tA\tPCLI\tIT\t\t00\t\t\t\t60000000\t\t\tEurope/Rome\t2026-01-01\n".toByteArray())
                 zip.write("3865483\tArgentina\tArgentina\t\t-34.0\t-64.0\tA\tPCLI\tAR\t\t00\t\t\t\t45000000\t\t\tAmerica/Argentina/Buenos_Aires\t2026-01-01\n".toByteArray())
                 zip.write("3469034\tBrazil\tBrazil\t\t-10.0\t-55.0\tA\tPCLI\tBR\t\t00\t\t\t\t210000000\t\t\tAmerica/Sao_Paulo\t2026-01-01\n".toByteArray())
