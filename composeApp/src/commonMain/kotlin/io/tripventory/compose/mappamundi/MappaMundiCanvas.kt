@@ -92,6 +92,21 @@ internal fun MappaZoom(camera: MappaCamera) {
     AtlasButton(Icons.Default.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "mappa-in") { camera.move(1.45f) }
 }
 
+// Opt-in local test probe. Keep draw history outside Compose snapshot state so
+// measuring a frame cannot schedule another frame or change camera state.
+private class MappaDrawHistory {
+    private var lastOrigin: Offset? = null
+    private var lastScale: Float? = null
+
+    fun changed(origin: Offset, scale: Float): Boolean {
+        val oldOrigin = lastOrigin
+        val oldScale = lastScale
+        lastOrigin = origin
+        lastScale = scale
+        return oldOrigin != null && (oldOrigin != origin || oldScale != scale)
+    }
+}
+
 @Composable
 internal fun MappaMundiCanvas(
     world: MappaWorld,
@@ -102,6 +117,9 @@ internal fun MappaMundiCanvas(
     camera: MappaCamera,
     onSelect: (String) -> Unit,
 ) {
+    val drawHistory = remember(camera) {
+        if (platformMappaDrawProbeEnabled()) MappaDrawHistory() else null
+    }
     val land = remember(world) {
         Path().apply {
             for (outline in world.outlines) {
@@ -200,6 +218,7 @@ internal fun MappaMundiCanvas(
                     drawCircle(theme.onSurface, radius + 4.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
                 }
             }
+            if (drawHistory?.changed(origin, unit) == true) platformRecordMappaMovingDraw()
         }
         // Semantics follow the map without remeasuring text or rerunning the solver during a gesture.
         val settled by remember(progress) { derivedStateOf { progress.value == 1f } }

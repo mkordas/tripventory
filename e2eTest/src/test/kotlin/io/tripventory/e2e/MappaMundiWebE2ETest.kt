@@ -79,6 +79,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
+        page.addInitScript("window.__tvMappaMovingDraws = { samples: [], pending: false, capturing: false, pointerMoves: 0 };")
         var reads = 0
         page.onRequest { if (it.url().contains("/api/v1/dashboard/overview-stats")) reads++ }
         page.navigate("$webBaseUrl/#/overview")
@@ -121,44 +122,60 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         val zoomedImage = page.screenshot(interior)
         assertTrue(!start.contentEquals(zoomedImage), "Wheel zoom must move and redraw the circles")
 
-        // Sample only frames where the map has actually moved, using the same projected
-        // circle center as the canvas. A browser repaint of a stationary map is not a sample.
-        circle.evaluate("""circle => {
-            window.mappaFrames = [];
-            // Compose can replace a semantic node while updating its position. Resolve
-            // the current one in its shadow root, never the bounds of a detached element.
-            const root = circle.getRootNode();
-            let previous = circle.getBoundingClientRect().x;
-            function frame(t) {
-                if (!window.mappaFrames) return;
-                const current = root.querySelector('#mappa-circle-ITA')?.getBoundingClientRect();
-                if (current && current.width > 0 && current.x !== previous) {
-                    window.mappaFrames.push(t);
-                    previous = current.x;
-                }
-                requestAnimationFrame(frame);
-            }
-            requestAnimationFrame(frame);
-        }""")
-        page.mouse().down()
-        // Protocol mouse steps can be coalesced into a single frame on fast hosts.
-        // Drive a continuous one-second drag, with one real move per display frame.
-        repeat(60) { index ->
-            page.evaluate("() => new Promise(requestAnimationFrame)")
-            page.mouse().move(x + 2.0 * (index + 1), y + index + 1)
-        }
-        page.mouse().up()
+        // A semantic-node bounding box is accessibility evidence, not draw cadence.
+        // Opt in before mounting; arm only after zoom is settled. The actual Canvas
+        // records a display frame after changing camera, never a stationary repaint.
         frames()
-        val timestamps = (page.evaluate("() => { const f = window.mappaFrames; delete window.mappaFrames; return f; }")
-            as List<*>).map { (it as Number).toDouble() }
+        page.evaluate("""() => {
+            const s = window.__tvMappaMovingDraws;
+            s.samples.length = 0;
+            s.pointerMoves = 0;
+            s.capturing = true;
+            s.listener = () => { if (s.capturing) s.pointerMoves++; };
+            document.addEventListener('pointermove', s.listener, true);
+        }""")
+        val evidence = try {
+            page.mouse().down()
+            try {
+                // Real driver events at 60 Hz. Do not separately await a browser frame
+                // for each move, which can inadvertently halve input cadence.
+                val interval = 1_000_000_000L / 60
+                var deadline = System.nanoTime()
+                repeat(60) { index ->
+                    deadline += interval
+                    while (true) {
+                        val remaining = deadline - System.nanoTime()
+                        if (remaining <= 0L) break
+                        java.util.concurrent.locks.LockSupport.parkNanos(remaining)
+                    }
+                    page.mouse().move(x + 2.0 * (index + 1), y + index + 1)
+                    if (System.nanoTime() - deadline > interval) deadline = System.nanoTime()
+                }
+            } finally {
+                page.mouse().up()
+            }
+            frames()
+            page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), pointerMoves: window.__tvMappaMovingDraws.pointerMoves })") as Map<*, *>
+        } finally {
+            page.evaluate("""() => {
+                const s = window.__tvMappaMovingDraws;
+                if (s) {
+                    s.capturing = false;
+                    document.removeEventListener('pointermove', s.listener, true);
+                    delete window.__tvMappaMovingDraws;
+                }
+            }""")
+        }
+        val timestamps = (evidence["samples"] as List<*>).map { (it as Number).toDouble() }
         val panned = checkNotNull(circle.boundingBox())
         assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
         assertTrue(abs(checkNotNull(map.boundingBox()).y - bounds.y) < 2)
         assertTrue(!zoomedImage.contentEquals(page.screenshot(interior)), "Pan must visibly redraw the map")
         val gaps = timestamps.zipWithNext { a, b -> b - a }.sorted()
-        assertTrue(gaps.size >= 24, "Only ${gaps.size} movement intervals during the drag")
+        assertTrue(gaps.all { it.isFinite() && it > 0.0 }, "Moving draw samples must be monotonic display frames")
+        assertTrue(gaps.size >= 24, "Only ${gaps.size} moving draw intervals for ${evidence["pointerMoves"]} pointer events")
         val fps = (1000.0 / gaps[gaps.size / 2]).roundToInt()
-        assertTrue(fps >= 60, "Median pan/zoom cadence was $fps fps")
+        assertTrue(fps >= 60, "Median moving Canvas draw cadence was $fps fps")
         captureEvidence("mappa-zoom-wide", stable = true)
         page.locator("#mappa-fit").clickCompose()
         page.mouse().move(x, y)
@@ -166,7 +183,9 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             val fit = circle.boundingBox() ?: return@waitForCondition false
             abs(fit.x - initial.x) < 1 && abs(fit.y - initial.y) < 1
         }
-        frames()
+        // A transient zoom-control tooltip can overlap the map while it dismisses.
+        // Wait for the same exact pixels; do not mask differences or relax equality.
+        page.waitForCondition { start.contentEquals(page.screenshot(interior)) }
         assertTrue(start.contentEquals(page.screenshot(interior)), "Fit restores the original map")
         assertEquals(1, reads, "The atlas hands off its existing footprint")
     }
