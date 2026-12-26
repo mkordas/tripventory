@@ -54,6 +54,7 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_web_e2e_apt_cache.
 TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS= bash "$root/scripts/test-backlog-item.sh"
 bash "$root/scripts/test-check-changed.sh"
 bash "$root/scripts/test-wait-ci.sh"
+(cd "$root" && python3 -m unittest discover -s scripts/tests -p 'test_earth_raster*.py')
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_coordinate_research.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
