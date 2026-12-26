@@ -1,7 +1,7 @@
 {
   "pr": 1010,
-  "head": "6253a4ad776983fd30e0e6d5abcb838682a0d94c",
-  "revision": "6253a4ad776983fd30e0e6d5abcb838682a0d94c",
+  "head": "0cff457692dc831c34b5c74d1a347edbd8fe1198",
+  "revision": "0cff457692dc831c34b5c74d1a347edbd8fe1198",
   "spec": "trips-wide, trips-phone, trips-dates-wide, trips-dates-phone, trips-search-wide, trips-search-phone, trips-route-wide, trips-route-phone, road-trip-equivalent-wide, road-trip-equivalent-phone, road-trip-web-gpx-choice-wide, road-trip-web-gpx-choice-phone, trip-copy-dates-wide, trip-copy-dates-phone, logbook-wide-dark, logbook-phone-dark, logbook-error-phone-dark, logbook-selection-phone, logbook-selection-wide, logbook-selection-pl-phone, logbook-journey-phone",
   "views": [
     "trips-wide",
@@ -50,5 +50,5 @@
     "trips-route-wide": "desktop",
     "trips-route-phone": "mobile"
   },
-  "key": "3e854ca8357dc60c"
+  "key": "f87c1af414a66932"
 }
