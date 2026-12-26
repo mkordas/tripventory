@@ -185,7 +185,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         selectYear(2025)
         assertThat(summary).containsText("Average catalogue Tripventory Score: 9.1/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
-        summary.scrollComposeIntoView(bottomInset = 112.0)
+        summary.scrollComposeIntoView(bottomInset = bottomNavigationInset())
         capture()
         selectYear(2020)
         assertThat(summary).containsText("Average catalogue Tripventory Score: 9.2/10")
@@ -830,9 +830,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // state before measuring the canvas target, then require a real mode transition.
         page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
-        // Cards takes focus on entry. Its bring-into-view scroll can start after the
-        // chips have held still for several frames below the Achievements header.
-        // Wait for the studio title row at the top of the list before measuring Video.
+        // Cards takes focus for its keys on entry, but must not scroll its own title away.
+        // Require the whole title row inside the list before measuring Video.
         // Compose semantics live in a shadow root. Resolve them with Playwright locators,
         // then sample both bounds atomically in the same frame.
         val headerNodes = listOf(
@@ -846,14 +845,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
                     const list = listNode.getBoundingClientRect();
                     const back = backNode.getBoundingClientRect();
                     return list.height > 0 && back.height > 0 &&
-                        back.top >= list.top && back.top <= list.top + back.height;
+                        back.height > 0 && back.top >= list.top && back.bottom <= list.bottom;
                 }""", headerNodes
             ).dispose()
         } finally {
             headerNodes.forEach { it.dispose() }
         }
         val videoTab = page.locator("#wrapped-tab-video")
-        videoTab.clickComposeInMainList()
+        videoTab.clickComposeInMainList(minimumStableMillis = 350L)
         try {
             page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         } catch (failure: com.microsoft.playwright.TimeoutError) {

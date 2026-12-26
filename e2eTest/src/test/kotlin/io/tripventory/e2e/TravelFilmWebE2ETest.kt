@@ -31,7 +31,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
-        val inset = if (phone) 112.0 else 0.0
+        val inset = bottomNavigationInset()
         fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset, minimumStableMillis = 180)
         tap("wrapped-tab-video")
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()

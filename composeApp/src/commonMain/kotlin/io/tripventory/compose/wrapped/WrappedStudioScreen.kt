@@ -1,6 +1,5 @@
 package io.tripventory.compose.wrapped
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -48,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -304,7 +304,8 @@ internal fun WrappedStudioScreen(
                         else -> false
                     }
                 }
-                .focusRequester(focus).focusable(),
+                // Only the keys need this focus. focusable() would also scroll the tall page and hide its title.
+                .focusRequester(focus).focusTarget(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             StudioHeader(strings.text(UiTextWrapped.INTRO).takeIf { studioTab == WrappedStudioTab.CARDS }, onBack)

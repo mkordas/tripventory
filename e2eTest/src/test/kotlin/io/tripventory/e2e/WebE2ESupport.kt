@@ -253,6 +253,13 @@ abstract class WebE2ESupport {
         settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
+    /** Height that the bottom navigation of a phone really covers; a wide window has its navigation at the side. */
+    protected fun bottomNavigationInset(): Double {
+        val height = requireNotNull(page.viewportSize()).height
+        val top = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+        return if (top > height / 2) height - top else 10.0
+    }
+
     private fun Locator.settleComposeTarget(
         bottomInset: Double,
         requireWholeBounds: Boolean,
