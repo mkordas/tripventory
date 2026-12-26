@@ -685,7 +685,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val bounds = checkNotNull(area.boundingBox())
         check(bounds.y >= 0 && bounds.y + bounds.height <= checkNotNull(page.viewportSize()).height - 112.0)
         captureEvidence("next-trip-track-phone")
-        page.locator("#next-trip-close").clickCompose()
+        page.locator("#next-trip-close").clickCompose(requireWholeBounds = true)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).hasCount(0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
             .hasText("Antimeridian GPS fixture")
     }

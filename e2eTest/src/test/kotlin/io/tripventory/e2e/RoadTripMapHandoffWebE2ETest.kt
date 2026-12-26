@@ -50,7 +50,8 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         assertThat(area).containsText("each stop")
         page.locator("[id^='next-trip-place-']").first().waitFor()
         captureResponsiveEvidence("next-trip-stops-wide", "next-trip-stops-phone", area, phoneBottomInset = 112.0)
-        page.locator("#next-trip-close").clickCompose()
+        page.locator("#next-trip-close").clickCompose(requireWholeBounds = true)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).hasCount(0)
         assertThat(nearby).isVisible()
 
         page.locator("#road-trip-map-handoff").clickComposeInMainList()

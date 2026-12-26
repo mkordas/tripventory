@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -84,7 +85,8 @@ internal fun RoadTripLensLink(trip: RoadTripDto, detail: RoadTripDto?) {
     if (search.points.isEmpty()) return
     val strings = LocalUiStrings.current
     var open by remember(sources.account, trip.id) { mutableStateOf(false) }
-    TextButton(onClick = { open = true }, modifier = Modifier.testTag("next-trip-road")) {
+    val focus = LocalFocusManager.current
+    TextButton(onClick = { focus.clearFocus(force = true); open = true }, modifier = Modifier.testTag("next-trip-road")) {
         Text(strings.text(search.area.label, search.area.km))
     }
     if (open) TripDialog(sources, roadTripDateLabel(trip, strings), search, { open = false })
@@ -138,8 +140,10 @@ internal fun NextTripChip(flightId: String? = null) {
             TextButton({ choosing = !choosing }, Modifier.testTag("next-trip-change")) {
                 Text(strings.text(UiTextWorld.TRIP_CHANGE))
             }
+            val dialogFocus = LocalFocusManager.current
             if (choosing) trips.forEach { option ->
                 TextButton({
+                    dialogFocus.clearFocus(force = true)
                     selected = option.id
                     choosing = false
                 }, Modifier.testTag("next-trip-option-${option.id}")) { Text(label(option)) }
@@ -171,12 +175,13 @@ private fun TripDialog(
         if (snapshot.serverRevision == null) sources.store.loadCached(edition)
         if (sources.store.snapshot.value.isStale || snapshot.catalogueEdition != edition || retry > 0) sources.store.refresh(edition)
     }
-    Dialog(onDismissRequest = close) {
+    TripWindow(close) {
+        val focus = LocalFocusManager.current
         Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().heightIn(max = 680.dp)) {
             Column(Modifier.padding(16.dp).testTag("next-trip-dialog")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f).testTag("next-trip-title"), style = MaterialTheme.typography.titleMedium)
-                    TextButton(close, Modifier.testTag("next-trip-close")) { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE)) }
+                    TextButton({ focus.clearFocus(force = true); close() }, Modifier.testTag("next-trip-close")) { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE)) }
                 }
                 key(title, search, catalogue, retry) {
                     val impacts = remember(sources.api, snapshot.serverRevision, snapshot.appliedPendingCount) { TripImpacts(sources.api) }
@@ -219,6 +224,15 @@ private fun TripDialog(
                 }
             }
         }
+    }
+}
+
+// As in ExploreShareDialog, isolate the Wasm dialog from the main list's selection
+// registrar. Its pointer coordinates belong to a separate layout hierarchy.
+@Composable
+private fun TripWindow(close: () -> Unit, content: @Composable () -> Unit) {
+    DisableSelection {
+        Dialog(onDismissRequest = close, content = content)
     }
 }
 
