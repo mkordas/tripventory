@@ -1848,6 +1848,29 @@ class FlightsWebE2ETest : WebE2ESupport() {
         suggestion.clickComposeInMainList(browserBottomInset = 112.0)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
+
+        // A second independent airport selection exercises the same actionable label
+        // after changing focus. Do not retry the first click or replace it with a DOM action.
+        val destination = page.getByLabel("Destination airport")
+        val destinationSearch = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports") &&
+                it.url().substringAfter('?').split('&').contains("query=FRA") },
+            { page.fillCompose("Destination airport", "FRA", inMainList = true) },
+        )
+        assertTrue(destinationSearch.ok(), "Airport search must return a successful response for FRA")
+        val fra = JsonParser.parseString(destinationSearch.text()).asJsonArray.singleOrNull {
+            it.asJsonObject.get("iataCode")?.takeUnless { code -> code.isJsonNull }?.asString == "FRA"
+        }
+        assertEquals("Frankfurt Airport", requireNotNull(fra).asJsonObject.get("name").asString)
+        assertThat(destination).hasText("FRA")
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
+        val destinationSuggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("FRA · Frankfurt Airport"))
+        destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        destinationSuggestion.clickComposeInMainList(browserBottomInset = 112.0)
+        destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(destination).hasText("FRA · Frankfurt Airport")
+        assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
         departureDate.clickComposeInMainList()
         page.locator("#departure-date-field-step-year").waitFor()
         val documentWidth = (page.evaluate("document.documentElement.scrollWidth") as Number).toInt()

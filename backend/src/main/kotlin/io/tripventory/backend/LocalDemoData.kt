@@ -28,7 +28,7 @@ data class DemoAirport(
     val annualEnplanements: Long? = null, val enplanementsYear: Int? = null
 )
 
-data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String) {
+data class DemoFlight(val date: String, val time: LocalTime, val origin: String, val destination: String, val flightNumber: String, val aircraftType: String? = null) {
     /** `+Nd` / `-Nd` mean days relative to [today]; otherwise an ISO date. */
     fun departureDate(today: LocalDate): LocalDate =
         if (date.startsWith("+") || date.startsWith("-")) today.plusDays(date.removeSuffix("d").toLong()) else LocalDate.parse(date)
@@ -84,7 +84,7 @@ object LocalDemoData {
         referencePoints.getValue(requireNotNull(place.iata))
 
     fun flights(text: String = resource("demo-flights.tsv")): List<DemoFlight> = rows(text, 5).map { c ->
-        DemoFlight(c[0], LocalTime.parse(c[1]), c[2], c[3], c[4])
+        DemoFlight(c[0], LocalTime.parse(c[1]), c[2], c[3], c[4], c.getOrNull(5)?.ifBlank { null })
     }
 
     fun visits(text: String = resource("demo-visits.tsv")): List<DemoVisit> = rows(text, 6).map { c ->

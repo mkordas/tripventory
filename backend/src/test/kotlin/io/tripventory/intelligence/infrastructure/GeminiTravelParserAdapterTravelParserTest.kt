@@ -31,6 +31,64 @@ class GeminiTravelParserAdapterTravelParserTest {
     )
 
     @Test
+    fun `a connection preserves the missing departure and the second leg`() {
+        val travel = GeminiTravelParserAdapter.parse(answer("""{"flights":[{
+          "missingOrigin":true,"via":[{"iata":"DXB"}],"destinationIata":"SYD",
+          "departureDate":"2024-06-02","departureTime":"09:20","arrivalTime":"13:15"
+        }]}"""), mapper)
+        val (first, second) = travel.flights
+        assertTrue(first.missingOrigin)
+        assertEquals("DXB", first.destinationIata)
+        assertEquals("DXB", second.originIata)
+        assertEquals("SYD", second.destinationIata)
+        assertNull(second.departureDate)
+        assertNull(first.arrivalTime)
+        assertEquals("13:15", second.arrivalTime)
+    }
+
+    @Test
+    fun `round trip reverses endpoints without copying flight details or inferring the return day`() {
+        val travel = GeminiTravelParserAdapter.parse(answer("""{"flights":[{
+          "originPlace":"Rome","destinationPlace":"Poland","flightNumber":"XX101",
+          "departureTime":"10:20","departureDate":"2024-03-20","roundTrip":true
+        }]}"""), mapper)
+        val back = travel.flights.last()
+        assertEquals(2, travel.flights.size)
+        assertEquals("Poland", back.originPlace)
+        assertEquals("Rome", back.destinationPlace)
+        assertNull(back.flightNumber)
+        assertNull(back.departureDate)
+        assertNull(back.departureTime)
+    }
+
+    @Test
+    fun `ground routes retain each city in travel order and do not become flights`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("groundTrips")))
+            .andRespond(withSuccess(answer("""{"groundTrips":[{"mode":"TRAIN","stops":[
+                {"city":"Kraków","country":"Poland"},{"city":"Vienna","country":"Austria"}]}]}"""), MediaType.APPLICATION_JSON))
+        val travel = adapter.extract("Jechałem pociągiem z Krakowa do Wiednia")
+        assertTrue(travel.flights.isEmpty())
+        assertEquals("TRAIN", travel.groundTrips.single().mode)
+        assertEquals(listOf("Kraków", "Vienna"), travel.groundTrips.single().stops.map { it.city })
+        server.verify()
+    }
+
+    @Test
+    fun `boat travel is a sailing without invented flights or dates`() {
+        server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("sailings")))
+            .andRespond(withSuccess(answer("""{"sailings":[{"origin":"Gdańsk","destination":"Stockholm","originCountry":"Poland","destinationCountry":"Sweden"}]}"""), MediaType.APPLICATION_JSON))
+        val result = adapter.extract("płynąłem z Gdańska do Sztokholmu")
+        assertTrue(result.flights.isEmpty() && result.visits.isEmpty())
+        val sailing = result.sailings.single()
+        assertEquals("Gdańsk", sailing.origin)
+        assertEquals("Stockholm", sailing.destination)
+        assertNull(sailing.departureDate)
+        server.verify()
+    }
+
+    @Test
     fun `extracts flights and visits and sends the text once as data`() {
         server.expect(requestTo("https://gemini.test/v1beta/models/test-model:generateContent"))
             .andExpect(method(HttpMethod.POST))

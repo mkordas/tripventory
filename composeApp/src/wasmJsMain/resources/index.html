@@ -27,6 +27,12 @@
     }
     @keyframes startup-slide { from { transform: translateX(0); } to { transform: translateX(150%); } }
     @media (prefers-reduced-motion: reduce) { .startup-track::after { animation: none; transform: translateX(75%); } }
+    #tv-debug {
+      position: fixed; bottom: env(safe-area-inset-bottom, 0); left: 0; z-index: 20;
+      background: #101522eb; color: #E8EBF5; font: 12px monospace; pointer-events: none;
+      padding: .4rem; overflow-wrap: anywhere; max-width: 95vw;
+    }
+    #startup-code { font: .85rem ui-monospace, monospace; color: #A7B8DA; overflow-wrap: anywhere; }
     #startup-retry { font: inherit; color: #E8EBF5; background: #202C40; border: 1px solid #53627E; border-radius: 999px; padding: .6rem 1.25rem; cursor: pointer; }
     #startup-error { font-size: .95rem; line-height: 1.5; color: #A7B8DA; margin: 0; max-width: 24rem; }
     #startup-retry[hidden], #startup-error[hidden], .startup-failed .startup-track { display: none; }
@@ -42,6 +48,7 @@
     <div class="startup-brand">Tripventory</div>
     <div class="startup-track" aria-hidden="true"></div>
     <p id="startup-error" hidden>Could not start Tripventory.</p>
+    <code id="startup-code" hidden></code>
     <button id="startup-retry" type="button" hidden>Reload</button>
   </div>
   <script>
@@ -53,44 +60,163 @@
       const error = document.getElementById("startup-error");
       // This small pre-Wasm shell cannot depend on the application's locale packs.
       const copy = {
-        en: ["Loading Tripventory", "Reload", "Could not start Tripventory."],
-        pl: ["Ładowanie Tripventory", "Odśwież", "Nie udało się uruchomić Tripventory."],
-        de: ["Tripventory wird geladen", "Neu laden", "Tripventory konnte nicht gestartet werden."],
-        es: ["Cargando Tripventory", "Recargar", "No se pudo iniciar Tripventory."],
-        fr: ["Chargement de Tripventory", "Recharger", "Impossible de démarrer Tripventory."],
-        it: ["Caricamento di Tripventory", "Ricarica", "Impossibile avviare Tripventory."],
-        pt: ["A carregar Tripventory", "Recarregar", "Não foi possível iniciar o Tripventory."]
+        en: ["Loading Tripventory", "Reload", "Could not start Tripventory.", "The display stopped working. Reload to restore it."],
+        pl: ["Ładowanie Tripventory", "Odśwież", "Nie udało się uruchomić Tripventory.", "Ekran przestał działać. Odśwież stronę, aby przywrócić widok."],
+        de: ["Tripventory wird geladen", "Neu laden", "Tripventory konnte nicht gestartet werden.", "Die Anzeige ist ausgefallen. Lade die Seite neu."],
+        es: ["Cargando Tripventory", "Recargar", "No se pudo iniciar Tripventory.", "La pantalla dejó de responder. Recarga la página."],
+        fr: ["Chargement de Tripventory", "Recharger", "Impossible de démarrer Tripventory.", "L’affichage a été interrompu. Rechargez la page."],
+        it: ["Caricamento di Tripventory", "Ricarica", "Impossibile avviare Tripventory.", "La visualizzazione si è interrotta. Ricarica la pagina."],
+        pt: ["A carregar Tripventory", "Recarregar", "Não foi possível iniciar o Tripventory.", "A visualização foi interrompida. Recarregue a página."]
       };
       let language = (navigator.language || "en").split("-")[0].toLowerCase();
       try {
         const saved = localStorage.getItem("tripventory.ui.language");
-        if (saved && Object.hasOwn(copy, saved)) language = saved;
+        if (saved && Object.prototype.hasOwnProperty.call(copy, saved)) language = saved;
       } catch (_) { /* browser storage may be unavailable */ }
-      if (!Object.hasOwn(copy, language)) language = "en";
+      if (!Object.prototype.hasOwnProperty.call(copy, language)) language = "en";
       document.documentElement.lang = language;
       shell.setAttribute("aria-label", copy[language][0]);
       retry.textContent = copy[language][1];
       error.textContent = copy[language][2];
       retry.addEventListener("click", () => location.reload());
-      const failed = () => {
-        if (!shell.isConnected) return;
+      const code = document.getElementById("startup-code");
+      const app = document.getElementById("tripventory-app");
+      const marked = name => performance.getEntriesByName("tv:" + name, "mark").length > 0;
+      const stage = () => {
+        if (marked("first-compose-frame")) return "FRAME";
+        if (!marked("wasm-main")) return "BOOT";
+        if (!marked("storage-ready")) return "STORAGE";
+        if (!marked("ui-strings-ready") || !marked("territories-ready")) return "LOCALE";
+        return "RENDER";
+      };
+      const debug = new URLSearchParams(location.search).get("debug") === "1"
+        ? document.createElement("code") : null;
+      if (debug) {
+        debug.id = "tv-debug";
+        document.body.append(debug);
+      }
+      const report = (state, canvas) => {
+        if (!debug) return;
+        const size = canvas ? " " + canvas.width + "×" + canvas.height : "";
+        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size;
+      };
+      report("START");
+      let recovering = false;
+      let recoveryDeadline;
+      let attempts = 0;
+      const failed = reason => {
+        if (code.textContent.startsWith("TV-WASM-GC")) return;
+        const graphicsLost = reason === "WEBGL-LOST";
+        report(reason);
+        if (!shell.isConnected) document.body.append(shell);
+        app.inert = true;
         shell.classList.add("startup-failed");
         shell.setAttribute("aria-busy", "false");
         shell.removeAttribute("aria-label");
-        error.hidden = false;
-        retry.hidden = false;
+        error.textContent = copy[language][graphicsLost ? 3 : 2];
+        // Fixed codes only. Never display exception text, URLs or account data.
+        code.textContent = "TV-" + reason + " / " + stage();
+        code.hidden = error.hidden = retry.hidden = false;
       };
       const onError = event => {
-        if (event.target instanceof HTMLScriptElement || event instanceof ErrorEvent) failed();
+        if (event.target instanceof HTMLScriptElement) failed("SCRIPT");
+        else if (event instanceof ErrorEvent) failed("RUNTIME");
       };
-      window.addEventListener("tripventory-startup-failed", failed);
+      const onFailure = () => failed("INIT");
+      const onRejection = () => failed("ASYNC");
+      window.addEventListener("tripventory-startup-failed", onFailure);
       window.addEventListener("error", onError, true);
-      window.addEventListener("unhandledrejection", failed);
+      window.addEventListener("unhandledrejection", onRejection);
+      // A slow device can still finish after this deadline. Never force a reload.
+      const deadline = setTimeout(() => {
+        if (!error.hidden) return;
+        if (stage() === "RENDER" && !document.createElement("canvas").getContext("webgl2")) {
+          failed("WEBGL2");
+        } else {
+          failed("TIMEOUT");
+        }
+      }, 30000);
+      // Minimal Wasm module declaring an empty struct (GC proposal).
+      if (!window.WebAssembly || !WebAssembly.validate(new Uint8Array([
+        0, 97, 115, 109, 1, 0, 0, 0, 1, 3, 1, 95, 0
+      ]))) failed("WASM-GC");
+
+      // Restoring WebGL alone leaves Skia holding invalid GPU resources. Let
+      // Compose dispose its old host and rebuild once, even if restore never fires.
+      const recover = () => {
+        if (recovering || attempts >= 1) return failed("WEBGL-LOST");
+        recovering = true;
+        attempts++;
+        clearTimeout(deadline);
+        app.inert = true;
+        shell.classList.remove("startup-failed");
+        shell.setAttribute("aria-busy", "true");
+        shell.setAttribute("aria-label", copy[language][0]);
+        error.hidden = retry.hidden = code.hidden = true;
+        if (!shell.isConnected) document.body.append(shell);
+        report("RECOVERING");
+        recoveryDeadline = setTimeout(() => failed("WEBGL-LOST"), 15000);
+        setTimeout(() => {
+          // Compose uses window.devicePixelRatio for both input and rendering.
+          // Only downscale after a loss, and tolerate non-configurable WebKit properties.
+          if (window.devicePixelRatio > 2) {
+            try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 }); }
+            catch (_) { /* Remount at native density. */ }
+          }
+          app.replaceChildren();
+          window.dispatchEvent(new Event("tripventory-recreate-viewport"));
+        }, 0);
+      };
+
+      // Loss may prevent Compose from ever reporting its first draw. Observe
+      // host insertion too, since non-bubbling events stay inside the shadow tree.
+      const primaryCanvas = () => {
+        const component = app.querySelector("compose-component");
+        const root = component?.shadowRoot || component?.firstElementChild?.shadowRoot || app;
+        return root.querySelector("canvas");
+      };
+      let watched;
+      const watchCanvas = canvas => {
+        if (!canvas || canvas === watched) return;
+        watched = canvas;
+        canvas.addEventListener("webglcontextlost", event => {
+          if (!canvas.isConnected) return;
+          if (!event.isTrusted) return failed("WEBGL-LOST");
+          event.preventDefault();
+          recover();
+        }, { once: true });
+      };
+      new MutationObserver(() => watchCanvas(primaryCanvas())).observe(app, { childList: true });
+
       window.addEventListener("tripventory-startup-finished", () => {
-        window.removeEventListener("tripventory-startup-failed", failed);
+        clearTimeout(deadline);
+        window.removeEventListener("tripventory-startup-failed", onFailure);
         window.removeEventListener("error", onError, true);
-        window.removeEventListener("unhandledrejection", failed);
-      }, { once: true });
+        window.removeEventListener("unhandledrejection", onRejection);
+        const canvas = primaryCanvas();
+        if (!canvas) return failed("CANVAS");
+        watchCanvas(canvas);
+        const gl = canvas.getContext("webgl2");
+        if (!gl) return failed("WEBGL2");
+        if (gl.isContextLost()) return recover();
+        const reveal = () => {
+          if (!canvas.width || !canvas.height || !canvas.clientWidth || !canvas.clientHeight) return false;
+          if (!canvas.isConnected || gl.isContextLost()) return true;
+          clearTimeout(recoveryDeadline);
+          app.inert = false;
+          shell.remove();
+          report(recovering ? "RECOVERED" : "READY", canvas);
+          recovering = false;
+          return true;
+        };
+        if (!reveal()) {
+          failed("SIZE");
+          const observer = new ResizeObserver(() => {
+            if (reveal()) observer.disconnect();
+          });
+          observer.observe(canvas);
+        }
+      });
     })();
   </script>
   <script type="application/javascript" src="composeApp.js" defer></script>

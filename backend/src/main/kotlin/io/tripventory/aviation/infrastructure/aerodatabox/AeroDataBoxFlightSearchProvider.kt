@@ -173,7 +173,8 @@ class AeroDataBoxFlightSearchProvider(
             candidateId = token,
             flightNumber = number,
             marketingCarrierCode = text(airline, "iata"),
-            operatingCarrierCode = text(item.path("codeshareStatus"), "operatingCarrier"),
+            operatingCarrierCode = text(item.path("codeshareStatus"), "operatingCarrier")
+                ?: if (item.path("codeshareStatus").isString && text(item, "codeshareStatus") == "IsOperator") text(airline, "iata") else null,
             originIata = criteria.originIata,
             destinationIata = destinationCode,
             scheduledDeparture = departureTime,

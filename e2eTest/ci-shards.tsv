@@ -1,4 +1,5 @@
 explore	OverviewWebE2ETest
+explore	WorldmarkWebE2ETest
 explore	ExploreDetailWebE2ETest
 explore	ExploreHistoryWebE2ETest
 flights	FlightsWebE2ETest
