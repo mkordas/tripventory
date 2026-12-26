@@ -1,0 +1,32 @@
+package io.tripventory.compose
+
+/** Localization keys for managing circles and live links in Settings (TV-1054). */
+object UiTextLiveSharing {
+    const val TITLE = "livesharing.title"
+    const val INTRO = "livesharing.intro"
+    const val LOADING = "livesharing.loading"
+    const val LOAD_FAILED = "livesharing.load_failed"
+    const val UPDATE_FAILED = "livesharing.update_failed"
+    const val EMPTY = "livesharing.empty"
+    const val NAME_LABEL = "livesharing.name_label"
+    const val ADD_ACTION = "livesharing.add_action"
+    const val DELETE_ACTION = "livesharing.delete_action"
+    const val KIND_PLACES = "livesharing.kind.places"
+    const val KIND_FLIGHTS = "livesharing.kind.flights"
+    const val KIND_COLLECTIBLES = "livesharing.kind.collectibles"
+    const val KIND_UPCOMING = "livesharing.kind.upcoming"
+    const val KIND_NOTIFICATION_DETAIL = "livesharing.kind.notification_detail"
+    const val LEFT_DAYS = "livesharing.left_days"
+    const val LEFT_HOURS = "livesharing.left_hours"
+    const val LEFT_SOON = "livesharing.left_soon"
+    const val DURATION_LABEL = "livesharing.duration_label"
+    const val DURATION_DAYS = "livesharing.duration_days"
+    const val LINKS_TITLE = "livesharing.links_title"
+    const val LINKS_NONE = "livesharing.links_none"
+    const val LINK_ROW = "livesharing.link_row"
+    const val REVOKE_LINK = "livesharing.revoke_link"
+    const val REVOKE_ALL = "livesharing.revoke_all"
+    const val REVOKE_ALL_HINT = "livesharing.revoke_all_hint"
+    const val REVOKE_ALL_CONFIRM = "livesharing.revoke_all_confirm"
+    const val CANCEL = "livesharing.cancel"
+}

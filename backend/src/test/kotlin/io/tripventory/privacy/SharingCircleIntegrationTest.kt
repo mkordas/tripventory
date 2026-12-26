@@ -249,6 +249,23 @@ class SharingCircleIntegrationTest {
         assertEquals(1, circles().circles.size, "the other account keeps its circle")
     }
 
+    @Test
+    fun `active links are listed without secrets and leave the list on revoke`() {
+        val family = create("Family")
+        val soon = java.time.Instant.now().plusSeconds(600).toString()
+        val first = links.issue(user, UUID.fromString(family.id), soon)
+        val second = links.issue(user, UUID.fromString(family.id), soon)
+        val listed = circles().circles.single().links
+        assertEquals(setOf(first.id, second.id), listed.map { it.id }.toSet())
+        val raw = call("GET", "/circles").body()
+        assertFalse(raw.contains(first.token) || raw.contains(second.token), "the secret is never listed again")
+
+        links.revoke(user, UUID.fromString(first.id))
+        assertEquals(listOf(second.id), circles().circles.single().links.map { it.id })
+        assertEquals(204, call("POST", "/revoke-all").statusCode())
+        assertTrue(circles().circles.single().links.isEmpty())
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

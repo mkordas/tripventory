@@ -11,6 +11,13 @@ data class SharingCircleRecord(
     val createdAt: Instant,
 )
 
+data class CircleLinkRecord(
+    val id: UUID,
+    val circleId: UUID,
+    val createdAt: Instant,
+    val expiresAt: Instant,
+)
+
 data class CircleConsentRecord(
     val id: UUID,
     val circleId: UUID,

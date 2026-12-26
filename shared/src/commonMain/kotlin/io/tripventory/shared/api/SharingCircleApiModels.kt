@@ -11,12 +11,21 @@ data class CircleConsentDto(
     val expiresAt: String,
 )
 
+/** An active live link of one circle (TV-1052). The secret is shown once at issue time, so only metadata is listed. */
+@Serializable
+data class CircleLinkDto(
+    val id: String,
+    val createdAt: String,
+    val expiresAt: String,
+)
+
 @Serializable
 data class SharingCircleDto(
     val id: String,
     val name: String,
     val createdAt: String,
     val consents: List<CircleConsentDto> = emptyList(),
+    val links: List<CircleLinkDto> = emptyList(),
 )
 
 @Serializable

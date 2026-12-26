@@ -2,9 +2,11 @@ package io.tripventory.privacy.application
 
 import io.tripventory.common.NotFoundException
 import io.tripventory.privacy.domain.CircleConsentRecord
+import io.tripventory.privacy.domain.CircleLinkRecord
 import io.tripventory.privacy.domain.SharingCircleRecord
 import io.tripventory.privacy.infrastructure.jdbc.SharingCircleRepository
 import io.tripventory.shared.api.CircleConsentDto
+import io.tripventory.shared.api.CircleLinkDto
 import io.tripventory.shared.api.SharingCircleDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.livemoments.LiveConsentKind
@@ -33,7 +35,10 @@ class SharingCircleService(
     @Transactional(readOnly = true)
     fun circles(userId: UUID): SharingCirclesResponseDto {
         val active = activeConsents(userId).groupBy { it.circleId }
-        return SharingCirclesResponseDto(circles = repository.listCircles(userId).map { toDto(it, active[it.id].orEmpty()) })
+        val links = repository.openLinks(userId, clock.instant()).groupBy { it.circleId }
+        return SharingCirclesResponseDto(
+            circles = repository.listCircles(userId).map { toDto(it, active[it.id].orEmpty(), links[it.id].orEmpty()) },
+        )
     }
 
     @Transactional
@@ -154,11 +159,16 @@ class SharingCircleService(
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MILLIS)
 
-    private fun toDto(circle: SharingCircleRecord, consents: List<CircleConsentRecord>) = SharingCircleDto(
+    private fun toDto(
+        circle: SharingCircleRecord,
+        consents: List<CircleConsentRecord>,
+        links: List<CircleLinkRecord> = emptyList(),
+    ) = SharingCircleDto(
         id = circle.id.toString(),
         name = circle.name,
         createdAt = circle.createdAt.toString(),
         consents = consents.sortedBy { it.kind }.map(::toDto),
+        links = links.map { CircleLinkDto(it.id.toString(), it.createdAt.toString(), it.expiresAt.toString()) },
     )
 
     private fun toDto(consent: CircleConsentRecord) =

@@ -2,6 +2,7 @@ package io.tripventory.privacy.infrastructure.jdbc
 
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.domain.CircleConsentRecord
+import io.tripventory.privacy.domain.CircleLinkRecord
 import io.tripventory.privacy.domain.SharingCircleRecord
 import io.tripventory.shared.livemoments.LiveConsentKind
 import org.springframework.jdbc.core.JdbcTemplate
@@ -24,6 +25,9 @@ interface SharingCircleRepository {
     /** Consents that are not revoked, including expired ones that no later grant has closed yet. */
     fun openConsents(userId: UUID): List<CircleConsentRecord>
     fun insertConsent(consent: CircleConsentRecord)
+
+    /** Live links of the user's circles that are neither revoked nor expired at [now]; never exposes the token. */
+    fun openLinks(userId: UUID, now: Instant): List<CircleLinkRecord>
     fun updateConsentExpiry(userId: UUID, consentId: UUID, expiresAt: Instant): Boolean
 
     /** Closes open consents of the user, limited to one circle and one kind when these are given. */
@@ -77,6 +81,23 @@ class JdbcSharingCircleRepository(
             WHERE c.user_id = ? AND c.deleted_at IS NULL AND k.revoked_at IS NULL""",
         { rs, _ -> mapConsent(rs) },
         userId,
+    )
+
+    override fun openLinks(userId: UUID, now: Instant): List<CircleLinkRecord> = jdbc.query(
+        """SELECT l.id, l.circle_id, l.created_at, l.expires_at
+             FROM live_link l
+             JOIN sharing_circle c ON c.id = l.circle_id
+            WHERE c.user_id = ? AND c.deleted_at IS NULL AND l.revoked_at IS NULL AND l.expires_at > ?
+            ORDER BY l.created_at, l.id""",
+        { rs, _ ->
+            CircleLinkRecord(
+                id = rs.getObject("id", UUID::class.java),
+                circleId = rs.getObject("circle_id", UUID::class.java),
+                createdAt = rs.getTimestamp("created_at").toInstant(),
+                expiresAt = rs.getTimestamp("expires_at").toInstant(),
+            )
+        },
+        userId, Timestamp.from(now),
     )
 
     override fun insertConsent(consent: CircleConsentRecord) {

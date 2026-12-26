@@ -3,6 +3,7 @@ package io.tripventory.privacy
 import io.tripventory.common.NotFoundException
 import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.privacy.domain.CircleConsentRecord
+import io.tripventory.privacy.domain.CircleLinkRecord
 import io.tripventory.privacy.domain.SharingCircleRecord
 import io.tripventory.privacy.infrastructure.jdbc.SharingCircleRepository
 import io.tripventory.shared.api.PrivacyVisibilityDto
@@ -53,6 +54,7 @@ class SharingCircleServiceUnitTest {
             return true
         }
         override fun revokeAllLinks(userId: UUID, revokedAt: Instant) = Unit
+        override fun openLinks(userId: UUID, now: Instant) = emptyList<CircleLinkRecord>()
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
             val matching = consents.values.filter {

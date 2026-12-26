@@ -275,6 +275,23 @@ interface TravelDataApi {
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
     suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
         io.tripventory.shared.api.SharingCirclesResponseDto()
+    /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
+    suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun deleteSharingCircle(circleId: String): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun grantCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        expiresAt: String?,
+    ): io.tripventory.shared.api.CircleConsentDto =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeCircleConsent(circleId: String, kind: io.tripventory.shared.livemoments.LiveConsentKind): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeLiveLink(linkId: String): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeAllSharing(): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
     /** Live "I'm here now" capture (`POST /api/v1/live/here-now`, TV-1060). */
     suspend fun recordHereNow(request: io.tripventory.shared.api.HereNowRequestDto): io.tripventory.shared.api.HereNowResponseDto =
         throw UnsupportedOperationException("Live check-in not configured")
@@ -907,6 +924,47 @@ class KtorTravelDataApi(
 
     override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = call { token ->
         http.get("$baseUrl/api/v1/sharing/circles") { auth(token) }.body()
+    }
+
+    override suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto = call { token ->
+        http.post("$baseUrl/api/v1/sharing/circles") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.CreateSharingCircleRequestDto(name))
+        }.body()
+    }
+
+    override suspend fun deleteSharingCircle(circleId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun grantCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        expiresAt: String?,
+    ): io.tripventory.shared.api.CircleConsentDto = call { token ->
+        http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.GrantCircleConsentRequestDto(expiresAt))
+        }.body()
+    }
+
+    override suspend fun revokeCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+    ) = call { token ->
+        http.delete("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun revokeLiveLink(linkId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/sharing/links/${linkId.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun revokeAllSharing() = call { token ->
+        http.post("$baseUrl/api/v1/sharing/revoke-all") { auth(token) }
+        Unit
     }
 
     override suspend fun recordHereNow(

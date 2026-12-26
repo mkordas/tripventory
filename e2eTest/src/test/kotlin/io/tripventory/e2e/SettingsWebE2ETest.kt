@@ -96,7 +96,20 @@ class SettingsWebE2ETest : WebE2ESupport() {
         }
         val trophyBounds = requireNotNull(trophyAction.boundingBox())
         assertTrue(trophyBounds.width >= 120.0, "The trophy label is squeezed to ${trophyBounds.width}px")
+
+        // Live sharing (TV-1054): add a circle, turn Places on, then revoke everything.
+        page.fillCompose("Circle name", "Family", testTagOverride = "live-sharing-new-name")
+        page.locator("#live-sharing-add").clickCompose()
+        val circle = page.locator("[id^='live-sharing-circle-']").first()
+        circle.waitFor()
+        val circleId = requireNotNull(circle.getAttribute("id")).removePrefix("live-sharing-circle-")
+        page.locator("#live-sharing-switch-$circleId-places").clickCompose()
+        assertThat(page.locator("#live-sharing-$circleId-places")).containsText("14 d left")
+        assertThat(page.locator("#live-sharing-$circleId-flights")).not().containsText("left")
         captureEvidence("settings-privacy-phone")
+        page.locator("#live-sharing-revoke-all").clickCompose()
+        page.locator("#live-sharing-revoke-all-confirm").clickCompose()
+        page.waitForCondition { page.locator("#live-sharing-$circleId-places").textContent().orEmpty().contains("left").not() }
 
         // Back from group detail returns to #/settings, and Back from #/settings returns to #/overview.
         page.locator("#settings-back").clickCompose()

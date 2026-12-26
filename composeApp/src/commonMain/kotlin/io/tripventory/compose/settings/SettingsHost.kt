@@ -908,6 +908,8 @@ private fun SettingsGroupDetail(
                     capability = funnelCapability,
                     onToggle = onToggleFunnelConsent,
                 )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                LiveSharingSettingsSection(api = api)
                 Box(modifier = Modifier.fillMaxWidth().testTag("settings-live-sharing-slot")) {
                     liveSharingSlot()
                 }
