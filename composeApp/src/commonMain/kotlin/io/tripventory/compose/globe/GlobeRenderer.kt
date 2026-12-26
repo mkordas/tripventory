@@ -130,7 +130,7 @@ internal class GlobeRenderer(
             // Close to the ground a faint grid keeps a sense of movement over open ocean; elsewhere the picture is enough.
             val near = fineGraticuleAlpha(view)
             if (near > 0f) drawPath(fineGraticule, palette.graticule.copy(alpha = palette.graticule.alpha * near * 0.6f), style = Stroke(0.6.dp.toPx()))
-            if (scene.visitedKeys.isNotEmpty()) drawPath(visited, palette.visitedLand.copy(alpha = 0.34f))
+            if (scene.visitedKeys.isNotEmpty()) drawVisited(palette, pictured = true)
             drawPath(borders, palette.border.copy(alpha = 0.30f), style = Stroke(0.6.dp.toPx(), join = StrokeJoin.Round))
             return
         }
@@ -143,10 +143,25 @@ internal class GlobeRenderer(
         }
         drawPath(land, palette.land)
         if (scene.visitedKeys.isNotEmpty()) {
-            drawPath(visited, palette.visitedLand)
+            drawVisited(palette, pictured = false)
             drawPath(visitedEnclaves, palette.land)
         }
         drawPath(borders, palette.border, style = Stroke(0.7.dp.toPx(), join = StrokeJoin.Round))
+    }
+
+    private fun DrawScope.drawVisited(palette: GlobePalette, pictured: Boolean) {
+        val end = palette.visitedGradientEnd
+        if (end == null) {
+            drawPath(visited, if (pictured) palette.visitedLand.copy(alpha = 0.34f) else palette.visitedLand)
+            return
+        }
+        val span = size.minDimension * 0.22f
+        val gradient = Brush.linearGradient(listOf(palette.visitedLand, end),
+            center - Offset(span, span), center + Offset(span, span))
+        clipPath(visitedEnclaves, androidx.compose.ui.graphics.ClipOp.Difference) {
+            drawPath(visited, gradient, alpha = if (pictured) 0.58f else 1f)
+            drawPath(visited, palette.visitedLand, style = Stroke(0.8.dp.toPx(), join = StrokeJoin.Round))
+        }
     }
 
     private fun GlobeShaderProgram.configured(view: GlobeView, scene: GlobeScene, extra: GlobeShaderProgram.() -> Unit): Brush {

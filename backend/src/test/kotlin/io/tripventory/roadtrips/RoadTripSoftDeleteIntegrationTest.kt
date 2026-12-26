@@ -20,6 +20,11 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.dao.DataAccessException
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
+import java.sql.SQLException
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -37,6 +42,7 @@ class RoadTripSoftDeleteIntegrationTest {
     @Autowired private lateinit var roadTrips: RoadTripService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
     private val userId: UUID = UUID.fromString("55555555-5555-4555-8555-555555555555")
 
@@ -56,6 +62,30 @@ class RoadTripSoftDeleteIntegrationTest {
 
     private fun franceVisited(): Boolean =
         countries.progress(userId, "en").countries.single { it.isoAlpha2 == "FR" }.visited
+
+    @Test
+    fun `trip deletion cannot change presence while a live snapshot is locked`() {
+        val trip = roadTrips.createHistorical(
+            userId, "Paris", LocalDate.of(2021, 3, 1), LocalDate.of(2021, 3, 2),
+            listOf(HistoricalCityStopInput(cityId("Paris"))), null, TravelMode.CAR,
+        )
+        val concurrent = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+        }
+        TransactionTemplate(transactionManager).executeWithoutResult {
+            jdbc.queryForObject("SELECT id FROM app_user WHERE id = ? FOR UPDATE", UUID::class.java, userId)
+            val failure = assertThrows(DataAccessException::class.java) {
+                concurrent.executeWithoutResult {
+                    jdbc.execute("SET LOCAL lock_timeout = '250ms'")
+                    roadTrips.delete(userId, trip.id)
+                }
+            }
+            assertEquals("55P03", (failure.mostSpecificCause as SQLException).sqlState)
+            assertTrue(franceVisited())
+        }
+        roadTrips.delete(userId, trip.id)
+        assertFalse(franceVisited())
+    }
 
     @Test
     fun `deleting a trip keeps its rows, hides it everywhere and stops counting its country`() {

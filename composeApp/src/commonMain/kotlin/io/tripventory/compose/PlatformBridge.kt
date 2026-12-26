@@ -12,6 +12,9 @@ expect fun platformCopyText(text: String): Boolean
 /** Use selectable text on pointer-driven Web and keep hold-to-copy on touch devices. */
 internal expect fun platformSupportsMouseTextSelection(): Boolean
 
+/** Primary zoom instruction for this client. Both gestures remain available on hybrid devices. */
+internal expect fun platformUsesWheelZoom(): Boolean
+
 /**
  * Returns the action that hands [content] to the user as a file: a browser download on the web, the system share sheet on
  * Android and iOS (so it can go to a calendar app, mail or Files). False when nothing could take it.

@@ -170,7 +170,7 @@ fun TravelDataPanel(
                                 onOpenFlight = onOpenFlight,
                                 active = section == selectedSection
                             ) { refreshOfflineQueue() }
-                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, refreshOfflineQueue = refreshOfflineQueue)
+                            PlacesSection.VISITS -> VisitHistoryCard(api, offlineOutbox, accountNamespace, section == selectedSection, rememberOfflineReadCache(accountNamespace), refreshOfflineQueue = refreshOfflineQueue)
                             PlacesSection.COLLECTIONS -> CollectionsCard(api, accountNamespace, section == selectedSection)
                         }
                     }

@@ -403,7 +403,8 @@ data class RoadTripCityStopDto(
     val transit: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val visitTargetId: String? = null
+    val visitTargetId: String? = null,
+    val entityType: String = "CITY"
 )
 
 @Serializable

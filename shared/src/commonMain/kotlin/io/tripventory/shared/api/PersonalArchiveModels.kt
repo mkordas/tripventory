@@ -31,7 +31,9 @@ data class PersonalArchiveDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val travelContext: PersonalArchiveTravelContextDto? = null,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val motionProjects: List<ArchiveMotionProjectDto> = emptyList()
+    val motionProjects: List<ArchiveMotionProjectDto> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val privateMemories: List<PrivateMemoryDto> = emptyList()
 ) {
     companion object {
         const val CURRENT_SCHEMA_VERSION: Int = 1
@@ -80,7 +82,9 @@ data class ArchiveCountsDto(
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val wantEpisodes: Int = 0,
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val motionProjects: Int = 0
+    val motionProjects: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val privateMemories: Int = 0
 )
 
 /** A saved Motion project with every revision (TV-513). Scripts and facts are redacted JSON text; no video is archived. */

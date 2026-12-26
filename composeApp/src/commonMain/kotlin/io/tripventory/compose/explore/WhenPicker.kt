@@ -1,6 +1,5 @@
 package io.tripventory.compose.explore
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -74,22 +73,22 @@ internal fun WhenPicker(
             label = { Text(strings.text(UiTextEntity.CHECKIN_TODAY)) }, modifier = Modifier.testTag("$tagPrefix-today")
         )
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_YEAR), year?.toString(), step == PickStep.YEAR, true,
-                Modifier.weight(1f).testTag("$tagPrefix-step-year")
+                Modifier.testTag("$tagPrefix-step-year")
             ) { focus.clearFocus(force = true); step = PickStep.YEAR }
             if (showMonth) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_MONTH), month?.let { strings.shortMonthName(it) }, step == PickStep.MONTH, year != null,
-                Modifier.weight(1f).testTag("$tagPrefix-step-month")
+                Modifier.testTag("$tagPrefix-step-month")
             ) { focus.clearFocus(force = true); step = PickStep.MONTH }
             if (showDay) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_DAY), pick.day?.toString(), step == PickStep.DAY, month != null,
-                Modifier.weight(1f).testTag("$tagPrefix-step-day")
+                Modifier.testTag("$tagPrefix-step-day")
             ) { focus.clearFocus(force = true); step = PickStep.DAY }
             if (showEnd) StepTab(
                 strings.text(UiTextEntity.CHECKIN_STEP_END), pick.endDay?.dayOfMonth?.toString(), step == PickStep.END, start != null,
-                Modifier.weight(1f).testTag("$tagPrefix-step-end")
+                Modifier.testTag("$tagPrefix-step-end")
             ) { focus.clearFocus(force = true); step = PickStep.END }
         }
 
@@ -100,7 +99,7 @@ internal fun WhenPicker(
                         FilterChip(
                             selected = pick.year == y,
                             onClick = { val next = pick.pickYear(y); onPick(next); endOffset = 0; if (next.year != null) step = PickStep.MONTH },
-                            label = { Text("$y") }, modifier = Modifier.testTag("$tagPrefix-year-$y")
+                            label = { Text("$y", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }, modifier = Modifier.testTag("$tagPrefix-year-$y")
                         )
                     }
                     FilterChip(
@@ -123,7 +122,7 @@ internal fun WhenPicker(
                             FilterChip(
                                 selected = pick.year == y,
                                 onClick = { val next = pick.pickYear(y); onPick(next); endOffset = 0; if (next.year != null) step = PickStep.MONTH },
-                                label = { Text("$y") }, modifier = Modifier.testTag("$tagPrefix-year-$y")
+                                label = { Text("$y", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }, modifier = Modifier.testTag("$tagPrefix-year-$y")
                             )
                         }
                     }
@@ -168,23 +167,22 @@ internal fun WhenPicker(
     }
 }
 
-/** One step of the picker: a small label over the chosen value (or a dash). The active step is filled; a step is off until the one before it is chosen. */
+/** Show the next action inline with completed choices. Empty steps need no placeholder. */
 @Composable
 private fun StepTab(label: String, value: String?, active: Boolean, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
-        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(14.dp),
-        color = if (active) scheme.secondaryContainer else scheme.surface.copy(alpha = 0f),
-        border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) scheme.primary else scheme.outlineVariant),
+        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp),
+        color = if (active) scheme.primaryContainer else scheme.surface.copy(alpha = 0f),
         modifier = modifier
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f))
-            Text(
-                value ?: "–", style = MaterialTheme.typography.titleSmall, fontWeight = if (value != null) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (value != null) scheme.onSurface else scheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.5f)
-            )
-        }
+        Text(value ?: label, modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+            color = when {
+                active -> scheme.onPrimaryContainer
+                value != null -> scheme.onSurface
+                else -> scheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.65f)
+            })
     }
 }
 

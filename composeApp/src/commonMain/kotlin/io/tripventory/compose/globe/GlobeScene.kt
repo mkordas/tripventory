@@ -66,6 +66,7 @@ internal data class GlobePalette(
     val ink: Color,
     val muted: Color,
     val label: Color,
+    val visitedGradientEnd: Color? = null,
 )
 
 /** Atlas: deep ocean, quiet slate land and crisp outlines, so the journey is always the brightest thing on screen. */

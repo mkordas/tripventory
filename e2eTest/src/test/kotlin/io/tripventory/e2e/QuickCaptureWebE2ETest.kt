@@ -310,6 +310,58 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `offline check in requires a verified side and syncs only the chosen country`() = withFailureArtifact {
+        resetDemoTravelData()
+        // Warm both authentic caches through the app; do not mock catalogue data.
+        val snapshot = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/places/snapshot") },
+            {
+                val countries = page.waitForResponse(
+                    { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries") },
+                    { openOverviewCapture() },
+                )
+                kotlin.test.assertTrue(countries.ok())
+            },
+        )
+        kotlin.test.assertTrue(snapshot.ok() || snapshot.status() == 304)
+        val searchPattern = java.util.regex.Pattern.compile(".*/api/v1/places\\?.*")
+        page.route(searchPattern) { route -> route.abort() }
+        try {
+            page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
+            typeQuickCheckIn("Matterhorn")
+            val result = page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first()
+            result.waitFor()
+            val placeId = checkNotNull(result.getAttribute("id")).removePrefix("visit-result-")
+            result.clickComposeAndDismiss()
+            val save = page.locator("#visit-save")
+            val sides = page.locator("[id^='checkin-side-']")
+            val italy = sides.filter(Locator.FilterOptions().setHasText("Italy"))
+            italy.waitFor()
+            kotlin.test.assertTrue(sides.count() >= 2)
+            assertThat(save).isDisabled()
+            val sideId = checkNotNull(italy.getAttribute("id")).removePrefix("checkin-side-")
+            italy.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(save).isEnabled()
+            val synced = page.waitForResponse(
+                { response ->
+                    val request = response.request()
+                    request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                        request.postData().orEmpty().contains("VISIT_CREATE") && request.postData().orEmpty().contains(placeId)
+                },
+                { save.clickComposeInMainList(minimumStableMillis = 350L) },
+            )
+            kotlin.test.assertTrue(synced.ok(), synced.text())
+            val visit = com.google.gson.JsonParser.parseString(synced.request().postData()).asJsonObject.getAsJsonObject("visit")
+            kotlin.test.assertEquals(placeId, visit.get("geoEntityId").asString)
+            kotlin.test.assertEquals(listOf(sideId), visit.getAsJsonArray("countryGeoEntityIds").map { it.asString })
+        } finally {
+            page.unroute(searchPattern)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `quick check in selects a city inline in Visits`() = withFailureArtifact {
         resetDemoTravelData()
         openOverviewCapture()

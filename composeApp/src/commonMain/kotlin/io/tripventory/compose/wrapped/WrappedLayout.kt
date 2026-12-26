@@ -9,6 +9,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.motion.PlacedStamp
 import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.motion.CollectorLayout
 import io.tripventory.compose.motion.CollectorLayoutTokens
@@ -54,7 +56,7 @@ internal fun layoutWrappedSlide(
         texts[texts.indexOf(p)] = moved
         return moved
     }
-    fun centerIn(p: PlacedText, box: Rect) { move(p, box.left, box.top + (box.height - p.layout.size.height) / 2f) }
+    fun centerIn(p: PlacedText, box: Rect) { move(p, p.x, box.top + (box.height - p.layout.size.height) / 2f) }
     fun rect(x: Float, y: Float, w: Float, h: Float) = Rect(Offset(x, y), Size(w, h))
 
     // ---- Header: logo mark + name, then the kind of slide in a pill.
@@ -98,6 +100,66 @@ internal fun layoutWrappedSlide(
 
     val limit = CollectorLayoutTokens.bodyBottom(height, s)
     shapes.add(PlacedShape(ShapeRole.FOOTER, rect(width / 2f - 24f * s, height - margin - 78f * s, 48f * s, 4f * s), 2f * s))
+
+    if (model.stamps.isNotEmpty()) {
+        val count = model.stamps.size
+        val columns = when {
+            count == 1 || (count == 2 && height > width * 1.5f) -> 1
+            count >= 5 && height < width * 1.5f -> 3
+            else -> 2
+        }
+        val rows = (count + columns - 1) / columns
+        val cellWidth = innerWidth / columns
+        val cellHeight = (limit - y) / rows
+        val captionPx = if (columns == 3) 34f else 40f
+        val captions = model.stamps.map {
+            put(it.name, captionPx, Color.White, FontWeight.Bold, 2, 0f, 0f, cellWidth - 24f * s)
+        }
+        val captionHeight = captions.maxOf { it.layout.size.height }
+        val side = minOf(cellWidth - 48f * s, cellHeight - captionHeight - 60f * s).coerceAtLeast(0f)
+        val stamps = model.stamps.mapIndexed { i, stamp ->
+            val row = i / columns
+            val rowSize = minOf(columns, count - row * columns)
+            val cx = width / 2f + (i % columns + 0.5f - rowSize / 2f) * cellWidth
+            val top = y + row * cellHeight + (cellHeight - side - captionHeight - 20f * s) / 2f
+            move(captions[i], cx - captions[i].width / 2f, top + side + 20f * s)
+            val box = rect(cx - side / 2f, top, side, side)
+            // Use the same LOD at both resolutions, based on the 264 dp phone preview.
+            PlacedStamp(box, stamp.mark.copy(size = (side / width * 264f).dp), stamp.drawing)
+        }
+        return CollectorLayout(texts, shapes, s, stamps = stamps)
+    }
+
+    if (model.atlasFacts) {
+        // Keep every uncertainty label in 4:5, even when a long place name needs two lines.
+        val rows = model.tiles.sortedBy { it.wide }
+        val unit = minOf(230f * s, (limit - y) / (rows.size + rows.count { it.wide } * 0.6f))
+        val used = unit * (rows.size + rows.count { it.wide } * 0.6f)
+        y += (limit - y - used) / 2f
+        for (tile in rows) {
+            val h = unit * if (tile.wide) 1.6f else 1f
+            if (tile.wide) {
+                val label = put(tile.label, 34f, accent, FontWeight.Medium, 1, pad, 0f, innerWidth)
+                val px = fitPx(tile.value, 62f, innerWidth, FontWeight.Bold, 0.68f)
+                val value = put(tile.value, px, Color.White, FontWeight.Bold, 2, pad, 0f, innerWidth)
+                val top = y + (h - label.layout.size.height - value.layout.size.height - 8f * s) / 2f
+                move(label, pad, top)
+                move(value, pad, top + label.layout.size.height + 8f * s)
+            } else {
+                val box = rect(pad, y + 7f * s, innerWidth, h - 14f * s)
+                shapes.add(PlacedShape(ShapeRole.TILE, box, 24f * s))
+                val labelWidth = innerWidth * 0.68f
+                val px = fitPx(tile.label, 42f, labelWidth, FontWeight.Medium, 0.7f)
+                centerIn(put(tile.label, px, Color.White, FontWeight.Medium, 2, pad + 32f * s, y, labelWidth, TextAlign.Start), box)
+                val numberWidth = innerWidth * 0.22f
+                val numPx = fitPx(tile.value, 68f, numberWidth, FontWeight.ExtraBold)
+                centerIn(put(tile.value, numPx, accent, FontWeight.ExtraBold, 1, width - pad - numberWidth - 32f * s,
+                    y, numberWidth, TextAlign.End), box)
+            }
+            y += h
+        }
+        return CollectorLayout(texts, shapes, s)
+    }
 
     // ---- Body: the Worldmark emblem (TV-351), then its legend; Atlas Cover tiles follow in the remaining space.
     var emblem: PlacedEmblem? = null
@@ -180,7 +242,7 @@ internal fun layoutWrappedSlide(
             val barY = afterLine + (detail?.layout?.size?.height ?: 0) + 18f * s
             val badgeRect = rect(pad, top + (blockH - badge) / 2f, badge, badge)
             shapes.add(PlacedShape(ShapeRole.BADGE, badgeRect, badge / 2f))
-            centerIn(put(r.rank.toString(), 36f, ink, FontWeight.ExtraBold, 1, pad, badgeRect.top, badge), badgeRect)
+            centerIn(put(r.rank.toString(), 36f, ink, FontWeight.ExtraBold, 1, badgeRect.left, badgeRect.top, badge), badgeRect)
             shapes.add(PlacedShape(ShapeRole.TRACK, rect(textX, barY, textW, barH), barH / 2f))
             shapes.add(PlacedShape(ShapeRole.FILL, rect(textX, barY, maxOf(barH, textW * r.fraction), barH), barH / 2f))
             y += rowH

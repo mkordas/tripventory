@@ -40,7 +40,7 @@ class LiveMomentRecorder(
 ) {
     /**
      * Evaluates [event] against the storage-boundary origin rule and [LiveMomentPolicy], then either
-     * persists one moment + one outbox row (due at `processed_at + 45 s`) or increments the daily
+     * persists one moment + one outbox row (due no earlier than `processed_at + 45 s`) or increments the daily
      * suppression count. Runs inside the caller's transaction.
      */
     @Transactional(propagation = Propagation.MANDATORY)
@@ -72,8 +72,10 @@ class LiveMomentRecorder(
 
         // O(1) indexed dedup lookup (includes soft-deleted rows so permanent keys are never re-announced)
         // plus live consent read from TV-1051's circle_consent, evaluated in strict Rule 6 -> Rule 7 order.
+        // All eligible writers share the timeline/consent lock until their source transaction commits.
+        repository.lockVisibilityWriter(event.userId)
         val announcedKeys = if (repository.existsByDedupKey(event.userId, candidateKey)) setOf(candidateKey) else emptySet()
-        val consentedKinds = sharingCircles.consentedKinds(event.userId)
+        val consentedKinds = sharingCircles.consentedKinds(event.userId, event.occurredAt)
         val decision = LiveMomentPolicy.decide(
             policyEvent,
             LiveMomentState(announcedDedupKeys = announcedKeys, consentedKinds = consentedKinds),
@@ -92,7 +94,9 @@ class LiveMomentRecorder(
         require(zoneIdText.isNotBlank() && zoneIdText.length <= MAX_ZONE_ID_LENGTH) { "Invalid zoneId" }
 
         val momentId = UUID.randomUUID()
-        val visibleAt = storedProcessedAt.plus(UNDO_DELAY)
+        // The supplied processed time may predate a request that acquired the timeline lock first.
+        // Never allocate a cursor behind any preceding commit, even if its moment was undone.
+        val visibleAt = repository.nextVisibleAt(event.userId, storedProcessedAt.plus(UNDO_DELAY))
         val stored = StoredLiveMoment(
             id = momentId,
             userId = event.userId,
@@ -120,7 +124,7 @@ class LiveMomentRecorder(
 
         val outboxId = UUID.randomUUID()
         val outboxCreatedAt = storedProcessedAt
-        val outboxDueAt = outboxCreatedAt.plus(UNDO_DELAY)
+        val outboxDueAt = visibleAt
         repository.insertOutbox(
             LiveMomentOutboxRecord(
                 id = outboxId,

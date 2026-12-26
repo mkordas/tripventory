@@ -113,7 +113,7 @@ class JdbcIpRateLimiter(
             "SELECT pg_advisory_xact_lock(?, ?)",
             { _, _ -> Unit },
             ADVISORY_LOCK_NAMESPACE,
-            scope.ordinal,
+            scope.advisoryLockId,
         )
 
         // A racing request for the exact same identity may have created the bucket while we waited.

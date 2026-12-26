@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    ["flight-connection-wide", "desktop"],
+    ["flight-connection-phone", "mobile"],
+    ["flight-connection-accepted-wide", "desktop"],
+    ["flight-connection-accepted-phone", "mobile"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/flightconnectionnotice.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": ["*flightconnectionnotice*"]
+    }
+  ]
+}

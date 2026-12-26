@@ -1,21 +1,22 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,45 +40,68 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
     val name = roadTripDisplayName(trip, strings)
     val meta = listOf(localizedTravelMode(strings, mode), roadTripDateLabel(trip, strings)).filter { it.isNotBlank() }.joinToString(" · ")
     Card(
+        onClick = onOpen,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).testTag("road-trip-item-${trip.id}")
+        modifier = Modifier.fillMaxWidth().testTag("road-trip-item-${trip.id}")
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TravelModeBadge(mode)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(meta, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (trip.status == "RECORDING") RecordingPill(strings)
-                if (!isGps) {
-                    IconButton(onClick = onEdit, modifier = Modifier.size(48.dp).testTag("road-trip-edit-${trip.id}")) {
-                        Icon(Icons.Filled.Edit, contentDescription = strings.text(UiText.EDIT), modifier = Modifier.size(20.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= 680.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f
+            val compact = maxWidth < 600.dp
+            val flags = trip.countryFlags.filter { it.isNotBlank() }
+            val useFlags = compact && flags.size in 1..3 && maxWidth >= 280.dp &&
+                androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.15f
+            val distance: @Composable () -> Unit = {
+                trip.distanceKm?.let { km ->
+                    Row(Modifier.widthIn(max = 220.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TripGlyph(TripArt.Route)
+                        Text(roadTripDistanceLabel(km, trip.hasPartialDistance(), strings), style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false).testTag("road-trip-distance-${trip.id}"))
+                        InfoHint(localizedDistanceMethodology(strings, trip), tag = "road-trip-distance-hint-${trip.id}")
                     }
                 }
-                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp).testTag("road-trip-delete-${trip.id}")) {
-                    Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.DELETE_TRIP), modifier = Modifier.size(20.dp))
+            }
+            Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    TravelModeBadge(mode, size = if (compact) 34 else 38, tonal = true)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (wide) distance()
+                    if (trip.status == "RECORDING") RecordingPill(strings)
+                    TripMoreMenu("road-trip-options-${trip.id}", name) { close ->
+                        if (!isGps) DropdownMenuItem(text = { Text(strings.text(UiText.EDIT)) },
+                            leadingIcon = { TripGlyph(TripArt.Edit) }, onClick = { close(); onEdit() },
+                            modifier = Modifier.testTag("road-trip-edit-${trip.id}"))
+                        DropdownMenuItem(text = { Text(strings.text(UiText.DELETE_TRIP)) },
+                            leadingIcon = { TripGlyph(TripArt.Bin) }, onClick = { close(); onDelete() },
+                            modifier = Modifier.testTag("road-trip-delete-${trip.id}"))
+                    }
                 }
-            }
-            // The generated title already names both stops for a simple two-city route.
-            if (trip.cityStops.size > 2 || (trip.cityStops.size == 2 && (trip.customTitle || trip.cityStops.any { it.transit }))) {
-                RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
-            }
-            if (trip.countriesVisited.isNotEmpty()) {
-                val fresh = if (trip.firstTimeCountries.isNotEmpty()) Modifier.testTag("road-trip-first-time-${trip.id}") else Modifier
-                TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall, Modifier.fillMaxWidth().padding(end = 8.dp).then(fresh), maxLines = 2)
-            } else if (isGps) {
-                Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            trip.distanceKm?.let { km ->
-                Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(roadTripDistanceLabel(km, trip.hasPartialDistance(), strings), style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false).testTag("road-trip-distance-${trip.id}"))
-                    InfoHint(localizedDistanceMethodology(strings, trip), tag = "road-trip-distance-hint-${trip.id}")
+                // The generated title already names both stops for a simple two-city route.
+                if (trip.cityStops.size > 2 || (trip.cityStops.size == 2 && (trip.customTitle || trip.cityStops.any { it.transit }))) {
+                    RoadTripRouteStrip(trip.cityStops, Modifier.fillMaxWidth().padding(end = 8.dp))
                 }
+                if (trip.countriesVisited.isNotEmpty()) {
+                    val fresh = if (trip.firstTimeCountries.isNotEmpty()) Modifier.testTag("road-trip-first-time-${trip.id}") else Modifier
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (useFlags) {
+                            TripFlagRow(flags, modifier = Modifier.weight(1f).then(fresh).clearAndSetSemantics {
+                                text = AnnotatedString(trip.countriesVisited.joinToString())
+                            }, emojiSize = 15.sp)
+                            distance()
+                        } else TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall,
+                            Modifier.weight(1f).padding(end = 6.dp).then(fresh), maxLines = 2)
+                    }
+                } else if (isGps) {
+                    Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (!wide && (!useFlags || trip.countriesVisited.isEmpty())) distance()
             }
         }
     }

@@ -5,6 +5,7 @@ import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.privacy.application.LiveCollectibles
 import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.privacy.domain.LiveMomentPayload
@@ -62,6 +63,7 @@ class FlightLiveStateService(
     private val countries: CountryCatalogService,
     private val liveMoments: LiveMomentRecorder,
     private val sharingCircles: SharingCircleService,
+    private val collectibles: LiveCollectibles,
     private val clock: Clock = Clock.systemUTC(),
 ) {
     @Transactional
@@ -140,11 +142,12 @@ class FlightLiveStateService(
         val effectiveOccurredAt = command.occurredAt ?: command.observedAt
         val clockHonest = !command.observedAt.isAfter(processedAt.plus(MAX_CLOCK_SKEW)) &&
             !effectiveOccurredAt.isAfter(command.observedAt)
-        val landingResult = if (
+        val canComplete =
             clockHonest &&
             segment.status == FlightStatus.PLANNED &&
             segment.timePrecision == FlightTimePrecision.EXACT_INSTANT
-        ) {
+        val before = if (canComplete) collectibles.beforeWrite(userId) else null
+        val landingResult = if (canComplete) {
             corrections.completeFromLiveLanding(
                 userId = userId,
                 flightId = segment.activityId,
@@ -163,25 +166,25 @@ class FlightLiveStateService(
 
         val arrivalZone = resolveLiveFlightZone(segment.arrivalZoneId)
         val localDate = effectiveOccurredAt.atZone(arrivalZone).toLocalDate()
-        val result = liveMoments.record(
-            LiveMomentRecordEvent(
-                userId = userId,
-                kind = LiveMomentKind.LANDED,
-                origin = LiveOrigin.LIVE_FLIGHT_STATE,
-                placeEntityId = segment.destinationAirportId,
-                sourceRef = segment.activityId.toString(),
-                occurredAt = effectiveOccurredAt,
-                observedAt = command.observedAt,
-                processedAt = processedAt,
-                confidence = LiveConfidence.USER_CONFIRMED,
-                localDate = localDate,
-                zoneId = arrivalZone,
-                payload = LiveMomentPayload(
-                    departureAirportEntityId = segment.originAirportId,
-                    arrivalAirportEntityId = segment.destinationAirportId,
-                ),
+        val event = LiveMomentRecordEvent(
+            userId = userId,
+            kind = LiveMomentKind.LANDED,
+            origin = LiveOrigin.LIVE_FLIGHT_STATE,
+            placeEntityId = segment.destinationAirportId,
+            sourceRef = segment.activityId.toString(),
+            occurredAt = effectiveOccurredAt,
+            observedAt = command.observedAt,
+            processedAt = processedAt,
+            confidence = LiveConfidence.USER_CONFIRMED,
+            localDate = localDate,
+            zoneId = arrivalZone,
+            payload = LiveMomentPayload(
+                departureAirportEntityId = segment.originAirportId,
+                arrivalAirportEntityId = segment.destinationAirportId,
             ),
         )
+        val result = liveMoments.record(event)
+        if (landingResult.completed) collectibles.afterWrite(before, event)
 
         return FlightLiveStateResponseDto(
             flightId = segment.activityId.toString(),

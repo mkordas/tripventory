@@ -53,6 +53,7 @@ data class SyncMutationCommand(
     val collectionMember: SyncCollectionMemberPayload? = null,
     val wantMutation: SyncWantMutationPayload? = null,
     val autoVisitConsent: io.tripventory.visits.api.AutoVisitConsentEpochRequest? = null,
+    val requireManualVisitFingerprint: Boolean = false,
 )
 data class SyncTripUpsertPayload(
     /** null creates a trip, otherwise the historical trip is replaced. */
@@ -193,7 +194,22 @@ class SyncMutationService(
             userId, command.clientMutationId
         ).firstOrNull() ?: error("Idempotency row was not persisted")
         if (reserved.second != command.mutationType) throw ConflictException("This client mutation ID was already used for a different edit")
+        val manualFingerprint = command.visit?.takeIf {
+            command.mutationType == "VISIT_CREATE" && it.source == VisitSource.MANUAL_USER && it.autoVisitReceipt == null
+        }?.let { visit ->
+            // Fixed schema and field order; countries are a set but duplicate invalid input is not normalized away.
+            val bytes = objectMapper.writeValueAsBytes(listOf("manual-visit-v1", visit.geoEntityId.toString(), visit.precision.name,
+                visit.startsOn?.toString(), visit.endsOn?.toString(), visit.stayGroupId?.toString(), visit.parentEpisodeId?.toString(),
+                visit.notes, visit.countryGeoEntityIds?.map(UUID::toString)?.sorted(), visit.firstVisitOnly))
+            java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes))
+        }
         if (reserved.third.trim() != "{}") {
+            if (command.mutationType == "VISIT_CREATE") {
+                val prior = objectMapper.readTree(reserved.third).get("manualRequestFingerprint")?.asString()
+                if ((prior != null && prior != manualFingerprint) || (command.requireManualVisitFingerprint && prior == null)) {
+                    throw ConflictException("This visit mutation ID belongs to another or unverified request")
+                }
+            }
             if (command.mutationType == "WANT_MUTATE") {
                 val w = command.wantMutation ?: throw IllegalArgumentException("wantMutation payload is required")
                 val result = explore.mutate(
@@ -253,7 +269,7 @@ class SyncMutationService(
                     "precision" to created.precision.name,
                     "startsOn" to created.startsOn?.toString(),
                     "endsOn" to created.endsOn?.toString()
-                ) to created.activityId
+                ).let { if (manualFingerprint == null) it else it + ("manualRequestFingerprint" to manualFingerprint) } to created.activityId
             }
             "ROAD_TRIP_TRACK_APPEND" -> {
                 val append = command.roadTripTrackAppend ?: throw IllegalArgumentException("roadTripTrackAppend payload is required")

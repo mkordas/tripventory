@@ -39,7 +39,7 @@ class ProductionWebCorsConfiguration(
                 "Accept-Language",
                 "If-Match",
                 "If-None-Match",
-                "X-Request-Id",
+                "Tripventory-Live-Link", "X-Request-Id",
                 SessionTokenRules.SESSION_CSRF_HEADER
             )
             exposedHeaders = listOf("X-Request-Id", "X-Tripventory-New-Actual-Flight")

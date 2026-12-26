@@ -15,6 +15,7 @@ import java.util.UUID
 interface SharingCircleRepository {
     /** Serializes grants, revokes and deletions of one user, so a late grant cannot survive a revoke-all. */
     fun lockSharing(userId: UUID)
+    fun revokeAllLinks(userId: UUID, revokedAt: Instant)
     fun insertCircle(circle: SharingCircleRecord)
     fun listCircles(userId: UUID): List<SharingCircleRecord>
     fun circleExists(userId: UUID, circleId: UUID): Boolean
@@ -94,6 +95,14 @@ class JdbcSharingCircleRepository(
             WHERE k.id = ? AND k.revoked_at IS NULL AND c.id = k.circle_id AND c.user_id = ?""",
         Timestamp.from(expiresAt), consentId, userId,
     ) == 1
+
+    override fun revokeAllLinks(userId: UUID, revokedAt: Instant) {
+        jdbc.update(
+            """UPDATE live_link l SET revoked_at = ? FROM sharing_circle c
+               WHERE l.circle_id = c.id AND c.user_id = ? AND l.revoked_at IS NULL""",
+            Timestamp.from(revokedAt), userId,
+        )
+    }
 
     override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
         val filters = StringBuilder()

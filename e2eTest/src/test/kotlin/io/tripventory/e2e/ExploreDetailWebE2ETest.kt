@@ -1115,6 +1115,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-confirm").clickComposeInMainList()
         page.locator("#checkin-confirm").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.getByText("Marked as visited").waitFor()
+        // A separate first-visit animation owns the bottom of the viewport.
+        // Finish it through the real Continue control before assessing Go again.
+        val firstMoment = page.locator("#ink-in-moment")
+        val continueMoment = firstMoment.locator("#ink-in-continue")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(firstMoment).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(continueMoment).isEnabled()
+        continueMoment.clickCompose()
+        firstMoment.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         // Check-in replaces the inline form and reloads the detail card. Wait for the
         // persisted visit and the single Go again action before clicking inside the actual main viewport.
         page.locator("#entity-visit").first().waitFor()
@@ -1124,7 +1132,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         want.clickComposeInMainList()
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.scrollComposeIntoView(bottomInset = 90.0)
-        captureEvidence("explore-go-again-phone")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(firstMoment).hasCount(0)
+        captureEvidence("explore-go-again-phone", stable = true)
         // A deterministic server conflict exercises the real queue, blocked action and discard UI.
         val mutationRoute = "**/api/v1/sync/mutations"
         var injected = 0

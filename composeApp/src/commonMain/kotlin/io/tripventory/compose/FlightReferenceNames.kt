@@ -16,6 +16,16 @@ internal object FlightReferenceNames {
     )
     private val lock = Mutex()
     private var snapshot: Snapshot? = null
+    private var icaoNames: Map<String, String>? = null
+
+    suspend fun aircraftCatalogue(): Map<String, String>? = lock.withLock {
+        icaoNames ?: cancellableRunCatching {
+            val text = readBundledResourceBytes("files/catalogue/aircraft-icao.properties").decodeToString()
+            Utf8Properties.parseStrict(text).takeIf { it.isNotEmpty() }
+        }.getOrNull()?.also { icaoNames = it }
+    }
+
+    fun icaoName(code: String): String? = icaoNames?.get(code)
 
     suspend fun ensureLoaded() = lock.withLock {
         if (snapshot != null) return@withLock

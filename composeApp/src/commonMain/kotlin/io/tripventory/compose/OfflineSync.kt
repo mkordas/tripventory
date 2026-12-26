@@ -17,6 +17,7 @@ import io.tripventory.shared.offline.MutationSendResult
 import io.tripventory.shared.offline.MutationTransport
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.isAutomaticVisitMutation
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -31,19 +32,21 @@ class KtorOfflineMutationTransport(
     private val onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
     private val maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
     private val onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
+    private val expectedAccount: String? = null,
 ) : MutationTransport {
     companion object {
         fun create(
             accessTokens: AccessTokenProvider? = null,
             onAutomaticDiscarded: (suspend (PendingMutation) -> Unit)? = null,
             maySendAutomatic: (suspend (PendingMutation) -> Boolean)? = null,
+            expectedAccount: String? = null,
             onMutationApplied: (suspend (PendingMutation, String) -> Unit)? = null,
         ): KtorOfflineMutationTransport {
             val client = HttpClient {
                 expectSuccess = true
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
             }
-            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, maySendAutomatic = maySendAutomatic, onMutationApplied = onMutationApplied)
+            return KtorOfflineMutationTransport(client, platformApiBaseUrl(), accessTokens, onAutomaticDiscarded, maySendAutomatic = maySendAutomatic, onMutationApplied = onMutationApplied, expectedAccount = expectedAccount)
         }
     }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
@@ -51,6 +54,13 @@ class KtorOfflineMutationTransport(
     private class AutomaticSendDeferred : Exception()
 
     override suspend fun send(mutation: PendingMutation): MutationSendResult {
+        suspend fun ensureAccount() {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val authProvider = accessTokens as? GoogleAuthProvider
+            if (expectedAccount != null && authProvider != null && authProvider.currentAccountOrNull()?.subject != expectedAccount) {
+                throw kotlinx.coroutines.CancellationException("Offline mutation account changed")
+            }
+        }
         return try {
             val payload = json.parseToJsonElement(mutation.payloadJson).jsonObject
             val request = buildJsonObject {
@@ -65,6 +75,7 @@ class KtorOfflineMutationTransport(
             }
             val response = withAccessTokenRetry(accessTokens) { token ->
                 if (isAutomaticVisitMutation(mutation) && maySendAutomatic?.invoke(mutation) != true) throw AutomaticSendDeferred()
+                ensureAccount()
                 http.post("$baseUrl/api/v1/sync/mutations") {
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                     contentType(ContentType.Application.Json)
@@ -72,6 +83,7 @@ class KtorOfflineMutationTransport(
                 }
             }
             val responseBody = response.bodyAsText()
+            ensureAccount()
             onMutationApplied?.invoke(mutation, responseBody)
             if (mutation.mutationType == "FLIGHT_MANUAL_CREATE" &&
                 response.headers["X-Tripventory-New-Actual-Flight"] == "true"
@@ -80,6 +92,7 @@ class KtorOfflineMutationTransport(
             MutationSendResult.Deferred("Automatic visit consent update pending")
         } catch (error: ClientRequestException) {
             val body = runCatching { error.response.bodyAsText() }.getOrNull().orEmpty()
+            ensureAccount()
             // Localized detail plus the domain reason (TV-281), e.g. which activity overlaps.
             val message = apiCallException(error.response.status.value, body).message.ifBlank { null }
                 ?: "Server rejected an offline edit (${error.response.status.value})"
@@ -92,15 +105,23 @@ class KtorOfflineMutationTransport(
                     onAutomaticDiscarded?.invoke(mutation)
                     MutationSendResult.Discarded(message)
                 }
+            } else if (mutation.isPendingManualVisit() && status == 401) {
+                MutationSendResult.Deferred("Sign-in required for this visit")
+            } else if (mutation.isPendingManualVisit() && status == 403) {
+                MutationSendResult.Conflict("Visit access denied; review this edit")
+            } else if (mutation.isPendingManualVisit() && status in setOf(408, 429)) {
+                MutationSendResult.RetryableFailure(message)
             } else if (status == 409 || status in 400..499 && status != 401 && status != 403) {
                 // 400 means the server refused the content itself (not a merge conflict); say so, the detail names what to fix.
                 MutationSendResult.Conflict(if (status == 400 || status == 422) "Rejected, needs a corrected entry: $message" else message)
             } else MutationSendResult.RetryableFailure(message)
         } catch (error: ServerResponseException) {
+            ensureAccount()
             MutationSendResult.RetryableFailure("Server is temporarily unavailable (${error.response.status.value})")
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            ensureAccount()
             MutationSendResult.RetryableFailure(error.message ?: "Network is unavailable")
         }
     }

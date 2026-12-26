@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import io.tripventory.compose.TravelDataApi
@@ -53,6 +54,7 @@ internal fun EntityCardRouteContent(
             onBack = { navigate(AppRoute.Explore()) },
         )
     } else {
+        key(accountNamespace, card.entityId) {
         EntityDetailPage(
             compactDetail = compactDetail,
             api = entityDetailApi,
@@ -106,5 +108,6 @@ internal fun EntityCardRouteContent(
             onChanged = onChanged,
             onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
         )
+        }
     }
 }

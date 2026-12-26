@@ -61,6 +61,7 @@ import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.ManualVisitResult
 import io.tripventory.compose.allowsManualVisit
 import io.tripventory.compose.saveManualVisit
+import io.tripventory.compose.newUuid
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
@@ -160,6 +161,9 @@ internal fun EntityDetailPage(
     val visitsPosition = remember(entityId) { BringIntoViewRequester() }
     LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
+    val repeatStayGroup = remember(entityId, sheetOpen) { newUuid() }
+    var operationId by remember(entityId, sheetOpen) { mutableStateOf(offlineOutbox.newClientMutationId()) }
+    var submittedRequest by remember(entityId, sheetOpen) { mutableStateOf<CreateVisitRequestDto?>(null) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
@@ -583,8 +587,11 @@ internal fun EntityDetailPage(
                                                 val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(target.id)
                                                 try {
                                                     val request = CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
+                                                        stayGroupId = repeatStayGroup.takeIf { wasVisited },
                                                         countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() })
-                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, create = api::createVisit)) {
+                                                    if (submittedRequest != null && submittedRequest != request) operationId = offlineOutbox.newClientMutationId()
+                                                    submittedRequest = request
+                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, operationId = operationId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })) {
                                                         is ManualVisitResult.Saved -> result.visit
                                                         is ManualVisitResult.Rejected -> throw result.error
                                                         ManualVisitResult.StorageFailed -> {
@@ -594,8 +601,7 @@ internal fun EntityDetailPage(
                                                         ManualVisitResult.Queued -> {
                                                             sheetOpen = false
                                                             notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                                            refreshOfflineQueue()
-                                                            exploreStore?.recompute()
+                                                            cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
                                                             return@launch
                                                         }
                                                     }

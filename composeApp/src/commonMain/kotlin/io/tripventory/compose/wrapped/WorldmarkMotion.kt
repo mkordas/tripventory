@@ -19,7 +19,7 @@ import kotlin.math.*
 
 @Stable
 internal class WorldmarkMotion {
-    var pose by mutableStateOf(GlobeCameraState().pose)
+    var pose by mutableStateOf(GlobeCameraPose(GlobeVector.of(44.0, 10.0), GlobeCameraPose.OVERVIEW_RANGE))
         private set
     var playing by mutableStateOf(true)
     var touching by mutableStateOf(false)
@@ -29,8 +29,8 @@ internal class WorldmarkMotion {
         private set
 
     private val projection = sqrt((1 + pose.range).pow(2) - 1) / GlobeView.focalFor(1f)
-    fun radius(width: Float) = width * 0.43f * zoom
-    fun limb(width: Float) = radius(width) * 0.32f
+    fun radius(width: Float) = width * 0.46f * zoom
+    fun limb(width: Float) = radius(width) * 0.43f
     fun view(size: Size) = GlobeView(pose, size, referencePx = (limb(size.width) * projection).toFloat())
 
     fun magnify(factor: Float) {
@@ -47,24 +47,27 @@ internal class WorldmarkMotion {
         phase = (phase + (angle * 3).toFloat()) % (2 * PI).toFloat()
     }
 
+    fun band(width: Float, count: Int) = radius(width) * 0.48f / count
+
+    fun orbit(width: Float, index: Int, count: Int) = radius(width) - (index + 0.5f) * band(width, count)
+
     fun ringAt(size: Size, point: Offset, count: Int): Int? {
-        val radius = radius(size.width)
-        val x = point.x - size.width / 2f
-        val y = point.y - size.height / 2f
-        val radians = ROLL * (PI / 180).toFloat()
-        val orbitY = y * cos(radians) - x * sin(radians)
-        if (orbitY < 0 && hypot(x, y) <= limb(size.width)) return null
-        val distance = hypot(x * cos(radians) + y * sin(radians), orbitY / TILT) / radius
-        if (distance !in 0.38f..1.02f) return null
-        val inset = 0.62f / count * 0.62f * 0.65f
-        return (0 until count).minByOrNull {
-            abs(io.tripventory.shared.domain.wrapped.AtlasRings.radiusFraction(it, count) - inset - distance)
-        }
+        val delta = point - Offset(size.width / 2, size.height / 2)
+        if (count <= 0 || delta.getDistance() <= limb(size.width)) return null
+        // Undo the orbit plane's roll and foreshortening. The globe stays spherical.
+        val x = delta.x * cos(rollRadians) + delta.y * sin(rollRadians)
+        val y = delta.y * cos(rollRadians) - delta.x * sin(rollRadians)
+        val distance = hypot(x, y / TILT)
+        if (distance > radius(size.width)) return null
+        return ((radius(size.width) - distance) / band(size.width, count)).toInt().takeIf { it in 0 until count }
     }
 
     companion object {
-        const val TILT = 0.64f
-        const val ROLL = -13f
+        const val ROLL = -14f
+        const val TILT = 0.80f
+        private val rollRadians = ROLL * (PI / 180).toFloat()
+        // Align the arc origin with screen noon after both transforms.
+        val START_ROTATION = atan(-TILT * tan(rollRadians)) * (180 / PI).toFloat()
         const val MIN_ZOOM = 0.8f
         const val MAX_ZOOM = 3.2f
     }

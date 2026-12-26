@@ -44,11 +44,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.EntityRefDto
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -73,6 +78,7 @@ internal fun VisitHistoryCard(
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     active: Boolean,
+    readCache: OfflineReadCache,
     requestFocus: Boolean = false,
     onFocusHandled: () -> Unit = {},
     pendingVisits: Int = 0,
@@ -80,9 +86,28 @@ internal fun VisitHistoryCard(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
+    key(accountNamespace) {
+        VisitHistoryCardContent(api, offlineOutbox, accountNamespace, active, readCache, requestFocus, onFocusHandled,
+            pendingVisits, exploreStore, placeCatalogue, refreshOfflineQueue)
+    }
+}
+
+@Composable
+private fun VisitHistoryCardContent(
+    api: TravelDataApi,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    active: Boolean,
+    readCache: OfflineReadCache,
+    requestFocus: Boolean,
+    onFocusHandled: () -> Unit,
+    pendingVisits: Int,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore?,
+    placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
+    refreshOfflineQueue: suspend () -> Unit,
+) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
-    val readCache = rememberOfflineReadCache(accountNamespace)
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
@@ -96,24 +121,45 @@ internal fun VisitHistoryCard(
         api, accountNamespace, selected?.geoEntityId, selected?.entityType?.takeUnless { localSearch }, visitDates,
     )
     val directSightId = selected?.takeIf { it.entityType == "ATTRACTION" }?.geoEntityId
-    var directSight by remember(accountNamespace, directSightId) { mutableStateOf<io.tripventory.shared.api.EntityDetailDto?>(null) }
-    var checkingSides by remember(accountNamespace, directSightId) { mutableStateOf(directSightId != null && !localSearch) }
-    LaunchedEffect(api, accountNamespace, directSightId) {
-        if (directSightId != null && !localSearch) {
-            directSight = cancellableRunCatching { api.entityDetail(directSightId) }.getOrNull()
-                ?.takeIf { it.id == directSightId && it.entityType == "ATTRACTION" }
-            checkingSides = false
+    var directSides by remember(accountNamespace, directSightId, localSearch) { mutableStateOf<List<EntityRefDto>?>(null) }
+    var checkingSides by remember(accountNamespace, directSightId, localSearch) { mutableStateOf(directSightId != null) }
+    var retrySides by remember(accountNamespace, directSightId) { mutableStateOf(0) }
+    LaunchedEffect(api, accountNamespace, directSightId, localSearch, placeCatalogue, retrySides) {
+        val id = directSightId ?: return@LaunchedEffect
+        checkingSides = true
+        directSides = null
+        val response = if (!localSearch || retrySides > 0) cancellableRunCatching { api.entityDetail(id) } else null
+        val detail = response?.getOrNull()?.takeIf { it.id == id && it.entityType == "ATTRACTION" }
+        val sides = when {
+            detail != null -> detail.countrySides
+            response == null || response.exceptionOrNull()?.let {
+                isRetryableForOffline(it) && it !is kotlinx.serialization.SerializationException && it !is UnsupportedOperationException
+            } == true -> {
+                val entry = placeCatalogue?.findById(id)
+                val countries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
+                offlineManualCountrySides(entry, countries)
+            }
+            else -> null // A definitive denial or inconsistent online identity must not fall back.
         }
+        currentCoroutineContext().ensureActive()
+        directSides = sides
+        checkingSides = false
     }
     val mappedTarget = equivalentChoice.attraction
-    val countrySides = (mappedTarget ?: directSight)?.countrySides.orEmpty()
+    val countrySides = mappedTarget?.countrySides ?: directSides.orEmpty()
     val needsCountrySide = countrySides.size > 1
-    var selectedSides by remember(accountNamespace, selected?.geoEntityId, mappedTarget?.id) { mutableStateOf(emptySet<String>()) }
+    val sidesUnavailable = directSightId != null && !checkingSides && directSides == null
+    var selectedSides by remember(accountNamespace, selected?.geoEntityId, mappedTarget?.id, countrySides.map { it.id }) {
+        mutableStateOf(emptySet<String>())
+    }
 
     var defaultGroup by remember { mutableStateOf(newUuid()) }
     var stayGroupId by remember { mutableStateOf(defaultGroup) }
     var showAdvanced by remember { mutableStateOf(false) }
-    val initialTimeline = remember(accountNamespace) {
+    var operationId by remember { mutableStateOf(offlineOutbox.newClientMutationId()) }
+    var submittedRequest by remember { mutableStateOf<CreateVisitRequestDto?>(null) }
+    val initialTimeline = remember(accountNamespace, readCache) {
+        if (readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED, Boolean.serializer()) == true) return@remember null
         val cachedTimeline = readCache.load(
             OfflineReadCache.KEY_VISIT_TIMELINE,
             ListSerializer(VisitTimelineEntryDto.serializer())
@@ -175,13 +221,22 @@ internal fun VisitHistoryCard(
         timelineFailed = false
         timelineOffline = false
         cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
+            currentCoroutineContext().ensureActive()
             if (generation == timelineGeneration) {
+                readCache.remove(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED)
                 timeline = it
                 timelineKnown = true
                 readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
             }
         }.onFailure { error ->
+            currentCoroutineContext().ensureActive()
             if (generation == timelineGeneration) {
+                if (error is ApiCallException && error.statusCode in setOf(401, 403)) {
+                    timeline = emptyList(); timelineKnown = false; editing = null; justDeleted = emptyList()
+                    readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED, Boolean.serializer(), true)
+                    readCache.remove(OfflineReadCache.KEY_VISIT_TIMELINE)
+                    readCache.remove(OfflineReadCache.KEY_VISITS)
+                }
                 timelineOffline = isRetryableForOffline(error)
                 timelineFailed = !timelineOffline
             }
@@ -263,6 +318,13 @@ internal fun VisitHistoryCard(
                     selected?.takeIf { it.entityType == "CITY" }?.let {
                         ManualCityEquivalentControl(it.name, equivalentChoice, enabled = !busy)
                     }
+                    if (sidesUnavailable && !busy) {
+                        Text(strings.text(UiTextWorld.VISIT_COUNTRY_SIDES_UNAVAILABLE),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { retrySides++ }, modifier = Modifier.testTag("visit-country-sides-retry")) {
+                            Text(strings.text(UiText.STATE_RETRY))
+                        }
+                    }
                     if (needsCountrySide && !busy) {
                         Text(strings.text(UiTextEntity.CHECKIN_SIDE_TITLE), style = MaterialTheme.typography.titleSmall)
                         CountrySideTicks(countrySides, selectedSides) { id ->
@@ -303,17 +365,20 @@ internal fun VisitHistoryCard(
                             val place = selected ?: return@Button
                             val dates = visitDates ?: return@Button
                             focusManager.clearFocus(force = true)
-                            if (checkingSides || !equivalentChoice.ready || (needsCountrySide && selectedSides.isEmpty())) return@Button
+                            if (checkingSides || sidesUnavailable || !equivalentChoice.ready || (needsCountrySide && selectedSides.isEmpty())) return@Button
                             val targetId = mappedTarget?.id ?: place.geoEntityId
                             val countryIds = countrySides.map { it.id }.filter { it in selectedSides }
                             val request = CreateVisitRequestDto(
                                 targetId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank),
                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() },
                             )
+                            if (submittedRequest != null && submittedRequest != request) operationId = offlineOutbox.newClientMutationId()
+                            submittedRequest = request
+                            val submissionId = operationId
                             busy = true; message = null; messageError = false
                             scope.launch {
                                 try {
-                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, create = api::createVisit)
+                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, operationId = submissionId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })
                                     messageError = result is ManualVisitResult.Rejected || result == ManualVisitResult.StorageFailed
                                     message = strings.text(when (result) {
                                         is ManualVisitResult.Saved -> if (result.visit.source == "DERIVED_PROPAGATION")
@@ -323,6 +388,7 @@ internal fun VisitHistoryCard(
                                         is ManualVisitResult.Rejected -> UiText.GENERIC_ERROR
                                     })
                                     if (!messageError) {
+                                        operationId = offlineOutbox.newClientMutationId(); submittedRequest = null
                                         selected = null; query = ""; places = emptyList(); whenPick = WhenPick()
                                         localSearch = false
                                         if (stayGroupId == defaultGroup) {
@@ -331,8 +397,7 @@ internal fun VisitHistoryCard(
                                         }
                                         showAdvanced = false
                                         if (result == ManualVisitResult.Queued) {
-                                            refreshOfflineQueue()
-                                            exploreStore?.recompute()
+                                            cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
                                         } else {
                                             refreshTimeline()
                                             scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
@@ -343,7 +408,7 @@ internal fun VisitHistoryCard(
                                 }
                             }
                         },
-                        enabled = !busy && !checkingSides && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
+                        enabled = !busy && !checkingSides && !sidesUnavailable && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
                         modifier = Modifier.fillMaxWidth().testTag("visit-save")
                     ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
                 }
@@ -533,7 +598,7 @@ private fun VisitEmptyHero() {
     }
 }
 
-private fun newUuid(): String {
+internal fun newUuid(): String {
     val chars = "0123456789abcdef"
     val buffer = CharArray(36) { '0' }
     for (index in intArrayOf(8, 13, 18, 23)) buffer[index] = '-'

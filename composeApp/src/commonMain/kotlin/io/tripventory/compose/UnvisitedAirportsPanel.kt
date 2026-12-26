@@ -122,7 +122,7 @@ internal suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: Offli
     return airportFlightFacts(flights, dateOnly, pending) to (visits + queuedVisits)
 }
 
-private fun projectableAirportMutations(pending: List<PendingMutation>): List<PendingMutation> {
+internal fun projectableAirportMutations(pending: List<PendingMutation>): List<PendingMutation> {
     val blocked = pending.filter { it.state == MutationState.CONFLICT }.map(::streamOf).toSet()
     return pending.filter { streamOf(it) !in blocked }
 }
@@ -138,6 +138,23 @@ internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List
         )
     }.toMutableMap()
     val versions = flights.associate { it.id to it.rowVersion }.toMutableMap()
+    applyAirportCorrections(active, byId, versions)
+    val historical = dateOnly.filter { it.id !in byId }.map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
+    val queuedFlights = queuedManualFlights(active).map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
+    return byId.values.toList() + historical + queuedFlights
+}
+
+internal fun queuedManualFlights(active: List<PendingMutation>): List<ManualFlightDto> =
+    active.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
+        .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
+
+/** Share optimistic endpoint validation with the ledger, including the corrected local departure year. */
+internal fun applyAirportCorrections(
+    active: List<PendingMutation>,
+    byId: MutableMap<String, FlightEndpoints>,
+    versions: MutableMap<String, Long>,
+    onDeparture: (String, String) -> Unit = { _, _ -> },
+) {
     fun FlightMomentInputDto.millis(): Long? =
         runCatching { LocalDateTime.parse(localDateTime).toInstant(UtcOffset.parse(utcOffset)).toEpochMilliseconds() }.getOrNull()
     for (mutation in active.filter { it.mutationType == "FLIGHT_MANUAL_CORRECTION" }) {
@@ -163,12 +180,8 @@ internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List
             arrivalUtcMillis = arrival ?: current.arrivalUtcMillis
         )
         versions[payload.flightId] = correction.expectedVersion + 1
+        correction.actualDeparture?.let { onDeparture(payload.flightId, it.localDateTime) }
     }
-    val historical = dateOnly.filter { it.id !in byId }.map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
-    val queuedFlights = active.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
-        .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
-        .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
-    return byId.values.toList() + historical + queuedFlights
 }
 
 internal fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

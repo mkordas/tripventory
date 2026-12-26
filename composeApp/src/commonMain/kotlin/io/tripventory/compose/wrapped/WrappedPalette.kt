@@ -8,8 +8,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 internal fun WrappedSlideKind.palette(): CollectorPalette = when (this) {
     WrappedSlideKind.YEAR_PASSPORT -> CollectorPalette(Color(0xFF06222E), Color(0xFF0B4A55), Color(0xFF5EEAD4))
     WrappedSlideKind.JOURNEY_PASSPORT -> CollectorPalette(Color(0xFF1A1030), Color(0xFF3A2670), Color(0xFFFFB86B))
-    WrappedSlideKind.WORLDMARK -> CollectorPalette(Color(0xFF07182B), Color(0xFF123A5C), Color(0xFF8BE3D0))
-    WrappedSlideKind.ATLAS_COVER -> CollectorPalette(Color(0xFF101A33), Color(0xFF263F78), Color(0xFFF2C46D))
+    WrappedSlideKind.EXPLORE, WrappedSlideKind.WORLDMARK -> CollectorPalette(Color(0xFF07182B), Color(0xFF123A5C), Color(0xFF8BE3D0))
+    WrappedSlideKind.STAMP_SHEET, WrappedSlideKind.ATLAS_COVER -> CollectorPalette(Color(0xFF101A33), Color(0xFF263F78), Color(0xFFF2C46D))
     WrappedSlideKind.LIFETIME_PASSPORT -> CollectorPalette(Color(0xFF0A1A33), Color(0xFF16305C), Color(0xFFF5C95C))
     WrappedSlideKind.AIRPORT_COLLECTOR -> CollectorPalette(Color(0xFF08183A), Color(0xFF15408A), Color(0xFF7CC0FF))
     WrappedSlideKind.FLEET_RECAP -> CollectorPalette(Color(0xFF0A2420), Color(0xFF14473B), Color(0xFF6EE7A8))

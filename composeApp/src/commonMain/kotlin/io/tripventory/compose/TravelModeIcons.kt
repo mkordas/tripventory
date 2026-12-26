@@ -14,7 +14,11 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,8 +69,10 @@ internal fun TravelMode.accent(): Pair<Color, Color> = when (this) {
 
 /** The round coloured badge that carries the mode vector. */
 @Composable
-internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, size: Int = 44) {
-    val (container, content) = mode.accent()
+internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, size: Int = 44, tonal: Boolean = false) {
+    val (container, content) = if (tonal) {
+        MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+    } else mode.accent()
     Box(modifier.size(size.dp).background(container, CircleShape), contentAlignment = Alignment.Center) {
         Icon(mode.icon(), contentDescription = null, tint = content, modifier = Modifier.size((size * 0.55f).dp))
     }
@@ -76,7 +82,7 @@ internal fun TravelModeBadge(mode: TravelMode, modifier: Modifier = Modifier, si
 internal val selectableTravelModes: List<TravelMode> = TravelMode.entries.filter { it != TravelMode.WALKING }
 
 /**
- * The standard Material exposed drop-down, kept compact (never wider than [MODE_FIELD_MAX_WIDTH]): a read-only outlined field with the
+ * The standard Material exposed drop-down, kept compact (never wider than [MODE_FIELD_MAX_WIDTH]): a tonal selector with the
  * mode's coloured vector and name, and a menu of the same icon + name rows. Tags: the field is `tagPrefix`, each row `tagPrefix-MODE`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,25 +95,30 @@ internal fun TravelModeSelector(
     onSelect: (TravelMode) -> Unit,
     modifier: Modifier = Modifier,
     selectionRequired: Boolean = false,
+    tonal: Boolean = false,
     onMenuPresenceChanged: (Boolean) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
     val reportMenuPresence by rememberUpdatedState(onMenuPresenceChanged)
     val current = if (selected == TravelMode.WALKING) TravelMode.HIKING else selected
     ExposedDropdownMenuBox(expanded = expanded && enabled, onExpandedChange = { expanded = it && enabled }, modifier = modifier.widthIn(max = MODE_FIELD_MAX_WIDTH).fillMaxWidth()) {
-        OutlinedTextField(
-            value = if (selectionRequired) "" else localizedTravelMode(strings, current),
-            placeholder = { Text(strings.text(UiTextQuickCapture.CHOOSE_MODE)) },
-            onValueChange = {},
-            readOnly = true,
-            enabled = enabled,
-            singleLine = true,
-            label = { Text(strings.text(UiTextWorld.TRAVEL_MODE)) },
-            leadingIcon = { if (!selectionRequired) TravelModeBadge(current, size = 28) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            shape = RoundedCornerShape(14.dp),
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled).fillMaxWidth().testTag(tagPrefix)
-        )
+        ) {
+            Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (!selectionRequired) {
+                    if (tonal) Icon(current.icon(), null, Modifier.size(20.dp))
+                    else TravelModeBadge(current, size = 28)
+                }
+                Text(if (selectionRequired) strings.text(UiTextQuickCapture.CHOOSE_MODE) else localizedTravelMode(strings, current),
+                    style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+            }
+        }
         ExposedDropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
             // The popup remains mounted during its exit transition. Its focus
             // must be released before a caller moves focus to another field.
@@ -119,7 +130,7 @@ internal fun TravelModeSelector(
                 selectableTravelModes.forEach { option ->
                     DropdownMenuItem(
                         text = { Text(localizedTravelMode(strings, option), fontWeight = if (!selectionRequired && option == current) FontWeight.Bold else FontWeight.Normal) },
-                        leadingIcon = { TravelModeBadge(option, size = 28) },
+                        leadingIcon = { TravelModeBadge(option, size = 28, tonal = tonal) },
                         onClick = { expanded = false; onSelect(option) },
                         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                         modifier = Modifier.testTag("$tagPrefix-${option.name}")
@@ -130,4 +141,4 @@ internal fun TravelModeSelector(
     }
 }
 
-private val MODE_FIELD_MAX_WIDTH = 280.dp
+private val MODE_FIELD_MAX_WIDTH = 212.dp

@@ -65,7 +65,7 @@ class SecurityConfiguration {
                     "/api/v1/auth/sessions/refresh",
                     "/api/v1/auth/sessions/logout"
                 ).permitAll()
-                it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**").permitAll()
+                it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**", "/api/v1/public/live").permitAll()
                 it.requestMatchers(
                     HttpMethod.GET,
                     "/.well-known/oauth-protected-resource",

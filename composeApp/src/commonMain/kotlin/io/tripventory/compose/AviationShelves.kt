@@ -26,12 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AircraftTypeDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightActivityDto
-import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.flight.AircraftTypeInfo
-import io.tripventory.shared.flight.ConnectionAnalyzer
-import io.tripventory.shared.flight.ConnectionLeg
-import io.tripventory.shared.flight.ConnectionPlace
-import io.tripventory.shared.flight.ConnectionRiskKind
 import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlownAircraft
 import io.tripventory.shared.flight.PersonalFleet
@@ -137,46 +132,6 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
                     }
                 }
             }
-        }
-    }
-}
-
-/** Advisory warnings for PLANNED flights that connect too tightly or need a transfer between two airports of one city. Shows nothing when all is fine. */
-@Composable
-internal fun ConnectionRiskCard(catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, strings: UiStrings, refreshKey: Any? = null) {
-    var lines by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
-    LaunchedEffect(catalogue, readCache, refreshKey) {
-        val planned = cachedFlights(readCache).filter { it.status == "PLANNED" }
-        val airports = catalogue.all()
-        val places = airports.groupBy { it.iataCode.uppercase() }.mapValues { (iata, rows) -> rows.first().let { ConnectionPlace(iata, it.cityName, it.countryName) } }
-        val legs = planned.map {
-            ConnectionLeg(
-                it.id, it.flight.originIata, it.actualDestinationIata ?: it.flight.destinationIata,
-                parseInstantMillis((it.actualDeparture ?: it.flight.scheduledDeparture).instantUtc),
-                parseInstantMillis((it.actualArrival ?: it.flight.scheduledArrival).instantUtc)
-            )
-        }
-        val byId = planned.associateBy { it.id }
-        lines = ConnectionAnalyzer.analyze(legs, places).map { risk ->
-            val a = byId.getValue(risk.inboundId).flight
-            val b = byId.getValue(risk.outboundId).flight
-            val key = when (risk.kind) {
-                ConnectionRiskKind.TIGHT_DOMESTIC -> UiTextAviation.CONNECTION_TIGHT_DOMESTIC
-                ConnectionRiskKind.TIGHT_INTERNATIONAL -> UiTextAviation.CONNECTION_TIGHT_INTERNATIONAL
-                ConnectionRiskKind.CO_TERMINAL_TRANSFER -> UiTextAviation.CONNECTION_TRANSFER
-            }
-            risk.inboundId to strings.text(key, a.flightNumber, b.flightNumber, b.originIata, risk.layoverMinutes)
-        }
-    }
-    if (lines.isEmpty()) return
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("connection-risks"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(strings.text(UiTextAviation.CONNECTION_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            lines.forEach { (id, text) -> Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("connection-risk-$id")) }
         }
     }
 }

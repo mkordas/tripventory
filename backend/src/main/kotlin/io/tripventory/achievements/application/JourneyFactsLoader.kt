@@ -10,6 +10,8 @@ import io.tripventory.shared.domain.journey.JourneyFactsInputs
 import io.tripventory.shared.domain.journey.JourneyFlightDetail
 import io.tripventory.shared.domain.journey.JourneyPlace
 import io.tripventory.shared.domain.journey.JourneyTripRow
+import io.tripventory.shared.domain.journey.JourneyPeriod
+import io.tripventory.shared.domain.wrapped.WrappedRange
 import org.springframework.stereotype.Service
 import java.util.UUID
 
@@ -38,7 +40,11 @@ class JourneyFactsLoader(
     private val footprint: UserFootprintService,
     private val repository: JourneyFactsRepository,
 ) {
-    fun load(userId: UUID): JourneyFacts {
+    fun load(userId: UUID): JourneyFacts = JourneyFactsAssembler.assemble(inputs(userId))
+
+    fun loadPeriod(userId: UUID, range: WrappedRange?): JourneyPeriod = JourneyPeriod.select(inputs(userId), range)
+
+    private fun inputs(userId: UUID): JourneyFactsInputs {
         val projection = footprint.projection(userId)
         val facts = projection.facts
         val result = projection.result
@@ -53,19 +59,17 @@ class JourneyFactsLoader(
             }
         }
         val currentCodes = airports.values.flatMapTo(HashSet()) { a -> listOfNotNull(a.currentIata) + a.lineage.map { it.code } }
-        return JourneyFactsAssembler.assemble(
-            JourneyFactsInputs(
-                flights = facts.flights,
-                flightDetails = details,
-                airports = airports,
-                codeHolders = repository.currentCodeHolders(currentCodes.map { it.uppercase() }.toSet()),
-                aircraft = repository.aircraft(aircraftCodes),
-                places = repository.places(placeIds),
-                stops = facts.stops,
-                visits = facts.visits,
-                footprint = result,
-                trips = repository.completedTrips(userId),
-            )
+        return JourneyFactsInputs(
+            flights = facts.flights,
+            flightDetails = details,
+            airports = airports,
+            codeHolders = repository.currentCodeHolders(currentCodes.map { it.uppercase() }.toSet()),
+            aircraft = repository.aircraft(aircraftCodes),
+            places = repository.places(placeIds),
+            stops = facts.stops,
+            visits = facts.visits,
+            footprint = result,
+            trips = repository.completedTrips(userId),
         )
     }
 }

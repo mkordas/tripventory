@@ -14,7 +14,7 @@ class LiveMomentTextTest {
         Utf8Properties.parseStrict(File(catalogueDir, "live-moments-i18n/$locale.properties").readText())
     }
     private val keys = LiveMomentKind.entries.map { "live.${it.name}" } +
-        listOf("live.digest", "live.generic")
+        listOf("live.digest", "live.generic", "live.countries", "live.completed")
     private val placeholder = Regex("\\{[A-Za-z]+}")
     private val allowedPlaceholders = mapOf(
         "live.AT_ATTRACTION" to setOf("{place}", "{time}"),
@@ -25,6 +25,8 @@ class LiveMomentTextTest {
         "live.COLLECTION_MILESTONE" to setOf("{place}", "{count}"),
         "live.digest" to setOf("{name}", "{count}"),
         "live.generic" to emptySet(),
+        "live.countries" to emptySet(),
+        "live.completed" to setOf("{place}"),
     )
 
     @Test

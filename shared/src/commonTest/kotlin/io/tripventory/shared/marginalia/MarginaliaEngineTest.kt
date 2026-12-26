@@ -1,5 +1,6 @@
 package io.tripventory.shared.marginalia
 
+import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.LandingClass
 import io.tripventory.shared.domain.journey.JourneyAircraft
 import io.tripventory.shared.domain.journey.JourneyAirport
@@ -213,12 +214,35 @@ class MarginaliaEngineTest {
         assertNull(run(listOf(fl("a", o, ap("Q", lon = 1.0, pax = null))))["QUIETEST_RUNWAY"])
     }
 
+    @Test fun monthAndYearBoundsCannotManufactureCalendarOrClosureFacts() {
+        val origin = ap("ORG", closedOn = LocalDate(2025, 1, 15))
+        val dest = ap("DST", lon = 120.0, holder = "other")
+        val coarse = List(10) { i ->
+            val end = if (i == 0) LocalDate(2025, 12, 31) else LocalDate(2025, 1, 31)
+            fx.flight("coarse$i", origin, dest, d0, end).copy(
+                precision = if (i == 0) FlightPrecision.YEAR else FlightPrecision.MONTH,
+            )
+        }
+        val alone = run(coarse)
+        for (id in listOf("FAVOURITE_WEEKDAY", "BUSIEST_DAY", "TAKEOFF_RHYTHM", "VANISHED_AIRPORTS", "LAST_TICKET", "GHOST_CODE")) {
+            assertNull(alone[id], id)
+        }
+        assertNotNull(alone["EARTH_LAPS"])
+        val exact = List(29) { fl("day$it", o, dest, LocalDate(2025, 1, it + 2), dateOnly = true) }
+        assertNull(run(coarse + exact)["CALENDAR_COLLECTION"])
+        val mixed = run(coarse + List(3) { fl("exact$it", o, dest, LocalDate(2025, 2, 1), dateOnly = true) })
+        assertEquals(MarginValue.Date(LocalDate(2025, 2, 1)), mixed.getValue("BUSIEST_DAY").values["date"])
+        assertEquals(3.0, num(mixed.getValue("BUSIEST_DAY"), "n"))
+        assertNull(mixed["TAKEOFF_RHYTHM"])
+    }
+
     @Test fun changedPlanesOnlyCountsUnsteppedCountries() {
         val hub = ap("HUB", lon = 1.0)
         val values = MarginaliaCatalogueValues(today, airportCountryIds = mapOf("HUB" to "DE"))
         val transit = listOf(fl("a", o, hub, landing = LandingClass.TRANSIT))
         assertEquals(1.0, num(run(transit, values)["CHANGED_PLANES_ONLY"]!!, "n"))
         assertNull(run(transit, values, listOf(fx.presence("v", "DE")))["CHANGED_PLANES_ONLY"])
+        assertNull(run(transit + fl("stay", o, hub), values)["CHANGED_PLANES_ONLY"])
         assertNull(run(transit)["CHANGED_PLANES_ONLY"]) // unknown country is never guessed
         assertNull(run(listOf(fl("a", o, hub)), values)["CHANGED_PLANES_ONLY"])
     }
