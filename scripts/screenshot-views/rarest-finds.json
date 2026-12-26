@@ -8,6 +8,8 @@
       "rarest-finds-phone-dark",
       "mobile"
     ],
+    ["rarest-airport-country-wide", "desktop"],
+    ["rarest-airport-country-phone", "mobile"],
     [
       "airport-sets-empty-wide",
       "desktop"
