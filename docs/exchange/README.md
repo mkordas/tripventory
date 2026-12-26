@@ -1,0 +1,43 @@
+# Past Trips file exchange
+
+Open **Past Trips → Travel files**. Choosing a file sends it to the signed-in backend for a read-only preview. Resolve candidate places, clear unwanted visits, check the other journeys and confirm all flights belong to you before saving. The confirmation applies to the whole selection. The importer calls the same transactional story commit as Travel Story. It does not send files to a language model.
+
+## Formats
+
+| File | Input | Output |
+|---|---|---|
+| TVX 1.0 JSON | Trips, individual visits, transport, dated flights and ordering constraints | Same travel facts, including notes, without GPS samples or booking references |
+| CSV | UTF-8 comma, semicolon or tab separated visits | Visit rows only |
+| ZIP | Named tables or an archive of supported files | Five CSV tables plus a Data Package descriptor |
+| OpenFlights / FlightMemory CSV | Date, From, To and optional Flight Number, including common German labels | Flight log columns for dates and airport pairs, without times |
+| GPX | Waypoints, route points or track endpoints | Waypoints plus recorded tracks |
+| GeoJSON | Point, MultiPoint, LineString and MultiLineString features | WGS84 points in longitude, latitude order |
+| KML / KMZ | Placemark points and LineString endpoints | Point placemarks, optionally compressed |
+| iCalendar | VEVENT locations and local dates | Known visit days and duration ranges, exclusive DTEND |
+| Google Timeline | JSON visits from semanticSegments, timelineObjects or on-device lists, endpoints for raw locations | — |
+| Polarsteps | JSON steps with location coordinates | — |
+| Garmin FIT / TCX | First and last recorded positions | — |
+
+These adapters cover the listed fields. They do not reconstruct travel from calendar descriptions, geocode addresses externally, or infer visits between track endpoints. Use the existing dedicated GPX flow for route analysis. For files containing both GPX waypoints and tracks the exchange preview uses the waypoints. GPS exports can disclose private locations.
+
+## TVX
+
+See [JSON Schema](tvx.schema.json) and [the Italy example](../../backend/src/test/resources/exchange/italy.tvx.json). Visit, leg and flight IDs must be unique within a journey. Each reference in orderEdges must resolve in that journey. Repeated places use separate IDs. Array order carries no meaning. UNORDERED has no edges or ranks. PARTIAL contains known precedence. ORDERED requires unique explicit ranks for multiple visits. Contradictions fail preview. A standalone wrapper represents a single independent record, committed without a parent journey.
+
+A time can carry value (YYYY, YYYY-MM, YYYY-MM-DD or --MM), month with optional year, or explicit precision, semantics and bounds. A missing year remains unknown with the month preserved in rawExpression. WINDOW bounds describe when a visit might have happened. DURATION describes an actual stay. Only TVX carries all ordering constraints, date semantics and the full set of supported precisions. Map and spreadsheet formats omit unsupported details. TVX is a portable history, not an account backup. Road trips become journeys with non-transit stops and a transport leg. Use the account archive for the original records.
+
+Place resolution uses the target catalogue, names, country, type and optional geometry. External IDs in place.externalIds can disambiguate matches using geonames, unesco_whc and wikidata when present in the catalogue. Unknown or conflicting locations need review. Flights need supported airport codes and dates. Vendor formats vary by version. Unsupported input may require conversion to the documented CSV columns.
+
+## Test environments
+
+Use a dedicated test account. Set TRIPVENTORY_URL to the HTTPS origin and TRIPVENTORY_TOKEN to its bearer token through your secret manager. Loopback HTTP works locally. The script needs Bash, jq, curl and base64.
+
+```bash
+file=backend/src/test/resources/exchange/italy.tvx.json
+scripts/past-trips.sh "$file"
+scripts/past-trips.sh "$file" --commit
+```
+
+The first command prints counts. The second stops on unmatched places. Flight fixtures additionally require --confirm-passenger. The same bytes and user yield the same operation ID. Replaying the same selections returns the receipt. Changed selections for a committed file conflict. Changing file contents, even whitespace, starts a new operation and may create repeats. There is no destructive reset or cross-file upsert.
+
+Clients POST an ExchangeFile (name, base64) to /api/v1/stories/exchange/preview. Commit selected drafts to /api/v1/stories/commit using the returned operationId. GET /api/v1/stories/exchange/{format} returns name, mime and base64 for tvx, csv, zip, gpx, geojson, kml, kmz, openflights, flightmemory or ics. Limits are 8 MiB per file including expanded archive contents, 128 archive entries, 1000 journeys and 2000 events per import. Split larger datasets before import. Keep file contents and tokens out of logs.

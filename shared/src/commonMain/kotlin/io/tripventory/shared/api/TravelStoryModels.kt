@@ -98,7 +98,8 @@ data class StoryLegDraftDto(
     val beforeMemberGroup: String? = null,
     val orderRank: Int? = null,
     val notes: String? = null,
-    val originEditableGuess: Boolean = false
+    val originEditableGuess: Boolean = false,
+    val time: StoryTimeDto? = null
 )
 
 @Serializable

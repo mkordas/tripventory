@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tripventory travel exchange 1.0",
+  "type": "object",
+  "required": ["format", "schemaVersion", "journeys"],
+  "properties": {
+    "format": {"const": "tripventory"},
+    "schemaVersion": {"const": "1.0"},
+    "journeys": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"$ref": "#/$defs/journey"}}
+  },
+  "$defs": {
+    "key": {"type": "string", "minLength": 1},
+    "time": {
+      "type": "object",
+      "properties": {
+        "value": {"type":"string", "pattern":"^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?|--(0[1-9]|1[0-2]))$"},
+        "month": {"type":"integer","minimum":1,"maximum":12},
+        "year": {"type":"integer","minimum":1,"maximum":9999},
+        "startsOn": {"type":"string","format":"date"},
+        "endsOn": {"type":"string","format":"date"},
+        "precision": {"enum":["UNKNOWN","EXACT_DAY","DATE_RANGE","MONTH","MONTH_RANGE","YEAR","YEAR_RANGE","SEASON","DECADE","APPROXIMATE","OPEN_ENDED"]},
+        "semantics": {"enum":["POINT","DURATION","WINDOW","UNSPECIFIED"]},
+        "approximate": {"type":"boolean"}
+      }
+    },
+    "visit": {
+      "type":"object","required":["id","place"],
+      "properties":{
+        "id":{"$ref":"#/$defs/key"},
+        "time":{"$ref":"#/$defs/time"},
+        "orderRank":{"type":"integer"},
+        "place":{
+          "type":"object",
+          "anyOf":[{"required":["name"]},{"required":["geometry"]}],
+          "properties":{
+            "name":{"$ref":"#/$defs/key"},
+            "type":{"enum":["CITY","ATTRACTION","TERRITORIAL_UNIT"]},
+            "countryCode":{"type":"string","pattern":"^[A-Z]{2}$"},
+            "geometry":{
+              "type":"object","required":["type","coordinates"],
+              "properties":{
+                "type":{"const":"Point"},
+                "coordinates":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[
+                  {"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90}
+                ]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "event":{
+      "type":"object","anyOf":[{"required":["clientKey"]},{"required":["id"]}],
+      "properties":{"clientKey":{"$ref":"#/$defs/key"},"id":{"$ref":"#/$defs/key"},"time":{"$ref":"#/$defs/time"}}
+    },
+    "journey":{
+      "type":"object","required":["id","title"],
+      "properties":{
+        "id":{"$ref":"#/$defs/key"},"title":{"$ref":"#/$defs/key"},
+        "standalone":{"type":"boolean"},
+        "time":{"$ref":"#/$defs/time"},
+        "orderMode":{"enum":["UNORDERED","PARTIAL","ORDERED"]},
+        "visits":{"type":"array","items":{"$ref":"#/$defs/visit"}},
+        "legs":{"type":"array","items":{"$ref":"#/$defs/event"}},
+        "flights":{"type":"array","items":{"allOf":[{"$ref":"#/$defs/event"},{"required":["originIata","destinationIata","departureDate"]}]}},
+        "orderEdges":{"type":"array","items":{
+          "type":"object","required":["before","after"],
+          "properties":{"before":{"$ref":"#/$defs/key"},"after":{"$ref":"#/$defs/key"}}
+        }}
+      }
+    }
+  }
+}

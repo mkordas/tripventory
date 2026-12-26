@@ -36,6 +36,8 @@ import io.tripventory.shared.api.StoryRecomputeRequestDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.TravelBaseDto
 import io.tripventory.shared.api.TravelContextDto
+import io.tripventory.shared.api.ExchangeFile
+import io.tripventory.shared.api.ExchangePreview
 import io.tripventory.shared.api.TravelParserStatusDto
 import io.tripventory.shared.api.UpdateJourneyRequestDto
 import io.tripventory.shared.api.UpdateStoryDraftRequestDto
@@ -46,6 +48,8 @@ import kotlinx.serialization.json.Json
 
 /** Client interface covering Travel Story, drafts, journeys, Travel Context, and OD-64 city equivalents. */
 interface StoryApi {
+    suspend fun previewExchange(file: ExchangeFile): ExchangePreview = error("Exchange unavailable")
+    suspend fun exportExchange(format: String): ExchangeFile = error("Exchange unavailable")
     suspend fun status(): TravelParserStatusDto
     suspend fun parse(request: StoryParseRequestDto): StoryReconstructionDto
     suspend fun recompute(request: StoryRecomputeRequestDto): StoryReconstructionDto
@@ -87,6 +91,18 @@ class KtorStoryApi(
 
     override fun close() {
         http.close()
+    }
+
+    override suspend fun previewExchange(file: ExchangeFile): ExchangePreview = call { token ->
+        http.post("$baseUrl/api/v1/stories/exchange/preview") {
+            auth(token)
+            contentType(ContentType.Application.Json)
+            setBody(file)
+        }.body()
+    }
+
+    override suspend fun exportExchange(format: String): ExchangeFile = call { token ->
+        http.get("$baseUrl/api/v1/stories/exchange/$format") { auth(token) }.body()
     }
 
     override suspend fun status(): TravelParserStatusDto = call { token ->

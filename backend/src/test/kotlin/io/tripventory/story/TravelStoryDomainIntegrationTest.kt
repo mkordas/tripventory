@@ -55,6 +55,9 @@ import kotlin.test.assertTrue
 class TravelStoryDomainIntegrationTest {
 
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var candidates: io.tripventory.story.application.JdbcPlaceCandidateResolver
+    @Autowired private lateinit var nearby: io.tripventory.roadtrips.infrastructure.jdbc.JdbcGpxCityCandidateRepository
+    @Autowired private lateinit var exchange: io.tripventory.exchange.ExchangeExport
     @Autowired private lateinit var commits: StoryCommitService
     @Autowired private lateinit var journeys: JourneyService
     @Autowired private lateinit var visits: VisitEpisodeService
@@ -128,6 +131,58 @@ class TravelStoryDomainIntegrationTest {
         )
         ownedEntityIds += id
         return id
+    }
+
+    @Test
+    fun `exchange preview is read only and resolves codes on the destination server`() {
+        val controller = io.tripventory.exchange.ExchangeController(
+            object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },
+            exchange,candidates,nearby,jdbc
+        )
+        val input = "Date,From,To,Flight_Number\n2021-08,WAW,FCO,LO123"
+        val file = io.tripventory.shared.api.ExchangeFile("flights.csv", java.util.Base64.getEncoder().encodeToString(input.toByteArray()))
+        val preview = controller.preview(file)
+        assertEquals(preview,controller.preview(file))
+        val f = preview.journeys.single().flights.single()
+        assertTrue(f.needsPassengerConfirmation)
+        assertEquals("MONTH",f.timePrecision)
+        assertEquals(wawId.toString(),f.originAirportId)
+        assertEquals(fcoId.toString(),f.destinationAirportId)
+        val data = requireNotNull(javaClass.getResource("/exchange/italy.tvx.json")).readBytes()
+        val italy = controller.preview(io.tripventory.shared.api.ExchangeFile("italy.json",java.util.Base64.getEncoder().encodeToString(data)))
+        val trip = italy.journeys.single()
+        assertEquals(6,trip.orderEdges.size)
+        // The national catalogue's GeoNames city supersedes our same-name test fixture.
+        val siena = trip.visits.single { it.rawMention == "Siena" }
+        val canonical = jdbc.queryForObject(
+            """SELECT g.id FROM geo_entity g
+                JOIN geo_entity_external_id e ON e.geo_entity_id = g.id AND e.source_code = 'GEONAMES'
+                JOIN geo_entity_relationship r ON r.child_geo_entity_id = g.id
+                WHERE g.entity_type = 'CITY' AND g.canonical_name = 'Siena'
+                  AND r.parent_geo_entity_id = ? AND g.canonical_entity_id IS NULL LIMIT 1""",
+            UUID::class.java,italyId)
+        assertEquals(canonical.toString(),siena.geoEntityId)
+        assertFalse(siena.needsResolution)
+        assertTrue(journeys.list(userId).isEmpty())
+    }
+
+    @Test
+    fun `exchange retains unknown year and partial order through database and export`() {
+        val month = StoryTimeDto(rawExpression = "--08", semantics = "WINDOW")
+        val request = StoryCommitRequestDto(operationId = UUID.randomUUID().toString(), journeys = listOf(
+            StoryJourneyDraftDto("j","Italy",orderMode = "PARTIAL",
+                visits = listOf(StoryVisitDraftDto("v","Siena",geoEntityId = sienaId.toString(),time = month)),
+                legs = listOf(StoryLegDraftDto("l","BUS","OUTBOUND",time = month.copy(rawExpression = "--07"))),
+                orderEdges = listOf(io.tripventory.shared.api.StoryOrderEdgeDto("l","v")))
+        ))
+        commits.commit(userId,request)
+        assertTrue(commits.commit(userId,request).replayed)
+        val file = exchange.export(userId,"tvx")
+        val trip = io.tripventory.exchange.readExchange(file.name,java.util.Base64.getDecoder().decode(file.base64)).single()
+        assertEquals("--07",trip.legs.single().time?.rawExpression)
+        assertEquals("--08",trip.visits.single().time.rawExpression)
+        assertEquals(trip.legs.single().clientKey,trip.orderEdges.single().beforeKey)
+        assertEquals(trip.visits.single().clientKey,trip.orderEdges.single().afterKey)
     }
 
     @Test

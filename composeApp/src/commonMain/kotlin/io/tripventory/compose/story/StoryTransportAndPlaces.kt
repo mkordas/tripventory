@@ -156,6 +156,10 @@ internal fun MultimodalTransportStages(
                                 fontWeight = FontWeight.SemiBold,
                                 color = scheme.onSurface
                             )
+                            leg.time?.let { time ->
+                                val period = formatStoryPeriod(time, strings)
+                                if (period.isNotBlank()) Text(period, style = MaterialTheme.typography.labelMedium)
+                            }
                             if (endpoints != null) {
                                 Text(
                                     text = endpoints,

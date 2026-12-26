@@ -196,6 +196,8 @@ internal fun AppRouteHost(
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
+    val exchangeState = remember(accountNamespace,route) { TripExchangeState() }
+    var exchangeRevision by remember(accountNamespace) { mutableStateOf(0) }
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -823,6 +825,12 @@ internal fun AppRouteHost(
                             airportDirectory = activeAirportDirectoryApi,
                             toolbar = { primaryAction ->
                                 androidx.compose.runtime.key(accountNamespace) {
+                                    TripExchangeCard(activeStoryApi,exchangeState) {
+                                        exchangeRevision++
+                                        overviewVisitRevision++
+                                        readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                        controller.launchLoads(reloadsAfterFlightChange())
+                                    }
                                     RoadTripGpxImportPanel(
                                         api = activeRoadTripApi, travelDataApi = activeTravelDataApi, strings = strings,
                                         onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
@@ -842,7 +850,9 @@ internal fun AppRouteHost(
                         ) { controller.performOfflineSync() }
                     }
           item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            androidx.compose.runtime.key(accountNamespace, exchangeRevision) {
+                io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            }
           }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
