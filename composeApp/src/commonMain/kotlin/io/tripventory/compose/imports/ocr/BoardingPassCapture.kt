@@ -43,22 +43,19 @@ internal object BoardingPassCapture {
     }
 
     class Session internal constructor(
-        scope: CoroutineScope,
-        private var current: (() -> Boolean)?,
-        private var publish: ((ScanResult) -> Unit)?,
+        scope: CoroutineScope, private var current: (() -> Boolean)?, private var publish: ((ScanResult) -> Unit)?,
     ) {
         private var operation: ScanOperation? = null
         private var stopping = false
         private val selection = CompletableDeferred<Unit>()
         private val timer: Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            try {
-                selection.await()
-                delay(20_000)
-                cancelCapture(ScanError.TIMEOUT)
-            } finally { cancelCapture() }
+            try { selection.await(); delay(20_000); cancelCapture(ScanError.TIMEOUT) }
+            finally { cancelCapture() }
         }
         private var started = TimeSource.Monotonic.markNow()
-        private var readerClosed = false
+        private enum class Reader { OPEN, CLOSING, CLOSED }
+        private var reader = Reader.OPEN
+        private var deferredStop: ((ScanError?) -> Unit)? = null
         private var encoded = 0
         private var source: Region? = null
         private var symbol: Region? = null
@@ -95,8 +92,7 @@ internal object BoardingPassCapture {
 
         private fun invalidate(): ((ScanResult) -> Unit)? {
             val callback = publish.takeIf { current?.invoke() == true }
-            publish = null
-            current = null
+            publish = null; current = null
             parsed = null; text = null
             source = null; symbol = null
             timer.cancel()
@@ -105,9 +101,13 @@ internal object BoardingPassCapture {
 
         fun closeReader() {
             val work = operation ?: return
-            if (readerClosed) return
-            readerClosed = true
-            if (runCatching { work.closeReader() }.isFailure) cancelCapture(ScanError.FILE_UNAVAILABLE)
+            if (reader != Reader.OPEN) return
+            reader = Reader.CLOSING
+            val failure = if (runCatching { work.closeReader() }.isFailure) ScanError.FILE_UNAVAILABLE else null
+            reader = Reader.CLOSED
+            val finish = deferredStop
+            deferredStop = null
+            if (finish != null) finish(failure) else if (failure != null) cancelCapture(failure)
         }
 
         private fun accept(condition: Boolean, error: ScanError = ScanError.LIMIT): Boolean {
@@ -117,7 +117,7 @@ internal object BoardingPassCapture {
         }
 
         fun read(bytes: Int): Boolean {
-            if (!accept(!readerClosed && bytes in 0..(20 * MIB - encoded))) return false
+            if (!accept(reader == Reader.OPEN && bytes in 0..(20 * MIB - encoded))) return false
             encoded += bytes
             return true
         }
@@ -165,7 +165,11 @@ internal object BoardingPassCapture {
         // Single terminal native callback, including confirmed stop. Release failures quarantine the slot.
         fun stopped(error: ScanError? = null) {
             val work = operation ?: return
-            if (this !== active || stopping) return
+            if (this !== active || stopping || deferredStop != null) return
+            if (reader == Reader.CLOSING) {
+                deferredStop = { closeError -> stopped(closeError ?: error) }
+                return
+            }
             stopping = true
             closeReader()
             val released = runCatching { work.release() }.isSuccess

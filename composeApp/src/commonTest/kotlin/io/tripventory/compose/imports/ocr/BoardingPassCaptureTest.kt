@@ -27,10 +27,7 @@ class BoardingPassCaptureTest {
     private fun TestScope.start(work: Work = Work()) = assertNotNull(begin()).apply {
         BoardingPassAdapter { assertTrue(it.selected(work)) }.pickOne(this)
     }
-    private fun BoardingPassCapture.Session.loaded() = apply {
-        assertTrue(read(50))
-        assertTrue(image(8000, 5000, 1, pass))
-    }
+    private fun BoardingPassCapture.Session.loaded() = apply { assertTrue(read(50) && image(8000, 5000, 1, pass)) }
     private fun failed() = assertIs<ScanResult.Failed>(results.last()).reason
 
     @Test fun timeoutAndDrain() = runTest {
@@ -40,8 +37,7 @@ class BoardingPassCaptureTest {
             assertTrue(old.ocr(pass, null, symbol, 20, fields))
             advanceTimeBy(19_999)
             assertNull(begin())
-            advanceTimeBy(1)
-            runCurrent()
+            advanceTimeBy(1); runCurrent()
             assertEquals(ScanError.TIMEOUT, failed())
             old.cancelCapture()
             assertFalse(old.read(1))
@@ -57,8 +53,7 @@ class BoardingPassCaptureTest {
         assertNull(productionBoardingPassAdapter)
         val owner = Job()
         val abandoned = BoardingPassCapture.begin(CoroutineScope(coroutineContext + owner), { true }) {}
-        owner.cancel()
-        runCurrent()
+        owner.cancel(); runCurrent()
         val picker = assertNotNull(begin())
         assertFalse(assertNotNull(abandoned).selected(Work()))
         picker.background()
@@ -84,19 +79,21 @@ class BoardingPassCaptureTest {
 
     @Test fun reentrantStopCannotPublishPartialReview() = runTest {
         lateinit var scan: BoardingPassCapture.Session
-        val work = Work { scan.stopped() }
-        scan = start(work).loaded()
-        assertTrue(scan.ocr(pass, null, symbol, 5, fields))
-        scan.stopped(ScanError.FILE_UNAVAILABLE)
-        assertEquals(ScanError.FILE_UNAVAILABLE, failed())
-        assertEquals(listOf("close", "release"), work.events)
+        for (direct in listOf(false, true)) {
+            val work = Work { scan.stopped(); if (direct) error("SYNTH") }
+            scan = start(work).loaded()
+            assertTrue(scan.ocr(pass, null, symbol, 5, fields))
+            if (direct) scan.closeReader() else scan.stopped(ScanError.FILE_UNAVAILABLE)
+            assertEquals(ScanError.FILE_UNAVAILABLE, failed())
+            assertEquals(listOf("close", "release"), work.events)
+        }
+        assertEquals(2, results.size)
     }
 
     @Test fun budgets() = runTest {
         val mib = 1024 * 1024
         with(start()) {
-            assertTrue(read(20 * mib - 1))
-            assertTrue(read(1))
+            assertTrue(read(20 * mib - 1) && read(1))
             assertFalse(read(1))
             stopped()
         }
@@ -140,8 +137,7 @@ class BoardingPassCaptureTest {
         with(start().loaded()) { assertTrue(ocr(pass, null, symbol, 32767, fields)); stopped() }
         assertNull(assertIs<ScanResult.Review>(results.last()).barcode)
         for (attempt in 0..5) with(start().loaded()) {
-            if (attempt == 5) assertTrue(barcode(symbol, code.parse(byteArrayOf(2, 1, 2))))
-            else assertTrue(barcode(symbol, one))
+            assertTrue(barcode(symbol, if (attempt == 5) code.parse(byteArrayOf(2, 1, 2)) else one))
             assertFalse(when (attempt) {
                 0 -> barcode(symbol, one)
                 1 -> barcode(adjacent, code.parse(byteArrayOf(0)))
