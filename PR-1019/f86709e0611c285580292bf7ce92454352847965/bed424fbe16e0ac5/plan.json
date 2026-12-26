@@ -1,0 +1,16 @@
+{
+  "pr": 1019,
+  "head": "f86709e0611c285580292bf7ce92454352847965",
+  "revision": "f86709e0611c285580292bf7ce92454352847965",
+  "spec": "wrapped-studio-cards-phone, wrapped-studio-cards-wide",
+  "views": [
+    "wrapped-studio-cards-phone",
+    "wrapped-studio-cards-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "wrapped-studio-cards-wide": "desktop",
+    "wrapped-studio-cards-phone": "mobile"
+  },
+  "key": "bed424fbe16e0ac5"
+}
