@@ -23,6 +23,9 @@ interface CountryCatalogRepository {
     fun findCategoryPreferences(userId: UUID): Map<String, Boolean>
     fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int
     fun findCountries(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>): List<CountryItem>
+    /** Catalogue metadata only, no independent visit-date inference. */
+    fun findCountryCatalogueMetadata(userId: UUID, options: CountryCountingOptions, language: LanguagePreferences): List<CountryItem> =
+        findCountries(userId, options, language, emptyList())
     fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
@@ -85,6 +88,10 @@ data class OverviewFlightRead(
     val flightId: UUID? = null,
     val flightNumber: String? = null,
     val diverted: Boolean = false,
+    // Exact endpoint identity and recorded arrival local date; never use the device timezone.
+    val originAirportId: UUID? = origin?.id,
+    val destinationAirportId: UUID? = destination?.id,
+    val arrivalDate: LocalDate? = null,
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)

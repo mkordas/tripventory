@@ -1,0 +1,106 @@
+package io.tripventory.countries.application
+
+import io.tripventory.footprint.application.FootprintProjection
+import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.footprint.application.stopFactDate
+import io.tripventory.footprint.application.visitFactDate
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import io.tripventory.shared.domain.analytics.AnalyticsKind
+import io.tripventory.shared.domain.analytics.AnalyticsSource
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
+import io.tripventory.shared.domain.wrapped.WrappedSpan
+import kotlinx.datetime.LocalDate
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Component
+import java.util.UUID
+
+/** Shared country credit read: exact footprint paths and the canonical landing decision, not a second visit model. */
+@Component
+class CountryEvidenceReader(private val footprint: UserFootprintService, private val jdbc: JdbcTemplate) {
+    fun read(
+        userId: UUID,
+        options: CountryCountingOptions,
+        landings: List<FlightLanding>,
+        projection: FootprintProjection = footprint.analyticsProjection(userId),
+    ): List<AnalyticsEvidence> {
+        val visits = projection.facts.visits.associateBy { it.id }
+        val stops = projection.facts.stops.associateBy { it.id }
+        val achievements = projection.facts.achievements.associateBy { it.id }
+        val units = projection.result.territorialUnits
+        // The footprint deliberately keeps its graph general. Country counting still applies
+        // the existing sovereign-overseas switch to territorial ancestry, not to the named place.
+        val ancestorIds = units.keys.map(UUID::fromString).toTypedArray()
+        val allowedEdges = if (ancestorIds.isEmpty()) emptySet() else jdbc.query(
+            """SELECT child_geo_entity_id, parent_geo_entity_id FROM geo_entity_relationship
+                WHERE child_geo_entity_id = ANY(?::uuid[]) AND parent_geo_entity_id = ANY(?::uuid[])
+                  AND relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                  AND (source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)""".trimIndent(),
+            { rs, _ -> rs.getString(1) to rs.getString(2) }, ancestorIds, ancestorIds, options.countIntegralOverseasInSovereign,
+        ).toSet()
+        val westernSahara = if (options.countWesternSaharaCityVisits) emptySet() else jdbc.query(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'EH'",
+            { rs, _ -> rs.getString(1) },
+        ).toSet()
+        val events = buildList<AnalyticsEvidence> {
+            units.forEach { (id, reasons) ->
+                reasons.forEach reasonLoop@ { because ->
+                    if (because.sourceKind == EvidenceSourceKind.FLIGHT) return@reasonLoop
+                    val origin = because.path.firstOrNull() ?: return@reasonLoop
+                    val directTerritory = origin in units
+                    if (!options.allowManualCountryMarking && directTerritory && because.sourceKind == EvidenceSourceKind.DIRECT_VISIT &&
+                        visits[because.sourceId]?.visitSource in setOf(null, "MANUAL_USER", "TRAVEL_STORY")) return@reasonLoop
+                    if (id in westernSahara && origin in projection.result.cities) return@reasonLoop
+                    // First hop is the actual FootprintPolicy country attribution (including
+                    // explicit sides and inherited city location); subsequent territory hops
+                    // must obey the same relation types/overseas setting as Countries.
+                    val territoryPath = if (directTerritory) because.path else because.path.drop(1)
+                    if (territoryPath.zipWithNext().any { it !in allowedEdges }) return@reasonLoop
+                    val date = when (because.sourceKind) {
+                        EvidenceSourceKind.DIRECT_VISIT -> visits[because.sourceId]?.let(::visitFactDate)
+                        EvidenceSourceKind.TRIP_STOP -> stops[because.sourceId]?.let(::stopFactDate)
+                        EvidenceSourceKind.ATTRACTION_ACHIEVEMENT -> achievements[because.sourceId]?.let {
+                            io.tripventory.footprint.application.AnalyticsFactDate(it.occurredOn?.let { day -> WrappedSpan.day(day) }, it.occurredOn != null)
+                        }
+                        EvidenceSourceKind.FLIGHT -> null
+                    } ?: return@reasonLoop
+                    add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, date.span, date.span != null && date.exactDays,
+                        AnalyticsSource(AnalyticsKind.COUNTRY, because.sourceId, because.sourceKind)))
+                }
+            }
+            val counted = landings.filter { it.counted }
+            val roots = counted.map { it.constituentId ?: it.countryId }.distinct().toTypedArray()
+            val ancestors = if (roots.isEmpty()) emptyMap() else jdbc.query(
+                """WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
+                       SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
+                       UNION
+                       SELECT h.root, relation.parent_geo_entity_id
+                         FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
+                        WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+                   ) SELECT h.root, h.geo_entity_id FROM hierarchy h
+                     JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
+                { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) },
+                roots, options.countIntegralOverseasInSovereign,
+            ).groupBy({ it.first }, { it.second })
+            counted.forEach { landing ->
+                val (span, exact) = landingDate(landing.arrivedOn)
+                ancestors[landing.constituentId ?: landing.countryId].orEmpty().forEach { id ->
+                    add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, span, exact,
+                        AnalyticsSource(AnalyticsKind.COUNTRY, landing.flightId.toString(), EvidenceSourceKind.FLIGHT)))
+                }
+            }
+        }
+        return events.distinctBy { it.entityId to it.source }
+    }
+}
+
+/** A coarse confirmed stay has the recorded period, never a fabricated day or clock. */
+private val landingYearPattern = Regex("\\d{4}")
+private val landingMonthPattern = Regex("\\d{4}-\\d{2}")
+internal fun landingDate(date: String): Pair<WrappedSpan?, Boolean> = when {
+    landingYearPattern.matches(date) -> runCatching { WrappedSpan.year(date.toInt()) }.getOrNull() to false
+    landingMonthPattern.matches(date) -> runCatching {
+        WrappedSpan.month(date.substring(0, 4).toInt(), date.substring(5).toInt())
+    }.getOrNull() to false
+    else -> runCatching { WrappedSpan.day(LocalDate.parse(date)) }.getOrNull().let { it to (it != null) }
+}

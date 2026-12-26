@@ -1,7 +1,13 @@
 package io.tripventory.dashboard.application
 
 import io.tripventory.countries.application.CountryCatalogService
-import io.tripventory.countries.application.FlightLanding
+import io.tripventory.countries.application.CountryEvidenceReader
+import io.tripventory.shared.domain.analytics.AnalyticsFacts
+import io.tripventory.shared.domain.analytics.AnalyticsItemKind
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
+import io.tripventory.shared.domain.analytics.AnalyticsStatus
+import io.tripventory.shared.domain.analytics.AnalyticsEntityItem
+import io.tripventory.shared.domain.analytics.TravelAnalytics
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
@@ -30,7 +36,8 @@ data class OverviewStatsCountry(
     val population: Long? = null,
     val safetyLevel: Int? = null,
     /** How many times the user visited it in the period (counted landings; at least 1 for a visited country). */
-    val visits: Int = 1
+    val visits: Int = 1,
+    val visitsAtLeast: Boolean = false,
 )
 
 data class OverviewStats(
@@ -57,7 +64,12 @@ data class OverviewStats(
     val shortestFlight: OverviewFlightHighlight? = null,
     val topAirport: OverviewTop? = null,
     val topRoute: OverviewTop? = null,
-    val topAirline: OverviewTop? = null
+    val topAirline: OverviewTop? = null,
+    val dateOnlyFlights: Int = 0,
+    val monthOnlyFlights: Int = 0,
+    val yearOnlyFlights: Int = 0,
+    val possibleFlights: Int = 0,
+    val minutesCoverage: StatisticsCoverage = timeInAirCoverage,
 )
 
 /**
@@ -71,9 +83,10 @@ data class OverviewStats(
 @Service
 class OverviewStatsService(
     private val countries: CountryCatalogService,
-    private val footprint: UserFootprintService
+    private val footprint: UserFootprintService,
+    private val countryEvidence: CountryEvidenceReader,
 ) {
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     fun stats(
         userId: UUID,
         requestedTimeZone: String?,
@@ -96,66 +109,69 @@ class OverviewStatsService(
         val zone = zone(requestedTimeZone)
         val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
         val landings = flightOverview.landings
-        val routeDistances = mutableMapOf<Pair<UUID, UUID>, Double?>()
-        val flown = flightOverview.flights.asSequence().map { flight ->
-            val origin = flight.origin
-            val destination = flight.destination
-            val km = if (origin != null && destination != null) {
-                val route = origin.id to destination.id
-                if (!routeDistances.containsKey(route)) {
-                    routeDistances[route] = FlightDistanceCalculator.tryGreatCircleKm(
-                        origin.latitude, origin.longitude, destination.latitude, destination.longitude
-                    )
-                }
-                routeDistances[route]
-            } else null
-            FlownFlight(flight.departure, flight.arrival, flight.departureDate, origin, destination, km, flight.carrier, flight.scheduledDepartureDate)
+        val period = when { year != null -> AnalyticsPeriod.Year(year); through != null -> AnalyticsPeriod.Through(through); else -> AnalyticsPeriod.Lifetime }
+        val sources = phase(phaseObserver, "non-flight-sources") {
+            countryEvidence.read(userId, countryOptions, landings, footprint.analyticsProjection(userId))
         }
-        val sources = phase(phaseObserver, "non-flight-sources") { footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds) }
-        // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
-        val flightStats = phase(phaseObserver, "flight-summary") { OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) }
+        val (flightStats, airportEvidence) = phase(phaseObserver, "flight-summary") {
+            val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
+            val flights = flightOverview.flights.map { flight ->
+                val origin = flight.origin
+                val destination = flight.destination
+                val route = flight.originAirportId to flight.destinationAirportId
+                if (!routeDistances.containsKey(route)) routeDistances[route] = FlightDistanceCalculator.tryGreatCircleKm(
+                    origin?.latitude, origin?.longitude, destination?.latitude, destination?.longitude,
+                )
+                val km = routeDistances[route]
+                analyticsFlight(flight, km) to FlownFlight(flight.departure, flight.arrival, flight.departureDate,
+                    origin, destination, km, flight.carrier, flight.scheduledDepartureDate, flight.timePrecision,
+                    flight.originAirportId, flight.destinationAirportId)
+            }
+            OverviewHighlights.summarize(flights.asSequence().map { it.second }, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) to
+                airportAnalyticsEvidence(flightOverview, flights.map { it.first })
+        }
         val years = flightStats.availableYears.toMutableSet()
-        sources.values.forEach { list -> list.forEach { it?.year?.let(years::add) } }
-
-        val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
-        val flightVisits = mutableMapOf<UUID, Int>()
-        val lastInPeriod = mutableMapOf<UUID, String>()
-        fun creditLanding(landing: FlightLanding, country: UUID, iata: String?) {
-            if (!iata.isNullOrEmpty()) airportsByCountry.getOrPut(country) { mutableSetOf() }.add(iata)
-            if (landing.counted) {
-                flightVisits.merge(country, 1, Int::plus)
-                if (through != null) lastInPeriod.merge(country, landing.arrivedOn, ::maxOf)
+        (sources + airportEvidence).mapNotNull { it.span }.forEach { span -> years += (span.start.year..span.end.year).filter { it in 1900..2200 } }
+        val airportRows = TravelAnalytics.items(AnalyticsFacts(evidence = airportEvidence), period, AnalyticsItemKind.AIRPORT, AnalyticsStatus.ALL)
+            .map { it as AnalyticsEntityItem }
+        val iataById = buildMap {
+            flightOverview.flights.forEach { flight ->
+                flight.origin?.let { put(it.id.toString(), it.iata) }
+                flight.destination?.let { put(it.id.toString(), it.iata) }
             }
         }
-        // Only airports reached in the selected period contribute to the rarity filter.
+        val topAirport = airportRows.mapNotNull { row ->
+            iataById[row.entityId]?.takeIf(String::isNotBlank)?.let { it to checkNotNull(row.movements) }
+        }.groupingBy { it.first }.fold(0) { count, item -> count + item.second }.entries
+            .minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            ?.let { OverviewTop(it.key, it.value) }
+        val countryRows = TravelAnalytics.items(AnalyticsFacts(evidence = sources), period, AnalyticsItemKind.COUNTRY, AnalyticsStatus.ALL)
+            .map { it as AnalyticsEntityItem }.associateBy { UUID.fromString(it.entityId) }
+        val lastExactDays = sources.filter { source ->
+            source.exactDays && source.span?.let { span ->
+                when { year != null -> span.start.year == year && span.end.year == year; through != null -> span.end.year <= through; else -> true }
+            } == true
+        }.groupBy { UUID.fromString(it.entityId) }.mapValues { (_, rows) -> rows.mapNotNull { it.span?.end }.maxOrNull()?.toString() }
+        val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
+        val landingById = landings.associateBy { it.flightId.toString() }
         landings.forEach { landing ->
             if (allTime || inPeriod(landingYear(landing.arrivedOn))) {
-                val iata = landing.destinationIata?.trim()?.uppercase()
-                creditLanding(landing, landing.countryId, iata)
-                landing.constituentId?.takeIf { it != landing.countryId }?.let { creditLanding(landing, it, iata) }
+                landing.destinationIata?.trim()?.uppercase()?.takeIf(String::isNotBlank)?.let { iata ->
+                    landing.countryEntityIds.forEach { id -> airportsByCountry.getOrPut(id) { mutableSetOf() }.add(iata) }
+                }
             }
         }
-        // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
-        val sourceVisits = sources.entries.associate { (id, dates) ->
-            // The all-time view includes every resolved entry, even an undated one.
-            UUID.fromString(id) to if (allTime) dates.size else dates.count { inPeriod(it?.year) }
+        // Propagated qualifying landings follow the same selected country evidence.
+        sources.filter { it.source.factKind == io.tripventory.shared.domain.footprint.EvidenceSourceKind.FLIGHT }.forEach { evidence ->
+            val landing = landingById[evidence.source.id] ?: return@forEach
+            if (allTime || inPeriod(landingYear(landing.arrivedOn))) landing.destinationIata?.takeIf(String::isNotBlank)?.let { iata ->
+                airportsByCountry.getOrPut(UUID.fromString(evidence.entityId)) { mutableSetOf() }.add(iata)
+            }
         }
-        val sourceCountryIds = sourceVisits.filterValues { it > 0 }.keys
-        val candidateIds = if (allTime) sourceCountryIds else sourceCountryIds + flightVisits.keys
         val (total, visited) = phase(phaseObserver, "country-catalog") {
-            countries.overviewCountries(
-                userId, acceptLanguage, countryOptions, landings, candidateIds, allTime,
-                // Era already computes the latest in-period dates from canonical sources below.
-                readLifetimeLastVisit = through == null,
-            )
+            countries.overviewCountries(userId, acceptLanguage, countryOptions, landings,
+                countryRows.keys, includeStoredVisits = false, readLifetimeLastVisit = false)
         }
-        // In the Era view the last visit is the latest one up to the chosen year.
-        if (through != null) sources.forEach { (id, list) ->
-            list.asSequence().filterNotNull().filter { inPeriod(it.year) }.maxOrNull()?.let { date ->
-                lastInPeriod.merge(UUID.fromString(id), date.toString(), ::maxOf)
-            }
-        }
-
         return OverviewStats(
             year = year,
             through = through,
@@ -168,25 +184,30 @@ class OverviewStatsService(
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
-                    lastVisitedOn = if (through == null) it.lastVisitedOn else lastInPeriod[it.geoEntityId],
+                    lastVisitedOn = lastExactDays[it.geoEntityId],
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
-                    visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
+                    visits = countryRows.getValue(it.geoEntityId).stays,
+                    visitsAtLeast = countryRows.getValue(it.geoEntityId).staysAtLeast
                 )
             },
             flights = flightStats.flights,
             distanceKm = flightStats.distanceKm,
             distanceCoverage = flightStats.distanceCoverage,
-            airports = flightStats.airports,
+            airports = airportRows.size,
             minutesInAir = flightStats.minutesInAir,
             timeInAirCoverage = flightStats.timeInAirCoverage,
             airlines = flightStats.airlines,
             monthly = flightStats.monthly,
             longestFlight = flightStats.longestFlight,
             shortestFlight = flightStats.shortestFlight,
-            topAirport = flightStats.topAirport,
+            topAirport = topAirport,
             topRoute = flightStats.topRoute,
-            topAirline = flightStats.topAirline
+            topAirline = flightStats.topAirline,
+            dateOnlyFlights = flightStats.dateOnlyFlights,
+            monthOnlyFlights = flightStats.monthOnlyFlights,
+            yearOnlyFlights = flightStats.yearOnlyFlights,
+            minutesCoverage = flightStats.timeInAirCoverage,
         )
     }
 

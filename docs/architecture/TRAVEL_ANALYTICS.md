@@ -61,6 +61,8 @@ Date precision maps to a span:
 
 Historical MONTH/YEAR flights are recorded without a fabricated day or clock time (TV-1141). They contribute to flights, airport movements and distance; they contribute country stays only through the existing qualifying evidence or an explicit stay confirmation. Never infer a timed connection or a stay from a coarse date alone.
 
+The AIRPORT historical measure is **flight airports** (eligible segment endpoints), not the separate footprint's ground-only airport presence. A ground visit may appear in the airport passport/collection under that feature's scope; it adds no flight movement here. The exact country-credit paths are shared with Countries and Overview, including manual-country permission, explicit sides, reviewed city-equivalent attractions and integral-overseas/W. Sahara choices. Where a reviewed city stop actually credits an attraction, this is attraction evidence rather than a plain city visit. A confirmed achievement gives the parent only the credit that `FootprintPolicy` establishes; independent observation geography is not inferred.
+
 The landing classification is the one `JdbcCountryFlightLandings` applies today. When TV-371 replaces it with the pinned classifier, every consumer changes at once.
 
 ## Periods

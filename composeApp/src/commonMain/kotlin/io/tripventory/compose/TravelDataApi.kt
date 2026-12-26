@@ -128,6 +128,10 @@ interface TravelDataApi {
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
+    suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
+        timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
+    suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
@@ -352,6 +356,26 @@ class KtorTravelDataApi(
             through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
+    }
+
+    override suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        compare: Boolean, timeZoneId: String?): io.tripventory.shared.api.TravelAnalyticsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("compare", compare)
+            timeZoneId?.let { parameter("timeZone", it) }
+        }.body()
+    }
+
+    override suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String, cursor: String?, limit: Int): io.tripventory.shared.api.TravelAnalyticsItemsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("kind", kind); parameter("status", status)
+            cursor?.let { parameter("cursor", it) }; parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->

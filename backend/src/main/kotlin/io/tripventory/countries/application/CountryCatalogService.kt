@@ -2,6 +2,8 @@ package io.tripventory.countries.application
 
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -92,6 +94,7 @@ fun interface VisitedCountryCounter {
 @Service
 class CountryCatalogService(
     private val repository: CountryCatalogRepository,
+    private val countryEvidence: CountryEvidenceReader,
     private val timelineLock: UserTimelineLock,
 ) : VisitedCountryCounter {
     private fun loadCountingOptions(userId: UUID): CountryCountingOptions = repository.findCountingOptions(userId) ?: CountryCountingOptions()
@@ -114,11 +117,13 @@ class CountryCatalogService(
     /** Whether the user may mark a country as visited by hand (profile setting, off by default). */
     fun allowsManualCountryMarking(userId: UUID): Boolean = loadCountingOptions(userId).allowManualCountryMarking
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     override fun visitedCount(userId: UUID): Int {
-        val includedCodes = includedCodesFor(userId)
-        if (includedCodes.isEmpty()) return 0
-        return repository.countVisitedCountries(userId, includedCodes, loadCountingOptions(userId))
+        val options = loadCountingOptions(userId)
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
+        val ids = countryEvidence.read(userId, options, landings).map { UUID.fromString(it.entityId) }.toSet()
+        return repository.findOverviewCountries(userId, options, LanguagePreferences.fromAcceptLanguage(null), landings,
+            ids, includeStoredVisits = false, readLifetimeLastVisit = false).countries.size
     }
 
     /** The IDs of the countries the user has visited under the saved counting options (the cabinet's country input). */
@@ -147,7 +152,7 @@ class CountryCatalogService(
     @Transactional(readOnly = true)
     fun countryMembers(ids: Set<UUID>): List<CountryMemberFact> = if (ids.isEmpty()) emptyList() else repository.findCountryMembers(ids)
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun progress(userId: UUID, acceptLanguage: String?): CountryProgress {
         val options = loadCountingOptions(userId)
         val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
@@ -155,11 +160,16 @@ class CountryCatalogService(
     }
 
     /** Share one landing projection between country progress and callers that also display landing details. */
-    @Transactional(readOnly = true)
-    fun progressWithLandings(userId: UUID, acceptLanguage: String?): Pair<CountryProgress, List<FlightLanding>> {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun progressWithLandings(userId: UUID, acceptLanguage: String?): Pair<CountryProgress, List<FlightLanding>> =
+        progressWithEvidence(userId, acceptLanguage).let { it.first to it.second }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun progressWithEvidence(userId: UUID, acceptLanguage: String?): Triple<CountryProgress, List<FlightLanding>, List<AnalyticsEvidence>> {
         val options = loadCountingOptions(userId)
         val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes)
-        return progress(userId, acceptLanguage, options, landings) to landings
+        val evidence = countryEvidence.read(userId, options, landings)
+        return Triple(progress(userId, acceptLanguage, options, landings, evidence), landings, evidence)
     }
 
     /**
@@ -201,13 +211,19 @@ class CountryCatalogService(
     )
 
     private fun progress(
-        userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>
+        userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
+        evidence: List<AnalyticsEvidence> = countryEvidence.read(userId, options, landings),
     ): CountryProgress {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
         val defaultByCode = repository.findCategoryDefinitions()
         val preferences = repository.findCategoryPreferences(userId)
         val includedCodes = defaultByCode.filter { preferences[it.code] ?: it.defaultIncluded }.mapTo(mutableSetOf()) { it.code }
-        val countries = repository.findCountries(userId, options, language, landings)
+        val credit = evidence.groupBy { it.entityId }
+        val countries = repository.findCountryCatalogueMetadata(userId, options, language).map { country ->
+            val sources = credit[country.geoEntityId.toString()].orEmpty()
+            country.copy(visited = sources.isNotEmpty(), lastVisitedOn = sources.filter { it.exactDays }
+                .mapNotNull { it.span?.end }.maxOrNull()?.toString())
+        }
         val categoryProgress = defaultByCode.map { category ->
             val members = countries.filter { category.code in it.categoryCodes }
             CountryCategoryProgress(
