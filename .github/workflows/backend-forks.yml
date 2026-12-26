@@ -62,3 +62,10 @@ jobs:
           assert not expected, expected
           PY
           done
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: backend-fork-failures-${{ matrix.batch }}
+          path: backend/build/test-results/*/TEST-*.xml
+          retention-days: 3
+          overwrite: true

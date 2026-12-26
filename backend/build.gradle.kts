@@ -119,6 +119,32 @@ tasks.named<Test>("test") {
     }
 }
 
+if (backendCiShard == "remaining" || (backendCiShard == null && !targetedRun)) {
+    // Spring Boot's logging system is JVM-global. After other Spring contexts have
+    // initialized text logging, the prod probe can observe the wrong formatter.
+    // Run that class exactly once in a fresh test worker, including unsharded backend checks.
+    val productionLoggingClass = "io.tripventory.backend.observability.ProductionLoggingCorrelationIntegrationTest"
+    val productionLoggingTest = tasks.register<Test>("productionLoggingTest") {
+        description = "Verify real production ECS logging in an isolated test JVM."
+        group = "verification"
+        dependsOn(tasks.named("testClasses"))
+        testClassesDirs = sourceSets["test"].output.classesDirs
+        classpath = sourceSets["test"].runtimeClasspath
+        javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        })
+        filter {
+            includeTestsMatching(productionLoggingClass)
+            isFailOnNoMatchingTests = true
+        }
+    }
+    tasks.named<Test>("test") {
+        // Finalizers run even when the main suite has a failing test.
+        finalizedBy(productionLoggingTest)
+        filter { excludeTestsMatching(productionLoggingClass) }
+    }
+}
+
 // Both CI runners keep JUnit sequential inside each worker.
 if (backendCiShard != null) {
     require(backendCiShard == "profiled" || backendCiShard == "remaining") {
@@ -132,31 +158,6 @@ if (backendCiShard != null) {
                 if (backendCiShard == "profiled") includeTestsMatching(pattern)
                 else excludeTestsMatching(pattern)
             }
-        }
-    }
-    if (backendCiShard == "remaining") {
-        // Spring Boot's logging system is JVM-global. After other Spring contexts have
-        // initialized text logging, the prod probe can observe the wrong formatter.
-        // Run that class exactly once in a fresh test worker, still required by this lane.
-        val productionLoggingClass = "io.tripventory.backend.observability.ProductionLoggingCorrelationIntegrationTest"
-        val productionLoggingTest = tasks.register<Test>("productionLoggingTest") {
-            description = "Verify real production ECS logging in an isolated test JVM."
-            group = "verification"
-            dependsOn(tasks.named("testClasses"))
-            testClassesDirs = sourceSets["test"].output.classesDirs
-            classpath = sourceSets["test"].runtimeClasspath
-            javaLauncher.set(javaToolchains.launcherFor {
-                languageVersion.set(JavaLanguageVersion.of(21))
-            })
-            filter {
-                includeTestsMatching(productionLoggingClass)
-                isFailOnNoMatchingTests = true
-            }
-        }
-        tasks.named<Test>("test") {
-            // Finalizers run even when the remaining suite has a failing test.
-            finalizedBy(productionLoggingTest)
-            filter { excludeTestsMatching(productionLoggingClass) }
         }
     }
     if (backendCiShard == "profiled") {
