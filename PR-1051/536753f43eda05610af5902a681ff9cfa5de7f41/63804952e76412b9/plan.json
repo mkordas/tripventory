@@ -1,0 +1,34 @@
+{
+  "pr": 1051,
+  "head": "536753f43eda05610af5902a681ff9cfa5de7f41",
+  "revision": "536753f43eda05610af5902a681ff9cfa5de7f41",
+  "spec": "overview-country-card, country-card-summary-phone, overview-flag-shelf, quick-capture-wide, quick-capture-phone, overview-atlas-after-zoom-wide, overview-atlas-after-zoom-phone",
+  "views": [
+    "country-card-definition-phone",
+    "atlas-country-summary-wide",
+    "country-card-definition-wide",
+    "country-card-profile-facts-wide",
+    "country-card-summary-phone",
+    "overview-flag-shelf-filter-wide",
+    "overview-flag-shelf-filter-phone",
+    "quick-capture-wide",
+    "quick-capture-phone",
+    "overview-atlas-after-zoom-wide",
+    "overview-atlas-after-zoom-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-card-summary-phone": "mobile",
+    "overview-atlas-after-zoom-wide": "desktop",
+    "overview-atlas-after-zoom-phone": "mobile",
+    "country-card-definition-phone": "mobile",
+    "atlas-country-summary-wide": "desktop",
+    "country-card-definition-wide": "desktop",
+    "country-card-profile-facts-wide": "desktop",
+    "overview-flag-shelf-filter-wide": "desktop",
+    "overview-flag-shelf-filter-phone": "mobile",
+    "quick-capture-wide": "desktop",
+    "quick-capture-phone": "mobile"
+  },
+  "key": "63804952e76412b9"
+}
