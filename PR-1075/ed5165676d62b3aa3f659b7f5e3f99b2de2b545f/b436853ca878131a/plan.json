@@ -1,0 +1,47 @@
+{
+  "pr": 1075,
+  "head": "ed5165676d62b3aa3f659b7f5e3f99b2de2b545f",
+  "revision": "ed5165676d62b3aa3f659b7f5e3f99b2de2b545f",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
+    "trips-wide",
+    "trips-phone",
+    "road-trip-equivalent-wide",
+    "road-trip-equivalent-phone",
+    "trips-dates-wide",
+    "trips-dates-phone",
+    "trips-search-wide",
+    "trips-search-phone",
+    "trips-route-wide",
+    "trips-route-phone"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineCopyNotice.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineSync.kt"
+  ],
+  "viewports": {
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "trips-wide": "desktop",
+    "trips-phone": "mobile",
+    "road-trip-equivalent-wide": "desktop",
+    "road-trip-equivalent-phone": "mobile",
+    "trips-dates-wide": "desktop",
+    "trips-dates-phone": "mobile",
+    "trips-search-wide": "desktop",
+    "trips-search-phone": "mobile",
+    "trips-route-wide": "desktop",
+    "trips-route-phone": "mobile"
+  },
+  "key": "b436853ca878131a"
+}
