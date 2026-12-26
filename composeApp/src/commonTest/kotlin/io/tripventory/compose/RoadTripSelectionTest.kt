@@ -36,7 +36,7 @@ class RoadTripSelectionTest {
     @Test
     fun wrapUsesWholeEntriesInEitherDirection() {
         val trip = LogbookEntryDto("1", "TRIP", "2024-01-03", "2024-01-06", "Trip")
-        val earlier = trip.copy(activityId = "2", occurredOn = "2024-01-01", endsOn = null)
+        val earlier = trip.copy(activityId = "2", occurredOn = "2024-01-01", endsOn = "2024-01-01")
         val start = checkNotNull(trip.wrapSpan())
         val end = checkNotNull(earlier.wrapSpan())
         val range = checkNotNull(WrapSelection(start).select(end)).range
@@ -45,5 +45,11 @@ class RoadTripSelectionTest {
         assertNull(WrapSelection(start).select(start))
         assertNull(trip.copy(datePrecision = "YEAR").wrapSpan())
         assertNull(trip.copy(occurredOn = null).wrapSpan())
+        assertNull(trip.copy(endsOn = null).wrapSpan())
+        assertNull(trip.copy(kind = "VISIT", datePrecision = "DATE_RANGE", endsOn = null).wrapSpan())
+        assertNull(trip.copy(kind = "FLIGHT", endsOn = null).wrapSpan())
+        val crossing = trip.copy(kind = "FLIGHT", occurredOn = "2024-01-02", endsOn = "2024-01-01")
+        assertEquals(end.start, crossing.wrapSpan()?.start)
+        assertEquals("2024-01-02", crossing.wrapSpan()?.end.toString())
     }
 }

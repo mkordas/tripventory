@@ -32,9 +32,9 @@ internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> 
 }
 
 /** Departure and arrival local days, in whichever order they fall (a westbound date-line crossing lands on an earlier date). */
-internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
+internal fun flightSpan(departure: String?, arrival: String?): WrappedSpan? {
     val dep = WrappedSpan.of(departure) ?: return null
-    val arr = WrappedSpan.of(arrival) ?: return dep
+    val arr = WrappedSpan.of(arrival) ?: return null
     return WrappedSpan(minOf(dep.start, arr.start), maxOf(dep.end, arr.end))
 }
 

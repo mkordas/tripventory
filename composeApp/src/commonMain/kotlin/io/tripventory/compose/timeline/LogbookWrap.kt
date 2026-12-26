@@ -1,13 +1,18 @@
 package io.tripventory.compose.timeline
 
+import io.tripventory.compose.wrapped.flightSpan
 import io.tripventory.shared.api.LogbookEntryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.domain.wrapped.WrappedSpan
 
 /** The studio includes whole activities in a continuous interval, never an arbitrary subset. */
 internal fun LogbookEntryDto.wrapSpan(): WrappedSpan? {
-    if (datePrecision in listOf("MONTH", "YEAR", "UNKNOWN")) return null
-    return WrappedSpan.of(occurredOn, endsOn ?: occurredOn)
+    if (datePrecision in listOf("MONTH", "YEAR", "UNKNOWN", "APPROXIMATE", "OPEN_ENDED")) return null
+    return when {
+        kind == "FLIGHT" -> flightSpan(occurredOn, endsOn)
+        kind == "TRIP" || datePrecision == "DATE_RANGE" -> WrappedSpan.of(occurredOn, endsOn)
+        else -> WrappedSpan.of(occurredOn, endsOn ?: occurredOn)
+    }
 }
 
 /** Only offer rows whose entire recorded interval is available to the studio. */

@@ -37,7 +37,7 @@ private fun monthOf(date: String?): Int? = date?.takeIf { it.length >= 7 }?.subs
 /** The whole interval a visit occupies: a month-precision visit spans its month, a year-precision one its year; unknown dates give null. */
 internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): WrappedSpan? = when (precision) {
     "EXACT_DAY" -> WrappedSpan.of(startsOn)
-    "DATE_RANGE" -> WrappedSpan.of(startsOn, endsOn ?: startsOn)
+    "DATE_RANGE" -> WrappedSpan.of(startsOn, endsOn)
     "MONTH" -> yearOf(startsOn)?.let { y -> monthOf(startsOn)?.let { m -> WrappedSpan.month(y, m) } }
     "YEAR" -> yearOf(startsOn)?.let(WrappedSpan::year)
     else -> null

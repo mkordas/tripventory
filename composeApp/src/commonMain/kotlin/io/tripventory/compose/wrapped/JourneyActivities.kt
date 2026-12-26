@@ -12,9 +12,12 @@ internal fun RoadTripDto.inWrapped() = status == "COMPLETED"
 internal fun VisitTimelineEntryDto.inWrapped() =
     eventType == "VISIT" && entityType == "ATTRACTION" && source != "DERIVED_PROPAGATION"
 
-internal fun FlightActivityDto.journeySpan() =
-    flightSpan(flight.scheduledDeparture.localDateTime, flight.scheduledArrival.localDateTime)
-internal fun RoadTripDto.journeySpan() = WrappedSpan.of(startsOn, endsOn ?: startsOn)
+// Match the footprint's local dates independently for each endpoint, including partial corrections.
+internal fun FlightActivityDto.journeySpan() = flightSpan(
+    (actualDeparture ?: flight.scheduledDeparture).localDateTime,
+    (actualArrival ?: flight.scheduledArrival).localDateTime,
+)
+internal fun RoadTripDto.journeySpan() = WrappedSpan.of(startsOn, endsOn)
 internal fun VisitTimelineEntryDto.journeySpan() = visitSpan(precision, startsOn, endsOn)
 
 /** Use the studio's cached sources. A logbook date alone is not evidence that a slide can be built. */
