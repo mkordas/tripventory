@@ -4,10 +4,11 @@ const root = new URL('./', self.location);
 const prefix = 'tripventory-static:' + root.pathname + ':';
 const bucket = prefix + version;
 const files = new Set(assets.map(path => new URL(path, root).href));
+const warm = new Set(precache.map(path => new URL(path, root).href));
 
 self.addEventListener('install', event => event.waitUntil((async () => {
     const cache = await caches.open(bucket);
-    const queue = [...files];
+    const queue = [...warm];
     // Limit parallel requests on mobile and local development servers.
     await Promise.all(Array.from({length: 4}, async () => {
         while (queue.length) {
@@ -41,6 +42,14 @@ self.addEventListener('fetch', event => {
     }
     const url = target.href;
     if (!files.has(url)) return;
-    event.respondWith(caches.open(bucket).then(async cache =>
-        (await cache.match(url, {ignoreVary: true})) || fetch(request)));
+    event.respondWith(caches.open(bucket).then(async cache => {
+        const cached = await cache.match(url, {ignoreVary: true});
+        if (cached) return cached;
+        const response = await fetch(request);
+        if (response.ok && response.type === 'basic' &&
+            (url.endsWith('/index.html') || !response.headers.get('content-type')?.includes('text/html'))) {
+            await cache.put(url, response.clone()).catch(() => {});
+        }
+        return response;
+    }));
 });
