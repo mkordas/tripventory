@@ -1289,6 +1289,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
                 second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        // Airline artwork loads asynchronously in produceState after carrier names resolve;
+        // wait for all 3 wide-row logo badges before capturing desktop evidence.
+        val logos = page.locator("[id^='history-airline-'][id$='-logo']")
+        page.waitForCondition({
+            logos.count() == 3 && (0 until 3).all { i ->
+                runCatching {
+                    logos.nth(i).boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0))
+                }.getOrNull()?.let { it.width >= 24.0 && it.height >= 24.0 } == true
+            }
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
         assertFlightToolbarAligned()
         captureEvidence("flight-list-wide")
 
