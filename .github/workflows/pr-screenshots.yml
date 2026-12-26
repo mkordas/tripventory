@@ -152,14 +152,40 @@ jobs:
       digest: "${{ needs.request.outputs.digest }}"
       mode: head
       capture: ${{ needs.request.outputs.capture == 'true' }}
+      # Only the initial HEAD job with no reserved merge can discover a late bundle.
+      allow_late: ${{ needs.request.outputs.merge_revision == '' }}
+
+  render-head-fallback:
+    needs: [request, render-head]
+    if: >-
+      always() && !cancelled() && needs.request.result == 'success' &&
+      needs.render-head.outputs.late_selected == 'true' &&
+      needs.render-head.outputs.obsolete != 'true' &&
+      (needs.render-head.result != 'success' || needs.render-head.outputs.rendered != 'true')
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+    uses: ./.github/workflows/render-pr-screenshots.yml
+    with:
+      pr: "${{ format('{0}', inputs.pr || github.event.pull_request.number || github.event.issue.number) }}"
+      trusted_sha: "${{ github.workflow_sha }}"
+      head: "${{ needs.request.outputs.head }}"
+      revision: "${{ needs.request.outputs.head }}"
+      digest: "${{ needs.request.outputs.digest }}"
+      mode: head
+      capture: true
+      allow_late: false
 
   publish:
-    needs: [request, render-merge, render-head]
+    needs: [request, render-merge, render-head, render-head-fallback]
     if: >-
       always() && !cancelled() && needs.request.result == 'success' && needs.request.outputs.refresh == 'true' &&
       (needs.request.outputs.capture != 'true' ||
        (needs.render-merge.result == 'success' && needs.render-merge.outputs.rendered == 'true') ||
-       (needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'))
+       (needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true') ||
+       (needs.render-head-fallback.result == 'success' && needs.render-head-fallback.outputs.rendered == 'true'))
     concurrency:
       group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
       queue: max
@@ -176,28 +202,35 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
-          name: ${{ needs.request.outputs.capture != 'true' && 'pr-head-plan' || (needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'pr-ui-evidence-merge' || 'pr-ui-evidence-head') }}
+          name: ${{ needs.request.outputs.capture != 'true' && 'pr-head-plan' || (needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'pr-ui-evidence-merge' || (needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true' && 'pr-ui-evidence-late-merge' || 'pr-ui-evidence-head')) }}
           path: evidence-in
+      - uses: actions/download-artifact@v5
+        if: needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true'
+        with:
+          name: pr-head-plan
+          path: original-plan
       - name: Publish current validated hybrid evidence
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
           HEAD_SHA: ${{ needs.request.outputs.head }}
-          PLAN_DIGEST: ${{ needs.request.outputs.digest }}
+          PLAN_DIGEST: ${{ needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true' && needs.render-head.outputs.late_digest || needs.request.outputs.digest }}
+          ORIGINAL_PLAN_DIR: ${{ needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true' && 'original-plan' || '' }}
+          ORIGINAL_PLAN_DIGEST: ${{ needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true' && needs.request.outputs.digest || '' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SCREENSHOT_RENDER_SUCCEEDED: "true"
-          SOURCE_MODE: ${{ needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' && 'merge' || 'head' }}
+          SOURCE_MODE: ${{ (needs.render-merge.outputs.rendered == 'true' && needs.render-merge.result == 'success' || needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true' && needs.render-head.outputs.late_selected == 'true') && 'merge' || 'head' }}
         run: bash scripts/publish-evidence.sh evidence-in "$PR" "$HEAD_SHA" "$PLAN_DIGEST" "$SOURCE_MODE"
 
   report-failure:
     # Only terminal failure, never an intermediate merge failure followed by
     # a successful HEAD capture. The trusted script ignores stale reservations.
-    needs: [request, render-merge, render-head, publish]
+    needs: [request, render-merge, render-head, render-head-fallback, publish]
     if: >-
       always() && !cancelled() && needs.request.result == 'success' &&
       needs.request.outputs.refresh == 'true' && needs.publish.result != 'success' &&
-      needs.render-merge.outputs.obsolete != 'true' && needs.render-head.outputs.obsolete != 'true'
+      needs.render-merge.outputs.obsolete != 'true' && needs.render-head.outputs.obsolete != 'true' && needs.render-head-fallback.outputs.obsolete != 'true'
     concurrency:
       group: pr-screenshot-write-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
       queue: max
@@ -225,4 +258,5 @@ jobs:
           PLAN_DIGEST: ${{ needs.request.outputs.digest }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SCREENSHOT_RENDER_SUCCEEDED: "false"
+          SCREENSHOT_TERMINAL_FAILURE: "true"
         run: bash scripts/publish-evidence.sh evidence-plan "$PR" "$HEAD_SHA" "$PLAN_DIGEST" head
