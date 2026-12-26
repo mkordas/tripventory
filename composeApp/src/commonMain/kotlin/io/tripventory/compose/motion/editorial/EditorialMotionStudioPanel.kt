@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.platform.LocalFocusManager
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
@@ -769,6 +773,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
             UiLanguages.supported.forEach { target ->
                 FilterChip(
                     selected = target == language,
+                    trailingIcon = if (target == language) { { StorySelectionMark() } } else null,
                     enabled = enabled,
                     onClick = {
                         focus.clearFocus(force = true)
@@ -788,6 +793,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
         beats.forEachIndexed { position, item ->
             FilterChip(
                 selected = position == index,
+                trailingIcon = if (position == index) { { StorySelectionMark() } } else null,
                 enabled = enabled,
                 onClick = { selected = item.factId },
                 label = { Text("${position + 1}   ${byId[item.factId]?.label ?: item.factId}  ·  ${item.seconds} s") },
@@ -819,6 +825,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
         for (seconds in 4..8) {
             FilterChip(
                 selected = beat.seconds == seconds,
+                trailingIcon = if (beat.seconds == seconds) { { StorySelectionMark() } } else null,
                 enabled = enabled,
                 onClick = { controller.editBeats(beats.map { if (it == beat) it.copy(seconds = seconds) else it }) },
                 label = { Text("$seconds s") },
@@ -842,4 +849,9 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
             }
         }
     }
+}
+
+@Composable
+private fun StorySelectionMark() {
+    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(15.dp))
 }
