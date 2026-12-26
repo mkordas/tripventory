@@ -1,7 +1,7 @@
 {
   "pr": 1070,
-  "head": "1022e51a723fc09bff83f247d5895cda6305b083",
-  "revision": "1022e51a723fc09bff83f247d5895cda6305b083",
+  "head": "2f7de5d4842dfad4bcbbe37ba61d1e251e7f3c86",
+  "revision": "2f7de5d4842dfad4bcbbe37ba61d1e251e7f3c86",
   "spec": "flight-import-hub, flight-import-pager, flight-recovery",
   "views": [
     "flight-import-hub-wide",
@@ -36,5 +36,5 @@
     "flight-ics-retry-phone": "mobile",
     "flight-stay-retry-phone": "mobile"
   },
-  "key": "8513b0cdd96f15e5"
+  "key": "06f2dc4f24d7c6a2"
 }
