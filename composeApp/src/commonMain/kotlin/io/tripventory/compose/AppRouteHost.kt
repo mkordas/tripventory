@@ -2,7 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
-import io.tripventory.compose.explore.toAppRoute
+import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -206,16 +206,11 @@ internal fun AppRouteHost(
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
-    val openEvidenceTarget: (io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit = { target, context ->
-        val destination = target.toAppRoute()
-        if (destination != null) {
-            evidenceReturnMemory.recordNavigation(destination, context)
-            navigate(destination)
-        }
-    }
+    val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
