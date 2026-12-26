@@ -97,14 +97,20 @@ internal class EarthTileLoader<T : Any>(
         loads.retain(visible.keys)
         failedHere.retainAll(visible.keys)
         for ((key, job) in visible) {
-            if (cache[key] != null || session.blocked(key.sourceId, now())) continue
-            if (!retry && (key in failedHere || session.cooling(key, now()))) {
+            if (cache[key] != null) continue
+            val time = now()
+            if (session.blocked(key.sourceId, time) || (!retry && (key in failedHere || session.cooling(key, time)))) {
                 failedHere.add(key)
                 continue
             }
             loads.start(key) {
                 budget.fetching {
-                    if (!job.valid() || session.blocked(key.sourceId, now())) return@fetching
+                    if (!job.valid()) return@fetching
+                    // A different request can exhaust the source while this one waits for a permit.
+                    if (session.blocked(key.sourceId, now())) {
+                        failedHere.add(key)
+                        return@fetching
+                    }
                     val response = job.fetch()
                     currentCoroutineContext().ensureActive()
                     if (!job.valid() || session.denied(key.sourceId)) return@fetching

@@ -180,6 +180,27 @@ class EarthLoaderTest {
     }
 
     @Test
+    fun reentryDuringRateLimitDoesNotRetryWhenStationaryAfterDeadline() = runTest {
+        val loader = loader()
+        var calls = 0
+        val jobs = listOf(job(1) { calls++; EarthResponse(429, retryAfter = "30") })
+        loader.request(jobs, true)
+        advanceUntilIdle()
+        loader.request(emptyList(), true)
+        now = 5_000
+        loader.request(jobs, true)
+        advanceUntilIdle()
+        now = 30_000
+        loader.request(jobs, true)
+        advanceUntilIdle()
+        assertEquals(1, calls)
+        loader.request(jobs, true, retry = true)
+        advanceUntilIdle()
+        assertEquals(2, calls)
+        loader.close()
+    }
+
+    @Test
     fun globeReservationAndExploreShareEarthEvictionBeforeDecode() = runTest {
         assertEquals(64L * 1024 * 1024, mapImageLimitBytes)
         val globe = assertNotNull(budget.reserve(10 * EARTH_TILE_BYTES))
