@@ -992,8 +992,9 @@ private fun PhoneExploreSheetLayout(
                 uiState.unescoBarVisible || filterBarVisible -> 152.dp
                 // Keep the first pair of actions visible below the enlarged counter and title.
                 showList && LocalDensity.current.fontScale >= 1.5f -> 336.dp
-                // Reserve ten rows of results below the map, including the app tabs and navigation.
-                phoneRows && showList -> (windowHeightDp - 686f).coerceIn(152f, 308f).dp
+                // Reserve ten complete rows below the map, including the actual app tabs and navigation.
+                // Keep the existing row/action targets; reclaim 20 dp only from the ordinary compact map.
+                phoneRows && showList -> (windowHeightDp - 706f).coerceIn(132f, 308f).dp
                 !showList -> 466.dp
                 else -> 248.dp
             }

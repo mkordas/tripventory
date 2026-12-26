@@ -937,9 +937,35 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `tapping a drawn Explore cluster drills down without losing the map artwork on a phone`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         val map = page.locator("#explore-sight-map")
+        map.waitFor()
+        val viewport = requireNotNull(page.viewportSize())
+        assertEquals(390, viewport.width)
+        assertEquals(844, viewport.height)
+        val nav = page.locator("#main-bottom-navigation")
+        val list = page.locator("#explore-place-list")
+        val rows = list.locator("[id^='explore-result-']")
+        assertThat(nav).isVisible()
+        rows.first().waitFor()
+        fun assertTenCompactRows() {
+            // The accessibility DOM can lag the Compose layout. Wait for actual full
+            // row geometry, not just mounted/visible nodes; do not scroll to pass.
+            page.waitForCondition {
+                val n = nav.boundingBox() ?: return@waitForCondition false
+                val pane = list.boundingBox() ?: return@waitForCondition false
+                if (rows.count() < 10) return@waitForCondition false
+                (0 until 10).all { index ->
+                    rows.nth(index).boundingBox()?.let { b ->
+                        b.height >= 39.5 && b.width >= viewport.width * .8 &&
+                            b.y >= pane.y - .5 && b.y + b.height <= minOf(n.y, pane.y + pane.height) + .5
+                    } == true
+                }
+            }
+        }
+        assertTenCompactRows()
         prepareSignatureEvidence(map)
         assertThat(page.locator("#explore-pins-visited")).isVisible()
         page.locator("#explore-pins-all").clickComposeInMainList()
+        assertTenCompactRows()
         val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
         fun targetCluster(wantedId: String? = null): Locator? {
             val viewport = requireNotNull(page.viewportSize())
