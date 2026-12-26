@@ -92,12 +92,12 @@ data class FlightPotentialTrophyTier(
 )
 
 /**
- * Read-only evaluation of one saved planned flight (TV-337). The selected plan is replaced in memory by an
+ * Read-only evaluation of saved planned flights (TV-337/369). Each selected plan becomes an
  * ephemeral flown segment; every unselected plan remains context-only and nothing is staged or persisted.
  */
 @Service
 class FlightPotentialService(
-    private val flights: FlightActivityRepository,
+    private val flights: FlightPotentialPlanReader,
     private val footprintRepository: UserFootprintRepository,
     private val collectionProgress: CollectionProgressReader,
     private val achievementManifest: AchievementManifest,
@@ -106,49 +106,58 @@ class FlightPotentialService(
     private val airportSnapshot: AirportSnapshotService,
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun evaluate(userId: UUID, flightId: UUID): FlightPotential {
-        val flight = flights.findByIdForUser(userId, flightId) ?: throw NotFoundException("Flight was not found")
-        if (flight.status != FlightStatus.PLANNED) throw ConflictException("Only planned flights can be evaluated")
+    fun evaluate(userId: UUID, flightId: UUID): FlightPotential = evaluateSelection(userId, listOf(flightId))
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun evaluateSelection(
+        userId: UUID,
+        flightIds: List<UUID>,
+        expectedVersions: Map<UUID, Long>? = null,
+    ): FlightPotential {
+        require(flightIds.size in 1..MAX_SELECTED_PLANS) { "Select one to eight flights" }
+        val ids = flightIds.toSet()
+        require(expectedVersions == null || expectedVersions.keys == ids) { "Expected a version for each flight" }
+        val plans = flights.loadPlans(userId, ids).associateBy { it.id }
+        if (plans.keys != ids) throw NotFoundException("Flight was not found")
+        if (plans.values.any { it.status != FlightStatus.PLANNED ||
+                (expectedVersions != null && expectedVersions[it.id] != it.version) }) {
+            throw ConflictException("The selected plans are no longer current")
+        }
         val facts = footprintRepository.loadFacts(userId)
-        val selected = facts.flights.singleOrNull { it.id == flightId.toString() }
-            ?: error("Saved planned flight is missing from footprint facts")
+        val byId = facts.flights.associateBy { it.id }
+        val selected = ids.map { id ->
+            byId[id.toString()]?.takeIf { it.contextOnly && !it.cancelled }
+                ?: throw ConflictException("The selected plans are no longer current")
+        }
+        validatePotentialSelection(userId, selected)
         val actualAircraft = flightAchievementFacts.completedFlights(userId)
             .mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
-        val selectedAircraft = flight.candidate.aircraftTypeCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
-
-        return evaluateScenario(
-            userId = userId,
-            facts = facts,
-            selected = selected,
-            actualAircraftTypeIds = actualAircraft,
-            selectedAircraftTypeId = selectedAircraft,
-            flightId = flightId,
-            version = flight.rowVersion,
-        )
+        return evaluateScenario(userId, facts, selected, actualAircraft, ids.map(plans::getValue))
     }
 
     internal fun evaluateScenario(
         userId: UUID,
         facts: UserFootprintFacts,
-        selected: FlightSegmentFact,
+        selected: List<FlightSegmentFact>,
         actualAircraftTypeIds: Set<String>,
-        selectedAircraftTypeId: String?,
-        flightId: UUID,
-        version: Long,
+        plans: List<PotentialPlan>,
     ): FlightPotential {
+        val selectedIds = selected.mapTo(linkedSetOf()) { it.id }
+        val aircraft = plans.map { it.aircraftType?.trim()?.uppercase()?.ifEmpty { null } }
+        val assumedIds = selected.filter { it.landingOverride == null && !isLandingKnown(it, facts.flights) }
+            .mapTo(mutableSetOf()) { it.id }
         val scenarioChoices = when {
-            selected.landingOverride != null -> listOf(FlightPotentialAssumption.RECORDED_OVERRIDE to null as LandingOverride?)
-            isLandingKnown(selected, facts.flights) -> listOf(FlightPotentialAssumption.CALCULATED to null)
-            else -> listOf(
+            assumedIds.isNotEmpty() -> listOf(
                 FlightPotentialAssumption.TRANSIT_ASSUMED to LandingOverride.TRANSIT,
                 FlightPotentialAssumption.STAY_ASSUMED to LandingOverride.COUNT,
             )
+            selected.any { it.landingOverride != null } -> listOf(FlightPotentialAssumption.RECORDED_OVERRIDE to null)
+            else -> listOf(FlightPotentialAssumption.CALCULATED to null)
         }
 
         val touchedEntityIds = buildSet {
             collectTouched(facts, this)
-            collectTouched(scenarioFacts(facts, setOf(selected.id)), this)
+            collectTouched(scenarioFacts(facts, selectedIds), this)
         }
         val nodes = if (touchedEntityIds.isEmpty()) emptyMap() else footprintRepository.loadNodes(userId, touchedEntityIds)
         val beforeFootprint = FootprintPolicy.evaluate(
@@ -157,7 +166,7 @@ class FlightPotentialService(
         )
 
         val evaluated = scenarioChoices.map { (assumption, forcedOverride) ->
-            val afterFacts = scenarioFacts(facts, setOf(selected.id), forcedOverride)
+            val afterFacts = scenarioFacts(facts, selectedIds, assumedIds, forcedOverride)
             val afterFootprint = FootprintPolicy.evaluate(
                 afterFacts.flights, afterFacts.stops, afterFacts.visits, nodes,
                 afterFacts.transitThresholdMinutes, afterFacts.achievements,
@@ -169,7 +178,7 @@ class FlightPotentialService(
                 beforeFootprint,
                 afterFootprint,
                 actualAircraftTypeIds,
-                if (selectedAircraftTypeId != null) actualAircraftTypeIds + selectedAircraftTypeId else actualAircraftTypeIds,
+                actualAircraftTypeIds + aircraft.filterNotNull(),
             )
             val truncated = countries.size > MAX_CHANGES || airports.size > MAX_CHANGES ||
                 sets.size > MAX_CHANGES || trophies.size > MAX_CHANGES
@@ -194,15 +203,15 @@ class FlightPotentialService(
             )
         }
         return FlightPotential(
-            flightId = flightId,
-            version = version,
+            flightId = plans.first().id,
+            version = plans.first().version,
             variants = variants,
             briefing = buildBriefing(
-                selected = selected,
+                selected = selected.first(),
                 beforeFootprint = beforeFootprint,
                 afterFootprints = evaluated.map { it.afterFootprint },
                 actualAircraftTypeIds = actualAircraftTypeIds,
-                selectedAircraftTypeId = selectedAircraftTypeId,
+                selectedAircraftTypeId = aircraft.first(),
             ),
         )
     }
@@ -267,9 +276,10 @@ class FlightPotentialService(
         )
     }
 
-    internal fun scenarioFacts(
+    private fun scenarioFacts(
         facts: UserFootprintFacts,
         selectedPlanIds: Set<String>,
+        assumedIds: Set<String> = emptySet(),
         forcedLandingOverride: LandingOverride? = null,
     ): UserFootprintFacts {
         require(selectedPlanIds.size <= MAX_SELECTED_PLANS) { "At most $MAX_SELECTED_PLANS plans can be selected" }
@@ -278,7 +288,7 @@ class FlightPotentialService(
                 if (flight.id !in selectedPlanIds) flight else flight.copy(
                     contextOnly = false,
                     cancelled = false,
-                    landingOverride = forcedLandingOverride ?: flight.landingOverride,
+                    landingOverride = if (flight.id in assumedIds) forcedLandingOverride else flight.landingOverride,
                 )
             }
         )

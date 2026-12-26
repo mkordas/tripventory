@@ -69,6 +69,12 @@ class FlightPotentialControllerTest {
         assertEquals("CALCULATED", response.body!!.variants.single().assumption)
         assertEquals("KNOWN", response.body!!.briefing!!.firstAircraftType.state)
         assertEquals(true, response.body!!.briefing!!.firstAircraftType.value)
+        val ids = listOf(flightId, UUID.randomUUID())
+        val versions = ids.associateWith { 12L }
+        `when`(potentialService.evaluateSelection(userId, ids, versions)).thenReturn(result)
+        val combined = controller.selection(FlightPotentialRequest(ids, versions))
+        assertEquals("no-store", combined.headers.cacheControl)
+        assertEquals(response.body!!.copy(briefing = null), combined.body)
         verifyNoInteractions(airportSnapshot)
     }
 

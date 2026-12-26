@@ -1,0 +1,12 @@
+{
+  "checkpoints": [
+    ["flight-plans-choice-wide", "desktop"],
+    ["flight-plans-choice-phone", "mobile"],
+    ["flight-plans-result-wide", "desktop"],
+    ["flight-plans-result-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPlanPreview.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/FlightPlanPreviewWebE2ETest.kt"
+  ]
+}

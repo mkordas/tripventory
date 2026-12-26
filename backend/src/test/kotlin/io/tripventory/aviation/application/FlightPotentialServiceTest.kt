@@ -15,6 +15,7 @@ import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.geography.application.AirportCatalog
 import io.tripventory.geography.application.AirportSnapshotService
 import io.tripventory.geography.domain.Airport
+import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.geography.domain.AirportCountryFlag
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementFamily
@@ -30,6 +31,8 @@ import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingOverride
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
+import io.tripventory.common.ConflictException
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.any
 import org.mockito.ArgumentMatchers.anySet
@@ -67,7 +70,7 @@ class FlightPotentialServiceTest {
         val facts = facts(listOf(selected, unselected))
         val service = service(facts)
 
-        val result = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertEquals(listOf(FlightPotentialAssumption.CALCULATED), result.variants.map { it.assumption })
         val variant = result.variants.single()
@@ -84,7 +87,7 @@ class FlightPotentialServiceTest {
         val flights = FakeFlightRepository()
         val service = service(facts, footprint = footprint, flights = flights)
 
-        val result = service.evaluateScenario(userId, facts, selected, emptySet(), "A388", UUID.randomUUID(), 7)
+        val result = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan("A388")))
 
         assertEquals(FlightPotentialBriefingState.KNOWN, result.briefing.firstAircraftType.state)
         assertEquals(true, result.briefing.firstAircraftType.value)
@@ -119,7 +122,7 @@ class FlightPotentialServiceTest {
             ),
         )
 
-        val briefing = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7).briefing
+        val briefing = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan())).briefing
 
         assertEquals(FlightPotentialBriefingState.KNOWN, briefing.destinationRarityTier.state)
         assertEquals("EPIC", briefing.destinationRarityTier.value)
@@ -146,7 +149,7 @@ class FlightPotentialServiceTest {
             ),
         )
 
-        val briefing = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7).briefing
+        val briefing = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan())).briefing
 
         assertEquals(FlightPotentialBriefingState.KNOWN, briefing.crossesEquator.state)
         assertEquals(true, briefing.crossesEquator.value)
@@ -160,7 +163,7 @@ class FlightPotentialServiceTest {
         val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = 10 * HOUR)
         val onward = plannedFlight("onward", ror, cdg, departUtcMs = 17 * HOUR, arrivalUtcMs = 18 * HOUR)
         val facts = facts(listOf(selected, onward))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         val variant = result.variants.single()
         assertEquals(FlightPotentialAssumption.CALCULATED, variant.assumption)
@@ -182,7 +185,7 @@ class FlightPotentialServiceTest {
             precision = FlightPrecision.DATE_ONLY,
         )
         val facts = facts(listOf(selected, onward))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertEquals(
             listOf(FlightPotentialAssumption.TRANSIT_ASSUMED, FlightPotentialAssumption.STAY_ASSUMED),
@@ -198,7 +201,7 @@ class FlightPotentialServiceTest {
         val airportVisit = DirectVisitFact("airport-visit", ror)
         val countryVisit = DirectVisitFact("country-visit", france)
         val facts = facts(listOf(selected), visits = listOf(airportVisit, countryVisit))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         val variant = result.variants.single()
         assertTrue(variant.countries.isEmpty())
@@ -213,7 +216,7 @@ class FlightPotentialServiceTest {
         val earlier = flight("earlier", origin, ror, arrivalUtcMs = 9 * HOUR)
         val selected = plannedFlight("plan", ror, tpe, departUtcMs = 10 * HOUR, arrivalUtcMs = 11 * HOUR, cancelled = true)
         val facts = facts(listOf(earlier, selected))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         val variant = result.variants.single()
         assertEquals(
@@ -229,7 +232,7 @@ class FlightPotentialServiceTest {
     fun `recorded override produces one variant and applies its mode`() {
         val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = 10 * HOUR, landingOverride = LandingOverride.TRANSIT)
         val facts = facts(listOf(selected))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertEquals(listOf(FlightPotentialAssumption.RECORDED_OVERRIDE), result.variants.map { it.assumption })
         assertTrue(result.variants.single().countries.isEmpty())
@@ -258,7 +261,7 @@ class FlightPotentialServiceTest {
             override fun resolvedSets() = setOf("TEST_SET")
         }
         val service = service(facts, reader = reader, membership = membership)
-        val result = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         val variant = result.variants.single()
         assertEquals(listOf(FlightPotentialSetProgress(collectionId, "TEST_SET", 1, 0, 1, 2, SetState.AVAILABLE)), variant.setProgress)
@@ -276,7 +279,7 @@ class FlightPotentialServiceTest {
         val footprint = RecordingFootprintRepository(facts, nodes)
         val service = service(facts, footprint = footprint)
 
-        service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertEquals(0, footprint.loadFactsCalls)
         assertEquals(1, footprint.loadNodesCalls)
@@ -292,7 +295,7 @@ class FlightPotentialServiceTest {
         val fullNodes = nodes + (divertedArrival to airport(divertedArrival, divertedCountry)) + (divertedCountry to country(divertedCountry))
         val service = service(facts, nodes = fullNodes)
 
-        val result = service.evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service.evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertTrue(result.variants.single().countries.none { it.countryId == divertedCountry })
     }
@@ -302,17 +305,88 @@ class FlightPotentialServiceTest {
         val selected = plannedFlight("plan", tpe, ror, arrivalUtcMs = null, precision = FlightPrecision.DATE_ONLY)
         val onward = plannedFlight("onward", ror, cdg, arrivalUtcMs = null, precision = FlightPrecision.DATE_ONLY)
         val facts = facts(listOf(selected, onward))
-        val result = service(facts).evaluateScenario(userId, facts, selected, emptySet(), null, UUID.randomUUID(), 7)
+        val result = service(facts).evaluateScenario(userId, facts, listOf(selected), emptySet(), listOf(plan()))
 
         assertEquals(FlightPotentialBriefingState.CONDITIONAL, result.briefing.firstCountry.state)
         assertEquals(true, result.briefing.firstCountry.value)
     }
 
+    @Test
+    fun `one combined scenario counts the connection once and onward transit removes the earlier gain`() {
+        val inbound = plannedFlight("in", tpe, ror, 0, 9 * HOUR)
+        val onward = plannedFlight("out", ror, tpe, 10 * HOUR, 15 * HOUR)
+        val actual = flight("actual", cdg, origin, -10 * HOUR, -9 * HOUR)
+            .copy(landingOverride = LandingOverride.TRANSIT)
+        val before = facts(listOf(actual, inbound))
+        val single = service(before).evaluateScenario(userId, before, listOf(inbound), emptySet(), listOf(plan()))
+        assertEquals(listOf(france), single.variants.single().countries.map { it.countryId })
+
+        val both = facts(listOf(actual, inbound, onward))
+        val result = service(both).evaluateScenario(userId, both, listOf(inbound, onward), emptySet(), listOf(plan(), plan()))
+        val variant = result.variants.single()
+        assertEquals(listOf(taiwan), variant.countries.map { it.countryId })
+        assertEquals(listOf(tpe, ror), variant.airports.map { it.airportId })
+        assertEquals(setOf(AirportState.FLOWN_TRANSIT), variant.airports.single { it.airportId == ror }.afterStates)
+        assertEquals(actual, both.flights.first())
+    }
+
+    @Test
+    fun `mixed assumptions only affect uncertain landings and never replace recorded decisions`() {
+        val recorded = plannedFlight("in", tpe, ror, 0, HOUR, landingOverride = LandingOverride.TRANSIT)
+        val uncertain = plannedFlight("out", ror, tpe, null, null, FlightPrecision.DATE_ONLY)
+        val selected = listOf(recorded, uncertain)
+        val facts = facts(selected)
+        val variants = service(facts).evaluateScenario(userId, facts, selected, emptySet(), listOf(plan(), plan())).variants
+        assertEquals(listOf(emptyList(), listOf(taiwan)), variants.map { variant -> variant.countries.map { it.countryId } })
+    }
+
+    @Test
+    fun `overlaps and shared slots conflict but touching ranges do not`() {
+        val first = plannedFlight("one", tpe, ror, 0, 2 * HOUR)
+        val next = plannedFlight("two", ror, cdg, 2 * HOUR, 3 * HOUR)
+        validatePotentialSelection(userId, listOf(first, next))
+        assertThrows(ConflictException::class.java) {
+            validatePotentialSelection(userId, listOf(first, next.copy(departUtcMs = HOUR)))
+        }
+        assertThrows(ConflictException::class.java) {
+            validatePotentialSelection(userId, listOf(first, next.copy(departUtcMs = 0)))
+        }
+        val untimed = plannedFlight("date", tpe, cdg, null, null, FlightPrecision.DATE_ONLY)
+        assertThrows(ConflictException::class.java) { validatePotentialSelection(userId, listOf(first, untimed)) }
+        validatePotentialSelection(userId, listOf(next, untimed))
+    }
+
+    @Test
+    fun `eight legs need one batch read and one footprint and node load`() {
+        val plans = List(8) { plan() }
+        val facts = facts(plans.mapIndexed { i, plan ->
+            plannedFlight(plan.id.toString(), tpe, ror, 2 * i * HOUR, (2 * i + 1) * HOUR)
+        })
+        val repository = RecordingFootprintRepository(facts, nodes)
+        val ids = plans.map { it.id }
+        var reads = 0
+        val reader = FlightPotentialPlanReader { owner, selected ->
+            reads++
+            assertEquals(userId, owner)
+            assertEquals(ids.toSet(), selected)
+            plans.reversed()
+        }
+        val service = service(facts, footprint = repository, flights = reader)
+        assertThrows(IllegalArgumentException::class.java) { service.evaluateSelection(userId, emptyList()) }
+        assertThrows(IllegalArgumentException::class.java) { service.evaluateSelection(userId, ids + UUID.randomUUID()) }
+        assertEquals(ids.first(), service.evaluateSelection(userId, ids).flightId)
+        assertEquals(1, reads)
+        assertEquals(1, repository.loadFactsCalls)
+        assertEquals(1, repository.loadNodesCalls)
+    }
+
+    private fun plan(aircraft: String? = null) = PotentialPlan(UUID.randomUUID(), FlightStatus.PLANNED, 7, aircraft)
+
     private fun service(
         facts: UserFootprintFacts,
         nodes: Map<String, GeoNode> = this.nodes,
         footprint: UserFootprintRepository = RecordingFootprintRepository(facts, nodes),
-        flights: FlightActivityRepository = FakeFlightRepository(),
+        flights: FlightPotentialPlanReader = FakeFlightRepository(),
         airports: List<Airport> = listOf(
             endpoint(tpe, latitude = 25.0777, longitude = 121.2328, timeZoneId = "Asia/Taipei", countryId = UUID.fromString(taiwan)),
             endpoint(ror, latitude = -17.5538, longitude = -149.607, timeZoneId = "Pacific/Tahiti", countryId = UUID.fromString(france)),
@@ -472,7 +546,8 @@ class FlightPotentialServiceTest {
         override fun describeSources(userId: UUID, factIds: Set<String>) = emptyMap<String, SourceLabel>()
     }
 
-    private class FakeFlightRepository : FlightActivityRepository {
+    private class FakeFlightRepository : FlightActivityRepository, FlightPotentialPlanReader {
+        override fun loadPlans(userId: UUID, ids: Set<UUID>) = emptyList<PotentialPlan>()
         var saveCalls = 0
         override fun lockUserTimeline(userId: UUID) = Unit
         override fun findByProviderCandidate(userId: UUID, providerCode: String, candidateId: String) = null

@@ -100,6 +100,7 @@ internal fun FlightHistoryHeader(
     toolsFocusRequester: FocusRequester,
     firstRecordFocusRequester: FocusRequester?,
     onToolsFocusAttached: (Boolean) -> Unit,
+    onPreview: (() -> Unit)? = null,
 ) {
     val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
     DisposableEffect(toolsFocusRequester) {
@@ -155,6 +156,11 @@ internal fun FlightHistoryHeader(
             FlightHistoryAvailability.READY -> Unit
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (onPreview != null) {
+                TextButton(onClick = onPreview, modifier = Modifier.testTag("flight-plans-open")) {
+                    Text(strings.text("flight.plans.open"))
+                }
+            }
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
             }

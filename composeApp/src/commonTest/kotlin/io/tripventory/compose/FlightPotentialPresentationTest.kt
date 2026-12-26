@@ -21,6 +21,46 @@ import kotlin.test.assertTrue
 
 class FlightPotentialPresentationTest {
     @Test
+    fun `selection excludes actual flights caps at eight and ignores replaced responses`() {
+        val history = List(10) { index ->
+            SavedFlightOption("p$index", "LO300", "WAW → LHR", if (index == 9) "COMPLETED" else "PLANNED",
+                rowVersion = index.toLong(), departureZone = "", arrivalZone = "")
+        }
+        val state = FlightPlanPreview(history)
+        state.submit()
+        assertNull(state.request)
+        state.toggle("p9")
+        assertTrue(state.selected.isEmpty())
+        history.forEach { state.toggle(it.id) }
+        assertEquals(8, state.selected.size)
+        assertFalse("p8" in state.selected)
+        state.submit()
+        val first = requireNotNull(state.request)
+        state.submit()
+        assertTrue(first === state.request)
+        state.toggle("p7")
+        state.toggle("p8")
+        state.submit()
+        val second = requireNotNull(state.request)
+        assertEquals(8L, second.versions["p8"])
+        val response = FlightPotentialDto("p0", 0, emptyList())
+        state.finish(first, response, null)
+        assertNull(state.result)
+        state.finish(second, null, ApiCallException(409, ""))
+        assertEquals("flight.plans.conflict", state.error)
+        state.submit()
+        assertEquals(second.versions, state.request?.versions)
+        state.finish(requireNotNull(state.request), response.copy(version = 1), null)
+        assertEquals("flight.plans.stale", state.error)
+        state.submit()
+        state.finish(requireNotNull(state.request), response, null)
+        assertEquals(response, state.result)
+        state.close()
+        assertNull(state.result)
+        assertTrue(state.selected.isEmpty())
+    }
+
+    @Test
     fun `rows keep the pinned country airport and set order`() {
         val variant = FlightPotentialVariantDto(
             assumption = "CALCULATED",
