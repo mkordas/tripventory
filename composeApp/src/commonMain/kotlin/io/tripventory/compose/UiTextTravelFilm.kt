@@ -25,7 +25,6 @@ object UiTextTravelFilm {
     const val EXPORT_HELP = "travelFilm.export.help"
     const val EXPORT_SAVED = "travelFilm.export.saved"
     const val EXPORT_FAILED = "travelFilm.export.failed"
-    const val EXPORT_UNAVAILABLE = "travelFilm.export.unavailable"
     const val TITLE = "travelFilm.title"
     const val ROUTE_UNKNOWN = "travelFilm.route.unknown"
     const val ROUTE_CLOSED = "travelFilm.route.closed"
@@ -36,5 +35,4 @@ object UiTextTravelFilm {
     const val STAT_PLACES = "travelFilm.stat.places"
     const val STAT_AIR = "travelFilm.stat.air"
     const val STAT_SEA = "travelFilm.stat.sea"
-    const val STAT_PARTIAL = "travelFilm.stat.partial"
 }

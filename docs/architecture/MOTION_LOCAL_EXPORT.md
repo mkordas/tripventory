@@ -25,13 +25,14 @@ Motion Doctor runs static and full layout checks in the actual device renderer o
 
 ## Travel film (personal, owner request of 2026-12-26)
 
-The Travel film in Wrapped Studio shows every completed or diverted flight and every completed ferry of one year on the shared globe. It is the one approved exception to TV-1194's "no individual personal route" for personal Wrapped. The Wrapped snapshot, share links and every other video still contain no routes.
+The Travel film in Wrapped Studio shows every completed or diverted flight and every completed ferry of one year on the shared globe. The product owner accepted it on 2026-12-26 (OD-65) as the one exception to TV-1194's "no individual personal route" for personal Wrapped. The Wrapped snapshot, share links and every other video still contain no routes.
 
 - **Axis:** `TravelFilmTimeline` works in microseconds and is at most 60 s long. When the usual pace does not fit, all legs, gaps and camera flights shrink by the same factor. No leg is merged or left out. In a year of roughly 130 legs or more some place names are skipped, because they would only flash.
 - **Routes:** flights use the estimates of the flight maps ([FLIGHT_ROUTE_ESTIMATES](FLIGHT_ROUTE_ESTIMATES.md)), so they go around closed airspace. Without a valid estimate there is no line, and without the airspace model there is no film. The credited distance stays the great circle, marked `≈`. A ferry line is solid only for a recorded track.
 - **Profiles:** `MotionOutputProfile.travelFilm`, 1080 × 1920 or 2160 × 3840 at 30 or 60 fps. Each variant samples the same continuous axis, so 30 fps is not a decimated 60 fps file. The native 4K/60 script profiles and their hashes are unchanged.
 - **Motion blur:** a 180° shutter, worked out from one sharp globe picture and the camera's movement (`CameraMotionBlur`). It covers the globe and routes; the vehicle and text stay sharp. It exists only in the MP4 and can be switched off.
-- **File flow:** the Studio offers "Save film file" to the owner on a desktop, the same access as other local exports. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no dates, flight numbers, notes or record identifiers. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
+- **Words in the picture:** places, countries, distances and totals only. Missing data, partial totals and the meaning of the lines are explained beside the player, never in the preview picture or the MP4.
+- **File flow:** the Studio offers "Save film file" to every signed-in person on every device (OD-65); other local exports stay with the owner on a desktop. Making the MP4 still needs a computer with this exporter. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no dates, flight numbers, notes or record identifiers. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
 
   ```
   ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"

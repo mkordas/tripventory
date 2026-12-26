@@ -70,7 +70,7 @@ class TravelFilmPanelTest {
     }
 
     private fun panel(width: Int, height: Int, history: TravelFilmHistory? = this.history, year: Int? = 2026, scale: Float = 1f, locale: String = "pl",
-                      save: ((String, ByteArray) -> Boolean)? = null, check: Panel.() -> Unit) {
+                      save: (String, ByteArray) -> Boolean = { _, _ -> true }, check: Panel.() -> Unit) {
         val density = Density(1f, scale)
         val scene = ImageComposeScene(width, height, density) {
             TripventoryTheme {
@@ -112,8 +112,7 @@ class TravelFilmPanelTest {
         for (note in listOf("privacy", "order", "ferry", "routes")) assertNotNull(find("travel-film-note-$note"), note)
         assertNull(find("travel-film-note-pace"))
         assertNotNull(find("travel-film-history-note"))
-        assertNotNull(find("travel-film-no-export"), "The missing export is said out loud.")
-        assertNull(find("travel-film-save-file"))
+        assertNotNull(find("travel-film-save-file"), "Everyone can save the film file, also on a phone.")
         save("phone-about")
     }
 

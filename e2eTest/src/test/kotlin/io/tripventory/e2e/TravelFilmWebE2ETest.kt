@@ -43,6 +43,8 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
         // The Studio opens before the first airport catalogue of a new browser; the routes must follow by themselves.
         assertThat(page.locator("#travel-film-note-incomplete")).hasCount(0, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(60_000.0))
+        // No special access: an ordinary account may save the film file.
+        assertThat(page.locator("#travel-film-save-file")).isVisible()
         tap("travel-film-about")
         assertThat(page.locator("#travel-film-note-routes")).containsText("avoid closed airspace")
         assertEquals(0, page.locator("#travel-film-pause").count(), "The film must not start by itself")

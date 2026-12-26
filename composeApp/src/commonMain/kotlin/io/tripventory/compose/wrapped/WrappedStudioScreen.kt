@@ -378,8 +378,7 @@ internal fun WrappedStudioScreen(
                 if (!isDesktopWidth) Styles()
                 if (travelFilm) TravelFilmPanel(
                     history = travelFilms, year = year, periods = { Periods() },
-                    // The same access as every other local Motion export: the owner, on a desktop.
-                    saveFilmFile = if (editorialAccess && isDesktopWidth) { name, bytes -> saveFile(name, "application/json", bytes, false) } else null,
+                    saveFilmFile = { name, bytes -> saveFile(name, "application/json", bytes, false) },
                 ) else WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,
                     explorerRankEnabled = false,

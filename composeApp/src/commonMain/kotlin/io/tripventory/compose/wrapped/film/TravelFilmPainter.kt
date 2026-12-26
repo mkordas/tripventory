@@ -51,7 +51,6 @@ import io.tripventory.compose.globe.GlobeView
 import io.tripventory.compose.globe.GlobeViewport
 import io.tripventory.compose.globe.globePalette
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
-import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmStats
@@ -191,22 +190,16 @@ internal class TravelFilmPainter(
         }
         val current = timeline.beatAt(micros)
         if (timeline.pace == 1.0 || current?.named != false) for (beat in listOfNotNull(current, timeline.beats.getOrNull((current?.index ?: -1) + 1))) {
-            if (!beat.leg.hasRoute) incomplete(beat.leg, floor, timeline.fade(micros, beat.startMicros, beat.labelEndMicros))
+            if (!beat.leg.hasRoute) unplacedNames(beat.leg, floor, timeline.fade(micros, beat.startMicros, beat.labelEndMicros))
             else beat.originLabelMicros?.let { (from, until) -> placeLabel(view, beat.leg.from, beat.leg, timeline.fade(micros, from, until)) }
         }
         val beat = timeline.labelAt(micros) ?: return
         val alpha = timeline.fade(micros, beat.labelStartMicros, beat.labelEndMicros)
         placeLabel(view, beat.leg.to, timeline.beats.getOrNull(beat.index + 1)?.leg, alpha)
         if (!beat.leg.hasRoute) return
-        val estimate = beat.leg.kind == TravelFilmKind.FERRY && beat.leg.track.size < 2
-        var bottom = floor - 2.dp.toPx()
-        fun above(text: TextLayoutResult) {
-            bottom -= text.size.height
-            drawText(text, topLeft = Offset((size.width - text.size.width) / 2f, bottom), alpha = alpha)
-        }
-        if (estimate) above(fitted(words.text(UiTextTravelFilm.ROUTE_ESTIMATED), listOf(12f, 10.5f), TEXT_WIDTH, weight = FontWeight.Medium))
-        above(beat.leg.distanceKm?.let { distance(it, beat.leg.distanceEstimated) }
-            ?: fitted(words.text(UiTextTravelFilm.DISTANCE_UNKNOWN), listOf(15f, 13f), TEXT_WIDTH))
+        // The picture tells the story only. Gaps in the data and the meaning of the lines are explained beside the player.
+        val km = distance(beat.leg.distanceKm ?: return, beat.leg.distanceEstimated)
+        drawText(km, topLeft = Offset((size.width - km.size.width) / 2f, floor - 2.dp.toPx() - km.size.height), alpha = alpha)
     }
 
     /** One line whenever it stays large enough to read at a glance; long names take two. */
@@ -224,16 +217,16 @@ internal class TravelFilmPainter(
         return measurer.measure(text, style(36f, FontWeight.ExtraBold), maxLines = 1, softWrap = false, density = this)
     }
 
-    private fun DrawScope.incomplete(leg: TravelFilmLeg, floor: Float, alpha: Float) {
+    /** A journey that cannot be drawn on the globe still gets its turn, with the names that are known. */
+    private fun DrawScope.unplacedNames(leg: TravelFilmLeg, floor: Float, alpha: Float) {
         if (alpha <= 0f) return
-        val route = fitted("${leg.from.name ?: "?"} – ${leg.to.name ?: "?"}", listOf(17f, 15f, 13f), TEXT_WIDTH, lines = 2)
-        val note = fitted(words.noRoute(leg).orEmpty(), listOf(12f, 11f), TEXT_WIDTH, lines = 2, weight = FontWeight.Medium)
+        val names = listOfNotNull(leg.from.name, leg.to.name).ifEmpty { return }
+        val route = fitted(names.joinToString(" – "), listOf(17f, 15f, 13f), TEXT_WIDTH, lines = 2)
         val pad = 14.dp.toPx()
-        val box = Size(maxOf(route.size.width, note.size.width) + pad * 2, route.size.height + note.size.height + pad * 1.3f)
+        val box = Size(route.size.width + pad * 2, route.size.height + pad * 1.2f)
         val top = Offset((size.width - box.width) / 2, floor - 6.dp.toPx() - box.height)
         drawRoundRect(palette.space.copy(alpha = 0.72f * alpha), top, box, CornerRadius(14.dp.toPx()))
         drawText(route, topLeft = Offset((size.width - route.size.width) / 2, top.y + pad * 0.6f), alpha = alpha)
-        drawText(note, topLeft = Offset((size.width - note.size.width) / 2, top.y + pad * 0.7f + route.size.height), alpha = alpha)
     }
 
     /** Pinned to its place, on the side that the next journey does not cross, and moving with the globe. Near an edge it slides along the frame instead of leaving it. */
@@ -350,11 +343,6 @@ internal class TravelFilmPainter(
                 centred(fitted(caption, listOf(10.5f, 9.5f, 8.5f), width - 6, lines = 2, weight = FontWeight.Medium, color = MUTED), heights[r] + 15, alpha, x)
             }
         }
-        val notes = listOfNotNull(
-            words.text(UiTextTravelFilm.NOTE_INCOMPLETE, script.film.incompleteLegs).takeIf { script.film.incompleteLegs > 0 },
-            words.text(UiTextTravelFilm.NOTE_FERRY).takeIf { script.film.estimatedCrossings },
-        )
-        if (notes.isNotEmpty()) centred(fitted(notes.joinToString(" "), listOf(9.5f, 8.5f), STATS_WIDTH, lines = 2, weight = FontWeight.Medium, color = MUTED), 485f, appear(240_000))
     }
 
     // endregion
@@ -378,18 +366,17 @@ internal class TravelFilmPainter(
     }
 }
 
-/** True figures only. An unknown total is left out, a partial one says so in its caption. */
+/** An unknown total is left out. The panel beside the player says when a total misses some journeys. */
 private fun travelFilmFigures(stats: TravelFilmStats, words: TravelFilmWords): List<List<Pair<String, String>>> {
     fun count(n: Int) = MotionNumberFormat.format(n.toLong(), words.locale)
-    fun caption(text: String, complete: Boolean) = text.let { if (complete) it else words.text(UiTextTravelFilm.STAT_PARTIAL, it) }
     val counts = listOfNotNull(
         (count(stats.flights) to words.count(UiTextTravelFilm.STAT_FLIGHTS, stats.flights)).takeIf { stats.flights > 0 },
         (count(stats.ferries) to words.count(UiTextTravelFilm.STAT_FERRIES, stats.ferries)).takeIf { stats.ferries > 0 },
-        (count(stats.routePlaces) to caption(words.count(UiTextTravelFilm.STAT_PLACES, stats.routePlaces), stats.routePlacesComplete)).takeIf { stats.routePlaces > 0 },
+        (count(stats.routePlaces) to words.count(UiTextTravelFilm.STAT_PLACES, stats.routePlaces)).takeIf { stats.routePlaces > 0 },
     )
     val distances = listOfNotNull(
-        stats.air?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_AIR), it.complete) },
-        stats.sea?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_SEA), it.complete) },
+        stats.air?.let { travelFilmKm(it.km, it.estimated, words.locale) to words.text(UiTextTravelFilm.STAT_AIR) },
+        stats.sea?.let { travelFilmKm(it.km, it.estimated, words.locale) to words.text(UiTextTravelFilm.STAT_SEA) },
     )
     return if (counts.size + distances.size <= 3) listOf(counts + distances) else listOf(counts, distances)
 }

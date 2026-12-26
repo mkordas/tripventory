@@ -111,12 +111,12 @@ private class FilmGlobe(val rings: List<GlobeRing>, val imagery: GlobeImagery?)
  * the frames that the exporter draws; nothing about the journeys leaves the device.
  *
  * @param periods the Studio's own year chips.
- * @param saveFilmFile writes the file for the local exporter; null where this person or device has no exporter.
+ * @param saveFilmFile writes the file that the exporter on a computer turns into an MP4.
  */
 @Composable
 internal fun TravelFilmPanel(
     history: TravelFilmHistory?, year: Int?, periods: @Composable () -> Unit,
-    saveFilmFile: ((fileName: String, bytes: ByteArray) -> Boolean)?, modifier: Modifier = Modifier,
+    saveFilmFile: (fileName: String, bytes: ByteArray) -> Boolean, modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
     val film = year?.let { history?.films?.get(it) }?.takeIf { it.legs.isNotEmpty() }
@@ -172,7 +172,7 @@ private fun HistoryNotes(history: TravelFilmHistory?) {
 
 @Composable
 private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, periods: @Composable () -> Unit,
-                   saveFilmFile: ((String, ByteArray) -> Boolean)?) {
+                   saveFilmFile: (String, ByteArray) -> Boolean) {
     val strings = LocalUiStrings.current
     val timeline = script.timeline
     val total = timeline.totalFrames
@@ -331,12 +331,8 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
 }
 
 @Composable
-private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: ((String, ByteArray) -> Boolean)?) {
+private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: (String, ByteArray) -> Boolean) {
     val strings = LocalUiStrings.current
-    if (save == null) {
-        StudioNote(strings.text(UiTextTravelFilm.EXPORT_UNAVAILABLE), "travel-film-no-export")
-        return
-    }
     var result by remember { mutableStateOf<String?>(null) }
     var output by remember { mutableStateOf(TravelFilmOutput()) }
     fun choose(next: TravelFilmOutput) { output = next; result = null }
