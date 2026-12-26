@@ -63,41 +63,45 @@ class BoardingPassCaptureTest {
         val old = start().loaded()
         assertTrue(old.barcode(symbol, code.parse(byteArrayOf(1, 1))))
         signedIn = false
-        old.stopped()
-        assertNull(begin())
+        old.stopped(); assertNull(begin())
         signedIn = true
         assertEquals(1, results.size)
         val next = start()
         old.stopped()
-        next.background()
-        assertNull(begin())
+        next.background(); assertNull(begin())
         next.stopped()
         assertEquals(ScanError.CANCELLED, failed())
         start().stopped(ScanError.FILE_UNAVAILABLE)
         assertEquals(ScanError.FILE_UNAVAILABLE, failed())
     }
 
+    private enum class Close { EXPLICIT, INLINE_STOP, FROM_STOP }
     @Test fun reentrantStopCannotPublishPartialReview() = runTest {
         lateinit var scan: BoardingPassCapture.Session
-        for (direct in listOf(false, true)) {
+        val one = code.parse(byteArrayOf(1, 1))
+        for (duplicate in listOf(false, true)) for (mode in Close.entries) {
             var late = true
-            val work = Work { scan.stopped(); late = scan.ocr(pass, symbol, pass, 5, fields); if (direct) error("SYNTH") }
-            scan = start(work).loaded()
-            assertTrue(scan.barcode(symbol, code.parse(byteArrayOf(1, 1))))
-            if (direct) scan.closeReader() else scan.stopped(ScanError.FILE_UNAVAILABLE)
-            assertFalse(late)
-            assertEquals(ScanError.FILE_UNAVAILABLE, failed())
-            assertEquals(listOf("close", "release"), work.events)
+            val work = Work {
+                if (duplicate) {
+                    late = scan.barcode(Region(0.6, 0.1, 0.8, 0.3), one)
+                    if (mode == Close.INLINE_STOP) scan.stopped()
+                } else {
+                    if (mode != Close.EXPLICIT) scan.stopped(); late = scan.ocr(pass, symbol, pass, 5, fields)
+                    if (mode != Close.FROM_STOP) error("SYNTH")
+                }
+            }
+            scan = start(work).loaded().apply { assertTrue(barcode(symbol, one)) }
+            if (mode == Close.FROM_STOP) scan.stopped(if (duplicate) null else ScanError.FILE_UNAVAILABLE) else scan.closeReader()
+            scan.stopped(); assertFalse(late)
+            assertEquals(if (duplicate) ScanError.SELECT_CROP else ScanError.FILE_UNAVAILABLE, failed())
+            assertEquals(if (mode == Close.EXPLICIT) listOf("close", "cancel", "release") else listOf("close", "release"), work.events)
         }
-        assertEquals(2, results.size)
+        assertEquals(6, results.size)
     }
 
     @Test fun budgets() = runTest {
         val mib = 1024 * 1024
-        with(start()) {
-            assertTrue(read(20 * mib - 1) && read(1) && !read(1))
-            stopped()
-        }
+        with(start()) { assertTrue(read(20 * mib - 1) && read(1) && !read(1)); stopped() }
         with(start().loaded()) {
             val release = assertNotNull(reserve(32 * mib))
             val rasterDone = assertNotNull(raster(4000, 2000, 32 * mib))
@@ -105,10 +109,8 @@ class BoardingPassCaptureTest {
             val scratchDone = assertNotNull(reserve(32 * mib - 1))
             val last = assertNotNull(reserve(1))
             assertNull(reserve(1))
-            stopped()
-            assertNull(begin())
-            rasterDone(); scratchDone()
-            assertNull(begin())
+            stopped(); assertNull(begin())
+            rasterDone(); scratchDone(); assertNull(begin())
             last()
         }
         for (edge in listOf(-1, 8193, Int.MAX_VALUE)) with(start()) { assertFalse(image(edge, 1, 1, pass)); stopped() }

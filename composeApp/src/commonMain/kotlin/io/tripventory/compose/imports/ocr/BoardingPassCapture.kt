@@ -21,11 +21,8 @@ internal class Region(val left: Double, val top: Double, val right: Double, val 
         right >= r.right && bottom >= r.bottom
 }
 
-internal interface ScanOperation {
-    fun closeReader()
-    fun cancel()
-    fun release() // only after completion or confirmed stop
-}
+/** Release only after completion or confirmed stop. */
+internal interface ScanOperation { fun closeReader(); fun cancel(); fun release() }
 
 internal fun interface BoardingPassAdapter { fun pickOne(session: BoardingPassCapture.Session) }
 internal val productionBoardingPassAdapter: BoardingPassAdapter? = null
@@ -55,6 +52,7 @@ internal object BoardingPassCapture {
         private var started = TimeSource.Monotonic.markNow()
         private enum class Reader { OPEN, CLOSING, CLOSED }
         private var reader = Reader.OPEN
+        private var closeFailure: ScanError? = null
         private var deferredStop: ((ScanError?) -> Unit)? = null
         private var encoded = 0
         private var source: Region? = null
@@ -93,8 +91,7 @@ internal object BoardingPassCapture {
         private fun invalidate(): ((ScanResult) -> Unit)? {
             val callback = publish.takeIf { current?.invoke() == true }
             publish = null; current = null
-            parsed = null; text = null
-            source = null; symbol = null
+            parsed = null; text = null; source = null; symbol = null
             timer.cancel()
             return callback
         }
@@ -103,14 +100,16 @@ internal object BoardingPassCapture {
             val work = operation ?: return
             if (reader != Reader.OPEN) return
             reader = Reader.CLOSING
-            val failure = if (runCatching { work.closeReader() }.isFailure) ScanError.FILE_UNAVAILABLE else null
+            val failure = if (runCatching { work.closeReader() }.isFailure) ScanError.FILE_UNAVAILABLE else closeFailure
             reader = Reader.CLOSED
             val finish = deferredStop
             deferredStop = null
-            if (finish != null) finish(failure) else if (failure != null) cancelCapture(failure)
+            if (stopping) closeFailure = failure else if (finish != null) finish(failure) else if (failure != null) cancelCapture(failure)
         }
 
         private fun accept(condition: Boolean, error: ScanError = ScanError.LIMIT): Boolean {
+            if (reader == Reader.CLOSING && closeFailure == null)
+                closeFailure = if (condition) ScanError.INVALID else error
             if (operation == null || stopping || reader == Reader.CLOSING || !valid()) return false
             if (!condition) cancelCapture(error)
             return condition
@@ -135,7 +134,6 @@ internal object BoardingPassCapture {
                     bytes in (width * height * 4)..(32 * MIB))) return null
             return reserve(bytes)
         }
-
         // Adapters must reject unsupported formats and attest one isolated pass (or an explicit crop).
         fun image(width: Int, height: Int, frames: Int, isolatedPass: Region?): Boolean {
             if (!accept(source == null && frames == 1 && width in 1..8192 && height in 1..8192 &&
@@ -177,7 +175,7 @@ internal object BoardingPassCapture {
             val result = when {
                 timer.isCancelled -> ScanResult.Failed(ScanError.CANCELLED)
                 started.elapsedNow().inWholeMilliseconds >= 20_000 -> ScanResult.Failed(ScanError.TIMEOUT)
-                error != null -> ScanResult.Failed(error)
+                error != null || closeFailure != null -> ScanResult.Failed(error ?: requireNotNull(closeFailure))
                 !released || live != 0 || encoded == 0 || (parsed == null && text == null) -> ScanResult.Failed(ScanError.INVALID)
                 else -> ScanResult.Review(parsed, text)
             }
