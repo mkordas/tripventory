@@ -1,7 +1,7 @@
 {
   "pr": 1051,
-  "head": "536753f43eda05610af5902a681ff9cfa5de7f41",
-  "revision": "536753f43eda05610af5902a681ff9cfa5de7f41",
+  "head": "0df0d0e9eef0de83e8520a8e5a99f81a7d1a43bf",
+  "revision": "0df0d0e9eef0de83e8520a8e5a99f81a7d1a43bf",
   "spec": "overview-country-card, country-card-summary-phone, overview-flag-shelf, quick-capture-wide, quick-capture-phone, overview-atlas-after-zoom-wide, overview-atlas-after-zoom-phone",
   "views": [
     "country-card-definition-phone",
@@ -30,5 +30,5 @@
     "quick-capture-wide": "desktop",
     "quick-capture-phone": "mobile"
   },
-  "key": "63804952e76412b9"
+  "key": "b62823f6c932f0e6"
 }
