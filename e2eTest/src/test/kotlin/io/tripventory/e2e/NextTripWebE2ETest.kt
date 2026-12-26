@@ -51,7 +51,7 @@ class NextTripWebE2ETest : WebE2ESupport() {
         page.locator("#next-trip-change").clickCompose()
         page.locator("#next-trip-option-$later").clickCompose()
         assertThat(title).containsText("CDG")
-        val selected = title.textContent()
+        val selected = requireNotNull(title.textContent())
         val area = page.locator("#next-trip-area")
         assertThat(area).containsText("arrival airport")
         val row = page.locator("[id^='next-trip-place-']").first()
