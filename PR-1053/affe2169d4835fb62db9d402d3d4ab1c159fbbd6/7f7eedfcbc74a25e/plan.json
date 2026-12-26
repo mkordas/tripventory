@@ -1,7 +1,7 @@
 {
   "pr": 1053,
-  "head": "bba188b894d93d2f7f50efe772c64c4b8c325511",
-  "revision": "bba188b894d93d2f7f50efe772c64c4b8c325511",
+  "head": "affe2169d4835fb62db9d402d3d4ab1c159fbbd6",
+  "revision": "affe2169d4835fb62db9d402d3d4ab1c159fbbd6",
   "spec": "overview-airport-highlights",
   "views": [
     "overview-airport-highlights-wide",
@@ -18,5 +18,5 @@
     "overview-airport-category-phone": "mobile",
     "overview-airport-selected-phone": "mobile"
   },
-  "key": "6a182cb7275c9433"
+  "key": "7f7eedfcbc74a25e"
 }
