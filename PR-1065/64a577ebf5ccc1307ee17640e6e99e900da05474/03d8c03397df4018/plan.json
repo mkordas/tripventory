@@ -1,7 +1,7 @@
 {
   "pr": 1065,
-  "head": "76fc1afc9dc762ad1e67bdd258bb73d6e78cf782",
-  "revision": "76fc1afc9dc762ad1e67bdd258bb73d6e78cf782",
+  "head": "64a577ebf5ccc1307ee17640e6e99e900da05474",
+  "revision": "64a577ebf5ccc1307ee17640e6e99e900da05474",
   "spec": "flights, personal-records, overview",
   "views": [
     "flight-list-wide",
@@ -28,5 +28,17 @@
     "personal-records-history-wide": "desktop",
     "personal-records-history-phone": "mobile"
   },
-  "key": "559f2039170a2c8e"
+  "merge": {
+    "revision": "03d890042956c594c5e628e4b557a21049b418e7",
+    "base": "140f06097eea6193aad6727ae0349bf588f7df77",
+    "run": 51957386502,
+    "attempt": 1,
+    "job": 160643940273,
+    "artifacts": {
+      "web-e2e-revision": 17916711122,
+      "web-e2e-wasm-dist": 17916124513,
+      "web-e2e-backend-jar": 17915824575
+    }
+  },
+  "key": "03d8c03397df4018"
 }
