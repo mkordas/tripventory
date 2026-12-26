@@ -35,8 +35,11 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
+import io.tripventory.shared.api.CollectionReceiptPageDto
 import io.tripventory.shared.api.ConnectOverviewDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.MemberEvidenceBatchResponseDto
+import io.tripventory.shared.api.MemberEvidenceRequestDto
 import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -173,6 +176,17 @@ interface TravelDataApi {
         AirportContactPageDto(emptyList(), page, size, 0, AirportContactUnresolvedDto(0, emptyList()))
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
+    /** Owner-scoped batch evidence explaining visible collected members (TV-334). */
+    suspend fun memberEvidence(
+        geoEntityIds: List<String>,
+        includeOtherSources: Boolean = false,
+    ): MemberEvidenceBatchResponseDto = MemberEvidenceBatchResponseDto()
+    /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
+    suspend fun collectionReceipt(
+        collectionId: String,
+        cursor: String? = null,
+        limit: Int = 20,
+    ): CollectionReceiptPageDto? = null
     /** One page of unmarked places inside a collected country or OD-11 city; read-only (TV-353). */
     suspend fun memoryHunt(entityId: String, cursor: String? = null, limit: Int = 30): MemoryHuntPageDto = MemoryHuntPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
@@ -478,6 +492,36 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/collections/$collectionId/members") {
             auth(token); parameter("filter", filter); parameter("limit", limit); cursor?.let { parameter("cursor", it) }
         }.body()
+    }
+
+    override suspend fun memberEvidence(
+        geoEntityIds: List<String>,
+        includeOtherSources: Boolean,
+    ): MemberEvidenceBatchResponseDto {
+        if (geoEntityIds.isEmpty()) return MemberEvidenceBatchResponseDto()
+        return call { token ->
+            http.post("$baseUrl/api/v1/collections/evidence") {
+                auth(token)
+                contentType(ContentType.Application.Json)
+                setBody(MemberEvidenceRequestDto(geoEntityIds.distinct().take(50), includeOtherSources))
+            }.body()
+        }
+    }
+
+    override suspend fun collectionReceipt(
+        collectionId: String,
+        cursor: String?,
+        limit: Int,
+    ): CollectionReceiptPageDto? = call { token ->
+        try {
+            http.get("$baseUrl/api/v1/collections/$collectionId/receipt") {
+                auth(token)
+                parameter("limit", limit)
+                cursor?.let { parameter("cursor", it) }
+            }.body<CollectionReceiptPageDto>()
+        } catch (error: ClientRequestException) {
+            if (error.response.status == HttpStatusCode.NotFound) null else throw error
+        }
     }
 
     override suspend fun editorialSights(): List<EditorialSightDto> = call { token ->

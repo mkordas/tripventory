@@ -118,6 +118,10 @@ internal fun EntityDetailPage(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
+    focusChecklist: Boolean = false,
+    focusVisitId: String? = null,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     onOpenLiveSharingSettings: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -147,13 +151,32 @@ internal fun EntityDetailPage(
     var sheetOpen by remember(entityId) { mutableStateOf(openCheckIn) }
     val checkInPosition = remember { BringIntoViewRequester() }
     val experiencePosition = remember(entityId) { BringIntoViewRequester() }
+    val checklistPosition = remember(entityId) { BringIntoViewRequester() }
+    val visitsPosition = remember(entityId) { BringIntoViewRequester() }
     LaunchedEffect(openCheckIn) { if (openCheckIn) sheetOpen = true }
     var saving by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     var editing by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
     var deleted by remember(entityId) { mutableStateOf<VisitEpisodeDto?>(null) }
+    var visitFocusHandled by remember(entityId, focusVisitId) { mutableStateOf(false) }
     val today: LocalDate = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    LaunchedEffect(entityId, focusChecklist, entity?.id) {
+        if (focusChecklist && entity?.entityType == "ATTRACTION") {
+            androidx.compose.runtime.withFrameNanos { }
+            checklistPosition.bringIntoView()
+        }
+    }
+    LaunchedEffect(entityId, focusVisitId, entity?.visits) {
+        val targetVisitId = focusVisitId ?: return@LaunchedEffect
+        val loaded = entity ?: return@LaunchedEffect
+        if (!visitFocusHandled) {
+            visitFocusHandled = true
+            editing = loaded.visits.firstOrNull { it.id == targetVisitId }
+            androidx.compose.runtime.withFrameNanos { }
+            visitsPosition.bringIntoView()
+        }
+    }
     LaunchedEffect(exploreStore, entityId) {
         val store = exploreStore ?: return@LaunchedEffect
         store.refreshPersonalPreferences()
@@ -631,7 +654,11 @@ internal fun EntityDetailPage(
                     }
                 }
                 if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap)
+                    EntitySetsSection(
+                        api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap,
+                        evidenceReturnMemory = evidenceReturnMemory,
+                        onOpenEvidenceTarget = onOpenEvidenceTarget,
+                    )
                 }
                 card.publishedScore?.let { published ->
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
@@ -662,15 +689,17 @@ internal fun EntityDetailPage(
                 if (card.entityType == "ATTRACTION") {
                     // Achievements are tracked apart from visits (TV-238); observation territories are the card's own country sides and parents.
                     val territories = (card.countrySides + card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }).distinctBy { it.id }
-                    AttractionAchievementChecklist(
-                        api,
-                        card.id,
-                        territories,
-                        today,
-                        experienceGuide = card.visitGuide(experienceGuide),
-                        onOpenExperienceGuide = { scope.launch { experiencePosition.bringIntoView() } },
-                        onChanged = { reload++; onChanged() },
-                    )
+                    Box(Modifier.fillMaxWidth().bringIntoViewRequester(checklistPosition).testTag("entity-checklist-section")) {
+                        AttractionAchievementChecklist(
+                            api,
+                            card.id,
+                            territories,
+                            today,
+                            experienceGuide = card.visitGuide(experienceGuide),
+                            onOpenExperienceGuide = { scope.launch { experiencePosition.bringIntoView() } },
+                            onChanged = { reload++; onChanged() },
+                        )
+                    }
                 }
                 val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
                     (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
@@ -688,7 +717,7 @@ internal fun EntityDetailPage(
                         ) { Text(strings.text(UiTextEntity.MARK_AGAIN)) }
                     }
                 } else null
-                EntitySection(strings.text(UiTextEntity.YOUR_VISITS), trailing = logAnotherAction) {
+                EntitySection(strings.text(UiTextEntity.YOUR_VISITS), modifier = Modifier.bringIntoViewRequester(visitsPosition), trailing = logAnotherAction) {
                     if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
                     card.visits.forEach { visit ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {

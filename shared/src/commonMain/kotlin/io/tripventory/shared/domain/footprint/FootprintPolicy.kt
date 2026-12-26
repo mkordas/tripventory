@@ -27,10 +27,21 @@ object FootprintPolicy {
         val stay = mutableMapOf<String, Int>()
         val transit = mutableMapOf<String, Int>()
         val ground = mutableMapOf<String, Int>()
+        val airportEvidence = linkedMapOf<String, MutableList<AirportEndpointEvidence>>()
         eligible.forEach { f ->
             takeoffs[f.departureAirportId] = (takeoffs[f.departureAirportId] ?: 0) + 1
-            val map = if (landings.getValue(f.id) == LandingClass.STAY) stay else transit
+            airportEvidence.getOrPut(f.departureAirportId) { mutableListOf() } +=
+                AirportEndpointEvidence(EvidenceSourceKind.FLIGHT, f.id, AirportEvidenceRole.DEPARTURE, f.departLocalDate)
+            val isStay = landings.getValue(f.id) == LandingClass.STAY
+            val map = if (isStay) stay else transit
             map[f.arrivalAirportId] = (map[f.arrivalAirportId] ?: 0) + 1
+            airportEvidence.getOrPut(f.arrivalAirportId) { mutableListOf() } +=
+                AirportEndpointEvidence(
+                    EvidenceSourceKind.FLIGHT,
+                    f.id,
+                    if (isStay) AirportEvidenceRole.ARRIVAL_STAY else AirportEvidenceRole.ARRIVAL_TRANSIT,
+                    f.arriveLocalDate,
+                )
         }
 
         val cities = linkedMapOf<String, MutableList<Because>>()
@@ -41,12 +52,19 @@ object FootprintPolicy {
         fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
 
         // Walks a unit and its ancestors; the visited set stops cycles in bad data.
-        fun propagateUnit(unitId: String, kind: BecauseKind, source: String, path: List<String>, on: LocalDate?,
-                          quarterKnown: Boolean = on != null) {
+        fun propagateUnit(
+            unitId: String,
+            kind: BecauseKind,
+            source: String,
+            path: List<String>,
+            on: LocalDate?,
+            quarterKnown: Boolean = on != null,
+            sourceKind: EvidenceSourceKind = kind.defaultSourceKind(),
+        ) {
             val seen = mutableSetOf<String>()
             fun walk(id: String, p: List<String>) {
                 if (!seen.add(id)) return
-                addUnit(id, Because(kind, source, p, on, quarterKnown))
+                addUnit(id, Because(kind, source, p, on, quarterKnown, sourceKind))
                 nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
             }
             walk(unitId, path)
@@ -68,25 +86,30 @@ object FootprintPolicy {
             val node = nodes[entityId] ?: run {
                 unresolved += UnresolvedFact(factId, entityId, "entity not loaded"); return
             }
+            val originKind = kind.defaultSourceKind()
             when (node.type) {
-                GeoType.AIRPORT -> { ground[entityId] = (ground[entityId] ?: 0) + 1 } // airport only; no city, no country
-                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
+                GeoType.AIRPORT -> {
+                    ground[entityId] = (ground[entityId] ?: 0) + 1 // airport only; no city, no country
+                    airportEvidence.getOrPut(entityId) { mutableListOf() } +=
+                        AirportEndpointEvidence(originKind, factId, AirportEvidenceRole.GROUND_VISIT, on)
+                }
+                GeoType.TRANSPORT_HUB -> places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown, originKind)
                 GeoType.TERRITORIAL_UNIT -> if (node.replacedBy.isNotEmpty()) {
                     unresolved += UnresolvedFact(factId, entityId, "replaced unit needs a constituent selection")
-                } else propagateUnit(entityId, kind, factId, listOf(entityId), on, quarterKnown)
+                } else propagateUnit(entityId, kind, factId, listOf(entityId), on, quarterKnown, originKind)
                 GeoType.CITY -> {
-                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
-                    containingUnits(node, selectedUnits, factId).forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown) }
+                    cities.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown, originKind)
+                    containingUnits(node, selectedUnits, factId).forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown, originKind) }
                 }
                 GeoType.ATTRACTION -> {
-                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown)
+                    places.getOrPut(entityId) { mutableListOf() } += Because(kind, factId, listOf(entityId), on, quarterKnown, originKind)
                     val city = node.withinCityId
-                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on, quarterKnown)
+                    if (city != null) cities.getOrPut(city) { mutableListOf() } += Because(BecauseKind.PROPAGATED, factId, listOf(entityId, city), on, quarterKnown, originKind)
                     // Direct territorial link wins; otherwise inherit through the city (still one explicit hop).
                     val viaCity = city?.let { nodes[it] }
                     val unitIds = if (node.territorialUnitIds.isNotEmpty()) containingUnits(node, selectedUnits, factId)
                     else viaCity?.let { containingUnits(it, selectedUnits, factId) }.orEmpty()
-                    unitIds.forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown) }
+                    unitIds.forEach { propagateUnit(it, BecauseKind.PROPAGATED, factId, listOf(entityId, it), on, quarterKnown, originKind) }
                 }
             }
         }
@@ -135,6 +158,6 @@ object FootprintPolicy {
                 nodes[previous.entityId]?.type != GeoType.CITY || nodes[stop.entityId]?.type != GeoType.CITY) return@mapNotNull null
             TransportArrivalFact(previous.id, stop.id, previous.entityId, stop.entityId, mode)
         }
-        return FootprintResult(airports, landings, cities, units, counted, unresolved, places, arrivals, achievements)
+        return FootprintResult(airports, landings, cities, units, counted, unresolved, places, arrivals, achievements, airportEvidence)
     }
 }

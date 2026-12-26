@@ -104,6 +104,8 @@ internal fun ExploreScreen(
     albumCode: String? = null,
     onAlbumRouteChanged: ((String?, String?) -> Unit)? = null,
     onOpenPrivacySettings: (() -> Unit)? = null,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -359,6 +361,8 @@ internal fun ExploreScreen(
                                         selectSection(ExploreSection.MAP)
                                     },
                                     refreshOfflineQueue = refreshOfflineQueue,
+                                    evidenceReturnMemory = evidenceReturnMemory,
+                                    onOpenEvidenceTarget = onOpenEvidenceTarget,
                                 )
                                 ExploreSection.VISITS -> VisitHistoryCard(
                                     api = api,

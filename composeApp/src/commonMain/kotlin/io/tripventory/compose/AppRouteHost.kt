@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.explore.toAppRoute
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -205,6 +206,14 @@ internal fun AppRouteHost(
         refreshKey = showQuickCapture
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
+    val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
+    val openEvidenceTarget: (io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit = { target, context ->
+        val destination = target.toAppRoute()
+        if (destination != null) {
+            evidenceReturnMemory.recordNavigation(destination, context)
+            navigate(destination)
+        }
+    }
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -601,7 +610,7 @@ internal fun AppRouteHost(
                                 hasPendingBriefingCorrection(pendingMutations, detail.flightId),
                             canReadBriefing = { controller.canReadFlightBriefing(detail.flightId) },
                             airports = airportsByIata, api = activeFlightApi, weatherSource = weatherSource, strings = strings,
-                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.Flights)) },
+                            onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.Flights)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
@@ -777,7 +786,7 @@ internal fun AppRouteHost(
                     item {
                         RoadTripDetailPage(
                             activeRoadTripApi, detail.tripId, accountNamespace, strings,
-                            onBack = { navigate(logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
+                            onBack = { navigate(evidenceReturnMemory.consumeBackFrom(detail) ?: logbookMemory.backFrom(detail, AppRoute.RoadTrips)) },
                             backLabel = logbookMemory.backLabel(detail, strings),
                             onEdit = { roadTripToEdit = detail.tripId; navigate(AppRoute.RoadTrips) },
                             onOpenPlace = { navigate(AppRoute.EntityCard(it)) },
@@ -843,57 +852,25 @@ internal fun AppRouteHost(
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
-                        val mapModel = remember(accountNamespace) {
-                            io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
-                        }
-                        val editorial by mapModel.editorial.collectAsState()
-                        LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
-                        if (AppRoutes.isEditorialSubject(card.entityId)) {
-                            io.tripventory.compose.explore.EditorialSightDetail(
-                                subjectId = card.entityId,
-                                state = editorial,
-                                onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
-                                onBack = { navigate(AppRoute.Explore()) },
-                            )
-                        } else io.tripventory.compose.explore.EntityDetailPage(
+                        io.tripventory.compose.explore.EntityCardRouteContent(
+                            card = card,
                             compactDetail = chrome.focusedNarrowDetail,
-                            api = entityDetailApi, accountNamespace = accountNamespace, entityId = card.entityId,
-                            focusBackOnArrival = card.fromFlightRecords && expandedLayout,
+                            expandedLayout = expandedLayout,
+                            activeTravelDataApi = activeTravelDataApi,
+                            entityDetailApi = entityDetailApi,
+                            accountNamespace = accountNamespace,
+                            strings = strings,
                             exploreStore = exploreStore,
-                            refreshOfflineQueue = { controller.refreshPendingMutations() },
                             placeCatalogue = placeCatalogue,
                             setBrowseMemory = setBrowseMemory,
+                            logbookMemory = logbookMemory,
+                            evidenceReturnMemory = evidenceReturnMemory,
+                            onOpenEvidenceTarget = openEvidenceTarget,
                             openCheckIn = captureCheckInEntity == card.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
-                            backLabel = when {
-                                card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
-                                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
-                                else -> logbookMemory.backLabel(card, strings)
-                            },
-                            onBack = {
-                                val parent = setBrowseMemory.backFrom(card.entityId)
-                                val root = card.overviewRoot
-                                navigate(parent?.let { card.copy(entityId = it) }
-                                    ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
-                                    ?: when {
-                                        root != null -> AppRoute.Overview
-                                        card.fromFlightRecords -> AppRoute.Flights
-                                        else -> logbookMemory.backFrom(card, AppRoute.Explore())
-                                    })
-                            },
-                            onOpenEntity = { id ->
-                                if (id != card.entityId) {
-                                    setBrowseMemory.openMember(card.entityId, id)
-                                    navigate(card.copy(entityId = id))
-                                }
-                            },
-                            onShowHuntOnMap = { ids ->
-                                io.tripventory.compose.explore.ExploreViewModelStore.getOrCreate(accountNamespace)
-                                    .openHuntLens(ids)
-                                navigate(AppRoute.Explore())
-                            },
+                            refreshOfflineQueue = { controller.refreshPendingMutations() },
+                            navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
                         )
                     }
                 }
@@ -962,6 +939,8 @@ internal fun AppRouteHost(
                             albumCode = albumRoute?.code,
                             onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
                             onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
+                            evidenceReturnMemory = evidenceReturnMemory,
+                            onOpenEvidenceTarget = openEvidenceTarget,
                         ) { controller.refreshPendingMutations() }
                     }
                 }
