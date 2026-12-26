@@ -118,7 +118,8 @@ internal fun OverviewTravelCard(
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
     var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
-    var selectedId by remember { mutableStateOf<String?>(null) }
+    var selectedId by remember(accountNamespace, year) { mutableStateOf<String?>(null) }
+    var selectionRevision by remember { mutableIntStateOf(0) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
     var rarestAirport by remember(catalogue, accountNamespace) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
@@ -204,7 +205,7 @@ internal fun OverviewTravelCard(
     // keep emptying the shelf and the map, so only tiers that exist in this period filter.
     val benchmarks = remember(progress) { progress?.countries?.let { CountryBenchmarks.of(it) } }
     var definitionBusy by remember { mutableStateOf(false) }
-    var definitionFailed by remember { mutableStateOf(false) }
+    var definitionFailed by remember(selectedId, selectionRevision) { mutableStateOf(false) }
     // Splitting a group (Svalbard and Jan Mayen) removes the joined entry and merging removes the parts, so the open card moves to the entry that now exists.
     fun reselectAfter(action: DefinitionAction, updated: CountryProgressDto) {
         val (composite, units) = WorldMapData.ISO_EXPANDED_GROUPS[action.group ?: return] ?: return
@@ -233,6 +234,7 @@ internal fun OverviewTravelCard(
     }
     fun applyDefinition(action: DefinitionAction) {
         val before = progress ?: return
+        val originalId = selectedId
         val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
         val request = UpdateCountryCategoryPreferencesDto(includedCategoryCodes = next)
         definitionBusy = true
@@ -242,7 +244,7 @@ internal fun OverviewTravelCard(
                 .onSuccess {
                     progress = it
                     readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                    reselectAfter(action, it)
+                    if (selectedId == originalId) reselectAfter(action, it)
                     onCountryPreferencesChanged()
                 }
                 .onFailure { error ->
@@ -250,7 +252,7 @@ internal fun OverviewTravelCard(
                         // Offline: show the new definition at once and send it when the connection returns, like the settings do.
                         val optimistic = before.withPendingPreferences(next, request)
                         progress = optimistic
-                        reselectAfter(action, optimistic)
+                        if (selectedId == originalId) reselectAfter(action, optimistic)
                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
                         runCatching {
                             outbox.enqueue(
@@ -289,6 +291,72 @@ internal fun OverviewTravelCard(
         val focusedAirports = remember(current, selectedId) {
             current?.countries?.firstOrNull { it.geoEntityId == selectedId }?.airportIatas.orEmpty().toSet()
         }
+        val countryPanel: @Composable () -> Unit = {
+            selected?.let { selectedCountry ->
+                // In a single-year (or Era) view a country can be grey because it was visited in another year, not because it never was.
+                val allTime = allTimeById[selectedCountry.geoEntityId]
+                val period = year ?: through
+                val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
+                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
+                androidx.compose.runtime.key(country.geoEntityId, selectionRevision) {
+                    CountryInfoCard(
+                        country = country,
+                        notVisitedInYear = if (inOtherYear) period else null,
+                        eraView = through != null,
+                        visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
+                        dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
+                        definition = progress?.let { p ->
+                            val included = selection.includedCodes
+                            val everyone = p.countries.distinctBy { it.geoEntityId }
+                            CountryDefinitionUi(
+                                counted = selection.isCounted(selectedCountry),
+                                actions = definitionActions(selectedCountry, included).map { action ->
+                                    // Which countries the change would add to (or take off) the list, so the user knows what they are switching.
+                                    val after = action.apply(included)
+                                    val affected = when (action.kind) {
+                                        DefinitionAction.Kind.INCLUDE -> everyone.filter { !it.counts(included) && it.counts(after) }
+                                        DefinitionAction.Kind.EXCLUDE -> everyone.filter { it.counts(included) && !it.counts(after) }
+                                        else -> emptyList()
+                                    }.map { it.name }.distinct().sorted()
+                                    val label = strings.definitionLabel(action, p)
+                                    // A change that only touches this very country needs no list.
+                                    DefinitionOption(action, label, affected.takeUnless { it == listOf(selectedCountry.name) }.orEmpty())
+                                },
+                                busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition,
+                                // Read-only: the saved definition against "every category on". Unloaded preferences (empty) show unavailable.
+                                compare = CountryCompareUi(
+                                    alternativeLabel = strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_ALL),
+                                    categoryName = { code -> strings.categoryName(code, p) },
+                                    comparison = compareCategorySelections(p.countries, included, p.categoryProgress.mapTo(hashSetOf()) { it.code })
+                                )
+                            )
+                        },
+                        actions = CountryVisitActions(
+                            onAddFlight = onOpenFlights,
+                            onAddTrip = onOpenTrips,
+                            onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear, manualMarking) },
+                            marking = marking,
+                            manualAllowed = manualMarking,
+                            onAllowManualAndMark = {
+                                scope.launch {
+                                    // Allow marking by hand once; the explaining dialog then never shows again.
+                                    val request = UpdateCountryCategoryPreferencesDto(
+                                        includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
+                                    )
+                                    runCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
+                                        progress = it
+                                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                                        onCountryPreferencesChanged()
+                                        markVisited(country.geoEntityId, null, it.allowManualCountryMarking)
+                                    }
+                                }
+                            }
+                        ),
+                        onClose = { selectedId = null }
+                    )
+                }
+            }
+        }
         val atlas: @Composable () -> Unit = {
             CountryMapPicker(
                 countries = shownCountries,
@@ -299,12 +367,15 @@ internal fun OverviewTravelCard(
                 landmarkPins = landmarkPins,
                 controls = controls,
                 focusedAirports = focusedAirports,
-                periodCountry = selected,
+                countryPanel = countryPanel,
                 history = remember(historyFlights, year, through, onOpenAtlasFlight) {
                     AtlasHistory(historyFlights, year, through, onOpenAtlasFlight)
                 },
                 clearCountry = { selectedId = null },
-                onSelect = { selectedId = it.geoEntityId }
+                onSelect = {
+                    selectedId = it.geoEntityId
+                    selectionRevision++
+                }
             )
         }
         val timeline: @Composable () -> Unit = {
@@ -333,70 +404,10 @@ internal fun OverviewTravelCard(
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
-            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = { activeTiers = it; selectedId = null }, selectedId = selectedId, onSelect = { selectedId = it })
-            selected?.let { selectedCountry ->
-                // In a single-year (or Era) view a country can be grey because it was visited in another year, not because it never was.
-                val allTime = allTimeById[selectedCountry.geoEntityId]
-                val period = year ?: through
-                val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
-                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
-                CountryInfoCard(
-                    country = country,
-                    notVisitedInYear = if (inOtherYear) period else null,
-                    eraView = through != null,
-                    visits = current?.countries?.firstOrNull { it.geoEntityId == selectedCountry.geoEntityId }?.visits ?: 1,
-                    dependentOf = selectedCountry.dependentOfIso?.let { iso -> progress?.countries?.firstOrNull { it.isoAlpha2 == iso }?.name },
-                    definition = progress?.let { p ->
-                        val included = selection.includedCodes
-                        val everyone = p.countries.distinctBy { it.geoEntityId }
-                        CountryDefinitionUi(
-                            counted = selection.isCounted(selectedCountry),
-                            actions = definitionActions(selectedCountry, included).map { action ->
-                                // Which countries the change would add to (or take off) the list, so the user knows what they are switching.
-                                val after = action.apply(included)
-                                val affected = when (action.kind) {
-                                    DefinitionAction.Kind.INCLUDE -> everyone.filter { !it.counts(included) && it.counts(after) }
-                                    DefinitionAction.Kind.EXCLUDE -> everyone.filter { it.counts(included) && !it.counts(after) }
-                                    else -> emptyList()
-                                }.map { it.name }.distinct().sorted()
-                                val label = strings.definitionLabel(action, p)
-                                // A change that only touches this very country needs no list.
-                                DefinitionOption(action, if (action.kind == DefinitionAction.Kind.INCLUDE && affected.isNotEmpty()) "$label (+${affected.size})" else label, affected.takeUnless { it == listOf(selectedCountry.name) }.orEmpty())
-                            },
-                            busy = definitionBusy, failed = definitionFailed, onApply = ::applyDefinition,
-                            // Read-only: the saved definition against "every category on". Unloaded preferences (empty) show unavailable.
-                            compare = CountryCompareUi(
-                                alternativeLabel = strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_ALL),
-                                categoryName = { code -> strings.categoryName(code, p) },
-                                comparison = compareCategorySelections(p.countries, included, p.categoryProgress.mapTo(hashSetOf()) { it.code })
-                            )
-                        )
-                    },
-                    actions = CountryCardActions.Record(
-                        onAddFlight = onOpenFlights,
-                        onAddTrip = onOpenTrips,
-                        onMarkVisited = { markYear -> markVisited(country.geoEntityId, markYear, manualMarking) },
-                        marking = marking,
-                        manualAllowed = manualMarking,
-                        onAllowManualAndMark = {
-                            scope.launch {
-                                // Allow marking by hand once; the explaining dialog then never shows again.
-                                val request = UpdateCountryCategoryPreferencesDto(
-                                    includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
-                                )
-                                runCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
-                                    progress = it
-                                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                                    onCountryPreferencesChanged()
-                                    markVisited(country.geoEntityId, null, it.allowManualCountryMarking)
-                                }
-                            }
-                        }
-                    ),
-                    onClose = { selectedId = null }
-                )
-            }
+            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = {
+                activeTiers = it
+                selectedId = null
+            }, onOpenProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current)
             if (current != null) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true }, modifier = Modifier.onGloballyPositioned { coordinates ->
                     atlasHeroVisible = coordinates.isAttached && !coordinates.boundsInWindow().isEmpty
@@ -406,6 +417,7 @@ internal fun OverviewTravelCard(
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport)
             }
+            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,
                 enabled = sectionPrefs.showMarginNote,

@@ -488,6 +488,9 @@ internal fun AppRouteHost(
                                         Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
                                     }
                                 }
+                                if (route == AppRoute.Overview && !isFirstRunOverview) {
+                                    OverviewQuickCaptureAction(strings) { showQuickCapture = true }
+                                }
                             }
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {

@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.geometry.Offset
+import io.tripventory.compose.map.WorldMapProjection
+import io.tripventory.compose.map.nearbyIsland
 import io.tripventory.compose.map.WorldMapData
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -7,6 +10,27 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class WorldMapDataTest {
+    @Test
+    fun `Antarctica reaches the bottom and taps invert across the polar cap`() {
+        val bottom = WorldMapData.rings.filter { it.countryKey == "ATA" }.minOf { it.minLat }
+        assertEquals(1f, WorldMapProjection.project(0.0, bottom.toDouble()).second)
+        for (lat in listOf(-60.0, -72.0, -85.0, -90.0)) {
+            val (x, y) = WorldMapProjection.project(30.0, lat)
+            val (lon, latitude) = checkNotNull(WorldMapProjection.unproject(x, y))
+            assertEquals(lat, latitude, 0.0001)
+            assertEquals(30.0, lon, 0.0001)
+        }
+    }
+
+    @Test
+    fun `a phone tap just off the Falklands selects the islands but distant water stays empty`() {
+        val (x, y) = WorldMapProjection.project(-59.0, -51.7)
+        val tap = Offset(x * 360f + 4f, y * 183f)
+        assertEquals("FLK", nearbyIsland(WorldMapData.rings, tap, 360f, 183f, 9f))
+        val (oceanX, oceanY) = WorldMapProjection.project(-130.0, 0.0)
+        assertEquals(null, nearbyIsland(WorldMapData.rings, Offset(oceanX * 360f, oceanY * 183f), 360f, 183f, 9f))
+    }
+
     @Test
     fun `binary world map resource decodes detailed outlines for all 270 world territories`() {
         assertEquals(270, WorldMapData.selectableKeys.size)

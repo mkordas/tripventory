@@ -1,12 +1,150 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
 
 class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `tapping the Falklands again opens a usable country profile link on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val map = page.locator("#country-map-canvas")
+        val panel = page.locator("#atlas-country")
+        fun tapIslands() {
+            map.scrollComposeIntoView(bottomInset = 104.0)
+            val bounds = checkNotNull(map.boundingBox())
+            page.touchscreen().tap(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+            assertThat(panel.locator("#overview-country-open-profile")).containsText("Falkland")
+        }
+        tapIslands()
+        page.waitForCondition {
+            val card = panel.boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= checkNotNull(page.viewportSize()).height - 152
+        }
+        assertThat(panel.locator("#overview-country-population")).containsText("Population")
+        assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
+        captureEvidence("country-card-summary-phone", stable = true)
+        val affected = panel.locator("#overview-country-definition-which")
+        affected.tapCompose(bottomInset = 152.0)
+        assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-definition-include")).isVisible()
+        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 104.0)
+        fun assertDefinitionControls() {
+            val phoneFrame = checkNotNull(panel.boundingBox())
+            val navigation = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
+            for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include", "overview-mark-visited")) {
+                val control = checkNotNull(panel.locator("#$tag").boundingBox())
+                assertTrue(control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
+                    minOf(phoneFrame.y + phoneFrame.height, navigation.y),
+                    "Expanded definition and separate visit action must be visible above navigation: $tag")
+                if (tag == "overview-mark-visited") assertTrue(control.height >= 48.0, "Visit action must keep a 48dp target")
+            }
+        }
+        assertDefinitionControls()
+        captureEvidence("country-card-definition-phone", stable = true)
+        // Scroll the actual bounded list with a physical touch; the card must keep its visit action visible.
+        val list = panel.locator("#overview-country-definition-affected")
+        val box = checkNotNull(list.boundingBox())
+        val cardBeforeScroll = checkNotNull(panel.boundingBox())
+        val clip = Page.ScreenshotOptions().setClip(box.x + 4, box.y + 4, box.width - 8, box.height - 8)
+        val before = page.screenshot(clip)
+        val touch = page.context().newCDPSession(page)
+        try {
+            fun send(type: String, y: Double?) = touch.send("Input.dispatchTouchEvent", JsonObject().apply {
+                addProperty("type", type)
+                add("touchPoints", JsonArray().apply {
+                    if (y != null) add(JsonObject().apply {
+                        addProperty("id", 0); addProperty("x", box.x + box.width / 2); addProperty("y", y)
+                    })
+                })
+            })
+            val start = box.y + box.height - 8
+            val end = box.y + 8
+            send("touchStart", start)
+            try {
+                for (step in 1..8) {
+                    send("touchMove", start + (end - start) * step / 8.0)
+                    page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
+                }
+            } finally { send("touchEnd", null) }
+        } finally { touch.detach() }
+        page.waitForCondition { !before.contentEquals(page.screenshot(clip)) }
+        val afterScroll = checkNotNull(list.boundingBox())
+        val cardAfterScroll = checkNotNull(panel.boundingBox())
+        assertTrue(listOf(abs(afterScroll.x - box.x), abs(afterScroll.y - box.y),
+            abs(afterScroll.width - box.width), abs(afterScroll.height - box.height),
+            abs(cardAfterScroll.y - cardBeforeScroll.y)).all { it <= 1.0 },
+            "Touch must scroll only the affected list, not the surrounding card or page")
+        assertDefinitionControls()
+        affected.tapCompose(bottomInset = 152.0)
+        panel.locator("#overview-country-close").tapCompose(bottomInset = 104.0)
+        assertThat(panel).hasCount(0)
+        tapIslands()
+        val profile = panel.locator("#overview-country-open-profile")
+        profile.scrollComposeIntoView(bottomInset = 104.0)
+        val link = checkNotNull(profile.boundingBox())
+        assertTrue(link.y >= 0 && link.y + link.height <= checkNotNull(page.viewportSize()).height - 104)
+        profile.tapCompose(bottomInset = 104.0)
+        assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
+        assertTrue(page.url().contains("#/country/FLK"))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val atlas = page.locator("#country-map-canvas")
+        val panel = page.locator("#atlas-country")
+        atlas.scrollComposeIntoView(bottomInset = 20.0)
+        val bounds = checkNotNull(atlas.boundingBox())
+        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        val link = panel.locator("#overview-country-open-profile")
+        assertThat(link).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-population")).containsText("Population")
+        assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
+        val frame = checkNotNull(panel.boundingBox())
+        val viewport = checkNotNull(page.viewportSize())
+        assertTrue(frame.x >= 0 && frame.y >= 0 && frame.x + frame.width <= viewport.width &&
+            frame.y + frame.height <= viewport.height, "The complete atlas country card must fit")
+        captureEvidence("atlas-country-summary-wide", stable = true)
+        panel.locator("#overview-country-definition-which").clickCompose()
+        assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-definition-include")).isVisible()
+        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 20.0)
+        val definitionFrame = checkNotNull(panel.boundingBox())
+        for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include")) {
+            val control = checkNotNull(panel.locator("#$tag").boundingBox())
+            assertTrue(control.y >= maxOf(0.0, definitionFrame.y) && control.y + control.height <=
+                minOf(definitionFrame.y + definitionFrame.height, viewport.height.toDouble()),
+                "Expanded desktop definition controls must fit")
+        }
+        captureEvidence("country-card-definition-wide", stable = true)
+        link.clickCompose()
+        assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
+        assertTrue(page.url().contains("#/country/FLK"))
+        val population = page.locator("#cp-country-population")
+        val visitors = page.locator("#cp-country-visitors")
+        assertThat(population).containsText("Population")
+        assertThat(visitors).containsText("Visitors a year")
+        population.scrollComposeIntoView()
+        for (fact in listOf(population, visitors)) {
+            val box = checkNotNull(fact.boundingBox())
+            assertTrue(box.y >= 0 && box.y + box.height <= viewport.height, "Profile facts must be fully visible")
+        }
+        assertTrue(Regex("\\d").containsMatchIn(population.innerText()), "Falklands population is a known fixture fact")
+        captureEvidence("country-card-profile-facts-wide", stable = true)
+    }
+
     @Test
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {

@@ -2,158 +2,122 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.border
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.CountryStatus
 import io.tripventory.shared.domain.TravelSafety
-import io.tripventory.shared.domain.RarityTier
 
-/** What the card offers below the country's facts. */
-internal sealed interface CountryCardActions {
-    /** A country already in the flag collection: facts only. */
-    data object None : CountryCardActions
+internal class CountryVisitActions(
+    val onAddFlight: () -> Unit,
+    val onAddTrip: () -> Unit,
+    val onMarkVisited: (year: Int?) -> Unit,
+    val marking: Boolean,
+    val manualAllowed: Boolean,
+    val onAllowManualAndMark: () -> Unit
+)
 
-    /**
-     * A country not visited yet: a "Mark as visited" button. When marking by hand is allowed it marks at once (with an optional
-     * year); otherwise it first explains that flights and trips are the better way and lets the user allow marking by hand.
-     */
-    class Record(
-        val onAddFlight: () -> Unit,
-        val onAddTrip: () -> Unit,
-        /** Marks the country visited, in [year] when the user gave one. */
-        val onMarkVisited: (year: Int?) -> Unit,
-        val marking: Boolean,
-        /** Whether marking by hand is already allowed in the profile. */
-        val manualAllowed: Boolean,
-        /** Allows marking by hand (the profile setting) and then marks the country. */
-        val onAllowManualAndMark: () -> Unit
-    ) : CountryCardActions
-}
-
-/**
- * The card for one country, shared by the flag collection and the map: the flag, name, rarity tier, how many tourists
- * reach it a year, whether it is on the user's map, and (map only) how best to record a visit.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CountryInfoCard(
     country: CountryItemDto,
-    actions: CountryCardActions,
+    actions: CountryVisitActions,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Set when the Overview shows one year and the country was visited, but in another year (it is grey on that year's map). */
     notVisitedInYear: Int? = null,
-    /** With [notVisitedInYear]: the Overview shows the Era up to that year (cumulative), so the country was first visited later. */
     eraView: Boolean = false,
-    /** Set for a country picked on the map: whether it counts under the user's definition and quick ways to change that. */
     definition: CountryDefinitionUi? = null,
-    /** How many times the country was visited in the period; shown as a ×2, ×3... badge from two on. */
     visits: Int = 1,
-    /** The name of the country a dependent territory belongs to, when the catalogue knows it. */
     dependentOf: String? = null
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val rarity = CountryRarity.of(country.annualVisitors)
     val accent = rarity?.accent() ?: MaterialTheme.colorScheme.outline
-    val shape = RoundedCornerShape(22.dp)
-    val tier = rarity?.tier
-    val highlighted = tier != null && tier != RarityTier.COMMON
-    val glow = tier.glow()
-    // The glow breathes: the rarer the country, the faster and deeper. The value is read while drawing, so the card is not recomposed.
-    val breath = if (highlighted) androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(glow.breathMillis, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            androidx.compose.animation.core.RepeatMode.Reverse
-        )
-    ) else null
+    val openProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
     Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(if (highlighted) 1.5.dp else 1.dp,
-            if (highlighted) accent.copy(alpha = 0.55f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-        modifier = modifier.fillMaxWidth().drawBehind {
-            if (breath != null) {
-                val pulse = 1f - glow.depth * (1f - breath.value)
-                drawGlow(accent, glow.strength * pulse, 22.dp.toPx(), (10f + 6f * pulse).dp.toPx())
-            }
-        }
-            .testTag("overview-country-panel")
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 8.dp,
+        modifier = modifier.fillMaxWidth().testTag("overview-country-panel")
     ) {
-        Column(Modifier.background(Brush.verticalGradient(listOf(accent.copy(alpha = if (highlighted) 0.12f else 0.035f), accent.copy(alpha = 0.0f)))).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(
-                    Modifier.size(width = 64.dp, height = 52.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.14f)),
-                    contentAlignment = Alignment.Center
-                ) { CountryFlag(country, Modifier.size(width = 36.dp, height = 24.dp)) }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                        Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("overview-country-name"))
-                        if (visits >= 2) Text(
-                            "×$visits", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.14f)).padding(horizontal = 10.dp, vertical = 2.dp)
-                                .testTag("overview-country-visits")
-                        )
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = openProfile != null) {
+                            focus.clearFocus(force = true)
+                            openProfile?.invoke(country.mapKey)
+                        }.heightIn(min = 52.dp).testTag("overview-country-open-profile"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AtlasCountryFlag(country)
+                    Column(Modifier.weight(1f)) {
+                        Text(country.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.testTag("overview-country-name"))
+                        if (dependentOf != null && CountryStatus.DEPENDENT in CountryStatus.of(country.categoryCodes)) {
+                            Text(strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
-                    if (dependentOf != null && CountryStatus.DEPENDENT in CountryStatus.of(country.categoryCodes)) {
-                        Text(strings.text(UiTextWorld.OVERVIEW_DEPENDENT_OF, dependentOf), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (rarity != null) RarityBadge(rarity.tier)
-                        StatusPill(visited = country.visited, onMapOtherYear = notVisitedInYear != null, strings = strings)
-                    }
+                    if (openProfile != null) Icon(Icons.AutoMirrored.Filled.ArrowForward,
+                        strings.text(UiTextCountryProfile.OPEN_PROFILE), tint = MaterialTheme.colorScheme.primary)
                 }
-                TextButton(onClick = { focus.clearFocus(force = true); onClose() }, modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
+                IconButton(onClick = { focus.clearFocus(force = true); onClose() },
+                    modifier = Modifier.testTag("overview-country-close")) {
+                    Icon(Icons.Filled.Close, strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE))
+                }
             }
+            CountrySnapshot(country)
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             if (notVisitedInYear != null) {
                 Text(
@@ -169,23 +133,32 @@ internal fun CountryInfoCard(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            if (actions is CountryCardActions.Record && !country.visited && notVisitedInYear == null) MarkVisitedRow(actions)
-            val openProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current
-            if (openProfile != null) {
-                TextButton(
-                    onClick = {
-                        focus.clearFocus(force = true)
-                        openProfile(country.mapKey)
-                    },
-                    modifier = Modifier.testTag("overview-country-open-profile"),
-                ) {
-                    Text(strings.text(UiTextCountryProfile.OPEN_PROFILE))
+            definition?.takeIf { it.actions.isNotEmpty() }?.let { CountryDefinitionSection(it) }
+            CardDetailsDisclosure(country.geoEntityId, "overview-country-definition-toggle", leading = {
+                FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically) {
+                    if (rarity != null) {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.13f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RarityBadge(rarity.tier)
+                            Text(strings.text(rarity.labelKey()), style = MaterialTheme.typography.labelLarge,
+                                color = androidx.compose.ui.graphics.lerp(accent, MaterialTheme.colorScheme.onSurface, 0.55f),
+                                modifier = Modifier.testTag("overview-country-rarity"))
+                        }
+                    }
+                    if (country.visited || notVisitedInYear != null) {
+                        StatusPill(strings)
+                        if (visits >= 2) Text("×$visits", style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.testTag("overview-country-visits"))
+                    } else MarkVisitedRow(actions)
                 }
-            }
-            definition?.let { ui ->
-                androidx.compose.runtime.key(country.geoEntityId) { CountryDefinitionSection(ui) }
-            }
-            CardDetailsDisclosure(country.geoEntityId, "overview-country-facts-toggle") {
+            }) {
+                definition?.takeIf { it.actions.isEmpty() }?.let { CountryDefinitionSection(it) }
+                definition?.compare?.let { CountryComparePanel(it, strings) }
                 var explained by remember(country.geoEntityId) { mutableStateOf<CountryStatus?>(null) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     CountryStatus.of(country.categoryCodes).forEach { status ->
@@ -208,19 +181,51 @@ internal fun CountryInfoCard(
                     strings.text(noteKey), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("overview-country-status-note")
                 ) }
-                CountryFactsRow(country.population, country.annualVisitors, accent)
             }
         }
     }
 }
 
+/** Static, locale-aware figures for quick map comparisons. Omit unknowns. */
 @Composable
-private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStrings) {
-    val visited = visited || onMapOtherYear
-    val color = if (visited) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+private fun CountrySnapshot(country: CountryItemDto) {
+    val population = country.population
+    val visitors = country.annualVisitors
+    if (population == null && visitors == null) return
+    val strings = LocalUiStrings.current
+    val benchmarks = LocalCountryBenchmarks.current
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        if (population != null) SnapshotMetric(StatIcons.Groups, strings.text(UiTextWorld.OVERVIEW_FACT_POPULATION),
+            if (population < 100_000) strings.integer(population) else strings.compactVisitors(population),
+            benchmarks?.populationShare(population), Modifier.weight(1f).testTag("overview-country-population"))
+        if (visitors != null) SnapshotMetric(StatIcons.Luggage, strings.text(UiTextWorld.OVERVIEW_FACT_VISITORS),
+            if (visitors < 100) "<100" else strings.compactVisitors(visitors),
+            benchmarks?.visitorShare(visitors), Modifier.weight(1f).testTag("overview-country-visitors"))
+    }
+}
+
+@Composable
+private fun SnapshotMetric(icon: ImageVector, label: String, value: String, rank: Float?, modifier: Modifier) {
+    val tint = MaterialTheme.colorScheme.primary
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, null, Modifier.size(16.dp), tint = tint)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (rank != null) Box(Modifier.fillMaxWidth().height(2.dp).background(tint.copy(alpha = 0.14f))) {
+            Box(Modifier.fillMaxWidth(rank.coerceIn(0f, 1f)).height(2.dp).background(tint))
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(strings: UiStrings) {
+    val color = MaterialTheme.colorScheme.primary
     Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.12f)) {
         Text(
-            (if (visited) "✓ " else "") + strings.text(if (visited) UiTextWorld.OVERVIEW_COUNTRY_VISITED else UiTextWorld.OVERVIEW_COUNTRY_NOT_VISITED),
+            "✓ " + strings.text(UiTextWorld.OVERVIEW_COUNTRY_VISITED),
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
@@ -231,48 +236,22 @@ private fun StatusPill(visited: Boolean, onMapOtherYear: Boolean, strings: UiStr
 /** The one action on a country that is not visited: mark it, optionally with the year; the explaining dialog comes first unless marking by hand is allowed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MarkVisitedRow(actions: CountryCardActions.Record) {
+private fun MarkVisitedRow(actions: CountryVisitActions) {
     val strings = LocalUiStrings.current
     var info by remember { mutableStateOf(false) }
-    val yearState = rememberTextFieldState()
-    // Digits only, at most four, enforced by rewriting the field whenever a non-digit slips in.
-    LaunchedEffect(yearState) {
-        snapshotFlow { yearState.text.toString() }.collect { raw ->
-            val digits = raw.filter(Char::isDigit).take(4)
-            if (digits != raw) yearState.edit { replace(0, length, digits) }
-        }
-    }
-    val year = yearState.text.toString()
-    val parsedYear = year.toIntOrNull()?.takeIf { it in 1900..2100 }
-    val yearValid = year.isEmpty() || parsedYear != null
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+    var year by remember { mutableStateOf("") }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         if (actions.manualAllowed) {
-            // A compact pill field (the stock outlined field is 56 dp tall and dwarfs the button beside it).
-            val outline = if (yearValid) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.error
-            androidx.compose.foundation.text.BasicTextField(
-                state = yearState, lineLimits = TextFieldLineLimits.SingleLine,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                modifier = Modifier.width(150.dp).height(40.dp).testTag("overview-mark-year"),
-                decorator = { inner ->
-                    Box(
-                        Modifier.fillMaxSize().border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        if (year.isEmpty()) Text(strings.text(UiTextWorld.OVERVIEW_MARK_YEAR), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                        inner()
-                    }
-                }
-            )
+            StepYearField(year, { year = it }, strings.text(UiTextWorld.OVERVIEW_MARK_YEAR), "overview-mark-year")
         }
-        FilledTonalButton(
-            onClick = { if (actions.manualAllowed) actions.onMarkVisited(parsedYear) else info = true },
-            enabled = !actions.marking && yearValid,
-            modifier = Modifier.testTag("overview-mark-visited")
+        TextButton(
+            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+            onClick = { if (actions.manualAllowed) actions.onMarkVisited(year.toIntOrNull()) else info = true },
+            enabled = !actions.marking,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("overview-mark-visited")
         ) {
-            androidx.compose.material3.Icon(StatIcons.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(strings.text(UiTextWorld.OVERVIEW_MARK_VISITED), modifier = Modifier.padding(start = 8.dp))
+            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(strings.text(UiTextWorld.OVERVIEW_MARK_VISITED), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 3.dp))
         }
     }
     if (info) androidx.compose.foundation.text.selection.DisableSelection {
