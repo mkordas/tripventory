@@ -167,7 +167,7 @@ internal class MailboxSync(
                 witness(page.items.flatMap { listOf(it.watermark, it.id, it.event.name) })
             }
             if ((scan.historyWitness != null && scan.historyWitness != fingerprint) ||
-                (page.items.isNotEmpty() && fingerprint in scan.recentHistory) ||
+                (page.next != null && page.items.isNotEmpty() && fingerprint in scan.recentHistory) ||
                 (page.items.isEmpty() && scan.emptyHistory >= 8)
             ) throw MailFailure.InvalidPage()
             val upper = checkNotNull(scan.high).toBigInteger()
@@ -209,9 +209,10 @@ internal class MailboxSync(
             val window = scan.window()
             val page = request(MailMethod.SEARCH) { port.search(window, scan.searchPage, 100, deadline) }
             validate(page, scan.searchPage)
-            // Opaque tokens can rotate even when the provider serves exactly the same data.
+            // A repeated page with another continuation can cycle. A final page can
+            // legitimately overlap its predecessor and still ends the scan after dedup.
             val fingerprint = guarded { witness(page.items) }
-            if ((page.items.isNotEmpty() && fingerprint in scan.recentPages) ||
+            if ((page.next != null && page.items.isNotEmpty() && fingerprint in scan.recentPages) ||
                 (page.items.isEmpty() && scan.emptySearch >= 8) ||
                 (scan.partialWitness != null && scan.partialWitness != fingerprint)
             ) throw MailFailure.InvalidPage()
@@ -225,7 +226,16 @@ internal class MailboxSync(
                     if (bodies == 0) throw Budget()
                     bodies--
                     val body = request(MailMethod.BODY) { port.inline(id, meta.revision, deadline) }
-                    val result = if (body == null) MailExtraction(MailOutcome.GONE) else template.extract(meta, body)
+                    val result = if (body == null) MailExtraction(MailOutcome.GONE) else {
+                        // The owner or lease can disappear during the fetch. Discard a late
+                        // stream without parsing it and never hold the row lock while reading.
+                        try {
+                            guarded { Unit }
+                        } catch (failure: Exception) {
+                            body.decoded.use { throw failure }
+                        }
+                        template.extract(meta, body)
+                    }
                     records.add(MailRecord(id, result))
                 }
             } catch (e: Exception) {

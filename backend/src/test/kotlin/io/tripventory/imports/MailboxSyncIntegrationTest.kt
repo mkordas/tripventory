@@ -276,17 +276,29 @@ class MailboxSyncIntegrationTest {
 
     @Test
     fun `late body cannot cross lease deadline or recreate a deleted owner`() {
+        // The same message keeps its receipt time when the expired lease is retried
+        // inside the original frozen baseline window.
+        val received = clock.second - 1
+        port.headers = { metadata(received) }
+        var discarded = 0
+        fun lateBody() = InlineMail("text/plain", 1, false, object : java.io.InputStream() {
+            override fun read(): Int = fail("A late response must not be read")
+            override fun close() { discarded++ }
+        })
         port.payload = {
             clock.second += 120
-            inline(BOOKING)
+            lateBody()
         }
         assertEquals(SyncResult.UNAVAILABLE, runSync())
+        assertEquals(1, discarded)
         assertEquals(0, count())
         port.payload = {
-            jdbc.update("DELETE FROM app_user WHERE id = ?", user)
-            inline(BOOKING)
+            assertEquals(1, jdbc.update("DELETE FROM app_user WHERE id = ?", user))
+            lateBody()
         }
         assertEquals(SyncResult.UNAVAILABLE, runSync())
+        assertEquals(2, discarded)
+        assertEquals(listOf("SYNTH-MAIL", "SYNTH-MAIL"), port.fetched)
         assertNull(state())
         assertEquals(0, count())
     }
@@ -344,6 +356,24 @@ class MailboxSyncIntegrationTest {
             MailPage(listOf("SYNTH-MAIL"))
         }
         assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals("100", state()?.checkpoint)
+        assertFalse(assertNotNull(state()).gap)
+        assertEquals(1, count())
+        assertEquals(1, port.fetched.size)
+    }
+
+    @Test
+    fun `terminal history overlap is deduplicated and does not restart the scan`() {
+        assertEquals(SyncResult.COMPLETE, runSync())
+        clock.second += DAY
+        port.high = "101"
+        port.events = { _, token ->
+            val event = MailChange("101", "SYNTH-MAIL", MailEvent.ADDED)
+            MailPage(listOf(event), if (token == null) "SYNTH-NEXT" else null)
+        }
+        assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals("101", state()?.checkpoint)
+        assertFalse(assertNotNull(state()).gap)
         assertEquals(1, count())
         assertEquals(1, port.fetched.size)
     }
