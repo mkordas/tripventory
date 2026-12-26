@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1027": {
-      "owner": "dot-security-1027-0408",
-      "expectedHead": "19e38e536732d1e9e4e704923b75f54e4288910c",
-      "baseHead": "b28f18d1b6d02f3d491a1f5f904b9bd149fc9b45",
-      "leaseUntil": "2026-12-26T03:14:02.171Z"
-    }
-  }
+  "leases": {}
 }
