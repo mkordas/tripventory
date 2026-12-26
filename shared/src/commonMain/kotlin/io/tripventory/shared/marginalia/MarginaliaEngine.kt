@@ -386,8 +386,8 @@ object MarginaliaEngine {
         fun alphabet(): MarginFact? {
             val covered = mutableSetOf<Char>()
             val firstWithLetter = LinkedHashMap<Char, JourneyAirport>()
-            for (a in airports) {
-                val letter = (a.iataOnDate ?: a.currentIata)?.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: continue
+            for (f in flights) for (a in listOf(f.departure.airport, f.arrival.airport)) {
+                val letter = a.iataOnDate?.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'Z' } ?: continue
                 covered += letter
                 if (letter !in firstWithLetter) firstWithLetter[letter] = a
             }

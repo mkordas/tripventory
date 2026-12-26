@@ -8,6 +8,7 @@ import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingClass
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.domain.journey.IataSpan
 import io.tripventory.shared.domain.journey.JourneyAirportRecord
 import io.tripventory.shared.domain.journey.JourneyFactsInputs
 import io.tripventory.shared.domain.journey.JourneyPeriod
@@ -62,6 +63,25 @@ class MarginaliaPeriodTest {
         assertEquals(setOf("out", "back"), ids(WrappedRange(last, first)))
         assertTrue(ids(WrappedRange(first, first)).isEmpty())
         assertEquals(4, ids(null).size)
+    }
+
+    @Test fun coarseFlightsNeedOneUnambiguousCodeThroughoutTheRecordedWindow() {
+        val mid = LocalDate(2025, 1, 15)
+        val end = LocalDate(2025, 1, 31)
+        val flight = FlightSegmentFact("f", "A", "B", FlightPrecision.MONTH, first, end)
+        fun words(vararg lineage: IataSpan): List<String> {
+            val data = input(listOf(flight)).copy(airports = mapOf(
+                "A" to JourneyAirportRecord("A", currentIata = "ACT", lineage = listOf(IataSpan("ACT", null, null))),
+                "B" to JourneyAirportRecord("B", currentIata = "CAT", lineage = lineage.toList()),
+            ))
+            val facts = JourneyPeriod.select(data, year).facts
+            return MarginaliaEngine.facts(facts, MarginaliaCatalogueValues(year.end))
+                .map { it.id }.filter { it == "AIRPORT_WORDSMITH" || it == "ALPHABET_TWINS" }
+        }
+        assertTrue(words().isEmpty())
+        assertTrue(words(IataSpan("OLD", null, LocalDate(2025, 1, 14)), IataSpan("CAT", mid, null)).isEmpty())
+        assertTrue(words(IataSpan("CAT", first, end), IataSpan("OLD", mid, end)).isEmpty())
+        assertEquals(setOf("AIRPORT_WORDSMITH", "ALPHABET_TWINS"), words(IataSpan("CAT", first, end)).toSet())
     }
 
     @Test fun onwardOutsideRangeStillClassifiesActualLanding() {
