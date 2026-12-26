@@ -6,12 +6,16 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.PublicLiveMomentDto
 import io.tripventory.shared.livemoments.LiveMomentKind
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,11 +36,7 @@ class LiveOdysseyLogicTest {
             HttpClient(MockEngine { request ->
                 requests += request
                 respond(if (status == HttpStatusCode.OK) json else "", status, headersOf(HttpHeaders.ContentType, "application/json"))
-            }) {
-                install(io.ktor.client.plugins.contentnegotiation.ContentNegotiation) {
-                    json(kotlinx.serialization.json.Json { ignoreUnknownKeys = true; explicitNulls = false })
-                }
-            },
+            }) { configureLiveOdysseyHttp() },
         )
 
     @Test
@@ -48,7 +48,25 @@ class LiveOdysseyLogicTest {
         assertEquals(token, request.headers[LIVE_LINK_HEADER])
         assertEquals("https://api.example.test/api/v1/public/live", request.url.toString())
         assertNull(request.headers[HttpHeaders.Authorization])
+        assertNull(request.headers[HttpHeaders.Cookie])
+        assertNull(request.headers[HttpHeaders.Referrer])
         assertTrue(token !in request.url.toString())
+    }
+
+    @Test
+    fun redirectNeverForwardsTheLiveLinkHeader() = runTest {
+        val requests = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val client = HttpClient(MockEngine { request ->
+            requests += request
+            respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "https://third-party.invalid/api/v1/public/live"))
+        }) { configureLiveOdysseyHttp() }
+        val api = KtorLiveOdysseySource("https://api.example.test", client)
+        try {
+            assertEquals(LiveOdysseyResult.Failed, api.load(token))
+            assertEquals(1, requests.size)
+            assertEquals("api.example.test", requests.single().url.host)
+            assertEquals(token, requests.single().headers[LIVE_LINK_HEADER])
+        } finally { api.close() }
     }
 
     @Test
@@ -65,6 +83,112 @@ class LiveOdysseyLogicTest {
         assertEquals("m2", latest?.id)
         assertEquals(listOf("m1"), trail.map { it.id })
         assertEquals("sight-belem", latest?.artKey)
+    }
+
+    @Test
+    fun knownExpiryClearsThePageEvenWhileRefreshIsHeld() = runTest {
+        val initial = (source(HttpStatusCode.OK).load(token) as LiveOdysseyResult.Page).page
+        val start = Instant.parse("2026-12-26T14:00:00Z")
+        val page = initial.copy(expiresAt = "2026-12-26T14:01:05Z")
+        val now = { Instant.fromEpochMilliseconds(start.toEpochMilliseconds() + testScheduler.currentTime) }
+        val states = mutableListOf<LiveOdysseyState>()
+        var calls = 0
+        val reader = LiveOdysseySource {
+            calls++
+            if (calls == 1) LiveOdysseyResult.Page(page) else awaitCancellation()
+        }
+        val job = launch { pollLiveOdyssey(token, reader, now) { states += it } }
+        runCurrent()
+        assertIs<LiveOdysseyState.Ready>(states.single())
+        advanceTimeBy(60_000L)
+        runCurrent()
+        assertEquals(2, calls)
+        advanceTimeBy(4_999L)
+        runCurrent()
+        assertIs<LiveOdysseyState.Ready>(states.last())
+        advanceTimeBy(1L)
+        runCurrent()
+        assertEquals(LiveOdysseyState.Expired, states.last())
+        assertTrue(job.isCompleted)
+    }
+
+    @Test
+    fun failedRevalidationRemovesPreviouslyVisiblePrivateMoments() = runTest {
+        val initial = (source(HttpStatusCode.OK).load(token) as LiveOdysseyResult.Page).page
+        val start = Instant.parse("2026-12-26T14:00:00Z")
+        val now = { Instant.fromEpochMilliseconds(start.toEpochMilliseconds() + testScheduler.currentTime) }
+        val states = mutableListOf<LiveOdysseyState>()
+        var calls = 0
+        val reader = LiveOdysseySource {
+            calls++
+            if (calls == 1) LiveOdysseyResult.Page(initial) else LiveOdysseyResult.Failed
+        }
+        val job = launch { pollLiveOdyssey(token, reader, now) { states += it } }
+        runCurrent()
+        assertIs<LiveOdysseyState.Ready>(states.single())
+        advanceTimeBy(60_000L)
+        runCurrent()
+        assertEquals(LiveOdysseyState.Error, states.last())
+        assertTrue(job.isCompleted)
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun freshAuthorizationReplacesThePageAndRevocationClearsIt() = runTest {
+        val initial = (source(HttpStatusCode.OK).load(token) as LiveOdysseyResult.Page).page
+        val updated = initial.copy(moments = initial.moments.take(1))
+        val start = Instant.parse("2026-12-26T14:00:00Z")
+        val now = { Instant.fromEpochMilliseconds(start.toEpochMilliseconds() + testScheduler.currentTime) }
+        val states = mutableListOf<LiveOdysseyState>()
+        var calls = 0
+        val reader = LiveOdysseySource {
+            when (++calls) {
+                1 -> LiveOdysseyResult.Page(initial)
+                2 -> LiveOdysseyResult.Page(updated)
+                else -> LiveOdysseyResult.Gone
+            }
+        }
+        val job = launch { pollLiveOdyssey(token, reader, now) { states += it } }
+        runCurrent()
+        assertEquals(initial, assertIs<LiveOdysseyState.Ready>(states.single()).page)
+        advanceTimeBy(60_000L)
+        runCurrent()
+        assertEquals(updated, assertIs<LiveOdysseyState.Ready>(states.last()).page)
+        advanceTimeBy(60_000L)
+        runCurrent()
+        assertEquals(LiveOdysseyState.Expired, states.last())
+        assertTrue(job.isCompleted)
+        assertEquals(3, calls)
+    }
+
+    @Test
+    fun initialReadWithInvalidOrElapsedExpiryNeverPublishesMoments() = runTest {
+        val initial = (source(HttpStatusCode.OK).load(token) as LiveOdysseyResult.Page).page
+        val now = { Instant.parse("2026-12-26T14:00:00Z") }
+        val states = mutableListOf<LiveOdysseyState>()
+        for ((expiry, expected) in listOf(
+            "malformed" to LiveOdysseyState.Error,
+            "2026-12-26T14:00:00Z" to LiveOdysseyState.Expired,
+        )) {
+            states.clear()
+            pollLiveOdyssey(token, LiveOdysseySource { LiveOdysseyResult.Page(initial.copy(expiresAt = expiry)) }, now) {
+                states += it
+            }
+            assertEquals(1, states.size)
+            assertEquals<LiveOdysseyState>(expected, states.single())
+        }
+    }
+
+    @Test
+    fun heldInitialReadHasABoundedFailureState() = runTest {
+        val states = mutableListOf<LiveOdysseyState>()
+        val reader = LiveOdysseySource { awaitCancellation() }
+        val job = launch { pollLiveOdyssey(token, reader) { states += it } }
+        runCurrent()
+        advanceTimeBy(15_000L)
+        runCurrent()
+        assertEquals(LiveOdysseyState.Error, states.single())
+        assertTrue(job.isCompleted)
     }
 
     @Test

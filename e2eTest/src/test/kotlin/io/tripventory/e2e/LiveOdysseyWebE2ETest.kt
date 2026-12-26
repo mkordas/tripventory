@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.options.Cookie
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -22,6 +23,7 @@ class LiveOdysseyWebE2ETest : WebE2ESupport() {
 
     private val requestedUrls = mutableListOf<String>()
     private val liveHeaders = mutableListOf<String?>()
+    private val liveCredentials = mutableListOf<String>()
 
     private fun serveLive(status: Int, body: String) {
         page.onRequest { requestedUrls += it.url() }
@@ -35,6 +37,10 @@ class LiveOdysseyWebE2ETest : WebE2ESupport() {
                 route.fulfill(Route.FulfillOptions().setStatus(204).setHeaders(cors))
             } else {
                 liveHeaders += route.request().headerValue("Tripventory-Live-Link")
+                // Record presence only; do not log even synthetic credential values.
+                for (name in listOf("Authorization", "Cookie", "Referer")) {
+                    if (!route.request().headerValue(name).isNullOrBlank()) liveCredentials += name
+                }
                 if (status == 404) expectedNotFoundResourceUrls += route.request().url()
                 route.fulfill(Route.FulfillOptions().setStatus(status).setContentType("application/json").setHeaders(cors).setBody(body))
             }
@@ -42,13 +48,16 @@ class LiveOdysseyWebE2ETest : WebE2ESupport() {
     }
 
     private fun assertNoThirdPartyOrigin() {
-        val own = setOf(URI(webBaseUrl).authority) + requestedUrls.filter { it.contains("/api/v1/public/live") }.map { URI(it).authority }
+        fun origin(raw: String): String = URI(raw).let { "${it.scheme}://${it.authority}" }
+        val own = setOf(origin(webBaseUrl), origin(backendBaseUrl))
         val foreign = requestedUrls.filter {
             val uri = URI(it)
-            uri.scheme in setOf("http", "https") && uri.authority !in own
+            uri.scheme in setOf("http", "https") && origin(it) !in own
         }
-        assertTrue(foreign.isEmpty(), "Live Odyssey must not contact a third-party origin: $foreign")
+        assertTrue(foreign.isEmpty(), "Live Odyssey must not contact a third-party origin")
         assertTrue(requestedUrls.none { it.contains(token) }, "The token must never appear in a request URL")
+        assertTrue(liveHeaders.isNotEmpty() && liveHeaders.all { it == token }, "Only the public link header authorizes the read")
+        assertTrue(liveCredentials.isEmpty(), "Live Odyssey must not send account credentials or referrer: $liveCredentials")
     }
 
     @Test
@@ -56,6 +65,9 @@ class LiveOdysseyWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `link holder sees the latest moment first, an empty map slot, the trail and the notices on a phone`() = withFailureArtifact {
         serveLive(200, pageJson)
+        // A cookie exists for the API origin, but the live request must explicitly omit it.
+        page.context().addCookies(listOf(Cookie("tripventory_live_privacy_probe", "synthetic").setUrl(backendBaseUrl)))
+        assertTrue(page.context().cookies().any { it.name == "tripventory_live_privacy_probe" })
         page.navigate("$webBaseUrl/#/live/$token")
         page.locator("#live-odyssey-latest").waitFor()
         assertThat(page.locator("#live-odyssey-latest-text")).containsText("Matterhorn")

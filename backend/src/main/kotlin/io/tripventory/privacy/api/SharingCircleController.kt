@@ -5,6 +5,7 @@ import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.shared.api.CircleConsentDto
 import io.tripventory.shared.api.CreateSharingCircleRequestDto
 import io.tripventory.shared.api.GrantCircleConsentRequestDto
+import io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto
 import io.tripventory.shared.api.SharingCircleDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.livemoments.LiveConsentKind
@@ -48,6 +49,11 @@ class SharingCircleController(
         @RequestBody(required = false) request: GrantCircleConsentRequestDto?,
     ): ResponseEntity<CircleConsentDto> =
         ok(service.grantConsent(currentUser.requireUserId(), circleId, parseKind(kind), request?.expiresAt))
+
+    @PutMapping("/circles/{circleId}/consent-expiry")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updateActiveExpiry(@PathVariable circleId: UUID, @RequestBody request: UpdateCircleConsentExpiryRequestDto) =
+        service.updateActiveExpiry(currentUser.requireUserId(), circleId, request.expiresAt, request.expectedActive)
 
     @DeleteMapping("/circles/{circleId}/consents/{kind}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

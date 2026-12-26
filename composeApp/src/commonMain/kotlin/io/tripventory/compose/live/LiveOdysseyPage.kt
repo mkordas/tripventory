@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -32,19 +34,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.rememberReducedMotion
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.story.StoryPlaceArt
 import io.tripventory.shared.api.PublicLiveMomentDto
 import io.tripventory.shared.livemoments.LiveMomentKind
-import kotlinx.coroutines.delay
-import kotlin.time.Clock
-
-private const val REFRESH_MILLIS = 60_000L
 
 /**
  * Public Live Odyssey page (`#/live/<token>`, TV-1053): one column, no sign-in, no account data.
@@ -55,25 +54,10 @@ private const val REFRESH_MILLIS = 60_000L
 @Composable
 internal fun LiveOdysseyPage(token: String, source: LiveOdysseySource) {
     val strings = LocalUiStrings.current
-    var state by remember(token) { mutableStateOf<LiveOdysseyState>(LiveOdysseyState.Loading) }
-    var attempt by remember(token) { mutableStateOf(0) }
-    LaunchedEffect(token, attempt) {
-        while (true) {
-            val result = cancellableRunCatching { source.load(token) }.getOrElse { LiveOdysseyResult.Failed }
-            val now = Clock.System.now().epochSeconds
-            when (result) {
-                is LiveOdysseyResult.Page -> state = LiveOdysseyState.Ready(result.page, now)
-                LiveOdysseyResult.Gone -> {
-                    state = LiveOdysseyState.Expired
-                    return@LaunchedEffect
-                }
-                LiveOdysseyResult.Failed -> if (state !is LiveOdysseyState.Ready) {
-                    state = LiveOdysseyState.Error
-                    return@LaunchedEffect
-                }
-            }
-            delay(REFRESH_MILLIS)
-        }
+    var state by remember(token, source) { mutableStateOf<LiveOdysseyState>(LiveOdysseyState.Loading) }
+    var attempt by remember(token, source) { mutableStateOf(0) }
+    LaunchedEffect(token, source, attempt) {
+        pollLiveOdyssey(token, source) { state = it }
     }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -163,8 +147,29 @@ private fun ReadyBlock(state: LiveOdysseyState.Ready) {
 private fun LiveMomentKind.fallbackCategory(): CollectibleCategory? = when (this) {
     LiveMomentKind.AT_ATTRACTION -> CollectibleCategory.LANDMARK
     LiveMomentKind.ARRIVED_CITY -> CollectibleCategory.CAPITAL
-    LiveMomentKind.LANDED -> CollectibleCategory.TRANSPORT_HUB
     else -> null
+}
+
+@Composable
+private fun MomentArt(moment: PublicLiveMomentDto, size: Dp) {
+    if (moment.kind == LiveMomentKind.LANDED) {
+        // A flight arrival is not a generic rail/transport hub.
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.size(size),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(TripventoryIcons.Flight, contentDescription = null,
+                    modifier = Modifier.size(size * 0.62f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    } else {
+        StoryPlaceArt(
+            artKey = moment.artKey, category = moment.kind.fallbackCategory(),
+            state = InkState.INKED, size = size, plateBackground = false,
+        )
+    }
 }
 
 @Composable
@@ -182,13 +187,7 @@ private fun LatestCard(moment: PublicLiveMomentDto) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val art: @Composable () -> Unit = {
-                StoryPlaceArt(
-                    artKey = moment.artKey,
-                    category = moment.kind.fallbackCategory(),
-                    state = InkState.INKED,
-                    size = 88.dp,
-                    plateBackground = false,
-                )
+                MomentArt(moment, 88.dp)
             }
             val line: @Composable (Modifier) -> Unit = { modifier ->
                 Text(
@@ -227,13 +226,7 @@ private fun TrailList(moments: List<PublicLiveMomentDto>) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StoryPlaceArt(
-                    artKey = moment.artKey,
-                    category = moment.kind.fallbackCategory(),
-                    state = InkState.INKED,
-                    size = 40.dp,
-                    plateBackground = false,
-                )
+                MomentArt(moment, 40.dp)
                 Text(liveMomentLine(moment, strings), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
         }

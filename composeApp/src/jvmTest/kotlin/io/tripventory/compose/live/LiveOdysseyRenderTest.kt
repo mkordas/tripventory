@@ -32,7 +32,7 @@ class LiveOdysseyRenderTest {
         PublicLiveMomentDto(id, kind, "live.${kind.name}", null, place, time, null, null, null, null, null, art)
 
     private val page = PublicLivePageDto(
-        linkId = "l", expiresAt = "2026-12-30T10:00:00Z", cursor = "c", notification = "n", generic = "g",
+        linkId = "l", expiresAt = "2099-12-30T10:00:00Z", cursor = "c", notification = "n", generic = "g",
         moments = listOf(
             moment("1", LiveMomentKind.AT_ATTRACTION, "Matterhorn", "14:05", "sight-matterhorn"),
             moment("2", LiveMomentKind.ARRIVED_CITY, "Zermatt", "11:40"),

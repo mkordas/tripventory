@@ -2,7 +2,7 @@ package io.tripventory.compose
 
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
-import io.tripventory.compose.explore.toAppRoute
+import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -207,16 +206,11 @@ internal fun AppRouteHost(
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
-    val openEvidenceTarget: (io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit = { target, context ->
-        val destination = target.toAppRoute()
-        if (destination != null) {
-            evidenceReturnMemory.recordNavigation(destination, context)
-            navigate(destination)
-        }
-    }
+    val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
@@ -419,6 +413,8 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
+                rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
             val horizontalPadding = when {
                 compactTrips -> 14.dp
@@ -457,38 +453,16 @@ internal fun AppRouteHost(
                                     modifier = Modifier.weight(1f),
                                     style = if (compactTrips) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (selectedDestination == AppDestination.EXPLORE) {
-                                    FilledTonalButton(
-                                        onClick = { showQuickCapture = true },
-                                        modifier = Modifier.heightIn(min = 48.dp)
-                                            .testTag("global-quick-capture"),
-                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(strings.text(UiTextQuickCapture.ACTION),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                                if (route == AppRoute.Flights) {
-                                    IconButton(
-                                        onClick = { showQuickCapture = true },
-                                        modifier = Modifier.testTag("global-quick-capture")
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                    }
-                                }
-                                if (!expandedLayout) {
-                                    IconButton(
-                                        onClick = { navigate(AppRoute.Settings()) },
-                                        modifier = Modifier.testTag("navigation-options")
-                                    ) {
-                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                                    }
-                                }
-                            }
+                            GlobalHeaderActions(
+                                route = route,
+                                selectedDestination = selectedDestination,
+                                expandedLayout = expandedLayout,
+                                inWrappedStudio = inWrappedStudio,
+                                isFirstRunOverview = isFirstRunOverview,
+                                strings = strings,
+                                onQuickCapture = { showQuickCapture = true },
+                                onOpenSettings = { navigate(AppRoute.Settings()) },
+                            )
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             io.tripventory.compose.wrapped.OverviewTitle {
@@ -669,7 +643,6 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -679,7 +652,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (flightHistory != null) {
+                if (preview != null && preview.open) {
+                    flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
+                } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -699,9 +674,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
@@ -898,7 +872,14 @@ internal fun AppRouteHost(
                         else -> null
                     }
                     val albumRoute = route as? AppRoute.StampAlbum
-                    item {
+                    if (exploreSection == "country-memories") {
+                        io.tripventory.compose.imports.addCountryMemoriesItems(
+                            this, accountNamespace, readCache, offlineOutbox,
+                            activeTravelDataApi, activeFlightApi, pendingMutations, controller,
+                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
+                        )
+                    } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
                             ledgerFlights = if (!briefingAccessAllowed) null else remember(

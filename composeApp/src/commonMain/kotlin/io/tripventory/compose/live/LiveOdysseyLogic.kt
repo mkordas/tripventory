@@ -1,6 +1,7 @@
 package io.tripventory.compose.live
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
@@ -9,11 +10,19 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.telemetry.applyFunnelPrivacy
+import io.tripventory.compose.telemetry.createFunnelHttpClient
 import io.tripventory.shared.api.PublicLiveMomentDto
 import io.tripventory.shared.api.PublicLivePageDto
 import io.tripventory.shared.livemoments.LiveMomentText
 import io.tripventory.shared.livemoments.LiveMomentTextValues
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -39,7 +48,11 @@ internal class KtorLiveOdysseySource(
     private val http: HttpClient = defaultClient(),
 ) : LiveOdysseySource {
     override suspend fun load(token: String): LiveOdysseyResult = try {
-        val response = http.get("$baseUrl$LIVE_PUBLIC_PATH") { header(LIVE_LINK_HEADER, token) }
+        val response = http.get("$baseUrl$LIVE_PUBLIC_PATH") {
+            // Reuse the existing isolated first-party Fetch primitive, not a telemetry transport.
+            applyFunnelPrivacy()
+            header(LIVE_LINK_HEADER, token)
+        }
         when {
             response.status.isSuccess() -> LiveOdysseyResult.Page(response.body())
             response.status == HttpStatusCode.NotFound -> LiveOdysseyResult.Gone
@@ -51,11 +64,18 @@ internal class KtorLiveOdysseySource(
         LiveOdysseyResult.Failed
     }
 
+    fun close() = http.close()
+
     companion object {
-        fun defaultClient() = HttpClient {
-            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
-        }
+        fun defaultClient() = createFunnelHttpClient { configureLiveOdysseyHttp() }
     }
+}
+
+/** Shared with MockEngine tests; never forward a bearer-like custom header through a redirect. */
+internal fun HttpClientConfig<*>.configureLiveOdysseyHttp() {
+    followRedirects = false
+    expectSuccess = false
+    install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; explicitNulls = false }) }
 }
 
 internal sealed interface LiveOdysseyState {
@@ -63,6 +83,58 @@ internal sealed interface LiveOdysseyState {
     data object Expired : LiveOdysseyState
     data object Error : LiveOdysseyState
     data class Ready(val page: PublicLivePageDto, val fetchedAtEpochSeconds: Long) : LiveOdysseyState
+}
+
+private const val REFRESH_MILLIS = 60_000L
+private const val LOAD_TIMEOUT_MILLIS = 15_000L
+
+private fun PublicLivePageDto.remainingExpiryMillis(now: Instant): Long? =
+    runCatching { (Instant.parse(expiresAt) - now).inWholeMilliseconds }.getOrNull()
+
+/** Keep private moments only while the link has a bounded, current authorization. */
+internal suspend fun pollLiveOdyssey(
+    token: String,
+    source: LiveOdysseySource,
+    now: () -> Instant = { Clock.System.now() },
+    publish: (LiveOdysseyState) -> Unit,
+) {
+    var last: LiveOdysseyState.Ready? = null
+    while (true) {
+        val remaining = last?.page?.remainingExpiryMillis(now())
+        if (last != null && (remaining == null || remaining <= 0L)) {
+            publish(LiveOdysseyState.Expired)
+            return
+        }
+        // A held request may not outlive the already-known link expiry.
+        val timeout = minOf(LOAD_TIMEOUT_MILLIS, remaining ?: LOAD_TIMEOUT_MILLIS)
+        val result = withTimeoutOrNull(timeout) {
+            cancellableRunCatching { source.load(token) }.getOrElse { LiveOdysseyResult.Failed }
+        } ?: LiveOdysseyResult.Failed
+        currentCoroutineContext().ensureActive()
+        val checkedAt = now()
+        if (last != null && (last.page.remainingExpiryMillis(checkedAt) ?: 0L) <= 0L) {
+            publish(LiveOdysseyState.Expired)
+            return
+        }
+        val next = when (result) {
+            is LiveOdysseyResult.Page -> {
+                val validFor = result.page.remainingExpiryMillis(checkedAt)
+                when {
+                    validFor == null -> LiveOdysseyState.Error
+                    validFor <= 0L -> LiveOdysseyState.Expired
+                    else -> LiveOdysseyState.Ready(result.page, checkedAt.epochSeconds)
+                }
+            }
+            LiveOdysseyResult.Gone -> LiveOdysseyState.Expired
+            // Authorization could not be revalidated; never keep the old private page indefinitely.
+            LiveOdysseyResult.Failed -> LiveOdysseyState.Error
+        }
+        publish(next)
+        if (next !is LiveOdysseyState.Ready) return
+        last = next
+        val validFor = next.page.remainingExpiryMillis(checkedAt) ?: 0L
+        delay(minOf(REFRESH_MILLIS, validFor).coerceAtLeast(1L))
+    }
 }
 
 /** The newest moment first, then the earlier ones, newest first. The server returns at most 50. */

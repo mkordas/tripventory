@@ -150,6 +150,28 @@ class KtorFlightApiTest {
     }
 
     @Test
+    fun `flight selection posts one authenticated versioned request`() = runBlocking {
+        var requests = 0
+        val client = testClient(MockEngine { request ->
+            requests++
+            assertEquals(HttpMethod.Post, request.method)
+            assertEquals("/api/v1/flights/potential", request.url.encodedPath)
+            assertEquals("Bearer test-token", request.headers[HttpHeaders.Authorization])
+            val body = request.body.toByteArray().decodeToString()
+            assertEquals("""{"flightIds":["a","b"],"expectedVersions":{"a":1,"b":2}}""", body)
+            respond("""{"flightId":"a","version":1,"variants":[]}""", HttpStatusCode.OK,
+                headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val api = KtorFlightApi(client, "https://api.tripventory.test", accessTokens = AccessTokenProvider { "test-token" })
+            assertEquals("a", api.flightPlanPotential(linkedMapOf("a" to 1L, "b" to 2L)).flightId)
+            assertEquals(1, requests)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `saved flight potential reads the private planned-flight endpoint`() = runBlocking {
         var requestedPath = ""
         var requestedMethod: HttpMethod? = null
