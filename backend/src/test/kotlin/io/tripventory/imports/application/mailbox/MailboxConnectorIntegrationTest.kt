@@ -229,7 +229,10 @@ class MailboxConnectorIntegrationTest {
         empty()
         active()
         fake.onRefresh = { error("SYNTH-provider-private") }
-        assertEquals(RETRY_LATER, connector.refresh(alice.owner))
+        assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
+        assertEquals(BUSY, connector.refresh(alice.owner))
+        assertEquals(DISCONNECTED, connector.disconnect(alice))
+        active()
         fake.onRefresh = { null }
         assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
         assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
@@ -304,7 +307,86 @@ class MailboxConnectorIntegrationTest {
                 release.countDown()
             }
             assertTrue(pending.get(5, TimeUnit.SECONDS) in setOf(REJECTED, RECONNECT_REQUIRED))
-            if (pause) assertEquals(version, grant()?.version) else empty()
+            if (pause) {
+                assertEquals(version, grant()?.version)
+                val peer = MailboxConnector(vault, fake, clock, enabled = true)
+                assertEquals(BUSY, peer.refresh(alice.owner))
+                assertEquals(DISCONNECTED, peer.disconnect(alice))
+                active()
+            } else empty()
+        }
+    }
+
+    @Test
+    fun `expiry during refresh retires the rotated credential before releasing ownership`() {
+        active()
+        val limit = assertNotNull(grant()).expires
+        var revoked: String? = null
+        fake.onRefresh = {
+            clock.time = limit
+            fake.tokens(rotated = "SYNTH-expiring-rotation")
+        }
+        fake.onRevoke = { revoked = it; true }
+        assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
+        assertEquals("SYNTH-expiring-rotation", revoked)
+        empty()
+    }
+
+    @Test
+    fun `timed out refresh cannot repeat from another worker even after pause resume`() {
+        active()
+        val short = MailboxConnector(vault, fake, clock, enabled = true, deadlineMillis = 500)
+        val release = CountDownLatch(1)
+        fake.onRefresh = {
+            awaitDespiteCancellation(release)
+            fake.tokens(rotated = "SYNTH-late")
+        }
+        try {
+            assertEquals(RECONNECT_REQUIRED, short.refresh(alice.owner))
+            assertEquals(PAUSED, connector.setActive(alice, false))
+            assertEquals(ACTIVE, connector.setActive(alice, true))
+            assertEquals(BUSY, connector.refresh(alice.owner))
+            clock.time = clock.time.plusSeconds(30)
+            assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
+            assertEquals(1, fake.calls.count { it == "refresh" })
+        } finally {
+            release.countDown()
+        }
+    }
+
+    @Test
+    fun `revocation timeout retains reservation until the provider actually returns`() {
+        active()
+        val short = MailboxConnector(vault, fake, clock, enabled = true, deadlineMillis = 500)
+        val release = CountDownLatch(1)
+        val worker = CompletableFuture<Thread>()
+        fake.onRevoke = {
+            worker.complete(Thread.currentThread())
+            awaitDespiteCancellation(release)
+            true
+        }
+        try {
+            assertEquals(CHECK_GOOGLE_SETTINGS, short.disconnect(alice))
+            assertEquals("REVOKING", grant()?.phase)
+            assertNull(grant()?.secret)
+            clock.time = clock.time.plusSeconds(60)
+            connector.cleanup()
+            assertEquals(REJECTED, connect(bob))
+        } finally {
+            release.countDown()
+        }
+        val thread = worker.get(5, TimeUnit.SECONDS)
+        thread.join(5000)
+        assertFalse(thread.isAlive)
+        empty()
+        assertEquals(PAUSED, connect(bob))
+    }
+
+    private fun awaitDespiteCancellation(release: CountDownLatch) {
+        try {
+            release.await(10, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            release.await(10, TimeUnit.SECONDS)
         }
     }
 

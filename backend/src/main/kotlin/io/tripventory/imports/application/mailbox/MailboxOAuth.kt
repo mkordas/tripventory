@@ -51,7 +51,7 @@ internal class MailboxTokens(
 internal interface MockMailboxProvider {
     val signingKey: RSAPublicKey
     fun exchange(request: MailboxExchange): MailboxTokens?
-    /** Null denotes terminal rejection (including invalid_grant). Transient failures throw. */
+    /** Null denotes terminal rejection (including invalid_grant). Exceptions leave credential rotation uncertain. */
     fun refresh(refreshToken: String): MailboxTokens?
     fun revoke(refreshToken: String): Boolean
 }
@@ -73,6 +73,6 @@ internal class MailboxIdentity(key: RSAPublicKey) {
 }
 
 internal enum class MailboxResult {
-    DISABLED, REJECTED, PAUSED, ACTIVE, BUSY, RETRY_LATER, RECONNECT_REQUIRED,
+    DISABLED, REJECTED, PAUSED, ACTIVE, BUSY, RECONNECT_REQUIRED,
     DISCONNECTED, CHECK_GOOGLE_SETTINGS,
 }

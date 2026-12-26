@@ -4,6 +4,7 @@ import io.tripventory.connect.domain.ConnectTokenCrypto
 import io.tripventory.imports.application.mailbox.MailboxResult.*
 import io.tripventory.imports.infrastructure.jdbc.JdbcMailboxVault
 import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.FutureTask
@@ -18,6 +19,7 @@ internal class MailboxConnector(
     private val provider: MockMailboxProvider,
     private val clock: Clock,
     private val enabled: Boolean = false,
+    private val deadlineMillis: Long = 3000,
 ) {
     private val identity by lazy { MailboxIdentity(provider.signingKey) }
     private val inFlight = ConcurrentHashMap<UUID, FutureTask<MailboxTokens?>>()
@@ -103,9 +105,7 @@ internal class MailboxConnector(
                 }
                 if (current.refreshing != null) {
                     if (current.refreshing.plusSeconds(30) > now) return@locked BUSY
-                    // A crashed worker may have lost a rotated token. Never retry that credential.
-                    cancel()
-                    purge()
+                    // Lost/ambiguous rotation. Only an explicit disconnect or idle expiry can clear it.
                     return@locked RECONNECT_REQUIRED
                 }
                 val secret = try {
@@ -115,25 +115,30 @@ internal class MailboxConnector(
                     purge()
                     return@locked RECONNECT_REQUIRED
                 }
-                refreshing(now)
+                startRefresh()
                 permit = Permit(current.generation, current.version, secret)
                 ACTIVE
             } ?: REJECTED
             if (result != ACTIVE) return result
             val attempted = requireNotNull(permit)
             val reply = runCatching { await(task) }
-            return vault.locked(owner) {
+            var retirement: Long? = null
+            val outcome = vault.locked(owner) {
                 val current = grant() ?: return@locked RECONNECT_REQUIRED
                 if (current.phase != "ACTIVE" || current.generation != attempted.generation ||
                     current.version != attempted.version || current.refreshing == null
                 ) return@locked REJECTED
-                if (reply.isFailure && current.expires > now) {
-                    refreshing(null)
-                    return@locked RETRY_LATER
-                }
+                // Cancellation or timeout does not establish that the credential was never used.
+                // Keep the durable single-flight marker across workers and pause/resume.
+                if (reply.isFailure) return@locked RECONNECT_REQUIRED
                 val tokens = reply.getOrNull()
+                if (tokens != null && current.expires <= now) {
+                    fenceRevocation()
+                    retirement = requireNotNull(grant()).generation
+                    return@locked RECONNECT_REQUIRED
+                }
                 // OAuth permits omission on refresh only. The original grant always had the exact pair.
-                if (tokens == null || !tokens.usable(now) || current.expires <= now ||
+                if (tokens == null || !tokens.usable(now) ||
                     (tokens.scope != null && !MailboxAuthorization.exact(tokens.scope))
                 ) {
                     cancel()
@@ -143,6 +148,11 @@ internal class MailboxConnector(
                 rotate(tokens.refreshToken ?: attempted.token, minOf(current.expires, tokens.grantExpires ?: Instant.MAX))
                 ACTIVE
             } ?: RECONNECT_REQUIRED
+            retirement?.let {
+                val rotated = reply.getOrNull()?.refreshToken?.takeIf(String::isNotBlank)
+                finishRevocation(owner, it, rotated ?: attempted.token)
+            }
+            return outcome
         } finally {
             inFlight.remove(owner, task)
         }
@@ -163,10 +173,7 @@ internal class MailboxConnector(
             if (actor == null && (current == null || current.expires > now)) return@locked null
             cancel()
             if (current == null) return@locked 0L
-            if (current.phase == "REVOKING") {
-                if (current.expires <= now) purge()
-                return@locked -1L
-            }
+            if (current.phase == "REVOKING") return@locked -1L
             credential = runCatching { token(current) }.getOrNull()
             fenceRevocation()
             inFlight[id]?.cancel(true)
@@ -174,11 +181,28 @@ internal class MailboxConnector(
         } ?: return REJECTED
         if (generation == 0L) return DISCONNECTED
         if (generation < 0) return CHECK_GOOGLE_SETTINGS
-        val confirmed = runCatching {
-            credential?.let { bounded { provider.revoke(it) } } == true
-        }.getOrDefault(false)
-        vault.locked(owner) {
-            if (grant()?.generation == generation) purge()
+        return finishRevocation(owner, generation, credential)
+    }
+
+    private fun finishRevocation(owner: UUID, generation: Long, credential: String?): MailboxResult {
+        // The caller has a deadline. Only the provider task may release the non-secret reservation,
+        // even if it ignores interruption. A process crash needs controlled recovery before relinking.
+        val task = FutureTask {
+            try {
+                credential != null && provider.revoke(credential)
+            } finally {
+                Thread.interrupted()
+                vault.locked(owner) {
+                    if (grant()?.generation == generation) purge()
+                }
+            }
+        }
+        val worker = Thread.startVirtualThread(task)
+        val confirmed = try {
+            task.get(deadlineMillis, TimeUnit.MILLISECONDS)
+        } catch (_: Exception) {
+            worker.interrupt()
+            false
         }
         return if (confirmed) DISCONNECTED else CHECK_GOOGLE_SETTINGS
     }
@@ -188,7 +212,7 @@ internal class MailboxConnector(
     private fun <T> await(task: FutureTask<T>): T {
         Thread.startVirtualThread(task)
         return try {
-            task.get(3, TimeUnit.SECONDS)
+            task.get(deadlineMillis, TimeUnit.MILLISECONDS)
         } finally {
             task.cancel(true)
         }

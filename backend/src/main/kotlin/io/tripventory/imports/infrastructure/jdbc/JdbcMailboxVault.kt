@@ -38,7 +38,7 @@ internal class JdbcMailboxVault(
                     AND (s.revoked_at IS NOT NULL OR s.expires_at <= ?))""", now, now,
         )
         return jdbc.query(
-            """SELECT owner_id FROM gmail_oauth_grant WHERE expires_at <= ?
+            """SELECT owner_id FROM gmail_oauth_grant WHERE phase <> 'REVOKING' AND expires_at <= ?
                 ORDER BY expires_at LIMIT 100""",
             { rs, _ -> rs.getObject(1, UUID::class.java) }, now,
         )
@@ -144,15 +144,13 @@ internal class JdbcMailboxVault(
 
         fun setActive(active: Boolean) {
             jdbc.update(
-                """UPDATE gmail_oauth_grant SET phase = ?, generation = nextval('gmail_grant_generation'),
-                    refresh_started_at = NULL WHERE owner_id = ?""",
+                """UPDATE gmail_oauth_grant SET phase = ?, generation = nextval('gmail_grant_generation') WHERE owner_id = ?""",
                 if (active) "ACTIVE" else "PAUSED", id,
             )
         }
 
-        fun refreshing(started: Instant?) {
-            jdbc.update("UPDATE gmail_oauth_grant SET refresh_started_at = ? WHERE owner_id = ?",
-                started?.let(Timestamp::from), id)
+        fun startRefresh() {
+            jdbc.update("UPDATE gmail_oauth_grant SET refresh_started_at = ? WHERE owner_id = ?", Timestamp.from(now), id)
         }
 
         fun rotate(token: String, expiry: Instant) {
@@ -168,9 +166,8 @@ internal class JdbcMailboxVault(
             cancel()
             jdbc.update(
                 """UPDATE gmail_oauth_grant SET phase = 'REVOKING', refresh_started_at = NULL,
-                    refresh_secret = NULL, generation = nextval('gmail_grant_generation'),
-                    expires_at = ? WHERE owner_id = ?""",
-                Timestamp.from(now.plusSeconds(10)), id,
+                    refresh_secret = NULL, generation = nextval('gmail_grant_generation')
+                    WHERE owner_id = ?""", id,
             )
         }
 
