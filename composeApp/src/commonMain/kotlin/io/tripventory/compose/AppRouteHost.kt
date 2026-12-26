@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -459,38 +458,16 @@ internal fun AppRouteHost(
                                     modifier = Modifier.weight(1f),
                                     style = if (compactTrips) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (selectedDestination == AppDestination.EXPLORE) {
-                                    FilledTonalButton(
-                                        onClick = { showQuickCapture = true },
-                                        modifier = Modifier.heightIn(min = 48.dp)
-                                            .testTag("global-quick-capture"),
-                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(strings.text(UiTextQuickCapture.ACTION),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
-                                if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
-                                    IconButton(
-                                        onClick = { showQuickCapture = true },
-                                        modifier = Modifier.testTag("global-quick-capture")
-                                    ) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
-                                    }
-                                }
-                                if (!expandedLayout) {
-                                    IconButton(
-                                        onClick = { navigate(AppRoute.Settings()) },
-                                        modifier = Modifier.testTag("navigation-options")
-                                    ) {
-                                        Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
-                                    }
-                                }
-                            }
+                            GlobalHeaderActions(
+                                route = route,
+                                selectedDestination = selectedDestination,
+                                expandedLayout = expandedLayout,
+                                inWrappedStudio = inWrappedStudio,
+                                isFirstRunOverview = isFirstRunOverview,
+                                strings = strings,
+                                onQuickCapture = { showQuickCapture = true },
+                                onOpenSettings = { navigate(AppRoute.Settings()) },
+                            )
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             io.tripventory.compose.wrapped.OverviewTitle {
