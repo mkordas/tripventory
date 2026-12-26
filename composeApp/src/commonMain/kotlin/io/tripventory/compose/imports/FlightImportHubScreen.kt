@@ -187,6 +187,7 @@ private fun IcsFlightImportCard(
 
     val latestPendingImport by rememberUpdatedState(pendingImport)
     var icsText by remember(accountNamespace) { mutableStateOf("") }
+    var draftRevision by remember(accountNamespace) { mutableStateOf(0L) }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
     var busy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -252,6 +253,7 @@ private fun IcsFlightImportCard(
 
     fun submitIcsPreview(text: String = icsText, retry: Boolean = false) {
         if (busy || text != icsText) return
+        val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
         worldReveal = null
@@ -261,7 +263,7 @@ private fun IcsFlightImportCard(
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
             val result = cancellableRunCatching { api.previewFlightIcs(text) }
-            if (text != icsText || latestPendingImport?.let { it.text != text } == true) {
+            if (sourceRevision != draftRevision || text != icsText || latestPendingImport?.let { it.text != text } == true) {
                 // This reply belongs to an edited-away payload, not the current passenger review.
                 funnelSession.forget()
                 busy = false
@@ -399,11 +401,13 @@ private fun IcsFlightImportCard(
                 OutlinedTextField(
                     value = icsText,
                     onValueChange = { text ->
-                        icsText = text
-                        val failedPreview = retryAction as? IcsRetryAction.Preview
-                        if (failedPreview != null && failedPreview.text != text) {
-                            retryAction = null
-                            importError = null
+                        if (icsText != text) {
+                            icsText = text
+                            draftRevision++
+                            if (retryAction is IcsRetryAction.Preview) {
+                                retryAction = null
+                                importError = null
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),

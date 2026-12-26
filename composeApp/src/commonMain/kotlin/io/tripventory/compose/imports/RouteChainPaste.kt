@@ -109,6 +109,7 @@ internal fun RouteChainPasteSection(
     onAddFlight: (() -> Unit)? = null,
     onReview: (csv: String) -> Unit,
     onDraftChanged: () -> Unit = {},
+    retryContent: (@Composable () -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     var pasted by remember(accountNamespace) { mutableStateOf("") }
@@ -192,9 +193,10 @@ internal fun RouteChainPasteSection(
                     onClick = { csv?.let(onReview) },
                     enabled = enabled && csv != null,
                     modifier = Modifier.fillMaxWidth().testTag("flight-route-review")
-                ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, legs.size)) }
+                ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, currentLegs.size)) }
             }
         }
+        retryContent?.invoke()
         if (onAddFlight != null) {
             val focus = androidx.compose.ui.platform.LocalFocusManager.current
             androidx.compose.material3.TextButton(

@@ -379,7 +379,9 @@ internal fun CsvFlightImportCard(
                 ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
             }
         }
-        val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
+        val previewRetry = retryAction as? CsvRetryAction.Preview
+        val csvPreviewRetry = previewRetry?.takeUnless { it.fromRoute }
+        val routePreviewRetry = previewRetry?.takeIf { it.fromRoute }
         if (preview?.rows.isNullOrEmpty()) {
             ImportMethods(paste = {
                 ImportHeading(StatIcons.Copy, strings.text(UiTextImportCleanup.PASTE_CSV))
@@ -434,6 +436,20 @@ internal fun CsvFlightImportCard(
                             retryAction = null
                             importError = null
                         }
+                    },
+                    retryContent = run {
+                        val error = importError
+                        if (routePreviewRetry != null && error != null) {
+                            val slot: @Composable () -> Unit = {
+                                RetryState(
+                                    error = error,
+                                    actionTag = "flight-csv-retry",
+                                    quiet = true,
+                                    onRetry = { submitCsvPreview(routePreviewRetry.text, fromRoute = true, retry = true) },
+                                )
+                            }
+                            slot
+                        } else null
                     }
                 )
             })
@@ -461,7 +477,7 @@ internal fun CsvFlightImportCard(
             if (busy) {
                 LoadingState(tag = "flight-csv-loading")
             }
-            importError?.takeIf { csvPreviewRetry == null }?.let { error ->
+            importError?.takeIf { previewRetry == null || !preview?.rows.isNullOrEmpty() }?.let { error ->
                 val pendingRetry = retryAction
                 if (pendingRetry != null) {
                     RetryState(

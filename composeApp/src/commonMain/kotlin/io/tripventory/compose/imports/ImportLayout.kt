@@ -73,22 +73,46 @@ internal fun ImportFileBanner(csv: Boolean, pick: () -> Unit) {
         .background(Brush.horizontalGradient(listOf(colors.primaryContainer, lerp(colors.primaryContainer, colors.primary, .34f))))) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         val wide = maxWidth >= 600.dp * scale
-        val artWidth = if (wide) maxWidth * .42f else 124.dp
-        if (wide || maxWidth >= 300.dp * scale) Box(Modifier.width(artWidth)
-            .height(if (wide) 190.dp else 72.dp).align(Alignment.BottomEnd)) {
+        val showPhoneArt = !wide && maxWidth >= 340.dp * scale
+        val artWidth = if (wide) maxWidth * .42f else 112.dp
+        if (wide) Box(Modifier.width(artWidth).height(190.dp).align(Alignment.BottomEnd)) {
             FlightSky()
         }
-        Column(Modifier.fillMaxWidth(if (wide) .6f else 1f).padding(if (wide) 28.dp else 20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(if (csv) UiTextImportCleanup.UPLOAD_CSV else UiTextImportCleanup.UPLOAD_ICS),
-                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(if (csv) UiTextImportCleanup.IMPORT_CSV_FORMATS else UiTextImportCleanup.IMPORT_ICS_HINT),
-                style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
-            Button(pick, Modifier.padding(top = 8.dp).heightIn(min = 48.dp).testTag("flight-import-pick-file"),
+        val uploadButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+            Button(pick, buttonModifier.heightIn(min = 48.dp).testTag("flight-import-pick-file"),
                 shape = MaterialTheme.shapes.small, colors = ButtonDefaults.buttonColors(containerColor = colors.onPrimaryContainer)) {
                 Icon(QuickCaptureIcons.FileUpload, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(strings.text(UiTextImportCleanup.IMPORT_CHOOSE_FILE))
+            }
+        }
+        Column(
+            Modifier.fillMaxWidth(if (wide) .6f else 1f)
+                .padding(top = if (wide) 28.dp else 20.dp, bottom = if (wide) 28.dp else 0.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val textPadding = Modifier.padding(horizontal = if (wide) 28.dp else 20.dp)
+            Text(strings.text(if (csv) UiTextImportCleanup.UPLOAD_CSV else UiTextImportCleanup.UPLOAD_ICS),
+                modifier = textPadding,
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(strings.text(if (csv) UiTextImportCleanup.IMPORT_CSV_FORMATS else UiTextImportCleanup.IMPORT_ICS_HINT),
+                modifier = textPadding,
+                style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer)
+            if (wide) {
+                uploadButton(textPadding.padding(top = 8.dp))
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 20.dp),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    uploadButton(Modifier.weight(1f, fill = false).padding(top = 8.dp, bottom = 20.dp, end = if (showPhoneArt) 12.dp else 20.dp))
+                    if (showPhoneArt) {
+                        Box(Modifier.width(artWidth).height(68.dp)) {
+                            FlightSky()
+                        }
+                    }
+                }
             }
         }
     }
@@ -143,19 +167,26 @@ internal fun ImportHeading(icon: ImageVector, label: String) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ImportMethods(paste: @Composable () -> Unit, route: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            maxItemsInEachRow = if (wide) 2 else 1,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            ImportPanel(Modifier.weight(1f)) { paste() }
-            ImportPanel(Modifier.weight(1f)) { route() }
+        if (wide) {
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ImportPanel(Modifier.weight(1f).fillMaxHeight()) { paste() }
+                ImportPanel(Modifier.weight(1f).fillMaxHeight()) { route() }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ImportPanel(Modifier.fillMaxWidth()) { paste() }
+                ImportPanel(Modifier.fillMaxWidth()) { route() }
+            }
         }
     }
 }

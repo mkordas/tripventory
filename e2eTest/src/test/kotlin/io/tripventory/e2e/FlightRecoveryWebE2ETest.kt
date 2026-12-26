@@ -225,6 +225,14 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     fun `flight import exposes CSV help and opens manual entry on a phone`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")
         page.openFlightImport()
+        page.locator("#flight-import-pick-file").waitFor()
+        val viewport = requireNotNull(page.viewportSize())
+        for (tag in listOf("flight-import-back", "flight-import-pick-file")) {
+            val box = requireNotNull(page.locator("#$tag").boundingBox())
+            assertTrue(box.y >= 0.0 && box.y + box.height <= viewport.height.toDouble(),
+                "$tag must be fully visible without scrolling on a phone")
+        }
+        captureEvidence("flight-import-hub-phone")
         val guide = page.locator("#flight-csv-format")
         val columns = page.getByText("Template columns:")
         assertThat(columns).hasCount(0)
@@ -237,6 +245,25 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-origin-focus-ready").waitFor()
         page.keyboard().insertText("KRK")
         assertThat(page.locator("#origin-airport-field")).containsText("KRK")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide flight import shows equal method cards and builds a multi-leg route`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openFlightImport()
+        page.locator("#flight-import-pick-file").waitFor()
+        val csvInput = requireNotNull(page.locator("#flight-csv-input").boundingBox())
+        val routeInput = requireNotNull(page.locator("#flight-route-input").boundingBox())
+        assertTrue(csvInput.x + csvInput.width < routeInput.x, "CSV and route panels must sit side by side on wide screens")
+        captureEvidence("flight-import-hub-wide")
+        page.fillCompose("Flight import", "KRK-WAW-TPE", testTagOverride = "flight-route-input")
+        page.locator("#flight-route-build").clickComposeInMainList()
+        page.locator("#flight-route-leg-0-date").waitFor()
+        page.locator("#flight-route-leg-1-date").waitFor()
+        page.locator("#flight-route-review").scrollComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(page.locator("#flight-route-review").isDisabled)
+        captureEvidence("flight-import-route-wide")
     }
 
     @Test
@@ -553,10 +580,12 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         submit.clickComposeInMainList()
         page.waitForCondition { delayed != null }
         page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
+        page.fillCompose("Flight import", original, testTagOverride = "flight-$kind-input")
         requireNotNull(delayed).preview("old-obsolete-batch")
         page.locator("#flight-$kind-loading").waitFor(hidden())
         assertThat(page.locator("#flight-$kind-new")).hasCount(0)
-        assertThat(page.locator("#flight-$kind-input")).hasValue(edited)
+        assertThat(page.locator("#flight-$kind-input")).hasValue(original)
+        page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
         assertThat(submit).isEnabled()
         submit.clickComposeInMainList()
         page.locator("#flight-$kind-new").waitFor()
