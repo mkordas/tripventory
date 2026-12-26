@@ -80,7 +80,7 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.QueuedPastTrip
 import io.tripventory.shared.offline.QueuedPastTrips
-import io.tripventory.shared.offline.TripCityStopPayload
+import io.tripventory.shared.offline.OfflineTripDraft
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
@@ -123,7 +123,7 @@ internal data class RoadTripDraftStop(
             persistedId, selectedTarget(tripStartsOn))
 }
 
-private class DraftRef(id: String? = null) {
+private class DraftRef(outbox: OfflineOutbox, id: String? = null) {
     private var nextKey = 0L
     val stopIds = mutableMapOf<Long, String>()
     var notes: String? = null
@@ -131,9 +131,10 @@ private class DraftRef(id: String? = null) {
     fun newKey(): Long = nextKey++
 
     var tripId by mutableStateOf(id)
+    var rowVersion: Long? = null
     /** Mutation id of this form's offline copy, reused so autosave replaces it instead of queueing a second trip. */
-    var queuedId: String? = null
-    var savedOffline = false
+    var offline = OfflineTripDraft(outbox)
+    var queuedId by mutableStateOf<String?>(null)
 }
 
 internal data class RoadTripWebRecordingUiState(
@@ -227,8 +228,16 @@ fun RoadTripPanel(
     LaunchedEffect(strings.language.code) { statusMessage = null; errorMessage = null }
     var busy by remember { mutableStateOf(false) }
     // One DraftRef per editing session: a save that is still queued when the user opens another trip keeps writing to its own draft.
-    var draft by remember(accountNamespace) { mutableStateOf(DraftRef()) }
-    val autosaveMutex = remember { Mutex() }
+    var draft by remember(accountNamespace) { mutableStateOf(DraftRef(offlineOutbox)) }
+    val autosaveMutex = remember(offlineOutbox) { Mutex() }
+    DisposableEffect(draft) {
+        val leaving = draft
+        onDispose {
+            // Wait for earlier autosaves when switching forms. Cancellation on navigation
+            // also releases the last persisted copy for background sync.
+            scope.launch { autosaveMutex.withLock { } }.invokeOnCompletion { leaving.offline.close() }
+        }
+    }
     var activeRecordingId by remember { mutableStateOf<String?>(null) }
     var sampleSequence by remember { mutableStateOf(0L) }
     var citySearchJob by remember { mutableStateOf<Job?>(null) }
@@ -400,7 +409,7 @@ fun RoadTripPanel(
         quickCityFocus = false
         quickFinishRequired = false
         timeSaveJob?.cancel()
-        draft = DraftRef()
+        draft = DraftRef(offlineOutbox)
         title = ""
         startsOn = ""
         endsOn = ""
@@ -419,10 +428,24 @@ fun RoadTripPanel(
         val tripIdToUpdate = ref.tripId
         if (cities.isEmpty()) {
             if (tripIdToUpdate != null) {
-                runCatching { api.delete(tripIdToUpdate) }
-                    .onSuccess { ref.tripId = null; refresh() }
+                if (cancellableRunCatching { api.delete(tripIdToUpdate) }.isFailure) {
+                    errorMessage = strings.text(UiText.DELETE_TRIP_FAILED)
+                    return@withLock false
+                }
+                ref.tripId = null
+                ref.rowVersion = null
             }
-            ref.queuedId?.let { id -> if (runCatching { offlineOutbox.discard(id) }.isSuccess) ref.queuedId = null; refresh() }
+            ref.queuedId?.let { id ->
+                if (cancellableRunCatching { offlineOutbox.discard(id) }.isFailure) {
+                    errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
+                    return@withLock false
+                }
+                ref.queuedId = null
+                queuedTrips = QueuedPastTrips.list(offlineOutbox.pending())
+            }
+            ref.offline.close()
+            ref.offline = OfflineTripDraft(offlineOutbox)
+            if (tripIdToUpdate != null) refresh()
             return@withLock true
         }
         if (cities.any { !it.ready }) return@withLock false
@@ -437,35 +460,34 @@ fun RoadTripPanel(
             timeZoneId = (ref.zoneId ?: io.tripventory.shared.DeviceTimeZone.id()).takeIf { hasTimes },
             cityStops = cities.map { it.request(ref.stopIds[it.key], from.takeIf(String::isNotEmpty)) },
             notes = ref.notes,
+            expectedRowVersion = ref.rowVersion,
+            creationId = ref.offline.id.takeIf { tripIdToUpdate == null },
             travelMode = mode.name
         )
-        val result = runCatching {
+        // Once queued, keep the same operation until the editor closes, even if the
+        // network comes back between autosaves. Never race replay with a direct POST.
+        val result = if (ref.queuedId != null) null else cancellableRunCatching {
             if (tripIdToUpdate == null) api.createHistorical(request) else api.updateHistorical(tripIdToUpdate, request)
         }
         busy = false
-        // A new trip that cannot reach the server is kept on this device and synced later (no invented times).
-        val failure = result.exceptionOrNull()
-        if (failure != null && tripIdToUpdate == null && isRetryableForOffline(failure)) {
-            val queued = runCatching {
-                val payload = QueuedPastTrips.payload(
-                    request.title, request.startsOn, request.endsOn, request.startTime, request.endTime, request.timeZoneId, request.travelMode,
-                    request.cityStops.map { TripCityStopPayload(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId) }
-                )
-                ref.queuedId = queuePastTripOffline(offlineOutbox, ref.queuedId, payload)
+        if (result == null || result.exceptionOrNull()?.let(::isRetryableForOffline) == true) {
+            val queued = cancellableRunCatching {
+                ref.offline.save(QueuedPastTrips.fromRequest(tripIdToUpdate, request), Clock.System.now().toEpochMilliseconds())
             }
-            if (queued.isSuccess) {
-                errorMessage = null
-                ref.savedOffline = true
-                statusMessage = strings.text(UiTextWorld.ROAD_SAVED_OFFLINE)
-                refresh()
-                return@withLock true
+            if (queued.isFailure) {
+                serverError = null
+                errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
+                return@withLock false
             }
+            ref.queuedId = queued.getOrThrow()
+            queuedTrips = QueuedPastTrips.list(offlineOutbox.pending())
+            errorMessage = null
+            statusMessage = strings.text(UiTextWorld.ROAD_SAVED_OFFLINE)
+            return@withLock true
         }
         result.onSuccess { saved ->
-            // The server copy wins: the earlier on-device copy of this form must not sync a second trip.
-            ref.queuedId?.let { id -> if (runCatching { offlineOutbox.discard(id) }.isSuccess) ref.queuedId = null }
-            ref.savedOffline = false
             ref.tripId = saved.id
+            ref.rowVersion = saved.rowVersion
             // Bind returned IDs to the immutable request snapshot, not the live edited list.
             val returned = saved.cityStops.sortedBy { it.ordinal }
             if (returned.size == cities.size && returned.zip(cities).all { (stop, sent) -> stop.geoEntityId == sent.place.geoEntityId }) {
@@ -536,7 +558,13 @@ fun RoadTripPanel(
         val to = endsOn.trim()
         val startRaw = normalizeClockTime(startTime)
         val endRaw = normalizeClockTime(endTime)
-        if (cities.isEmpty()) { draft.queuedId?.let { id -> scope.launch { bestEffort { offlineOutbox.discard(id) }; refresh() } }; resetEditor(); return }
+        if (cities.isEmpty()) {
+            val ref = draft
+            scope.launch {
+                if (persistDraft(cities, travelMode, from, to, startRaw, endRaw, title, ref) && draft === ref) resetEditor()
+            }
+            return
+        }
         if (cities.any { !it.ready } || !isDraftSavable(from, to, startRaw, endRaw)) {
             serverError = null // a local refusal: no support code from an earlier request
             errorMessage = strings.text(UiText.SAVE_TRIP_FAILED)
@@ -548,7 +576,7 @@ fun RoadTripPanel(
         scope.launch {
             if (persistDraft(cities, mode, from, to, startRaw, endRaw, name, ref)) {
                 if (draft === ref) resetEditor()
-                statusMessage = strings.text(if (ref.savedOffline) UiTextWorld.ROAD_SAVED_OFFLINE else UiTextWorld.TRIP_SAVED)
+                statusMessage = strings.text(if (ref.queuedId != null) UiTextWorld.ROAD_SAVED_OFFLINE else UiTextWorld.TRIP_SAVED)
             }
         }
     }
@@ -558,11 +586,10 @@ fun RoadTripPanel(
         quickModeRequired = false
         quickCityFocus = false
         quickFinishRequired = false
-        timeSaveJob?.cancel()
         // Anything typed a moment ago is still waiting for its debounce; send it to the draft being left.
         if (selectedCities.isNotEmpty() && timeSaveJob?.isActive == true) autosavePastTrip()
         timeSaveJob?.cancel()
-        draft = DraftRef(trip.id).also { it.notes = trip.notes; it.zoneId = trip.timeZoneId }
+        draft = DraftRef(offlineOutbox, trip.id).also { it.rowVersion = trip.rowVersion; it.notes = trip.notes; it.zoneId = trip.timeZoneId }
         title = if (trip.customTitle) trip.title else ""
         travelMode = TravelMode.fromApi(trip.travelMode)
         startsOn = trip.startsOn.orEmpty()
@@ -642,6 +669,12 @@ fun RoadTripPanel(
     // "Edit" on a trip's page opens that trip in the editor here.
     LaunchedEffect(editTripId, trips) {
         val wanted = editTripId ?: return@LaunchedEffect
+        val pending = QueuedPastTrips.list(offlineOutbox.pending()).firstOrNull { it.trip.tripId == wanted }
+        if (pending != null) {
+            statusMessage = strings.text(if (pending.state == MutationState.CONFLICT) UiTextWorld.ROAD_QUEUED_CONFLICT else UiTextWorld.ROAD_QUEUED_WAITING)
+            onEditHandled()
+            return@LaunchedEffect
+        }
         trips.firstOrNull { it.id == wanted }?.let { startEditing(it); onEditHandled() }
     }
 
@@ -1025,11 +1058,20 @@ fun RoadTripPanel(
         // Trips saved on this device while offline, until they sync.
         queuedTrips.forEach { item ->
             // The form that owns this copy shows it in the editor; the row only appears once Done closes it.
-            if (item.clientMutationId != draft.queuedId) RoadTripQueuedRow(item, strings, onDiscard = { scope.launch { offlineOutbox.discard(item.clientMutationId); refresh() } })
+            if (item.clientMutationId != draft.queuedId) {
+                val previous = trips.firstOrNull { it.id == item.trip.tripId }
+                RoadTripQueuedRow(item, strings, previous?.let { roadTripDisplayName(it, strings) }) {
+                    scope.launch { offlineOutbox.discard(item.clientMutationId); refresh() }
+                }
+            }
         }
 
         // 4. Saved trips. A trip that is being edited sits in the editor above until Done moves it back here.
-        val tripList = rememberSavedTripList(trips, draft.tripId, tripSort)
+        val confirmedTrips = remember(trips, queuedTrips) {
+            val pendingEdits = queuedTrips.mapNotNullTo(mutableSetOf()) { it.trip.tripId }
+            trips.filterNot { it.id in pendingEdits }
+        }
+        val tripList = rememberSavedTripList(confirmedTrips, draft.tripId, tripSort)
         val listed = tripList.trips
         if (listed.isNotEmpty()) {
             RoadTripListHeader(
@@ -1056,7 +1098,7 @@ fun RoadTripPanel(
                 }
             }
         }
-        if (listed.isEmpty() && (queuedTrips.isEmpty() || tripsLoadError != null)) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
+        if (listed.isEmpty() && queuedTrips.isEmpty()) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
     }
     }
 }

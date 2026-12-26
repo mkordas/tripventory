@@ -65,7 +65,8 @@ data class SyncTripUpsertPayload(
     val timeZoneId: String? = null,
     val travelMode: String = "CAR",
     val notes: String? = null,
-    val cityStops: List<SyncTripCityStop> = emptyList()
+    val cityStops: List<SyncTripCityStop> = emptyList(),
+    val expectedRowVersion: Long? = null
 )
 data class SyncTripCityStop(
     val geoEntityId: UUID,
@@ -285,8 +286,8 @@ class SyncMutationService(
                 val t = command.tripHistoricalUpsert ?: throw IllegalArgumentException("tripHistoricalUpsert payload is required")
                 val mode = runCatching { TravelMode.valueOf(t.travelMode.uppercase()) }.getOrElse { throw IllegalArgumentException("Unknown travel mode") }
                 val stops = t.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId) }
-                val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
-                else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
+                val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId, creationId = command.clientMutationId, replayOfflineDraft = true)
+                else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId, t.expectedRowVersion)
                 mapOf("id" to trip.id) to null
             }
             "VISIT_UPDATE" -> {

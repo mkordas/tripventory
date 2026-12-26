@@ -96,9 +96,9 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
         jdbc.update("DELETE FROM road_trip_city_stop WHERE road_trip_id = ? AND user_id = ?", tripId, userId)
     }
 
-    override fun lockHistoricalTrip(tripId: UUID, userId: UUID): Pair<UUID, String>? = jdbc.query(
-        "SELECT activity_id, capture_mode FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
-        { rs, _ -> rs.getObject("activity_id", UUID::class.java) to rs.getString("capture_mode") },
+    override fun lockHistoricalTrip(tripId: UUID, userId: UUID): Triple<UUID, String, Long>? = jdbc.query(
+        "SELECT activity_id, capture_mode, row_version FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE FOR UPDATE",
+        { rs, _ -> Triple(rs.getObject("activity_id", UUID::class.java), rs.getString("capture_mode"), rs.getLong("row_version")) },
         tripId, userId
     ).firstOrNull()
 
@@ -115,7 +115,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     ) {
         jdbc.update(
             """UPDATE road_trip_entry
-               SET title = ?, title_is_custom = ?, travel_mode = ?, starts_on = ?, ends_on = ?, start_time = ?, end_time = ?, time_zone_id = ?, notes = ?, updated_at = now()
+               SET title = ?, title_is_custom = ?, travel_mode = ?, starts_on = ?, ends_on = ?, start_time = ?, end_time = ?, time_zone_id = ?, notes = ?, row_version = row_version + 1, updated_at = now()
                WHERE id = ? AND user_id = ?""".trimIndent(),
             title, titleIsCustom, travelMode.name, startsOn, endsOn, startTime, endTime, timeZoneId, notes, tripId, userId
         )
@@ -210,6 +210,11 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
         "SELECT id FROM road_trip_entry WHERE user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE ORDER BY created_at DESC",
         { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
     )
+
+    override fun hasTripEntry(userId: UUID, tripId: UUID): Boolean = jdbc.queryForObject(
+        "SELECT EXISTS(SELECT 1 FROM road_trip_entry WHERE id = ? AND user_id = ?)",
+        Boolean::class.java, tripId, userId
+    ) ?: false
 
     override fun findTrip(userId: UUID, tripId: UUID): RoadTripRow? = jdbc.query(
         """SELECT $ROAD_TRIP_COLUMNS FROM road_trip_entry WHERE id = ? AND user_id = ? AND $TRIP_ACTIVITY_IS_ACTIVE""".trimIndent(),
