@@ -1,8 +1,17 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.EvidenceReturnContext
 import io.tripventory.compose.explore.EvidenceReturnMemory
 import io.tripventory.compose.explore.ExploreSection
@@ -110,6 +119,29 @@ internal fun rememberPlaceContentRenderer(
                 onOpenEvidenceTarget = onOpenEvidenceTarget,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
+        }
+    }
+}
+
+/** Geographic attribution follows the same route/content visibility policy as the place host. */
+internal fun LazyListScope.geoNamesAttributionItem(
+    route: AppRoute,
+    selectedDestination: AppDestination,
+    isCountryMemories: Boolean,
+    isOverviewPage: Boolean,
+    overviewWidgetsVisible: Boolean,
+    uriHandler: UriHandler,
+    strings: UiStrings,
+) {
+    val showsGeoNamesData = isCountryMemories || (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
+        selectedDestination == AppDestination.ALBUM ||
+        (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
+    if (showsGeoNamesData) {
+        item {
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
+                Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }

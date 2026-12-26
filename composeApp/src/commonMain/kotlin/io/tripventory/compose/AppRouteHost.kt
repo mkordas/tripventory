@@ -429,6 +429,8 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
+                rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
             val horizontalPadding = when {
                 compactTrips -> 14.dp
@@ -733,7 +735,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (flightHistory != null) {
+                if (preview != null && preview.open) {
+                    flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
+                } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -753,9 +757,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
@@ -976,17 +979,8 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                val showsGeoNamesData = isCountryMemories || (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
-                    selectedDestination == AppDestination.ALBUM ||
-                    (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
-                if (showsGeoNamesData) {
-                    item {
-                        Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {
-                            Text(strings.text(UiText.GEO_CREDIT), style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
+                geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
+                    overviewWidgetsVisible, uriHandler, strings)
             }}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
