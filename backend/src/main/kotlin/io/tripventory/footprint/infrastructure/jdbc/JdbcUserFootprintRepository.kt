@@ -109,17 +109,17 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
                     t.travel_mode, prev.id AS previous_stop_id
              FROM road_trip_city_stop s
-             JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
+             JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
+                  ${if (regional) "AND a.status = 'COMPLETED'" else ""}
              LEFT JOIN road_trip_city_stop prev ON prev.road_trip_id = s.road_trip_id AND prev.user_id = s.user_id
                     AND prev.ordinal = s.ordinal - 1 AND NOT prev.is_transit
-            WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND $ACTIVE_ACTIVITY
-              AND (NOT ? OR a.status = 'COMPLETED')
+            WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
               AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
             travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, regional, targets, targets
+            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
@@ -247,7 +247,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                           COALESCE(local_city.name, c.canonical_name) AS city_name,
                           s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date AS started_date
                      FROM road_trip_city_stop s
-                     JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
+                     JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
                      JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
                      JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
                      LEFT JOIN LATERAL (

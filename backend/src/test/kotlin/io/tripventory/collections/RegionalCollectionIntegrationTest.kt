@@ -174,6 +174,11 @@ class RegionalCollectionIntegrationTest {
         delete(tripActivity)
         assertEquals(0, read().collected)
         restore(tripActivity)
+        jdbc.update("UPDATE road_trip_city_stop SET city_geo_entity_id=? WHERE road_trip_id=?", sight, trip)
+        val stopProof = read().members.first().evidence.single()
+        assertEquals(sight.toString(), stopProof.entityId)
+        assertEquals("TRIP_STOP", stopProof.sourceKind)
+        assertEquals(trip.toString(), stopProof.target.id)
         val direct = visit(sight)
         val activityId = requireNotNull(jdbc.queryForObject("SELECT activity_id FROM visit_episode WHERE id=?", UUID::class.java, direct))
         for (status in listOf("PLANNED", "CANCELLED", "CONFIRMED")) {
