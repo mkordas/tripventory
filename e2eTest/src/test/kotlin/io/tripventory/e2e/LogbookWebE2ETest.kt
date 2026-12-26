@@ -35,9 +35,15 @@ class LogbookWebE2ETest : WebE2ESupport() {
         assertThat(rows).hasCount(2)
         page.locator("#logbook-wrap-toggle").tapComposeInMainList()
         val create = page.locator("#logbook-wrap-go")
-        rows.first().tapComposeInMainList()
+        val range = page.locator("#logbook-wrap-range")
+        // Opening selection removes anniversaries. The first date then inserts a range
+        // above the timeline, so wait for each layout and its actual selection count.
         assertThat(create).isDisabled()
-        rows.nth(1).tapComposeInMainList()
+        rows.first().tapComposeInMainList(minimumStableMillis = 350L)
+        assertThat(range).containsText("Wybrano: 1")
+        assertThat(create).isDisabled()
+        rows.nth(1).tapComposeInMainList(minimumStableMillis = 350L)
+        assertThat(range).containsText("Wybrano: 2")
         assertThat(create).isEnabled()
         create.scrollComposeIntoView(bottomInset = 90.0)
         captureEvidence("logbook-selection-pl-phone", stable = true)
