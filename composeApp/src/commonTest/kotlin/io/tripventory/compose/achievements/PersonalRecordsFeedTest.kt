@@ -156,6 +156,46 @@ class PersonalRecordsFeedTest {
     }
 
     @Test
+    fun `unknown diverted destinations keep time and carrier records but never fabricate routes or distances`() {
+        val scheduled = FlightTimeDto("2024-06-01T08:00", "UTC", "+00:00", "2024-06-01T08:00:00Z")
+        val arrival = FlightTimeDto("2024-06-01T10:00", "UTC", "+00:00", "2024-06-01T10:00:00Z")
+        val candidate = FlightCandidateDto("MANUAL", "c", "LH1", "LH", null, "KRK", "FRA",
+            scheduled, arrival, null, "MANUAL")
+        val timed = FlightActivityDto("timed", "DIVERTED", candidate, "2024-06-01")
+        val historical = DateOnlyFlightDto("historical", status = "DIVERTED", originIata = "KRK",
+            destinationIata = "FRA", departureDate = "2024-06-02", carrierCode = "LH")
+        val airports = listOf(
+            AirportSnapshotEntryDto("a1", "KRK", name = "Krakow", latitude = 50.08, longitude = 19.78, lifecycleStatus = "ACTIVE"),
+            AirportSnapshotEntryDto("a2", "FRA", name = "Frankfurt", latitude = 50.0, longitude = 8.57, lifecycleStatus = "ACTIVE"),
+            AirportSnapshotEntryDto("a3", "CDG", name = "Paris", latitude = 49.0, longitude = 2.55, lifecycleStatus = "ACTIVE"),
+        )
+        fun records(a: FlightActivityDto, b: DateOnlyFlightDto) =
+            buildPersonalRecords(airports, emptySet(), listOf(a), emptyList(), null,
+                emptyList(), emptyList(), emptyList(), dateOnlyFlights = listOf(b))
+
+        for (missing in listOf(null, "   ")) {
+            val unknown = records(timed.copy(actualDestinationIata = missing),
+                historical.copy(actualDestinationIata = missing))
+            assertEquals("2024", unknown.busiestYear?.label)
+            assertEquals(2.0, unknown.busiestYear?.value)
+            assertEquals("2024-06", unknown.busiestMonth?.label)
+            assertEquals(2.0, unknown.busiestMonth?.value)
+            assertEquals("LH", unknown.mostFlownAirline?.label)
+            assertEquals(2.0, unknown.mostFlownAirline?.value)
+            assertNull(unknown.mostFlownRoute)
+            assertNull(unknown.longestFlight)
+            assertNull(unknown.shortestFlight)
+        }
+
+        val known = records(timed.copy(actualDestinationIata = "CDG"),
+            historical.copy(actualDestinationIata = "CDG"))
+        assertEquals("KRK → CDG", known.mostFlownRoute?.label)
+        assertEquals(2.0, known.mostFlownRoute?.value)
+        assertEquals("KRK → CDG", known.longestFlight?.label)
+        assertEquals("KRK → CDG", known.shortestFlight?.label)
+    }
+
+    @Test
     fun `airport elevation feeds Highest airport while unknown elevation is omitted`() {
         val airports = listOf(
             AirportSnapshotEntryDto("a1", "LPB", name = "El Alto", latitude = -16.51, longitude = -68.19, lifecycleStatus = "ACTIVE", elevationMeters = 4061),

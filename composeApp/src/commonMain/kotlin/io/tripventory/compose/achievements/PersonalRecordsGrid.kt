@@ -186,13 +186,15 @@ internal fun buildPersonalRecords(
         (historicalVersions[a.id]?.let { it <= a.rowVersion } != false) &&
             (a.status == "COMPLETED" || a.status == "DIVERTED")
     }.mapNotNull { a ->
-        val destination = a.actualDestinationIata ?: a.flight.destinationIata
+        val destination = if (a.status == "DIVERTED") a.actualDestinationIata?.takeIf { it.isNotBlank() }
+            else a.flight.destinationIata
         val departure = date(a.actualDeparture?.localDateTime) ?: date(a.flight.scheduledDeparture.localDateTime)
             ?: return@mapNotNull null
         RecordFlight(
-            id = a.id, originId = a.flight.originIata, destinationId = destination,
-            originLabel = a.flight.originIata, destinationLabel = destination,
-            originCoordinate = coordinate(a.flight.originIata), destinationCoordinate = coordinate(destination),
+            id = a.id, originId = a.flight.originIata, destinationId = destination.orEmpty(),
+            originLabel = a.flight.originIata, destinationLabel = destination.orEmpty(),
+            originCoordinate = coordinate(a.flight.originIata), destinationCoordinate = destination?.let(::coordinate),
+            routeKnown = destination != null,
             year = departure.year, month = departure.monthNumber,
             aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
             airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode
@@ -213,11 +215,13 @@ internal fun buildPersonalRecords(
             }
             else -> null
         } ?: return@mapNotNull null
-        val destination = a.actualDestinationIata ?: a.destinationIata
+        val destination = if (a.status == "DIVERTED") a.actualDestinationIata?.takeIf { it.isNotBlank() }
+            else a.destinationIata
         RecordFlight(
-            id = a.id, originId = a.originIata, destinationId = destination,
-            originLabel = a.originIata, destinationLabel = destination,
-            originCoordinate = coordinate(a.originIata), destinationCoordinate = coordinate(destination),
+            id = a.id, originId = a.originIata, destinationId = destination.orEmpty(),
+            originLabel = a.originIata, destinationLabel = destination.orEmpty(),
+            originCoordinate = coordinate(a.originIata), destinationCoordinate = destination?.let(::coordinate),
+            routeKnown = destination != null,
             year = departure.year, month = departure.monthNumber.takeUnless { a.timePrecision == "YEAR" },
             airline = a.carrierCode,
         )

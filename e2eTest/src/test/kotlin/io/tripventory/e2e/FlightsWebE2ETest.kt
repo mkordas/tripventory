@@ -1288,8 +1288,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.waitForCondition({
             first.count() == 1 && second.count() == 1 && third.count() == 1 &&
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
+                first.textContent().orEmpty().contains("LOT Polish Airlines") &&
                 second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków") &&
-                third.textContent().orEmpty().contains("Kraków") && third.textContent().orEmpty().contains("Frankfurt")
+                second.textContent().orEmpty().contains("LOT Polish Airlines") &&
+                third.textContent().orEmpty().contains("Kraków") && third.textContent().orEmpty().contains("Frankfurt") &&
+                third.textContent().orEmpty().contains("Lufthansa")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
         // AirlineBrandBadge is decorative inside the merged clickable flight Card, so its testTag
         // is not emitted as a separate DOM node on Wasm. Verify the rendered badge pixels for all
@@ -1303,23 +1306,42 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
             val scaleX = frame.width.toDouble() / viewport.width
             val scaleY = frame.height.toDouble() / viewport.height
-            val minBrightPixels = (700 * scaleX * scaleY).toInt()
+            val pixelScale = scaleX * scaleY
+            val minBrightPixels = (700 * pixelScale).toInt()
+            // These three fixture flights use LOT/LH dark-blue marks on light backing.
+            // At 1x the verified 36x36 centers have >900 bright and >220 ink pixels.
+            // Conservative scaled floors reject a blank backing without requiring
+            // an exact anti-aliased raster or assuming this palette for other airlines.
+            val minCenterBright = (500 * pixelScale).toInt().coerceAtLeast(1)
+            val minCenterInk = (70 * pixelScale).toInt().coerceAtLeast(1)
             boxes.all { box ->
                 val x0 = ((box.x + 16.0) * scaleX).toInt().coerceIn(0, frame.width)
                 val x1 = ((box.x + 68.0) * scaleX).toInt().coerceIn(x0, frame.width)
                 val y0 = ((box.y + 6.0) * scaleY).toInt().coerceIn(0, frame.height)
                 val y1 = ((box.y + 68.0) * scaleY).toInt().coerceIn(y0, frame.height)
+                // Exclude the rounded badge corners and adjacent carrier text.
+                val centerX0 = ((box.x + 28.0) * scaleX).toInt().coerceIn(x0, x1)
+                val centerX1 = ((box.x + 64.0) * scaleX).toInt().coerceIn(centerX0, x1)
+                val centerY0 = ((box.y + 22.0) * scaleY).toInt().coerceIn(y0, y1)
+                val centerY1 = ((box.y + 58.0) * scaleY).toInt().coerceIn(centerY0, y1)
                 var bright = 0
+                var centerBright = 0
+                var centerInk = 0
                 for (y in y0 until y1) {
                     for (x in x0 until x1) {
                         val rgb = frame.getRGB(x, y)
                         val r = (rgb ushr 16) and 0xFF
                         val g = (rgb ushr 8) and 0xFF
                         val b = rgb and 0xFF
-                        if (r >= 210 && g >= 210 && b >= 210) bright++
+                        val light = r >= 210 && g >= 210 && b >= 210
+                        if (light) bright++
+                        if (x >= centerX0 && x < centerX1 && y >= centerY0 && y < centerY1) {
+                            if (light) centerBright++
+                            if (r < 120 && g < 135 && b > r + 12) centerInk++
+                        }
                     }
                 }
-                bright >= minBrightPixels
+                bright >= minBrightPixels && centerBright >= minCenterBright && centerInk >= minCenterInk
             }
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
         assertFlightToolbarAligned()
