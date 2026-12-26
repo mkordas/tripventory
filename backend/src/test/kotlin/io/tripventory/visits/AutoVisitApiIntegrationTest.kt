@@ -2,6 +2,8 @@ package io.tripventory.visits
 
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.geography.application.VisitProfileCatalogLoader
+import io.tripventory.privacy.application.SharingCircleService
+import io.tripventory.shared.livemoments.LiveConsentKind
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.common.ConflictException
 import io.tripventory.visits.application.AutoVisitCommitService
@@ -24,10 +26,12 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /** TV-821: GPS_AUTOMATIC visits commit coordinate-free receipts through the existing visit API. */
@@ -39,6 +43,7 @@ class AutoVisitApiIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var visitProfiles: VisitProfileCatalogLoader
     @Autowired private lateinit var consent: AutoVisitCommitService
+    @Autowired private lateinit var circles: SharingCircleService
     private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val mapper = ObjectMapper()
     private val demoUser = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -50,6 +55,11 @@ class AutoVisitApiIntegrationTest {
 
     @BeforeEach
     fun clean() {
+        jdbc.update("DELETE FROM live_moment_outbox WHERE moment_id IN (SELECT id FROM live_moment WHERE user_id = ?)", demoUser)
+        jdbc.update("DELETE FROM live_moment WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM live_moment_suppression WHERE user_id = ?", demoUser)
+        jdbc.update("DELETE FROM circle_consent WHERE circle_id IN (SELECT id FROM sharing_circle WHERE user_id = ?)", demoUser)
+        jdbc.update("DELETE FROM sharing_circle WHERE user_id = ?", demoUser)
         jdbc.update("DELETE FROM auto_visit_receipt WHERE geo_entity_id = ?", placeId)
         jdbc.update("DELETE FROM auto_visit_suppression WHERE geo_entity_id = ?", placeId)
         jdbc.update(
@@ -100,11 +110,11 @@ class AutoVisitApiIntegrationTest {
         detectionId: UUID,
         day: LocalDate = receiptDay,
         zone: String = receiptZone,
+        start: Instant = day.atStartOfDay(ZoneId.of(zone)).plusHours(10).toInstant(),
+        created: Instant = start.plusSeconds(615),
     ): String {
         val bundle = visitProfiles.bundle.version
-        val start = day.atStartOfDay(ZoneId.of(zone)).plusHours(10).toInstant()
         val end = start.plusSeconds(610)
-        val created = end.plusSeconds(5)
         return """
         {
           "geoEntityId":"$placeId",
@@ -128,6 +138,106 @@ class AutoVisitApiIntegrationTest {
           }
         }
         """.trimIndent()
+    }
+
+    private fun registerConsentAndSharing(): UUID {
+        val circle = UUID.fromString(circles.createCircle(demoUser, "Test circle").id)
+        circles.grantConsent(demoUser, circle, LiveConsentKind.PLACES, null)
+        return UUID.randomUUID().also { registerConsent(it) }
+    }
+
+    private val observation = Instant.now().truncatedTo(ChronoUnit.SECONDS).minusSeconds(10)
+
+    private fun recentReceipt(epoch: UUID, delaySeconds: Long = 5): String {
+        val start = observation.minusSeconds(delaySeconds + 610)
+        return receiptJson(
+            epoch, 1, UUID.randomUUID(), day = start.atZone(ZoneId.of(receiptZone)).toLocalDate(),
+            start = start, created = observation,
+        )
+    }
+
+    private fun assertNoMoment() {
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
+    @Test
+    fun `AUTO at two hours records only canonical place and visit once with separate clocks`() {
+        val body = recentReceipt(registerConsentAndSharing(), delaySeconds = 7200)
+        val before = Instant.now().truncatedTo(ChronoUnit.MICROS)
+        val response = call("POST", "/api/v1/visits", body)
+        assertEquals(201, response.statusCode(), response.body())
+        val after = Instant.now()
+        assertEquals(201, call("POST", "/api/v1/visits", body).statusCode())
+        val row = jdbc.queryForMap(
+            """SELECT kind, origin, source_ref, place_entity_id, occurred_at, observed_at, processed_at,
+                      zone_id, local_date, payload::text AS payload
+                 FROM live_moment WHERE user_id = ?""", demoUser,
+        )
+        assertEquals("AUTO_VISIT_CONFIRMED", row["origin"])
+        assertEquals("AT_ATTRACTION", row["kind"])
+        assertEquals(placeId, row["place_entity_id"])
+        assertEquals(mapper.readTree(response.body()).path("id").asString(), row["source_ref"])
+        assertEquals("{}", row["payload"])
+        assertEquals(receiptZone, row["zone_id"])
+        assertEquals(observation.minusSeconds(7810).atZone(ZoneId.of(receiptZone)).toLocalDate().toString(), row["local_date"].toString())
+        assertEquals(observation.minusSeconds(7200), (row["occurred_at"] as Timestamp).toInstant())
+        assertEquals(observation, (row["observed_at"] as Timestamp).toInstant())
+        assertTrue((row["processed_at"] as Timestamp).toInstant() in before..after)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment_suppression WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
+    @Test
+    fun `device seal over two hours after dwell suppresses only the moment`() {
+        val response = call("POST", "/api/v1/visits", recentReceipt(registerConsentAndSharing(), delaySeconds = 7201))
+        assertEquals(201, response.statusCode(), response.body())
+        assertNoMoment()
+        assertEquals("STALE_OCCURRENCE", jdbc.queryForObject(
+            "SELECT reason FROM live_moment_suppression WHERE user_id = ?", String::class.java, demoUser,
+        ))
+    }
+
+    @Test
+    fun `GPS consent alone saves history without sharing`() {
+        val epoch = UUID.randomUUID()
+        registerConsent(epoch)
+        val response = call("POST", "/api/v1/visits", recentReceipt(epoch))
+        assertEquals(201, response.statusCode(), response.body())
+        assertNoMoment()
+        assertEquals("NO_CONSENT", jdbc.queryForObject(
+            "SELECT reason FROM live_moment_suppression WHERE user_id = ?", String::class.java, demoUser,
+        ))
+    }
+
+    @Test
+    fun `revoked GPS epoch cannot publish even with active sharing`() {
+        val epoch = registerConsentAndSharing()
+        val body = recentReceipt(epoch)
+        assertEquals(204, call(
+            "POST", "/api/v1/visits/auto/consent-epochs",
+            """{"epochId":"$epoch","epochRevision":1,"standingForeground":true,"revokedAt":"${Instant.now()}"}""",
+        ).statusCode())
+        assertEquals(409, call("POST", "/api/v1/visits", body).statusCode())
+        assertNoMoment()
+    }
+
+    @Test
+    fun `suggestion-only profile cannot claim AUTO but explicit here-now uses its own origin`() {
+        val body = recentReceipt(registerConsentAndSharing())
+        jdbc.update("UPDATE place_detail SET category_code = 'PARK' WHERE geo_entity_id = ?", placeId)
+        try {
+            assertEquals(409, call("POST", "/api/v1/visits", body).statusCode())
+            assertNoMoment()
+            val confirmed = call(
+                "POST", "/api/v1/live/here-now",
+                """{"placeId":"$placeId","observedAt":"$observation","deviceZone":"$receiptZone","clientMutationId":"${UUID.randomUUID()}"}""",
+            )
+            assertEquals(200, confirmed.statusCode(), confirmed.body())
+            assertEquals("LIVE_HERE_NOW", jdbc.queryForObject(
+                "SELECT origin FROM live_moment WHERE user_id = ?", String::class.java, demoUser,
+            ))
+        } finally {
+            jdbc.update("UPDATE place_detail SET category_code = 'LANDMARK' WHERE geo_entity_id = ?", placeId)
+        }
     }
 
     @Test
