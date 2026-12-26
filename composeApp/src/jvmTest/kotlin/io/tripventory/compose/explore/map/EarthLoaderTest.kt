@@ -70,11 +70,12 @@ class EarthLoaderTest {
     private val budget = ImageBudget(12 * EARTH_TILE_BYTES)
     private val session = EarthSession()
     private fun TestScope.loader() = EarthTileLoader(this, budget, session, { now }, { it.first().toInt() })
-    private fun job(x: Int, edition: String = "edition", fetch: suspend () -> EarthResponse): EarthJob {
+    private fun job(x: Int, edition: String = "edition", validUntil: Long = 100_000, fetch: suspend () -> EarthResponse): EarthJob {
         val key = EarthImageryRequest("fixture", edition, "test", "matrix", 5, x.toLong(), 1, "1x", "default")
         return EarthJob(
-            EarthImageryDecision.Allowed(descriptor.copy(edition = edition), key, EarthImageryUse.DISPLAY, bounds),
-            { now < 100_000 }, fetch,
+            EarthImageryDecision.Allowed(descriptor.copy(edition = edition,
+                editionExpiresAt = Instant.fromEpochMilliseconds(validUntil)), key, EarthImageryUse.DISPLAY, bounds),
+            { now < validUntil }, fetch,
         )
     }
 
@@ -223,6 +224,90 @@ class EarthLoaderTest {
         offline.request(emptyList(), false)
         assertEquals(0L, budget.used)
         offline.close()
+    }
+
+    @Test
+    fun sourceWideResponseStillAppliesWhenTheRequestLeaseExpiresDuringFetch() = runTest {
+        for (status in listOf(401, 403, 429)) {
+            now = 0
+            val state = EarthSession()
+            val images = ImageBudget(4 * EARTH_TILE_BYTES)
+            fun create() = EarthTileLoader(this, images, state, { now }, { 1 })
+            val first = create()
+            val second = create()
+            val saved = job(1) { EarthResponse(200, byteArrayOf(1)) }
+            first.request(listOf(saved), true)
+            advanceUntilIdle()
+            assertIs<EarthTexture.Ready<Int>>(first.peek(saved.decision.request))
+            val gate = CompletableDeferred<Unit>()
+            val expiring = job(2, validUntil = 100) {
+                gate.await()
+                EarthResponse(status, retryAfter = "30")
+            }
+            second.request(listOf(expiring), true)
+            runCurrent()
+            now = 100
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertEquals(EarthTexture.Unavailable, second.peek(expiring.decision.request))
+            var newCalls = 0
+            val newer = job(3, edition = "new") { newCalls++; EarthResponse(200, byteArrayOf(1)) }
+            second.request(listOf(newer), true, retry = true)
+            advanceUntilIdle()
+            assertEquals(0, newCalls)
+            if (status == 429) {
+                assertIs<EarthTexture.Ready<Int>>(first.peek(saved.decision.request))
+                now = 30_099
+                second.request(listOf(newer), true, retry = true)
+                advanceUntilIdle()
+                assertEquals(0, newCalls)
+                now = 30_100
+                second.request(listOf(newer), true, retry = true)
+                advanceUntilIdle()
+                assertEquals(1, newCalls)
+            } else {
+                assertEquals(EarthTexture.Unavailable, first.peek(saved.decision.request))
+                assertEquals(0L, images.used)
+                now = 30_100
+                second.request(listOf(newer), true, retry = true)
+                advanceUntilIdle()
+                assertEquals(0, newCalls)
+            }
+            first.close()
+            second.close()
+            assertEquals(0L, images.used)
+        }
+    }
+
+    @Test
+    fun localBudgetPressureDoesNotCreateProviderCooldownOrAutomaticRetries() = runTest {
+        now = 0
+        val images = ImageBudget(EARTH_TILE_BYTES)
+        val state = EarthSession()
+        val globe = requireNotNull(images.reserve(images.limit))
+        var decodes = 0
+        var calls = 0
+        val first = EarthTileLoader(this, images, state, { now }, { decodes++; 1 })
+        val requested = job(1) { calls++; EarthResponse(200, byteArrayOf(1)) }
+        first.request(listOf(requested), true)
+        advanceUntilIdle()
+        assertEquals(1, calls)
+        assertEquals(0, decodes)
+        assertEquals(images.limit, images.used)
+        assertFalse(state.cooling(requested.decision.request, now))
+        globe.release()
+        first.request(listOf(requested), true)
+        advanceUntilIdle()
+        assertEquals(1, calls, "A stationary viewport does not automatically retry under pressure")
+        first.request(emptyList(), true)
+        first.request(listOf(requested), true)
+        advanceUntilIdle()
+        assertEquals(2, calls)
+        assertEquals(1, decodes)
+        assertIs<EarthTexture.Ready<Int>>(first.peek(requested.decision.request))
+        assertEquals(EARTH_TILE_BYTES, images.used)
+        first.close()
+        assertEquals(0L, images.used)
     }
 
     @Test

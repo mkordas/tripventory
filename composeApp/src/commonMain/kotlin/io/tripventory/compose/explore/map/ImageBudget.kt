@@ -54,6 +54,8 @@ internal class ImageBudget(val limit: Long) {
     }
 }
 
+internal enum class ImageAdmission { STORED, INVALID, NO_BUDGET }
+
 internal class ImageLru<K, T : Any>(
     private val budget: ImageBudget,
     private val maxAgeMs: Long,
@@ -91,22 +93,26 @@ internal class ImageLru<K, T : Any>(
         removeWhere { key -> entries[key]?.let { !it.valid() || now - it.at > maxAgeMs } == true }
     }
 
-    fun decode(key: K, bytes: Long, valid: () -> Boolean = { true }, load: () -> T?): Boolean {
+    fun decode(key: K, bytes: Long, valid: () -> Boolean = { true }, load: () -> T?): Boolean =
+        admit(key, bytes, valid, load) == ImageAdmission.STORED
+
+    /** Local budget pressure is not a failed provider response. */
+    fun admit(key: K, bytes: Long, valid: () -> Boolean = { true }, load: () -> T?): ImageAdmission {
         remove(key)
         val now = clockMs()
         pruneInvalid()
-        if (!valid()) return false
-        val held = budget.reserve(bytes) ?: return false
+        if (!valid()) return ImageAdmission.INVALID
+        val held = budget.reserve(bytes) ?: return ImageAdmission.NO_BUDGET
         try {
-            val value = load() ?: return false
+            val value = load() ?: return ImageAdmission.INVALID
             // A lease can expire while a synchronous native decoder is working.
-            if (!valid()) return false
+            if (!valid()) return ImageAdmission.INVALID
             held.pinned = { pinned(key) }
             held.evict = { entries.remove(key); changed() }
             held.touch()
             entries[key] = Entry(value, held, now, valid)
             changed()
-            return true
+            return ImageAdmission.STORED
         } finally {
             if (key !in entries) held.release()
         }

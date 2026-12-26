@@ -129,18 +129,33 @@ internal class EarthTileLoader<T : Any>(
                     }
                     val response = job.fetch()
                     currentCoroutineContext().ensureActive()
+                    // A source denial or rate limit applies to this session even if
+                    // the particular imagery lease expired while its response arrived.
+                    when (response.status) {
+                        401, 403, 429 -> {
+                            if (!session.denied(key.sourceId)) {
+                                failedHere.add(key)
+                                session.failure(key, response, now())
+                                version++
+                            }
+                            return@fetching
+                        }
+                    }
                     if (!job.valid() || session.denied(key.sourceId)) return@fetching
                     val bytes = response.jpeg
-                    if (bytes == null || !cache.decode(key, EARTH_TILE_BYTES,
-                        valid = { job.valid() && !session.denied(key.sourceId) }) { decode(bytes) }) {
+                    val admission = if (bytes == null) ImageAdmission.INVALID else cache.admit(key, EARTH_TILE_BYTES,
+                        valid = { job.valid() && !session.denied(key.sourceId) }) { decode(bytes) }
+                    if (admission == ImageAdmission.STORED) {
+                        failedHere.remove(key)
+                    } else {
                         // Expiry during decode is not a provider failure; a new
                         // valid lease must be able to request this key normally.
                         if (!job.valid() || session.denied(key.sourceId)) return@fetching
                         failedHere.add(key)
-                        session.failure(key, response, now())
+                        // A local globe reservation may temporarily exhaust the
+                        // image budget; don't apply a provider cooldown to other surfaces.
+                        if (admission != ImageAdmission.NO_BUDGET) session.failure(key, response, now())
                         version++
-                    } else {
-                        failedHere.remove(key)
                     }
                 }
             }
