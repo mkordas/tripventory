@@ -1,9 +1,12 @@
 {
   "pr": 1075,
-  "head": "c146f5e46cc5e5bbeedf52ef68ea524bff8ef85f",
-  "revision": "c146f5e46cc5e5bbeedf52ef68ea524bff8ef85f",
+  "head": "adc8b25fa5c12173a7680ae3d77ab570c9fb6baf",
+  "revision": "adc8b25fa5c12173a7680ae3d77ab570c9fb6baf",
   "spec": "auto",
   "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "overview-empty-phone",
@@ -26,9 +29,13 @@
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineCopyNotice.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineSync.kt"
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineSync.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt"
   ],
   "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile",
     "dark-only-overview-wide": "desktop",
@@ -49,5 +56,5 @@
     "trips-route-wide": "desktop",
     "trips-route-phone": "mobile"
   },
-  "key": "430e8b6a225fcf4d"
+  "key": "b1896d926aa8b2d1"
 }
