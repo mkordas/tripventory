@@ -93,7 +93,7 @@ internal fun GmailPreviewCard(
                 Text(
                     uiText(GmailText.TITLE),
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Detail(uiText(GmailText.DEMO), Modifier.testTag("gmail-demo"))
             }
@@ -160,7 +160,7 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
         if (state.inbox.isEmpty()) {
             Detail(uiText(GmailText.EMPTY))
         } else {
-            Text(uiText(GmailText.REVIEW), style = MaterialTheme.typography.titleSmall)
+            Text(uiText(GmailText.REVIEW), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
             Column(Modifier.fillMaxWidth().testTag("gmail-inbox")) {
                 state.inbox.forEach { notice ->
                     Row(
@@ -172,7 +172,11 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(uiText(notice.label()), style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                uiText(notice.label()),
+                                modifier = Modifier.fillMaxWidth(),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
                             Detail("${notice.flight} · ${strings.date(notice.departure)}")
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
@@ -197,7 +201,7 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
     val notice = requireNotNull(state.selected)
     Status(uiText(notice.label()), "selected")
     // Unverified sample codes have no canonical airport identity or detail destination.
-    Text("WAW → LIS", style = MaterialTheme.typography.headlineSmall)
+    Text("WAW → LIS", Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
     Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
     if (notice == SampleNotice.BOOKING) {
         Detail(uiText(GmailText.PLAN_NOTE))
@@ -210,7 +214,7 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Checkbox(state.passenger, onCheckedChange = null)
-            Text(uiText(GmailText.PASSENGER), style = MaterialTheme.typography.bodyMedium)
+            Text(uiText(GmailText.PASSENGER), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         }
         Primary(GmailText.PLAN, "plan", state.canPlan) { act(PreviewAction.PLAN) }
     } else {
@@ -224,13 +228,16 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
 private fun Status(text: String, tag: String) {
     Text(
         text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
 @Composable
 private fun Detail(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier = modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        text, modifier = modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 private fun actionBounds(tag: String) = Modifier.widthIn(max = 360.dp).fillMaxWidth()
