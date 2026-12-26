@@ -94,7 +94,10 @@ internal fun rememberFlightRouteMap(
         val airspace = RouteAirspace.load()
         val inputs = synced + dateOnly + queued
         build = { single, through ->
-            FlightRouteMapBuilder.build(inputs, airspace = airspace, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
+            FlightRouteMapBuilder.build(
+                inputs, airspace = airspace, labelOf = { labels[it] }, year = single,
+                throughYear = through, airspaceUnavailable = airspace == null
+            ) { coordinates[it] }
         }
     }
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }

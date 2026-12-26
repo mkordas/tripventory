@@ -65,4 +65,29 @@ class FlightRouteBasemapTest {
         assertFailsWith<CancellationException> { loadFlightRouteBasemap { throw CancellationException() } }
         assertFailsWith<IllegalStateException> { loadFlightRouteBasemap { error("invalid shape") } }
     }
+
+    @Test
+    fun `transiently missing airspace model is retried once`() = runTest {
+        val model = io.tripventory.shared.flight.FlightAirspace.parse(
+            "group\tid\tlatitude\tlongitude\tcore_km\touter_km\nUA\tU1\t50\t30\t10\t20",
+            "avoid_from\tscope\tdesignators\n2022-02-25\tEU\tLO",
+            "from\tthrough\tscope\tregions\teffect\tsource\n2022-02-24\t-\tALL\tUA\tavoid\tUkraine-national-closure"
+        )
+        var calls = 0
+        assertSame(model, io.tripventory.compose.loadAirspaceAsset {
+            if (++calls == 1) throw MissingResourceException("files/catalogue/flight-airspace.tsv")
+            model
+        })
+        kotlin.test.assertEquals(2, calls)
+        calls = 0
+        assertFailsWith<MissingResourceException> {
+            io.tripventory.compose.loadAirspaceAsset { calls++; throw MissingResourceException("files/catalogue/flight-airspace.tsv") }
+        }
+        kotlin.test.assertEquals(2, calls)
+        calls = 0
+        assertFailsWith<CancellationException> {
+            io.tripventory.compose.loadAirspaceAsset { calls++; throw CancellationException() }
+        }
+        kotlin.test.assertEquals(1, calls)
+    }
 }
