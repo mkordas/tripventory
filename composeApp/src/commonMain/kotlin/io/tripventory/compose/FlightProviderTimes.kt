@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +48,7 @@ internal fun FlightProviderTimes(
 internal fun FlightProviderTimePanel(data: FlightDetailTimesDto, strings: UiStrings) {
     val scheduled = data.scheduledDeparture ?: return
     FlightDetailPanel(modifier = Modifier.testTag("flight-provider-times"), title = "AeroDataBox") {
-        Text(strings.text(UiTextAviation.FLIGHT_PROVIDER_LOCAL), style = MaterialTheme.typography.bodySmall)
+        Text(strings.text(UiTextAviation.FLIGHT_PROVIDER_LOCAL), modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
         ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, data.scheduledArrival)
         ProviderTimeLine(strings.text(UiTextFlightJourney.SOURCE_ESTIMATED), data.revisedDeparture, data.revisedArrival)
         ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_PROVIDER_RUNWAY), data.runwayDeparture, data.runwayArrival)
@@ -58,8 +59,8 @@ internal fun FlightProviderTimePanel(data: FlightDetailTimesDto, strings: UiStri
 private fun ProviderTimeLine(label: String, departure: String?, arrival: String?) {
     if (departure == null && arrival == null) return
     Column {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(providerTimePair(departure, arrival), style = MaterialTheme.typography.titleSmall)
+        Text(label, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(providerTimePair(departure, arrival), modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
     }
 }
 
