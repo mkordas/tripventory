@@ -113,6 +113,29 @@ class RoadTripAirportStopIntegrationTest {
     }
 
     @Test
+    @Transactional
+    fun `a cross-border sight without an explicit side counts only as a place`() {
+        val sight = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test border park')", sight)
+        for (iso in listOf("PL", "DE")) {
+            val country = geoId("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = '$iso'")
+            jdbc.update(
+                """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                   VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_DEMO')""", UUID.randomUUID(), country, sight,
+            )
+        }
+        val trip = roadTrips.createHistorical(userId, null, LocalDate.of(2023, 5, 2), null,
+            listOf(HistoricalCityStopInput(sight)), null, TravelMode.CAR)
+        assertTrue(trip.countriesVisited.isEmpty())
+        assertTrue(trip.countryFlags.isEmpty())
+        assertTrue(trip.firstTimeCountries.isEmpty())
+        assertFalse(visited("PL"))
+        assertFalse(visited("DE"))
+        assertEquals(setOf(sight), footprint.presentAmong(userId, listOf(sight)))
+        assertEquals(1, dashboard.findVisitedPlaceCount(userId))
+    }
+
+    @Test
     fun `a country is still refused as a stop`() {
         val country = geoId("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' AND canonical_name = 'Poland'")
         assertThrows(IllegalArgumentException::class.java) {

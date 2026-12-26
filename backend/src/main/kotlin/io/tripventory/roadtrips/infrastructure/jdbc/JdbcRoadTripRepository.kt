@@ -1,5 +1,6 @@
 package io.tripventory.roadtrips.infrastructure.jdbc
 
+import io.tripventory.common.tripStopCountryOrigin
 import io.tripventory.roadtrips.application.ActiveRecording
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripCityStop
@@ -26,7 +27,6 @@ import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-/** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
 // Use the same point for route maps and distance estimates. Airports can lack a PRIMARY geometry.
 private fun stopPointSql(stopAlias: String) = """
     SELECT COALESCE(
@@ -37,6 +37,7 @@ private fun stopPointSql(stopAlias: String) = """
     ) AS geom
 """.trimIndent()
 
+/** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
 private const val TRIP_ACTIVITY_IS_ACTIVE = "EXISTS (SELECT 1 FROM activity a WHERE a.id = road_trip_entry.activity_id AND a.user_id = road_trip_entry.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')"
 
 private const val ROAD_TRIP_COLUMNS = "id, activity_id, title, capture_mode, travel_mode, status, starts_on, ends_on, start_time, end_time, time_zone_id, started_at, ended_at, notes, row_version, created_at, title_is_custom, date_precision, date_semantics, time_meta::text AS time_meta, order_mode, journey_id"
@@ -254,7 +255,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                                   n.is_preferred_name DESC, n.name_type, n.name
                                          LIMIT 1
                                       ) country_label ON TRUE
-                                     WHERE rel.child_geo_entity_id = e.id
+                                     WHERE rel.child_geo_entity_id = origin.place_id
                                        AND e.entity_type IN ('CITY','ATTRACTION')  -- airport stops carry no country (TV-289)
                                        AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                        AND country.entity_type = 'TERRITORIAL_UNIT'
@@ -264,7 +265,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                   FROM geo_entity_relationship rel
                                   JOIN geo_entity country ON country.id = rel.parent_geo_entity_id
                                   JOIN territorial_unit_detail unit_detail ON unit_detail.geo_entity_id = country.id
-                                 WHERE rel.child_geo_entity_id = e.id
+                                 WHERE rel.child_geo_entity_id = origin.place_id
                                    AND e.entity_type IN ('CITY','ATTRACTION')  -- airport stops carry no country (TV-289)
                                    AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                    AND country.entity_type = 'TERRITORIAL_UNIT'
@@ -273,6 +274,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                       ST_Y(point.geom) AS latitude, ST_X(point.geom) AS longitude
                  FROM road_trip_city_stop s JOIN geo_entity e ON e.id = s.city_geo_entity_id
                  CROSS JOIN LATERAL (${stopPointSql("s")}) point
+                 CROSS JOIN LATERAL (SELECT ${tripStopCountryOrigin("e")} AS place_id) origin
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
                      WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
