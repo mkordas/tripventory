@@ -42,15 +42,42 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         }
     }
 
+    // The small E2E reference seed lacks ZRH and NCE. Supply the Flight preview
+    // fixture through the ordinary history and airport reads, keeping the real place catalogue.
+    private fun installAlpineRoute(id: String) {
+        page.route("**/api/v1/airports/snapshot*") { route ->
+            val snapshot = """{"version":"TEST-alps","airports":[
+                {"geoEntityId":"30000000-0000-4000-8000-000000001261","iataCode":"ZRH","icaoCode":"LSZH",
+                 "name":"Zurich Airport","cityName":"Zürich","latitude":47.4647,"longitude":8.5492,
+                 "timeZoneId":"Europe/Zurich","lifecycleStatus":"ACTIVE"},
+                {"geoEntityId":"30000000-0000-4000-8000-000000001262","iataCode":"NCE","icaoCode":"LFMN",
+                 "name":"Nice Côte d’Azur Airport","cityName":"Nizza","latitude":43.6584,"longitude":7.2159,
+                 "timeZoneId":"Europe/Paris","lifecycleStatus":"ACTIVE"}
+            ]}"""
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(snapshot))
+        }
+        page.route("**/api/v1/flights") { route ->
+            val response = route.fetch()
+            val history = JsonParser.parseString(response.text()).asJsonArray
+            val row = history.map { it.asJsonObject }.single { it.get("id").asString == id }
+            val segment = row.getAsJsonObject("flight")
+            segment.addProperty("originIata", "ZRH")
+            segment.addProperty("destinationIata", "NCE")
+            segment.getAsJsonObject("scheduledDeparture").addProperty("timeZoneId", "Europe/Zurich")
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(history.toString()))
+        }
+    }
+
     private fun openFlight(depends: Boolean) {
         page.addInitScript("""localStorage.setItem("tripventory.ui.language", "de");""")
         if (depends) installTestRoute()
         val body = if (depends) {
             seedManualFlight("LO3004", "KRK", "CDG", "2032-06-18T13:00", "2032-06-18T15:00", status = "PLANNED")
         } else {
-            seedManualFlight("LX560", "ZRH", "NCE", "2032-06-17T12:00", "2032-06-17T13:20", status = "PLANNED")
+            seedManualFlight("LX560", "KRK", "CDG", "2032-06-17T12:00", "2032-06-17T13:20", status = "PLANNED")
         }
         val id = JsonParser.parseString(body).asJsonObject.get("id").asString
+        if (!depends) installAlpineRoute(id)
         page.navigate("$webBaseUrl/#/flights/$id")
         val verdict = page.locator("#flight-best-window-verdict")
         verdict.waitFor()
