@@ -202,13 +202,13 @@ internal fun WrappedMotionExportPanel(
                             onClick = onSave,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("motion-export-save"),
                         ) {
-                            Text(strings.text(UiTextMotion.EXPORT_SAVE))
+                            Text(strings.text(if (state.capability.isMobile) UiTextMotion.EXPORT_SAVE_VIDEO else UiTextMotion.EXPORT_SAVE))
                         }
                         OutlinedButton(
                             onClick = onShare,
                             modifier = Modifier.heightIn(min = 48.dp).testTag("motion-export-share"),
                         ) {
-                            Text(strings.text(UiTextMotion.EXPORT_SHARE))
+                            Text(strings.text(if (state.capability.isMobile) UiTextMotion.EXPORT_SHARE_VIDEO else UiTextMotion.EXPORT_SHARE))
                         }
                         TextButton(
                             onClick = onDelete,
@@ -223,6 +223,9 @@ internal fun WrappedMotionExportPanel(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("motion-export-copy-disclosure"),
                     )
+                    if (state.shareUnavailableSaveFallback) {
+                        ExportStatusBanner(text = strings.text(UiTextMotion.EXPORT_SHARE_UNAVAILABLE), isError = true)
+                    }
                     if (state.exportedCopyDelivered) {
                         ExportStatusBanner(text = strings.text(UiTextMotion.EXPORT_SAVED_NOTICE), isError = false)
                     }

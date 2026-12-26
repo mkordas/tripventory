@@ -190,6 +190,79 @@ class WrappedMotionExportControllerTest {
         }
     }
 
+    private fun mobileController(
+        scope: kotlinx.coroutines.CoroutineScope,
+        platform: MotionExportPlatformTarget,
+        capability: MotionLocalEncoderCapability = FakeLocalMotionEncoder.mobileTestCapability(platform),
+        authority: MotionExportAuthority = FakeAuthority(),
+        store: InMemoryArtifactStore = InMemoryArtifactStore(),
+    ) = WrappedMotionExportController(
+        scope,
+        WrappedMotionExportEnvironment(
+            bridge = PlatformMotionExportBridge(platform, FakeLocalMotionEncoder(capability = capability, steps = 3), { store }),
+            authority = authority,
+        ),
+    )
+
+    @Test
+    fun mobileExportIsOffUntilPlatformActivationAndThenSharesWithSaveFallback() = runTest {
+        for (platform in listOf(MotionExportPlatformTarget.ANDROID, MotionExportPlatformTarget.IOS)) {
+            val off = mobileController(
+                this, platform,
+                FakeLocalMotionEncoder.mobileTestCapability(platform, clearanceGranted = false),
+            )
+            off.syncAccount("owner-1")
+            assertFalse(off.state.value.visible, "Activation flag off keeps $platform vector-only")
+            assertIs<WrappedMotionExportJobPhase.Unsupported>(off.state.value.phase)
+
+            val controller = mobileController(this, platform)
+            controller.syncAccount("owner-1")
+            assertTrue(controller.state.value.visible)
+            assertTrue(controller.state.value.capability.isMobile)
+            val story = sampleStory()
+            controller.updateSelection(story, MotionFormat.STORY_9_16)
+            controller.setLegacyResampleAccepted(true)
+            controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+            advanceUntilIdle()
+            val ready = assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+
+            // No share target (e.g. Instagram not installed): copy kept, Save video remains available.
+            assertFalse(controller.deliverArtifact(share = true) { _, _, _, _ -> false })
+            assertEquals(ready, controller.state.value.phase)
+            assertTrue(controller.state.value.shareUnavailableSaveFallback)
+
+            assertTrue(controller.deliverArtifact(share = false) { _, mime, bytes, share ->
+                assertEquals("video/mp4", mime)
+                assertFalse(share)
+                bytes.isNotEmpty()
+            })
+            assertTrue(controller.state.value.exportedCopyDelivered)
+            assertFalse(controller.state.value.shareUnavailableSaveFallback)
+        }
+    }
+
+    @Test
+    fun mobileIdentitySwitchPurgesManagedCopyAndNonOwnerStaysHidden() = runTest {
+        val store = InMemoryArtifactStore()
+        val controller = mobileController(this, MotionExportPlatformTarget.ANDROID, store = store)
+        controller.syncAccount("owner-1")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
+        controller.syncAccount("other-user")
+        assertTrue(store.published.isEmpty())
+
+        val denied = mobileController(
+            this, MotionExportPlatformTarget.IOS,
+            authority = FakeAuthority(ownerAccess = MotionOwnerAccessResult.Denied),
+        )
+        denied.syncAccount("user-1")
+        assertFalse(denied.state.value.visible)
+    }
+
     @Test
     fun desktopOwnerSees4k60SilentProfileResourcesAndHonestClearancePendingState() = runTest {
         val encoder = UnsupportedLocalMotionEncoder(

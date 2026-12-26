@@ -85,6 +85,8 @@ internal data class WrappedMotionExportUiState(
     val renderBusy: Boolean = false,
     val exportedCopyDelivered: Boolean = false,
     val deletedManagedCopy: Boolean = false,
+    /** Mobile: the system share sheet could not complete; the managed copy is kept so Save video still works. */
+    val shareUnavailableSaveFallback: Boolean = false,
 ) {
     val canStartRender: Boolean
         get() = visible && !renderBusy &&
@@ -169,13 +171,13 @@ internal class WrappedMotionExportController(
         selectedStory = null
         activeRenderJob?.cancel()
         _state.value = WrappedMotionExportUiState(capability = encoder.capability)
-        if (encoder.capability.isDesktop && previous != null && previous != normalized) markPurge(previous)
+        if (encoder.capability.supportsLocalExport && previous != null && previous != normalized) markPurge(previous)
         try {
             accountLock.withLock {
                 if (epoch != accountEpoch) return@withLock
                 withContext(NonCancellable) {
                     clearActiveAccount()
-                    if (encoder.capability.isDesktop && (normalized != null || previous != null)) {
+                    if (encoder.capability.supportsLocalExport && (normalized != null || previous != null)) {
                         try {
                             drainPendingPurges()
                         } catch (_: Exception) {
@@ -189,7 +191,7 @@ internal class WrappedMotionExportController(
                     true
                 }.let { if (!it) return@withLock }
                 if (epoch != accountEpoch || normalized == null) return@withLock
-                if (!encoder.capability.isDesktop) {
+                if (!encoder.capability.supportsLocalExport) {
                     _state.value = _state.value.copy(
                         phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
                     )
@@ -237,7 +239,7 @@ internal class WrappedMotionExportController(
 
     /** Explicit erasure, including cold-start cleanup before any Wrapped panel or session. */
     suspend fun eraseAccount(accountId: String) {
-        if (!encoder.capability.isDesktop) return
+        if (!encoder.capability.supportsLocalExport) return
         require(accountId.isNotBlank())
         check(!closed) { "Motion artifact owner is closed" }
         ++accountEpoch
@@ -285,7 +287,7 @@ internal class WrappedMotionExportController(
             withContext(NonCancellable) {
                 accountLock.withLock {
                     clearActiveAccount()
-                    if (encoder.capability.isDesktop) runCatching { drainPendingPurges() }
+                    if (encoder.capability.supportsLocalExport) runCatching { drainPendingPurges() }
                     releaseStoreAfterFailure()
                 }
             }
@@ -349,6 +351,7 @@ internal class WrappedMotionExportController(
             phase = resetPhase,
             exportedCopyDelivered = if (selectionChanged) false else current.exportedCopyDelivered,
             deletedManagedCopy = if (selectionChanged) false else current.deletedManagedCopy,
+            shareUnavailableSaveFallback = if (selectionChanged) false else current.shareUnavailableSaveFallback,
         )
     }
 
@@ -414,6 +417,7 @@ internal class WrappedMotionExportController(
             renderBusy = true,
             exportedCopyDelivered = false,
             deletedManagedCopy = false,
+            shareUnavailableSaveFallback = false,
         )
 
         val epoch = ++operationEpoch
@@ -630,7 +634,10 @@ internal class WrappedMotionExportController(
         val ok = deliver(ready.fileName, "video/mp4", bytes, share)
         if (stillCurrent()) {
             if (ok) {
-                _state.value = _state.value.copy(exportedCopyDelivered = true)
+                _state.value = _state.value.copy(exportedCopyDelivered = true, shareUnavailableSaveFallback = false)
+            } else if (share && encoder.capability.isMobile) {
+                // No share target (e.g. Instagram/other app missing): keep the verified copy and offer Save video.
+                _state.value = _state.value.copy(shareUnavailableSaveFallback = true)
             } else {
                 _state.value = _state.value.copy(
                     phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SHARE_FAILED, retryable = true),
@@ -657,6 +664,7 @@ internal class WrappedMotionExportController(
         if (stillCurrent()) _state.value = _state.value.copy(
             phase = WrappedMotionExportJobPhase.Idle,
             deletedManagedCopy = true,
+            shareUnavailableSaveFallback = false,
         )
     }
 

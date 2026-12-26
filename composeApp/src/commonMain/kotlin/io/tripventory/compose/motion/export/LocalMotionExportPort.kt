@@ -36,10 +36,19 @@ internal data class MotionLocalEncoderCapability(
     val unsupportedReason: MotionExportUnavailableReason? = null,
 ) {
     val isDesktop: Boolean get() = platform == MotionExportPlatformTarget.DESKTOP
+    val isMobile: Boolean
+        get() = platform == MotionExportPlatformTarget.ANDROID || platform == MotionExportPlatformTarget.IOS
+
+    /**
+     * True when this platform participates in explicit local export (TV-552). Mobile participates only when its
+     * per-platform activation (qualified target + clearance + installed encoder) is on; otherwise it stays vector-only.
+     */
+    val supportsLocalExport: Boolean
+        get() = isDesktop || (isMobile && qualifiedTarget && clearanceGranted && encoderAvailable)
 
     /** True when this adapter can execute an explicit local render (production cleared, or synthetic UI test adapter). */
     val canEncode: Boolean
-        get() = isDesktop && qualifiedTarget && clearanceGranted && encoderAvailable && supportedProfiles.isNotEmpty()
+        get() = supportsLocalExport && qualifiedTarget && clearanceGranted && encoderAvailable && supportedProfiles.isNotEmpty()
 
     fun supportsProfile(profile: MotionOutputProfile): Boolean =
         canEncode && profile.silent && supportedProfiles.any {
@@ -200,6 +209,25 @@ internal class FakeLocalMotionEncoder(
     }
 
     companion object {
+        /** Synthetic qualified mobile adapter for tests. Production Android/iOS keep activation flags off until TV-553/554. */
+        fun mobileTestCapability(
+            platform: MotionExportPlatformTarget = MotionExportPlatformTarget.ANDROID,
+            qualifiedTarget: Boolean = true,
+            clearanceGranted: Boolean = true,
+            encoderAvailable: Boolean = true,
+        ): MotionLocalEncoderCapability {
+            require(platform == MotionExportPlatformTarget.ANDROID || platform == MotionExportPlatformTarget.IOS)
+            return MotionLocalEncoderCapability(
+                platform = platform,
+                qualifiedTarget = qualifiedTarget,
+                clearanceGranted = clearanceGranted,
+                encoderAvailable = encoderAvailable,
+                supportedProfiles = if (qualifiedTarget && clearanceGranted && encoderAvailable) MotionOutputProfile.allNative else emptyList(),
+                audioSupported = false,
+                syntheticOnly = true,
+            )
+        }
+
         fun defaultDesktopTestCapability(
             qualifiedTarget: Boolean = true,
             clearanceGranted: Boolean = true,
