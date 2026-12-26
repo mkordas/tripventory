@@ -84,7 +84,10 @@ class KtorOfflineMutationTransport(
             val message = apiCallException(error.response.status.value, body).message.ifBlank { null }
                 ?: "Server rejected an offline edit (${error.response.status.value})"
             val status = error.response.status.value
-            if (isAutomaticVisitMutation(mutation) && status in 400..499) {
+            if (mutation.mutationType == io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE &&
+                (status == 408 || status == 429)
+            ) MutationSendResult.RetryableFailure(message)
+            else if (isAutomaticVisitMutation(mutation) && status in 400..499) {
                 // Nobody typed this, so there is nothing to correct: retry what can succeed later, drop what was refused.
                 if (status in RETRYABLE_AUTOMATIC_STATUSES) MutationSendResult.RetryableFailure(message)
                 else if (isAheadOfServer(mutation, error.response.headers[HttpHeaders.Date])) MutationSendResult.Deferred(message)
