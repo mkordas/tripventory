@@ -1972,6 +1972,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(save.y >= 0 && save.y + save.height <= viewport.height,
             "The complete desktop form including the save action must fit")
         captureEvidence("manual-flight-route-wide")
+        // Clear only the arrival date through its real progressive picker. The old local clock
+        // must not survive when the same-day arrival is selected again; departure stays intact.
+        val arrivalDate = page.locator("#manual-arrival-date")
+        val arrivalClock = page.locator("#manual-arrival-time")
+        arrivalDate.clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#manual-arrival-date-step-month").clickComposeInMainList()
+        page.locator("#manual-arrival-date-month-5").clickComposeInMainList()
+        assertThat(arrivalClock).hasCount(0)
+        assertThat(clock).containsText("08:15")
+        page.locator("#manual-arrival-same-day").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(arrivalDate).containsText("May 12, 2025")
+        // The arrival picker remains expanded after an external same-day selection.
+        arrivalDate.clickComposeInMainList(minimumStableMillis = 350L)
+        arrivalClock.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(arrivalClock).containsText("--:--")
+        assertThat(clock).containsText("08:15")
+        assertThat(page.locator("#manual-departure-date")).containsText("May 12, 2025")
     }
 
     @Test
