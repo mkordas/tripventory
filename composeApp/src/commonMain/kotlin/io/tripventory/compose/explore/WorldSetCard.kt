@@ -699,12 +699,14 @@ internal fun CollectionMemberMetadata(
                 matches else emptyList()
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Scale text independently of the flag artwork, including custom vector flags.
+    val flagSize = with(LocalDensity.current) { 18.dp.toSp() }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         flags.forEach { item ->
-            CountryFlag(item, modifier = Modifier.width(20.dp).height(16.dp),
-                emojiSize = MaterialTheme.typography.labelMedium.fontSize)
+            CountryFlag(item, modifier = Modifier.width(26.dp).height(22.dp), emojiSize = flagSize)
         }
-        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(detail, modifier = Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

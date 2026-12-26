@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -55,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -183,6 +186,7 @@ fun TravelDataPanel(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CollectionsCard(
     api: TravelDataApi,
@@ -334,8 +338,18 @@ internal fun CollectionsCard(
     ) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showHeading) Text(strings.text(UiText.COLLECTIONS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+            val mapScope = selected?.takeIf { !choosing && it.kind == "SYSTEM_SET" }
+                ?.systemCode?.takeIf(canBrowseSystemSet)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (mapScope != null && onBrowseSystemSet != null) {
+                    io.tripventory.compose.explore.ExploreSetMapActions(mapScope) { filter ->
+                        onBrowseSystemSet(mapScope, filter)
+                    }
+                }
                 TextButton(
                     onClick = { focus.clearFocus(force = true); creating = !creating },
                     enabled = !memberBusy,
@@ -345,7 +359,6 @@ internal fun CollectionsCard(
                     Text(strings.text(if (creating) UiText.COMMON_CANCEL else UiText.NEW_COLLECTION),
                         modifier = Modifier.padding(start = if (creating) 0.dp else 6.dp))
                 }
-
             }
             if (creating) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(name, { name = it }, modifier = Modifier.weight(1f).testTag("collection-name"), label = { Text(strings.text(UiText.NEW_COLLECTION)) }, singleLine = true, enabled = !memberBusy)
@@ -401,7 +414,7 @@ internal fun CollectionsCard(
             }
             if (selected == null || choosing) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 640.dp) 2 else 1
+                    val columns = if (maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 640.dp) 2 else 1
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         availableCollections.filter { it.id != selectedCollection }.chunked(columns).forEach { group ->
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -458,19 +471,47 @@ internal fun CollectionsCard(
             }
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (selected != null && !choosing) {
-                val mapScope = selected.systemCode?.takeIf { selected.kind == "SYSTEM_SET" && canBrowseSystemSet(it) }
-                if (mapScope != null && onBrowseSystemSet != null) {
-                    io.tripventory.compose.explore.ExploreSetMapActions(mapScope) { filter ->
-                        onBrowseSystemSet(mapScope, filter)
+                val showSearch = selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()
+                val showPager = membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)
+                val search: @Composable () -> Unit = {
+                    CollectionSearchField(
+                        value = memberFilter,
+                        onValueChange = { memberFilter = it.take(160); requestMemberPage() },
+                        label = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT),
+                        tag = "collection-filter-members",
+                        enabled = !memberBusy
+                    )
+                }
+                val pager: @Composable () -> Unit = {
+                    CollectionPageControls(
+                        offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
+                        count = members.size,
+                        total = selected.memberCount.takeIf { memberFilter.isBlank() },
+                        previousTag = "collection-previous-members",
+                        nextTag = "collection-more-members",
+                        onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
+                            focus.clearFocus(force = true)
+                            requestMemberPage(memberPageCursors.dropLast(1))
+                        }) else null,
+                        onNext = memberNextCursor?.takeUnless { memberBusy }?.let { cursor ->
+                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor) }
+                        }
+                    )
+                }
+                if (showSearch || showPager) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val wide = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 680.dp
+                    if (wide && showSearch) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(Modifier.weight(1f)) { search() }
+                            Box(Modifier.weight(0.55f)) { if (showPager) pager() }
+                        }
+                    } else {
+                        Column(Modifier.fillMaxWidth()) {
+                            if (showSearch) search()
+                            if (showPager) pager()
+                        }
                     }
                 }
-                if (selected.memberCount > WORLD_SET_PAGE_SIZE || memberFilter.isNotBlank()) CollectionSearchField(
-                    value = memberFilter,
-                    onValueChange = { memberFilter = it.take(160); requestMemberPage() },
-                    label = strings.text(UiText.SEARCH_PLACE),
-                    tag = "collection-filter-members",
-                    enabled = !memberBusy
-                )
                 if (memberLoadError) Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(strings.text(UiText.LOAD_MEMBERS_FAILED), modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -496,29 +537,13 @@ internal fun CollectionsCard(
                         onSelectMonth = { selectedTimingMonth = it },
                     )
                 }
-                if (membersLoaded && (memberPageCursors.size > 1 || memberNextCursor != null)) {
-                    CollectionPageControls(
-                        offset = (memberPageCursors.size - 1) * WORLD_SET_PAGE_SIZE,
-                        count = members.size,
-                        total = selected.memberCount.takeIf { memberFilter.isBlank() },
-                        previousTag = "collection-previous-members",
-                        nextTag = "collection-more-members",
-                        onPrevious = if (memberPageCursors.size > 1 && !memberBusy) ({
-                            focus.clearFocus(force = true)
-                            requestMemberPage(memberPageCursors.dropLast(1))
-                        }) else null,
-                        onNext = memberNextCursor?.takeUnless { memberBusy }?.let { cursor ->
-                            { focus.clearFocus(force = true); requestMemberPage(memberPageCursors + cursor) }
-                        }
-                    )
-                }
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 840.dp && members.size > 1) 2 else 1
+                    val columns = if (maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 780.dp && members.size > 1) 2 else 1
                     var relatedExpandedId by remember(selected.id, members.map { it.geoEntityId }) { mutableStateOf<String?>(null) }
                     val toggleRelated: (String) -> Unit = { id ->
                         relatedExpandedId = if (relatedExpandedId == id) null else id
                     }
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         members.chunked(columns).forEachIndexed { index, group ->
                             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).let { if (index == 0) it.bringIntoViewRequester(memberPageStart) else it },
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -653,8 +678,9 @@ private fun CollectionChoice(
                 else CollectibleEmblem(setEmblemCategory(collection.systemCode.orEmpty()), tint, Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Text("${collection.visitedCount} / ${collection.memberCount}", style = MaterialTheme.typography.labelMedium,
+                Text(title, style = if (selected) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold)
+                Text("${collection.visitedCount} / ${collection.memberCount}", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (selected && collection.memberCount > 0) WorldSetProgressBar(
                     collection.visitedCount.toFloat() / collection.memberCount, tint
@@ -694,11 +720,11 @@ private fun CollectionMemberRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier.weight(1f).heightIn(min = 64.dp)
+                modifier = Modifier.weight(1f).heightIn(min = 76.dp)
                     .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
                     .testTag("collection-member-row-${member.geoEntityId}${if (published) "-published" else ""}")
                     .semantics { stateDescription = status }
-                    .padding(8.dp),
+                    .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -706,14 +732,13 @@ private fun CollectionMemberRow(
                     member.visited, member.entityType, onPublishedArt = { published = it },
                     thumbnailCategoryCode = member.thumbnailCategoryCode)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(member.name, style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (member.visited) FontWeight.SemiBold else FontWeight.Medium)
+                    Text(member.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     val kind = unescoKind(member.unescoKind)
                     val classification = if (kind != null) "UNESCO · ${strings.text(kind.labelKey())}"
                         else if (relatedKind == null && showType) localizedEntityType(strings, member.entityType) else null
                     CollectionMemberMetadata(
                         detail = listOfNotNull(member.countryName?.takeIf { it.isNotBlank() }, classification)
-                            .joinToString(" · ").ifBlank { null },
+                            .joinToString(if (member.countryName?.contains(',') == true) "\n" else " · ").ifBlank { null },
                         countryName = member.countryName,
                         countriesByName = countriesByName
                     )

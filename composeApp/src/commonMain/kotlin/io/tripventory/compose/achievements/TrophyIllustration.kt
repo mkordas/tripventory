@@ -2,6 +2,7 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -157,10 +158,13 @@ internal fun TrophyIllustration(
         "cabin_under_5" -> Res.drawable.trophy_cabin_under_5
         else -> Res.drawable.trophy_extended_atlas
     }
+    // Keep family colours legible before unlock. Earned art uses the original palette.
+    val muted = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.62f) }) }
     Image(
         painter = painterResource(art),
         contentDescription = null,
-        colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+        colorFilter = if (earned) null else muted,
+        alpha = if (earned) 1f else 0.88f,
         modifier = modifier.testTag("trophy-art-$familyId"),
     )
 }

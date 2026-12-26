@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -384,23 +381,7 @@ private fun ScoreMedallion(score: TpScoreDto) {
     }
 }
 
-/** Fade clipped labels at either edge without taking space from the chips. */
-@Composable
-private fun Modifier.scrollBadgeFilters(): Modifier {
-    val scroll = rememberScrollState()
-    val background = MaterialTheme.colorScheme.background
-    return drawWithContent {
-        drawContent()
-        val edge = 30.dp.toPx()
-        if (scroll.canScrollBackward) {
-            drawRect(Brush.horizontalGradient(listOf(background, Color.Transparent), endX = edge))
-        }
-        if (scroll.canScrollForward) {
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - edge, endX = size.width))
-        }
-    }.horizontalScroll(scroll)
-}
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: TravelDataApi, readCache: OfflineReadCache, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
@@ -444,59 +425,50 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
         if (active.isNotEmpty()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 TextButton(onClick = { domain = null; progress = CabinetProgress.ALL; onFilter(null) },
                     modifier = Modifier.testTag("cabinet-clear")) {
-                    Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelMedium)
+                    Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
         if (filtersExpanded) {
-            // Compact segmented progress selector
-            Row(
-                modifier = Modifier
-                    .scrollBadgeFilters()
-                    .padding(vertical = 1.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CabinetProgress.entries.forEach { phase ->
                     FilterChip(
                         selected = progress == phase,
                         onClick = { progress = phase },
-                        label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}"),
                     )
                 }
             }
-            Row(
-                modifier = Modifier.scrollBadgeFilters(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = domain == null,
                     onClick = { domain = null },
-                    label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelLarge) },
                     modifier = Modifier.testTag("cabinet-domain-all"),
                 )
                 VaultDomain.entries.forEach { choice ->
                     FilterChip(
                         selected = domain == choice,
                         onClick = { domain = choice },
-                        label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"),
                     )
                 }
             }
-            Row(Modifier.scrollBadgeFilters(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = filter == null, onClick = { onFilter(null) },
-                    label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelLarge) },
                     modifier = Modifier.testTag("cabinet-filter-any-rarity")
                 )
                 RarityTier.entries.forEach { tier ->
                     FilterChip(
                         selected = filter == tier, onClick = { onFilter(tier) },
-                        label = { Text(strings.text(tier.labelKey()), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(tier.labelKey()), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}")
                     )
                 }
@@ -508,14 +480,13 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scaledWidth = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val columns = when {
-                    scaledWidth >= 1040.dp -> 6
-                    scaledWidth >= 820.dp -> 5
-                    scaledWidth >= 620.dp -> 4
-                    scaledWidth >= 450.dp -> 3
-                    scaledWidth >= 250.dp -> 2
+                    scaledWidth >= 920.dp -> 5
+                    scaledWidth >= 720.dp -> 4
+                    scaledWidth >= 520.dp -> 3
+                    scaledWidth >= 300.dp -> 2
                     else -> 1
                 }
-                val gap = if (columns >= 4) 10.dp else 8.dp
+                val gap = if (columns >= 4) 16.dp else 12.dp
                 val shown = groups.take(visibleCount)
                 Column(
                     modifier = Modifier.fillMaxWidth(),

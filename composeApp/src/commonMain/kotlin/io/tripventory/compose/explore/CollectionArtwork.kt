@@ -48,9 +48,19 @@ internal fun CollectionArtwork(
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val pictogram = if (entityType == "ATTRACTION") CollectibleEmblems.collectionPictogram(artKey) else null
+    // Give rock, water and woodland silhouettes distinct tones. Keep the published
+    // drawing and the heritage classification independent of the fallback icon.
+    val emblemTint = when (artKey) {
+        "sight-arches", "sight-zion", "sight-ngorongoro", "sight-amboseli",
+        "sight-etosha", "sight-kruger", "sight-serengeti" -> MaterialTheme.colorScheme.tertiary
+        "sight-banff", "sight-jasper", "sight-plitvice-lakes", "sight-fiordland",
+        "sight-glacier-national-park", "sight-vatnajokull", "sight-everglades",
+        "sight-kakadu", "sight-okavango-delta", "sight-chitwan" -> MaterialTheme.colorScheme.primary
+        else -> tint
+    }
     val fallback: @Composable () -> Unit = {
         if (pictogram != null) {
-            Icon(pictogram, contentDescription = null, tint = tint, modifier = Modifier.size(26.dp))
+            Icon(pictogram, contentDescription = null, tint = emblemTint, modifier = Modifier.size(32.dp))
         } else if (entityType == "ATTRACTION" && kind == UnescoKind.MIXED &&
             thumbnailCategoryCode == null &&
             CollectibleCategory.fromPlaceCode(categoryCode).let { it == null || it == CollectibleCategory.LANDMARK }) {
@@ -62,7 +72,7 @@ internal fun CollectionArtwork(
         else Icon(entityTypeIcon(entityType), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
     }
     Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-        .background(tint.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
+        .background(emblemTint.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
         if (entityType == "ATTRACTION") {
             PlaceArt(artKey, category, artInkState ?: if (visited) InkState.INKED else InkState.GHOST, 44.dp,
                 reducedMotion = true, missingArt = fallback, onArtReady = onPublishedArt)
