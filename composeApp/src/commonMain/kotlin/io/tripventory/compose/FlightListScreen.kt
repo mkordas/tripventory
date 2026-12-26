@@ -158,7 +158,6 @@ internal fun FlightHistoryHeader(
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
             }
-            FlightCsvExportAction(flights, availability, strings)
             var toolsFocused by remember { mutableStateOf(false) }
             Box(Modifier.testTag("flight-airport-tools")) {
                 TextButton(

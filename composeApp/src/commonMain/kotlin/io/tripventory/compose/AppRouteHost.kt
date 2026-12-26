@@ -673,6 +673,7 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
+                        FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings)
                     }
                 }
                 if (flightHistory != null) {

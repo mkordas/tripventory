@@ -3,9 +3,12 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -73,46 +76,53 @@ internal fun FlightCsvExportAction(
     strings: UiStrings,
 ) {
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }, enabled = availability.hasKnownTotal,
-        modifier = Modifier.testTag("open-flight-export")) {
-        Text(strings.text("flight.export.action"))
-    }
-    if (!open) return
-    val save = rememberSaveBinaryFile()
-    var failed by remember(flights) { mutableStateOf(false) }
-    val counts = remember(flights) { FlightCsvFormat.entries.associateWith { flights.count(it::includes) } }
-    AlertDialog(
-        onDismissRequest = { open = false },
-        title = { Text(strings.text("flight.export.title")) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!availability.hasKnownTotal) {
-                    Text(strings.text("flight.list.partial"))
-                } else if (counts.values.all { it == 0 }) {
-                    Text(strings.text("flight.export.empty"))
-                } else {
-                    if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"))
-                    for ((format, count) in counts) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            OutlinedButton(
-                                onClick = {
-                                    val saved = runCatching {
-                                        save("tripventory-${format.slug}.csv", "text/csv", format.render(flights).encodeToByteArray(), false)
-                                    }.getOrDefault(false)
-                                    if (saved) open = false else failed = true
-                                },
-                                enabled = count > 0,
-                                modifier = Modifier.fillMaxWidth().testTag("flight-export-${format.slug}")
-                            ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
-                            Text(strings.text("flight.export.${format.slug}"), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                    if (failed) Text(strings.text("explore.export_failed"), color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { open = false }) { Text(strings.text(UiTextAviation.FLIGHTD_CLOSE)) }
+    val focus = LocalFocusManager.current
+    val position = remember { BringIntoViewRequester() }
+    Column(Modifier.fillMaxWidth().bringIntoViewRequester(position), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(
+            onClick = {
+                focus.clearFocus(force = true)
+                open = !open
+            },
+            enabled = open || availability.hasKnownTotal,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            modifier = Modifier.testTag("open-flight-export")
+        ) {
+            Text(strings.text(if (open) UiTextAviation.FLIGHTD_CLOSE else "flight.export.action"),
+                style = MaterialTheme.typography.labelMedium)
         }
-    )
+        if (open) {
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                position.bringIntoView()
+            }
+            val save = rememberSaveBinaryFile()
+            var failed by remember(flights) { mutableStateOf(false) }
+            val counts = remember(flights) { FlightCsvFormat.entries.associateWith { flights.count(it::includes) } }
+            Text(strings.text("flight.export.title"), style = MaterialTheme.typography.titleSmall)
+            if (!availability.hasKnownTotal) {
+                Text(strings.text("flight.list.partial"))
+            } else if (counts.values.all { it == 0 }) {
+                Text(strings.text("flight.export.empty"))
+            } else {
+                if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"))
+                for ((format, count) in counts) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                val saved = runCatching {
+                                    save("tripventory-${format.slug}.csv", "text/csv", format.render(flights).encodeToByteArray(), false)
+                                }.getOrDefault(false)
+                                failed = !saved
+                            },
+                            enabled = count > 0,
+                            modifier = Modifier.fillMaxWidth().testTag("flight-export-${format.slug}")
+                        ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
+                        Text(strings.text("flight.export.${format.slug}"), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (failed) Text(strings.text("explore.export_failed"), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
 }

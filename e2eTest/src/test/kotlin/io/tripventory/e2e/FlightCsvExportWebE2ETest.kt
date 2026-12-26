@@ -28,12 +28,14 @@ class FlightCsvExportWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01", "2020-05-01", timePrecision = "DATE_ONLY")
         page.navigate("$webBaseUrl/#/flights")
         page.waitForReadyFlightHistory()
+        assertThat(page.locator("#open-flight-export")).hasCount(0)
+        page.openFlightImport()
         page.locator("#open-flight-export").clickComposeInMainList()
         val button = page.locator("#flight-export-$slug")
         assertThat(button).hasText("$label · 1 flight")
-        button.scrollComposeIntoView(bottomInset = 88.0)
+        button.scrollComposeInMainList(browserBottomInset = 88.0)
         capture()
-        val file = page.waitForDownload { button.clickCompose(requireWholeBounds = true) }
+        val file = page.waitForDownload { button.clickComposeInMainList(browserBottomInset = 88.0) }
         assertEquals("tripventory-$slug.csv", file.suggestedFilename())
         val row = Files.readAllLines(file.path()).drop(1).single()
         assertEquals(expected, row.split(',').take(4).joinToString(","))
