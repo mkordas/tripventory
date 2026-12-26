@@ -11,14 +11,18 @@ import java.util.regex.Pattern
 class TravelFilmWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `travel film of a year plays from Wrapped Studio on a desktop`() = withFailureArtifact { watchFilm(phone = false) }
+    fun `travel film of a year plays from Wrapped Studio on a desktop`() = withFailureArtifact {
+        watchFilm(phone = false) { captureEvidence("travel-film-wide", stable = true) }
+    }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `travel film fits a phone above the navigation bar`() = withFailureArtifact { watchFilm(phone = true) }
+    fun `travel film fits a phone above the navigation bar`() = withFailureArtifact {
+        watchFilm(phone = true) { captureEvidence("travel-film-phone", stable = true) }
+    }
 
-    private fun watchFilm(phone: Boolean) {
+    private fun watchFilm(phone: Boolean, capture: () -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
         seedManualFlight("LH778", "FRA", "SIN", "2025-05-02T22:00", "2025-05-03T16:30")
         seedManualFlight("LH779", "SIN", "FRA", "2025-05-20T23:30", "2025-05-21T06:00")
@@ -48,7 +52,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         tap("travel-film-pause")
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
-        captureEvidence(if (phone) "travel-film-phone" else "travel-film-wide", stable = true)
+        capture()
         assertTrue(uploads.isEmpty(), "The film stays on the device: $uploads")
         tap("wrapped-video-recap")
         page.locator("#motion-preview").waitFor()
