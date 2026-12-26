@@ -29,6 +29,9 @@ run_case "Wasm cache helper only" "false true false false false" $'scripts/ci-wa
 run_case "Wasm cache helper mixed with Android" "true true true false false" $'scripts/ci-wasm-cache-key.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "Wasm cache helper mixed with iOS" "true true false true false" $'scripts/ci-wasm-cache-key.py\niosApp/App.swift'
 run_case "CI evidence reuse helper only" "false false false false false" $'scripts/ci-reuse.py\nscripts/tests/test_ci_reuse.py'
+run_case "claim verifier and regression only" "false false false false false" $'scripts/check-claim-only.py\nscripts/tests/test_ci_claim_only.py'
+run_case "claim verifier plus product change" "true true true false true" $'scripts/check-claim-only.py\ncomposeApp/src/commonMain/kotlin/Example.kt'
+run_case "claim verifier unknown adjacent tooling fails safe" "true true true true false" $'scripts/check-claim-only.py\nscripts/unknown-claim-helper.py'
 run_case "queue diagnostic only" "false false false false false" $'scripts/ci-queue-report.py\nscripts/tests/test_ci_queue_report.py'
 run_case "queue diagnostic with Android" "true false true false false" $'scripts/ci-queue-report.py\nandroidApp/src/main/AndroidManifest.xml'
 run_case "screenshot canceller only" "false true false false true" "scripts/cancel-superseded-screenshot.sh"
@@ -357,6 +360,14 @@ base="$(git_run rev-parse HEAD)"
 workflow_edit 'name: Build Android debug and instrumentation APKs' 'name: Build Android APKs'
 git_run commit -qam altered-gate-step
 check_git "git: existing unexpected job gate fails safe" "true true true true false"
+git_run reset -q --hard "$original_base"
+# An already-merged unauthorized claim skip must never become a valid routing baseline.
+workflow_edit "github.event.action == 'opened' &&" "github.event.action == 'synchronize' &&"
+git_run commit -qam altered-claim-gate
+base="$(git_run rev-parse HEAD)"
+workflow_edit 'name: Run PostGIS-backed web E2E' 'name: Verify browser'
+git_run commit -qam altered-claim-gate-step
+check_git "git: existing unexpected claim gate fails safe" "true true true true false"
 git_run reset -q --hard "$original_base"
 workflow_edit "needs.changes.outputs.fixture_proof_changed == 'true'" "needs.changes.outputs.fixture_proof_changed == 'false'"
 git_run commit -qam altered-proof-gate
