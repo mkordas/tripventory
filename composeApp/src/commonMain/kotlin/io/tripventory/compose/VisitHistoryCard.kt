@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -46,11 +47,12 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
-import kotlinx.serialization.encodeToString
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import kotlin.time.Clock
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.withFrameNanos
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.CountrySideTicks
 import io.tripventory.compose.explore.ManualCityEquivalentControl
@@ -71,6 +73,10 @@ internal fun VisitHistoryCard(
     offlineOutbox: OfflineOutbox,
     accountNamespace: String,
     active: Boolean,
+    requestFocus: Boolean = false,
+    onFocusHandled: () -> Unit = {},
+    pendingVisits: Int = 0,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
@@ -80,19 +86,32 @@ internal fun VisitHistoryCard(
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
+    var localSearch by remember { mutableStateOf(false) }
     var searchJob by remember { mutableStateOf<Job?>(null) }
     var searchGeneration by remember { mutableStateOf(0) }
     var whenPick by remember { mutableStateOf(WhenPick()) }
     val today = rememberToday()
     val visitDates = CheckInDates.resolve(whenPick.toCheckInWhen(), today)
     val equivalentChoice = rememberManualCityEquivalentChoice(
-        api, accountNamespace, selected?.geoEntityId, selected?.entityType, visitDates,
+        api, accountNamespace, selected?.geoEntityId, selected?.entityType?.takeUnless { localSearch }, visitDates,
     )
+    val directSightId = selected?.takeIf { it.entityType == "ATTRACTION" }?.geoEntityId
+    var directSight by remember(accountNamespace, directSightId) { mutableStateOf<io.tripventory.shared.api.EntityDetailDto?>(null) }
+    var checkingSides by remember(accountNamespace, directSightId) { mutableStateOf(directSightId != null && !localSearch) }
+    LaunchedEffect(api, accountNamespace, directSightId) {
+        if (directSightId != null && !localSearch) {
+            directSight = cancellableRunCatching { api.entityDetail(directSightId) }.getOrNull()
+                ?.takeIf { it.id == directSightId && it.entityType == "ATTRACTION" }
+            checkingSides = false
+        }
+    }
     val mappedTarget = equivalentChoice.attraction
-    val needsCountrySide = (mappedTarget?.countrySides?.size ?: 0) > 1
+    val countrySides = (mappedTarget ?: directSight)?.countrySides.orEmpty()
+    val needsCountrySide = countrySides.size > 1
     var selectedSides by remember(accountNamespace, selected?.geoEntityId, mappedTarget?.id) { mutableStateOf(emptySet<String>()) }
 
-    var stayGroupId by remember { mutableStateOf(newUuid()) }
+    var defaultGroup by remember { mutableStateOf(newUuid()) }
+    var stayGroupId by remember { mutableStateOf(defaultGroup) }
     var showAdvanced by remember { mutableStateOf(false) }
     val initialTimeline = remember(accountNamespace) {
         val cachedTimeline = readCache.load(
@@ -134,6 +153,7 @@ internal fun VisitHistoryCard(
     var timeline by remember(accountNamespace) { mutableStateOf(initialTimeline.orEmpty()) }
     var timelineKnown by remember(accountNamespace) { mutableStateOf(initialTimeline != null) }
     var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
+    var timelineOffline by remember(accountNamespace) { mutableStateOf(false) }
     var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
     var message by remember { mutableStateOf<String?>(null) }
@@ -153,51 +173,80 @@ internal fun VisitHistoryCard(
     suspend fun refreshTimeline() {
         val generation = ++timelineGeneration
         timelineFailed = false
+        timelineOffline = false
         cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
             if (generation == timelineGeneration) {
                 timeline = it
                 timelineKnown = true
                 readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
             }
-        }.onFailure { if (generation == timelineGeneration) timelineFailed = true }
+        }.onFailure { error ->
+            if (generation == timelineGeneration) {
+                timelineOffline = isRetryableForOffline(error)
+                timelineFailed = !timelineOffline
+            }
+        }
     }
-    LaunchedEffect(api, active) { if (active) refreshTimeline() }
+    LaunchedEffect(api, active, pendingVisits) { if (active) refreshTimeline() }
+    val searchFocus = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(requestFocus, busy) {
+        if (!requestFocus || busy) return@LaunchedEffect
+        repeat(12) {
+            withFrameNanos { }
+            if (!focused) searchFocus.requestFocus()
+            withFrameNanos { }
+            if (focused) {
+                onFocusHandled()
+                return@LaunchedEffect
+            }
+        }
+        onFocusHandled()
+    }
 
     val empty = timelineKnown && timeline.isEmpty() && !timelineFailed && justDeleted.isEmpty()
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    val form = if (focused && !requestFocus) Modifier.testTag("visit-focus-ready") else Modifier
+    Column(form.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (empty && selected == null) {
-                VisitEmptyHero()
-            } else {
-                Text(
-                    if (timelineKnown && timeline.isNotEmpty()) strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" })
-                    else strings.text(UiTextEntity.YOUR_VISITS),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
+            Text(strings.text(UiTextQuickCapture.CHECK_IN), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            if (pendingVisits > 0) {
+                Text(strings.text(UiText.OFFLINE_QUEUED, pendingVisits), color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("visit-pending"))
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, { value ->
-                    query = value; selected = null; places = emptyList()
+                    query = value; localSearch = false; selected = null; places = emptyList()
                     message = null; messageError = false
                     searchJob?.cancel()
                     val generation = ++searchGeneration
                     if (value.trim().length >= 2) searchJob = scope.launch {
                         val trimmed = value.trim()
-                        cancellableRunCatching { api.searchPlaces(trimmed) }
-                            .onSuccess { if (generation == searchGeneration && selected == null) places = it }
-                            .onFailure {
-                                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
-                                if (offline != null) {
-                                    if (generation == searchGeneration && selected == null) { places = offline; message = null }
-                                } else if (generation == searchGeneration && selected == null) {
-                                    message = strings.text(UiText.GENERIC_ERROR); messageError = true
-                                }
+                        delay(200)
+                        val response = cancellableRunCatching { api.searchPlaces(trimmed) }
+                        val local = response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
+                        val results = response.getOrNull() ?: if (local) {
+                            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed).orEmpty()
+                        } else emptyList()
+                        if (generation == searchGeneration && selected == null) {
+                            localSearch = local
+                            places = results.filter { allowsManualVisit(it.entityType) }
+                            messageError = response.isFailure && !local
+                            message = when {
+                                messageError -> strings.text(UiText.GENERIC_ERROR)
+                                places.isNotEmpty() -> null
+                                local -> strings.text(UiTextWorld.VISIT_NO_LOCAL_MATCH)
+                                else -> strings.text(UiTextWorld.VISIT_NO_MATCH)
                             }
+                        }
                     } else places = emptyList()
-                }, modifier = Modifier.fillMaxWidth().testTag("visit-place-search"), label = { Text(strings.text(UiText.SEARCH_PLACE)) },
+                }, modifier = Modifier.fillMaxWidth().focusRequester(searchFocus)
+                    .onFocusChanged { focused = it.isFocused }.testTag("visit-place-search"), label = { Text(strings.text(UiText.SEARCH_PLACE)) },
                     enabled = !busy, singleLine = true, shape = MaterialTheme.shapes.medium,
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) })
+                if (query.isBlank() && message == null) {
+                    Text(strings.text(UiTextWorld.VISIT_AIRPORTS), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 places.forEach { place ->
                     TextButton(
                         onClick = {
@@ -205,7 +254,7 @@ internal fun VisitHistoryCard(
                             searchJob?.cancel(); searchGeneration++
                             selected = place; query = place.name; places = emptyList(); message = null; messageError = false
                         },
-                        modifier = Modifier.fillMaxWidth(), enabled = !busy
+                        modifier = Modifier.fillMaxWidth().testTag("visit-result-${place.geoEntityId}"), enabled = !busy
                     ) {
                         Text("${place.name} · ${localizedEntityType(strings, place.entityType)}")
                     }
@@ -216,15 +265,19 @@ internal fun VisitHistoryCard(
                     }
                     if (needsCountrySide && !busy) {
                         Text(strings.text(UiTextEntity.CHECKIN_SIDE_TITLE), style = MaterialTheme.typography.titleSmall)
-                        CountrySideTicks(mappedTarget!!.countrySides, selectedSides) { id ->
+                        CountrySideTicks(countrySides, selectedSides) { id ->
                             selectedSides = if (id in selectedSides) selectedSides - id else selectedSides + id
                         }
                     }
                     if (!busy) StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = {
-                        focusManager.clearFocus(force = true)
-                        showAdvanced = !showAdvanced
-                    }, enabled = !busy) {
+                    TextButton(
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            showAdvanced = !showAdvanced
+                        },
+                        enabled = !busy,
+                        contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                    ) {
                         Text(strings.text(UiText.ADVANCED_OPTIONS))
                     }
                     if (showAdvanced && !busy) {
@@ -250,40 +303,47 @@ internal fun VisitHistoryCard(
                             val place = selected ?: return@Button
                             val dates = visitDates ?: return@Button
                             focusManager.clearFocus(force = true)
-                            if (!equivalentChoice.ready || (needsCountrySide && selectedSides.isEmpty())) return@Button
+                            if (checkingSides || !equivalentChoice.ready || (needsCountrySide && selectedSides.isEmpty())) return@Button
                             val targetId = mappedTarget?.id ?: place.geoEntityId
-                            val countryIds = mappedTarget?.countrySides?.map { it.id }?.filter { it in selectedSides }.orEmpty()
+                            val countryIds = countrySides.map { it.id }.filter { it in selectedSides }
                             val request = CreateVisitRequestDto(
                                 targetId, dates.precision, dates.startsOn, dates.endsOn, stayGroupId.takeIf(String::isNotBlank),
                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() },
                             )
                             busy = true; message = null; messageError = false
                             scope.launch {
-                                runCatching { api.createVisit(request) }
-                                    .onSuccess {
-                                        message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
-                                        selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; refreshTimeline()
+                                try {
+                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, create = api::createVisit)
+                                    messageError = result is ManualVisitResult.Rejected || result == ManualVisitResult.StorageFailed
+                                    message = strings.text(when (result) {
+                                        is ManualVisitResult.Saved -> if (result.visit.source == "DERIVED_PROPAGATION")
+                                            UiTextWorld.VISIT_SAVED_PARENT else UiTextWorld.VISIT_SAVED
+                                        ManualVisitResult.Queued -> UiTextWorld.VISIT_SAVED_OFFLINE
+                                        ManualVisitResult.StorageFailed -> UiTextWorld.VISIT_OFFLINE_FAILED
+                                        is ManualVisitResult.Rejected -> UiText.GENERIC_ERROR
+                                    })
+                                    if (!messageError) {
+                                        selected = null; query = ""; places = emptyList(); whenPick = WhenPick()
+                                        localSearch = false
+                                        if (stayGroupId == defaultGroup) {
+                                            defaultGroup = newUuid()
+                                            stayGroupId = defaultGroup
+                                        }
+                                        showAdvanced = false
+                                        if (result == ManualVisitResult.Queued) {
+                                            refreshOfflineQueue()
+                                            exploreStore?.recompute()
+                                        } else {
+                                            refreshTimeline()
+                                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                        }
                                     }
-                                    .onFailure { error ->
-                                        val retryable = isRetryableForOffline(error)
-                                        if (retryable) {
-                                            runCatching {
-                                                offlineOutbox.enqueue(
-                                                    mutationType = "VISIT_CREATE",
-                                                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                                                )
-                                            }.onSuccess {
-                                                message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                                selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
-                                                refreshOfflineQueue()
-                                            }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED); messageError = true }
-                                        } else { message = strings.text(UiText.GENERIC_ERROR); messageError = true }
-                                    }
-                                busy = false
+                                } finally {
+                                    busy = false
+                                }
                             }
                         },
-                        enabled = !busy && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
+                        enabled = !busy && !checkingSides && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
                         modifier = Modifier.fillMaxWidth().testTag("visit-save")
                     ) { Text(if (busy) strings.text(UiText.SAVING) else strings.text(UiText.SAVE_VISIT)) }
                 }
@@ -295,7 +355,19 @@ internal fun VisitHistoryCard(
                     )
                 }
             }
-            if (timelineFailed) {
+            if (empty && selected == null && pendingVisits == 0 && !timelineOffline) {
+                VisitEmptyHero()
+            } else if (!empty || pendingVisits > 0 || timelineOffline || !timelineKnown || timelineFailed) {
+                Text(
+                    if (timelineKnown && timeline.isNotEmpty()) strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" })
+                    else strings.text(UiTextEntity.YOUR_VISITS),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            if (timelineOffline) {
+                Text(strings.text(UiText.STATE_OFFLINE), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else if (timelineFailed) {
                 Text(strings.text(UiText.LOAD_VISITS_FAILED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                 TextButton(onClick = { focusManager.clearFocus(force = true); scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }
             } else if (!timelineKnown) {

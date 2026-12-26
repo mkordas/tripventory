@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AirportOption
@@ -97,15 +96,6 @@ internal suspend fun OfflineOutbox.enqueueManualFlight(flight: ManualFlightDto):
         createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
     )
 
-/** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
-internal suspend fun OfflineOutbox.enqueueAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
-    enqueue(
-        mutationType = "VISIT_CREATE",
-        payloadJson = Json.encodeToString(VisitCreateOfflinePayload(CreateVisitRequestDto(airport.geoEntityId, "EXACT_DAY", date, date))),
-        createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-    )
-}
-
 /**
  * Offline-first host for the capture panel: an edit is queued on the device at once, then [afterQueued] refreshes the
  * pending list and syncs in the background, so a weak connection never blocks the user.
@@ -122,13 +112,6 @@ internal fun OfflineAirportCaptureHost(
 ) {
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<String?>(null) }
-    fun queue(done: String, enqueue: suspend () -> Unit) {
-        scope.launch {
-            runCatching { enqueue() }
-                .onSuccess { notice = done; afterQueued() }
-                .onFailure { notice = strings.text(UiText.GENERIC_ERROR) }
-        }
-    }
     OfflineAirportCapturePanel(
         catalogue, notice,
         { flight ->
@@ -145,7 +128,6 @@ internal fun OfflineAirportCaptureHost(
                     .onFailure { notice = strings.text(UiText.GENERIC_ERROR) }
             }
         },
-        { airport, date -> queue(strings.text(UiTextAviation.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
         api
     )
 }

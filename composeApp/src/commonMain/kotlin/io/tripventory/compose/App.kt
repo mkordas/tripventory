@@ -478,6 +478,11 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    // Retry queued visits while this account is open, including after a connection loss
+    // without a navigation or app restart. The sync engine serializes manual retries.
+    LaunchedEffect(controller) {
+        retryManualVisits(controller.pendingMutations) { controller.performOfflineSync() }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState
@@ -488,7 +493,6 @@ fun App(
     var capturePending by remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     val captureFocusState = remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     var captureFocus by captureFocusState
-    var captureCheckInSearch by remember(accountNamespace) { mutableStateOf(false) }
     val captureCheckInEntityState = remember(accountNamespace) { mutableStateOf<String?>(null) }
     var captureCheckInEntity by captureCheckInEntityState
     val showFlightEditorState = remember(accountNamespace) { mutableStateOf(false) }
@@ -500,7 +504,6 @@ fun App(
         showFlightTools = false
         capturePending = null
         captureFocus = null
-        captureCheckInSearch = false
         captureCheckInEntity = null
     }
     val roadTripToEditState = remember { mutableStateOf<String?>(null) }
@@ -562,7 +565,6 @@ fun App(
         navigate(target.route)
         capturePending = target
         showFlightEditor = target == QuickCaptureTarget.FLIGHT
-        captureCheckInSearch = target == QuickCaptureTarget.CHECK_IN
     }
     // Resolve the destination's scroll state after navigation, never the list captured by the old click handler.
     LaunchedEffect(route, capturePending) {
@@ -707,7 +709,6 @@ fun App(
         onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,
-        captureCheckInSearch = captureCheckInSearch,
         captureCheckInEntityState = captureCheckInEntityState,
         captureFocusState = captureFocusState,
         countryPrefsVersionState = countryPrefsVersionState,

@@ -24,6 +24,7 @@ internal fun EntityCardRouteContent(
     expandedLayout: Boolean,
     activeTravelDataApi: TravelDataApi,
     entityDetailApi: TravelDataApi,
+    offlineOutbox: io.tripventory.shared.offline.OfflineOutbox,
     accountNamespace: String,
     strings: UiStrings,
     exploreStore: ExploreStateStore,
@@ -55,6 +56,7 @@ internal fun EntityCardRouteContent(
         EntityDetailPage(
             compactDetail = compactDetail,
             api = entityDetailApi,
+            offlineOutbox = offlineOutbox,
             accountNamespace = accountNamespace,
             entityId = card.entityId,
             focusBackOnArrival = card.fromFlightRecords && expandedLayout,

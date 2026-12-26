@@ -23,26 +23,13 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#quick-capture-$action").clickCompose()
     }
 
-    private fun cancelCheckIn() {
-        val entityUrl = page.url()
-        // The inline date editor can still expand and move Cancel after its semantics appear.
-        // Wait for real canvas geometry to settle, then perform exactly one user click.
-        page.locator("#checkin-cancel").clickComposeInMainList(minimumStableMillis = 300L)
-        assertThat(page.locator("#checkin-sheet")).isHidden()
-        assertThat(page).hasURL(entityUrl)
-        assertThat(page.locator("#entity-name")).isVisible()
-    }
-
     private fun typeQuickCheckIn(query: String) {
-        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.locator("#quick-capture-sheet").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
-        // The map has a different search field with the same tag. Wait for the
-        // dedicated check-in panel and completed Compose focus handoff.
-        page.locator("#explore-quick-checkin").waitFor()
-        page.locator("#explore-quick-checkin-focus-ready").waitFor()
-        val search = page.locator("#explore-omni-search")
+        page.locator("#visit-focus-ready").waitFor()
+        val search = page.locator("#visit-place-search")
         assertThat(search).isVisible()
         // Verify real keyboard delivery, without clicking or focusing the input.
         page.keyboard().insertText(query)
@@ -313,31 +300,25 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         openOverviewCapture()
         page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        assertThat(page.locator("#checkin-sheet")).isVisible()
-        assertThat(page.locator("#checkin-confirm")).isVisible()
-        cancelCheckIn()
-        assertThat(page.locator("#entity-no-visits")).isVisible()
+        page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickComposeAndDismiss()
+        assertThat(page.locator("#visit-place-search")).hasText("Colosseum")
+        assertThat(page.locator("#visit-when")).isVisible()
+        assertThat(page.locator("#visit-save")).isVisible()
+        assertThat(page).hasURL("$webBaseUrl/#/explore/visits")
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `quick check in finds a city and opens its check in confirmation`() = withFailureArtifact {
+    fun `quick check in selects a city inline in Visits`() = withFailureArtifact {
         resetDemoTravelData()
         openOverviewCapture()
         page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Paris")
-        page.locator("[id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Paris"))
-            .filter(Locator.FilterOptions().setHasText("Cities"))
-            .first()
-            .clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        assertThat(page.locator("#entity-name")).containsText("Paris")
-        assertThat(page.locator("#checkin-sheet")).isVisible()
-        assertThat(page.locator("#checkin-confirm")).isVisible()
-        cancelCheckIn()
+        page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Paris · City")).first().clickComposeAndDismiss()
+        assertThat(page.locator("#visit-place-search")).hasText("Paris")
+        assertThat(page.locator("#visit-when")).isVisible()
+        assertThat(page.locator("#visit-save")).isVisible()
+        assertThat(page).hasURL("$webBaseUrl/#/explore/visits")
     }
 }
