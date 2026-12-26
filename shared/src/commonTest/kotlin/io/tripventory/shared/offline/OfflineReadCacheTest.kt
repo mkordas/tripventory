@@ -369,6 +369,29 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `primary marker confirmation cannot borrow equal fallback bytes after a failed primary flush`() = runTest {
+        val marker = OfflineReadCache.KEY_PRIVATE_READ_DENIALS
+        val codec = SetSerializer(String.serializer())
+        val denial = setOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS, "fallback-refusal")
+        val namespace = "country-primary-confirmation"
+        val fallback = InMemoryCacheStorage()
+        assertEquals(LocalWriteResult.Stored, OfflineReadCache(fallback, namespace).save(marker, codec, denial))
+        val primary = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() { values.clear() }
+        }
+        val cache = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        assertEquals(LocalWriteResult.Stored, cache.save(marker, codec, denial))
+        assertFalse(cache.confirmsPersisted(marker, codec, denial))
+        assertEquals(denial, OfflineReadCache(fallback, namespace).load(marker, codec))
+        assertTrue(OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+            .privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS))
+    }
+
+    @Test
     fun `held country replacement confirmation times out without clearing its durable refusal`() = runTest {
         val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
         val entered = CompletableDeferred<Unit>()

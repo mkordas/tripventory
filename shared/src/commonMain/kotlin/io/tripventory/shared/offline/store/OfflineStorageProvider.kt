@@ -25,6 +25,9 @@ class MigratingStorage(
     /** A denial made when the platform was unavailable survives in this marker store. */
     internal fun countryFallbackMarkerStorage(): OfflineCacheStorage = legacy
 
+    /** A primary marker's generation and durability must never depend on fallback chunks. */
+    internal fun primaryPrivateMarkerStorage(): OfflineCacheStorage = primary
+
     /** Primary migration/refresh must not delete an independent fallback authorization marker. */
     internal fun removePrimaryLegacyEntry(key: String) = primary.remove(key)
 

@@ -287,7 +287,11 @@ class OfflineReadCache(
     // country chunks with an older Settings store if the current platform store is available.
     private val countryStorage = countryProgressStorage(storage)
     private fun store(key: String) = ChunkedLocalStore(
-        if (key == KEY_COUNTRIES_PROGRESS) countryStorage else storage,
+        when {
+            key == KEY_COUNTRIES_PROGRESS -> countryStorage
+            key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage -> storage.primaryPrivateMarkerStorage()
+            else -> storage
+        },
         "tripventory.store.cache.$namespace.$key",
     )
 
@@ -430,7 +434,10 @@ class OfflineReadCache(
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
         if (key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) return null
-        val raw = store(key).read() ?: return if (key == KEY_COUNTRIES_PROGRESS) null else migrateLegacy(key, serializer)
+        val raw = store(key).read()
+            ?: (if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage)
+                fallbackMarkerStore(storage.countryFallbackMarkerStorage()).read() else null)
+            ?: return if (key == KEY_COUNTRIES_PROGRESS) null else migrateLegacy(key, serializer)
         return decode(serializer, raw)
     }
 
@@ -439,6 +446,9 @@ class OfflineReadCache(
         if (key in MEMORY_HISTORY_KEYS || key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
         if (key == KEY_REGIONAL_COLLECTION) regionalReads.update { it - namespace }
         store(key).clear()
+        if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage) {
+            fallbackMarkerStore(storage.countryFallbackMarkerStorage()).clear()
+        }
         bestEffort { storage.remove(legacyStorageKey(key)) }
     }
 
