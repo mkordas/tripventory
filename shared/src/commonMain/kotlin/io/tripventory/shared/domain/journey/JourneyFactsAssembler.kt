@@ -6,6 +6,7 @@ import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingClass
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 
 /** A dated IATA code lineage row (inclusive bounds, `null` = open). */
@@ -45,7 +46,11 @@ data class JourneyPlace(
 )
 
 /** One row per completed trip stop (`stopId` null for a trip without counted stops). */
-data class JourneyTripRow(val tripId: String, val startsOn: LocalDate?, val endsOn: LocalDate?, val stopId: String?)
+data class JourneyTripRow(
+    val tripId: String, val startsOn: LocalDate?, val endsOn: LocalDate?, val stopId: String?,
+    /** Local bounds only. Display dates may fall back to UTC for live trips. */
+    val recordedSpan: WrappedSpan? = null,
+)
 
 data class JourneyFactsInputs(
     /** Every flight the footprint sees; `contextOnly` (planned) segments are skipped. */
