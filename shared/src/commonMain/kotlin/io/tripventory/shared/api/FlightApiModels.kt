@@ -1002,7 +1002,8 @@ data class OverviewStatsCountryDto(
     val population: Long? = null,
     val safetyLevel: Int? = null,
     /** How many times the country was visited in the period (counted landings); at least 1. */
-    val visits: Int = 1
+    val visits: Int = 1,
+    val visitsAtLeast: Boolean = false
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */
@@ -1046,7 +1047,7 @@ data class OverviewStatsDto(
     val monthOnlyFlights: Int = 0,
     val yearOnlyFlights: Int = 0,
     val possibleFlights: Int = 0,
-    val minutesCoverage: AnalyticsCoverageDto? = null
+    val minutesCoverage: StatisticsCoverage = timeInAirCoverage
 )
 
 /** Proposed correction held separately from the flight record until confirmed by the user (TV-040). */

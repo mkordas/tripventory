@@ -217,6 +217,7 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
@@ -877,6 +878,7 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
+                            exploreStore = exploreStore,
                             exportController = motionExportController,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
@@ -896,7 +898,13 @@ internal fun AppRouteHost(
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                            ) {
+                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                            },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,

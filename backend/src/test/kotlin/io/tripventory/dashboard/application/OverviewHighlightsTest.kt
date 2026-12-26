@@ -34,17 +34,17 @@ class OverviewHighlightsTest {
     private fun summarize(flights: List<FlownFlight>, zone: ZoneId = utc) = OverviewHighlights.summarize(flights.asSequence(), zone)
 
     @Test
-    fun bothCalendarsUseActualLocalDayAcrossNewYear() {
+    fun bothModesUseRecordedEffectiveOriginDayEvenWhenDelayMovesDepartureToNextYear() {
         val delayed = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0, scheduledDay = LocalDate.of(2024, 12, 31))
-        val legacy = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 })
-        val studio = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 }, useScheduledLocalDate = true)
-        assertEquals(0, legacy.flights)
-        assertEquals(legacy, studio)
-        val actual = summarize(listOf(delayed))
-        assertEquals(1, actual.monthly[0].flights)
-        assertEquals(60L, actual.minutesInAir)
-        assertEquals("2025-01-01", actual.longestFlight?.date)
-        assertEquals("2025-01-01", actual.shortestFlight?.date)
+        for (studio in listOf(false, true)) {
+            val oldYear = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 }, useScheduledLocalDate = studio)
+            assertEquals(0, oldYear.flights)
+            val actualYear = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2025 }, useScheduledLocalDate = studio)
+            assertEquals(1, actualYear.flights)
+            assertEquals(1, actualYear.monthly[0].flights)
+            assertEquals(60L, actualYear.minutesInAir)
+            assertEquals("2025-01-01", actualYear.longestFlight?.date)
+        }
     }
 
     @Test
@@ -58,19 +58,21 @@ class OverviewHighlightsTest {
     }
 
     @Test
-    fun monthIgnoresTheCallersTimeZone() {
-        val late = flight("2025-01-31T23:30:00Z", "WAW", "LHR", 1450.0)
-        assertEquals(1, summarize(listOf(late)).monthly[0].flights)
-        val warsaw = summarize(listOf(late), ZoneId.of("Europe/Warsaw"))
-        assertEquals(1, warsaw.monthly[0].flights)
-        assertEquals("2025-01-31", warsaw.longestFlight?.date)
+    fun monthUsesRecordedOriginDateRegardlessOfCallerTimeZone() {
+        val late = flight("2025-01-31T23:30:00Z", "WAW", "LHR", 1450.0).copy(departureDate = LocalDate.of(2025, 2, 1))
+        for (zone in listOf(utc, ZoneId.of("Pacific/Pago_Pago"), ZoneId.of("Pacific/Kiritimati"))) {
+            val summary = summarize(listOf(late), zone)
+            assertEquals(0, summary.monthly[0].flights)
+            assertEquals(1, summary.monthly[1].flights)
+            assertEquals("2025-02-01", summary.longestFlight?.date)
+        }
     }
 
     @Test
     fun equalDistanceHighlightsPreferTheEarliestTimedDepartureRegardlessOfInputOrder() {
         val early = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0)
         val late = flight("2025-01-01T05:30:00Z", "WAW", "FRA", 800.0)
-        val dateOnly = early.copy(origin = late.origin, departure = null, arrival = null)
+        val dateOnly = early.copy(origin = late.origin, departure = null, arrival = null, timePrecision = "DATE_ONLY")
         for (order in listOf(listOf(late, dateOnly, early), listOf(early, dateOnly, late))) {
             val summary = summarize(order)
             assertEquals("KRK", summary.longestFlight?.originIata)
@@ -85,14 +87,29 @@ class OverviewHighlightsTest {
         val warsaw = ZoneId.of("Europe/Warsaw")
 
         for (order in listOf(listOf(earlyScheduled, earlyInstant), listOf(earlyInstant, earlyScheduled))) {
-            for ((studio, origin) in listOf(false to "KRK", true to "KRK")) {
+            for (studio in listOf(false, true)) {
                 val summary = OverviewHighlights.summarize(order.asSequence(), warsaw, useScheduledLocalDate = studio)
                 for (highlight in listOf(summary.longestFlight, summary.shortestFlight)) {
-                    assertEquals(origin, highlight?.originIata)
+                    assertEquals("KRK", highlight?.originIata)
                     assertEquals("2025-01-01", highlight?.date)
                 }
             }
         }
+    }
+
+    @Test
+    fun coarseFlightsContributeTotalsButUnknownMonthAndTimesAreNotInvented() {
+        val template = flights.first()
+        val year = template.copy(timePrecision = "YEAR", departure = null, arrival = null, departureDate = LocalDate.of(2024, 1, 1))
+        val month = template.copy(timePrecision = "MONTH", departure = null, arrival = null, departureDate = LocalDate.of(2024, 3, 1))
+        val summary = summarize(listOf(year, month))
+        assertEquals(2, summary.flights)
+        assertEquals(1, summary.yearOnlyFlights)
+        assertEquals(1, summary.monthOnlyFlights)
+        assertEquals(0, summary.monthly[0].flights)
+        assertEquals(1, summary.monthly[2].flights)
+        assertEquals(0L, summary.minutesInAir)
+        assertEquals(2, summary.timeInAirCoverage.missingInputs)
     }
 
     @Test
@@ -104,6 +121,15 @@ class OverviewHighlightsTest {
         assertEquals("2025-01-05", all.longestFlight?.date)
         assertEquals("GDN", all.shortestFlight?.destinationIata)
         assertNull(summarize(listOf(unknown)).longestFlight)
+    }
+
+    @Test
+    fun canonicalEndpointIdentityDoesNotDependOnOptionalAirportMetadata() {
+        val row = flights.first().copy(origin = null, destination = null, km = null)
+        val summary = summarize(listOf(row))
+        assertEquals(2, summary.airports)
+        assertNull(summary.topAirport)
+        assertEquals(StatisticsCoverageState.UNKNOWN, summary.distanceCoverage.state)
     }
 
     @Test

@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-import io.tripventory.dashboard.application.TravelAnalyticsService
+import io.tripventory.dashboard.application.TravelAnalyticsReadService
 import io.tripventory.collections.application.CollectionProgressReader
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.analytics.*
@@ -48,14 +48,13 @@ class TravelAnalyticsIntegrationTest {
     @Autowired private lateinit var stats: OverviewStatsService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var countryCatalog: CountryCatalogService
-    @Autowired private lateinit var analytics: TravelAnalyticsService
+    @Autowired private lateinit var analytics: TravelAnalyticsReadService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var worldSets: io.tripventory.sets.application.WorldSetCatalogLoader
     @Autowired private lateinit var progress: CollectionProgressReader
     @Autowired private lateinit var mapper: ObjectMapper
     @LocalServerPort private var port: Int = 0
     private val http = HttpClient.newHttpClient()
-    private val today = kotlinx.datetime.LocalDate(2025, 1, 1)
     private val year = AnalyticsPeriod.Year(2023)
     private val lifetime = AnalyticsPeriod.Lifetime
 
@@ -84,7 +83,7 @@ class TravelAnalyticsIntegrationTest {
             FlightStatus.COMPLETED, FlightTimePrecision.DATE_ONLY)).id
 
     private fun count(kind: String, period: AnalyticsPeriod = lifetime) =
-        analytics.summary(userId, period, false, today).kinds.single { it.kind == kind }.inPeriod
+        analytics.summary(userId, period, false, "UTC").kinds.single { it.kind == kind }.inPeriod
 
     private fun rows(kind: AnalyticsItemKind, cursor: String? = null, limit: Int = 30) =
         analytics.items(userId, lifetime, kind, AnalyticsStatus.ALL, cursor, limit, "en")
@@ -103,10 +102,10 @@ class TravelAnalyticsIntegrationTest {
         assertEquals(3, overview.flights)
         assertEquals(listOf(1, 1, 1), listOf(overview.dateOnlyFlights, overview.monthOnlyFlights, overview.yearOnlyFlights))
         assertEquals(2, overview.monthly.sumOf { it.flights })
-        assertEquals(3, overview.minutesCoverage?.missingCount)
+        assertEquals(3, overview.minutesCoverage.missingInputs)
         assertEquals(overview.flights, mapper.readTree(get("?year=2023").body()).path("flights").path("count").asInt())
         for (m in 1..12) {
-            val month = analytics.summary(userId, AnalyticsPeriod.Month(2023, m), false, today)
+            val month = analytics.summary(userId, AnalyticsPeriod.Month(2023, m), false, "UTC")
             assertEquals(if (m == 2 || m == 4) 1 else 0, month.flights.count)
             assertEquals(1, month.flights.possible)
         }
@@ -115,9 +114,9 @@ class TravelAnalyticsIntegrationTest {
         assertEquals(2, count("COUNTRY"))
         assertEquals(countryCatalog.visitedCount(userId), count("COUNTRY"))
         jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", exact)
-        assertEquals(2, analytics.summary(userId, year, false, today).flights.count)
+        assertEquals(2, analytics.summary(userId, year, false, "UTC").flights.count)
         jdbc.update("UPDATE activity SET status = 'COMPLETED', deleted_at = NULL WHERE id = ?", exact)
-        assertEquals(3, analytics.summary(userId, year, false, today).flights.count)
+        assertEquals(3, analytics.summary(userId, year, false, "UTC").flights.count)
     }
 
     @Test
@@ -225,7 +224,7 @@ class TravelAnalyticsIntegrationTest {
         for (kind in codes.values + listOf("COUNTRY", "CITY")) {
             assertEquals(1, count(kind))
             assertEquals(0, count(kind, year))
-            assertEquals(1, analytics.summary(userId, year, false, today).kinds.single { it.kind == kind }.possible)
+            assertEquals(1, analytics.summary(userId, year, false, "UTC").kinds.single { it.kind == kind }.possible)
         }
     }
 

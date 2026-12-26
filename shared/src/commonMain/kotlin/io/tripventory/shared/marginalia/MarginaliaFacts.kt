@@ -1,8 +1,10 @@
 package io.tripventory.shared.marginalia
 
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.Serializable
 
 /** Manifest groups, in the order the manifest lists them (`catalogue/marginalia.json`). */
+@Serializable
 enum class MarginGroup { DISTANCE, TIME, AIRCRAFT, AIRPORTS, VAULT, PLACES, MEMORY, PEOPLE }
 
 enum class DistanceUnit { KILOMETERS, MILES }
@@ -26,12 +28,15 @@ sealed interface MarginValue {
     data class Date(val value: LocalDate) : MarginValue
 }
 
+@Serializable
 enum class EvidenceKind { FLIGHT, AIRPORT, COUNTRY }
 
 /** A link to the primary fact a sentence rests on (a flight segment, an airport or a counted country id). */
+@Serializable
 data class MarginEvidence(val kind: EvidenceKind, val id: String)
 
 /** A one-line caveat shown with the evidence, e.g. `timedOnly` (n = timed flights used, total = all flights). */
+@Serializable
 data class MarginNote(val key: String, val used: Int, val total: Int)
 
 /**

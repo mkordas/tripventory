@@ -19,6 +19,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.MarginaliaSummaryDto
+import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
@@ -44,9 +46,6 @@ import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto
-import io.tripventory.shared.api.TravelAnalyticsDto
-import io.tripventory.shared.api.TravelAnalyticsItemsDto
-import io.tripventory.shared.api.TravelAnalyticsQuery
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
@@ -108,6 +107,8 @@ interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null
+    /** Private only. Null means this client has no projection reader. */
+    suspend fun marginalia(range: WrappedRange? = null): MarginaliaSummaryDto? = null
     /** Read-only what this selected place would unlock; null when the API is not configured. */
     suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
@@ -126,13 +127,11 @@ interface TravelDataApi {
         settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
-    suspend fun travelAnalytics(query: TravelAnalyticsQuery = TravelAnalyticsQuery()): TravelAnalyticsDto? = null
-    suspend fun travelAnalyticsItems(
-        kind: String, query: TravelAnalyticsQuery = TravelAnalyticsQuery(), status: String = "ALL",
-        cursor: String? = null, limit: Int = 30,
-    ): TravelAnalyticsItemsDto? = null
-
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
+    suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
+        timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
+    suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
@@ -311,6 +310,16 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }
 
+    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = call { token ->
+        http.get("$baseUrl/api/v1/achievements/marginalia") {
+            auth(token)
+            if (range != null) {
+                parameter("from", range.start.toString())
+                parameter("to", range.end.toString())
+            }
+        }.body<MarginaliaSummaryDto>()
+    }
+
     override suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String>): PlaceImpactDto? = call { token ->
         http.post("$baseUrl/api/v1/achievements/place-impact") {
             auth(token)
@@ -340,26 +349,6 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/dashboard/rarest-finds") { auth(token) }.body()
     }
 
-    override suspend fun travelAnalytics(query: TravelAnalyticsQuery): TravelAnalyticsDto = call { token ->
-        http.get("$baseUrl/api/v1/dashboard/analytics") {
-            auth(token)
-            analyticsParameters(query)
-        }.body<TravelAnalyticsDto>()
-    }
-
-    override suspend fun travelAnalyticsItems(
-        kind: String, query: TravelAnalyticsQuery, status: String, cursor: String?, limit: Int,
-    ): TravelAnalyticsItemsDto = call { token ->
-        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
-            auth(token)
-            analyticsParameters(query)
-            parameter("kind", kind)
-            parameter("status", status)
-            cursor?.let { parameter("cursor", it) }
-            parameter("limit", limit)
-        }.body<TravelAnalyticsItemsDto>()
-    }
-
     override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?): OverviewStatsDto? = call { token ->
         http.get("$baseUrl/api/v1/dashboard/overview-stats") {
             auth(token)
@@ -367,6 +356,26 @@ class KtorTravelDataApi(
             through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
+    }
+
+    override suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        compare: Boolean, timeZoneId: String?): io.tripventory.shared.api.TravelAnalyticsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("compare", compare)
+            timeZoneId?.let { parameter("timeZone", it) }
+        }.body()
+    }
+
+    override suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String, cursor: String?, limit: Int): io.tripventory.shared.api.TravelAnalyticsItemsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("kind", kind); parameter("status", status)
+            cursor?.let { parameter("cursor", it) }; parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->

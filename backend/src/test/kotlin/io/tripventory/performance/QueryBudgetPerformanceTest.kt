@@ -3,7 +3,6 @@ package io.tripventory.performance
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.collections.application.CollectionService
 import io.tripventory.dashboard.application.OverviewStatsService
-import org.springframework.context.ApplicationContext
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.timeline.application.LogbookService
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -37,10 +36,10 @@ import kotlin.math.ceil
 class QueryBudgetPerformanceTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var logbook: LogbookService
-    @Autowired private lateinit var context: ApplicationContext
     @Autowired private lateinit var overview: OverviewStatsService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var applicationContext: org.springframework.context.ApplicationContext
 
     private val userId = UUID.fromString("77777777-7777-4777-8777-777777777777")
     private lateinit var seededCity: UUID
@@ -113,27 +112,6 @@ class QueryBudgetPerformanceTest {
     }
 
     @Test
-    fun `analytics lifetime comparison and item page stay under 50 ms p95`() {
-        // The paired runner copies this file onto main, which has no analytics API yet.
-        // Keep the existing paired metrics identical and enforce the new absolute budgets separately.
-        if (!context.containsBean("travelAnalyticsService")) {
-            check(System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true" &&
-                !org.springframework.util.ClassUtils.isPresent("io.tripventory.dashboard.application.TravelAnalyticsService", context.classLoader))
-            println("Pre-analytics baseline has no analytics endpoints")
-            return
-        }
-        @Suppress("UNCHECKED_CAST")
-        val provider = Class.forName("io.tripventory.performance.AnalyticsBenchmarkReads").getDeclaredConstructor().newInstance()
-            as java.util.function.BiFunction<ApplicationContext, Pair<UUID, UUID>, Map<String, () -> Unit>>
-        val reads = provider.apply(context, userId to seededCity).mapValues { measure(it.value) }
-        assertEquals(setOf("lifetime", "year", "items"), reads.keys)
-        reads.forEach { (name, samples) ->
-            println("Analytics $name p50_ms=${percentile(samples, 0.50)} p95_ms=${p95(samples)}")
-        }
-        assertTrue(reads.values.all { p95(it) < 50.0 }, "Analytics p95 (ms) " + reads.mapValues { p95(it.value) })
-    }
-
-    @Test
     fun `overview stats all time and year views stay under 50 ms p95`() {
         assertEquals(3000, overview.stats(userId, "UTC", null, "en").flights)
         val allTime = measure { overview.stats(userId, "UTC", null, "en") }
@@ -156,6 +134,50 @@ class QueryBudgetPerformanceTest {
             },
             assertBudget = { assertLatencyBudget(withinBudget, message) },
         )
+    }
+
+    @Test
+    fun `new period analytics reads meet their absolute 50 ms budget`() {
+        // The paired runner transplants this file to a baseline without the analytics API.
+        // Only that baseline lacks the read shapes. Apply the absolute budgets on the candidate.
+        val serviceName = "io.tripventory.dashboard.application.TravelAnalyticsReadService"
+        if (System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true" &&
+            !org.springframework.util.ClassUtils.isPresent(serviceName, applicationContext.classLoader)) return
+        val type = Class.forName(serviceName)
+        val service = applicationContext.getBean(type)
+        val periodType = io.tripventory.shared.domain.analytics.AnalyticsPeriod::class.java
+        val summary = type.getMethod("summary", UUID::class.java, periodType, checkNotNull(Boolean::class.javaPrimitiveType), String::class.java)
+        val items = type.getMethod("items", UUID::class.java, periodType,
+            io.tripventory.shared.domain.analytics.AnalyticsItemKind::class.java, io.tripventory.shared.domain.analytics.AnalyticsStatus::class.java,
+            String::class.java, checkNotNull(Int::class.javaPrimitiveType), String::class.java)
+        val lifetime = measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime, false, "UTC") }
+        val year = measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Year(2003), true, "UTC") }
+        val page = measure { items.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
+            io.tripventory.shared.domain.analytics.AnalyticsItemKind.COUNTRY, io.tripventory.shared.domain.analytics.AnalyticsStatus.ALL, null, 30, "en") }
+        val shapes = mapOf("lifetime" to lifetime, "year.compare" to year, "items" to page)
+        for ((shape, samples) in shapes) {
+            println("TRIPVENTORY_ANALYTICS_BUDGET $shape n=${samples.size} p50=${percentile(samples, 0.50)} p95=${p95(samples)} samples=$samples")
+        }
+        assertTrue(shapes.values.all { p95(it) < 50.0 }, "Analytics p95 (ms) ${shapes.mapValues { p95(it.value) }}")
+        // The active-membership lookup is bounded by the visited IDs, not the catalogue.
+        val plan = jdbc.queryForList("""EXPLAIN (FORMAT TEXT) SELECT DISTINCT cm.geo_entity_id, c.system_code
+            FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+            WHERE cm.removed_at IS NULL AND c.collection_kind = 'SYSTEM_SET'
+              AND c.system_code IN ('WORLD_UNESCO','TOP_1000_SIGHTS') AND cm.geo_entity_id = ANY(?::uuid[])""",
+            String::class.java, arrayOf(seededCity))
+        assertTrue(plan.isNotEmpty(), "New membership SQL must produce an explain plan")
+        println("TRIPVENTORY_ANALYTICS_EXPLAIN ${plan.joinToString(" | ")}")
+        val roots = jdbc.queryForList("""SELECT DISTINCT a.country_geo_entity_id FROM flight_activity f
+            JOIN airport_detail a ON a.geo_entity_id = f.destination_airport_id WHERE f.user_id = ? AND a.country_geo_entity_id IS NOT NULL""",
+            UUID::class.java, userId).toTypedArray()
+        val ancestry = jdbc.queryForList("""EXPLAIN (FORMAT TEXT) WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
+            SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
+            UNION SELECT h.root, r.parent_geo_entity_id FROM hierarchy h JOIN geo_entity_relationship r ON r.child_geo_entity_id = h.geo_entity_id
+            WHERE r.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN') AND (r.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+            ) SELECT h.root, h.geo_entity_id FROM hierarchy h JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""",
+            String::class.java, roots, false)
+        assertTrue(ancestry.isNotEmpty(), "New canonical landing ancestry SQL must produce an explain plan")
+        println("TRIPVENTORY_ANALYTICS_ANCESTRY_EXPLAIN ${ancestry.joinToString(" | ")}")
     }
 
     @Test

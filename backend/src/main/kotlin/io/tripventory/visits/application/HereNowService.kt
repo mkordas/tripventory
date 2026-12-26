@@ -3,6 +3,7 @@ package io.tripventory.visits.application
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
+import io.tripventory.privacy.application.LiveCollectibles
 import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.privacy.domain.LiveMomentPayload
@@ -43,6 +44,7 @@ class HereNowService(
     private val entityCardExtras: JdbcEntityCardExtras,
     private val liveMoments: LiveMomentRecorder,
     private val sharingCircles: SharingCircleService,
+    private val collectibles: LiveCollectibles,
     private val clock: Clock = Clock.systemUTC(),
 ) {
     @Transactional
@@ -74,6 +76,7 @@ class HereNowService(
             throw ConflictException("Check your device's date and time, then try again.", "LIVE_CAPTURE_CLOCK_SKEW")
         }
         val localDate = minOf(command.observedAt, processedAt).atZone(command.deviceZone).toLocalDate()
+        val before = collectibles.beforeWrite(userId)
         val visitResult = visits.createOrReuseExactDay(userId, place.id, localDate, provenanceKind = "LIVE_HERE_NOW")
         val visit = visitResult.episode
 
@@ -83,22 +86,22 @@ class HereNowService(
             LiveMomentPayload()
         }
 
-        val recordResult = liveMoments.record(
-            LiveMomentRecordEvent(
-                userId = userId,
-                kind = kind,
-                origin = LiveOrigin.LIVE_HERE_NOW,
-                placeEntityId = place.id,
-                sourceRef = visit.id.toString(),
-                occurredAt = command.observedAt,
-                observedAt = command.observedAt,
-                processedAt = processedAt,
-                confidence = LiveConfidence.USER_CONFIRMED,
-                localDate = localDate,
-                zoneId = command.deviceZone,
-                payload = payload,
-            ),
+        val event = LiveMomentRecordEvent(
+            userId = userId,
+            kind = kind,
+            origin = LiveOrigin.LIVE_HERE_NOW,
+            placeEntityId = place.id,
+            sourceRef = visit.id.toString(),
+            occurredAt = command.observedAt,
+            observedAt = command.observedAt,
+            processedAt = processedAt,
+            confidence = LiveConfidence.USER_CONFIRMED,
+            localDate = localDate,
+            zoneId = command.deviceZone,
+            payload = payload,
         )
+        val recordResult = liveMoments.record(event)
+        if (!visitResult.reused) collectibles.afterWrite(before, event)
 
         val momentOutcome = when (recordResult) {
             is LiveMomentRecordResult.Recorded -> LiveMomentOutcomeDto(

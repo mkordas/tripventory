@@ -57,7 +57,7 @@ class TravelAnalyticsStoryTest {
                     datePrecision = AnalyticsDatePrecision.MONTH,
                     originAirportId = "waw",
                     destinationAirportId = "fco",
-                    distanceKm = 1315,
+                    distanceKm = 1315.0,
                     airMinutes = null,
                     flightNumber = null
                 ),
@@ -67,7 +67,7 @@ class TravelAnalyticsStoryTest {
                     datePrecision = AnalyticsDatePrecision.YEAR,
                     originAirportId = "fco",
                     destinationAirportId = "waw",
-                    distanceKm = 1315,
+                    distanceKm = 1315.0,
                     airMinutes = null,
                     flightNumber = null
                 )

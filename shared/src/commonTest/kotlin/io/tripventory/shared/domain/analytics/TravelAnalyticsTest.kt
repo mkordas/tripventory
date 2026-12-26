@@ -267,6 +267,28 @@ class TravelAnalyticsTest : FunSpec({
         assertEquals(2, longThenLaterItem.stays)
     }
 
+    test("coarse observations cannot inflate the minimum number of stays") {
+        val period = AnalyticsPeriod.Year(2024)
+        val coarse = listOf(
+            countryEvidence(WrappedSpan.month(2024, 3), id = "month", exact = false),
+            countryEvidence(WrappedSpan.year(2024), id = "year", exact = false),
+        )
+        val exact = listOf(countryEvidence("2024-03-01", id = "march"), countryEvidence("2024-07-01", id = "july"))
+        fun item(facts: List<AnalyticsEvidence>, selection: AnalyticsPeriod = period): AnalyticsEntityItem =
+            TravelAnalytics.items(AnalyticsFacts(evidence = facts), selection, AnalyticsKind.COUNTRY,
+                AnalyticsStatus.ALL).single() as AnalyticsEntityItem
+
+        assertEquals(1, item(coarse).stays)
+        assertTrue(item(coarse).staysAtLeast)
+        assertEquals(2, item(coarse + exact).stays)
+        assertTrue(item(coarse + exact).staysAtLeast)
+        assertEquals(2, item(exact).stays)
+        assertFalse(item(exact).staysAtLeast)
+        val undated = item(listOf(countryEvidence(null, id = "undated")), AnalyticsPeriod.Lifetime)
+        assertEquals(1, undated.stays)
+        assertTrue(undated.staysAtLeast)
+    }
+
     test("airport movements count one endpoint per segment") {
         val facts = AnalyticsFacts(
             evidence = listOf(
@@ -308,6 +330,33 @@ class TravelAnalyticsTest : FunSpec({
         )
         val coarseSummary = TravelAnalytics.summarize(coarse, AnalyticsPeriod.Month(2024, 3), today = LocalDate(2024, 6, 30))
         assertEquals(0, coarseSummary.flights.possibleDuplicates)
+    }
+
+    test("duplicate candidates match missing numbers without matching different known numbers") {
+        val flights = listOf(
+            flight("a", "2024-03-01", number = "LO123"),
+            flight("b", "2024-03-01", AnalyticsDatePrecision.DATE_ONLY, number = "lo123"),
+            flight("c", "2024-03-01", number = "LO124"),
+            flight("d", "2024-03-01", number = null),
+            flight("e", "2024-03-01", number = " "),
+            flight("other-route", "2024-03-01", number = null).copy(destinationAirportId = "other"),
+            flight("other-day", "2024-03-02", number = "LO123"),
+            flight("coarse", "2024-03-01", AnalyticsDatePrecision.MONTH, span = WrappedSpan.month(2024, 3)),
+        )
+        val facts = AnalyticsFacts(flights = flights)
+        val period = AnalyticsPeriod.Month(2024, 3)
+        val summary = TravelAnalytics.summarize(facts, period, today = LocalDate(2024, 6, 30))
+        val rows = TravelAnalytics.items(facts, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL)
+            .map { it as AnalyticsFlightItem }
+        // 1 equal known pair + 6 mixed known/unknown pairs + 1 unknown pair.
+        assertEquals(8, summary.flights.possibleDuplicates)
+        assertEquals(flights.size, summary.flights.count)
+        assertEquals(setOf("a", "b", "c", "d", "e"), rows.filter { it.possibleDuplicate }.map { it.segmentId }.toSet())
+        val knownOnly = AnalyticsFacts(flights = flights.take(3))
+        assertEquals(1, TravelAnalytics.summarize(knownOnly, period, today = LocalDate(2024, 6, 30)).flights.possibleDuplicates)
+        assertEquals(setOf("a", "b"),
+            TravelAnalytics.items(knownOnly, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL)
+                .map { it as AnalyticsFlightItem }.filter { it.possibleDuplicate }.map { it.segmentId }.toSet())
     }
 
     test("records start is reported and 2023 starts the recorded history") {
@@ -534,7 +583,7 @@ private fun flight(
     datePrecision = precision,
     originAirportId = "origin",
     destinationAirportId = "destination",
-    distanceKm = 100,
+    distanceKm = 100.0,
     airMinutes = if (precision == AnalyticsDatePrecision.EXACT_INSTANT) 60 else null,
     flightNumber = number,
 )

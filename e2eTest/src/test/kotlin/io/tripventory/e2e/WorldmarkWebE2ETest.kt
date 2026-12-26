@@ -49,7 +49,12 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").clickCompose()
         val header = page.locator("#worldmark-ring-PLACES")
         header.clickCompose()
-        val initial = checkNotNull(member("PLACES-2", sights[2]["name"].asString).boundingBox())
+        val third = member("PLACES-2", sights[2]["name"].asString)
+        page.waitForCondition {
+            val box = third.boundingBox() ?: return@waitForCondition false
+            box.y > 0 && box.y + box.height <= 770
+        }
+        val initial = checkNotNull(third.boundingBox())
         page.mouse().move(initial.x + 30, initial.y + initial.height / 2)
         page.mouse().wheel(0.0, 211.0)
         val row = member("PLACES-6", sights[6]["name"].asString)
@@ -91,6 +96,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").tapCompose(bottomInset = 0.0)
         val globe = page.locator("#worldmark-globe")
         globe.waitFor()
+        page.getByText("Pinch to zoom").waitFor()
         val box = checkNotNull(globe.boundingBox())
         val x = box.x + box.width / 2
         val y = box.y + box.height / 2
@@ -115,9 +121,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
             send("touchEnd", null)
         }
         try {
-            page.touchscreen().tap(x + box.width * 0.33, y - box.width * 0.076)
+            page.touchscreen().tap(x + box.width * 0.366, y - box.width * 0.091)
             page.getByText("Every airport you visit counts").waitFor()
-            assertThat(page.locator("#worldmark-card [aria-label*='2 (total unknown)']").first()).isVisible()
+            page.getByText("Airports: 2 /").waitFor()
             val initial = globe.screenshot()
             gesture(listOf(0.0), listOf(68.0))
             page.waitForCondition { !globe.screenshot().contentEquals(initial) }
@@ -185,10 +191,17 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val x = bounds.x + bounds.width / 2
         val y = bounds.y + bounds.height / 2
         fun frame() = globe.screenshot()
+        val legend = page.getByText("Tap a ring to select it")
+        legend.waitFor()
+        page.getByText("Use the mouse wheel to zoom").waitFor()
+        val playback = page.locator("#worldmark-playback")
+        playback.getByText("Resume").waitFor()
         val still = frame()
         page.mouse().click(x, y)
         page.waitForCondition { !frame().contentEquals(still) }
-        page.mouse().click(x, y)
+        playback.getByText("Pause").waitFor()
+        playback.clickCompose(requireWholeBounds = true)
+        playback.getByText("Resume").waitFor()
         val beforeDrag = frame()
         page.mouse().move(x, y)
         page.mouse().down()
@@ -201,21 +214,24 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.waitForCondition { !frame().contentEquals(rotated) }
         page.mouse().wheel(0.0, 120.0)
         page.waitForCondition { frame().contentEquals(rotated) }
-        page.mouse().click(x + bounds.width * 0.33, y - bounds.width * 0.076)
+        page.mouse().click(x + bounds.width * 0.366, y - bounds.width * 0.091)
         val airportStory = page.getByText("Every airport you visit counts")
         airportStory.waitFor()
         val storyBounds = checkNotNull(airportStory.boundingBox())
         assertTrue(storyBounds.y >= 0 && storyBounds.y + storyBounds.height <= 844)
         assertEquals(overviewUrl, page.url())
-        assertThat(card.locator("[aria-label*='3 (total unknown)']").first()).isVisible()
-        assertThat(card.locator("[aria-label*='2 (total unknown)']").first()).isVisible()
+        page.getByText("Airports: 3 /").waitFor()
+        assertThat(card.locator("[aria-label^='2 / ']").first()).isVisible()
         captureEvidence("worldmark-card-phone-dark", stable = true)
         fun toggle(domain: String) = page.locator("#worldmark-ring-$domain").clickCompose(requireWholeBounds = true)
         toggle("AIRPORTS")
         member("AIRPORTS-0", "FRA")
         member("AIRPORTS-1", "KRK")
-        val lastAirport = checkNotNull(member("AIRPORTS-2", "CDG").boundingBox())
-        assertTrue(lastAirport.y + lastAirport.height <= 770)
+        val lastAirport = member("AIRPORTS-2", "CDG")
+        page.waitForCondition {
+            val box = lastAirport.boundingBox() ?: return@waitForCondition false
+            box.y > 0 && box.y + box.height <= 770
+        }
         captureEvidence("worldmark-airports-phone-dark", stable = true)
         fun returnToWorldmark(back: String?) {
             assertEquals(0, card.count())
@@ -251,12 +267,20 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         returnToWorldmark(null)
         member("PLACES-0", sorted.first()["name"].asString)
         toggle("PLACES")
+        page.waitForCondition { page.locator("#worldmark-member-PLACES-0").count() == 0 }
+        toggle("PLACES")
+        member("PLACES-0", sorted.first()["name"].asString)
         val info = page.locator("#worldmark-info")
         info.clickCompose(requireWholeBounds = true)
-        val legend = page.getByText("Your rarest find gives each ring")
-        legend.waitFor()
-        info.clickCompose(requireWholeBounds = true)
         page.waitForCondition { legend.count() == 0 }
+        info.clickCompose(requireWholeBounds = true)
+        legend.waitFor()
+        page.waitForCondition {
+            val tips = legend.boundingBox() ?: return@waitForCondition false
+            val close = closeCard.boundingBox() ?: return@waitForCondition false
+            tips.y >= close.y + close.height && tips.y + tips.height <= 770
+        }
+        member("PLACES-0", sorted.first()["name"].asString)
         closeCard.clickCompose(requireWholeBounds = true)
         page.waitForCondition { card.count() == 0 }
         page.setViewportSize(1440, 1000)
@@ -271,7 +295,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
         card.waitFor()
         page.locator("#worldmark-ring-AIRCRAFT").clickCompose(requireWholeBounds = true)
-        page.getByText("Every new aircraft type in your flight history").waitFor()
+        page.getByText("Each aircraft type in the ICAO catalogue").waitFor()
         card.getByText("A320").first().waitFor()
         card.getByText("E195").first().waitFor()
         assertEquals(overviewUrl, page.url())
