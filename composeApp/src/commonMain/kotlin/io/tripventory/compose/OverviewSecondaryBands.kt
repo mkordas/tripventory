@@ -209,7 +209,7 @@ private fun AirportWorldSet.highlightIcon() = when (this) {
 private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClick: () -> Unit) {
     val accent = set.set.overviewAccent()
     val preview = set.visited.take(3).joinToString(" · ") { it.iataCode }
-    val suffix = if (set.done > 3) "  +${set.done - 3}" else ""
+    val suffix = if (set.done > 3) " +${set.done - 3}" else ""
     val city = set.visited.singleOrNull()?.cityName?.takeIf { it.isNotBlank() }
     val stacked = LocalDensity.current.fontScale > 1.3f
     val card = modifier.clip(MaterialTheme.shapes.large)
@@ -273,7 +273,7 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
                     Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
                         .testTag("overview-airport-${airport.geoEntityId}")
                         .clickable(role = Role.Button) { selected = airport }
-                        .heightIn(min = 56.dp).padding(vertical = 8.dp),
+                        .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {

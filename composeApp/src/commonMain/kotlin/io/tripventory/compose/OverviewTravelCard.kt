@@ -65,7 +65,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
-import io.tripventory.shared.api.VisitEpisodeDto
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
 
@@ -140,8 +139,7 @@ internal fun OverviewTravelCard(
         // Missing history is not an empty history. Keep real positive matches but label them partial.
         val timedKnown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())) != null
         val historicalKnown = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())) != null
-        val visitsKnown = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) != null ||
-            readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) != null
+        val visitsKnown = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) != null
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         airportHistoryIncomplete = allSets.any { it.total > 0 } && !(timedKnown && historicalKnown && visitsKnown)
         airportSets = allSets.filter { it.done > 0 }

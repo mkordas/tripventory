@@ -307,22 +307,43 @@ private fun IconLine(icon: ImageVector, tint: Color, text: String, modifier: Mod
 }
 
 /** The card an airport chip opens: name, place, codes and rarity from the airport snapshot the app already holds (no request). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings, onDismiss: () -> Unit) {
     val airport = airports[iata]
-    val tint = airport?.displayRarity()?.tier?.accent() ?: MaterialTheme.colorScheme.primary
+    val rarity = airport?.displayRarity()
+    val tier = rarity?.tier
+    val tint = tier?.accent() ?: MaterialTheme.colorScheme.primary
+    val codeTint = if (tier == null || tier == RarityTier.COMMON) MaterialTheme.colorScheme.onSurface else tint
     ChipCardShell(TripventoryIcons.Flight, airport?.name ?: iata, "discovery-airport-card", strings.text(UiTextDiscovery.CARD_CLOSE), onDismiss) {
-        if (airport != null) {
+        if (airport != null && rarity != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = tint, letterSpacing = 2.sp)
+                Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, color = codeTint, letterSpacing = 2.sp)
                 airport.icaoCode?.let {
                     Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, letterSpacing = 1.sp)
                 }
             }
             val place = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
-            if (place.isNotBlank()) IconLine(Icons.Default.Place, tint, place)
-            AirportRarityBadge(airport)
-            if (airport.displayRarity().traits.isNotEmpty()) {
+            if (place.isNotBlank()) IconLine(Icons.Default.Place, codeTint, place)
+            if (tier != null) {
+                val estimated = rarity.explanation?.name.isEstimatedRarityExplanation()
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
+                    RarityBadge(tier, Modifier.testTag("airport-rarity-${tier.name.lowercase()}"))
+                    Text(
+                        strings.text(tier.labelKey()),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (estimated) AirportEstimateLabel(Modifier.testTag("airport-rarity-estimated-${airport.iataCode}"))
+                    if (rarity.isVaulted) GoldenCrest()
+                }
+            }
+            if (rarity.traits.isNotEmpty()) {
                 CardDetailsDisclosure(airport.geoEntityId, "discovery-airport-details") {
                     AirportCollectorDetails(airport, counters = null, showExplanation = false)
                 }
