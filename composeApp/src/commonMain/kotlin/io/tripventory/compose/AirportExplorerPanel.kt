@@ -53,6 +53,7 @@ import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 
 @Composable
 fun AirportExplorerPanel(
@@ -120,13 +121,19 @@ fun AirportExplorerPanel(
         }
     }
 
-    val collectorView = rememberAirportPassport(selected?.geoEntityId, collector).data
+    val readCache = collector?.readCache
+    val denials = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val entityScope = selected?.geoEntityId?.let(::entityReadScope)
+    val profileScope = selected?.geoEntityId?.let(::airportProfileReadScope)
+    val privateDenied = (entityScope != null && entityScope in denials) ||
+        (profileScope != null && profileScope in denials) || privateAirportHistoryKeys.any { it in denials }
+    val collectorView = rememberAirportPassport(selected?.geoEntityId?.takeUnless { privateDenied }, collector).data
     val identifier = selected?.lookupIdentifier
     var useLocal by remember(accountNamespace, selected) { mutableStateOf(false) }
-    LaunchedEffect(identifier, selected?.geoEntityId, api, accountNamespace, disconnected) {
+    LaunchedEffect(identifier, selected?.geoEntityId, api, accountNamespace, disconnected, readCache) {
         useLocal = selected != null && (disconnected || identifier == null)
         message = null
-        if (identifier == null || disconnected) {
+        if (identifier == null || disconnected || profileScope == null) {
             profile = null
             knowledge = null
             loading = false
@@ -135,19 +142,27 @@ fun AirportExplorerPanel(
         profile = null
         knowledge = null
         loading = true
+        val attempt = readCache?.beginPrivateRead(profileScope)
         val response = cancellableRunCatching { api.airportProfile(identifier) }
-        if (latestSelected?.geoEntityId != selected?.geoEntityId || latestSelected?.lookupIdentifier != identifier) return@LaunchedEffect
-        response.onSuccess { loaded ->
-            profile = loaded.takeIf { it.airport.geoEntityId == selected?.geoEntityId }
-            useLocal = profile == null
-            loading = false
-        }.onFailure {
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (latestSelected?.geoEntityId != selected?.geoEntityId || latestSelected?.lookupIdentifier != identifier ||
+            (attempt != null && readCache?.currentPrivateRead(profileScope, attempt) != true)) return@LaunchedEffect
+        val loaded = response.getOrNull()
+        if (loaded != null && loaded.airport.geoEntityId == selected?.geoEntityId) {
+            if (attempt != null && readCache?.resolvePrivateRead(profileScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            profile = loaded
+            useLocal = false
+        } else {
             profile = null
             knowledge = null
-            loading = false
-            useLocal = isRetryableForOffline(it)
-            if (!useLocal) message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+            useLocal = response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true
+            if (!useLocal) {
+                if (attempt != null) readCache?.resolvePrivateRead(profileScope, attempt, false, privateAirportHistoryKeys)
+                message = strings.text(UiTextAviation.AIRPORT_LOAD_FAILED)
+            }
         }
+        loading = false
     }
 
     val knowledgeAirport = airportKnowledgeIata(selected, profile?.airport)
@@ -242,20 +257,20 @@ fun AirportExplorerPanel(
                 Text(strings.text(UiTextAviation.AIRPORT_LOADING), color = MaterialTheme.colorScheme.primary)
             }
 
-            (profile ?: selected?.takeIf { useLocal }?.localProfile(collectorView?.airport))?.let { current ->
+            (profile?.takeUnless { profileScope != null && profileScope in denials } ?: selected?.takeIf { useLocal }?.localProfile(collectorView?.airport))?.let { current ->
                 AirportProfileContent(
                     profile = current,
                     connections = {
-                        AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
+                        if (!privateDenied) AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
                     },
                     selectedBoardTab = selectedBoardTab,
                     onBoardTabChanged = { selectedBoardTab = it },
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
-                    onOpenFlights = onOpenFlights,
+                    onOpenFlights = onOpenFlights.takeUnless { privateDenied },
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
                     knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
                 )
-                if (current.flightBoard != null) {
+                if (current.flightBoard != null && !privateDenied) {
                     AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
                 }
             }

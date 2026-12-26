@@ -98,6 +98,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -111,6 +113,7 @@ internal fun WrappedStudioScreen(
     accountNamespace: String = "local",
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -121,9 +124,10 @@ internal fun WrappedStudioScreen(
     var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
     var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
     val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
-    val period = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
+    val selectedPeriod = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
+    val period = if (redaction.hideDates || redaction.numbersOnly) "private" else selectedPeriod
     var index by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     // Optional title of the Worldmark templates: lives in this session only, is never saved, and "Figures only" removes it.
@@ -150,17 +154,28 @@ internal fun WrappedStudioScreen(
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
-    val years = remember(input) {
+    val atlas = rememberWrappedAtlas(placeCatalogue, exploreStore, accountNamespace, strings.language.code)
+    val atlasYears = if (studioTab == WrappedStudioTab.CARDS) atlas.input?.years.orEmpty() else emptyList()
+    val years = remember(input, atlasYears) {
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                 runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + input.videoFlightCountsByYear?.keys.orEmpty())
+            } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears)
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
-    val rawSlides = remember(input, year, range, rangeMode, studioTab) {
+    // The local studio can have fewer activities than the server's logbook.
+    val enoughForJourney = remember(input, range) {
+        range != null && input.flights.count { range.contains(it.span) } +
+            input.trips.count { range.contains(it.span) } + input.places.count { range.contains(it.span) } >= 2
+    }
+    val baseSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && range == null)) emptyList()
+        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) emptyList()
         else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
+    }
+    val rawSlides = remember(baseSlides, atlas.input, year, range, rangeMode, enoughForJourney, studioTab) {
+        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) baseSlides
+        else baseSlides + atlas.input?.slides(year, range).orEmpty()
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }
     val slides = indexedSlides.map { it.second }
@@ -187,6 +202,8 @@ internal fun WrappedStudioScreen(
         val source = indexedSlides.getOrNull(current)?.first
         val newEntries = redactedEntries(rawSlides, next)
         index = newEntries.indexOfFirst { it.first == source }.takeIf { it >= 0 }
+            ?: newEntries.indexOfFirst { it.second.kind == WrappedSlideKind.EXPLORE }
+                .takeIf { it >= 0 && slides.getOrNull(current)?.kind == WrappedSlideKind.STAMP_SHEET }
             ?: newEntries.indexOfFirst { source != null && it.first > source }.takeIf { it >= 0 }
             ?: (newEntries.size - 1).coerceAtLeast(0)
         redaction = next
@@ -310,6 +327,20 @@ internal fun WrappedStudioScreen(
             }
             if (studioTab == WrappedStudioTab.CARDS) {
                 PeriodAndFormat()
+                atlas.notice?.let { notice ->
+                    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.text(notice), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        atlas.retry?.let { retry ->
+                            TextButton(
+                                onClick = { focusManager.clearFocus(force = true); retry() },
+                                modifier = Modifier.testTag("wrapped-atlas-retry"),
+                            ) {
+                                Text(strings.text(io.tripventory.compose.UiText.STATE_RETRY))
+                            }
+                        }
+                    }
+                }
                 val selectedYear = year
                 if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
                     WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
@@ -338,11 +369,27 @@ internal fun WrappedStudioScreen(
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]
-            val model = remember(slide, strings, shownName, coverDomains) { slide.toRenderModel(strings, shownName, coverDomains) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val artStore = io.tripventory.compose.art.LocalPlaceArtStore.current
+            val baseModel = remember(slide, strings, shownName, coverDomains) { slide.toRenderModel(strings, shownName, coverDomains) }
+            var resolved by remember(baseModel, artStore) { mutableStateOf(baseModel.takeIf { it.stamps.isEmpty() }) }
+            LaunchedEffect(baseModel, artStore) {
+                if (resolved == null) resolved = baseModel.resolveArt(artStore)
+            }
+            val model = resolved ?: baseModel
+            val archiveScope = androidx.compose.runtime.key(slides, format, redaction, shownName, coverDomains, strings) {
+                rememberCoroutineScope()
+            }
+            FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { go(current - 1) }, enabled = current > 0, modifier = Modifier.testTag("wrapped-prev")) { Text(strings.text(UiTextWrapped.PREV)) }
                 Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
                 OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
+                val atlasIndex = slides.indexOfFirst { it.kind == WrappedSlideKind.EXPLORE }
+                if (atlasIndex >= 0) {
+                    TextButton(onClick = { go(atlasIndex) }, enabled = current != atlasIndex,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("wrapped-atlas")) {
+                        Text(strings.text(WrappedSlideKind.EXPLORE.titleKey()))
+                    }
+                }
             }
             if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
                 OutlinedTextField(
@@ -360,9 +407,12 @@ internal fun WrappedStudioScreen(
                 message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
             // Every slide of the current deck, rendered from the same redacted slides, in one ZIP (web) or one share sheet (Android, iOS).
-            fun saveAll() {
+            var savingArchive by remember(archiveScope) { mutableStateOf(false) }
+            suspend fun saveAll() {
                 val files = slides.mapIndexedNotNull { i, s ->
-                    val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings, shownName, coverDomains), format, measurer, fonts)) ?: return@mapIndexedNotNull null
+                    val card = s.toRenderModel(strings, shownName, coverDomains).resolveArt(artStore)
+                    currentCoroutineContext().ensureActive()
+                    val png = encodePng(renderWrappedBitmap(card, format, measurer, fonts)) ?: return@mapIndexedNotNull null
                     val n = (i + 1).toString().padStart(2, '0')
                     BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-$period-${format.widthPx}x${format.heightPx}.png", png)
                 }
@@ -443,7 +493,7 @@ internal fun WrappedStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                        Button(onClick = { save(true) }, enabled = resolved != null, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
                         FilledTonalIconButton(
                             onClick = {
                                 shareLinkPanelVisible = false
@@ -469,10 +519,19 @@ internal fun WrappedStudioScreen(
                             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 OutlinedButton(
                                     onClick = { focus.requestFocus(); sharingMenuExpanded = false; save(false) },
+                                    enabled = resolved != null,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE)) }
                                 OutlinedButton(
-                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; saveAll() },
+                                    enabled = !savingArchive,
+                                    onClick = {
+                                        focus.requestFocus()
+                                        sharingMenuExpanded = false
+                                        archiveScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                            savingArchive = true
+                                            try { saveAll() } finally { savingArchive = false }
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save-all"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                                 if (webBaseUrl != null && !rangeMode) {

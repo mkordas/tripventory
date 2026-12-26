@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportPassengerStatisticsDto
 import io.tripventory.shared.api.AirportProfileDto
@@ -21,7 +23,7 @@ internal suspend fun searchAirportDirectory(
     if (!disconnected) {
         val response = cancellableRunCatching { remote() }
         response.getOrNull()?.let { return it }
-        response.exceptionOrNull()?.let { if (!isRetryableForOffline(it)) throw it }
+        response.exceptionOrNull()?.let { if (!isRetryableForOfflineRead(it)) throw it }
     }
     return local()?.map { it.directoryItem() }
 }
@@ -43,17 +45,38 @@ internal fun AirportDirectoryItemDto.localProfile(entry: AirportSnapshotEntryDto
     )
 }
 
+internal fun entityReadScope(id: String): String = "entity:$id"
+internal fun airportProfileReadScope(id: String): String = "airport-profile:$id"
+internal fun connectionsReadScope(id: String): String = "airport-connections:$id"
+
+internal fun isRetryableForOfflineRead(error: Throwable): Boolean = when (error) {
+    is ApiCallException -> error.statusCode == 408 || error.statusCode == 429 || error.statusCode >= 500
+    is kotlinx.io.IOException -> true
+    is io.ktor.client.plugins.HttpRequestTimeoutException -> true
+    else -> false
+}
+
+internal val privateAirportHistoryKeys = listOf(
+    io.tripventory.shared.offline.OfflineReadCache.KEY_FLIGHTS,
+    io.tripventory.shared.offline.OfflineReadCache.KEY_DATE_ONLY_FLIGHTS,
+    io.tripventory.shared.offline.OfflineReadCache.KEY_VISITS,
+    io.tripventory.shared.offline.OfflineReadCache.KEY_VISIT_TIMELINE,
+)
+
 internal data class AirportPassportLookup(val loading: Boolean = false, val data: AirportPassportData? = null)
 
 @Composable
 internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSources?): AirportPassportLookup {
     val revision = collector?.catalogue?.revision?.collectAsState()?.value
-    var lookup by remember(id, collector, revision) {
-        mutableStateOf(AirportPassportLookup(loading = id != null && collector != null))
+    val denials = collector?.readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val allowed = id != null && entityReadScope(id) !in denials && airportProfileReadScope(id) !in denials && privateAirportHistoryKeys.none { it in denials }
+    var lookup by remember(id, collector, revision, allowed) {
+        mutableStateOf(AirportPassportLookup(loading = allowed && collector != null))
     }
-    LaunchedEffect(id, collector, revision) {
-        if (collector == null || id == null) return@LaunchedEffect
+    LaunchedEffect(id, collector, revision, allowed) {
+        if (collector == null || id == null || !allowed) return@LaunchedEffect
         val airports = collector.catalogue.all()
+        currentCoroutineContext().ensureActive()
         val entry = airports.firstOrNull { it.geoEntityId == id }
         if (entry == null) {
             lookup = AirportPassportLookup()
@@ -62,9 +85,10 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
         val facts = airportPassportFacts(entry.iataCode, collector.flights, collector.historyComplete)
         lookup = AirportPassportLookup(data = AirportPassportData(entry, facts))
         val counters = loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
+        currentCoroutineContext().ensureActive()
         lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters)))
     }
-    return lookup
+    return if (allowed) lookup else AirportPassportLookup()
 }
 
 @Composable

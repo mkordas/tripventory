@@ -15,7 +15,10 @@ internal enum class ShapeRole { LOGO, PILL, RULE, TILE, TRACK, FILL, BADGE, BAR,
 internal class PlacedShape(val role: ShapeRole, val rect: Rect, val radius: Float)
 
 /** Everything a slide shows, positioned. Canvas and selectable preview text share these positions. */
-internal class CollectorLayout(val texts: List<PlacedText>, val shapes: List<PlacedShape>, val scale: Float, val emblem: PlacedEmblem? = null)
+internal class CollectorLayout(
+    val texts: List<PlacedText>, val shapes: List<PlacedShape>, val scale: Float, val emblem: PlacedEmblem? = null,
+    val stamps: List<PlacedStamp> = emptyList(),
+)
 
 /** The Worldmark rings of a slide (TV-351): centre and outer radius in slide pixels. */
 internal class PlacedEmblem(val centerX: Float, val centerY: Float, val radius: Float, val rings: List<io.tripventory.shared.domain.wrapped.AtlasRing>)

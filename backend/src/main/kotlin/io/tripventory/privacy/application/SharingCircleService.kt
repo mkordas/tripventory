@@ -91,7 +91,9 @@ class SharingCircleService(
     @Transactional
     fun revokeAll(userId: UUID) {
         repository.lockSharing(userId)
-        repository.revokeConsents(userId, now())
+        val at = now()
+        repository.revokeConsents(userId, at)
+        repository.revokeAllLinks(userId, at)
     }
 
     /** Kinds that at least one circle may receive now, for `LiveMomentState.consentedKinds`. */

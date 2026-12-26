@@ -32,9 +32,9 @@ internal fun achievementsToSets(dto: AchievementsDto): List<WrappedSetProgress> 
 }
 
 /** Departure and arrival local days, in whichever order they fall (a westbound date-line crossing lands on an earlier date). */
-internal fun flightSpan(departure: String, arrival: String): WrappedSpan? {
+internal fun flightSpan(departure: String?, arrival: String?): WrappedSpan? {
     val dep = WrappedSpan.of(departure) ?: return null
-    val arr = WrappedSpan.of(arrival) ?: return dep
+    val arr = WrappedSpan.of(arrival) ?: return null
     return WrappedSpan(minOf(dep.start, arr.start), maxOf(dep.end, arr.end))
 }
 
@@ -67,7 +67,7 @@ internal suspend fun loadWrappedInput(
         .mapNotNull { (code, name) -> RarityTier.entries.firstOrNull { it.name == name }?.let { code to it } }.toMap()
     val cachedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val flown = cachedFlights.orEmpty()
-        .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
+        .filter { it.inWrapped() }
     val flights = flown.mapNotNull { a ->
         val destination = a.actualDestinationIata ?: a.flight.destinationIata
         val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
@@ -82,7 +82,7 @@ internal suspend fun loadWrappedInput(
             aircraftType = a.flight.aircraftTypeCode, aircraftTier = a.flight.aircraftTypeCode?.let(tiers::get),
             distanceKm = if (from != null && to != null) FlightDistanceCalculator.greatCircleKm(from, to) else null,
             distanceHasAmbiguousEndpoints = a.flight.originIata in ambiguousIata || destination in ambiguousIata,
-            span = if (worldmarkOnly) null else flightSpan(a.flight.scheduledDeparture.localDateTime, a.flight.scheduledArrival.localDateTime)
+            span = if (worldmarkOnly) null else a.journeySpan()
         )
     }
     // The Worldmark uses all recorded airport evidence, independently of date parsing for timed Wrapped cards.
@@ -95,11 +95,15 @@ internal suspend fun loadWrappedInput(
             (it.entityType == "AIRPORT" || (it.entityType == null && it.geoEntityId in knownAirportIds)) }.map { it.geoEntityId }.toSet()
     } else visits.orEmpty().filter { it.geoEntityId in knownAirportIds }.map { it.geoEntityId }.toSet()
     val endpoints = cachedFlights.orEmpty().map { FlightEndpoints(it.status, it.flight.originIata, it.flight.destinationIata, it.actualDestinationIata) } +
-        dateOnly.orEmpty().map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
+        dateOnly.orEmpty().map { FlightEndpoints(it.status, it.originIata, it.destinationIata,
+            if (it.status == "DIVERTED") it.actualDestinationIata else null) }
     val airportCoverage = cachedFlights != null && dateOnly != null &&
         (timeline != null || visits != null) && (airports.isNotEmpty() || (endpoints.isEmpty() && timeline?.all { it.entityType != null } == true))
     val evidence = AtlasRings.airportEvidence(airports, endpoints, groundIds, airportCoverage)
-    val airportRing = evidence.ring
+    // The verified snapshot is the checklist. Keep historical ground visits in both sides of the fraction.
+    val airportRing = if (knownAirportIds.isNotEmpty()) {
+        evidence.ring.copy(total = knownAirportIds.size + evidence.ids.count { it !in knownAirportIds })
+    } else evidence.ring
     val flownCodes = if (worldmarkOnly) emptySet() else flights.flatMap { listOf(it.originCode, it.destinationCode) }.toSet()
     val members = if (worldmarkOnly) {
         airports.filter { it.geoEntityId in evidence.ids }.distinctBy { it.geoEntityId }
@@ -135,6 +139,7 @@ internal suspend fun loadWrappedInput(
     }
     return more.copy(
         flights = flights, airports = wrappedAirports + missingAirports, sets = achievementsToSets(dto), worldmarkAirportRing = airportRing,
+        aircraftCatalogue = io.tripventory.compose.FlightReferenceNames.aircraftCatalogue()?.keys.orEmpty(),
         motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage),
         videoFlightCountsByYear = videoHistory?.counts,
         videoFlightDistancesByYear = videoHistory?.distances.orEmpty()

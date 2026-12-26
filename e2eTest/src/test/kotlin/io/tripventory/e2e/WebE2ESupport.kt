@@ -121,6 +121,7 @@ abstract class WebE2ESupport {
     /** Server 5xx fragments a test deliberately provokes (e.g. a one-shot 503 save-retry test). */
     protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
+    protected val expectedForbiddenResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -140,6 +141,7 @@ abstract class WebE2ESupport {
         allowedConsoleErrorFragments.clear()
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
+        expectedForbiddenResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -642,7 +644,7 @@ abstract class WebE2ESupport {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
-            "Search a place you visited" -> "road-trip-city-search"
+            "Find a place" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
             "Search a city, attraction or place", "Where have you been?" -> "visit-place-search"
@@ -739,7 +741,9 @@ abstract class WebE2ESupport {
                 val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
                 val expectedNotFound = sourceUrl in expectedNotFoundResourceUrls &&
                     message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
-                if (!expectedNotFound) consoleErrors += message.text()
+                val expectedForbidden = sourceUrl in expectedForbiddenResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
+                if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }

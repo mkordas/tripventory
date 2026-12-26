@@ -1,11 +1,25 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.OfflineStorageProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
 interface OfflineCacheStorage {
@@ -61,11 +75,184 @@ class OfflineReadCache(
         explicitNulls = false
     }
 
+    // Account-local authoritative denials survive reopening a route or restarting offline.
+    // A generation makes a late success unable to clear a newer denial.
+    private val denialSerializer = SetSerializer(String.serializer())
+    private val _privateReadDenials = MutableStateFlow(load(KEY_PRIVATE_READ_DENIALS, denialSerializer).orEmpty())
+    val privateReadDenials = _privateReadDenials.asStateFlow()
+    private var readSequence = 0L
+    private var cacheEpoch = 0L
+    private val readGenerations = mutableMapOf<String, Long>()
+    fun beginPrivateRead(scope: String): Long = (++readSequence).also { readGenerations[scope] = it }
+    fun currentPrivateRead(scope: String, attempt: Long): Boolean = readGenerations[scope] == attempt
+    fun privateReadDenied(scope: String): Boolean = scope in _privateReadDenials.value
+
+    private val denialPersistence = Mutex()
+
+    suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList()): Boolean {
+        if (!currentPrivateRead(scope, attempt)) return false
+        val epoch = cacheEpoch
+        // Revoke in memory before the first suspension. The outbox is never evicted.
+        if (!allowed) {
+            _privateReadDenials.value = _privateReadDenials.value + scope
+            // Direct denied cache domains are removed immediately, but denial of one entity
+            // must not erase unrelated account-wide flight/visit history on a working store.
+            if (scope in evictOnFailure) remove(scope)
+            if (scope == "overview-stats") evictOnFailure.forEach(::remove)
+        }
+        return try {
+            denialPersistence.withLock {
+                if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                val old = _privateReadDenials.value
+                val next = if (allowed) old - scope else old + scope
+                if (allowed && old == next) return@withLock true
+                suspend fun restoreDenialMarker() {
+                    // Compensation is serialized with grants/denials. A stale or cancelled grant must
+                    // not leave its optimistic disk marker cleared while the in-memory scope stays denied.
+                    // Bound the await; if storage refuses the repair, evict private read payloads.
+                    if (cacheEpoch != epoch) return
+                    val desired = _privateReadDenials.value
+                    val repaired = withContext(NonCancellable) {
+                        try {
+                            save(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired) == LocalWriteResult.Stored &&
+                                withTimeoutOrNull(2_000L) { confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired) } == true
+                        } catch (_: Throwable) { false }
+                    }
+                    if (cacheEpoch != epoch) {
+                        remove(KEY_PRIVATE_READ_DENIALS)
+                        return
+                    }
+                    if (!repaired && privateReadDenied(scope)) evictOnFailure.forEach(::remove)
+                }
+                val persisted = try {
+                    save(KEY_PRIVATE_READ_DENIALS, denialSerializer, next) == LocalWriteResult.Stored &&
+                        confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, next)
+                } catch (cancelled: CancellationException) {
+                    if (allowed) restoreDenialMarker()
+                    throw cancelled
+                } catch (_: Throwable) {
+                    false
+                }
+                if (cacheEpoch != epoch) {
+                    remove(KEY_PRIVATE_READ_DENIALS)
+                    return@withLock false
+                }
+                if (!currentPrivateRead(scope, attempt)) {
+                    if (allowed) restoreDenialMarker()
+                    return@withLock false
+                }
+                // Clear only the same successfully persisted authoritative grant, preserving concurrent
+                // denials for other scopes (whose serialized marker write follows this operation).
+                if (allowed && persisted) _privateReadDenials.value = _privateReadDenials.value - scope
+                else if (allowed) restoreDenialMarker()
+                if (!allowed && !persisted) evictOnFailure.forEach(::remove)
+                !allowed || persisted
+            }
+        } catch (cancelled: CancellationException) {
+            if (!allowed && cacheEpoch == epoch && privateReadDenied(scope)) {
+                // A route may be disposed while waiting for the marker lock. Preserve the refusal
+                // on disk when possible; otherwise conservatively evict the private read payloads.
+                val repaired = withContext(NonCancellable) {
+                    try {
+                        withTimeoutOrNull(2_000L) {
+                            denialPersistence.withLock {
+                                if (cacheEpoch != epoch) return@withLock true
+                                val desired = _privateReadDenials.value
+                                save(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired) == LocalWriteResult.Stored &&
+                                    confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired)
+                            }
+                        } == true
+                    } catch (_: Throwable) { false }
+                }
+                if (!repaired && cacheEpoch == epoch && privateReadDenied(scope)) evictOnFailure.forEach(::remove)
+            }
+            throw cancelled
+        }
+    }
+
+    /** Persist the index first; an unindexed historical snapshot is never written. */
+    suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+        require(key.startsWith("overview_stats_v3_"))
+        val epoch = cacheEpoch
+        return denialPersistence.withLock {
+            if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
+            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
+            if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
+                !confirmsPersisted(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)) return@withLock LocalWriteResult.Failed("period-index")
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (cacheEpoch != epoch) {
+                remove(key)
+                remove(KEY_OVERVIEW_PERIOD_KEYS)
+                return@withLock LocalWriteResult.Failed("account-reset")
+            }
+            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            save(key, serializer, value)
+        }
+    }
+
+    fun overviewPeriodKeys(): Set<String> = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty()
+        .filterTo(mutableSetOf()) { it.startsWith("overview_stats_v3_") }
+
     /** Chunked store for one payload; keys include the account namespace, so accounts never share a copy. */
     private fun store(key: String) = ChunkedLocalStore(storage, "tripventory.store.cache.$namespace.$key")
 
     /** The pre-chunking single-entry key, read once for migration and then deleted. */
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
+
+    // A single, account-scoped last-read edition. Superseded requests cannot repopulate
+    // the copy after a history change, a preference change, or account cleanup.
+    suspend fun refreshRegionalCollection(
+        code: String,
+        fetch: suspend () -> RegionalCollectionDto,
+    ): RegionalCollectionDto? {
+        val request = Any()
+        regionalReads.update { it + (namespace to request) }
+        try {
+            val result = fetch()
+            currentCoroutineContext().ensureActive()
+            return regionalPublication.withLock {
+                if (regionalReads.value[namespace] !== request) return@withLock null
+                require(result.code == code)
+                if (result.state == "UNAVAILABLE" || result.edition == null) {
+                    clearRegionalSnapshot()
+                } else {
+                    // Never persist owner-only navigation links.
+                    val snapshot = result.copy(members = result.members.map { it.copy(evidence = emptyList()) })
+                    save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), snapshot)
+                }
+                // A synchronous history write or account cleanup can invalidate this request
+                // even during manifest publication. Undo it before allowing another publisher.
+                if (regionalReads.value[namespace] !== request) {
+                    clearRegionalSnapshot()
+                    return@withLock null
+                }
+                result
+            }
+        } finally {
+            regionalReads.update { if (it[namespace] === request) it - namespace else it }
+        }
+    }
+
+    fun invalidateRegionalCollection() {
+        regionalReads.update { if (namespace in it) it - namespace else it }
+        if (store(KEY_REGIONAL_COLLECTION).storedLabel() != null) clearRegionalSnapshot()
+    }
+
+    private fun clearRegionalSnapshot() {
+        store(KEY_REGIONAL_COLLECTION).clear()
+        bestEffort { storage.remove(legacyStorageKey(KEY_REGIONAL_COLLECTION)) }
+    }
+
+    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? {
+        if (!regionalPublication.tryLock()) return null
+        return try {
+            load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer())
+                ?.takeIf { it.code == code && it.edition == edition }
+        } finally {
+            regionalPublication.unlock()
+        }
+    }
 
     /**
      * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
@@ -76,7 +263,11 @@ class OfflineReadCache(
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
             onSuccess = { encoded ->
                 // History refreshes are common; invalidate memories only when the stored evidence changes.
-                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) remove(KEY_ON_THIS_DAY)
+                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) {
+                    remove(KEY_ON_THIS_DAY)
+                    invalidateRegionalCollection()
+                }
+                if (key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
                 store(key).write(encoded)
             },
             onFailure = { LocalWriteResult.Failed("encode") }
@@ -100,6 +291,8 @@ class OfflineReadCache(
 
     fun remove(key: String) {
         if (key in MEMORY_HISTORY_KEYS) remove(KEY_ON_THIS_DAY)
+        if (key in MEMORY_HISTORY_KEYS || key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
+        if (key == KEY_REGIONAL_COLLECTION) regionalReads.update { it - namespace }
         store(key).clear()
         bestEffort { storage.remove(legacyStorageKey(key)) }
     }
@@ -124,11 +317,17 @@ class OfflineReadCache(
         runCatching { json.decodeFromString(serializer, raw) }.getOrNull()
 
     fun clearAll() {
+        cacheEpoch++
+        overviewPeriodKeys().forEach(::remove)
         ALL_KEYS.forEach(::remove)
+        _privateReadDenials.value = emptySet()
+        readGenerations.clear()
     }
 
     companion object {
         private val CHUNK_SUFFIX = Regex("""\.g\d+\.c\d+$""")
+        const val KEY_PRIVATE_READ_DENIALS = "private_read_denials"
+        const val KEY_OVERVIEW_PERIOD_KEYS = "overview_period_keys"
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"
         const val KEY_FLIGHT_BRIEFINGS = "flight_briefings"
@@ -142,6 +341,10 @@ class OfflineReadCache(
         const val KEY_VISITS = "visits"
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_ON_THIS_DAY = "on_this_day"
+        // The same account can have multiple cache handles. Keep only active request identities.
+        private val regionalPublication = Mutex()
+        private val regionalReads = MutableStateFlow<Map<String, Any>>(emptyMap())
+        private const val KEY_REGIONAL_COLLECTION = "regional_collection"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
         const val KEY_CSV_IMPORT_BATCH_ID = "csv_import_active_batch_id"
@@ -161,9 +364,9 @@ class OfflineReadCache(
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
         val ALL_KEYS = listOf(
-            KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
+            KEY_PRIVATE_READ_DENIALS, KEY_OVERVIEW_PERIOD_KEYS, KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
-            KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
+            KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
             KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT, KEY_EXPERIENCE_INTERESTS,

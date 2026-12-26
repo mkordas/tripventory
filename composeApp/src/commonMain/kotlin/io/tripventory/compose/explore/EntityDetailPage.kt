@@ -63,7 +63,9 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.AirportCollectorSources
 import io.tripventory.compose.OfflineAirportPassport
 import io.tripventory.compose.OfflineMode
-import io.tripventory.compose.isRetryableForOffline
+import io.tripventory.compose.isRetryableForOfflineRead
+import io.tripventory.compose.entityReadScope
+import io.tripventory.compose.privateAirportHistoryKeys
 import io.tripventory.compose.rememberAirportPassport
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.TravelDataApi
@@ -86,6 +88,7 @@ import io.tripventory.shared.api.visitGuide
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -191,23 +194,49 @@ internal fun EntityDetailPage(
     }
 
     val disconnected by OfflineMode.disconnected.collectAsState()
+    val readCache = airportCollector?.readCache
+    val privateScope = entityReadScope(entityId)
+    val denied = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val blocked = privateScope in denied
     var allowLocal by remember(entityId, accountNamespace) { mutableStateOf(false) }
-    LaunchedEffect(entityId, reload, disconnected, accountNamespace) {
+    fun clearPrivateState() {
+        entity = null; experienceGuide = null; editing = null; deleted = null
+        sheetOpen = false; notice = null; saveFailed = null
+    }
+    LaunchedEffect(entityId, reload, disconnected, accountNamespace, readCache) {
         if (disconnected) {
-            allowLocal = true
+            allowLocal = !blocked
             loadFailed = true
             return@LaunchedEffect
         }
         loadFailed = false
         allowLocal = false
+        val attempt = readCache?.beginPrivateRead(privateScope)
         try {
             val loaded = api.entityDetail(entityId)
-            check(loaded == null || loaded.id == entityId) { "Unexpected entity detail identity" }
-            entity = loaded; missing = loaded == null
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (loaded?.id != entityId) {
+                clearPrivateState()
+                missing = loaded == null
+                loadFailed = loaded != null
+                if (attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+                return@LaunchedEffect
+            }
+            if (attempt != null && readCache?.resolvePrivateRead(privateScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            entity = loaded; missing = false
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
-        } catch (failure: Exception) {
-            allowLocal = isRetryableForOffline(failure)
+        } catch (failure: Throwable) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (attempt != null && readCache?.currentPrivateRead(privateScope, attempt) != true) return@LaunchedEffect
+            val retryable = isRetryableForOfflineRead(failure)
+            allowLocal = retryable && readCache?.privateReadDenied(privateScope) != true
+            if (!allowLocal) {
+                clearPrivateState()
+                missing = (failure as? ApiCallException)?.statusCode == 404
+                if (!retryable && attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+            }
             loadFailed = true
         }
     }
@@ -253,11 +282,11 @@ internal fun EntityDetailPage(
                 }
             }
         }
-        val card = entity
+        val card = entity.takeUnless { blocked }
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
-            loadFailed && card == null -> {
-                val airport = rememberAirportPassport(entityId.takeIf { allowLocal }, airportCollector)
+            (loadFailed || blocked) && card == null -> {
+                val airport = rememberAirportPassport(entityId.takeIf { allowLocal && !blocked }, airportCollector)
                 if (airport.loading) {
                     LoadingState()
                     return@Column

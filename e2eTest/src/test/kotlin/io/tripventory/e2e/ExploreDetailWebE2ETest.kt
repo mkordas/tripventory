@@ -23,6 +23,57 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 class ExploreDetailWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `definitive authorization failure on reconnect clears private entity snapshot`() = withFailureArtifact {
+        val placeId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
+        val visit = httpClient.send(
+            backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                    """{"geoEntityId":"$placeId","precision":"UNKNOWN"}""",
+                )).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
+        page.navigate("$webBaseUrl/#/explore/$placeId")
+        val edit = page.locator("[id^='entity-visit-edit-']")
+        assertThat(edit).hasCount(1)
+        context.setOffline(true)
+        try {
+            assertThat(page.locator("#offline-mode")).isVisible()
+            assertThat(edit).hasCount(1)
+            page.route("**/api/v1/entities/$placeId") { route ->
+                expectedForbiddenResourceUrls += route.request().url()
+                route.fulfill(Route.FulfillOptions().setStatus(403)
+                    .setContentType("application/json").setBody("{}"))
+            }
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },
+                { context.setOffline(false) },
+            )
+            assertEquals(403, response.status())
+            assertThat(edit).hasCount(0)
+            assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            context.setOffline(true)
+            page.evaluate("location.hash='#/explore'")
+            assertThat(page.locator("#entity-page")).hasCount(0)
+            page.evaluate("location.hash='#/explore/$placeId'")
+            assertThat(page.locator("#entity-page")).isVisible()
+            assertThat(edit).hasCount(0)
+            assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            page.unroute("**/api/v1/entities/$placeId")
+            val restored = page.waitForResponse(
+                { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 200 },
+                { context.setOffline(false) },
+            )
+            assertEquals(200, restored.status())
+            assertThat(edit).hasCount(1)
+        } finally {
+            context.setOffline(false)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()

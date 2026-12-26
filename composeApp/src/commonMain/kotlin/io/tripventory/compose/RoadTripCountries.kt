@@ -38,7 +38,7 @@ internal fun TripCountriesRow(trip: RoadTripDto, strings: UiStrings, style: Text
                     tooltip = { DisableSelection { PlainTooltip { Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND).removePrefix("★").trim(), style = MaterialTheme.typography.bodySmall) } } },
                     state = rememberTooltipState()
                 ) {
-                    Text("★ $label", style = style, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("★ $label", style = style, fontWeight = FontWeight.SemiBold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {
                 Text(label, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
