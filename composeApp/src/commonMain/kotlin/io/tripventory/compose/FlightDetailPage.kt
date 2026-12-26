@@ -180,7 +180,7 @@ internal fun FlightDetailPage(
         LaunchedEffect(Unit) { airspace = RouteAirspace.load() }
         val routeMap = remember(flight, airspace, airports) {
             FlightRouteMapBuilder.build(
-                listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata,
+                if (airspace == null) emptyList() else listOf(FlightRouteInput(if (flight.status == "CANCELLED") "PLANNED" else flight.status, origin, destination, flight.actualDestinationIata,
                     departureDate = airlineDepartureDate(departureLocal ?: flight.departureSpanStart),
                     operatorCode = flight.routeOperatorCode, departureSpanEnd = airlineDepartureDate(flight.departureSpanEnd))),
                 airspace = airspace,

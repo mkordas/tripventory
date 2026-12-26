@@ -14,6 +14,8 @@ class FlightAirspaceTest {
         files.resolve("flight-restrictions.tsv").readText()
     )
     private val airports = mapOf(
+        "KBP" to GeoCoordinate(50.34, 30.89),
+        "SIN" to GeoCoordinate(1.3644, 103.9915), "VIE" to GeoCoordinate(48.1103, 16.5697),
         "VNO" to GeoCoordinate(54.63, 25.29), "RMO" to GeoCoordinate(46.93, 28.93),
         "KHI" to GeoCoordinate(24.91, 67.16), "LHE" to GeoCoordinate(31.52, 74.4),
         "KUL" to GeoCoordinate(2.745, 101.71),
@@ -65,7 +67,7 @@ class FlightAirspaceTest {
         assertTrue(checkRoute("WAW", "HND", "LO", 10423.0).none { it.latitude > 53 })
         checkRoute("JFK", "HND", "AA", 10960.0)
         checkRoute("WAW", "BKK", "LO", 8637.0)
-        checkRoute("WAW", "TBS", "LO", 2455.0)
+        checkRoute("WAW", "TBS", "LO", 2457.0)
         checkRoute("LHR", "DEL", "BA", 6885.0)
         checkRoute("HEL", "DEL", "AY", 6611.0)
         checkRoute("CDG", "PVG", "AF", 10172.0)
@@ -131,10 +133,30 @@ class FlightAirspaceTest {
         check(flight("LHE", "KUL", "PIA"), "IN", 30)
     }
 
+    @Test fun unknownOperatorCannotCancelAnAllCarrierClosure() {
+        for (code in listOf("TR", "TGW", null, "??", "SQ")) {
+            for ((a, b) in listOf("SIN" to "VIE", "VIE" to "SIN", "WAW" to "TBS")) {
+                val input = flight(a, b, code).copy(departureDate = LocalDate(2025, 7, 12))
+                val path = routes(input).single().segments.flatten()
+                assertEquals(airports[a], path.first())
+                assertEquals(airports[b], path.last())
+                assertClear(input, path)
+            }
+        }
+    }
+
+    @Test fun nationalClosureIncludesCoastalCrossingsAndBlocksImpossibleEstimates() {
+        val coastal = flight("IST", "HND", "TK")
+        assertClear(coastal, routes(coastal).single().segments.flatten())
+        val kyiv = flight("WAW", "KBP", null)
+        assertTrue(routes(kyiv).isEmpty())
+        assertEquals(1, routes(kyiv.copy(departureDate = LocalDate(2022, 2, 23))).size)
+    }
+
     @Test fun unaffectedRoutes() {
         for (input in listOf(
-            flight("IST", "HND", "TK"), flight("DXB", "HND", "EK"), flight("SVO", "VVO", "SU"),
-            flight("AKL", "SCL", "AA"), flight("LHR", "ZRH", "LX"), flight("WAW", "TBS", null)
+            flight("DXB", "HND", "EK"), flight("SVO", "VVO", "SU"),
+            flight("AKL", "SCL", "AA"), flight("LHR", "ZRH", "LX")
         )) {
             val direct = FlightRouteGeometry.segments(airports.getValue(input.originIata), airports.getValue(input.destinationIata))
             assertEquals(direct, routes(input).single().segments)
@@ -190,6 +212,10 @@ class FlightAirspaceTest {
         assertNull(path(cap.copy(centre = a)))
         assertNull(path(cap.copy(centre = GeoCoordinate(3.0, 0.0))))
         assertNull(path(cap.copy(coreKm = 1.0)))
-        assertNull(sphericalDetour(a, b, listOf(cap), listOf(cap.copy(radiusKm = 550.0))))
+        val wider = cap.copy(radiusKm = 550.0)
+        assertNull(sphericalDetour(a, b, emptyList(), listOf(wider)))
+        val guarded = assertNotNull(sphericalDetour(a, b, listOf(cap), listOf(wider)))
+        assertTrue(guarded.all { greatCircleKm(it, cap.centre) >= 549.99 })
+        assertEquals(curve, sphericalDetour(a, b, listOf(cap), listOf(cap.copy(centre = a))))
     }
 }

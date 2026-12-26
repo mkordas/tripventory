@@ -65,6 +65,16 @@ private fun line(a: Vector, b: Vector): Arc? {
     return Arc(Vector(0.0, 0.0, 0.0), a, axis.unit().cross(a), atan2(axis.length(), a.dot(b)))
 }
 
+internal fun crossesAirspace(origin: GeoCoordinate, destination: GeoCoordinate, areas: List<Airspace>): Boolean {
+    val a = origin.vector()
+    val b = destination.vector()
+    val direct = line(a, b) ?: return true
+    return areas.any {
+        val cap = Cap(it)
+        max(cap.c.dot(a), cap.c.dot(b)) >= cap.cosR - EPS || direct.enters(cap)
+    }
+}
+
 private class Node(val point: Vector) {
     val edges = mutableListOf<Edge>()
     fun connect(other: Node, arc: Arc) {
@@ -218,7 +228,14 @@ internal fun sphericalDetour(
     val baseline = shortest(source, target, limit) ?: return null
     val veto = uncertain.map(::Cap)
     fun List<Arc>.clear() = valid() && veto.none { cap -> any { it.enters(cap) } }
-    if (!baseline.clear()) return null
+    if (!baseline.valid()) return null
+    if (veto.any { cap -> baseline.any { it.enters(cap) } }) {
+        // Uncertain areas may shape a confirmed detour, never trigger or erase it.
+        // Retry once without increasing the distance budget. Keep the valid baseline
+        // if the extra obstacles block an endpoint or make the bypass excessive.
+        val guards = uncertain.map { it.copy(coreKm = 0.0, longBypass = false) }
+        sphericalDetour(origin, destination, active + guards, emptyList(), wind)?.let { return it }
+    }
     // Only switch between genuinely different corridors when their lengths are close.
     val path = if (wind == 0.0) baseline else {
         val polar = Cap(Airspace(GeoCoordinate(90.0, 0.0), 0.0, 15 * DEG * EARTH_KM))
