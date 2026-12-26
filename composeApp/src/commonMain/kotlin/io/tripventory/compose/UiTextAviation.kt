@@ -14,6 +14,8 @@ object UiTextAviation {
     const val ACTUAL_DETAILS_EDIT = "flight.actual_details_edit"
     const val ACTUAL_DETAILS_CLOSE = "flight.actual_details_close"
     const val FLIGHT_DETAIL_SCHEDULED = "flight.detail_scheduled"
+    const val FLIGHT_PROVIDER_LOCAL = "flight.provider_local"
+    const val FLIGHT_PROVIDER_RUNWAY = "flight.provider_runway"
     const val FLIGHT_DETAIL_ACTUAL = "flight.detail_actual"
     const val FLIGHT_DETAIL_NOT_RECORDED = "flight.detail_not_recorded"
     const val FLIGHT_DETAIL_DEPARTURE = "flight.detail_departure"
