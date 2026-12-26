@@ -83,7 +83,7 @@ class FlagCollectionFilterJvmTest {
             val country = CountryItemDto(geoEntityId = "islands", mapKey = "FLK", name = "Falkland Islands",
                 categoryCodes = listOf("DEPENDENT_TERRITORY", "ISO_3166_1_ENTITY"), annualVisitors = 50000, population = 3662)
             val base = setOf("UN_MEMBER_STATE")
-            for ((width, fontScale) in listOf(390 to 1f, 390 to 2f, 1080 to 1f)) {
+            for ((width, fontScale) in listOf(360 to 1f, 390 to 1f, 390 to 2f, 1080 to 1f)) {
                 val included = mutableStateOf(base)
                 var destination: String? = null
                 val controls = AtlasControls()
@@ -121,8 +121,10 @@ class FlagCollectionFilterJvmTest {
                     scene.render(0L).close()
                     val map = node("country-map-canvas").boundsInRoot
                     val panel = node("overview-country-panel").boundsInRoot
+                    assertTrue(panel.left >= 0f && panel.right <= width.toFloat(),
+                        "Panel overflows horizontally at width $width: ${panel.left}..${panel.right}")
                     assertTrue(panel.height > 0 && panel.bottom <= 740f)
-                    if (width == 390) assertTrue(panel.top >= map.bottom) else assertTrue(panel.bottom <= map.bottom)
+                    if (width <= 390) assertTrue(panel.top >= map.bottom) else assertTrue(panel.bottom <= map.bottom)
                     assertTrue(node("overview-country-population").boundsInRoot.width > 0)
                     assertTrue(node("overview-country-visitors").boundsInRoot.width > 0)
                     click("overview-country-definition-which")
@@ -135,6 +137,67 @@ class FlagCollectionFilterJvmTest {
                     assertEquals(base, included.value)
                     click("overview-country-open-profile")
                     assertEquals("FLK", destination)
+                } finally {
+                    scene.close()
+                }
+            }
+        } finally {
+            clearSkikoComposeImplementation()
+        }
+    }
+
+    @Test
+    fun `manual marking row opens year picker full width and records picked year`() {
+        registerSkikoComposeImplementation()
+        try {
+            val country = CountryItemDto(geoEntityId = "islands", mapKey = "FLK", name = "Falkland Islands",
+                categoryCodes = listOf("DEPENDENT_TERRITORY", "ISO_3166_1_ENTITY"), annualVisitors = 50000, population = 3662)
+            for (width in listOf(360, 390)) {
+                var markedYear: Int? = -1
+                val scene = ImageComposeScene(width = width, height = 844) {
+                    TripventoryTheme {
+                        CompositionLocalProvider(
+                            LocalDensity provides Density(1f, 1f),
+                            LocalUiStrings provides UiStrings(UiLanguages.fromTag("en")),
+                            LocalOpenCountryProfile provides {}
+                        ) {
+                            Column(Modifier.verticalScroll(rememberScrollState())) {
+                                CountryMapPicker(listOf(country), country.geoEntityId, "World", controls = AtlasControls(),
+                                    countryPanel = {
+                                        CountryInfoCard(
+                                            country,
+                                            CountryVisitActions({}, {}, { markedYear = it }, marking = false, manualAllowed = true, onAllowManualAndMark = {}),
+                                            onClose = {}
+                                        )
+                                    }, onSelect = {})
+                            }
+                        }
+                    }
+                }
+                try {
+                    fun nodes() = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                    fun node(tag: String) = nodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                    scene.render(0L).close()
+                    val panel = node("overview-country-panel").boundsInRoot
+                    assertTrue(panel.left >= 0f && panel.right <= width.toFloat())
+                    val yearField = node("overview-mark-year")
+                    val disclosure = node("overview-country-definition-toggle")
+                    assertTrue(yearField.boundsInRoot.bottom <= disclosure.boundsInRoot.top + 1f,
+                        "Manual marking row must sit above the disclosure row at width $width")
+                    assertTrue(yearField.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+                    scene.render(16_000_000L).close()
+                    val stepYear = node("overview-mark-year-step-year").boundsInRoot
+                    val expandedPanel = node("overview-country-panel").boundsInRoot
+                    assertTrue(stepYear.left >= expandedPanel.left && stepYear.right <= expandedPanel.right,
+                        "Expanded year picker must fit within country panel at width $width")
+                    val yearChip = nodes().first {
+                        it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("overview-mark-year-year-") == true
+                    }
+                    val expectedYear = yearChip.config.getOrNull(SemanticsProperties.TestTag)!!.removePrefix("overview-mark-year-year-").toInt()
+                    assertTrue(yearChip.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+                    scene.render(32_000_000L).close()
+                    assertTrue(node("overview-mark-visited").config.getOrNull(SemanticsActions.OnClick)?.action?.invoke() == true)
+                    assertEquals(expectedYear, markedYear)
                 } finally {
                     scene.close()
                 }

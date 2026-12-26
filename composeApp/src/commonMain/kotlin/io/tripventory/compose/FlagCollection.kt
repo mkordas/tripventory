@@ -85,6 +85,7 @@ internal fun FlagCollection(
     val tierCounts = remember(sorted) { sorted.groupingBy { CountryRarity.of(it.first.annualVisitors) }.eachCount() }
 
     Column(modifier.fillMaxWidth().testTag("overview-flag-collection"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(strings.text(UiTextWorld.OVERVIEW_FLAGS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             CountryRarity.entries.forEach { tier ->
                 val count = tierCounts[tier] ?: 0

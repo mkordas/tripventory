@@ -283,10 +283,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         capture.waitFor()
         val listBox = checkNotNull(list.boundingBox())
         val action = checkNotNull(capture.boundingBox())
+        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
         val bar = checkNotNull(nav.boundingBox())
         assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
-        assertTrue(action.x >= listBox.x + listBox.width * 0.75 && action.y < listBox.y + 80,
+        assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
             "Quick Capture must be in the top right at ${action.x}, ${action.y}")
+        assertTrue(action.x + action.width <= settings.x + 1.0,
+            "Quick Capture must sit before Settings: ${action.x}..${action.x + action.width} vs ${settings.x}")
         assertTrue(action.width in 48.0..56.0 && action.height in 48.0..56.0,
             "Quick Capture target is ${action.width} × ${action.height}")
         val period = page.locator("#atlas-period")

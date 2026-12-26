@@ -465,6 +465,9 @@ internal fun AppRouteHost(
                                         Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
                                     }
                                 }
+                                if (route == AppRoute.Overview && !isFirstRunOverview) {
+                                    OverviewQuickCaptureAction(strings) { showQuickCapture = true }
+                                }
                                 if (!expandedLayout) {
                                     IconButton(
                                         onClick = { navigate(AppRoute.Settings()) },
@@ -472,9 +475,6 @@ internal fun AppRouteHost(
                                     ) {
                                         Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
                                     }
-                                }
-                                if (route == AppRoute.Overview && !isFirstRunOverview) {
-                                    OverviewQuickCaptureAction(strings) { showQuickCapture = true }
                                 }
                             }
                         }

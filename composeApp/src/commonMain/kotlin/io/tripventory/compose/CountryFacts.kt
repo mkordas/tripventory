@@ -47,7 +47,12 @@ internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: a
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FactBox(
             icon = StatIcons.Groups, label = strings.text(UiTextWorld.OVERVIEW_FACT_POPULATION),
-            value = population?.let { if (it == 0L) "0" else strings.compactVisitors((it * progress.value).toLong().coerceAtLeast(1)) } ?: "–",
+            value = population?.let {
+                if (it == 0L) "0" else {
+                    val displayed = (it * progress.value).toLong().coerceAtLeast(1)
+                    if (it < 100_000L) strings.integer(displayed) else strings.compactVisitors(displayed)
+                }
+            } ?: "–",
             share = benchmarks?.populationShare(population), population = true, fraction = logFraction(population, 10.0, 1.5e9), progress = progress.value, accent = accent,
             modifier = Modifier.weight(1f).testTag("$tagPrefix-population")
         )

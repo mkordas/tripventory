@@ -134,6 +134,9 @@ internal fun CountryInfoCard(
                 )
             }
             definition?.takeIf { it.actions.isNotEmpty() }?.let { CountryDefinitionSection(it) }
+            if (!country.visited && notVisitedInYear == null && actions.manualAllowed) {
+                MarkVisitedRow(actions)
+            }
             CardDetailsDisclosure(country.geoEntityId, "overview-country-definition-toggle", leading = {
                 FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(4.dp),
                     itemVerticalAlignment = Alignment.CenterVertically) {
@@ -154,7 +157,9 @@ internal fun CountryInfoCard(
                         StatusPill(strings)
                         if (visits >= 2) Text("×$visits", style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.testTag("overview-country-visits"))
-                    } else MarkVisitedRow(actions)
+                    } else if (!actions.manualAllowed) {
+                        MarkVisitedRow(actions)
+                    }
                 }
             }) {
                 definition?.takeIf { it.actions.isEmpty() }?.let { CountryDefinitionSection(it) }

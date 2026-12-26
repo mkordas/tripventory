@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -609,7 +610,7 @@ internal fun CountryMapPicker(
                 }
                 Box(Modifier.align(corner).padding(horizontal = 8.dp)
                     .padding(top = if (docked) canvasHeight else 8.dp)
-                    .width(360.dp).heightIn(max = panelHeight).bringIntoViewRequester(reveal).testTag("atlas-country")) {
+                    .widthIn(max = 360.dp).heightIn(max = panelHeight).bringIntoViewRequester(reveal).testTag("atlas-country")) {
                     countryPanel()
                 }
             }
