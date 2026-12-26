@@ -188,7 +188,7 @@ internal class AppSessionController(
      */
     private var startupRemotePending = false
 
-    suspend fun start(offline: Boolean = false) = coroutineScope {
+    suspend fun start(offline: Boolean = false, onStarted: () -> Unit = {}) = coroutineScope {
         close() // discard work launched under the previous session
         controllerClosed = false
         val session = recapSessionGeneration
@@ -212,12 +212,18 @@ internal class AppSessionController(
         _pendingMutations.value = emptyList()
         _syncMessage.value = null
         startupRemotePending = offline
+        onStarted()
         launch {
             if (!sessionActive(session)) return@launch
             refreshPendingMutations()
             if (!offline && sessionActive(session)) launchForSession(cancelOnClose = true) { performOfflineSync() }
         }
         if (!offline) launch { if (sessionActive(session)) loadMyFlights() }
+    }
+
+    /** Flags mid-session disconnection so the next online transition re-syncs flights and queued writes once. */
+    fun markDisconnected() {
+        if (!controllerClosed) startupRemotePending = true
     }
 
     suspend fun resumeWhenOnline(skipFlights: Boolean = false) = coroutineScope {

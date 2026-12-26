@@ -477,7 +477,13 @@ fun App(
     DisposableEffect(controller) { onDispose { controller.close() } }
     val disconnected by OfflineMode.disconnected.collectAsState()
     val unreachable by OfflineMode.unreachable.collectAsState()
-    LaunchedEffect(controller) { controller.start(offline = OfflineMode.disconnected.value) }
+    var controllerStarted by remember(controller) { mutableStateOf(false) }
+    LaunchedEffect(controller) {
+        controller.start(
+            offline = OfflineMode.disconnected.value,
+            onStarted = { controllerStarted = true },
+        )
+    }
     LaunchedEffect(controller, activeRoadTripApi, disconnected) {
         if (!disconnected) {
             tripSyncRevision.collect {
@@ -675,8 +681,11 @@ fun App(
         if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
-    LaunchedEffect(selectedDestination, controller, disconnected) {
-        if (!disconnected) {
+    LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
+        if (!controllerStarted) return@LaunchedEffect
+        if (disconnected) {
+            controller.markDisconnected()
+        } else {
             controller.resumeWhenOnline(skipFlights = AppLoad.FLIGHTS in loadsOnOpen(selectedDestination))
             controller.loadForDestination(selectedDestination)
         }

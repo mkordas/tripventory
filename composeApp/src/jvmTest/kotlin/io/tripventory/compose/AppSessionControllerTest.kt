@@ -698,4 +698,38 @@ class AppSessionControllerTest {
         advanceUntilIdle()
         assertEquals(listOf("myFlights"), s.api.calls)
     }
+
+    @Test
+    fun `online to offline to online refreshes flights and pending sync once`() = runTest {
+        val sent = mutableListOf<String>()
+        val s = setup(transport = MutationTransport {
+            sent += it.clientMutationId
+            MutationSendResult.Applied
+        })
+        var started = false
+        s.controller.start(offline = false, onStarted = { started = true })
+        assertTrue(started)
+        advanceUntilIdle()
+        assertEquals(listOf("myFlights"), s.api.calls)
+
+        // Staying online does not trigger a duplicate refresh.
+        s.controller.resumeWhenOnline()
+        advanceUntilIdle()
+        assertEquals(listOf("myFlights"), s.api.calls)
+
+        val queued = s.outbox.enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 1L)
+        s.controller.markDisconnected()
+        s.controller.resumeWhenOnline()
+        advanceUntilIdle()
+        // Reconnect refreshes flights once, and the applied mutation reloads flights, dashboard, and statistics.
+        val expectedAfterReconnect = listOf("myFlights", "myFlights", "myFlights", "dashboardSummary", "flightStatistics")
+        assertEquals(expectedAfterReconnect, s.api.calls)
+        assertEquals(listOf(queued.clientMutationId), sent)
+
+        // Subsequent online checks are no-ops until disconnected again.
+        s.controller.resumeWhenOnline()
+        advanceUntilIdle()
+        assertEquals(expectedAfterReconnect, s.api.calls)
+        assertEquals(listOf(queued.clientMutationId), sent)
+    }
 }

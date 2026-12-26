@@ -155,22 +155,24 @@ internal fun ExploreMapScreen(
         }
     }
 
-    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
             if (exploreStore.snapshot.value.serverRevision == null) exploreStore.loadCached(expectedCatalogueEdition = edition)
             storeInitialized = true
-            exploreStore.refresh(expectedCatalogueEdition = edition)
+            if (!disconnected) exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
-    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision) {
-        if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
+    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision, disconnected) {
+        if (active && !disconnected && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active) {
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected) {
         if (!active) return@LaunchedEffect
         val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
         viewModel.updateCountryProgress(cachedCountries)
+        if (disconnected) return@LaunchedEffect
         cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
             viewModel.updateCountryProgress(progress)
