@@ -57,6 +57,7 @@ class KtorOfflineMutationTransport(
                 put("clientMutationId", mutation.clientMutationId)
                 put("mutationType", mutation.mutationType)
                 payload.forEach { (key, value) ->
+                    if (mutation.mutationType == "COUNTRY_MEMORY" && key == "deviceRows") return@forEach
                     // Undo's local projection snapshot is not part of the server command.
                     put(key, if (key == "wantMutation") {
                         kotlinx.serialization.json.JsonObject(value.jsonObject - setOf("undoPrevious", "undoContext"))

@@ -100,25 +100,35 @@ class OfflineReadCache(
 
     private val denialPersistence = Mutex()
 
-    suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList()): Boolean {
-        if (!currentPrivateRead(scope, attempt)) return false
+    suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList(),
+        relatedDenial: Pair<String, Long>? = null): Boolean {
+        require(!allowed || relatedDenial == null)
+        if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
         // Revoke in memory before the first suspension. The outbox is never evicted.
         if (!allowed) {
-            _privateReadDenials.value = _privateReadDenials.value + scope
-            _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt)) }
+            // The route pair and rejected endpoint are made private in one in-memory transition
+            // and in the same durable marker, not separate writes that can lose one refusal.
+            _privateReadDenials.value = _privateReadDenials.value + scope + listOfNotNull(relatedDenial?.first)
+            _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt) + listOfNotNull(relatedDenial)) }
             // Direct denied cache domains are removed immediately, but denial of one entity
             // must not erase unrelated account-wide flight/visit history on a working store.
             if (scope in evictOnFailure) remove(scope)
-            if (scope == "overview-stats") evictOnFailure.forEach(::remove)
+            if (scope == "overview-stats" || relatedDenial != null) evictOnFailure.forEach(::remove)
         }
         return try {
             denialPersistence.withLock {
-                if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                if (cacheEpoch != epoch) return@withLock false
+                val current = currentPrivateRead(scope, attempt)
+                // A paired denial was installed while this attempt was authoritative, before
+                // it could suspend on the mutex. A later begin does not undo that refusal.
+                // Persist the currently active markers, without re-adding a superseded scope
+                // that a newer authorized read may already have cleared.
+                if (!current && (allowed || relatedDenial == null)) return@withLock false
                 val old = _privateReadDenials.value
-                val next = if (allowed) old - scope else old + scope
+                val next = if (allowed) old - scope else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
                 if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
-                if (!allowed && persistedDenials == next) return@withLock true
+                if (!allowed && persistedDenials == next) return@withLock current
                 suspend fun restoreDenialMarker() {
                     // Compensation is serialized with grants/denials. A stale or cancelled grant must
                     // not leave its optimistic disk marker cleared while the in-memory scope stays denied.
@@ -158,6 +168,10 @@ class OfflineReadCache(
                 }
                 if (!currentPrivateRead(scope, attempt)) {
                     if (allowed) restoreDenialMarker()
+                    else if (relatedDenial != null) {
+                        if (persisted) persistedDenials = next
+                        else if (privateReadDenied(scope) || privateReadDenied(relatedDenial.first)) evictOnFailure.forEach(::remove)
+                    }
                     return@withLock false
                 }
                 if (persisted) persistedDenials = next
@@ -169,7 +183,7 @@ class OfflineReadCache(
                 !allowed || persisted
             }
         } catch (cancelled: CancellationException) {
-            if (!allowed && cacheEpoch == epoch && privateReadDenied(scope)) {
+            if (!allowed && cacheEpoch == epoch && (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true)) {
                 // A route may be disposed while waiting for the marker lock. Preserve the refusal
                 // on disk when possible; otherwise conservatively evict the private read payloads.
                 val repaired = withContext(NonCancellable) {
@@ -187,7 +201,9 @@ class OfflineReadCache(
                         } == true
                     } catch (_: Throwable) { false }
                 }
-                if (!repaired && cacheEpoch == epoch && privateReadDenied(scope)) evictOnFailure.forEach(::remove)
+                if (!repaired && cacheEpoch == epoch && (privateReadDenied(scope) || relatedDenial?.let { privateReadDenied(it.first) } == true)) {
+                    evictOnFailure.forEach(::remove)
+                }
             }
             throw cancelled
         }
@@ -282,6 +298,7 @@ class OfflineReadCache(
      * so the caller can tell the user the offline copy is not up to date; the previous copy stays readable.
      */
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+        if (key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) return LocalWriteResult.Failed("denied")
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
             onSuccess = { encoded ->
@@ -308,6 +325,7 @@ class OfflineReadCache(
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
+        if (key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) return null
         val raw = store(key).read() ?: return migrateLegacy(key, serializer)
         return decode(serializer, raw)
     }
@@ -362,6 +380,12 @@ class OfflineReadCache(
         const val KEY_FLIGHTS = "flights"
         const val KEY_DATE_ONLY_FLIGHTS = "flights_date_only"
         const val KEY_COUNTRIES_PROGRESS = "countries_progress"
+        const val KEY_COUNTRY_DRAFT = "country_memory_draft"
+        const val KEY_COUNTRY_DIRECTORY = "country_directory"
+        const val KEY_COUNTRY_HISTORY_PROPOSALS = "country_history_proposals"
+        const val KEY_COUNTRY_HISTORY_LOCAL_DRAFTS = "country_history_local_drafts"
+        const val KEY_COUNTRY_HISTORY_SERVER_PROPOSALS = "country_history_server_proposals"
+        private val GUARDED_COUNTRY_PAYLOADS = setOf(KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS)
         const val KEY_TOP_SIGHTS = "top_sights"
         const val KEY_UNESCO_SIGHTS = "unesco_sights"
         const val KEY_VISITS = "visits"
@@ -391,7 +415,9 @@ class OfflineReadCache(
 
         val ALL_KEYS = listOf(
             KEY_PRIVATE_READ_DENIALS, KEY_OVERVIEW_PERIOD_KEYS, KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_CONNECTION_ACCEPTANCES, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
+            KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_DRAFT, KEY_COUNTRY_DIRECTORY, KEY_COUNTRY_HISTORY_PROPOSALS,
+            KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS,
+            KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
             KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,

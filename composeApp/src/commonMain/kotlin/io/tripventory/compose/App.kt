@@ -104,6 +104,10 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -496,6 +500,13 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    // Pending edits retry once connectivity returns, without cancelling a send because its own
+    // acknowledgement changed the queue. Historical road-trip drafts have their existing dedicated driver.
+    LaunchedEffect(controller) {
+        retryPendingOfflineWork(controller.pendingMutations, OfflineMode.disconnected) {
+            cancellableRunCatching { controller.performOfflineSync() }
+        }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState
@@ -753,5 +764,29 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
+}
+
+/** Connectivity and queue changes interrupt idle waiting, never the active shared sync send. */
+internal suspend fun retryPendingOfflineWork(
+    pending: StateFlow<List<io.tripventory.shared.offline.PendingMutation>>,
+    disconnected: StateFlow<Boolean>,
+    sync: suspend () -> Unit,
+) {
+    fun hasPendingWork(rows: List<io.tripventory.shared.offline.PendingMutation>): Boolean = rows.any {
+        it.state == io.tripventory.shared.offline.MutationState.PENDING &&
+            it.mutationType != io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE
+    }
+    var delayMillis = 15_000L
+    val readiness = combine(pending, disconnected) { queue, offline -> queue to offline }
+    while (true) {
+        val queue = readiness.first { (rows, offline) -> !offline && hasPendingWork(rows) }.first
+        if (withTimeoutOrNull(delayMillis) { readiness.first { (rows, offline) -> offline || rows != queue } } != null) {
+            delayMillis = 15_000L
+            continue
+        }
+        if (disconnected.value || pending.value != queue) continue
+        sync()
+        delayMillis = if (pending.value != queue) 15_000L else (delayMillis * 2).coerceAtMost(120_000L)
     }
 }
