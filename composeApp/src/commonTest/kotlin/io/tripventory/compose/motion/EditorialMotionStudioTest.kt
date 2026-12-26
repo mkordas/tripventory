@@ -272,6 +272,95 @@ class EditorialMotionStudioTest {
     }
 
     @Test
+    fun `ordered approved scenes survive reopening and undo stages a separate unapproved revision`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        editor.selectPreset(EditorialFixturePreset.HIGH_ALTITUDE_AIRPORTS)
+        assertTrue(editor.loadFacts())
+        val original = editor.beats
+        assertEquals(2, original.size)
+        val first = original.first()
+        editor.editBeats(listOf(first, first))
+        editor.editBeats(listOf(first.copy(factId = "unknown")))
+        editor.editBeats(listOf(first.copy(seconds = 3)))
+        editor.editBeats(emptyList())
+        assertEquals(original, editor.beats)
+        assertTrue(editor.saveProjectOrRevision())
+        val id = assertNotNull(editor.activeRevision).projectId
+        editor.confirmRights(true)
+        assertTrue(editor.approveCurrentRevision())
+        val changed = listOf(original.last().copy(seconds = 8), first)
+        editor.editBeats(changed)
+        assertFalse(editor.rightsConfirmed)
+        assertFalse(editor.approveCurrentRevision())
+        val preview = editor.scriptJson
+        assertTrue(editor.validateScript())
+        assertTrue(editor.saveProjectOrRevision())
+        assertTrue(editor.openProject(id))
+        assertEquals(preview, editor.scriptJson)
+        assertEquals(changed, editor.beats)
+        assertFalse(editor.customScriptMode)
+        assertTrue(editor.undoRevision())
+        assertEquals(2, editor.activeRevision?.revision)
+        assertEquals(original, editor.beats)
+        assertFalse(editor.canApproveCurrentRevision)
+        assertTrue(editor.saveProjectOrRevision())
+        assertEquals(3, editor.activeRevision?.revision)
+        assertEquals(false, editor.activeRevision?.approved)
+        assertNull(editor.activeRevision?.manifestHash)
+        editor.editBeats(listOf(first))
+        editor.editBeats(listOf(original.last()))
+        assertEquals(listOf(original.last()), editor.beats)
+        assertEquals(2, editor.resolvedSnapshot?.facts?.size)
+        assertTrue(editor.validateScript())
+    }
+
+    @Test
+    fun `invalid copy blocks preview and saving while localization preserves authored text`() = runTest {
+        val editor = EditorialMotionStudioController(FakeEditorialTravelApi(true), "en", en)
+        editor.selectPreset(EditorialFixturePreset.BENELUX)
+        assertTrue(editor.loadFacts())
+        for (invalid in listOf("", "a".repeat(121), "<tag>", "a  b", "a\u202Eb")) {
+            editor.updateHeadline(invalid)
+            assertFalse(editor.canSave)
+            assertEquals("", editor.scriptJson)
+            assertFalse(editor.saveProjectOrRevision())
+        }
+        editor.updateHeadline("A custom title")
+        assertFalse(editor.localize("xx"))
+        assertTrue(editor.localize("pl"))
+        assertEquals("pl", editor.resolvedSnapshot?.locale)
+        assertEquals("A custom title", editor.headline)
+        assertEquals(UiStrings(UiLanguages.fromTag("pl")).text(UiTextMotion.EDITORIAL_PRESET_BENELUX_CLOSING), editor.closing)
+        editor.updateSubtitle("")
+        assertTrue(editor.canSave)
+        editor.updateClosing("")
+        assertFalse(editor.canSave)
+    }
+
+    @Test
+    fun `two editors cannot overwrite a newer revision or approve a conflicting draft`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        val other = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        val id = assertNotNull(editor.activeRevision).projectId
+        assertTrue(other.openProject(id))
+        editor.updateHeadline("New version")
+        assertTrue(editor.saveProjectOrRevision())
+        other.updateHeadline("Keep this draft")
+        assertFalse(other.saveProjectOrRevision())
+        assertTrue(other.conflict)
+        assertFalse(other.canSave)
+        assertFalse(other.canApproveCurrentRevision)
+        assertEquals("Keep this draft", other.headline)
+        assertTrue(other.openProject(id))
+        assertFalse(other.conflict)
+        assertEquals("New version", other.headline)
+    }
+
+    @Test
     fun `personal history subjects are blocked and arbitrary public subjects are accepted`() {
         assertEquals(EditorialSubjectValidation.PERSONAL_FORBIDDEN, EditorialMotionSubjectPolicy.validate("user:123"))
         assertEquals(EditorialSubjectValidation.PERSONAL_FORBIDDEN, EditorialMotionSubjectPolicy.validate("flight:KRK-FRA"))
@@ -296,6 +385,19 @@ class EditorialMotionStudioTest {
             UiTextMotion.EDITORIAL_LOAD_FACTS,
             UiTextMotion.EDITORIAL_APPROVE,
             UiTextMotion.EDITORIAL_DENIED,
+            UiTextMotion.EDITORIAL_SCENES,
+            UiTextMotion.EDITORIAL_EARLIER,
+            UiTextMotion.EDITORIAL_LATER,
+            UiTextMotion.EDITORIAL_REMOVE,
+            UiTextMotion.EDITORIAL_REPLACE,
+            UiTextMotion.EDITORIAL_ADD,
+            UiTextMotion.EDITORIAL_LANGUAGE,
+            UiTextMotion.EDITORIAL_UNDO,
+            UiTextMotion.EDITORIAL_DRAFT,
+            UiTextMotion.EDITORIAL_CONFLICT,
+            UiTextMotion.EDITORIAL_PLAIN,
+            UiTextMotion.EDITORIAL_FIX,
+
         )
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
@@ -555,6 +657,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     ): MotionEditorialProjectRevisionDto {
         requireOwner()
         val list = stored[projectId] ?: throw ApiCallException(404, "Not found")
+        if (request.expectedRevision != list.last().currentRevision) throw ApiCallException(409, "Conflict")
         val nextRev = list.last().currentRevision + 1
         val snapshot = fakeEditorialSnapshot(request.factSubjects, "en")
         val rev = list.last().copy(

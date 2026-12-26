@@ -23,6 +23,24 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `phone keeps personal playback without owner authoring controls`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/achievements")
+        page.locator("#wrapped-open").clickComposeInMainList()
+        page.locator("#wrapped-studio").waitFor()
+        val video = page.locator("#wrapped-tab-video")
+        video.scrollComposeInMainList(verticalInset = 160.0)
+        page.waitForCondition {
+            val tab = video.boundingBox()
+            val navigation = page.locator("#navigation-achievements").boundingBox()
+            tab != null && navigation != null && tab.y >= 0 && tab.y + tab.height < navigation.y
+        }
+        assertThat(page.locator("#wrapped-tab-editorial, #editorial-studio")).hasCount(0)
+        captureEvidence("editorial-motion-studio-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `ordinary user sees no editorial Studio controls against the real backend`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#achievements-page #achievements-tp").waitFor()
@@ -222,6 +240,16 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             page.locator("#motion-pause").waitFor()
             page.locator("#motion-pause").clickComposeInMainList()
             captureEvidence("editorial-motion-studio-wide", stable = true)
+
+            clickAuthoring("editorial-later")
+            assertThat(page.locator("#editorial-scene-0")).containsText("El Alto")
+            clickAuthoring("editorial-duration-6")
+            assertThat(page.locator("#editorial-scene-1")).containsText("6 s")
+            revealAuthoring("editorial-scene-0")
+            captureEvidence("editorial-motion-storyboard-wide", stable = true)
+            clickAuthoring("editorial-duration-4")
+            clickAuthoring("editorial-earlier")
+            assertThat(page.locator("#editorial-scene-0")).containsText("Daocheng Yading")
 
             // Real modal pointer actions: cancel custom conversion preserves the entered draft,
             // then confirm explicitly replaces it with the template and restores preview.
