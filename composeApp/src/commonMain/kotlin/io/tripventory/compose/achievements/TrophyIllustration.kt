@@ -3,6 +3,9 @@ package io.tripventory.compose.achievements
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -77,9 +80,15 @@ import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
 import io.tripventory.compose.resources.trophy_cabin_under_5
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.decodeToImageVector
 import org.jetbrains.compose.resources.painterResource
 
+internal val LocalOfflineTrophies = staticCompositionLocalOf<Map<DrawableResource, String>> { emptyMap() }
+
 /** Family artwork is decorative and independent of the places actually collected. */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun TrophyIllustration(
     familyId: String,
@@ -158,10 +167,17 @@ internal fun TrophyIllustration(
         "cabin_under_5" -> Res.drawable.trophy_cabin_under_5
         else -> Res.drawable.trophy_extended_atlas
     }
+    val xml = LocalOfflineTrophies.current[art]
+    val painter = if (xml == null) {
+        painterResource(art)
+    } else {
+        val density = LocalDensity.current
+        rememberVectorPainter(remember(art, density) { xml.encodeToByteArray().decodeToImageVector(density) })
+    }
     // Keep family colours legible before unlock. Earned art uses the original palette.
     val muted = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.62f) }) }
     Image(
-        painter = painterResource(art),
+        painter = painter,
         contentDescription = null,
         colorFilter = if (earned) null else muted,
         alpha = if (earned) 1f else 0.88f,

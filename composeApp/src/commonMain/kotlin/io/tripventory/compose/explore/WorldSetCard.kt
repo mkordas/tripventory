@@ -70,19 +70,29 @@ import io.tripventory.compose.CountryFlag
 import io.tripventory.shared.api.CountryItemDto
 import kotlin.math.roundToInt
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextEvidence
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.accent
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.icons.CollectibleEmblems
+import io.tripventory.shared.api.EvidenceTargetDto
+import io.tripventory.shared.api.MemberEvidenceItemDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.experience.ExperienceFitEvaluator
 import io.tripventory.shared.experience.TravelerInterestPreset
 import io.tripventory.shared.experience.evaluateCombined
 import io.tripventory.shared.explore.UnescoKind
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 
 /** One member preview row inside an expanded [WorldSetCard]. */
 internal data class WorldSetMemberPreview(
@@ -136,11 +146,20 @@ internal fun WorldSetCard(
     personalInterests: Set<TravelerInterestPreset> = emptySet(),
     preferredCurrency: String? = null,
     onTogglePersonalInterest: ((TravelerInterestPreset) -> Unit)? = null,
+    api: TravelDataApi? = null,
+    collectionId: String? = null,
+    evidenceReloadKey: Int = 0,
+    evidenceReturnMemory: EvidenceReturnMemory? = null,
+    onOpenEvidenceTarget: ((EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
+    returnRoute: AppRoute? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
     var expanded by remember(summary.id) { mutableStateOf(false) }
     var pageIndex by remember(summary.id) { mutableStateOf(0) }
+    val restoredSheet = remember(summary.id) { BringIntoViewRequester() }
+    var restoreMember by remember(summary.id) { mutableStateOf<String?>(null) }
     val pageStart = remember(summary.id) { BringIntoViewRequester() }
     var scrollToPage by remember(summary.id) { mutableStateOf(false) }
     var selectedKind by remember(summary.id) { mutableStateOf<UnescoKind?>(null) }
@@ -154,10 +173,52 @@ internal fun WorldSetCard(
         filteredMembers.subList(offset, (offset + WORLD_SET_PAGE_SIZE).coerceAtMost(filteredMembers.size))
     }
     var relatedExpandedId by remember(summary.id, currentPage, selectedKind, expanded) { mutableStateOf<String?>(null) }
+    var evidenceOpenId by remember(summary.id) { mutableStateOf<String?>(null) }
+    var evidenceByEntity by remember(summary.id, api, evidenceReloadKey) { mutableStateOf<Map<String, MemberEvidenceItemDto>>(emptyMap()) }
+    var evidenceLoading by remember(summary.id, api) { mutableStateOf(false) }
+    var evidenceFailed by remember(summary.id, api) { mutableStateOf(false) }
+    var evidenceRetry by remember(summary.id) { mutableStateOf(0) }
+    var otherSourcesExpandedFor by remember(summary.id, evidenceReloadKey) { mutableStateOf<Set<String>>(emptySet()) }
+    var loadingOthersFor by remember(summary.id) { mutableStateOf<String?>(null) }
+    var receiptOpen by remember(summary.id) { mutableStateOf(false) }
     var fitDialogMember by remember(summary.id) { mutableStateOf<WorldSetMemberPreview?>(null) }
     var fitDialogGlobal by remember(summary.id) { mutableStateOf(false) }
     val toggleRelated: (String) -> Unit = { id ->
         relatedExpandedId = if (relatedExpandedId == id) null else id
+    }
+    val visibleVisitedIds = remember(pageMembers) {
+        pageMembers.filter { it.visited }.mapNotNull { it.entityId }.distinct()
+    }
+    LaunchedEffect(summary.id, evidenceReturnMemory, filteredMembers) {
+        val context = evidenceReturnMemory?.peekRestore() ?: return@LaunchedEffect
+        if (context.setId != summary.id) return@LaunchedEffect
+        if (evidenceReturnMemory.consumeReceiptForSet(summary.id)) {
+            receiptOpen = true
+            return@LaunchedEffect
+        }
+        val memberIdx = filteredMembers.indexOfFirst { it.entityId == context.memberEntityId }
+        if (memberIdx < 0) return@LaunchedEffect
+        val restored = evidenceReturnMemory.consumeRestoreForSet(summary.id) ?: return@LaunchedEffect
+        expanded = true
+        evidenceOpenId = restored
+        restoreMember = restored
+        pageIndex = memberIdx / WORLD_SET_PAGE_SIZE
+    }
+    LaunchedEffect(api, summary.id, expanded, visibleVisitedIds, evidenceReloadKey, evidenceRetry) {
+        if (!expanded || api == null || visibleVisitedIds.isEmpty()) return@LaunchedEffect
+        evidenceLoading = true
+        evidenceFailed = false
+        try {
+            val response = api.memberEvidence(visibleVisitedIds)
+            currentCoroutineContext().ensureActive()
+            evidenceByEntity = evidenceByEntity + response.items.associateBy { it.geoEntityId }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+            evidenceFailed = true
+        }
+        evidenceLoading = false
     }
     LaunchedEffect(currentPage, expanded, scrollToPage) {
         if (expanded && scrollToPage && pageMembers.isNotEmpty()) {
@@ -306,9 +367,10 @@ internal fun WorldSetCard(
             if (onBrowseSystemSet != null) {
                 ExploreSetMapActions(summary.id, onBrowseSystemSet)
             }
+            val canShowReceipt = api != null && collectionId != null && summary.total > 0 && summary.collected == summary.total
             val hasActions = (classified && ((expanded && selectedKind != null) || onBrowseUnesco != null)) ||
                 (onAction != null && summary.actionLabel != null) ||
-                onTogglePersonalInterest != null
+                onTogglePersonalInterest != null || canShowReceipt
             val showTopPager = expanded && filteredMembers.size > WORLD_SET_PAGE_SIZE
             val topPager: @Composable (Modifier) -> Unit = { pagerModifier ->
                 CollectionPageControls(
@@ -353,8 +415,28 @@ internal fun WorldSetCard(
                         activeCount = personalInterests.size,
                         tag = "world-set-personal-fit-${summary.id}",
                     ) { fitDialogGlobal = true }
+                    if (canShowReceipt) TextButton(
+                        onClick = { focus.clearFocus(force = true); receiptOpen = !receiptOpen },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("world-set-receipt-${summary.id}"),
+                    ) { Text(strings.text(UiTextEvidence.RECEIPT_OPEN), style = MaterialTheme.typography.labelMedium) }
                     if (showTopPager) topPager(Modifier)
                 }
+            }
+            if (receiptOpen && canShowReceipt && api != null && collectionId != null) {
+                SetCompletionReceiptSheet(
+                    api = api,
+                    collectionId = collectionId,
+                    setTitle = summary.title,
+                    reloadKey = evidenceReloadKey,
+                    onOpenTarget = { target ->
+                        onOpenEvidenceTarget?.invoke(
+                            target,
+                            EvidenceReturnContext(returnRoute ?: AppRoute.Explore("collections"), setId = summary.id),
+                        )
+                    },
+                    onClose = { receiptOpen = false },
+                )
             }
 
             if (expanded && summary.members.isNotEmpty()) {
@@ -380,6 +462,14 @@ internal fun WorldSetCard(
                                                 { fitDialogMember = member }
                                             } else null,
                                             compactRelatedLayout = compactRelatedLayout,
+                                            evidenceOpen = member.entityId != null && member.entityId == evidenceOpenId,
+                                            onToggleEvidence = if (api != null && member.visited && member.entityId != null) {
+                                                {
+                                                    focus.clearFocus(force = true)
+                                                    val id = member.entityId
+                                                    evidenceOpenId = if (evidenceOpenId == id) null else id
+                                                }
+                                            } else null,
                                         )
                                     }
                                 }
@@ -392,6 +482,56 @@ internal fun WorldSetCard(
                                     "world-${summary.id}-${member.entityId}",
                                     onClose = { toggleRelated(requireNotNull(member.entityId)) },
                                     kind = member.relatedUnescoKind
+                                )
+                            }
+                            group.firstOrNull { it.entityId != null && it.entityId == evidenceOpenId }?.let { member ->
+                                val memberId = requireNotNull(member.entityId)
+                                LaunchedEffect(memberId, restoreMember, evidenceByEntity[memberId], evidenceFailed) {
+                                    if (restoreMember == memberId && (memberId in evidenceByEntity || evidenceFailed)) {
+                                        restoredSheet.bringIntoView()
+                                        restoreMember = null
+                                    }
+                                }
+                                MemberEvidenceSheet(
+                                    modifier = Modifier.bringIntoViewRequester(restoredSheet),
+                                    memberName = member.label,
+                                    entityId = memberId,
+                                    evidence = evidenceByEntity[memberId],
+                                    loading = evidenceLoading && evidenceByEntity[memberId] == null,
+                                    failed = evidenceFailed && evidenceByEntity[memberId] == null,
+                                    otherSourcesExpanded = memberId in otherSourcesExpandedFor,
+                                    loadingOthers = loadingOthersFor == memberId,
+                                    onLoadOtherSources = {
+                                        otherSourcesExpandedFor = otherSourcesExpandedFor + memberId
+                                        if (api != null && evidenceByEntity[memberId]?.otherSources.isNullOrEmpty()) {
+                                            scope.launch {
+                                                loadingOthersFor = memberId
+                                                try {
+                                                    val detailed = api.memberEvidence(listOf(memberId), includeOtherSources = true)
+                                                    detailed.items.firstOrNull { it.geoEntityId == memberId }?.let { updated ->
+                                                        evidenceByEntity = evidenceByEntity + (memberId to updated)
+                                                    }
+                                                } catch (cancelled: CancellationException) {
+                                                    throw cancelled
+                                                } catch (_: Exception) {
+                                                    // Keep existing primary evidence visible if loading alternates fails.
+                                                }
+                                                if (loadingOthersFor == memberId) loadingOthersFor = null
+                                            }
+                                        }
+                                    },
+                                    onRetry = { evidenceRetry++ },
+                                    onOpenTarget = { target ->
+                                        onOpenEvidenceTarget?.invoke(
+                                            target,
+                                            EvidenceReturnContext(
+                                                returnRoute = returnRoute ?: AppRoute.Explore("collections"),
+                                                setId = summary.id,
+                                                memberEntityId = memberId,
+                                            ),
+                                        )
+                                    },
+                                    onClose = { evidenceOpenId = null },
                                 )
                             }
                         }
@@ -443,6 +583,8 @@ private fun WorldSetMemberRow(
     personalInterests: Set<TravelerInterestPreset> = emptySet(),
     onOpenPersonalFit: (() -> Unit)? = null,
     compactRelatedLayout: Boolean,
+    evidenceOpen: Boolean = false,
+    onToggleEvidence: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -512,7 +654,38 @@ private fun WorldSetMemberRow(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Medium)
                             }
-                            if (member.visited) CollectionVisitMark()
+                            if (member.visited) {
+                                if (onToggleEvidence != null && memberId != null) {
+                                    Surface(
+                                        shape = RoundedCornerShape(24.dp),
+                                        color = if (evidenceOpen) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                                        border = if (evidenceOpen) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)) else null,
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                            .clip(RoundedCornerShape(24.dp))
+                                            .clickable(role = Role.Button, onClick = onToggleEvidence)
+                                            .testTag("world-set-member-evidence-${summary.id}-$memberId"),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Icon(Icons.Filled.Check, contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                                            Text(
+                                                strings.text(UiTextEvidence.WHY_IT_COUNTS),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    CollectionVisitMark()
+                                }
+                            }
                         }
                     } else if (relatedKind == null && memberId != null && onOpenMember != null) {
                         Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null,

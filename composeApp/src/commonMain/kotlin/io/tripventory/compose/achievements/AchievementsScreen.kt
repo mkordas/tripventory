@@ -93,12 +93,13 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     onWrappedOpenedByUser: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController)
+            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore)
     }
 }
 
@@ -117,6 +118,7 @@ private fun AccountAchievementsScreen(
     onWrappedOpenedByUser: () -> Unit,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController?,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore?,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -182,6 +184,7 @@ private fun AccountAchievementsScreen(
             placeCatalogue = placeCatalogue,
             accountNamespace = accountNamespace,
             hostExportController = exportController,
+            exploreStore = exploreStore,
         )
         return
     }

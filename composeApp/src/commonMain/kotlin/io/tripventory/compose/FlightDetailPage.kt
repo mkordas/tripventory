@@ -194,6 +194,9 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && routeMap.routes.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                if (!briefingBlockedByPendingCorrection) {
+                    FlightProviderTimes(flight, api, strings, canReadBriefing)
+                }
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
                         flight, api, strings, onFlightLiveUpdated, travelApi = travelApi,
@@ -217,6 +220,9 @@ internal fun FlightDetailPage(
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
+                        io.tripventory.compose.flight.preview.BestWindowCard(
+                            flight, airports, briefingReadCache, strings, onOpenPlace,
+                        )
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }

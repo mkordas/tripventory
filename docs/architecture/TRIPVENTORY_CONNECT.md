@@ -101,7 +101,7 @@ Capabilities below were verified against official provider documentation as of D
 | **Cross-tenant data access** | Every repository query and domain service call scopes strictly to the authenticated `userId` resolved from the verified `tvc_at_*` token — never from tool arguments. |
 | **Prompt injection / coerced mutations** | Destructive/sensitive writes require a server-issued, short-lived, user-bound, payload-SHA256-bound `confirmationToken` (`tvc_cfm_*`). A model-supplied `approved: true` is never accepted. All string arguments are bounded in length. |
 | **Duplicate records on retry** | Writes accept `idempotencyKey` persisted in `connect_idempotency_key`; duplicate flight/visit detection reuses existing domain checks. |
-| **Brute force / abuse** | `AbuseLimitFilter` rate-limits `/oauth2/register`, `/oauth2/token`, and `/mcp` via `TokenBucketIpLimiter`. |
+| **Brute force / abuse** | `AbuseLimitFilter` rate-limits `/oauth2/register`, `/oauth2/token`, and `/mcp` via the durable PostgreSQL-backed `IpRateLimiter` (`JdbcIpRateLimiter`). |
 | **Privacy & GDPR erasure** | All `connect_*` user tables carry `ON DELETE CASCADE` to `app_user(id)`. Disconnecting revokes all tokens immediately. `connect_audit_log` stores metadata only (event type, tool name, outcome, correlation ID) — never raw prompts or PII payloads. |
 
 ---

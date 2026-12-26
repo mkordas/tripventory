@@ -9,6 +9,7 @@
     ["country-profile-settings-phone", "mobile"],
     ["country-profile-currency-phone", "mobile"],
     ["country-profile-emergency-phone", "mobile"],
+    ["country-profile-pcn-emergency-phone", "mobile"],
     ["country-profile-settings-saved-phone", "mobile"],
     ["country-profile-bgd-detail-phone", "mobile"],
     ["country-profile-offline-currency-phone", "mobile"]

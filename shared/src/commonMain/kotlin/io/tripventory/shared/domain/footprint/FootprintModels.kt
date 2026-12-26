@@ -1,5 +1,6 @@
 package io.tripventory.shared.domain.footprint
 
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 
 /** Canonical `GeoEntity` types (five, fixed). */
@@ -73,6 +74,8 @@ data class DirectVisitFact(
     val additionalTerritorialUnitIds: List<String> = emptyList(),
     /** A normalized year-only date or a range crossing quarters cannot prove a calendar quarter. */
     val quarterKnown: Boolean = occurredOn != null,
+    /** Complete normalized source interval, absent for ambiguous or unavailable bounds. */
+    val recordedSpan: WrappedSpan? = null,
 ) {
     val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
 }
@@ -106,10 +109,37 @@ data class AirportFootprint(
 
 enum class BecauseKind { STAY_LANDING, TRIP_STOP, DIRECT_VISIT, PROPAGATED, ATTRACTION_ACHIEVEMENT }
 
+/** Originating fact type behind a [Because] edge, preserved even when the final edge is [BecauseKind.PROPAGATED]. */
+enum class EvidenceSourceKind { DIRECT_VISIT, TRIP_STOP, FLIGHT, ATTRACTION_ACHIEVEMENT }
+
+fun BecauseKind.defaultSourceKind(): EvidenceSourceKind = when (this) {
+    BecauseKind.STAY_LANDING -> EvidenceSourceKind.FLIGHT
+    BecauseKind.TRIP_STOP -> EvidenceSourceKind.TRIP_STOP
+    BecauseKind.DIRECT_VISIT -> EvidenceSourceKind.DIRECT_VISIT
+    BecauseKind.ATTRACTION_ACHIEVEMENT -> EvidenceSourceKind.ATTRACTION_ACHIEVEMENT
+    BecauseKind.PROPAGATED -> EvidenceSourceKind.DIRECT_VISIT
+}
+
+/** Role of an endpoint fact for an airport; airport evidence keys are `(sourceId, role)`. */
+enum class AirportEvidenceRole { ARRIVAL_STAY, GROUND_VISIT, ARRIVAL_TRANSIT, DEPARTURE }
+
+data class AirportEndpointEvidence(
+    val sourceKind: EvidenceSourceKind,
+    val sourceId: String,
+    val role: AirportEvidenceRole,
+    val occurredOn: LocalDate? = null,
+)
+
 /** Tier-B provenance: which fact caused a derived visit and the entity path it travelled. */
 /** [occurredOn] is the fact's local date; null when the fact is undated (never fabricated). */
-data class Because(val kind: BecauseKind, val sourceId: String, val path: List<String>, val occurredOn: LocalDate? = null,
-                   val quarterKnown: Boolean = occurredOn != null)
+data class Because(
+    val kind: BecauseKind,
+    val sourceId: String,
+    val path: List<String>,
+    val occurredOn: LocalDate? = null,
+    val quarterKnown: Boolean = occurredOn != null,
+    val sourceKind: EvidenceSourceKind = kind.defaultSourceKind(),
+)
 
 data class UnresolvedFact(val factId: String, val entityId: String, val reason: String)
 
@@ -125,4 +155,6 @@ data class FootprintResult(
     val places: Map<String, List<Because>> = emptyMap(),
     val transportArrivals: List<TransportArrivalFact> = emptyList(),
     val confirmedExperiences: List<AchievementVisitFact> = emptyList(),
+    /** Per-airport endpoint provenance keyed by airport entity ID; keys within an airport are `(sourceId, role)`. */
+    val airportEvidence: Map<String, List<AirportEndpointEvidence>> = emptyMap(),
 )

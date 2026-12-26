@@ -108,6 +108,20 @@ class AeroDataBoxConfiguration {
     ): FlightSearchProvider = AeroDataBoxFlightSearchProvider(client, airports, metrics, properties.routeWindowHours)
 
     @Bean
+    @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["journey-only"], havingValue = "false", matchIfMissing = true)
+    fun aeroDataBoxDetailTimes(client: AeroDataBoxClient, airports: io.tripventory.geography.application.AirportCatalog):
+        io.tripventory.aviation.application.FlightDetailTimesProvider =
+        AeroDataBoxDetailTimes(client) { (origin, destination) ->
+            val endpoints = airports.findForRarity(setOf(origin, destination)).associateBy { it.geoEntityId }
+            fun zone(id: java.util.UUID) = endpoints[id]?.timeZoneId?.let {
+                try { java.time.ZoneId.of(it) } catch (_: java.time.DateTimeException) { null }
+            }
+            val from = zone(origin)
+            val arrival = zone(destination)
+            if (from != null && arrival != null) from to arrival else null
+        }
+
+    @Bean
     fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =
         AeroDataBoxAirportFlightBoardProvider(client)
 

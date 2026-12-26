@@ -15,6 +15,30 @@
     [
       "road-trip-equivalent-phone",
       "mobile"
+    ],
+    [
+      "trips-dates-wide",
+      "desktop"
+    ],
+    [
+      "trips-dates-phone",
+      "mobile"
+    ],
+    [
+      "trips-search-wide",
+      "desktop"
+    ],
+    [
+      "trips-search-phone",
+      "mobile"
+    ],
+    [
+      "trips-route-wide",
+      "desktop"
+    ],
+    [
+      "trips-route-phone",
+      "mobile"
     ]
   ],
   "paths": [],

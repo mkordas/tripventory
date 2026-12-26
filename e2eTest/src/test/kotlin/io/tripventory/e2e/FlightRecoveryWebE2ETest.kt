@@ -184,6 +184,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         var previews = 0
         page.route("**/api/v1/imports/flights/csv/preview") { route ->
             previews++
+            if (previews == 2) {
+                val body = JsonParser.parseString(requireNotNull(route.request().postData())).asJsonObject
+                assertEquals(nextCsv, body.get("csvText").asString)
+            }
             route.preview("review-batch-$previews")
         }
         page.route("**/api/v1/imports/flights/csv/review-batch-1") { route -> restore = route }
@@ -202,7 +206,9 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-csv-loading").waitFor()
         assertTrue(preview.isDisabled, "A new upload cannot run concurrently with batch restoration")
         assertEquals(1, previews)
-        requireNotNull(restore).preview("review-batch-1")
+        requireNotNull(restore).fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+            .setBody("""{"batchId":"review-batch-1","status":"PREVIEWED",
+                "rows":[{"rowNumber":2,"originalRow":"SYNTH","state":"READY"}]}"""))
 
         page.locator("#flight-csv-loading").waitFor(hidden())
         preview.clickComposeInMainList()
@@ -301,6 +307,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     fun `failed ICS revocation stays blocked after a row review returns old consent`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true
         var confirmations = 0
+        var reviewState = "REQUIRES_REVIEW"
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/rows?*") { route ->
+            route.passengerPreview(false, reviewState)
+        }
         page.route("**/api/v1/imports/flights/ics/preview") { route -> route.passengerPreview(false, "REQUIRES_REVIEW") }
         page.route("**/api/v1/imports/flights/ics/passenger-batch/confirm-passenger") { route ->
             if (++confirmations == 2) route.problem("Passenger confirmation could not be revoked.")
@@ -308,7 +318,8 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }
         page.route("**/api/v1/imports/flights/ics/passenger-batch/review") { route ->
             // The failed revocation left the previous passenger flag in the server's preview.
-            route.passengerPreview(true, "SKIPPED")
+            reviewState = "SKIPPED"
+            route.passengerPreview(true, reviewState)
         }
 
         page.navigate("$webBaseUrl/#/flights")

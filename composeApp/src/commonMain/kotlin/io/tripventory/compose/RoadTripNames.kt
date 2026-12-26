@@ -23,8 +23,8 @@ internal fun roadTripDateLabel(trip: RoadTripDto, strings: UiStrings): String {
     val to = trip.endsOn
     return when {
         from == null && to == null -> ""
-        from == null -> "– ${strings.date(to!!)}" // only the end is known
-        to == null -> if (trip.startsOn != null && trip.captureMode != "GPS_RECORDING") "${strings.date(from)} –" else strings.date(from)
+        from == null -> "${strings.text(UiTextWorld.ROAD_DATE_TO)} ${strings.date(to!!)}" // only the end is known
+        to == null -> if (trip.startsOn != null && trip.captureMode != "GPS_RECORDING") "${strings.text(UiTextWorld.ROAD_DATE_FROM)} ${strings.date(from)}" else strings.date(from)
         from == to -> strings.date(from)
         else -> "${strings.date(from)} – ${strings.date(to)}"
     }

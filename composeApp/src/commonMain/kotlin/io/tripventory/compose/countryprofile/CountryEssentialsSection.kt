@@ -738,22 +738,25 @@ internal fun EmergencyNumbersSummary(raw: EmergencyNumbersDto) {
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
     val numbers = CountryEssentialsEvaluators.emergencyNumbers(raw, today)
     val entries = listOfNotNull(
-        numbers.general?.let { "${strings.text("cp.emergency.general")}: $it" },
-        numbers.police?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.police")}: $it" },
-        numbers.ambulance?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.ambulance")}: $it" },
-        numbers.fire?.takeIf { it != numbers.general }?.let { "${strings.text("cp.emergency.fire")}: $it" },
+        numbers.general?.let { Triple("general", strings.text("cp.emergency.general"), it) },
+        numbers.police?.takeIf { it != numbers.general }?.let { Triple("police", strings.text("cp.emergency.police"), it) },
+        numbers.ambulance?.takeIf { it != numbers.general }?.let { Triple("ambulance", strings.text("cp.emergency.ambulance"), it) },
+        numbers.fire?.takeIf { it != numbers.general }?.let { Triple("fire", strings.text("cp.emergency.fire"), it) },
     )
     var showSource by remember(raw) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clickable { showSource = !showSource }.testTag("cp-emergency-numbers").heightIn(min = 48.dp).padding(vertical = 14.dp)) {
         Text(
-            text = if (entries.isEmpty()) strings.text("cp.emergency.unverified") else entries.joinToString("  ·  ") + "   ›",
+            text = if (entries.isEmpty()) strings.text("cp.emergency.unverified") else entries.joinToString("  ·  ") { (_, label, number) -> "$label: $number" } + "   ›",
             style = MaterialTheme.typography.labelMedium,
             color = if (entries.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else Color(0xFFFFB96D),
         )
-        if (showSource) entries.forEach { entry ->
-            val number = entry.substringAfterLast(": ").trim()
-            if (number.isNotEmpty() && number.all { it in '0'..'9' }) {
-                TextButton(onClick = { runCatching { uriHandler.openUri("tel:$number") } }) { Text(entry) }
+        if (showSource) entries.forEach { (kind, label, number) ->
+            val dialable = dialableEmergencyNumber(number)
+            if (dialable != null) {
+                TextButton(
+                    onClick = { runCatching { uriHandler.openUri("tel:$dialable") } },
+                    modifier = Modifier.testTag("cp-emergency-dial-$kind"),
+                ) { Text("$label: $number") }
             }
         }
         if (showSource) numbers.provenance?.sourceUrl?.let { source ->

@@ -380,7 +380,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         taj.clickComposeInMainList()
         page.locator("#entity-page").waitFor()
         assertThat(page.locator("#entity-name")).containsText("Taj Mahal")
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()

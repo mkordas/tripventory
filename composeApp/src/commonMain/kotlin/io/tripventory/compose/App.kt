@@ -192,28 +192,28 @@ fun App(
         UiLanguages.supportedTagOrEnglish(languageTag)
     } else displayLanguage.tag
     SideEffect { setPlatformUiLanguageTag(activeLanguageTag) }
-    val activeFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+    val baseFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorFlightApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val activeLogbookApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         io.tripventory.compose.timeline.KtorLogbookApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
-    val activeRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+    val baseRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
-    val activeStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+    val baseStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         io.tripventory.compose.story.KtorStoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
-    DisposableEffect(activeStoryApi) { onDispose { activeStoryApi.close() } }
-    val activeTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
+    DisposableEffect(baseStoryApi) { onDispose { baseStoryApi.close() } }
+    val baseTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
         KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
     }
     val activeAircraftTypeApi = remember(accessTokenProvider, googleAuthProvider) { KtorAircraftTypeApi.create(googleAuthProvider ?: accessTokenProvider) }
-    val airportCatalogue = rememberAirportCatalogue(activeFlightApi, preferences)
-    val placeCatalogue = rememberPlaceCatalogue(activeTravelDataApi, preferences)
+    val airportCatalogue = rememberAirportCatalogue(baseFlightApi, preferences)
+    val placeCatalogue = rememberPlaceCatalogue(baseTravelDataApi, preferences)
     val strings = uiStrings
     val latestStrings by rememberUpdatedState(strings)
     val scope = rememberCoroutineScope()
@@ -258,7 +258,7 @@ fun App(
         accountCleanupKnownErasure = accountCleanupWarning
     }
     // One device export/store owner survives all route and sign-in branches.
-    val motionApi = rememberUpdatedState(activeTravelDataApi)
+    val motionApi = rememberUpdatedState(baseTravelDataApi)
     val motionExportController = remember(scope) {
         io.tripventory.compose.motion.export.WrappedMotionExportController(
             scope,
@@ -425,6 +425,10 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
+    val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
+    val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
+    val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }
+    val activeStoryApi = remember(baseStoryApi, readCache) { baseStoryApi.invalidateRegionalAfterWrites(readCache) }
     val entityDetailApi = remember(activeTravelDataApi, readCache) {
         activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
     }
@@ -438,6 +442,7 @@ fun App(
     }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
         KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
+            readCache.invalidateRegionalCollection()
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
         }
@@ -633,7 +638,8 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty())
+            (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
