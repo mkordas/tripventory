@@ -91,7 +91,7 @@ def project(owner, rows, shortlist, preview, points, identities, published, reti
             if slug not in preview:
                 issues.append("missing_preview")
             else:
-                canonical = preview[slug]["canonical_identity"]
+                canonical = canonical or preview[slug]["canonical_identity"]
             if slug not in points:
                 issues.append("missing_coordinates")
             if not canonical:
@@ -164,6 +164,7 @@ def report(root, owner, rows):
     holds = {key for key, review in territory.items() if review["status"] == "PENDING"}
     result = project(owner, rows, shortlist, preview, points, identities, published, retired, gates,
                      standalone, holds)
+    result["preview_identities"] = sum(bool(preview[k]["canonical_identity"]) for k in shortlist if k in preview)
     result["pools"] = {name: dict(population=len(pool), selected=len(pool.keys() & shortlist.keys()))
                        for name, pool in (("discovery", discovery), ("reserve", reserve))}
     result["published_keys"] = sorted(published)

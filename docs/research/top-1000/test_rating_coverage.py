@@ -35,6 +35,16 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual({"sight": 1}, result["unique_score_targets_by_namespace"])
         self.assertEqual(1, shortlist["publication"]["published"])
 
+    def test_explicit_alias_binding_survives_blank_preview(self):
+        target = "seed:unesco:1052"
+        rows = [row(target), row("candidate:villa", "SEEDED", target)]
+        result = coverage.project({target: "reseed-01", "candidate:villa": "attractions-01"},
+                                  rows, ["villa"], {"villa": {"canonical_identity": ""}},
+                                  {"villa"}, {}, {}, {}, {})
+        villa = result["records"]["candidate:villa"]
+        self.assertEqual("unesco:1052", villa["canonical"])
+        self.assertNotIn("awaiting_identity", villa["issues"])
+
     def test_settled_alias_does_not_imply_a_score(self):
         self.rows[0] = row(self.seed, "UNKNOWN")
         summary = self.report()["summary"]["shortlist"]
