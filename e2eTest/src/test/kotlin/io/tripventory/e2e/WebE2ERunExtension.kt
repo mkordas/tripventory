@@ -181,7 +181,8 @@ internal class BrowserSession(private val nativeCdpInput: Boolean = false) : Aut
             require(browserName.equals("chromium", ignoreCase = true)) { "Native CDP input requires the Chromium fixture browser" }
             // Keep Playwright's automation pipe and temporary profile. Only this isolated
             // synthetic test browser has a second loopback transport on an ephemeral port.
-            launchArgs += listOf("--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0")
+            // Chromium requires explicit automation opt-in for Browser.getBrowserCommandLine.
+            launchArgs += listOf("--enable-automation", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0")
         }
         if (launchArgs.isNotEmpty()) options.setArgs(launchArgs)
         if (browserName.equals("firefox", ignoreCase = true)) {

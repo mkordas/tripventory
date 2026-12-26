@@ -123,7 +123,8 @@ internal class NativeChromiumMouse private constructor(
             } finally {
                 browserCdp.detach()
             }
-            check("--remote-debugging-port=0" in arguments && "--remote-debugging-address=127.0.0.1" in arguments) {
+            check("--enable-automation" in arguments && "--remote-debugging-pipe" in arguments &&
+                "--remote-debugging-port=0" in arguments && "--remote-debugging-address=127.0.0.1" in arguments) {
                 "Native input requires the isolated loopback fixture launch"
             }
             val profileArgument = arguments.single { it.startsWith("--user-data-dir=") }.substringAfter('=')
