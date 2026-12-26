@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +56,10 @@ internal fun rememberAirportCatalogueRefresh(
 ): Boolean {
     val urgent by rememberUpdatedState(immediateWhenMissing)
     var pending by remember(catalogue, accountNamespace, previewScoped) { mutableStateOf(true) }
-    LaunchedEffect(catalogue, accountNamespace, previewScoped) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(catalogue, accountNamespace, previewScoped, disconnected) {
+        pending = !disconnected
+        if (disconnected) return@LaunchedEffect
         catalogue.refreshForSession(previewScoped, snapshotFlow { urgent }) { pending = it }
     }
     return pending

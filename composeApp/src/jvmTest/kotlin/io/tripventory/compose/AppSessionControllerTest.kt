@@ -81,6 +81,7 @@ class AppSessionControllerTest {
         var dateOnlyFlights: List<DateOnlyFlightDto> = emptyList()
         var timedFailure = false
         var dateOnlyFailure = false
+        var timedError: Throwable? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
@@ -96,11 +97,12 @@ class AppSessionControllerTest {
         override suspend fun myFlights(): List<FlightActivityDto> {
             calls += "myFlights"
             flightsGate?.await()
-            if (timedFailure) error("offline")
+            timedError?.let { throw it }
+            if (timedFailure) throw kotlinx.io.IOException("offline")
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
-            if (dateOnlyFailure) error("offline")
+            if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
             return dateOnlyFlights
         }
         override suspend fun flightTimeline(page: Int, size: Int, year: Int?, timeZoneId: String?, airline: String?, airport: String?, status: String?): FlightTimelinePageDto =
@@ -417,6 +419,39 @@ class AppSessionControllerTest {
         advanceUntilIdle()
         assertEquals("MONTH", s.controller.state.value.savedFlights.single().timePrecision)
         assertEquals(listOf(month), cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer))
+    }
+
+    @Test
+    fun `definitively denied flight history stays hidden through offline restart until fresh authorization`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val date = DateOnlyFlightDto(
+            id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01",
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("cached")))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(date))
+        val s = setup(storage = storage)
+        s.api.timedError = ApiCallException(403, "")
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
+
+        val restarted = setup(storage = storage)
+        restarted.api.timedFailure = true
+        restarted.api.dateOnlyFailure = true
+        restarted.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.PARTIAL, restarted.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("date"), restarted.controller.state.value.savedFlights.map { it.id })
+
+        restarted.api.timedFailure = false
+        restarted.api.dateOnlyFailure = false
+        restarted.api.flights = listOf(flight("fresh"))
+        restarted.api.dateOnlyFlights = listOf(date)
+        restarted.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, restarted.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("fresh", "date"), restarted.controller.state.value.savedFlights.map { it.id }.toSet())
     }
 
     @Test

@@ -469,6 +469,8 @@ fun App(
     DisposableEffect(controller) { onDispose { controller.close() } }
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val unreachable by OfflineMode.unreachable.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
     val briefingMutations by controller.briefingMutations.collectAsState()
@@ -519,7 +521,7 @@ fun App(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
         enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
-        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload, disconnected)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val scrollDestination = if (route is AppRoute.Settings) {
@@ -638,7 +640,7 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            route is AppRoute.EntityCard || route == AppRoute.Overview ||
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
@@ -646,7 +648,9 @@ fun App(
         if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
-    LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
+    LaunchedEffect(selectedDestination, controller, disconnected) {
+        if (!disconnected) controller.loadForDestination(selectedDestination)
+    }
 
     AutoVisitSessionEffects(autoVisit, route) {
         exploreStore.syncAndRefresh(refreshUnloaded = false)
@@ -654,7 +658,7 @@ fun App(
     }
 
     val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
-    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit) {
+    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit, LocalOffline provides (disconnected || unreachable)) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController,

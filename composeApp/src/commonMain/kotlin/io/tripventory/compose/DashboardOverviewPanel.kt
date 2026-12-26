@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -52,10 +53,15 @@ internal fun DashboardOverviewPanel(
     viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     Column(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (disconnected && dashboardState.summary == null) {
+            Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@Column
+        }
         when (dashboardState.displayState) {
             DashboardDisplayState.LOADING -> {
                 LoadingState(modifier = Modifier.testTag("dashboard-loading"))
@@ -97,7 +103,7 @@ internal fun DashboardOverviewPanel(
             DashboardDisplayState.PARTIAL_WITH_REFRESH_ERROR -> {
                 val summary = dashboardState.summary
                 if (summary != null) {
-                    if (dashboardState.errorMessage != null) {
+                    if (dashboardState.errorMessage != null && !disconnected) {
                         DashboardRefreshErrorBanner(
                             strings = strings,
                             onRetry = onRetryDashboard
@@ -148,7 +154,7 @@ private fun DashboardRefreshErrorBanner(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().testTag("dashboard-refresh-error")
     ) {
         Row(
@@ -158,7 +164,7 @@ private fun DashboardRefreshErrorBanner(
         ) {
             Text(
                 text = strings.text(UiTextWorld.DASHBOARD_REFRESH_ERROR),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f)
             )

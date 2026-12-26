@@ -26,8 +26,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,18 +70,45 @@ internal fun AirportConnectionsSection(
         // Names come from the on-device airport copy, so the list can say "London Heathrow", not only "LHR".
         names = collector?.catalogue?.all().orEmpty().filter { it.iataCode.isNotBlank() }.associateBy { it.iataCode.trim().uppercase() }
     }
-    LaunchedEffect(airportId, api, collector, accountNamespace) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val readCache = collector?.readCache
+    val privateScope = connectionsReadScope(airportId)
+    val parentScope = entityReadScope(airportId)
+    val profileScope = airportProfileReadScope(airportId)
+    val denials = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val parentDenied = parentScope in denials || profileScope in denials || privateAirportHistoryKeys.any { it in denials }
+    val blocked = parentDenied || privateScope in denials
+    LaunchedEffect(airportId, api, collector, accountNamespace, disconnected, parentDenied) {
         connections = null; fromCache = false; failed = false
-        runCatching { api.airportConnections(airportId) }
-            .onSuccess { connections = it }
-            .onFailure {
-                // Stale-response guard: the effect is cancelled on a new selection, so this only ever fills the current airport.
-                val cached = if (collector != null && !iataCode.isNullOrBlank()) {
-                    val (flights, _) = loadAirportFacts(collector.readCache, collector.outbox)
-                    AirportConnections.rank(airportId, iataCode, flights)
-                } else null
-                connections = cached; fromCache = cached != null; failed = cached == null
+        drill = null
+        if (parentDenied) { failed = true; return@LaunchedEffect }
+        if (!disconnected) {
+            val attempt = readCache?.beginPrivateRead(privateScope)
+            val result = cancellableRunCatching { api.airportConnections(airportId) }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (attempt != null && readCache?.currentPrivateRead(privateScope, attempt) != true) return@LaunchedEffect
+            val loaded = result.getOrNull()
+            if (loaded?.airportId == airportId) {
+                if (attempt != null && readCache?.resolvePrivateRead(privateScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                connections = loaded
+                return@LaunchedEffect
             }
+            if (result.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
+                if (attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+                failed = true
+                return@LaunchedEffect
+            }
+        }
+        if (readCache?.privateReadDenied(privateScope) == true || blocked) { failed = true; return@LaunchedEffect }
+        val cached = if (collector != null && !iataCode.isNullOrBlank()) {
+            val (flights, _) = loadAirportFacts(collector.readCache, collector.outbox)
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (collector.readCache.privateReadDenied(parentScope) || collector.readCache.privateReadDenied(profileScope) || collector.readCache.privateReadDenied(privateScope) ||
+                privateAirportHistoryKeys.any(collector.readCache::privateReadDenied)) null
+            else AirportConnections.rank(airportId, iataCode, flights)
+        } else null
+        connections = cached; fromCache = cached != null; failed = cached == null
     }
 
     Card(
@@ -92,13 +121,13 @@ internal fun AirportConnectionsSection(
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            if (fromCache) {
+            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            if (fromCache && !blocked) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-connections-offline")) {
                     Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_OFFLINE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
                 }
             }
-            connections?.let { current ->
+            connections?.takeUnless { blocked }?.let { current ->
                 if (current.neighbors.isEmpty()) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_EMPTY), style = MaterialTheme.typography.bodyMedium)
                 current.neighbors.forEachIndexed { index, neighbor ->
                     val canDrill = neighbor.otherAirportId != null && !fromCache
@@ -108,7 +137,7 @@ internal fun AirportConnectionsSection(
                         counts = strings.text(UiTextAviation.AIRPORT_CONNECTIONS_ROW, neighbor.outboundCount, neighbor.inboundCount),
                         onClick = if (canDrill) ({ drill = if (opened) null else neighbor }) else null
                     )
-                    if (opened) AirportConnectionFlights(api, airportId, neighbor, accountNamespace) { drill = null }
+                    if (opened) AirportConnectionFlights(api, airportId, neighbor, accountNamespace, readCache) { drill = null }
                 }
                 if (current.remainingDistinct > 0) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_MORE, current.remainingDistinct), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (current.unknownEndpointFlights > 0) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_UNKNOWN, current.unknownEndpointFlights), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -145,7 +174,8 @@ private fun ConnectionRow(rank: Int, neighbor: AirportConnectionDto, airport: Ai
 }
 
 @Composable
-private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String, neighbor: AirportConnectionDto, accountNamespace: String, onClose: () -> Unit) {
+private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String, neighbor: AirportConnectionDto, accountNamespace: String,
+                                     readCache: io.tripventory.shared.offline.OfflineReadCache?, onClose: () -> Unit) {
     val strings = LocalUiStrings.current
     val otherId = neighbor.otherAirportId ?: return
     var items by remember(accountNamespace, airportId, otherId) { mutableStateOf(emptyList<AirportConnectionFlightDto>()) }
@@ -156,15 +186,31 @@ private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String
     LaunchedEffect(airportId, otherId, requested, api) {
         val page = nextPage ?: return@LaunchedEffect
         if (page != items.size / PAGE_SIZE) return@LaunchedEffect
-        runCatching { api.airportConnectionFlights(airportId, otherId, page, PAGE_SIZE) }
-            .onSuccess { result -> items = items + result.items; nextPage = if (result.hasNext) page + 1 else null; failed = false }
-            .onFailure { failed = true }
+        val parent = connectionsReadScope(airportId)
+        if (readCache?.privateReadDenied(parent) == true) return@LaunchedEffect
+        val attempt = readCache?.beginPrivateRead(parent)
+        val response = cancellableRunCatching { api.airportConnectionFlights(airportId, otherId, page, PAGE_SIZE) }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (attempt != null && readCache?.currentPrivateRead(parent, attempt) != true) return@LaunchedEffect
+        val result = response.getOrNull()?.takeIf { it.page == page && it.pageSize == PAGE_SIZE }
+        if (result != null) {
+            items = items + result.items
+            nextPage = if (result.hasNext) page + 1 else null
+            failed = false
+        } else {
+            failed = true
+            if (response.exceptionOrNull()?.let(::isRetryableForOfflineRead) != true) {
+                items = emptyList()
+                nextPage = null
+                if (attempt != null) readCache?.resolvePrivateRead(parent, attempt, false, privateAirportHistoryKeys)
+            }
+        }
     }
 
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().testTag("airport-connection-flights")) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode), style = MaterialTheme.typography.labelLarge)
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             items.forEach { flight ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(flight.effectiveDepartureDateLocal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(88.dp))

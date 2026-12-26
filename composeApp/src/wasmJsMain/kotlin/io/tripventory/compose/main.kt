@@ -45,6 +45,9 @@ private external fun failStartup()
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     markStartup("tv:wasm-main")
+    OfflineMode.browserOnline(window.navigator.onLine)
+    window.addEventListener("offline", { OfflineMode.browserOnline(false) })
+    window.addEventListener("online", { OfflineMode.browserOnline(true) })
     OsmBasemapRuntime.configure(mapTileKey())
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
