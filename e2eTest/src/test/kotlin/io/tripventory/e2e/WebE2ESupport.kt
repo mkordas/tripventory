@@ -585,14 +585,23 @@ abstract class WebE2ESupport {
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
+        val entry = locator("#first-atlas-entry")
         val toggle = locator(if (countries) "#overview-countries" else "#overview-sets")
         val content = locator(if (countries) "#explore-section-countries" else "#explore-omni-search")
         val list = checkNotNull(locator("#main-scroll-list").boundingBox())
         mouse().move(list.x + 12.0, list.y + list.height / 2)
         waitForCondition {
-            if (toggle.count() > 0) true else {
-                mouse().wheel(0.0, list.height / 3)
-                false
+            when {
+                toggle.count() > 0 -> true
+                entry.count() > 0 -> {
+                    dismissFirstAtlasForEmptyAccount()
+                    mouse().move(list.x + 12.0, list.y + list.height / 2)
+                    false
+                }
+                else -> {
+                    mouse().wheel(0.0, list.height / 3)
+                    false
+                }
             }
         }
         if (content.count() == 0) toggle.clickComposeInMainList()

@@ -265,6 +265,9 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                val overviewWidgetsVisible = route.overviewWidget() != null ||
+                    (!isFirstRunOverview && (firstAtlasDismissed ||
+                        dashboardState.displayState != io.tripventory.shared.domain.DashboardDisplayState.LOADING))
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -647,7 +650,7 @@ internal fun AppRouteHost(
                             )
                         }
                     }
-                    if (!isFirstRunOverview || route.overviewWidget() != null) {
+                    if (overviewWidgetsVisible) {
                         overviewPlaceWidgets(route, viewportHeight, placeContent)
                     }
                 }
@@ -963,7 +966,7 @@ internal fun AppRouteHost(
                 }
                 val showsGeoNamesData = (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
                     selectedDestination == AppDestination.ALBUM ||
-                    (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory && !isFirstRunOverview)
+                    (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
                 if (showsGeoNamesData) {
                     item {
                         Spacer(Modifier.height(8.dp))
