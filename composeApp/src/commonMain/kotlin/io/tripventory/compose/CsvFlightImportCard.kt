@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -104,7 +105,9 @@ internal fun CsvFlightImportCard(
     val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
     DisposableEffect(funnelSession) { onDispose { funnelSession.forget() } }
 
+    val latestPendingImport by rememberUpdatedState(pendingImport)
     var csvText by remember(accountNamespace) { mutableStateOf("") }
+    var draftRevision by remember(accountNamespace) { mutableStateOf(0L) }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
     var busy by remember(accountNamespace) { mutableStateOf(false) }
     var message by remember(accountNamespace) { mutableStateOf<String?>(null) }
@@ -195,6 +198,7 @@ internal fun CsvFlightImportCard(
 
     fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false, retry: Boolean = false) {
         if (busy || (!fromRoute && text != csvText)) return
+        val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
         worldReveal = null
@@ -205,8 +209,15 @@ internal fun CsvFlightImportCard(
         importError = null
         retryAction = null
         scope.launch {
-            cancellableRunCatching { api.previewFlightCsv(text) }
-                .onSuccess {
+            val result = cancellableRunCatching { api.previewFlightCsv(text) }
+            if (sourceRevision != draftRevision || latestPendingImport?.let { it.text != text } == true) {
+                // A late successful preview is no more current than a late failure.
+                // Do not bind it, restore it from cache, or hide the edited form.
+                funnelSession.forget()
+                busy = false
+                return@launch
+            }
+            result.onSuccess {
                     funnelSession.bindPreview(it)
                     filter = CsvRowFilter.ALL
                     page = 0
@@ -377,11 +388,13 @@ internal fun CsvFlightImportCard(
                 OutlinedTextField(
                     value = csvText,
                     onValueChange = { text ->
-                        csvText = text
-                        val failedPreview = retryAction as? CsvRetryAction.Preview
-                        if (failedPreview != null && !failedPreview.fromRoute && failedPreview.text != text) {
-                            retryAction = null
-                            importError = null
+                        if (csvText != text) {
+                            csvText = text
+                            draftRevision++
+                            if (retryAction is CsvRetryAction.Preview) {
+                                retryAction = null
+                                importError = null
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
@@ -402,6 +415,7 @@ internal fun CsvFlightImportCard(
                         RetryState(
                             error = error,
                             actionTag = "flight-csv-retry",
+                            quiet = true,
                             onRetry = { submitCsvPreview(csvPreviewRetry.text, retry = true) },
                         )
                     }
@@ -413,7 +427,14 @@ internal fun CsvFlightImportCard(
                     accountNamespace = accountNamespace,
                     enabled = !busy,
                     onAddFlight = discoveryNavigation?.addFlight,
-                    onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
+                    onReview = { csv -> submitCsvPreview(csv, fromRoute = true) },
+                    onDraftChanged = {
+                        draftRevision++
+                        if (retryAction is CsvRetryAction.Preview) {
+                            retryAction = null
+                            importError = null
+                        }
+                    }
                 )
             })
         }
@@ -446,6 +467,7 @@ internal fun CsvFlightImportCard(
                     RetryState(
                         error = error,
                         actionTag = "flight-csv-retry",
+                        quiet = pendingRetry is CsvRetryAction.Preview,
                         onRetry = {
                             when (pendingRetry) {
                                 is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute, retry = true)

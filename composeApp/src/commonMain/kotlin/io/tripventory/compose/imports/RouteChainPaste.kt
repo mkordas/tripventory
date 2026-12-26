@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -106,14 +107,18 @@ internal fun RouteChainPasteSection(
     accountNamespace: String,
     enabled: Boolean,
     onAddFlight: (() -> Unit)? = null,
-    onReview: (csv: String) -> Unit
+    onReview: (csv: String) -> Unit,
+    onDraftChanged: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     var pasted by remember(accountNamespace) { mutableStateOf("") }
+    var builtText by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var legs by remember(accountNamespace) { mutableStateOf<List<RouteLegDraft>>(emptyList()) }
     var parseError by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
     fun build() {
+        onDraftChanged()
+        builtText = pasted
         when (val parsed = parseRouteChain(pasted)) {
             is RouteChainParse.Legs -> {
                 parseError = null
@@ -139,7 +144,14 @@ internal fun RouteChainPasteSection(
         )
         OutlinedTextField(
             value = pasted,
-            onValueChange = { pasted = it },
+            onValueChange = { text ->
+                if (pasted != text) {
+                    pasted = text
+                    builtText = null
+                    parseError = null
+                    onDraftChanged()
+                }
+            },
             modifier = Modifier.fillMaxWidth().testTag("flight-route-input"),
             label = { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_INPUT)) },
             placeholder = { Text("KRK → WAW → TPE") },
@@ -154,21 +166,27 @@ internal fun RouteChainPasteSection(
         ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_BUILD)) }
         parseError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-        legs.forEachIndexed { index, leg ->
-            StepDateField(
-                value = leg.date,
-                onValueChange = { picked ->
-                    legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
-                },
-                label = strings.text(UiTextImportCleanup.ROUTE_PASTE_LEG, index + 1, leg.origin, leg.destination),
-                tag = "flight-route-leg-$index-date",
-                modifier = Modifier.fillMaxWidth(),
-                optional = false
-            )
+        val currentLegs = legs.takeIf { builtText == pasted }.orEmpty()
+        currentLegs.forEachIndexed { index, leg ->
+            key(index, leg.origin, leg.destination) {
+                StepDateField(
+                    value = leg.date,
+                    onValueChange = { picked ->
+                        if (builtText == pasted && legs.getOrNull(index)?.date != picked) {
+                            legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
+                            onDraftChanged()
+                        }
+                    },
+                    label = strings.text(UiTextImportCleanup.ROUTE_PASTE_LEG, index + 1, leg.origin, leg.destination),
+                    tag = "flight-route-leg-$index-date",
+                    modifier = Modifier.fillMaxWidth(),
+                    optional = false
+                )
+            }
         }
 
-        if (legs.isNotEmpty()) {
-            val csv = routeLegsToCsv(legs)
+        if (currentLegs.isNotEmpty()) {
+            val csv = routeLegsToCsv(currentLegs)
             Row(Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { csv?.let(onReview) },

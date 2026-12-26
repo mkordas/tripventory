@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -155,6 +156,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.getByText("Flight history unavailable").waitFor()
         assertEquals("—", page.locator("#flight-history-total").textContent()?.trim())
         assertEquals(0, page.locator("#flight-history-empty").count())
+        assertRecoveryTone(quiet = true)
         captureEvidence("flight-history-unavailable-wide")
 
         val timed = page.waitForResponse(
@@ -247,6 +249,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertTrue(preview.y + preview.height <= recovery.y && recovery.x + recovery.width <= routeInput.x &&
             preview.x >= recovery.x && preview.x + preview.width <= recovery.x + recovery.width,
             "CSV recovery must stay below Preview CSV in the left column, clear of the route form")
+        assertRecoveryTone(quiet = true)
         captureEvidence("flight-csv-retry-wide")
         retryImport("csv", requests)
     }
@@ -257,6 +260,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     fun `phone ICS preview retry shows the support code and keeps the original input`() = withFailureArtifact {
         val requests = openFailedImport("ics", "BEGIN:VCALENDAR")
         assertCompactSupportActions("flight-ics-retry")
+        assertRecoveryTone(quiet = true)
         captureEvidence("flight-ics-retry-phone")
         retryImport("ics", requests)
     }
@@ -356,6 +360,8 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         confirm.clickComposeInMainList()
         page.locator("#flight-ics-retry").waitFor()
         assertTrue(commit.isDisabled)
+        page.locator("#screen-state-retry").scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRecoveryTone(quiet = false)
 
         val skip = page.locator("#flight-ics-row-2").getByText("Skip row", Locator.GetByTextOptions().setExact(true))
         skip.clickComposeInMainList()
@@ -409,6 +415,7 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#screen-state-retry").scrollComposeIntoView(bottomInset = 90.0, minimumStableMillis = 400)
         assertTrue(support.textContent().orEmpty().contains("TEST-RECOVERY"))
         assertCompactSupportActions("screen-state-retry-action")
+        assertRecoveryTone(quiet = true)
         captureEvidence("flight-stay-retry-phone")
 
         unavailable = false
@@ -419,6 +426,33 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         }, { retry.tapComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 400L) })
         assertEquals(200, response.status(), "A single real retry must reload the seeded flight country stay")
         page.locator("#flight-detail-stay-counted").waitFor()
+    }
+
+    private fun assertRecoveryTone(quiet: Boolean) {
+        // Check the actual canvas pixels, not a surrogate CSS class or semantics tag.
+        val banner = page.locator("#error-banner")
+        assertThat(banner).hasCount(1)
+        val box = requireNotNull(banner.boundingBox())
+        val viewport = requireNotNull(page.viewportSize())
+        val left = box.x.coerceIn(0.0, viewport.width.toDouble())
+        val top = box.y.coerceIn(0.0, viewport.height.toDouble())
+        val right = (box.x + box.width).coerceIn(0.0, viewport.width.toDouble())
+        val bottom = (box.y + box.height).coerceIn(0.0, viewport.height.toDouble())
+        assertTrue(right - left >= 80.0 && bottom - top >= 48.0, "Recovery card must be visibly rendered")
+        val image = javax.imageio.ImageIO.read(page.screenshot(
+            Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
+        ).inputStream())
+        var red = 0L
+        for (y in 0 until image.height) for (x in 0 until image.width) {
+            val rgb = image.getRGB(x, y)
+            val r = (rgb ushr 16) and 255
+            val g = (rgb ushr 8) and 255
+            val b = rgb and 255
+            if (r - g >= 30 && r - b >= 20) red++
+        }
+        val ratio = red.toDouble() / (image.width.toLong() * image.height)
+        assertTrue(if (quiet) ratio < 0.15 else ratio > 0.40,
+            "Recoverable reads use a quiet surface while uncertain mutations retain error emphasis (red ratio=$ratio)")
     }
 
     private fun assertCompactSupportActions(retryId: String) {
@@ -488,6 +522,78 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `editing ICS preview input invalidates its old retry`() = withFailureArtifact {
         assertEditedInputInvalidatesRetry("ics", "old-ics-input", "new-ics-input")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a delayed CSV success never hides a newer draft`() = withFailureArtifact {
+        assertEditedInputRejectsLateSuccess("csv")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a delayed ICS success never opens passenger review for an edited draft`() = withFailureArtifact {
+        assertEditedInputRejectsLateSuccess("ics")
+    }
+
+    private fun assertEditedInputRejectsLateSuccess(kind: String) {
+        var delayed: Route? = null
+        val requests = mutableListOf<String>()
+        val original = "old-$kind-draft"
+        val edited = "new-$kind-draft"
+        page.route("**/api/v1/imports/flights/$kind/preview") { route ->
+            requests += requireNotNull(route.request().postData())
+            if (requests.size == 1) delayed = route else route.preview("new-current-batch")
+        }
+        page.navigate("$webBaseUrl/#/flights")
+        page.openFlightImport()
+        page.locator("#flight-import-tab-$kind").clickComposeInMainList()
+        page.fillCompose("Flight import", original, testTagOverride = "flight-$kind-input")
+        val submit = page.locator("#flight-$kind-preview")
+        submit.clickComposeInMainList()
+        page.waitForCondition { delayed != null }
+        page.fillCompose("Flight import", edited, testTagOverride = "flight-$kind-input")
+        requireNotNull(delayed).preview("old-obsolete-batch")
+        page.locator("#flight-$kind-loading").waitFor(hidden())
+        assertThat(page.locator("#flight-$kind-new")).hasCount(0)
+        assertThat(page.locator("#flight-$kind-input")).hasValue(edited)
+        assertThat(submit).isEnabled()
+        submit.clickComposeInMainList()
+        page.locator("#flight-$kind-new").waitFor()
+        assertEquals(2, requests.size)
+        assertTrue(requests[0].contains(original))
+        assertTrue(requests[1].contains(edited))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `editing a built route requires rebuilding before review`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openFlightImport()
+        page.fillCompose("Flight import", "KRK-WAW", testTagOverride = "flight-route-input")
+        page.locator("#flight-route-build").clickComposeInMainList()
+        page.locator("#flight-route-leg-0-date").clickComposeInMainList()
+        page.locator("#flight-route-leg-0-date-today").clickComposeInMainList()
+        val review = page.locator("#flight-route-review")
+        assertThat(review).isEnabled()
+        page.fillCompose("Flight import", "KRK-FRA", testTagOverride = "flight-route-input")
+        assertThat(review).hasCount(0)
+        assertThat(page.locator("#flight-route-leg-0-date")).hasCount(0)
+        page.locator("#flight-route-build").clickComposeInMainList()
+        assertThat(page.locator("#flight-route-leg-0-date")).isVisible()
+        assertTrue(review.isDisabled, "A different leg must not inherit the obsolete date")
+        page.locator("#flight-route-leg-0-date").clickComposeInMainList()
+        page.locator("#flight-route-leg-0-date-today").clickComposeInMainList()
+        var pending: Route? = null
+        page.route("**/api/v1/imports/flights/csv/preview") { route -> pending = route }
+        review.clickComposeInMainList()
+        page.waitForCondition { pending != null }
+        page.fillCompose("Flight import", "KRK-HEL", testTagOverride = "flight-route-input")
+        requireNotNull(pending).preview("outdated-built-route")
+        page.locator("#flight-csv-loading").waitFor(hidden())
+        assertThat(page.locator("#flight-csv-new")).hasCount(0)
+        assertThat(page.locator("#flight-route-input")).hasValue("KRK-HEL")
+        assertThat(review).hasCount(0)
     }
 
     private fun assertEditedInputInvalidatesRetry(kind: String, original: String, edited: String) {

@@ -150,6 +150,7 @@ internal fun FlightHistoryHeader(
                 onRetry = onRetry,
                 tag = "flight-history-availability",
                 actionTag = "flight-history-retry",
+                quiet = true,
             )
             FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit

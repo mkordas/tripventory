@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -184,6 +185,7 @@ private fun IcsFlightImportCard(
     val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
     DisposableEffect(funnelSession) { onDispose { funnelSession.forget() } }
 
+    val latestPendingImport by rememberUpdatedState(pendingImport)
     var icsText by remember(accountNamespace) { mutableStateOf("") }
     var preview by remember(accountNamespace) { mutableStateOf<CsvImportPreviewDto?>(null) }
     var busy by remember(accountNamespace) { mutableStateOf(false) }
@@ -258,8 +260,14 @@ private fun IcsFlightImportCard(
         passengerApproval = null
         busy = true; message = null; importError = null; retryAction = null
         scope.launch {
-            cancellableRunCatching { api.previewFlightIcs(text) }
-                .onSuccess {
+            val result = cancellableRunCatching { api.previewFlightIcs(text) }
+            if (text != icsText || latestPendingImport?.let { it.text != text } == true) {
+                // This reply belongs to an edited-away payload, not the current passenger review.
+                funnelSession.forget()
+                busy = false
+                return@launch
+            }
+            result.onSuccess {
                     funnelSession.bindPreview(it)
                     filter = CsvRowFilter.ALL
                     passengerName = it.passengerConfirmedName
@@ -439,6 +447,7 @@ private fun IcsFlightImportCard(
                     RetryState(
                         error = error,
                         actionTag = "flight-ics-retry",
+                        quiet = pendingRetry is IcsRetryAction.Preview,
                         onRetry = {
                             when (pendingRetry) {
                                 is IcsRetryAction.Preview -> submitIcsPreview(pendingRetry.text, retry = true)
