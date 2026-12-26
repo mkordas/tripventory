@@ -299,6 +299,7 @@ internal fun AppRouteHost(
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
                             modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
@@ -858,6 +859,9 @@ internal fun AppRouteHost(
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
+                            airportCollector = rememberAirportCollectorSources(
+                                airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
+                            ),
                             accountNamespace = accountNamespace,
                             strings = strings,
                             exploreStore = exploreStore,

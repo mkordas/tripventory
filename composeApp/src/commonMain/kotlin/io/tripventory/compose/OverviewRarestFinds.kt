@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +84,10 @@ internal fun rememberRarestFinds(
         val cached = (state.cached ?: if (!authorizationRejected) readCache.load(
             OfflineReadCache.KEY_RAREST_FINDS, RarestFindsCache.serializer()
         ) else null)?.takeIf { it.language == languageTag }
+        if (OfflineMode.disconnected.value) {
+            state = RarestFindsState(cached = cached, loading = false, failed = cached == null)
+            return@LaunchedEffect
+        }
         state = RarestFindsState(cached = cached, loading = true)
         val response = cancellableRunCatching { api.rarestFinds() }
         val fresh = response.getOrNull()
@@ -163,7 +168,7 @@ internal fun OverviewRarestFindsBand(
             Text(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (state.failed) {
+        if (state.failed && !OfflineMode.disconnected.collectAsState().value) {
             TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
                 modifier = Modifier.testTag("overview-rarest-finds-retry")) {
                 Text(strings.text(UiTextEntity.RETRY))

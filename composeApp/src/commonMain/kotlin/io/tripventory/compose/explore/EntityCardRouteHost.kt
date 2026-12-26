@@ -24,6 +24,7 @@ internal fun EntityCardRouteContent(
     expandedLayout: Boolean,
     activeTravelDataApi: TravelDataApi,
     entityDetailApi: TravelDataApi,
+    airportCollector: io.tripventory.compose.AirportCollectorSources,
     accountNamespace: String,
     strings: UiStrings,
     exploreStore: ExploreStateStore,
@@ -55,6 +56,7 @@ internal fun EntityCardRouteContent(
         EntityDetailPage(
             compactDetail = compactDetail,
             api = entityDetailApi,
+            airportCollector = airportCollector,
             accountNamespace = accountNamespace,
             entityId = card.entityId,
             focusBackOnArrival = card.fromFlightRecords && expandedLayout,

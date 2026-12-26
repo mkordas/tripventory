@@ -35,6 +35,7 @@ import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.HOLD_TO_COPY_HINT
 import io.tripventory.compose.HoldCopyFeedback
 import io.tripventory.compose.HoldToCopyCode
+import io.tripventory.compose.LocalOffline
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
 
@@ -54,7 +55,7 @@ fun userFacingError(error: Throwable, fallback: String): UserFacingError {
 /** Error card with the message, a press-and-hold copyable support code; [onDismiss] adds a dismiss button. */
 @Composable
 fun ErrorBanner(error: UserFacingError, modifier: Modifier = Modifier, onDismiss: (() -> Unit)? = null) =
-    ErrorBanner(error, modifier, quiet = false, onDismiss = onDismiss)
+    ErrorBanner(error, modifier, quiet = LocalOffline.current, onDismiss = onDismiss)
 
 /** The quiet variant is opt-in; a grouped recovery action keeps the full row for the support code. */
 @OptIn(ExperimentalLayoutApi::class)

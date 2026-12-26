@@ -60,6 +60,11 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.AirportCollectorSources
+import io.tripventory.compose.OfflineAirportPassport
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isRetryableForOffline
+import io.tripventory.compose.rememberAirportPassport
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -116,6 +121,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    airportCollector: AirportCollectorSources? = null,
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
     focusChecklist: Boolean = false,
@@ -184,15 +190,24 @@ internal fun EntityDetailPage(
         store.refresh()
     }
 
-    LaunchedEffect(entityId, reload) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var allowLocal by remember(entityId, accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(entityId, reload, disconnected, accountNamespace) {
+        if (disconnected) {
+            allowLocal = true
+            loadFailed = true
+            return@LaunchedEffect
+        }
         loadFailed = false
+        allowLocal = false
         try {
             val loaded = api.entityDetail(entityId)
             check(loaded == null || loaded.id == entityId) { "Unexpected entity detail identity" }
             entity = loaded; missing = loaded == null
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            allowLocal = isRetryableForOffline(failure)
             loadFailed = true
         }
     }
@@ -242,13 +257,22 @@ internal fun EntityDetailPage(
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
             loadFailed && card == null -> {
+                val airport = rememberAirportPassport(entityId.takeIf { allowLocal }, airportCollector)
+                if (airport.loading) {
+                    LoadingState()
+                    return@Column
+                }
+                if (airport.data != null) {
+                    OfflineAirportPassport(airport.data)
+                    if (!disconnected) TextButton(onClick = { reload++ }) { Text(strings.text(UiTextEntity.RETRY)) }
+                    return@Column
+                }
                 // Static catalogue copy only: do not infer personal visit state offline.
                 cachedPlace?.let { cached ->
                     val meta = cached.explore
                     val description = meta?.resolveDescription(strings.language.code, supportsAttribution = true)
+                    Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name, style = MaterialTheme.typography.titleLarge)
                     if (description != null && description.text.isNotBlank()) {
-                        Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name,
-                            style = MaterialTheme.typography.titleLarge)
                         AttributedCatalogueTextView(
                             content = description,
                             textStyle = MaterialTheme.typography.bodyMedium,
@@ -257,7 +281,11 @@ internal fun EntityDetailPage(
                         )
                     }
                 }
-                RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+                if (disconnected) {
+                    if (cachedPlace == null) Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+                }
             }
             card == null -> LoadingState()
             else -> {

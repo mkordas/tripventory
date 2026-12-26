@@ -3,10 +3,40 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Request
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
 class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("mobile")
+    fun `offline directory opens an unseen airport and refreshes it on reconnect`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openAirportTools()
+        // This form is only composed once the verified snapshot is available.
+        page.locator("#offline-capture").scrollComposeInMainList()
+        page.locator("#manual-flight-form").waitFor()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.context().setOffline(true)
+        try {
+            assertThat(page.locator("#offline-mode")).containsText("You're offline")
+            page.fillCompose("Search airports", "EPKK")
+            page.locator("#airport-result-KRK").clickComposeInMainList()
+            val header = page.locator("#airport-passport-header")
+            assertThat(header).containsText("Kraków John Paul II International Airport")
+            assertThat(page.locator("#airport-board-toggle")).hasCount(0)
+            val profile = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
+                { page.context().setOffline(false) },
+            )
+            assertTrue(profile.ok())
+            assertThat(page.locator("#offline-mode")).hasCount(0)
+            assertThat(header).containsText("Kraków John Paul II International Airport")
+        } finally {
+            page.context().setOffline(false)
+        }
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")

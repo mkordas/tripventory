@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,18 +69,22 @@ internal fun AirportConnectionsSection(
         // Names come from the on-device airport copy, so the list can say "London Heathrow", not only "LHR".
         names = collector?.catalogue?.all().orEmpty().filter { it.iataCode.isNotBlank() }.associateBy { it.iataCode.trim().uppercase() }
     }
-    LaunchedEffect(airportId, api, collector, accountNamespace) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(airportId, api, collector, accountNamespace, disconnected) {
         connections = null; fromCache = false; failed = false
-        runCatching { api.airportConnections(airportId) }
-            .onSuccess { connections = it }
-            .onFailure {
-                // Stale-response guard: the effect is cancelled on a new selection, so this only ever fills the current airport.
-                val cached = if (collector != null && !iataCode.isNullOrBlank()) {
-                    val (flights, _) = loadAirportFacts(collector.readCache, collector.outbox)
-                    AirportConnections.rank(airportId, iataCode, flights)
-                } else null
-                connections = cached; fromCache = cached != null; failed = cached == null
+        drill = null
+        if (!disconnected) {
+            val result = cancellableRunCatching { api.airportConnections(airportId) }
+            if (result.isSuccess) {
+                connections = result.getOrThrow()
+                return@LaunchedEffect
             }
+        }
+        val cached = if (collector != null && !iataCode.isNullOrBlank()) {
+            val (flights, _) = loadAirportFacts(collector.readCache, collector.outbox)
+            AirportConnections.rank(airportId, iataCode, flights)
+        } else null
+        connections = cached; fromCache = cached != null; failed = cached == null
     }
 
     Card(
@@ -92,7 +97,7 @@ internal fun AirportConnectionsSection(
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             if (fromCache) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.testTag("airport-connections-offline")) {
                     Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_OFFLINE), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
@@ -164,7 +169,7 @@ private fun AirportConnectionFlights(api: AirportDirectoryApi, airportId: String
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth().testTag("airport-connection-flights")) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_PAGE, neighbor.otherIataCode), style = MaterialTheme.typography.labelLarge)
-            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            if (failed) Text(strings.text(UiTextAviation.AIRPORT_CONNECTIONS_LOAD_FAILED), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             items.forEach { flight ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(flight.effectiveDepartureDateLocal, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(88.dp))
