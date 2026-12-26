@@ -26,9 +26,11 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
             assertThat(panel.locator("#overview-country-open-profile")).containsText("Falkland")
         }
         tapIslands()
+        panel.scrollComposeIntoView(bottomInset = 104.0)
         page.waitForCondition {
             val card = panel.boundingBox() ?: return@waitForCondition false
-            card.y >= 0 && card.y + card.height <= checkNotNull(page.viewportSize()).height - 152
+            val navigation = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= navigation.y
         }
         assertThat(panel.locator("#overview-country-population")).containsText("Population")
         assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
