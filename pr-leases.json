@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1045": {
-      "owner": "dot-B-1045-cold-ledger",
-      "expectedHead": "a590696dccac35c3665e0b7322cb59f13965f575",
-      "baseHead": "5dba80f3b36294c2eb68baa8ac11114e6028ce6c",
-      "leaseUntil": "2026-12-26T10:01:11.067Z"
-    }
-  }
+  "leases": {}
 }
