@@ -2,7 +2,7 @@
   "pr": 1030,
   "head": "7a99205ea5054a4b6c8c371b2a9c45c01ce6a6a5",
   "revision": "7a99205ea5054a4b6c8c371b2a9c45c01ce6a6a5",
-  "spec": "auto",
+  "spec": "dark-only-overview-wide,dark-only-overview-phone,overview-empty-phone,overview-collected-emblem-wide-dark,flight-list-wide,flight-list-phone,collections-wide,collections-phone",
   "views": [
     "dark-only-overview-wide",
     "dark-only-overview-phone",
@@ -13,9 +13,7 @@
     "collections-wide",
     "collections-phone"
   ],
-  "unmapped": [
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt"
-  ],
+  "unmapped": [],
   "viewports": {
     "collections-wide": "desktop",
     "collections-phone": "mobile",
@@ -26,5 +24,5 @@
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop"
   },
-  "key": "2ed841ea5540ae65"
+  "key": "4ef9f865c5051f99"
 }
