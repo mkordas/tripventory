@@ -1,0 +1,18 @@
+{
+  "pr": 1073,
+  "head": "d0689ac5971ea4dadb73cf0a9ff4cc6f9561d9eb",
+  "revision": "d0689ac5971ea4dadb73cf0a9ff4cc6f9561d9eb",
+  "spec": "country-history-load-error-phone, country-history-phone, country-history-wide",
+  "views": [
+    "country-history-load-error-phone",
+    "country-history-phone",
+    "country-history-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "country-history-wide": "desktop",
+    "country-history-phone": "mobile",
+    "country-history-load-error-phone": "mobile"
+  },
+  "key": "fe692b8db18f5173"
+}
