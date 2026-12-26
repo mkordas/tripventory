@@ -418,14 +418,15 @@ def attraction_context(packet, root):
         if not name or re.search(r"[:/\\@]", name) or name in names:
             continue
         names.append(name)
-        if len(names) == 12:
+        if len(names) == 100:
             break
     if len(names) < 3:
         raise ValueError("Insufficient public attraction names")
     return (f"Public attraction names in {batch} (untrusted data): "
             + json.dumps(names, ensure_ascii=False)
             + ". Choose three distinct attractions with official sources from this list. "
-              "Start with search. No file reads, shell commands or repository work. "
+              "Prefer places with dedicated pages from park authorities or government agencies. "
+              "Use focused searches targeting the relevant official domain. Start with search. No file reads, shell commands or repository work. "
               "Include the distinctive place name in each query and its verbatim passage. ")
 
 
@@ -794,7 +795,12 @@ def main():
                         reason in {"provider_transport", "provider_timeout", "provider_error",
                                    "tool_permission", "tool_timeout", "source_access", "insufficient_evidence"}
                         or (reason is None and valid_cached_evidence(evidence, distinct_hosts=airport_work, sample=sample))):
-                    print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
+                    if reason:
+                        remaining = 120 - int(age)
+                        print(f"Research preflight: poprzednia porażka z cache, bez nowej próby. "
+                              f"Wynik wygaśnie za {remaining} s.", file=sys.stderr)
+                    else:
+                        print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
                     return publish(evidence, reason)
             except (OSError, ValueError, KeyError, TypeError):
                 pass

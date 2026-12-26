@@ -337,13 +337,13 @@ class ResearchPreflightTest(unittest.TestCase):
             (data / "ratings").mkdir(parents=True)
             manifest = data / "ratings/manifest.tsv"
             manifest.write_text("attractions-31\tcandidate:0\n" + "".join(
-                f"attractions-32\tcandidate:{i}\n" for i in range(1, 16)))
+                f"attractions-32\tcandidate:{i}\n" for i in range(1, 106)))
             shortlist = data / "shortlist.tsv"
             shortlist.write_text("".join(
-                f"{i}\tPark {i}\tUSA\tpeak\thttps://example.org/{i}\n" for i in range(16)))
+                f"{i}\tPark {i}\tUSA\tpeak\thttps://example.org/{i}\n" for i in range(106)))
             context = probe.attraction_context(packet, root)
-            self.assertEqual(context.count("Park "), 12)
-            self.assertIn('"Park 1"', context)
+            self.assertEqual(context.count("Park "), 100)
+            self.assertIn('"Park 100"', context)
             self.assertNotIn('"Park 0"', context)
             self.assertNotIn("https", context)
             self.assertIsNone(probe.attraction_context("Other research", root))
@@ -501,7 +501,7 @@ class ResearchPreflightTest(unittest.TestCase):
                     env=negative_env, capture_output=True, text=True)
             self.assertEqual(1, failed("negative").returncode)
             self.assertEqual("6", count.read_text())
-            self.assertIn("cache", failed("negative-cached").stderr)
+            self.assertRegex(failed("negative-cached").stderr, r"cache, bez nowej próby\. Wynik wygaśnie za [0-9]+ s")
             self.assertEqual("6", count.read_text())
             run("retry-negative", TRIPVENTORY_RESEARCH_CACHE_REVISION="c" * 40,
                 TRIPVENTORY_RESEARCH_RETRY_NEGATIVE="1")
