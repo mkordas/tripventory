@@ -266,11 +266,20 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         returnToWorldmark(null)
         member("PLACES-0", sorted.first()["name"].asString)
         toggle("PLACES")
+        page.waitForCondition { page.locator("#worldmark-member-PLACES-0").count() == 0 }
+        toggle("PLACES")
+        member("PLACES-0", sorted.first()["name"].asString)
         val info = page.locator("#worldmark-info")
         info.clickCompose(requireWholeBounds = true)
         page.waitForCondition { legend.count() == 0 }
         info.clickCompose(requireWholeBounds = true)
         legend.waitFor()
+        page.waitForCondition {
+            val tips = legend.boundingBox() ?: return@waitForCondition false
+            val close = closeCard.boundingBox() ?: return@waitForCondition false
+            tips.y >= close.y + close.height && tips.y + tips.height <= 770
+        }
+        member("PLACES-0", sorted.first()["name"].asString)
         closeCard.clickCompose(requireWholeBounds = true)
         page.waitForCondition { card.count() == 0 }
         page.setViewportSize(1440, 1000)

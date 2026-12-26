@@ -101,8 +101,10 @@ internal fun WorldmarkCard(
             val visible by remember { derivedStateOf { scroll.value < heroHeight } }
             // Reveal the expanded list after layout, keeping the category controls in view.
             // Back restores the saved outer and inner offsets without a second reveal.
-            LaunchedEffect(expanded, heroHeight, scroll.maxValue) {
-                if (expanded != null && restored == null && heroHeight > 0 && scroll.maxValue != Int.MAX_VALUE) {
+            LaunchedEffect(expanded) {
+                if (expanded != null && restored == null) {
+                    // Measure the new content once. Reopening tips must retain its own scroll-to-top.
+                    withFrameNanos { }
                     scroll.scrollTo(minOf(heroHeight, scroll.maxValue))
                 }
             }
