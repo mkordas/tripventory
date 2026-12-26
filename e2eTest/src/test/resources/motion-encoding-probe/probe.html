@@ -1,0 +1,158 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>TV-543 synthetic encoding probe</title>
+<!--
+  Dev/test-only capability probe (TV-543). Not shipped, not referenced by the product bundle.
+  Synthetic numbered frames only: no user data, no network, no muxer, no dependency.
+  Output is a plain JSON report on window.__probeReport; the encoded chunks are discarded and never leave the page.
+-->
+<script>
+"use strict";
+const MICROS = 1000000;
+const CODEC = "avc1.640034"; // H.264 High, level 5.2: covers 2160x3840 at 60 fps (macroblock rate <= 2,073,600/s).
+
+// Network guard: any attempt to send frames anywhere is recorded; the host test asserts zero.
+window.__networkAttempts = [];
+for (const name of ["fetch", "XMLHttpRequest", "WebSocket", "Worker", "EventSource"]) {
+  const original = window[name];
+  if (!original) continue;
+  window[name] = function () { window.__networkAttempts.push(name); throw new Error("network blocked by probe: " + name); };
+}
+navigator.sendBeacon = function () { window.__networkAttempts.push("sendBeacon"); return false; };
+
+const tsFor = (i, fps) => Math.round(i * MICROS / fps);
+
+function heap() {
+  // performance.memory is Chromium-only and coarse; absent means "unavailable", never a guess.
+  return performance.memory ? performance.memory.usedJSHeapSize : null;
+}
+
+function drawFrame(ctx, w, h, index) {
+  // Distinct, deterministic content per frame; the number is rendered and also encoded as a colour.
+  ctx.fillStyle = "hsl(" + (index * 7 % 360) + ",60%,35%)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold " + Math.round(h / 8) + "px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(String(index), w / 2, h / 2);
+  ctx.fillRect((index * 13) % (w - 40), h - 80, 40, 40);
+}
+
+async function probeCase(spec) {
+  const { name, width, height, fps, frames, cancelAfter } = spec;
+  const report = {
+    name, width, height, fps, requestedFrames: frames, cancelAfter: cancelAfter ?? null,
+    codec: CODEC, container: "annexb elementary stream chunks (no MP4 muxing attempted)",
+    status: "INCONCLUSIVE", reason: "", encodedFrames: 0, decodedFrames: 0, distinctTimestamps: 0,
+    dropped: null, duplicated: null, cadenceMicros: null, cadenceOk: null,
+    elapsedMs: null, heapBefore: heap(), heapPeak: null, cancel: null,
+  };
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined" || typeof OffscreenCanvas === "undefined") {
+    report.status = "UNSUPPORTED"; report.reason = "WebCodecs or OffscreenCanvas API missing"; return report;
+  }
+  const config = {
+    codec: CODEC, width, height, framerate: fps, bitrate: 20_000_000,
+    hardwareAcceleration: "no-preference", latencyMode: "quality", avc: { format: "annexb" },
+  };
+  let support;
+  try { support = await VideoEncoder.isConfigSupported(config); }
+  catch (e) { report.status = "UNSUPPORTED"; report.reason = "isConfigSupported threw: " + e.name; return report; }
+  if (!support.supported) { report.status = "UNSUPPORTED"; report.reason = "isConfigSupported=false"; return report; }
+  if (frames === 0) { report.reason = "capability only (isConfigSupported=true); not encoded"; return report; }
+
+  const chunks = []; // timestamps and sizes only; payloads are kept just for the decode check then dropped
+  let encoderError = null, closedAt = null, afterClose = 0;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => {
+      if (closedAt !== null) afterClose++;
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      chunks.push({ ts: chunk.timestamp, type: chunk.type, data });
+    },
+    error: (e) => { encoderError = e; },
+  });
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  const t0 = performance.now();
+  let peak = report.heapBefore;
+  try {
+    encoder.configure(config);
+    const limit = cancelAfter ?? frames;
+    for (let i = 0; i < limit; i++) {
+      while (encoder.encodeQueueSize > 3) await new Promise((r) => setTimeout(r, 1));
+      if (encoderError) throw encoderError;
+      drawFrame(ctx, width, height, i);
+      const frame = new VideoFrame(canvas, { timestamp: tsFor(i, fps), duration: Math.round(MICROS / fps) });
+      encoder.encode(frame, { keyFrame: i % fps === 0 });
+      frame.close();
+      const h = heap(); if (h !== null && (peak === null || h > peak)) peak = h;
+    }
+    if (cancelAfter != null) {
+      encoder.close(); closedAt = chunks.length;
+      await new Promise((r) => setTimeout(r, 300));
+      chunks.length = 0; // no partial pickup: nothing is handed to any consumer
+      report.cancel = { closedState: encoder.state, outputsAfterClose: afterClose, retainedChunks: chunks.length };
+      report.status = encoder.state === "closed" && afterClose === 0 ? "CANCELLED_CLEAN" : "CANCEL_LEAK";
+      report.elapsedMs = Math.round(performance.now() - t0); report.heapPeak = peak;
+      return report;
+    }
+    await encoder.flush();
+  } catch (e) {
+    report.status = "INCONCLUSIVE"; report.reason = "encode failed: " + (e && e.name) + ": " + (e && e.message);
+    report.elapsedMs = Math.round(performance.now() - t0);
+    try { encoder.close(); } catch (_) {}
+    return report;
+  }
+  encoder.close();
+  report.elapsedMs = Math.round(performance.now() - t0);
+  report.heapPeak = peak;
+  report.encodedFrames = chunks.length;
+  const stamps = chunks.map((c) => c.ts);
+  const distinct = new Set(stamps);
+  report.distinctTimestamps = distinct.size;
+  report.duplicated = stamps.length - distinct.size;
+  let missing = 0; for (let i = 0; i < frames; i++) if (!distinct.has(tsFor(i, fps))) missing++;
+  report.dropped = missing;
+  const sorted = [...distinct].sort((a, b) => a - b);
+  const deltas = new Set(); for (let i = 1; i < sorted.length; i++) deltas.add(sorted[i] - sorted[i - 1]);
+  report.cadenceMicros = [...deltas].sort((a, b) => a - b);
+  report.cadenceOk = report.cadenceMicros.every((d) => d === 16666 || d === 16667 || d === 33333 || d === 33334) && report.cadenceMicros.length <= 2;
+
+  // Inspect: decode what was encoded and count the frames that actually come back.
+  try {
+    let decoded = 0, decodeError = null;
+    const decoder = new VideoDecoder({
+      output: (f) => { decoded++; f.close(); },
+      error: (e) => { decodeError = e; },
+    });
+    decoder.configure({ codec: CODEC, codedWidth: width, codedHeight: height, optimizeForLatency: false });
+    for (const c of chunks) {
+      while (decoder.decodeQueueSize > 8) await new Promise((r) => setTimeout(r, 1));
+      if (decodeError) break;
+      decoder.decode(new EncodedVideoChunk({ type: c.type, timestamp: c.ts, data: c.data }));
+    }
+    if (!decodeError) await decoder.flush();
+    decoder.close();
+    report.decodedFrames = decoded;
+    if (decodeError) report.reason = "decode failed: " + decodeError.name;
+  } catch (e) { report.reason = "decode check unavailable: " + (e && e.name); }
+  chunks.length = 0;
+
+  const exact = report.encodedFrames === frames && report.dropped === 0 && report.duplicated === 0 &&
+    report.cadenceOk && report.decodedFrames === frames;
+  report.status = exact ? "VERIFIED" : "INCONCLUSIVE";
+  if (!exact && !report.reason) report.reason = "frame count or cadence did not match the native profile";
+  return report;
+}
+
+window.runProbe = async function (specs) {
+  const environment = {
+    userAgent: navigator.userAgent, platform: navigator.platform,
+    hardwareConcurrency: navigator.hardwareConcurrency, deviceMemoryGb: navigator.deviceMemory ?? null,
+    secureContext: window.isSecureContext, crossOriginIsolated: window.crossOriginIsolated,
+  };
+  const cases = [];
+  for (const spec of specs) cases.push(await probeCase(spec));
+  window.__probeReport = { environment, cases, networkAttempts: window.__networkAttempts.slice() };
+  return window.__probeReport;
+};
+</script>

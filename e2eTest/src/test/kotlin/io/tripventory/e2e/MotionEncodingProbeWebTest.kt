@@ -1,0 +1,152 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Browser
+import com.microsoft.playwright.BrowserType
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Playwright
+import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+
+/**
+ * TV-543: dev/test-only browser capability probe for local WebCodecs H.264 encoding at the exact TV-539 native
+ * profiles. Synthetic numbered frames only; no backend, no user data, no muxer dependency, no network.
+ *
+ * A capability API answer is never encoding evidence, so the full run (600 distinct frames per profile) writes a
+ * report to `build/reports/motion-encoding-probe.json` and must meet the native-profile rules or report a
+ * reproducible UNSUPPORTED/INCONCLUSIVE finding. A finding other than VERIFIED does not enable export (TV-546).
+ *
+ * The fast fixtures run with the tag; the 600-frame run needs `TRIPVENTORY_MOTION_PROBE=1`.
+ */
+@Tag("motion-probe")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class MotionEncodingProbeWebTest {
+    private lateinit var playwright: Playwright
+    private lateinit var browser: Browser
+    private lateinit var probeUrl: String
+
+    @BeforeAll
+    fun launch() {
+        playwright = Playwright.create()
+        val options = BrowserType.LaunchOptions().setHeadless(true)
+        System.getenv("TRIPVENTORY_E2E_CHROME_CHANNEL")?.takeIf { it.isNotBlank() }?.let { options.setChannel(it) }
+        browser = playwright.chromium().launch(options)
+        val dir = Files.createTempDirectory("motion-probe")
+        val target = dir.resolve("probe.html")
+        checkNotNull(javaClass.getResourceAsStream("/motion-encoding-probe/probe.html")) { "probe.html missing" }
+            .use { Files.copy(it, target, StandardCopyOption.REPLACE_EXISTING) }
+        probeUrl = target.toUri().toString()
+    }
+
+    @AfterAll
+    fun close() {
+        browser.close()
+        playwright.close()
+    }
+
+    private fun spec(name: String, width: Int, height: Int, frames: Int, cancelAfter: Int? = null) =
+        buildString {
+            append("{name:'$name',width:$width,height:$height,fps:60,frames:$frames")
+            if (cancelAfter != null) append(",cancelAfter:$cancelAfter")
+            append("}")
+        }
+
+    private class Run(val cases: List<Map<String, Any?>>, val networkAttempts: List<*>, val requests: List<String>, val json: String)
+
+    @Suppress("UNCHECKED_CAST")
+    private fun run(specs: List<String>, initScript: String? = null): Run {
+        val context = browser.newContext()
+        try {
+            val page: Page = context.newPage()
+            val requests = mutableListOf<String>()
+            page.onRequest { requests += it.url() }
+            val errors = mutableListOf<String>()
+            page.onPageError { errors += it }
+            if (initScript != null) page.addInitScript(initScript)
+            page.navigate(probeUrl)
+            val json = page.evaluate("async () => JSON.stringify(await runProbe([${specs.joinToString(",")}]))") as String
+            val parsed = page.evaluate("() => window.__probeReport") as Map<String, Any?>
+            assertTrue(errors.isEmpty(), "unexpected page errors: $errors")
+            return Run(parsed["cases"] as List<Map<String, Any?>>, parsed["networkAttempts"] as List<*>, requests, json)
+        } finally {
+            context.close()
+        }
+    }
+
+    private fun assertNoUpload(run: Run) {
+        assertEquals(emptyList<Any?>(), run.networkAttempts, "frames must never be sent anywhere")
+        assertTrue(run.requests.all { it.startsWith("file:") }, "only the local fixture may be requested: ${run.requests}")
+    }
+
+    @Test
+    fun `missing WebCodecs reports explicit UNSUPPORTED without silent fallback`() {
+        val run = run(listOf(spec("story", 2160, 3840, 60)), "delete window.VideoEncoder;")
+        assertEquals("UNSUPPORTED", run.cases.single()["status"])
+        assertEquals(0, (run.cases.single()["encodedFrames"] as Number).toInt())
+        assertNoUpload(run)
+    }
+
+    @Test
+    fun `rejected configuration reports explicit UNSUPPORTED`() {
+        val run = run(
+            listOf(spec("portrait", 2160, 2700, 60)),
+            "VideoEncoder.isConfigSupported = async () => ({ supported: false });",
+        )
+        assertEquals("UNSUPPORTED", run.cases.single()["status"])
+        assertEquals("isConfigSupported=false", run.cases.single()["reason"])
+        assertNoUpload(run)
+    }
+
+    @Test
+    fun `cancellation closes the encoder and leaves no partial output`() {
+        val run = run(listOf(spec("story-cancel", 2160, 3840, 600, cancelAfter = 20)))
+        val case = run.cases.single()
+        if (case["status"] == "UNSUPPORTED") return // an honest unsupported browser has nothing to cancel
+        assertEquals("CANCELLED_CLEAN", case["status"], run.json)
+        @Suppress("UNCHECKED_CAST")
+        val cancel = case["cancel"] as Map<String, Any?>
+        assertEquals("closed", cancel["closedState"])
+        assertEquals(0, (cancel["outputsAfterClose"] as Number).toInt())
+        assertEquals(0, (cancel["retainedChunks"] as Number).toInt())
+        assertNoUpload(run)
+    }
+
+    @Test
+    @EnabledIfEnvironmentVariable(named = "TRIPVENTORY_MOTION_PROBE", matches = "1")
+    fun `native profiles encode 600 distinct frames at 60 fps or report a reproducible finding`() {
+        val run = run(
+            listOf(
+                spec("native-4k60-story-9-16", 2160, 3840, 600),
+                spec("native-4k60-portrait-4-5", 2160, 2700, 600),
+                // The 3,600-frame ceiling: capability answer only, recorded separately and never presented as encoding evidence.
+                spec("ceiling-3600-story-capability", 2160, 3840, 0),
+            ),
+        )
+        val path = Path.of("build", "reports", "motion-encoding-probe.json")
+        Files.createDirectories(path.parent)
+        Files.writeString(path, run.json)
+        for (case in run.cases.take(2)) {
+            val status = case["status"] as String
+            assertTrue(status in setOf("VERIFIED", "UNSUPPORTED", "INCONCLUSIVE"), "unexpected status $status")
+            if (status == "VERIFIED") {
+                assertEquals(600, (case["encodedFrames"] as Number).toInt())
+                assertEquals(600, (case["decodedFrames"] as Number).toInt())
+                assertEquals(0, (case["dropped"] as Number).toInt())
+                assertEquals(0, (case["duplicated"] as Number).toInt())
+                assertEquals(true, case["cadenceOk"])
+            } else {
+                assertTrue((case["reason"] as String).isNotBlank(), "a non-verified finding must name its reason")
+            }
+        }
+        assertNoUpload(run)
+        println("TV-543 probe report: ${run.json}")
+    }
+}
