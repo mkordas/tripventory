@@ -425,6 +425,20 @@ claim_pr_snapshot() {
   gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query"
 }
 
+# Under the worktree and per-ticket owner locks, preserve the first verified PR ID.
+pin_claim_pr_number() {
+  local receipt="$selection/claimed-pr"
+  [[ "$claim_pr" =~ '^[1-9][0-9]*$' ]] || die 'nieprawidłowy numer zweryfikowanego PR.'
+  if [[ -e "$receipt" || -L "$receipt" ]]; then
+    [[ -f "$receipt" && -O "$receipt" && ! -L "$receipt" && "$(<"$receipt")" == "$claim_pr" ]] ||
+      die 'numer PR nie odpowiada zapisanemu claimowi; uzgodnij właściciela, nie ponawiam claimu.'
+  else
+    # Older claims had no numeric receipt. Persist only after the caller verifies identity.
+    (setopt noclobber; print -r -- "$claim_pr" > "$receipt") ||
+      die 'nie można zapisać numeru claimu; zachowaj worktree i wznów istniejący claim.'
+  fi
+}
+
 claim_pinned() {
   wd="$(pwd -P)"
   [[ "$wd" == "$root/$tier-"* && "$(git rev-parse --show-toplevel)" == "$wd" && -z "$(git branch --show-current)" ]] ||
@@ -507,6 +521,7 @@ claim_pinned() {
   branch="$(git branch --show-current)"
   [[ "$branch" == "${ticket:l}-"* ]] || die 'claim nie potwierdził oczekiwanej gałęzi.'
   print -r -- "$branch" > "$selection/claimed-branch"
+  if [[ "$claim_pr" =~ '^[1-9][0-9]*$' ]]; then pin_claim_pr_number; fi
   if is_research_route && ! is_google_model "$local_model"; then
     # Keep the authoritative revision independently of the model's evidence,
     # in launcher coordination (outside the worktree and its write grants).
@@ -532,10 +547,11 @@ resume_claim() {
   local_head="$(git rev-parse --verify HEAD)"
   git merge-base --is-ancestor "$remote_head" "$local_head" 2>/dev/null ||
     die 'zdalny HEAD claimu zmienił się niezależnie; zatrzymuję przed modelem, uzgodnij właściciela.'
+  pin_claim_pr_number
   # A resumed writer needs an exclusive draft reservation, even if a previous
   # session had marked the PR Ready. Revalidate after the transition.
   if [[ "$draft" == false ]]; then
-    gh pr ready "$branch" --undo --repo mkordas/tripventory >/dev/null ||
+    gh pr ready "$claim_pr" --undo --repo mkordas/tripventory >/dev/null ||
       die 'nie można przywrócić rezerwacji draft; nie uruchamiam modelu.'
     snapshot="$(claim_pr_snapshot)" ||
       die 'nie można ponownie potwierdzić claimu.'
@@ -1269,6 +1285,7 @@ PYTHON
        "$claim_remote_head" == "$(git rev-parse --verify HEAD)" && "$claim_draft" == true ]] ||
       die 'claim zachowany, PR nie odpowiada lokalnemu HEAD i rezerwacji draft; sprawdź stan przed /resume.'
   fi
+  pin_claim_pr_number
   # The old conversation, if any, still instructs the agent to claim itself.
   # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
@@ -1320,7 +1337,7 @@ if [[ -f "$selection/packet.md" ]]; then
   fi
 fi
 
-prompt_section 'Boundaries' 'Sandbox never: do not request tool permission escalation, widen or bypass. First Git metadata denial: stop, report action, no retry. Remote PR HEAD moved: stop before fetch/merge/write. Continue bounded read-only review and CI diagnosis on the live SHA. Coordinate ownership before repairs. Single writer, read-only reviewers unless owner transfers. Existing draft branch only, no upstream or PR merge.'
+prompt_section 'Boundaries' 'Sandbox: do not request tool permission escalation, widen or bypass. Git metadata denial: stop/report, no retry. Remote HEAD moved: no fetch/merge/write; read-only review/diagnosis on live SHA, no retry/recovery. Coordinate before repairs. Single writer; reviewers read-only until owner transfer. Existing draft only, no upstream or PR merge.'
 prompt_section 'Work' 'Batch bounded git diff --stat / --name-only and ranges. Reuse findings, reread changes only. No dumps or raw PR/log JSON. Preserve provenance. Pin --expect-head HEAD where supported, otherwise git rev-parse --verify HEAD.'
 if is_research_route; then
   conditional_procedure 'Research persistence' 'Do the next unfinished step now. Save small groups; immediately continue. Never turn quota exhaustion into UNKNOWN.' 'Start/resume: compare saved work with acceptance. If stuck, isolate the gap, try a materially different permitted approach within limits, and continue independent work. Perform remaining authorized steps before reporting. Respect mandatory stops. If blocked, preserve work; report exact remaining items, attempts and missing dependency.'
@@ -1384,7 +1401,7 @@ else
 fi
 conditional_procedure Publish "$publish_trigger" "$publish_rules"
 if grep -Fq -- '--safe-logs' scripts/ci-failures.py 2>/dev/null; then
-  conditional_procedure 'Failure diagnostics' 'On red CI only.' 'When CI lacks failed JUnit assertions, use scripts/ci-failures.sh <run-id> --expect-head "$(git rev-parse --verify HEAD)" --safe-logs for cache-free safe Kotlin/Python locations; do not dump raw logs.'
+  conditional_procedure 'Failure diagnostics' 'On red CI only.' 'When CI lacks failed JUnit assertions, use scripts/ci-failures.sh <run-id> --expect-head <verified-SHA> --safe-logs for cache-free safe Kotlin/Python locations. Use local HEAD only if still live; on movement use live SHA for read-only diagnosis, no retry/recovery or edits. No raw logs.'
 fi
 # The effort cap is a fresh dispatch/claim constraint, not a model-session override.
 unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL

@@ -427,7 +427,7 @@ esac
                  [[ ! -f "$EVENTS.draft" ]] || is_draft=true
                  print -r -- "${CLAIM_PR_NUMBER-300}"$'\t'"${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
                elif [[ $2 == ready ]]; then
-                 [[ $4 == --undo ]] || return 1
+                 [[ $3 == "${CLAIM_PR_NUMBER-300}" && $4 == --undo ]] || return 1
                  : > "$EVENTS.draft"
                elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
                else print true; fi
@@ -598,9 +598,11 @@ esac
         self.assertIn("Acceptance: bounded fixture", (selection / "packet.md").read_text())
         self.assertTrue((selection / "claim-attempted").exists())
         self.assertEqual("tv-27-example", (selection / "claimed-branch").read_text().strip())
+        self.assertEqual("300", (selection / "claimed-pr").read_text().strip())
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
+        self.assertIn("read-only review/diagnosis on live SHA, no retry/recovery", model)
         common = self.repo / ".git"
         for path in (common / "worktrees" / worktree.name, common / "refs",
                      common / "objects", common / "logs", common / "packed-refs",
@@ -620,6 +622,30 @@ esac
         self.assertEqual(0, resumed.returncode, resumed.stderr)
         self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual("300", (self.coord / worktree.name / "claimed-pr").read_text().strip())
+
+    def test_resume_rejects_replaced_pr_before_draft_or_model(self):
+        self.write("scripts/ci-failures.py", "# --safe-logs\n")
+        revision = self.commit_workflow_fixture("Support bounded failure diagnostics")
+        self.git("update-ref", "refs/remotes/origin/main", revision)
+        started = self.launch("next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        receipt = self.coord / worktree.name / "claimed-pr"
+        self.assertEqual("300", receipt.read_text().strip())
+        diagnosis = self.procedures("Failure diagnostics")
+        self.assertIn("--expect-head <verified-SHA> --safe-logs", diagnosis)
+        self.assertIn("on movement use live SHA for read-only diagnosis, no retry/recovery or edits", diagnosis)
+        before = self.events()
+        head = subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip()
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             CLAIM_PR_NUMBER="301", RESUME_DRAFT="false")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertIn("numer PR nie odpowiada zapisanemu claimowi", denied.stderr)
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+        self.assertEqual(before, self.events())
+        self.assertEqual("300", receipt.read_text().strip())
+        self.assertEqual(head, subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip())
 
     def test_ticket_effort_and_provider_survive_resume(self):
         result = self.launch("next", "med", RUN_MODEL="glm-5.3 high")
