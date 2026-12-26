@@ -489,14 +489,37 @@ object TravelAnalytics {
         }
 
     private fun byYear(facts: AnalyticsFacts): List<AnalyticsYear> {
-        val years = buildSet {
-            facts.evidence.forEach { evidence -> evidence.span?.let { add(it.start.year); add(it.end.year) } }
-            facts.flights.forEach { flight ->
-                add(flight.departureSpan.start.year)
-                add(flight.departureSpan.end.year)
+        // A country may appear in many years, but only its earliest wholly contained
+        // year can be new. Keep crossing evidence for the shared first-time classifier.
+        val years = mutableSetOf<Int>()
+        val countries = mutableMapOf<Int, Int>()
+        val newCountries = mutableMapOf<Int, Int>()
+        val flights = mutableMapOf<Int, Int>()
+        fun MutableMap<Int, Int>.increment(year: Int) { this[year] = (this[year] ?: 0) + 1 }
+        facts.evidence.forEach { item ->
+            item.span?.let { years.add(it.start.year); years.add(it.end.year) }
+        }
+        facts.flights.forEach { flight ->
+            val span = flight.departureSpan
+            years.add(span.start.year)
+            years.add(span.end.year)
+            if (span.start.year == span.end.year) flights.increment(span.start.year)
+        }
+        facts.evidence.filter { it.kind == AnalyticsKind.COUNTRY }.groupBy { it.entityId }.values.forEach { events ->
+            val contained = mutableSetOf<Int>()
+            events.forEach { event ->
+                val span = event.span
+                if (span != null && span.start.year == span.end.year) contained.add(span.start.year)
+            }
+            contained.forEach { countries.increment(it) }
+            val first = contained.minOrNull() ?: return@forEach
+            if (boundedEntityStatus(events, AnalyticsPeriod.Year(first).range()) == AnalyticsStatus.NEW) {
+                newCountries.increment(first)
             }
         }
-        return years.sorted().map { yearSummary(facts, it) }
+        return years.sorted().map { year ->
+            AnalyticsYear(year, countries[year] ?: 0, newCountries[year] ?: 0, flights[year] ?: 0)
+        }
     }
 
     private fun yearSummary(facts: AnalyticsFacts, year: Int): AnalyticsYear {

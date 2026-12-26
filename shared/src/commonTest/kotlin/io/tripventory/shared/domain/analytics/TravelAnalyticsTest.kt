@@ -14,6 +14,28 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("annual buckets agree with year reads across ties, coarse overlaps and gaps") {
+        val today = LocalDate(2025, 6, 1)
+        val facts = AnalyticsFacts(
+            evidence = listOf(
+                countryEvidence(WrappedSpan(LocalDate(2018, 12, 31), LocalDate(2019, 1, 2)), id = "crossing"),
+                countryEvidence("2019-01-03", id = "inside"),
+                countryEvidence("2019-01-03", id = "tie"),
+                countryEvidence("2023-06-01", id = "repeat"),
+                countryEvidence("2023-07-01", entityId = "second"),
+                countryEvidence(null, entityId = "undated"),
+            ),
+            flights = listOf(flight("annual", "2021-01-01", AnalyticsDatePrecision.YEAR, span = WrappedSpan.year(2021))),
+        )
+        val annual = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, today = today).byYear
+        assertEquals(listOf(2018, 2019, 2021, 2023), annual.map { it.year })
+        annual.forEach { row ->
+            val single = TravelAnalytics.summarize(facts, AnalyticsPeriod.Year(row.year), today = today)
+            val countries = single.kind(AnalyticsKind.COUNTRY)
+            assertEquals(AnalyticsYear(row.year, countries.inPeriod, countries.new, single.flights.count), row)
+        }
+    }
+
     test("shared interval placement keeps inclusive bounds and unknown dates distinct") {
         val from = LocalDate(2026, 12, 1)
         val to = LocalDate(2026, 12, 31)

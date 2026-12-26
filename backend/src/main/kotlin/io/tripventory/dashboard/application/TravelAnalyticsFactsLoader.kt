@@ -54,7 +54,8 @@ class TravelAnalyticsFactsLoader(
             if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
             analyticsFlight(row, routeDistances[key])
         }
-        val raw = analyticsEvidence(flightRead, flightFacts, projection) + countryEvidence.read(userId, options, flightRead.landings, projection)
+        val raw = analyticsEvidence(flightRead, flightFacts, projection) +
+            countryEvidence.read(userId, options, flightRead.landings, projection)
         val countryIds = raw.filter { it.kind == AnalyticsKind.COUNTRY }.map { UUID.fromString(it.entityId) }.toSet()
         // Reuse the Countries reader's exact categories and replacements, but not its date aggregate.
         val visibleCountries = countries.overviewCountries(
@@ -87,14 +88,12 @@ class TravelAnalyticsFactsLoader(
         return AnalyticsSnapshot(AnalyticsFacts(evidence, flightFacts, continentsOf), preferencesVersion)
     }
 
-    /** Use the same country/GeoNames identity predicate as PlaceSnapshotService, for touched cities only. */
+    /** Match entity cards using country, GeoNames and canonical name. Localize only returned rows. */
     private fun visibleCities(ids: Set<String>): Set<String> {
         if (ids.isEmpty()) return emptySet()
         val catalog = worldSets.catalog
         return jdbc.query(
             """SELECT e.id, e.canonical_name,
-                      (SELECT n.name FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.language_tag) = 'en'
-                        ORDER BY n.is_preferred_name DESC, n.name_type, n.name LIMIT 1) AS display_name,
                       ARRAY(SELECT unit.iso_3166_1_alpha3 FROM geo_entity_relationship r
                              JOIN territorial_unit_detail unit ON unit.geo_entity_id = r.parent_geo_entity_id
                             WHERE r.child_geo_entity_id = e.id AND unit.iso_3166_1_alpha3 IS NOT NULL
@@ -108,7 +107,7 @@ class TravelAnalyticsFactsLoader(
                 val identities = (rs.getArray("identities").array as Array<*>).mapNotNull { it?.toString()?.toLongOrNull() }.toSet()
                 rs.getString("id").takeIf {
                     catalog.isNationalCapital(countries, identities) ||
-                        catalog.isTopCity(countries, identities, setOfNotNull(rs.getString("canonical_name"), rs.getString("display_name")))
+                        catalog.isTopCity(countries, identities, setOf(rs.getString("canonical_name")))
                 }
             }, ids.map(UUID::fromString).toTypedArray(),
         ).filterNotNull().toSet()
