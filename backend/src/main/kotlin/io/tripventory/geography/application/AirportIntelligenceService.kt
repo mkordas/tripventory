@@ -7,6 +7,8 @@ import io.tripventory.geography.api.AirportEnplanementsResponse
 import io.tripventory.geography.api.AirportProfileResponse
 import io.tripventory.geography.api.AirportPassengerStatisticsResponse
 import io.tripventory.geography.domain.Airport
+import io.tripventory.geography.api.AirportRunwayResponse
+import java.util.UUID
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 
@@ -14,9 +16,14 @@ interface AirportFlightBoardProvider {
     fun load(airport: Airport): io.tripventory.geography.api.AirportFlightBoardResponse?
 }
 
+interface AirportRunwayReader {
+    fun forAirport(airportId: UUID): List<AirportRunwayResponse>
+}
+
 @Service
 class AirportIntelligenceService(
     private val airports: AirportCatalogService,
+    private val runways: AirportRunwayReader,
     private val weather: AirportWeatherService,
     private val flightBoards: ObjectProvider<AirportFlightBoardProvider>
 ) {
@@ -28,6 +35,7 @@ class AirportIntelligenceService(
         return AirportProfileResponse(
             airport = airport.toDirectoryItem(),
             mapUrl = mapUrl,
+            runways = runways.forAirport(airport.geoEntityId).takeIf { it.isNotEmpty() },
             weather = weather.current(airport),
             flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull(),
             enplanements = airport.annualEnplanements?.let { boardings ->
