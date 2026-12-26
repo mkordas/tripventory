@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:ci-shard-balancing": {
-      "owner": "dot-E-1024-shard-maintenance",
-      "expectedHead": "5dba80f3b36294c2eb68baa8ac11114e6028ce6c",
-      "baseHead": "5dba80f3b36294c2eb68baa8ac11114e6028ce6c",
-      "leaseUntil": "2026-12-26T09:28:51.605Z"
-    }
-  }
+  "leases": {}
 }
