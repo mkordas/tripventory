@@ -1,10 +1,13 @@
 package io.tripventory.privacy.application
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.ConflictException
 import io.tripventory.privacy.domain.CircleConsentRecord
+import io.tripventory.privacy.domain.CircleLinkRecord
 import io.tripventory.privacy.domain.SharingCircleRecord
 import io.tripventory.privacy.infrastructure.jdbc.SharingCircleRepository
 import io.tripventory.shared.api.CircleConsentDto
+import io.tripventory.shared.api.CircleLinkDto
 import io.tripventory.shared.api.SharingCircleDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.livemoments.LiveConsentKind
@@ -33,7 +36,10 @@ class SharingCircleService(
     @Transactional(readOnly = true)
     fun circles(userId: UUID): SharingCirclesResponseDto {
         val active = activeConsents(userId).groupBy { it.circleId }
-        return SharingCirclesResponseDto(circles = repository.listCircles(userId).map { toDto(it, active[it.id].orEmpty()) })
+        val links = repository.openLinks(userId, clock.instant()).groupBy { it.circleId }
+        return SharingCirclesResponseDto(
+            circles = repository.listCircles(userId).map { toDto(it, active[it.id].orEmpty(), links[it.id].orEmpty()) },
+        )
     }
 
     @Transactional
@@ -78,6 +84,28 @@ class SharingCircleService(
         val granted = CircleConsentRecord(UUID.randomUUID(), circleId, kind, now, requested ?: now.plus(DEFAULT_CONSENT))
         repository.insertConsent(granted)
         return toDto(granted)
+    }
+
+    /** Changes existing active windows atomically under the same per-owner lock as revocation.
+     * A stale snapshot (including expiry, revoke or a newly granted kind) cannot create a new window.
+     */
+    @Transactional
+    fun updateActiveExpiry(userId: UUID, circleId: UUID, expiresAt: String, expected: List<CircleConsentDto>) {
+        require(expected.isNotEmpty() && expected.size <= LiveConsentKind.entries.size &&
+            expected.map { it.kind }.toSet().size == expected.size && expected.all { !it.id.isNullOrBlank() }) {
+            "An exact active consent snapshot is required."
+        }
+        repository.lockSharing(userId)
+        requireCircle(userId, circleId)
+        val now = now()
+        val requested = parseExpiry(expiresAt, now)
+        val active = repository.openConsents(userId).filter {
+            it.circleId == circleId && !it.grantedAt.isAfter(now) && it.expiresAt.isAfter(now)
+        }
+        if (active.map(::toDto).toSet() != expected.toSet()) throw ConflictException("The active consents changed. Reload and try again.")
+        active.forEach { consent ->
+            check(repository.updateConsentExpiry(userId, consent.id, requested)) { "The consent changed under the sharing lock" }
+        }
     }
 
     /** Repeating a revoke is fine; only an unknown circle is an error. */
@@ -154,15 +182,20 @@ class SharingCircleService(
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MILLIS)
 
-    private fun toDto(circle: SharingCircleRecord, consents: List<CircleConsentRecord>) = SharingCircleDto(
+    private fun toDto(
+        circle: SharingCircleRecord,
+        consents: List<CircleConsentRecord>,
+        links: List<CircleLinkRecord> = emptyList(),
+    ) = SharingCircleDto(
         id = circle.id.toString(),
         name = circle.name,
         createdAt = circle.createdAt.toString(),
         consents = consents.sortedBy { it.kind }.map(::toDto),
+        links = links.map { CircleLinkDto(it.id.toString(), it.createdAt.toString(), it.expiresAt.toString()) },
     )
 
     private fun toDto(consent: CircleConsentRecord) =
-        CircleConsentDto(consent.kind, consent.grantedAt.toString(), consent.expiresAt.toString())
+        CircleConsentDto(consent.kind, consent.grantedAt.toString(), consent.expiresAt.toString(), consent.id.toString())
 
     private companion object {
         const val MAX_NAME_LENGTH = 60
