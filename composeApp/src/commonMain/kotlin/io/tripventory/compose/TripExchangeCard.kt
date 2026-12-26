@@ -246,7 +246,7 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         }
                         Surface(color = colors.surfaceVariant.copy(alpha = .44f),shape = RoundedCornerShape(14.dp)) {
                             Text(strings.text("exchange.$hint"),style = type.bodyMedium,color = colors.onSurfaceVariant,
-                                modifier = Modifier.fillMaxWidth().padding(12.dp))
+                                modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("exchange-export-hint"))
                         }
                         Button(modifier = Modifier.fillMaxWidth().testTag("exchange-download"),enabled = !busy,onClick = {
                             runAction {
