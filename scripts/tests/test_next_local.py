@@ -522,14 +522,20 @@ esac
         self.write("scripts/next-local.zsh",
                    'print -r -- "$TRIPVENTORY_BOOTSTRAP_SHA|$TRIPVENTORY_BOOTSTRAP_RESTARTED"\n')
         pinned = self.commit_workflow_fixture("Add runner")
-        self.write("scripts/research-preflight.py", "# updated helper\n")
-        newer = self.commit_workflow_fixture("Change research helper")
-        self.git("update-ref", "refs/remotes/origin/main", newer)
-        result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
-        self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn(f"{newer}|1", result.stdout)
-        self.assertIn("wznawiam wybór raz", result.stderr)
-        self.assertFalse(self.log.exists())
+        for path in ("scripts/research-preflight.py", "scripts/research-source.py", "AGENTS.md",
+                     ".opencode/agents/tripventory-visual.md", ".opencode/agents/tripventory-research.md",
+                     ".opencode/agents/tripventory-research-probe.md", ".opencode/opencode.jsonc"):
+            with self.subTest(path=path):
+                self.write(path, "# updated pinned input\n")
+                self.git("add", path)
+                newer = self.commit_workflow_fixture("Change pinned input")
+                self.git("update-ref", "refs/remotes/origin/main", newer)
+                result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"{newer}|1", result.stdout)
+                self.assertIn("wznawiam wybór raz", result.stderr)
+                self.assertFalse(self.log.exists())
+                pinned = newer
 
     def test_worktree_can_use_newer_main_with_the_same_runner_blob(self):
         self.write("scripts/next-local.zsh", "# unchanged runner\n")

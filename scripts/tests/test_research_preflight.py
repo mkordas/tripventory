@@ -133,20 +133,26 @@ class NativeExaEvidenceTest(unittest.TestCase):
                 self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
                                                                 sample=["alpha", "beta", "gamma"]))
 
-    def test_literal_fetch_fallback_requires_real_ordered_distinct_sources(self):
+    def test_literal_fetch_fallback_requires_explicit_agent_quotations(self):
         events = list(map(json.loads, native_trace().splitlines()))
-        events = [event for event in events if event.get("item", {}).get("type") != "agent_message"]
+        lines = []
         for event in events:
             item = event.get("item", {})
             if item.get("tool") == "web_fetch_exa":
-                content = item["result"]["content"][0]
-                content["text"] += "\nThe visitor entrance is located beside the main public square."
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                lines.append(f"- EVIDENCE | <{url}> | “An official description of {subject} for visitors”")
+        events[-2]["item"]["text"] = "```text\n" + "\n".join(lines) + "\n```"
         raw = "\n".join(map(json.dumps, events))
         evidence = probe.native_exa_evidence(raw)
         self.assertEqual(3, len(evidence))
-        self.assertTrue(all(x["checked_source_text"].startswith("The visitor entrance") for x in evidence))
+        self.assertEqual([f"An official description of {subject} for visitors"
+                          for subject in ("alpha", "beta", "gamma")],
+                         [entry["checked_source_text"] for entry in evidence])
         self.assertEqual([], probe.native_exa_evidence(raw, sample=["alpha", "beta", "gamma"]))
-        for attack in ("missing_turn", "wrong_order", "fake_url", "duplicate_host", "extra_call"):
+        for attack in ("missing_turn", "wrong_order", "fake_url", "duplicate_host", "extra_call",
+                       "no_final_message", "declared_failure", "mixed_failure", "wrong_query",
+                       "wrong_quote", "boilerplate"):
             changed = list(map(json.loads, raw.splitlines()))
             if attack == "missing_turn":
                 changed.pop()
@@ -156,12 +162,85 @@ class NativeExaEvidenceTest(unittest.TestCase):
                 changed[1]["item"]["arguments"]["urls"] = ["https://unrelated.example.org/"]
             elif attack == "duplicate_host":
                 changed = json.loads(json.dumps(changed).replace("authority1.example.org", "authority0.example.org"))
-            else:
+            elif attack == "extra_call":
                 extra = json.loads(json.dumps(changed[0]))
                 extra["item"]["id"] = "extra-search"
                 changed.insert(-1, extra)
+            elif attack == "no_final_message":
+                changed.pop(-2)
+            elif attack == "declared_failure":
+                changed[-2]["item"]["text"] = "No relevant sources were found; cannot produce evidence."
+            elif attack == "mixed_failure":
+                changed[-2]["item"]["text"] += "\nNo relevant sources were found."
+            elif attack == "wrong_query":
+                for event in changed:
+                    if event.get("item", {}).get("tool") == "web_search_exa":
+                        event["item"]["arguments"]["query"] = "unrelated query"
+            elif attack == "wrong_quote":
+                changed[-2]["item"]["text"] = changed[-2]["item"]["text"].replace(
+                    "An official description of alpha for visitors", "An invented description of alpha for visitors")
+            else:
+                cookie_lines = []
+                for event in changed:
+                    item = event.get("item", {})
+                    if item.get("tool") == "web_fetch_exa":
+                        url = item["arguments"]["urls"][0]
+                        subject = url.rsplit("/", 1)[-1]
+                        cookie = f"We use cookies to improve your browsing experience on {subject}."
+                        item["result"]["content"][0]["text"] += "\n" + cookie
+                        cookie_lines.append(f"EVIDENCE | {url} | {cookie}")
+                changed[-2]["item"]["text"] = "\n".join(cookie_lines)
             with self.subTest(attack=attack):
                 self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, changed))))
+
+    def test_canonical_native_quotations_require_relevant_nonboilerplate_evidence(self):
+        events = list(map(json.loads, native_trace().splitlines()))
+        lines = []
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_fetch_exa":
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                lines.append(f"EVIDENCE\t{url}\tAn official description of {subject} for visitors")
+        events[-2]["item"]["text"] = "\n".join(lines)
+        raw = "\n".join(map(json.dumps, events))
+        self.assertEqual(3, len(probe.native_exa_evidence(raw)))
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_search_exa":
+                item["arguments"]["query"] = "unrelated query"
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events))))
+        cookie_lines, coordinate_lines = [], []
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_search_exa":
+                subject = item["id"].rsplit("-", 1)[-1]
+                item["arguments"]["query"] = ("alpha", "beta", "gamma")[int(subject)] + " official"
+            if item.get("tool") == "web_fetch_exa":
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                cookie = f"We use cookies to improve your browsing experience on {subject}."
+                item["result"]["content"][0]["text"] += "\n" + cookie
+                cookie_lines.append(f"EVIDENCE\t{url}\t{cookie}")
+                coordinate_lines.append(f"EVIDENCE\t{subject}\t{url}\t{cookie}")
+        events[-2]["item"]["text"] = "\n".join(cookie_lines)
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events))))
+        events[-2]["item"]["text"] = "\n".join(coordinate_lines)
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
+                                                        sample=["alpha", "beta", "gamma"]))
+
+    def test_cache_lock_is_bounded_and_can_resume_after_release(self):
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "probe.lock"
+            with lock.open("w") as first, lock.open("w") as second:
+                self.assertTrue(probe.acquire_cache_lock(first, 0))
+                start = time.monotonic()
+                self.assertFalse(probe.acquire_cache_lock(second, 0.05))
+                self.assertLess(time.monotonic() - start, 1)
+                probe.fcntl.flock(first, probe.fcntl.LOCK_UN)
+                self.assertTrue(probe.acquire_cache_lock(second, 0))
 
     def test_positive_cache_revalidates_schema_source_dates_and_subject(self):
         from copy import deepcopy

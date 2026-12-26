@@ -792,7 +792,9 @@ if [[ "$cmd" != /resume ]]; then
     after="$(repo_local_git rev-parse --verify "${revision}:scripts/next-local.zsh")" ||
       die 'brak runnera w zaktualizowanym origin/main.'
     if [[ "$before" != "$after" ]] || ! repo_local_git diff --quiet "$bootstrap_sha" "$revision" -- \
-      scripts/backlog-item.sh scripts/next-packet.py scripts/next-workflow.sh scripts/research-preflight.py; then
+      scripts/backlog-item.sh scripts/next-packet.py scripts/next-workflow.sh scripts/research-preflight.py \
+      scripts/research-source.py AGENTS.md "$visual_agent_config" "$research_agent_config" \
+      "$research_probe_config" "$research_provider_config"; then
       # Re-enter only the verified fast-forward main runner, before a claim,
       # with the original capability declaration. Never restart model work.
       [[ "$bootstrap_restarted" == 0 && -z "$locked_ticket" && "$research_deferred" == 0 ]] ||

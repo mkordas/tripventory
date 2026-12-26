@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify a bounded, real OpenCode search/fetch trace before claiming a research ticket."""
 import datetime
+import errno
 import fcntl
 import hashlib
 import ipaddress
@@ -138,6 +139,22 @@ def evidence_from_events(raw, *, distinct_hosts=True, sample=None):
 
 
 MAX_EVIDENCE_FILE = 32768
+CACHE_LOCK_WAIT_SECONDS = 15
+
+
+def acquire_cache_lock(handle, timeout=CACHE_LOCK_WAIT_SECONDS):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError as error:
+            if error.errno not in (errno.EACCES, errno.EAGAIN):
+                raise
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            time.sleep(min(0.1, remaining))
 
 
 def private_bytes(path):
@@ -333,41 +350,86 @@ def native_exa_evidence(raw, *, distinct_hosts=True, sample=None):
             return []
         events.append({"type": "tool_use", "part": {"tool": tool, "state": {
             "status": "completed", "input": inputs, "output": output}}})
-    if not turn_completed:
+    if not turn_completed or not events or events[-1].get("type") != "text":
         return []
+    final_lines = native_final_lines(events[-1]["part"]["text"])
+    if len(final_lines) != 3:
+        return []
+    tools = [event for event in events if event.get("type") == "tool_use"]
+    final = {"type": "text", "part": {"text": "\n".join(final_lines)}}
+    events = tools + [final]
     evidence = evidence_from_events("\n".join(map(json.dumps, events)),
                                     distinct_hosts=distinct_hosts, sample=sample)
-    if evidence or sample is not None or calls != {"web_search_exa": 3, "web_fetch_exa": 3}:
-        return evidence
-    # Use literal sentences from validated fetches when the model formats its
-    # quotations incorrectly. The same source and ordering checks still apply.
-    extracted = []
-    for event in events:
+    if sample is not None:
+        return [] if any(BOILERPLATE.search(item["checked_source_text"]) for item in evidence) else evidence
+    if not evidence and calls != {"web_search_exa": 3, "web_fetch_exa": 3}:
+        return []
+    # Apply the same query/content checks to canonical TSV and recovered formatting.
+    recovered = recover_native_quotation_format(events)
+    if recovered is None:
+        return []
+    return evidence_from_events("\n".join(map(json.dumps, events + recovered)),
+                                distinct_hosts=distinct_hosts, sample=sample)
+
+
+GENERIC_QUERY_WORDS = frozenset("""
+    a an and are as at by for from in is it of on or the to with
+    about official source sources site website page information details
+    public data facts travel tourism tourist tourists visitor visitors
+    attraction attractions place places airport airports opening hours
+""".split())
+QUOTATION_LINE = re.compile(
+    r"(?:- )?EVIDENCE(?:[ \t]*\|[ \t]*|[ \t]+)"
+    r"(?:<(https://[^>\s]+)>|(https://[^\s|<>]+))"
+    r"(?:[ \t]*\|[ \t]*|[ \t]+(?:[—–][ \t]+)?)(.+)"
+)
+BOILERPLATE = re.compile(
+    r"\b(?:cookies?|privacy policy|terms (?:of use|and conditions)|"
+    r"javascript|all rights reserved|accept all|subscribe to (?:our |the )?newsletter)\b",
+    re.I,
+)
+
+
+def native_final_lines(final):
+    lines = [line.strip() for line in final.splitlines() if line.strip()]
+    if lines and lines[0] in {"```", "```text", "```plaintext", "```tsv"}:
+        if len(lines) < 2 or lines[-1] != "```":
+            return []
+        lines = lines[1:-1]
+    return lines
+
+
+def recover_native_quotation_format(events):
+    # Recover only a literal quotation and URL explicitly supplied in the final
+    # answer. Never manufacture evidence from any fetched page.
+    lines = native_final_lines(events[-1]["part"]["text"])
+    if len(lines) != 3:
+        return None
+    searched, opened = {}, {}
+    for event in events[:-1]:
         part = event.get("part", {})
         state = part.get("state", {})
-        if part.get("tool") != "webfetch":
-            continue
-        url = state.get("input", {}).get("url")
-        body = state.get("output")
-        if not isinstance(url, str) or not isinstance(body, str):
-            continue
-        for line in body.splitlines():
-            line = line.strip()
-            if not line or not line[0].isalpha():
-                continue
-            found = False
-            for sentence in re.split(r"(?<=[.!?])\s+", line):
-                if (35 <= len(sentence) <= 160 and sentence[-1] in ".!?"
-                        and len(sentence.split()) >= 7 and sentence[0].isalpha()
-                        and not any(mark in sentence for mark in ("http", "[", "]", "<", ">", "\t"))):
-                    extracted.append({"type": "text", "part": {
-                        "text": "EVIDENCE\t" + url + "\t" + sentence}})
-                    found = True
-                    break
-            if found:
-                break
-    return evidence_from_events("\n".join(map(json.dumps, events + extracted)),
-                                distinct_hosts=distinct_hosts, sample=sample)
+        if part.get("tool") == "websearch":
+            tokens = query_tokens(state["input"]["query"]) - GENERIC_QUERY_WORDS
+            for url in discovered_urls(state["output"]):
+                searched.setdefault(url, set()).update(tokens)
+        elif part.get("tool") == "webfetch":
+            url = state["input"]["url"]
+            opened[url] = set(searched.get(url, ()))
+    recovered = []
+    for line in lines:
+        match = QUOTATION_LINE.fullmatch(line)
+        if not match:
+            return None
+        url, fact = match[1] or match[2], match[3].strip()
+        if len(fact) >= 2 and (fact[0], fact[-1]) in {('"', '"'), ("“", "”"), ("‘", "’")}:
+            fact = fact[1:-1]
+        if (not 20 <= len(fact) <= 300 or "\t" in fact
+                or BOILERPLATE.search(fact)
+                or not (opened.get(url, set()) & query_tokens(fact))):
+            return None
+        recovered.append({"type": "text", "part": {"text": "EVIDENCE\t" + url + "\t" + fact}})
+    return recovered
 
 
 def research_cache_key(revision, model, prompt, runtime="opencode-exa", effort=""):
@@ -486,7 +548,7 @@ def probe_failure(output, diagnostics, returncode, *, native=False):
 def fail(reason):
     messages = {
         "provider_transport": "przerwane połączenie z dostawcą modelu",
-        "provider_timeout": "przekroczony limit 600 s całej próby",
+        "provider_timeout": "przekroczony limit 600 s pojedynczej próby dostawcy",
         "tool_timeout": "przekroczony limit czasu wywołania Exa",
         "provider_error": "błąd uruchomienia lub odpowiedzi modelu",
         "native_cli_configuration": "niezgodna konfiguracja Codex CLI/MCP przed potwierdzeniem researchu",
@@ -494,6 +556,7 @@ def fail(reason):
         "tool_permission": "odmowa dostępu do narzędzia; nie oznacza awarii Exa",
         "source_access": "wyszukiwanie lub otwarcie źródła nie powiodło się",
         "public_sample_unavailable": "brak trzech poprawnych publicznych miejsc w zakresie zadania",
+        "cache_busy": "inna sesja sprawdza ten sam research; spróbuj ponownie przez /resume",
         "local_runtime_or_evidence_write": "lokalny błąd uruchomienia lub zapisu dowodów",
         "insufficient_evidence": "nie potwierdzono trzech wyszukanych, otwartych źródeł i zgodnych cytatów",
     }
@@ -667,8 +730,12 @@ def main():
         cache = directory / (cache_key + ".json")
         lock = directory / (cache_key + ".lock")
         # Serialize probes for the same scope across simultaneous local sessions.
-        with os.fdopen(os.open(lock, os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600), "w") as handle:
-            fcntl.flock(handle, fcntl.LOCK_EX)
+        with os.fdopen(os.open(lock, os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600), "w") as handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
+                return fail("local_runtime_or_evidence_write")
+            if not acquire_cache_lock(handle):
+                return fail("cache_busy")
             try:
                 if cache.is_symlink():
                     return fail("local_runtime_or_evidence_write")
