@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
@@ -28,6 +29,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.*
+
+@Composable
+internal fun FlightImportBack(strings: UiStrings, onBack: () -> Unit) {
+    TextButton(onClick = onBack, modifier = Modifier.testTag("flight-import-back")) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+        Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS), Modifier.padding(start = 8.dp))
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

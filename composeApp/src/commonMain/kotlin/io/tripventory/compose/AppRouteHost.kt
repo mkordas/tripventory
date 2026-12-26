@@ -420,6 +420,8 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
+                rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
             val horizontalPadding = when {
                 compactTrips -> 14.dp
@@ -656,15 +658,7 @@ internal fun AppRouteHost(
                 }
                 if (route == AppRoute.FlightImport) {
                     item {
-                        TextButton(
-                            onClick = { navigate(AppRoute.Flights) },
-                            modifier = Modifier.testTag("flight-import-back")
-                        ) {
-                            androidx.compose.material3.Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack, null
-                            )
-                            Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS), Modifier.padding(start = 8.dp))
-                        }
+                        io.tripventory.compose.imports.FlightImportBack(strings) { navigate(AppRoute.Flights) }
                     }
                     item {
                         io.tripventory.compose.imports.FlightImportHubScreen(
@@ -684,7 +678,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (flightHistory != null) {
+                if (preview != null && preview.open) {
+                    flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
+                } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -704,9 +700,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
