@@ -77,6 +77,11 @@ internal class MailboxConnector(
             val current = grant() ?: return@locked RECONNECT_REQUIRED
             if (current.phase == "REVOKING" || current.expires <= now) return@locked RECONNECT_REQUIRED
             if (active && !hasAnchor()) return@locked RECONNECT_REQUIRED
+            if (active && current.refreshing != null) {
+                return@locked if (current.phase == "ACTIVE" && current.refreshing.plusSeconds(30) > now) {
+                    BUSY
+                } else RECONNECT_REQUIRED
+            }
             if (!active) cancel()
             if ((current.phase == "ACTIVE") != active) {
                 setActive(active)

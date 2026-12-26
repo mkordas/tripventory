@@ -299,7 +299,7 @@ class MailboxConnectorIntegrationTest {
                 assertEquals(BUSY, connector.refresh(alice.owner))
                 if (pause) {
                     assertEquals(PAUSED, connector.setActive(alice, false))
-                    assertEquals(ACTIVE, connector.setActive(alice, true))
+                    assertEquals(RECONNECT_REQUIRED, connector.setActive(alice, true))
                 } else {
                     assertEquals(DISCONNECTED, connector.disconnect(alice))
                 }
@@ -310,7 +310,7 @@ class MailboxConnectorIntegrationTest {
             if (pause) {
                 assertEquals(version, grant()?.version)
                 val peer = MailboxConnector(vault, fake, clock, enabled = true)
-                assertEquals(BUSY, peer.refresh(alice.owner))
+                assertEquals(PAUSED, peer.refresh(alice.owner))
                 assertEquals(DISCONNECTED, peer.disconnect(alice))
                 active()
             } else empty()
@@ -344,10 +344,10 @@ class MailboxConnectorIntegrationTest {
         try {
             assertEquals(RECONNECT_REQUIRED, short.refresh(alice.owner))
             assertEquals(PAUSED, connector.setActive(alice, false))
-            assertEquals(ACTIVE, connector.setActive(alice, true))
-            assertEquals(BUSY, connector.refresh(alice.owner))
+            assertEquals(RECONNECT_REQUIRED, connector.setActive(alice, true))
+            assertEquals(PAUSED, connector.refresh(alice.owner))
             clock.time = clock.time.plusSeconds(30)
-            assertEquals(RECONNECT_REQUIRED, connector.refresh(alice.owner))
+            assertEquals(RECONNECT_REQUIRED, connector.setActive(alice, true))
             assertEquals(1, fake.calls.count { it == "refresh" })
         } finally {
             release.countDown()
