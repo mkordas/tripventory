@@ -225,8 +225,15 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             "Host display cadence cannot establish 60 FPS: $diagnostic")
         assertTrue(pointerMoves.size >= 25 && trustedMoveFrames.size >= 25 && medianFps(trustedMoveFrames) >= 60,
             "Physical input cadence cannot establish 60 FPS: $diagnostic")
+        // Compose publishes accessibility bounds independently of Canvas drawing. Wait for
+        // the actual post-drag node position without adding any input or draw samples.
+        page.waitForCondition({
+            val current = circle.boundingBox() ?: return@waitForCondition false
+            current.x - zoomed.x > 40 && current.y - zoomed.y > 20
+        }, Page.WaitForConditionOptions().setTimeout(5000.0))
         val panned = checkNotNull(circle.boundingBox())
-        assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
+        assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20,
+            "Dragging must move the zoomed map: zoomed=$zoomed, panned=$panned")
         assertTrue(abs(checkNotNull(map.boundingBox()).y - bounds.y) < 2)
         assertTrue(!zoomedImage.contentEquals(page.screenshot(interior)), "Pan must visibly redraw the map")
         val gaps = intervals(movingFrames)
