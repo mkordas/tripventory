@@ -76,6 +76,7 @@ object UiTextDiscovery {
     const val PROPOSAL_DAY = "discovery.proposal_day"
     const val PROPOSAL_DATE_UNKNOWN = "discovery.proposal_date_unknown"
     const val PASTE_ALREADY = "discovery.paste_already"
+    const val PROPOSAL_CHOOSE_AIRPORT = "discovery.proposal_choose_airport"
     const val PROPOSAL_FROM = "discovery.proposal_from"
     const val PROPOSAL_TO = "discovery.proposal_to"
     const val PROPOSAL_YEAR = "discovery.proposal_year"

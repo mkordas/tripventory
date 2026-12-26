@@ -66,7 +66,7 @@ while IFS= read -r f; do
           ;;
       esac
       ;;
-    catalogue-art/pilot/*)
+    catalogue-art/pilot/*|docs/explore-art/golden-drafts/pilot/golden/*.svg)
       add_shard "pilot"
       ;;
     catalogue-art/places/production/*|catalogue-art/fixtures/*|scripts/check-approved-place-art.py)

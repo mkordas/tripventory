@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -28,9 +29,13 @@ import io.tripventory.shared.domain.SavedFlightOption
 @Composable
 internal fun AirportSuggestion(airport: AirportOption, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-        Column(Modifier.fillMaxWidth()) {
-            Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(", "), style = MaterialTheme.typography.bodySmall)
+        // This is an action, not selectable prose. Do not let the app-wide text
+        // selection container compete with a real click on either line of its label.
+        DisableSelection {
+            Column(Modifier.fillMaxWidth()) {
+                Text("${airport.iataCode} · ${airport.name}", fontWeight = FontWeight.SemiBold)
+                Text(listOfNotNull(airport.cityName, airport.countryName).joinToString(", "), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

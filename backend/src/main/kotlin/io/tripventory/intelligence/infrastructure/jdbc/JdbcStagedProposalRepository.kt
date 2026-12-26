@@ -89,11 +89,11 @@ class JdbcStagedProposalRepository(
         ).firstOrNull() ?: jdbc.query("SELECT canonical_name FROM geo_entity WHERE id = ?", { rs, _ -> rs.getString(1) }, id).firstOrNull().orEmpty()
     }
 
-    data class AirportOption(val id: UUID, val code: String, val name: String)
+    data class AirportOption(val id: UUID, val code: String, val name: String, val cityId: UUID? = null)
 
     /** Airports with scheduled-service codes for a named city or airport, busiest first (unknown passenger counts last). */
     fun airportsForPlace(place: String): List<AirportOption> = jdbc.query(
-        """SELECT a.geo_entity_id AS id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
+        """SELECT a.geo_entity_id AS id, a.city_geo_entity_id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
            FROM airport_detail a
            JOIN geo_entity e ON e.id = a.geo_entity_id
            LEFT JOIN geo_entity city ON city.id = a.city_geo_entity_id
@@ -104,19 +104,37 @@ class JdbcStagedProposalRepository(
                   OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = city.id AND lower(n.name) = lower(?))
                   OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.name) = lower(?)))
            ORDER BY a.annual_passengers DESC NULLS LAST, a.current_iata_code LIMIT 8""".trimIndent(),
-        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name")) },
+        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name"), rs.getObject("city_geo_entity_id", UUID::class.java)) },
         place, place, place, place
     )
 
+    fun airportOptions(airportId: UUID?, countryId: UUID?): List<AirportOption> =
+        if (countryId == null) airportOptionsOfSameCity(requireNotNull(airportId))
+        else jdbc.query(
+            """SELECT a.geo_entity_id AS id, a.city_geo_entity_id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
+               FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
+               WHERE a.country_geo_entity_id = ? AND e.lifecycle_status = 'ACTIVE' AND e.canonical_entity_id IS NULL
+                 AND btrim(coalesce(a.current_iata_code, '')) <> '' AND coalesce(a.scheduled_service, TRUE)
+               ORDER BY a.annual_passengers DESC NULLS LAST, a.current_iata_code""".trimIndent(),
+            { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name"), rs.getObject("city_geo_entity_id", UUID::class.java)) },
+            countryId
+        )
+
+    fun selectedAirport(airportId: UUID?, countryId: UUID?, selected: UUID?): UUID {
+        val id = requireNotNull(selected ?: airportId) { "Choose an airport" }
+        if (countryId != null) require(airportOptions(null, countryId).any { it.id == id }) { "Choose one of the offered airports" }
+        return id
+    }
+
     /** The airport itself first, then the other airports of its city, so the user can switch to a sibling. */
     fun airportOptionsOfSameCity(airportId: UUID): List<AirportOption> = jdbc.query(
-        """SELECT a.geo_entity_id AS id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
+        """SELECT a.geo_entity_id AS id, a.city_geo_entity_id, btrim(a.current_iata_code) AS code, e.canonical_name AS name
            FROM airport_detail a JOIN geo_entity e ON e.id = a.geo_entity_id
            WHERE btrim(coalesce(a.current_iata_code, '')) <> '' AND e.lifecycle_status = 'ACTIVE' AND coalesce(a.scheduled_service, TRUE)
              AND (a.geo_entity_id = ?
                   OR a.city_geo_entity_id = (SELECT city_geo_entity_id FROM airport_detail WHERE geo_entity_id = ? AND city_geo_entity_id IS NOT NULL))
            ORDER BY (a.geo_entity_id = ?) DESC, a.annual_passengers DESC NULLS LAST, a.current_iata_code LIMIT 8""".trimIndent(),
-        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name")) },
+        { rs, _ -> AirportOption(rs.getObject("id", UUID::class.java), rs.getString("code"), rs.getString("name"), rs.getObject("city_geo_entity_id", UUID::class.java)) },
         airportId, airportId, airportId
     )
 

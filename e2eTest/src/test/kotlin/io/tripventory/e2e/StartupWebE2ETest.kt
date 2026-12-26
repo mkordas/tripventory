@@ -1,14 +1,81 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.ConsoleMessage
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.util.function.Consumer
 
 @Tag("smoke")
 class StartupWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("webkit-recovery")
+    @Tag("cross-browser")
+    @Tag("hidpi")
+    @Tag("touch")
+    fun `GPU loss rebuilds visible responsive content without navigation`() = withFailureArtifact {
+        page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
+        page.locator("#first-atlas-entry").waitFor()
+        page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
+        val canvas = page.locator("#tripventory-app canvas").first()
+        val priorErrors = consoleErrors.size
+        val lossDiagnostics = mutableListOf<ForcedGpuLossDiagnostics.Entry>()
+        val bundleUrl = webBaseUrl.trimEnd('/') + "/composeApp.js"
+        val listener = Consumer<ConsoleMessage> { message ->
+            if (message.type() == "error") {
+                lossDiagnostics += ForcedGpuLossDiagnostics.Entry(
+                    message.location().replace(Regex(":\\d+:\\d+$"), ""), message.text(),
+                )
+            }
+        }
+        page.onConsoleMessage(listener)
+        try {
+            canvas.evaluate(
+                """c => {
+                    const gl = c.getContext('webgl2');
+                    const ext = gl.getExtension('WEBGL_lose_context');
+                    if (!ext) throw new Error('WEBGL_lose_context unavailable');
+                    window.__originalCanvas = c;
+                    window.__originalDocument = document;
+                    window.__observedRealLoss = false;
+                    c.addEventListener('webglcontextlost', e => {
+                        window.__observedRealLoss = e.isTrusted && gl.isContextLost();
+                    }, { once: true });
+                    ext.loseContext();
+                }"""
+            )
+            page.waitForFunction("() => window.__observedRealLoss === true && document.querySelector('#tv-debug')?.textContent.includes('RECOVERED')")
+        } finally {
+            page.offConsoleMessage(listener)
+        }
+        check(canvas.evaluate(
+            """c => window.__originalDocument === document && window.__originalCanvas && !window.__originalCanvas.isConnected &&
+                c !== window.__originalCanvas && !c.getContext('webgl2').isContextLost() &&
+                c.width === c.clientWidth * 2 && devicePixelRatio === 2"""
+        ) == true)
+        // Chromium can emit complete Skia shader dumps only while the context is deliberately lost.
+        // Keep all pre-loss, unrelated and post-recovery console errors subject to the normal assertions.
+        val observedLossErrors = lossDiagnostics.map { it.text }
+        check(consoleErrors.drop(priorErrors).take(observedLossErrors.size) == observedLossErrors &&
+            ForcedGpuLossDiagnostics.onlyLostContextShaderDumps(lossDiagnostics, bundleUrl)) {
+            "Unexpected browser error during deliberate GPU loss"
+        }
+        repeat(observedLossErrors.size) { consoleErrors.removeAt(priorErrors) }
+        dismissFirstAtlasForEmptyAccount()
+        page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
+        page.locator("#flight-history-header").waitFor()
+        // The semantic tree alone still navigates on a blank WebKit surface.
+        val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream())
+        val colors = mutableSetOf<Int>()
+        for (y in frame.height / 10 until frame.height * 8 / 10 step 5) {
+            for (x in 0 until frame.width step 5) colors.add(frame.getRGB(x, y))
+        }
+        check(colors.size > 16) { "Recovered flight history is blank" }
+    }
+
     @Test
     fun `branded startup remains visible until real app is ready`() = withFailureArtifact {
         // Hold the real script request while capturing the actual initial HTML.
@@ -39,6 +106,10 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.locator("#flight-history-header").waitFor()
         page.openFlightEditor()
+        // Context loss is non-bubbling and may occur well after first paint.
+        page.locator("#tripventory-app canvas").first().dispatchEvent("webglcontextlost")
+        page.getByText("TV-WEBGL-LOST / FRAME").waitFor()
+        page.locator("#startup-retry").waitFor()
     }
 
     @Test
@@ -54,6 +125,7 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.getByText("Could not start Tripventory.").waitFor()
         val retry = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("Reload"))
         retry.waitFor()
+        page.getByText("TV-INIT / BOOT").waitFor()
         captureEvidence("web-startup-error")
         page.unroute("**/composeApp.js")
         retry.click()

@@ -88,8 +88,8 @@ class ProposalConfirmationService(
     }
 
     private fun confirmFlight(userId: UUID, id: UUID, flight: FlightProposal, edit: ProposalEdit?): UUID {
-        val originId = edit?.originAirportId ?: flight.originAirportId
-        val destinationId = edit?.destinationAirportId ?: flight.destinationAirportId
+        val originId = catalogue.selectedAirport(flight.originAirportId, flight.originCountryId, edit?.originAirportId)
+        val destinationId = catalogue.selectedAirport(flight.destinationAirportId, flight.destinationCountryId, edit?.destinationAirportId)
         require(originId != destinationId) { "Origin and destination must be different airports" }
         val types = catalogue.canonicalEntityTypes(setOf(originId, destinationId))
         require(types.size == 2 && types.values.all { it == "AIRPORT" }) { "Choose one of the offered airports" }

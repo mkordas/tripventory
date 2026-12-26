@@ -34,6 +34,8 @@ run_case "validator tooling" "fixtures/01" $'scripts/place-art.sh\ncomposeApp/sr
 run_case "shared subset" "fixtures/01" $'shared/src/commonMain/kotlin/io/tripventory/shared/art/PlaceArtSvgSubset.kt'
 run_case "approved production change" "fixtures/01" 'catalogue-art/places/production/sight-eiffel-tower.svg'
 run_case "fixtures change" "fixtures/01" $'catalogue-art/fixtures/manifest.json'
+run_case "golden draft svg" "pilot" $'docs/explore-art/golden-drafts/pilot/golden/sight-fuji.svg'
+run_case "golden draft notes" "" $'docs/explore-art/golden-drafts/README.md'
 run_case "pilot svg" "pilot" $'catalogue-art/pilot/engraved/sight-eiffel-tower.svg'
 run_case "style guide on empty canonical" "fixtures/01" $'catalogue-art/STYLE.md'
 
