@@ -65,6 +65,18 @@ class ReportTest(unittest.TestCase):
             {"tag": "provider", "name": "example.Provider", "exported": "false"},
         ])
 
+    @patch("report.references", return_value={"lint": ["java/io/File.exists"]})
+    def test_tooling_is_inspected_separately(self, refs):
+        tool = zipped({"Lint.class": b"tool", "NOTICE": b"tool credit"})
+        data = zipped({"AndroidManifest.xml": MANIFEST, "classes.jar": zipped({"App.class": b"app"}),
+                       "lint.jar": tool})
+        classes, notices = {}, {}
+        info = report.archive(data, "demo.aar", classes, notices, aar=True)
+        refs.assert_called_once_with({"demo.aar!/lint.jar!/Lint.class": b"tool"})
+        self.assertEqual(list(classes), ["demo.aar!/classes.jar!/App.class"])
+        self.assertEqual(info["tooling"]["lint.jar"]["references"], refs.return_value)
+        self.assertIn("demo.aar!/lint.jar!/NOTICE", notices)
+
     def test_uninspected_inputs_fail(self):
         for entries in ({"AndroidManifest.xml": MANIFEST},
                         {"AndroidManifest.xml": MANIFEST, "classes.jar": zipped({}), "jni/lib.so": b"native"}):

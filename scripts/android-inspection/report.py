@@ -74,6 +74,7 @@ def archive(data, name, classes, notices, *, aar=False):
         result = {"sha256": digest(data), "bytes": len(data), "nested": {}}
         if aar:
             result["manifest"] = manifest(jar.read("AndroidManifest.xml"))
+            result["tooling"] = {}
         for entry in entries:
             path = entry.filename
             if entry.is_dir():
@@ -81,13 +82,19 @@ def archive(data, name, classes, notices, *, aar=False):
             label = f"{name}!/{path}"
             if path.endswith(".class"):
                 classes[label] = jar.read(entry)
-            elif NOTICE.search(path):
-                raw = jar.read(entry)
-                notices[label] = {"sha256": digest(raw), "text": raw.decode("utf-8")}
+            elif aar and path in ("lint.jar", "inspector.jar"):
+                # Embedded build/IDE tools are not part of the scanner runtime.
+                tools = {}
+                info = archive(jar.read(entry), label, tools, notices)
+                info.update(class_count=len(tools), references=references(tools))
+                result["tooling"][path] = info
             elif aar and (path == "classes.jar" or (path.startswith("libs/") and path.endswith(".jar"))):
                 result["nested"][path] = archive(jar.read(entry), label, classes, notices)
             elif path.lower().endswith((".dex", ".so", ".jar", ".aar")):
                 raise ValueError("Unreviewed additional executable payload")
+            elif NOTICE.search(path):
+                raw = jar.read(entry)
+                notices[label] = {"sha256": digest(raw), "text": raw.decode("utf-8")}
         return result
 
 
