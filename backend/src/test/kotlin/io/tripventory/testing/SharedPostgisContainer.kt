@@ -19,7 +19,13 @@ object SharedPostgisContainer {
         ).withDatabaseName("tripventory_test")
             .withUsername("tripventory")
             .withPassword("tripventory-test")
-            .apply { start() }
+            .apply {
+                start()
+                // Report only synthetic worker/port pairs for the hosted isolation check.
+                System.getenv("TRIPVENTORY_FORK_REPORT")?.let { directory ->
+                    java.io.File(directory, "worker-$worker").appendText("${getMappedPort(5432)}\n")
+                }
+            }
     }
 
     // The test image already provisions a database, but it may include extra extensions. Match the old
@@ -47,24 +53,34 @@ object SharedPostgisContainer {
         TEMPLATE_NAME
     }
 
-    private val initializedDatabases = mutableSetOf("tripventory_test")
+    private val initializedDatabases = mutableSetOf<String>()
+
+    // Gradle assigns a unique numeric worker ID per test JVM. IDE runs use the process ID.
+    private val worker = System.getProperty("org.gradle.test.worker") ?: ProcessHandle.current().pid().toString()
+
+    internal fun forkedDatabaseNameFor(databaseName: String): String {
+        val name = "f${worker}_$databaseName"
+        require(databaseName != TEMPLATE_NAME && databaseNamePattern.matches(databaseName) &&
+            databaseNamePattern.matches(name)) {
+            "Unsupported test database name: $databaseName"
+        }
+        return name
+    }
 
     @Synchronized
     fun jdbcUrlFor(databaseName: String): String {
-        require(databaseName != TEMPLATE_NAME && databaseNamePattern.matches(databaseName)) {
-            "Unsupported test database name: $databaseName"
-        }
+        val name = forkedDatabaseNameFor(databaseName)
         val started = container
-        if (databaseName !in initializedDatabases) {
+        if (name !in initializedDatabases) {
             val template = postgisTemplate
             DriverManager.getConnection(started.jdbcUrl, started.username, started.password).use { conn ->
                 conn.createStatement().use { st ->
-                    st.execute("CREATE DATABASE $databaseName TEMPLATE $template")
+                    st.execute("CREATE DATABASE $name TEMPLATE $template")
                 }
             }
-            initializedDatabases.add(databaseName)
+            initializedDatabases.add(name)
         }
-        return replaceDatabaseName(started.jdbcUrl, databaseName)
+        return replaceDatabaseName(started.jdbcUrl, name)
     }
 
     val username: String

@@ -1,5 +1,6 @@
 package io.tripventory.visits
 
+import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.application.LiveMomentRecorder
@@ -23,10 +24,7 @@ import org.springframework.jdbc.datasource.DelegatingDataSource
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
-import org.testcontainers.postgresql.PostgreSQLContainer
-import org.testcontainers.utility.DockerImageName
 import java.sql.Connection
 import java.time.LocalDate
 import java.util.UUID
@@ -316,20 +314,12 @@ class VisitTimelineIntegrationTest {
     }
 
     companion object {
-        @field:Container
-        @JvmField
-        val postgis: PostgreSQLContainer = PostgreSQLContainer(
-            DockerImageName.parse("postgis/postgis:18-3.7").asCompatibleSubstituteFor("postgres")
-        ).withDatabaseName("tripventory_test")
-            .withUsername("tripventory")
-            .withPassword("tripventory-test")
-
         @JvmStatic
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url", postgis::getJdbcUrl)
-            registry.add("spring.datasource.username", postgis::getUsername)
-            registry.add("spring.datasource.password", postgis::getPassword)
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("visit_timeline_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
     }
 }

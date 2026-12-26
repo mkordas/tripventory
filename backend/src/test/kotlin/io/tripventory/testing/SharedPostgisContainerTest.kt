@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 class SharedPostgisContainerTest {
     @Test
     fun `a copied database has PostGIS without sharing suite data`() {
-        val suffix = UUID.randomUUID().toString().replace("-", "")
+        val suffix = UUID.randomUUID().toString().take(8)
         val first = SharedPostgisContainer.jdbcUrlFor("template_fixture_a_$suffix")
         val secondName = "template_fixture_b_$suffix"
         connect(first).use { conn ->
@@ -52,6 +52,15 @@ class SharedPostgisContainerTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `database namespace belongs to this worker and fits PostgreSQL identifiers`() {
+        val worker = System.getProperty("org.gradle.test.worker") ?: ProcessHandle.current().pid().toString()
+        val prefix = "f${worker}_"
+        val longest = "a".repeat(63 - prefix.length)
+        assertEquals(prefix + longest, SharedPostgisContainer.forkedDatabaseNameFor(longest))
+        assertFailsWith<IllegalArgumentException> { SharedPostgisContainer.forkedDatabaseNameFor(longest + "x") }
     }
 
     @Test

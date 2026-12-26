@@ -86,9 +86,40 @@ tasks.withType<Test>().configureEach {
     systemProperty("spring.test.context.cache.maxSize", "8")
 }
 
-// CI-only opt-in. Both workers keep JUnit execution sequential and each runner has
-// its own PostGIS container. The same package patterns define both complements.
 val backendCiShard = providers.gradleProperty("tripventory.backendCiShard").orNull
+val backendMaxParallelForks = providers.gradleProperty("tripventory.backendMaxParallelForks")
+    .map(String::toInt).getOrElse(2)
+require(backendMaxParallelForks > 0) { "tripventory.backendMaxParallelForks must be positive" }
+
+// Targeted runs must preserve --tests selection and the paired benchmark's test report path.
+val targetedRun = gradle.startParameter.taskRequests.any { request ->
+    request.args.any { it == "--tests" || it.startsWith("--tests=") }
+} || providers.environmentVariable("TRIPVENTORY_PAIRED_BENCHMARK").orNull == "true"
+val queryBudgetClass = "io.tripventory.performance.QueryBudgetPerformanceTest"
+val backendOnly = providers.gradleProperty("tripventory.backendOnly").orNull == "true"
+
+val perfTest = tasks.register<Test>("perfTest") {
+    description = "Run backend performance tests serially in a separate worker."
+    group = "verification"
+    dependsOn(tasks.named("testClasses"))
+    if (!backendOnly) mustRunAfter(":shared:jvmTest", ":composeApp:jvmTest")
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+    maxParallelForks = 1
+    useJUnitPlatform { includeTags("perf") }
+    // The profiled lane has a dedicated worker with GC diagnostics for this suite.
+    if (backendCiShard == "profiled") filter { excludeTestsMatching(queryBudgetClass) }
+}
+
+tasks.named<Test>("test") {
+    maxParallelForks = if (targetedRun && !excludePerfTests) 1 else backendMaxParallelForks
+    if (!targetedRun) {
+        useJUnitPlatform { excludeTags("perf") }
+        if (!excludePerfTests && backendCiShard != "remaining") finalizedBy(perfTest)
+    }
+}
+
+// Both CI runners keep JUnit sequential inside each worker.
 if (backendCiShard != null) {
     require(backendCiShard == "profiled" || backendCiShard == "remaining") {
         "tripventory.backendCiShard must be profiled or remaining"
@@ -131,8 +162,8 @@ if (backendCiShard != null) {
     if (backendCiShard == "profiled") {
         // Keep the latency gate on the same runner, but outside the worker that has
         // accumulated Spring contexts, heap pressure and test instrumentation.
-        val queryBudgetClass = "io.tripventory.performance.QueryBudgetPerformanceTest"
         val queryBudgetTest = tasks.register<Test>("queryBudgetTest") {
+            mustRunAfter(perfTest)
             description = "Verify strict query latency budgets in an isolated test JVM."
             group = "verification"
             dependsOn(tasks.named("testClasses"))

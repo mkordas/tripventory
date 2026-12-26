@@ -220,7 +220,7 @@ class VisitTrashApiIntegrationTest {
         @JvmStatic
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("visit_trash_api_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }

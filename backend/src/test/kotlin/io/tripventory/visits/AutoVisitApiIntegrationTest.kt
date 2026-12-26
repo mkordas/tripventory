@@ -319,7 +319,7 @@ class AutoVisitApiIntegrationTest {
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("auto_visit_api_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
             registry.add("tripventory.visit-profiles.root") { "autovisit-fixture/catalogue" }

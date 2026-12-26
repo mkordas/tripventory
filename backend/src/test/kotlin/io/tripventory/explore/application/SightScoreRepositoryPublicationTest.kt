@@ -185,7 +185,7 @@ class SightScoreRepositoryPublicationTest {
         @JvmStatic
         @DynamicPropertySource
         fun jdbc(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("sight_score_repository_publication_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }

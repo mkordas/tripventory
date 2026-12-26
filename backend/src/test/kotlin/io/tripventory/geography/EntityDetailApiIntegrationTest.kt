@@ -374,7 +374,7 @@ class EntityDetailApiIntegrationTest {
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {
-            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_test") }
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("entity_detail_api_test") }
             registry.add("spring.datasource.username") { SharedPostgisContainer.username }
             registry.add("spring.datasource.password") { SharedPostgisContainer.password }
         }
