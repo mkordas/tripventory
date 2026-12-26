@@ -1254,7 +1254,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureResponsiveEvidence("flight-connection-wide", "flight-connection-phone", accept,
             phoneBottomInset = 100.0, phoneFrame = note)
         accept.clickCompose()
-        assertThat(undo).containsText("Risk accepted for LH1028")
+        assertThat(note).containsText("Risk accepted for LH1028")
+        assertThat(undo).containsText("Undo")
         captureResponsiveEvidence("flight-connection-accepted-wide", "flight-connection-accepted-phone", undo,
             phoneBottomInset = 100.0, phoneFrame = note)
         undo.clickCompose()

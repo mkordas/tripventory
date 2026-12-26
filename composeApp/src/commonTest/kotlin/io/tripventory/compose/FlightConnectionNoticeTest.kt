@@ -41,13 +41,26 @@ class FlightConnectionNoticeTest {
         val cache = OfflineReadCache(storage, "account-a")
         fun key(next: SavedFlightOption) = flightConnections(listOf(inbound, next), airports).getValue("a").key
         val accepted = key(outbound)
+        val otherInbound = inbound.copy(
+            id = "d", scheduledDepartureInstant = "2028-05-03T08:00:00Z", scheduledArrivalInstant = "2028-05-03T09:40:00Z",
+        )
+        val otherOutbound = outbound.copy(
+            id = "e", scheduledDepartureInstant = "2028-05-03T10:50:00Z", scheduledArrivalInstant = "2028-05-03T12:00:00Z",
+        )
+        val otherAccepted = flightConnections(listOf(otherInbound, otherOutbound), airports).getValue("d").key
         assertTrue(cache.setAccepted(accepted, true))
-        assertEquals(listOf(accepted), OfflineReadCache(storage, "account-a").acceptances())
+        assertTrue(cache.setAccepted(otherAccepted, true))
+        assertEquals(listOf(otherAccepted, accepted), OfflineReadCache(storage, "account-a").acceptances())
         assertTrue(OfflineReadCache(storage, "account-b").acceptances().isEmpty())
         assertFalse(key(outbound.copy(id = "c")) in cache.acceptances())
         assertFalse(key(outbound.copy(actualDepartureLocal = "2028-05-01T11:40", actualDepartureOffset = "+01:00")) in cache.acceptances())
+        val delayedInbound = inbound.copy(actualArrivalLocal = "2028-05-01T10:50", actualArrivalOffset = "+01:00")
+        val delayedConnection = flightConnections(listOf(delayedInbound, outbound), airports).getValue("a")
+        assertEquals(60L, delayedConnection.minutes)
+        assertFalse(delayedConnection.key in cache.acceptances())
+        assertTrue(otherAccepted in cache.acceptances())
         assertTrue(cache.setAccepted(accepted, false))
-        assertTrue(cache.acceptances().isEmpty())
+        assertEquals(listOf(otherAccepted), cache.acceptances())
         assertTrue(cache.setAccepted(accepted, true))
         cache.clearAll()
         assertTrue(cache.acceptances().isEmpty())

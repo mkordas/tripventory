@@ -1,21 +1,30 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -91,33 +100,107 @@ internal fun OfflineReadCache.setAccepted(key: ConnectionAcceptance, accepted: B
 internal fun FlightConnectionNotice(connection: FlightConnection, cache: OfflineReadCache, strings: UiStrings) {
     val key = connection.key
     val focus = LocalFocusManager.current
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     var accepted by remember(cache, key) { mutableStateOf(key in cache.acceptances()) }
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("connection-risk-${key.inboundId}"),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = if (accepted) MaterialTheme.colorScheme.surfaceVariant else TripventorySemanticColors.warningContainer,
         contentColor = if (accepted) MaterialTheme.colorScheme.onSurfaceVariant else TripventorySemanticColors.onWarningContainer,
         border = if (accepted) null else BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.6f)),
     ) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (accepted) 0.dp else 12.dp)) {
-            if (!accepted) {
-                Text(
-                    strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            TextButton(
-                onClick = {
-                    focus.clearFocus()
-                    if (cache.setAccepted(key, !accepted)) accepted = !accepted
-                },
-                colors = ButtonDefaults.textButtonColors(contentColor = if (accepted)
-                    MaterialTheme.colorScheme.primary else TripventorySemanticColors.onWarningContainer),
-                modifier = Modifier.testTag("connection-${if (accepted) "undo" else "accept"}-${key.inboundId}"),
-            ) {
-                Text(if (accepted) strings.text(UiTextAviation.CONNECTION_ACCEPTED, connection.onward) +
-                    " · " + strings.text(UiTextAviation.CONNECTION_UNDO) else strings.text(UiTextAviation.CONNECTION_ACCEPT))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val scaledWidth = maxWidth.value / fontScale
+            val wideUnaccepted = scaledWidth >= 520f
+            val stackAccepted = scaledWidth < 280f
+            // Key each state so Compose discards the previous button's ripple/hover interaction state on toggle.
+            key(accepted) {
+                if (accepted) {
+                    val statusText = strings.text(UiTextAviation.CONNECTION_ACCEPTED, connection.onward)
+                    val undoButton: @Composable (PaddingValues) -> Unit = { contentPadding ->
+                        TextButton(
+                            onClick = {
+                                focus.clearFocus()
+                                if (cache.setAccepted(key, false)) accepted = false
+                            },
+                            contentPadding = contentPadding,
+                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("connection-undo-${key.inboundId}"),
+                        ) {
+                            Text(strings.text(UiTextAviation.CONNECTION_UNDO), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    if (stackAccepted) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(statusText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            undoButton(PaddingValues(horizontal = 0.dp, vertical = 8.dp))
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                statusText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            undoButton(PaddingValues(horizontal = 8.dp, vertical = 8.dp))
+                        }
+                    }
+                } else {
+                    val messageText = strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to)
+                    val acceptButton: @Composable () -> Unit = {
+                        OutlinedButton(
+                            onClick = {
+                                focus.clearFocus()
+                                if (cache.setAccepted(key, true)) accepted = true
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.7f)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = TripventorySemanticColors.warning.copy(alpha = 0.08f),
+                                contentColor = TripventorySemanticColors.onWarningContainer,
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("connection-accept-${key.inboundId}"),
+                        ) {
+                            Text(strings.text(UiTextAviation.CONNECTION_ACCEPT), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    if (wideUnaccepted) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text(
+                                messageText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            acceptButton()
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(
+                                messageText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            acceptButton()
+                        }
+                    }
+                }
             }
         }
     }
