@@ -1,0 +1,52 @@
+{
+  "pr": 1070,
+  "head": "17503cf4e68da7a4c4c839d364bcb720fdffbb6e",
+  "revision": "17503cf4e68da7a4c4c839d364bcb720fdffbb6e",
+  "spec": "flight-import-hub, flight-import-pager, flight-recovery",
+  "views": [
+    "flight-import-hub-wide",
+    "flight-import-hub-phone",
+    "flight-import-route-wide",
+    "flight-import-review-wide",
+    "flight-import-review-phone",
+    "flight-import-result-wide",
+    "flight-import-result-phone",
+    "flight-import-passenger-wide",
+    "flight-import-passenger-phone",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-import-hub-wide": "desktop",
+    "flight-import-hub-phone": "mobile",
+    "flight-import-route-wide": "desktop",
+    "flight-import-review-wide": "desktop",
+    "flight-import-review-phone": "mobile",
+    "flight-import-result-wide": "desktop",
+    "flight-import-result-phone": "mobile",
+    "flight-import-passenger-wide": "desktop",
+    "flight-import-passenger-phone": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile"
+  },
+  "merge": {
+    "revision": "e515543e536557f14dbec9253f9da777fa1d12db",
+    "base": "35efec6902a58a3a2e2dab60a72e89defb154b62",
+    "run": 51987347921,
+    "attempt": 1,
+    "job": 160738506860,
+    "artifacts": {
+      "web-e2e-wasm-dist": 17928110357,
+      "web-e2e-backend-jar": 17928080043,
+      "web-e2e-revision": 17927229363
+    }
+  },
+  "key": "bfa596ef692e0bc3"
+}
