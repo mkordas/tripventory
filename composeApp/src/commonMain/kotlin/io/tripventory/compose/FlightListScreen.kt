@@ -101,8 +101,8 @@ internal fun FlightHistoryHeader(
             Column(modifier) {
                 Text(
                     if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—",
-                    modifier = Modifier.testTag("flight-history-total"),
-                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.fillMaxWidth().testTag("flight-history-total"),
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                 )
