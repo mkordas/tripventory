@@ -260,6 +260,9 @@ if [[ $1 == --claim ]]; then
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
   git switch -q -c "$(printf '%s' "$2" | LC_ALL=C tr '[:upper:]' '[:lower:]')-example"
+  if [[ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" == 1 ]]; then
+    echo "${CLAIM_PR_NUMBER-300}"
+  fi
   exit
 fi
 case "$TRIPVENTORY_MODELS" in
@@ -422,7 +425,7 @@ esac
                    : > "$EVENTS.snapshot"
                  fi
                  [[ ! -f "$EVENTS.draft" ]] || is_draft=true
-                 print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
+                 print -r -- "${CLAIM_PR_NUMBER-300}"$'\t'"${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
                elif [[ $2 == ready ]]; then
                  [[ $4 == --undo ]] || return 1
                  : > "$EVENTS.draft"
@@ -568,7 +571,9 @@ esac
         self.assertIn("--model glm-5.3", model)
         self.assertIn('model_reasoning_effort="high"', model)
         self.assertIn("Execute only TV-27", model)
+        self.assertIn("Launcher verified PR #300", model)
         self.assertIn("already claimed", model)
+        self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
         self.assertIn("Text-only visual handoff", model)
         self.assertNotIn("--require-workflow", model)
         self.assertIn("never select or claim again", model)
@@ -594,6 +599,8 @@ esac
         self.assertTrue((selection / "claim-attempted").exists())
         self.assertEqual("tv-27-example", (selection / "claimed-branch").read_text().strip())
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
+        self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
         common = self.repo / ".git"
         for path in (common / "worktrees" / worktree.name, common / "refs",
                      common / "objects", common / "logs", common / "packed-refs",
@@ -602,6 +609,17 @@ esac
         self.assertNotIn(f'"{common}" = "write"', model)
         self.assertNotIn(f'"{self.repo}" = "write"', model)
         self.assertNotIn(f'"{self.coord}" = "write"', model)
+
+    def test_unverified_fresh_pr_number_preserves_claim_for_resume(self):
+        started = self.launch("next", "med", CLAIM_PR_NUMBER="invalid")
+        self.assertEqual(1, started.returncode, started.stderr)
+        self.assertIn("claim zachowany", started.stderr)
+        self.assertFalse(Path(str(self.log) + ".prompt").exists())
+        worktree, = self.root.iterdir()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_ticket_effort_and_provider_survive_resume(self):
         result = self.launch("next", "med", RUN_MODEL="glm-5.3 high")

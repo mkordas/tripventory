@@ -418,6 +418,13 @@ mkdir -p -- "$root" "$coord"
 # zsystem flock opens an existing file; append mode creates without truncating.
 : >> "$coord/checkout.lock"
 : >> "$coord/claim.lock"
+# Use the same repository and PR identity checks on claim and resume.
+claim_pr_snapshot() {
+  local fields='state,number,headRefName,headRefOid,isCrossRepository,baseRefName,mergeable,isDraft'
+  local query='select(.state == "OPEN" and .isCrossRepository == false and .baseRefName == "main") | [.number,.headRefName,.headRefOid,.mergeable,(.isDraft|tostring)] | @tsv'
+  gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query"
+}
+
 claim_pinned() {
   wd="$(pwd -P)"
   [[ "$wd" == "$root/$tier-"* && "$(git rev-parse --show-toplevel)" == "$wd" && -z "$(git branch --show-current)" ]] ||
@@ -480,9 +487,9 @@ claim_pinned() {
   fi
   : > "$selection/claim-attempted"
   rc=0
-  (
+  claim_pr="$(
     unset TRIPVENTORY_CLAIM_SESSION_ID
-    export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier"
+    export TRIPVENTORY_CLAIM_AGENT=codex TRIPVENTORY_CLAIM_TIER="$tier" TRIPVENTORY_CLAIM_PR_NUMBER_ONLY=1
     if is_google_model "${expected_run%% *}"; then
       export TRIPVENTORY_CLAIM_AGENT=opencode
     elif is_research_route; then
@@ -492,8 +499,11 @@ claim_pinned() {
     fi
     export TRIPVENTORY_CLAIM_MODEL="${expected_run%% *}" TRIPVENTORY_CLAIM_REASONING_EFFORT="${expected_run##* }"
     bash scripts/backlog-item.sh --claim "$ticket"
-  ) || rc=$?
-  (( rc == 0 )) || exit "$rc"
+  )" || rc=$?
+  if (( rc != 0 )); then
+    [[ -z "$claim_pr" ]] || print -ru2 -- "$claim_pr"
+    exit "$rc"
+  fi
   branch="$(git branch --show-current)"
   [[ "$branch" == "${ticket:l}-"* ]] || die 'claim nie potwierdził oczekiwanej gałęzi.'
   print -r -- "$branch" > "$selection/claimed-branch"
@@ -513,13 +523,11 @@ claim_pinned() {
 # writer's work or update a cleanly mergeable branch merely because main advanced.
 resume_claim() {
   local snapshot remote_head mergeable draft local_head main ancestor simulation simulation_rc rc repair_fixture=0
-  local query='select(.state == "OPEN" and .isCrossRepository == false and .baseRefName == "main") | [.headRefName,.headRefOid,.mergeable,(.isDraft|tostring)] | @tsv'
-  local fields='state,headRefName,headRefOid,isCrossRepository,baseRefName,mergeable,isDraft'
-  snapshot="$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" ||
+  snapshot="$(claim_pr_snapshot)" ||
     die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
   local remote_branch
-  IFS=$'\t' read -r remote_branch remote_head mergeable draft <<< "$snapshot"
-  [[ "$remote_branch" == "$branch" && "$remote_head" =~ '^[0-9a-f]{40}$' && "$draft" == (true|false) ]] ||
+  IFS=$'\t' read -r claim_pr remote_branch remote_head mergeable draft <<< "$snapshot"
+  [[ "$claim_pr" =~ '^[1-9][0-9]*$' && "$remote_branch" == "$branch" && "$remote_head" =~ '^[0-9a-f]{40}$' && "$draft" == (true|false) ]] ||
     die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
   local_head="$(git rev-parse --verify HEAD)"
   git merge-base --is-ancestor "$remote_head" "$local_head" 2>/dev/null ||
@@ -529,9 +537,9 @@ resume_claim() {
   if [[ "$draft" == false ]]; then
     gh pr ready "$branch" --undo --repo mkordas/tripventory >/dev/null ||
       die 'nie można przywrócić rezerwacji draft; nie uruchamiam modelu.'
-    snapshot="$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" ||
+    snapshot="$(claim_pr_snapshot)" ||
       die 'nie można ponownie potwierdzić claimu.'
-    [[ "$snapshot" == "$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+    [[ "$snapshot" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
       die 'claim zmienił się podczas przywracania draft; zatrzymuję.'
   fi
   # Recover an interrupted merge only if its protected bytes match canonical main.
@@ -589,7 +597,7 @@ resume_claim() {
   if (( rc == 1 )) && printf '%s\n' "$simulation" | sed '1d; /^$/q' | grep -Eq '^\.(agents|codex|opencode)(/|$)'; then
     die 'merge ma konflikt chronionych plików; wymaga operatora.'
   fi
-  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" == "$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
     die 'claim zmienił się przed naprawą konfliktu.'
   [[ "$(git rev-parse --verify HEAD)" == "$local_head" ]] ||
     die 'lokalny HEAD zmienił się przed naprawą konfliktu.'
@@ -671,7 +679,7 @@ PYTHON
     fi
     die 'nieoczekiwany wynik przygotowania merge; nie uruchamiam modelu.'
   fi
-  [[ "$(gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query")" == "$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
     die 'claim zmienił się podczas przygotowania merge; zachowaj worktree i uzgodnij właściciela.'
   sync_pending=1
   print -r -- "Przygotowano merge z main $main; chronione pliki zsynchronizowane, rozwiąż pozostałe konflikty."
@@ -1252,6 +1260,15 @@ PYTHON
     fi
   fi
   claim_pinned
+  # Older detached worktrees may still print the human claim summary.
+  if [[ ! "$claim_pr" =~ '^[1-9][0-9]*$' ]]; then
+    claim_snapshot="$(claim_pr_snapshot)" ||
+      die 'claim zachowany, nie można potwierdzić numeru PR; użyj /resume, nie ponawiaj claimu.'
+    IFS=$'\t' read -r claim_pr claim_remote_branch claim_remote_head claim_mergeable claim_draft <<< "$claim_snapshot"
+    [[ "$claim_pr" =~ '^[1-9][0-9]*$' && "$claim_remote_branch" == "$branch" &&
+       "$claim_remote_head" == "$(git rev-parse --verify HEAD)" && "$claim_draft" == true ]] ||
+      die 'claim zachowany, PR nie odpowiada lokalnemu HEAD i rezerwacji draft; sprawdź stan przed /resume.'
+  fi
   # The old conversation, if any, still instructs the agent to claim itself.
   # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
@@ -1277,7 +1294,7 @@ conditional_procedure() {
   fi
 }
 
-prompt="Execute only $ticket ($tier). Launcher verified the PR and already claimed on $branch; never select or claim again."
+prompt="Execute only $ticket ($tier). Launcher verified PR #$claim_pr and already claimed on $branch; never select or claim again."
 prompt_section 'Start' 'Read AGENTS.md and relevant .agents/skills/next/SKILL.md steps once, skipping duplicate waits. Check scope, dependencies and acceptance. Complete authorized independent work first. Ask securely only for the smallest concrete missing owner decision or evidence when needed. Blocked acceptance and release gates PENDING. Do not waive gates: never invent evidence or ask for credentials.'
 if is_research_route && [[ -f "$selection/packet.md" ]] &&
     grep -Eq '^[[:space:]]*- \*\*Run:\*\*[[:space:]]*place-rating[[:space:]]*(·|$)' "$selection/packet.md"; then
@@ -1303,28 +1320,28 @@ if [[ -f "$selection/packet.md" ]]; then
   fi
 fi
 
-prompt_section 'Boundaries' 'Sandbox never: do not request tool permission escalation, widen or bypass. First Git metadata denial: stop, report action, no retry. Remote PR HEAD moved: stop before fetch/merge/write, coordinate. Single writer, read-only reviewers unless owner transfers. Existing draft branch only, no upstream or PR merge.'
+prompt_section 'Boundaries' 'Sandbox never: do not request tool permission escalation, widen or bypass. First Git metadata denial: stop, report action, no retry. Remote PR HEAD moved: stop before fetch/merge/write. Continue bounded read-only review and CI diagnosis on the live SHA. Coordinate ownership before repairs. Single writer, read-only reviewers unless owner transfers. Existing draft branch only, no upstream or PR merge.'
 prompt_section 'Work' 'Batch bounded git diff --stat / --name-only and ranges. Reuse findings, reread changes only. No dumps or raw PR/log JSON. Preserve provenance. Pin --expect-head HEAD where supported, otherwise git rev-parse --verify HEAD.'
 if is_research_route; then
   conditional_procedure 'Research persistence' 'Do the next unfinished step now. Save small groups; immediately continue. Never turn quota exhaustion into UNKNOWN.' 'Start/resume: compare saved work with acceptance. If stuck, isolate the gap, try a materially different permitted approach within limits, and continue independent work. Perform remaining authorized steps before reporting. Respect mandatory stops. If blocked, preserve work; report exact remaining items, attempts and missing dependency.'
 fi
 prompt_section 'Recovery (overrides stale stop rules)' 'Restore draft and recheck exact HEAD before Ready repairs. Fix actionable failed gates. For confirmed dirty branch or preflight conflict merge origin/main preserving both intents. Protected paths need trusted resume even for unpublished commits. Revalidate new HEAD. No rebase, force push, blind retry or reselection.'
-wait_rules='One silent shell call (timeout >3600s if supported). No progress or status calls until terminal result. Rejoin same process, never duplicate. If impossible stop it cleanly before trusted tripventory /wait <PR> <full SHA> outside sandbox (CI only). Report timeout, infrastructure, permission or ownership blockers. Diagnose red once, repair and repeat on new HEAD.'
-prompt_section 'Local completion gate' 'Classify actual diff before push. V0 requires unchanged visible UI and interactions. After every push finish independent review and wait for exact-HEAD CI. Mac: do not use --once or stop on pending evidence. One quiet waiter, no model polling. Report claim, SHA, tests, CI, review and blockers briefly. Stay draft until draft gates pass. No Complete with failed/pending gates.'
+wait_rules='One silent shell call (timeout >3600s if supported). No progress or status calls until terminal result. Rejoin same process, never duplicate. If impossible stop it cleanly before trusted tripventory /wait '"$claim_pr"' <full SHA> outside sandbox (CI only). Report timeout, infrastructure, permission or ownership blockers. Diagnose red once, repair and repeat on new HEAD.'
+prompt_section 'Local completion gate' 'Classify actual diff before push. V0 requires unchanged visible UI and interactions. After every push finish independent review and wait for exact-HEAD CI. Mac: do not use --once or stop on pending evidence. One quiet waiter, no model polling. Report claim, SHA, tests, CI, review and blockers briefly. Stay draft until current-HEAD CI and review pass. No Complete with failed/pending gates.'
 if is_google_model "$local_model"; then
   prompt_section 'Shared wait rules' "$wait_rules"
   wait_rules=""
 fi
 if is_google_model "$local_model" || [[ "$local_model" == (gpt-6.2-sol|gpt-6.3-astra|gpt-6-astra) ]]; then
   conditional_procedure 'Visual completion gate' 'V1–V3 only. Read before push. Use combined wait instead of CI-only.' 'Set Screenshots: to all applicable registered checkpoints before push (never auto). After each push, even on red CI, wait for trusted publication and CI together:
-bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget --require-view <checkpoint> --recover-screenshots
-Repeat --require-view per checkpoint. Recover missing/incomplete publication once. Open every applicable original via scripts/screenshots.sh <pr>. Verify HEAD, viewport, state and real interaction. Web desktop cannot prove native. Repair missing capture/action or registry. Independently inspect composition, typography, spacing, hierarchy, responsiveness, copy, accessibility and consistency. Target premium 10/10: improve adjacent elements and related shared UI even beyond the narrow ticket. Check lanes, owner boundaries, contracts and privacy first. Document expansion, fix in this PR, push, wait and reinspect affected states until no material defect remains. Missing or unviewable evidence, timeout or blocked fixes: report exact blocker, PENDING and draft. Never invent PASS, duplicate rendering or run heavy local builds.'$'\n'"$wait_rules"
+bash scripts/wait-ci.sh '"$claim_pr"' --expect-head "$(git rev-parse --verify HEAD)" --wait-screenshots --timeout 3600 --summary-only --retry-query-budget --require-view <checkpoint> --recover-screenshots
+Repeat --require-view per checkpoint. Recover missing/incomplete publication once. Open every applicable original via scripts/screenshots.sh '"$claim_pr"'. Verify HEAD, viewport, state and real interaction. Web desktop cannot prove native. Repair missing capture/action or registry. Independently inspect composition, typography, spacing, hierarchy, responsiveness, copy, accessibility and consistency. Target premium 10/10: improve adjacent elements and related shared UI even beyond the narrow ticket. Check lanes, owner boundaries, contracts and privacy first. Document expansion, fix in this PR, push, wait and reinspect affected states until no material defect remains. Missing or unviewable evidence, timeout or blocked fixes: report exact blocker, PENDING and draft. Never invent PASS, duplicate rendering or run heavy local builds.'$'\n'"$wait_rules"
   ci_trigger='V0 only, after push.'
 else
   prompt+=' Text-only visual handoff: GLM cannot inspect images. For any applicable UI change, keep visual review PENDING and delegate to an available vision-capable reviewer; never download screenshots into this model or claim a visual pass. Continue independent code/test fixes and report the exact requested views/HEAD.'
   ci_trigger='After every push.'
 fi
-conditional_procedure 'CI-only wait' "$ci_trigger" 'bash scripts/wait-ci.sh <pr> --expect-head "$(git rev-parse --verify HEAD)" --timeout 3600 --summary-only --retry-query-budget'$'\n'"$wait_rules"
+conditional_procedure 'CI-only wait' "$ci_trigger" 'bash scripts/wait-ci.sh '"$claim_pr"' --expect-head "$(git rev-parse --verify HEAD)" --timeout 3600 --summary-only --retry-query-budget'$'\n'"$wait_rules"
 if is_google_model "$local_model"; then
   prompt_section Privacy "Use only public repository material and synthetic fixtures. Do not send private screenshots, personal travel data, credentials or non-public real-world data to the model. The selected Google provider may retain prompts, code, tool calls and outputs; keep this same public-only boundary for both transports."
 fi
