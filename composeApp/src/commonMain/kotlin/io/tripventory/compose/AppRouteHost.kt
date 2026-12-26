@@ -439,7 +439,13 @@ internal fun AppRouteHost(
             val placeContent: @Composable (ExploreSection) -> Unit = { section ->
                 androidx.compose.runtime.key(accountNamespace, section) { io.tripventory.compose.explore.PlaceContent(
                     api = activeTravelDataApi,
+                    ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                        accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                    ) {
+                        io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                    },
                     airportCatalogue = airportCatalogue,
+                    airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                     readCache = readCache,
                     offlineOutbox = offlineOutbox,
                     accountNamespace = accountNamespace,

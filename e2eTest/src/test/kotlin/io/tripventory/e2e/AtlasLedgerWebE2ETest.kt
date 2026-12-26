@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.ScreenshotScale
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -123,6 +124,15 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         }
 
         seedLedgerFixtures()
+        seedManualFlight("LO3004", "KRK", "CDG", "2024-03-12T08:00", "2024-03-12T10:30")
+        if (useTouch) page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE))
+        // Each test has a fresh browser context. Hold the real airport catalogue
+        // response to prove the cold ledger does not mistake loading for missing flight data.
+        var heldAirports: Route? = null
+        page.route("**/api/v1/airports/snapshot") { route ->
+            if (route.request().method() == "GET" && heldAirports == null) heldAirports = route
+            else route.resume()
+        }
         page.navigate("$webBaseUrl/#/explore/ledger")
         assertThat(page.locator("#explore-ledger-screen")).isVisible()
         // The dashboard mounts before the catalogue-backed progress widget is ready.
@@ -138,12 +148,39 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-ledger-continent")).isVisible()
         assertThat(page.locator("#explore-ledger-category")).isVisible()
         assertThat(page.locator("#explore-ledger-sets")).isVisible()
+        val flyover = page.locator("#explore-ledger-flyover")
+        val count = page.locator("#explore-ledger-flyover-count")
+        page.waitForCondition { heldAirports != null }
+        assertThat(page.locator("#explore-ledger-flyover-note")).hasText("Loading…")
+        assertThat(count).hasCount(0)
+        val snapshot = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/airports/snapshot") },
+            { requireNotNull(heldAirports).resume() },
+        )
+        assertEquals(200, snapshot.status(), "Fresh browser must receive the real airport catalogue")
+        val airportRows = JsonParser.parseString(snapshot.text()).asJsonObject.getAsJsonArray("airports")
+        for (code in listOf("KRK", "CDG")) {
+            val endpoint = airportRows.map { it.asJsonObject }.single { it.get("iataCode").asString == code }
+            check(!endpoint.get("latitude").isJsonNull && !endpoint.get("longitude").isJsonNull)
+        }
+        assertThat(count).hasText(Pattern.compile("[1-9][0-9]*"))
+        assertThat(page.locator("#explore-ledger-flyover-title")).hasText("Places near your flight paths")
+        assertThat(page.locator("#explore-ledger-flyover-note")).hasText("Estimated within 25 km of great-circle routes. No visits or points added.")
+        val nav = page.locator("#main-bottom-navigation")
+        val height = requireNotNull(page.viewportSize()).height.toDouble()
+        val inset = if (useTouch) height - checkNotNull(nav.boundingBox()).y else 0.0
+        flyover.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 250L)
+        val card = checkNotNull(flyover.boundingBox())
+        val bottom = if (useTouch) checkNotNull(nav.boundingBox()).y else height
+        check(card.y >= 0 && card.y + card.height <= bottom) { "Flight estimate must clear fixed navigation" }
         captureLedger()
 
         // Scrub Ledger era slider to first stop (2021) and verify definite count drops from 2 to 1.
         activate("explore-ledger-era-slider", 0.05)
         assertThat(page.locator("#explore-ledger-era-label")).containsText("2021")
         assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)1 /"))
+
+        assertThat(count).hasText("0")
 
         // Open on map carries the selected 2021 cutoff straight into Time Machine bar.
         activate("explore-ledger-open-map")

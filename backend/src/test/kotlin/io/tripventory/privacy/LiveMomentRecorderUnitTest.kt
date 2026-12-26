@@ -61,6 +61,7 @@ class LiveMomentRecorderUnitTest {
             consents[consentId] = open.copy(expiresAt = expiresAt)
             return true
         }
+        override fun revokeAllLinks(userId: UUID, revokedAt: Instant) = Unit
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
             val matching = consents.values.filter {
@@ -84,6 +85,13 @@ class LiveMomentRecorderUnitTest {
         val outbox = linkedMapOf<UUID, LiveMomentOutboxRecord>()
         val suppressions = linkedMapOf<SuppressionKey, Int>()
         var forceInsertConflict: Boolean = false
+
+        override fun lockVisibilityWriter(userId: UUID) = Unit
+
+        override fun nextVisibleAt(userId: UUID, earliest: Instant): Instant {
+            val previous = moments.values.filter { it.userId == userId }.maxOfOrNull { it.visibleAt }
+            return if (previous == null || earliest.isAfter(previous)) earliest else previous.plusNanos(1_000)
+        }
 
         override fun existsByDedupKey(userId: UUID, dedupKey: String): Boolean =
             moments.values.any { it.userId == userId && it.dedupKey == dedupKey }
@@ -236,6 +244,20 @@ class LiveMomentRecorderUnitTest {
         assertEquals(stored.visibleAt, outbox.dueAt)
         assertEquals(1, stored.revision)
         assertTrue(momentRepo.suppressions.isEmpty())
+    }
+
+    @Test
+    fun `visibility stays ahead of a deleted cursor and aligns the outbox despite earlier processing`() {
+        grantAllConsents()
+        val first = recorder.record(sampleEvent()) as LiveMomentRecordResult.Recorded
+        recorder.undo(user, first.momentId)
+        val delayed = recorder.record(sampleEvent(
+            placeEntityId = UUID.randomUUID(),
+            processedAt = baseTime.minusSeconds(5),
+        )) as LiveMomentRecordResult.Recorded
+        assertEquals(first.visibleAt.plusNanos(1_000), delayed.visibleAt)
+        assertEquals(delayed.visibleAt, momentRepo.outbox.getValue(delayed.outboxId).dueAt)
+        assertEquals(baseTime.minusSeconds(5), momentRepo.moments.getValue(delayed.momentId).processedAt)
     }
 
     @Test

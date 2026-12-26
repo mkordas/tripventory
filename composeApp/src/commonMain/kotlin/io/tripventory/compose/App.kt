@@ -665,9 +665,12 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (showingOverview && state.savedFlights.isNotEmpty())
+            (showingOverview && state.savedFlights.isNotEmpty()) ||
+            (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
-    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    // Legacy widget links must still load their catalogue even though they now open in Overview.
+    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW ||
+        route is AppRoute.Explore
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
         if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }

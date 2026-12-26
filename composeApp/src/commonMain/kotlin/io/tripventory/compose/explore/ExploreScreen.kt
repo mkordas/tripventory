@@ -95,6 +95,8 @@ internal fun PlaceContent(
     onOpenPrivacySettings: (() -> Unit)? = null,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
+    ledgerFlights: LedgerFlights? = null,
+    airportCatalogueRefreshPending: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -106,6 +108,9 @@ internal fun PlaceContent(
     }
     when (section) {
         ExploreSection.LEDGER -> AtlasLedger(
+            flights = ledgerFlights,
+            airports = airportCatalogue,
+            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
             viewModel = exploreViewModel,
             api = api,
             placeCatalogue = placeCatalogue,
