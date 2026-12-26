@@ -123,7 +123,8 @@ class OverviewStatsService(
             footprint.overviewPresence(userId, flightOverview.footprintAirportIds, lifetime = allTime)
         }
         val sources = presence.dates
-        val stays = mutableMapOf<UUID, MutableMap<UUID, MappaEpisode>>()
+        val measuredStays = mutableMapOf<UUID, MutableList<MappaEpisode>>()
+        val firstLanding = mutableMapOf<UUID, Int>()
         // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
         val flightStats = phase(phaseObserver, "flight-summary") { OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) }
         val years = flightStats.availableYears.toMutableSet()
@@ -137,10 +138,19 @@ class OverviewStatsService(
             if (landing.counted) {
                 flightVisits.merge(country, 1, Int::plus)
                 if (allTime) {
-                    val date = landing.arrivedOn.takeIf { it.length == 10 }?.let { kotlinx.datetime.LocalDate.parse(it) }
-                    stays.getOrPut(country) { mutableMapOf() }[landing.flightId] = MappaEpisode(
-                        landingYear(landing.arrivedOn), date, flightOverview.knownStayEnds[landing.flightId]?.toKotlinLocalDate()
-                    )
+                    // The flight projection emits one landing per segment, credited once per distinct
+                    // unit below. Avoid parsing thousands of dates for open-ended stays.
+                    val yearOfArrival = landingYear(landing.arrivedOn)
+                    if (yearOfArrival != null && yearOfArrival < (firstLanding[country] ?: Int.MAX_VALUE)) {
+                        firstLanding[country] = yearOfArrival
+                    }
+                    val end = flightOverview.knownStayEnds[landing.flightId]
+                    if (end != null && landing.arrivedOn.length == 10) {
+                        val start = kotlinx.datetime.LocalDate.parse(landing.arrivedOn)
+                        measuredStays.getOrPut(country) { mutableListOf() }.add(
+                            MappaEpisode(start.year, start, end.toKotlinLocalDate())
+                        )
+                    }
                 }
                 if (through != null) lastInPeriod.merge(country, landing.arrivedOn, ::maxOf)
             }
@@ -191,11 +201,19 @@ class OverviewStatsService(
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
                     visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1),
-                    mappa = if (!allTime) null else mappaTotals(
-                        presence.episodes[id].orEmpty() + stays[it.geoEntityId].orEmpty().values,
-                        presence.discoveries[id].orEmpty().size,
-                        it.isoAlpha3?.let { code -> continents.assignmentOf(code)?.productContinent?.name },
-                    ),
+                    mappa = if (!allTime) null else {
+                        val measured = measuredStays[it.geoEntityId].orEmpty()
+                        val open = (flightVisits[it.geoEntityId] ?: 0) - measured.size
+                        val totals = mappaTotals(
+                            presence.episodes[id].orEmpty() + measured,
+                            presence.discoveries[id].orEmpty().size,
+                            it.isoAlpha3?.let { code -> continents.assignmentOf(code)?.productContinent?.name },
+                        )
+                        totals.copy(
+                            episodes = totals.episodes + open, visits = totals.visits + open,
+                            firstYear = listOfNotNull(totals.firstYear, firstLanding[it.geoEntityId]).minOrNull()
+                        )
+                    },
                 )
             },
             flights = flightStats.flights,

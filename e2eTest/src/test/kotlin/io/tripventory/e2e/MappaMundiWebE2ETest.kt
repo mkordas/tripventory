@@ -105,32 +105,60 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         val x = bounds.x + bounds.width / 2
         val y = bounds.y + bounds.height / 2
         page.mouse().move(x, y)
-        val start = page.screenshot(clip)
+        // A circle becomes actionable after the opening morph. Keep the pointer clear of
+        // controls and compare the map interior only, excluding button ripples and tooltips.
+        val circle = page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 visits, ']")
+        circle.waitFor()
+        val initial = checkNotNull(circle.boundingBox())
+        val interior = Page.ScreenshotOptions().setClip(bounds.x + 12, bounds.y + 12, bounds.width - 24, bounds.height - 24)
+        val start = page.screenshot(interior)
+        repeat(2) { page.mouse().wheel(0.0, -120.0); frames() }
+        page.waitForCondition {
+            val current = circle.boundingBox() ?: return@waitForCondition false
+            abs(current.y - initial.y) > 5 || abs(current.x - initial.x) > 5
+        }
+        val zoomed = checkNotNull(circle.boundingBox())
+        val zoomedImage = page.screenshot(interior)
+        assertTrue(!start.contentEquals(zoomedImage), "Wheel zoom must move and redraw the circles")
+
+        // Sample only frames where the map has actually moved, using the same projected
+        // circle center as the canvas. A browser repaint of a stationary map is not a sample.
+        page.mouse().down()
         page.evaluate("""() => {
             window.mappaFrames = [];
+            const circle = document.getElementById('mappa-circle-ITA');
+            let previous = circle.getBoundingClientRect().x;
             function frame(t) {
                 if (!window.mappaFrames) return;
-                window.mappaFrames.push(t);
+                const current = circle.getBoundingClientRect().x;
+                if (current !== previous) window.mappaFrames.push(t);
+                previous = current;
                 requestAnimationFrame(frame);
             }
             requestAnimationFrame(frame);
         }""")
-        repeat(4) { page.mouse().wheel(0.0, -120.0); frames() }
-        page.mouse().down()
-        repeat(12) { page.mouse().move(x + 6 * (it + 1), y + 3 * (it + 1)); frames() }
+        page.mouse().move(x + 92, y + 52, com.microsoft.playwright.Mouse.MoveOptions().setSteps(40))
         page.mouse().up()
+        frames()
         val timestamps = (page.evaluate("() => { const f = window.mappaFrames; delete window.mappaFrames; return f; }")
             as List<*>).map { (it as Number).toDouble() }
         val gaps = timestamps.zipWithNext { a, b -> b - a }.sorted()
-        assertTrue(gaps.size >= 24)
+        assertTrue(gaps.size >= 24, "Only ${gaps.size} movement intervals during the drag")
         val fps = (1000.0 / gaps[gaps.size / 2]).roundToInt()
         assertTrue(fps >= 60, "Median pan/zoom cadence was $fps fps")
+        val panned = checkNotNull(circle.boundingBox())
+        assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
         assertTrue(abs(checkNotNull(map.boundingBox()).y - bounds.y) < 2)
-        assertTrue(!start.contentEquals(page.screenshot(clip)), "Pan and zoom must visibly redraw the map")
+        assertTrue(!zoomedImage.contentEquals(page.screenshot(interior)), "Pan must visibly redraw the map")
         captureEvidence("mappa-zoom-wide", stable = true)
         page.locator("#mappa-fit").clickCompose()
+        page.mouse().move(x, y)
+        page.waitForCondition {
+            val fit = circle.boundingBox() ?: return@waitForCondition false
+            abs(fit.x - initial.x) < 1 && abs(fit.y - initial.y) < 1
+        }
         frames()
-        assertTrue(start.contentEquals(page.screenshot(clip)), "Fit restores the original map")
+        assertTrue(start.contentEquals(page.screenshot(interior)), "Fit restores the original map")
         assertEquals(1, reads, "The atlas hands off its existing footprint")
     }
 

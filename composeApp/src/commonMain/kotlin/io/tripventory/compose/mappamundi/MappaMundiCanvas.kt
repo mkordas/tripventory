@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -101,6 +102,15 @@ internal fun MappaMundiCanvas(
     camera: MappaCamera,
     onSelect: (String) -> Unit,
 ) {
+    val land = remember(world) {
+        Path().apply {
+            for (outline in world.outlines) {
+                moveTo(outline[0], outline[1])
+                for (i in 2 until outline.size step 2) lineTo(outline[i], outline[i + 1])
+                close()
+            }
+        }
+    }
     val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
     val progress = remember(world) { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(progress, reduced) {
@@ -166,7 +176,7 @@ internal fun MappaMundiCanvas(
                 translate(origin.x, origin.y)
                 scale(unit, unit, pivot = Offset.Zero)
             }) {
-                drawPath(world.land, theme.primary.copy(alpha = 0.08f + (1f - t) * 0.44f))
+                drawPath(land, theme.primary.copy(alpha = 0.08f + (1f - t) * 0.44f))
             }
             if (showDots) dots.forEach { drawCircle(theme.onSurface.copy(alpha = 0.46f), 1.dp.toPx(), origin + it * unit) }
             marks.forEachIndexed { index, mark ->
@@ -192,7 +202,8 @@ internal fun MappaMundiCanvas(
             }
         }
         // Semantics follow the map without remeasuring text or rerunning the solver during a gesture.
-        marks.forEach { mark ->
+        val settled by remember(progress) { derivedStateOf { progress.value == 1f } }
+        if (settled) marks.forEach { mark ->
             val key = mark.country.key
             Box(Modifier.offset {
                 val p = camera.project(mark.center)

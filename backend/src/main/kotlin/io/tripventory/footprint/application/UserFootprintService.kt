@@ -26,7 +26,7 @@ data class NonFlightFootprintFacts(
     val stops: List<TripStopFact>,
     val visits: List<DirectVisitFact>,
     val touchedAirportIds: Set<String>,
-    val knownEnds: Map<String, LocalDate> = emptyMap(),
+    val episodesById: Map<String, MappaEpisode> = emptyMap(),
 )
 
 data class OverviewPresence(
@@ -193,8 +193,8 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
                         if (seen.add(factId)) {
                             add(date)
                             if (lifetime) {
-                                val end = if (because.sourceId.startsWith("stop:")) date else facts.knownEnds[factId]
-                                episodes.getOrPut(country) { mutableListOf() }.add(MappaEpisode(date?.year, date, end))
+                                val episode = facts.episodesById[factId] ?: MappaEpisode(date?.year, date, null)
+                                episodes.getOrPut(country) { mutableListOf() }.add(episode)
                             }
                         }
                     }

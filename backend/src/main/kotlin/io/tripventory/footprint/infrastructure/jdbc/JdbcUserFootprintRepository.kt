@@ -13,6 +13,10 @@ import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingOverride
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.mappamundi.MappaEpisode
+import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateSemantics
+import io.tripventory.visits.domain.VisitEpisode
 import kotlinx.datetime.LocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -43,8 +47,11 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     }
 
     override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts {
-        val ends = mutableMapOf<String, LocalDate>()
-        return NonFlightFootprintFacts(stops(userId), visits(userId, knownEnds = ends), airportIds ?: flightAirportIds(userId), ends)
+        val episodes = mutableMapOf<String, MappaEpisode>()
+        return NonFlightFootprintFacts(
+            stops(userId, episodes = episodes), visits(userId, episodes = episodes),
+            airportIds ?: flightAirportIds(userId), episodes
+        )
     }
 
     private fun flightAirportIds(userId: UUID): Set<String> {
@@ -95,9 +102,11 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         contextOnly = getString("flight_status") == "PLANNED",
     )
 
-    private fun stops(userId: UUID, targets: Array<UUID>? = null): List<TripStopFact> = jdbc.query(
+    private fun stops(
+        userId: UUID, targets: Array<UUID>? = null, episodes: MutableMap<String, MappaEpisode>? = null,
+    ): List<TripStopFact> = jdbc.query(
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
-                    t.travel_mode, prev.id AS previous_stop_id
+                    s.arrival_on, s.departure_on, t.travel_mode, prev.id AS previous_stop_id
              FROM road_trip_city_stop s
              JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
@@ -106,16 +115,25 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                     AND prev.ordinal = s.ordinal - 1 AND NOT prev.is_transit
             WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
               AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
-        { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
-            travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets
+        { rs, _ ->
+            val id = rs.getString("id")
+            if (episodes != null) {
+                // A trip date can group a stop in Overview, but cannot date the stop or prove its duration.
+                val arrival = rs.getDate("arrival_on")?.toLocalDate()?.toKx()
+                val departure = rs.getDate("departure_on")?.toLocalDate()?.toKx()
+                episodes[id] = MappaEpisode((arrival ?: departure)?.year, arrival, departure)
+            }
+            TripStopFact(id, rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
+                travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
+                previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id"))
+        }, userId, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(
-        userId: UUID, subjects: Array<UUID>? = null, knownEnds: MutableMap<String, LocalDate>? = null,
+        userId: UUID, subjects: Array<UUID>? = null, episodes: MutableMap<String, MappaEpisode>? = null,
     ): List<DirectVisitFact> = jdbc.query(
-        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision,
+        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision, v.date_semantics,
                   ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
                          WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
              FROM visit_episode v
@@ -127,13 +145,18 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
             val starts = rs.getDate("starts_on")?.toLocalDate()
             val ends = rs.getDate("ends_on")?.toLocalDate()
-            if (starts != null && knownEnds != null) {
-                val last = when (rs.getString("date_precision")) {
-                    "EXACT_DAY" -> starts
-                    "DATE_RANGE" -> ends
+            val id = rs.getString("id")
+            val start = starts?.toKx()
+            if (episodes != null) {
+                val precision = VisitDatePrecision.valueOf(rs.getString("date_precision"))
+                val semantics = rs.getString("date_semantics")?.let(VisitDateSemantics::valueOf)
+                    ?: VisitEpisode.defaultSemantics(precision)
+                val through = when {
+                    precision == VisitDatePrecision.EXACT_DAY && semantics == VisitDateSemantics.POINT -> start
+                    precision == VisitDatePrecision.DATE_RANGE && semantics == VisitDateSemantics.DURATION -> ends?.toKx()
                     else -> null
                 }
-                if (last != null && last >= starts) knownEnds[rs.getString("id")] = last.toKx()
+                episodes[id] = MappaEpisode(start?.year, start, through)
             }
             val quarterKnown = starts != null && when (rs.getString("date_precision")) {
                 "EXACT_DAY", "MONTH" -> true
@@ -141,7 +164,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                 else -> false
             }
             DirectVisitFact(
-                rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
+                id, rs.getString("geo_entity_id"), selected.firstOrNull(), start,
                 additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown
             )
         }, userId, subjects, subjects

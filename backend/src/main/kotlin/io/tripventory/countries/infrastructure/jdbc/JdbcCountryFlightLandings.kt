@@ -135,9 +135,15 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val classifier = LandingClassifier(facts, thresholdMinutes)
         // Only a completed onward leg can close a measured stay. Planned context can classify a
         // landing but cannot prove a duration. Keep the actual local date across DST boundaries.
-        val departures = if (includeOverview) landed.mapNotNull { flight ->
-            flight.departure.at?.let { (flight.departure.airportId to it.toEpochMilli()) to flight.departure.date }
-        }.toMap() else emptyMap()
+        val departures by lazy(LazyThreadSafetyMode.NONE) {
+            buildMap {
+                for (flight in landed) {
+                    val departure = flight.departure
+                    val instant = departure.at ?: continue
+                    put(departure.airportId to instant.toEpochMilli(), departure.date)
+                }
+            }
+        }
         val knownStayEnds = mutableMapOf<UUID, LocalDate>()
         val landings = projectedIndices.mapNotNull { index ->
             val flight = flights[index]

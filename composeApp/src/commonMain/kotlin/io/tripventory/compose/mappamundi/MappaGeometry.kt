@@ -1,7 +1,6 @@
 package io.tripventory.compose.mappamundi
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Path
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.shared.api.OverviewStatsCountryDto
 import io.tripventory.shared.mappamundi.MappaMeasure
@@ -37,17 +36,19 @@ internal fun equalEarth(lon: Double, lat: Double): Pair<Double, Double> {
 }
 
 internal data class Anchor(val x: Double, val y: Double, val area: Double)
-internal data class MappaWorld(val anchors: Map<String, Anchor>, val land: Path)
+internal data class MappaWorld(val anchors: Map<String, Anchor>, val outlines: List<FloatArray>)
 
 internal fun projectWorld(rings: List<WorldMapRing>): MappaWorld {
     val anchors = mutableMapOf<String, Anchor>()
-    val land = Path()
+    val outlines = ArrayList<FloatArray>(rings.size)
     for (ring in rings) {
         val points = ring.coordinates
         if (points.size < 6) continue
         // Translate before summing cross products so microstates retain precision.
         val (x0, y0) = equalEarth(points[0].toDouble(), points[1].toDouble())
-        land.moveTo(x0.toFloat(), y0.toFloat())
+        val outline = FloatArray(points.size)
+        outline[0] = x0.toFloat()
+        outline[1] = y0.toFloat()
         var twiceArea = 0.0
         var cx = 0.0
         var cy = 0.0
@@ -55,7 +56,8 @@ internal fun projectWorld(rings: List<WorldMapRing>): MappaWorld {
         var py = 0.0
         for (i in 2 until points.size step 2) {
             val (x, y) = equalEarth(points[i].toDouble(), points[i + 1].toDouble())
-            land.lineTo(x.toFloat(), y.toFloat())
+            outline[i] = x.toFloat()
+            outline[i + 1] = y.toFloat()
             val dx = x - x0
             val dy = y - y0
             val cross = px * dy - py * dx
@@ -65,14 +67,14 @@ internal fun projectWorld(rings: List<WorldMapRing>): MappaWorld {
             px = dx
             py = dy
         }
-        land.close()
+        outlines.add(outline)
         val area = abs(twiceArea) / 2
         if (area <= (anchors[ring.countryKey]?.area ?: -1.0)) continue
         val x = if (area < 1e-16) x0 else x0 + cx / (3 * twiceArea)
         val y = if (area < 1e-16) y0 else y0 + cy / (3 * twiceArea)
         anchors[ring.countryKey] = Anchor(x.coerceIn(0.0, 2.0), y.coerceIn(0.0, 1.0), area)
     }
-    return MappaWorld(anchors, land)
+    return MappaWorld(anchors, outlines)
 }
 
 internal val OverviewStatsCountryDto.key: String get() = mapKey ?: isoAlpha3.orEmpty()

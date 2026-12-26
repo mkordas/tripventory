@@ -129,6 +129,43 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi needs explicit stop dates and never stretches trip fallback dates into presence`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val activity = UUID.randomUUID()
+        val trip = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'CAR_TRIP', 'COMPLETED')", activity, userId)
+        jdbc.update(
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on)
+               VALUES (?, ?, ?, 'Synthetic route', 'HISTORICAL_CITIES', 'COMPLETED', DATE '2019-12-31', DATE '2020-06-05')""",
+            trip, userId, activity
+        )
+        jdbc.update(
+            """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on)
+               VALUES (?, ?, ?, 0, ?, NULL, NULL), (?, ?, ?, 1, ?, DATE '2020-06-01', DATE '2020-06-03')""",
+            UUID.randomUUID(), trip, userId, city, UUID.randomUUID(), trip, userId, city
+        )
+        val entry = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(2, 1, 1, 3, 1, 2020, "EU"), entry.mappa)
+        assertEquals(2, entry.visits)
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.any { it.isoAlpha2 == COUNTRY_ISO })
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi counts a recollection window as a visit but only a duration proves days`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.DATE_RANGE, day, day.plusDays(2), UUID.randomUUID(),
+            dateSemantics = io.tripventory.visits.domain.VisitDateSemantics.WINDOW))
+        fun totals() = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }.mappa
+        val window = io.tripventory.shared.mappamundi.MappaMundiTotals(1, 1, 0, 0, 1, 2018, "EU")
+        assertEquals(window, totals())
+        assertEquals(1, jdbc.update("UPDATE visit_episode SET date_semantics = 'DURATION' WHERE user_id = ?", userId))
+        assertEquals(window.copy(knownLengths = 1, days = 3), totals())
+    }
+
+    @Test
     fun `MappaMundi keeps unknowns separate and counts distinct discoveries from the existing footprint`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val day = LocalDate.of(2018, 8, 3)
