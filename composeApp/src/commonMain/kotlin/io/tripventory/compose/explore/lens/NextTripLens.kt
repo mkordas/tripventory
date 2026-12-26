@@ -112,8 +112,16 @@ internal fun NextTripChip(flightId: String? = null) {
     if (!open) return
     val revision by sources.airports.revision.collectAsState()
     val code = flight.destinationIata
-    val search by key(sources.airports, revision, code) {
-        produceState<TripSearch?>(null) {
+    var airportRetry by remember(code) { mutableIntStateOf(0) }
+    var completedRetry by remember(code) { mutableIntStateOf(0) }
+    LaunchedEffect(sources.airports, code, airportRetry) {
+        if (airportRetry > 0) {
+            cancellableRunCatching { sources.airports.refresh() }
+            completedRetry = airportRetry
+        }
+    }
+    val search by key(sources.airports, code, completedRetry) {
+        produceState<TripSearch?>(null, revision) {
             val airport = cancellableRunCatching { sources.airports.all().find { it.iataCode == code } }.getOrNull()
             val point = airport?.let {
                 GeoPoint(it.latitude ?: return@let null, it.longitude ?: return@let null).takeIf { p -> p.isValid }
@@ -125,7 +133,7 @@ internal fun NextTripChip(flightId: String? = null) {
         item.flightNumber, item.routeLabel, item.scheduledDepartureLocal?.take(10)?.let { strings.date(it) },
     ).joinToString(" · ")
     var choosing by remember { mutableStateOf(false) }
-    TripDialog(sources, label(flight), search, { open = false; choosing = false }) {
+    TripDialog(sources, label(flight), search.takeIf { completedRetry == airportRetry }, { open = false; choosing = false }, { airportRetry++ }) {
         if (flightId == null && trips.size > 1) {
             TextButton({ choosing = !choosing }, Modifier.testTag("next-trip-change")) {
                 Text(strings.text(UiTextWorld.TRIP_CHANGE))
@@ -146,6 +154,7 @@ private fun TripDialog(
     title: String,
     search: TripSearch?,
     close: () -> Unit,
+    retryAirport: () -> Unit = {},
     choices: @Composable ColumnScope.() -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
@@ -181,7 +190,7 @@ private fun TripDialog(
                             search == null || (catalogue == null && ui.catalogueLoading) -> item { Text(strings.text(UiText.STATE_LOADING)) }
                             catalogue == null || search.points.isEmpty() -> item {
                                 Text(strings.text(UiTextWorld.TRIP_UNKNOWN))
-                                TextButton({ retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
+                                TextButton({ if (search?.points?.isEmpty() == true) retryAirport() else retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
                             }
                             else -> {
                                 item {
