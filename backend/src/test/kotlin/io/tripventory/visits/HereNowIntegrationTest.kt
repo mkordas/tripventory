@@ -137,9 +137,11 @@ class HereNowIntegrationTest {
         )
     }
 
-    private fun grantPlacesConsent(circleName: String = "Family"): UUID {
+    private fun grantPlacesConsent(circleName: String = "Family", historicalFixture: Boolean = true): UUID {
         val circleId = UUID.fromString(sharingCircles.createCircle(user, circleName).id)
         sharingCircles.grantConsent(user, circleId, LiveConsentKind.PLACES, null)
+        if (historicalFixture) jdbc.update("UPDATE circle_consent SET granted_at = ? WHERE circle_id = ?",
+            java.sql.Timestamp.from(Instant.now().minusSeconds(300)), circleId)
         return circleId
     }
 
@@ -409,19 +411,20 @@ class HereNowIntegrationTest {
     }
 
     @Test
-    fun `consent granted after observation is not named as a recipient even when a moment is recorded`() {
+    fun `consent granted after observation suppresses the moment without consuming a later eligible key`() {
         val observed = Instant.now().minusSeconds(10)
-        val circle = grantPlacesConsent("Later consent")
+        val circle = grantPlacesConsent("Later consent", historicalFixture = false)
         val response = postHereNow(inCityAttractionId, observedAt = observed, deviceZone = "UTC")
         assertEquals(200, response.statusCode(), response.body())
         val moment = json(response)["moment"]
-        assertEquals("RECORDED", moment["status"].asString())
-        // The wire codec may omit the DTO's default empty list. An explicit array
-        // must also be empty; malformed or nonempty recipients must fail this test.
-        val recipients = moment.path("sharedWithCircles")
-        assertTrue(recipients.isMissingNode || recipients.isArray)
-        assertEquals(emptyList<String>(), stringArray(recipients))
+        assertEquals("SUPPRESSED", moment["status"].asString())
+        assertEquals("NO_CONSENT", moment["suppressionReason"].asString())
         assertFalse(sharingCircles.mayReachCircle(user, circle, io.tripventory.shared.livemoments.LiveMomentKind.AT_ATTRACTION, observed))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+        val next = postHereNow(inCityAttractionId, observedAt = Instant.now(), deviceZone = "UTC")
+        assertEquals(200, next.statusCode(), next.body())
+        assertEquals("RECORDED", json(next)["moment"]["status"].asString())
+        assertEquals(listOf("Later consent"), stringArray(json(next)["moment"]["sharedWithCircles"]))
     }
 
     @Test

@@ -114,6 +114,31 @@ class AutoVisitEngineTest {
     // --- Receipts -------------------------------------------------------------------------------------------------
 
     @Test
+    fun onlyAnExplicitTapOnACurrentSuggestionCanBuildAHereNowRequest() = runTest {
+        val world = world()
+        world.engine.setForegroundEnabled(true)
+        val store = AutoVisitStore(world.settings, world.account)
+        val suggestion = AutoVisitSuggestion("test-suggestion", PLACE_A, world.now)
+        store.save(store.load().copy(suggestions = listOf(suggestion)))
+        val engine = world.newEngine()
+        assertTrue(world.receipts().isEmpty())
+        assertNull(engine.hereNowForSuggestion("missing"))
+        world.now = suggestion.detectedAtMs - 1
+        assertNull(engine.hereNowForSuggestion(suggestion.id))
+        world.now = suggestion.detectedAtMs + 30 * 60_000
+        val request = assertNotNull(engine.hereNowForSuggestion(suggestion.id))
+        assertEquals(PLACE_A, request.placeId)
+        assertEquals(kotlin.time.Instant.fromEpochMilliseconds(world.now).toString(), request.observedAt)
+        assertEquals("Europe/Warsaw", request.deviceZone)
+        world.now++
+        assertNull(engine.hereNowForSuggestion(suggestion.id))
+        world.now--
+        engine.dismissSuggestion(suggestion.id)
+        assertNull(engine.hereNowForSuggestion(suggestion.id))
+        assertTrue(world.receipts().isEmpty())
+    }
+
+    @Test
     fun receiptMatchesTheServerContractAndCarriesNoCoordinate() = runTest {
         val world = world()
         world.engine.setForegroundEnabled(true)

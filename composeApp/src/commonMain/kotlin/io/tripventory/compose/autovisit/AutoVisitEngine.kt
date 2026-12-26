@@ -1,6 +1,7 @@
 package io.tripventory.compose.autovisit
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.HereNowRequestDto
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
@@ -11,6 +12,7 @@ import io.tripventory.shared.explore.autovisit.GeofencePlanner
 import io.tripventory.shared.explore.autovisit.LocationFix
 import io.tripventory.shared.explore.autovisit.RearmRegion
 import io.tripventory.shared.explore.autovisit.VisitReceipt
+import io.tripventory.shared.livemoments.LiveMomentPolicy
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.places.AutoVisitCatalogue
@@ -35,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** [remaining] eligible places near the last fix that could still be detected; a burst with none left can stop. */
 data class AutoVisitFixOutcome(val sealed: Int = 0, val suggested: Int = 0, val remaining: Int = 0)
@@ -650,6 +653,24 @@ class AutoVisitEngine(
     }
 
     // --- Suggestions and suppression ----------------------------------------------------------------------------
+
+    /**
+     * Only for an explicit "I'm here now" tap. The server sees the tap time, so the device
+     * must check suggestion age here. Never enqueue a suggestion as an automatic receipt.
+     */
+    internal suspend fun hereNowForSuggestion(id: String): HereNowRequestDto? = mutex.withLock {
+        if (!scope.isActive || local.needsRenewal || consentLocked() == null) return@withLock null
+        val suggestion = local.suggestions.singleOrNull { it.id == id } ?: return@withLock null
+        val now = Instant.fromEpochMilliseconds(clockMs())
+        val detected = Instant.fromEpochMilliseconds(suggestion.detectedAtMs)
+        if (detected > now || now - detected > LiveMomentPolicy.HERE_NOW_MAX_AGE) return@withLock null
+        HereNowRequestDto(
+            placeId = suggestion.placeId,
+            observedAt = now.toString(),
+            deviceZone = zone().id,
+            clientMutationId = outbox.newClientMutationId(),
+        )
+    }
 
     /** Dismissing a suggestion suppresses that place on this device until [resetSuppression]. */
     suspend fun dismissSuggestion(id: String) = mutex.withLock {

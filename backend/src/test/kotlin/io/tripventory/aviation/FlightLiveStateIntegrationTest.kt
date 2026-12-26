@@ -97,6 +97,9 @@ class FlightLiveStateIntegrationTest {
     private fun grantConsents(vararg kinds: LiveConsentKind, circleName: String = "Family", owner: UUID = user): UUID {
         val circleId = UUID.fromString(sharingCircles.createCircle(owner, circleName).id)
         kinds.forEach { sharingCircles.grantConsent(owner, circleId, it, null) }
+        // The synthetic flight clock and confirmed fence fixes can precede this setup.
+        jdbc.update("UPDATE circle_consent SET granted_at = ? WHERE circle_id = ?",
+            Timestamp.from(Instant.now().minusSeconds(2 * 3600)), circleId)
         return circleId
     }
 

@@ -75,7 +75,7 @@ class LiveMomentRecorder(
         // All eligible writers share the timeline/consent lock until their source transaction commits.
         repository.lockVisibilityWriter(event.userId)
         val announcedKeys = if (repository.existsByDedupKey(event.userId, candidateKey)) setOf(candidateKey) else emptySet()
-        val consentedKinds = sharingCircles.consentedKinds(event.userId)
+        val consentedKinds = sharingCircles.consentedKinds(event.userId, event.occurredAt)
         val decision = LiveMomentPolicy.decide(
             policyEvent,
             LiveMomentState(announcedDedupKeys = announcedKeys, consentedKinds = consentedKinds),

@@ -108,6 +108,9 @@ class LiveMomentIntegrationTest {
     private fun grantAllConsents(owner: UUID = user) {
         val circleId = UUID.fromString(circles.createCircle(owner, "Family").id)
         LiveConsentKind.entries.forEach { circles.grantConsent(owner, circleId, it, null) }
+        // Fixture events deliberately precede the test clock; establish their consent window.
+        jdbc.update("UPDATE circle_consent SET granted_at = ? WHERE circle_id = ?",
+            Timestamp.from(Instant.now().minusSeconds(300)), circleId)
     }
 
     private fun anyEntity(type: String): UUID = requireNotNull(
