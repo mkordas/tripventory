@@ -914,7 +914,13 @@ internal fun AppRouteHost(
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                            ) {
+                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                            },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,

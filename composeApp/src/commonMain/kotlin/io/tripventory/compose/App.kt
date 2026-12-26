@@ -638,7 +638,8 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty())
+            (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {

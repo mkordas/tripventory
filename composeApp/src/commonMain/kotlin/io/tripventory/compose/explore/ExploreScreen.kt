@@ -109,6 +109,8 @@ internal fun ExploreScreen(
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     onVisitsChanged: () -> Unit = {},
     wideRouteContentHeight: Dp? = null,
+    ledgerFlights: LedgerFlights? = null,
+    airportCatalogueRefreshPending: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -320,6 +322,9 @@ internal fun ExploreScreen(
                         Box {
                             when (tab) {
                                 ExploreSection.LEDGER -> AtlasLedger(
+                                    flights = ledgerFlights,
+                                    airports = airportCatalogue,
+                                    airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                                     viewModel = exploreViewModel,
                                     api = api,
                                     placeCatalogue = placeCatalogue,
