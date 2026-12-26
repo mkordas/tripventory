@@ -1,0 +1,28 @@
+{
+  "pr": 1061,
+  "head": "5fc051c60f035a979fef9e249758a16e701efd76",
+  "revision": "5fc051c60f035a979fef9e249758a16e701efd76",
+  "spec": "flight-csv-export-wide, flight-csv-export-phone",
+  "views": [
+    "flight-csv-export-wide",
+    "flight-csv-export-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-csv-export-wide": "desktop",
+    "flight-csv-export-phone": "mobile"
+  },
+  "merge": {
+    "revision": "c82c239c78cc9e2ddff6fad1ec27384df114756e",
+    "base": "140f06097eea6193aad6727ae0349bf588f7df77",
+    "run": 51958743713,
+    "attempt": 1,
+    "job": 160649639575,
+    "artifacts": {
+      "web-e2e-backend-jar": 17917077602,
+      "web-e2e-wasm-dist": 17916952067,
+      "web-e2e-revision": 17916694179
+    }
+  },
+  "key": "0e8716210df669f2"
+}
