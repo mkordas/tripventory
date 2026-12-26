@@ -1284,19 +1284,42 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val cards = page.locator("[id^='flight-item-']")
         val first = cards.filter(Locator.FilterOptions().setHasText("LO3004")).first()
         val second = cards.filter(Locator.FilterOptions().setHasText("LO3002")).first()
+        val third = cards.filter(Locator.FilterOptions().setHasText("LH1363")).first()
         page.waitForCondition({
-            first.count() == 1 && second.count() == 1 &&
+            first.count() == 1 && second.count() == 1 && third.count() == 1 &&
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
-                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
+                second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków") &&
+                third.textContent().orEmpty().contains("Kraków") && third.textContent().orEmpty().contains("Frankfurt")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
-        // Airline artwork loads asynchronously in produceState after carrier names resolve;
-        // wait for all 3 wide-row logo badges before capturing desktop evidence.
-        val logos = page.locator("[id^='history-airline-'][id$='-logo']")
+        // AirlineBrandBadge is decorative inside the merged clickable flight Card, so its testTag
+        // is not emitted as a separate DOM node on Wasm. Verify the rendered badge pixels for all
+        // 3 wide rows before capture so the screenshot cannot race async produceState loading.
         page.waitForCondition({
-            logos.count() == 3 && (0 until 3).all { i ->
-                runCatching {
-                    logos.nth(i).boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0))
-                }.getOrNull()?.let { it.width >= 24.0 && it.height >= 24.0 } == true
+            val viewport = page.viewportSize() ?: return@waitForCondition false
+            val boxes = listOf(first, second, third).mapNotNull { card ->
+                runCatching { card.boundingBox(Locator.BoundingBoxOptions().setTimeout(1_000.0)) }.getOrNull()
+            }
+            if (boxes.size != 3) return@waitForCondition false
+            val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream()) ?: return@waitForCondition false
+            val scaleX = frame.width.toDouble() / viewport.width
+            val scaleY = frame.height.toDouble() / viewport.height
+            val minBrightPixels = (700 * scaleX * scaleY).toInt()
+            boxes.all { box ->
+                val x0 = ((box.x + 16.0) * scaleX).toInt().coerceIn(0, frame.width)
+                val x1 = ((box.x + 68.0) * scaleX).toInt().coerceIn(x0, frame.width)
+                val y0 = ((box.y + 6.0) * scaleY).toInt().coerceIn(0, frame.height)
+                val y1 = ((box.y + 68.0) * scaleY).toInt().coerceIn(y0, frame.height)
+                var bright = 0
+                for (y in y0 until y1) {
+                    for (x in x0 until x1) {
+                        val rgb = frame.getRGB(x, y)
+                        val r = (rgb ushr 16) and 0xFF
+                        val g = (rgb ushr 8) and 0xFF
+                        val b = rgb and 0xFF
+                        if (r >= 210 && g >= 210 && b >= 210) bright++
+                    }
+                }
+                bright >= minBrightPixels
             }
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
         assertFlightToolbarAligned()
