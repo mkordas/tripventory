@@ -15,24 +15,24 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext
  */
 internal class ComposeSceneOnEdt : InvocationInterceptor {
     override fun interceptBeforeEachMethod(
-        invocation: Invocation<Void>,
+        invocation: Invocation<Void?>,
         invocationContext: ReflectiveInvocationContext<Method>,
         extensionContext: ExtensionContext,
     ) = onEdt(invocation)
 
     override fun interceptTestMethod(
-        invocation: Invocation<Void>,
+        invocation: Invocation<Void?>,
         invocationContext: ReflectiveInvocationContext<Method>,
         extensionContext: ExtensionContext,
     ) = onEdt(invocation)
 
     override fun interceptAfterEachMethod(
-        invocation: Invocation<Void>,
+        invocation: Invocation<Void?>,
         invocationContext: ReflectiveInvocationContext<Method>,
         extensionContext: ExtensionContext,
     ) = onEdt(invocation)
 
-    private fun onEdt(invocation: Invocation<Void>) {
+    private fun onEdt(invocation: Invocation<Void?>) {
         if (EventQueue.isDispatchThread()) {
             invocation.proceed()
             return
