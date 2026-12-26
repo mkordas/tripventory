@@ -2078,7 +2078,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(390, 844)
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
-            assertThat(passport).hasCount(0)
+            assertThat(header).hasCount(0)
             assertThat(unvisited).isVisible()
         }
     }
