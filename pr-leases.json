@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1058": {
+      "owner": "dot-C-1250-offline-privacy",
+      "expectedHead": "a12ab67b4a3664ebfe1caa67189c1e8fa44eadb0",
+      "baseHead": "6adf1ced4117f14cd7ce67342bd91c87fae2020d",
+      "leaseUntil": "2026-12-26T11:55:09.604Z"
+    }
+  }
 }
