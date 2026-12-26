@@ -1,0 +1,57 @@
+{
+  "checkpoints": [
+    [
+      "airport-offline-phone",
+      "mobile"
+    ],
+    [
+      "airport-offline-wide",
+      "desktop"
+    ],
+    [
+      "airport-reconnected-phone",
+      "mobile"
+    ],
+    [
+      "airport-reconnected-wide",
+      "desktop"
+    ],
+    [
+      "airport-history-denied-phone",
+      "mobile"
+    ],
+    [
+      "airport-history-denied-wide",
+      "desktop"
+    ],
+    [
+      "airport-history-offline-denied-phone",
+      "mobile"
+    ],
+    [
+      "airport-history-offline-denied-wide",
+      "desktop"
+    ],
+    [
+      "airport-history-restored-phone",
+      "mobile"
+    ],
+    [
+      "airport-history-restored-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AirportDirectoryEmptyWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineAirportProfile.kt"
+  ],
+  "rules": [
+    {
+      "priority": 150,
+      "order": 0,
+      "patterns": [
+        "*offlineairportprofile*"
+      ]
+    }
+  ]
+}

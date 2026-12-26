@@ -186,14 +186,13 @@ internal fun EntityDetailPage(
             visitsPosition.bringIntoView()
         }
     }
-    LaunchedEffect(exploreStore, entityId) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(exploreStore, entityId, disconnected) {
         val store = exploreStore ?: return@LaunchedEffect
         store.refreshPersonalPreferences()
         if (store.snapshot.value.serverRevision == null) store.loadCached()
-        store.refresh()
+        if (!disconnected) store.refresh()
     }
-
-    val disconnected by OfflineMode.disconnected.collectAsState()
     val readCache = airportCollector?.readCache
     val privateScope = entityReadScope(entityId)
     val denied = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()

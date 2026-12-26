@@ -11,52 +11,129 @@ import org.junit.jupiter.api.Test
 
 class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `offline directory opens an unseen airport and refreshes it on reconnect`() = withFailureArtifact {
+        try {
+            val audit = openUnseenAirportOffline()
+            captureEvidence("airport-offline-phone", stable = true)
+            refreshAirportOnReconnect(audit)
+            captureEvidence("airport-reconnected-phone", stable = true)
+        } finally { page.context().setOffline(false) }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop airport opens offline and refreshes on reconnect`() = withFailureArtifact {
+        try {
+            val audit = openUnseenAirportOffline()
+            captureEvidence("airport-offline-wide", stable = true)
+            refreshAirportOnReconnect(audit)
+            captureEvidence("airport-reconnected-wide", stable = true)
+        } finally { page.context().setOffline(false) }
+    }
+
+    private fun frameAirportHeader() {
+        val header = page.locator("#airport-passport-header")
+        val navigation = page.locator("#main-bottom-navigation")
+        header.scrollComposeInMainList(browserBottomInset = if (navigation.isVisible) 96.0 else 10.0)
+        val frame = requireNotNull(header.boundingBox())
+        val bottom = if (navigation.isVisible) requireNotNull(navigation.boundingBox()).y else requireNotNull(page.viewportSize()).height.toDouble()
+        assertTrue(frame.y >= 0 && frame.y + frame.height <= bottom, "Airport identity must fit above navigation")
+    }
+
+    private fun openUnseenAirportOffline(): OfflineReadAudit {
         page.navigate("$webBaseUrl/#/flights")
         page.openAirportTools()
         // This form is only composed once the verified snapshot is available.
         page.locator("#offline-capture").scrollComposeInMainList()
         page.locator("#manual-flight-form").waitFor()
         page.locator("#airport-search").scrollComposeInMainList()
-        page.context().setOffline(true)
-        try {
-            assertThat(page.locator("#offline-mode")).containsText("You're offline")
-            page.fillCompose("Search airports", "EPKK")
-            page.locator("#airport-result-KRK").clickComposeInMainList()
-            val header = page.locator("#airport-passport-header")
-            assertThat(header).containsText("Kraków John Paul II International Airport")
-            assertThat(page.locator("#airport-board-toggle")).hasCount(0)
-            val profile = page.waitForResponse(
-                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
-                { page.context().setOffline(false) },
-            )
-            assertTrue(profile.ok())
-            assertThat(page.locator("#offline-mode")).hasCount(0)
-            assertThat(header).containsText("Kraków John Paul II International Airport")
-        } finally {
-            page.context().setOffline(false)
+        val audit = OfflineReadAudit()
+        page.onRequest { request ->
+            if (audit.active && request.method() == "GET" && request.url().substringBefore('?').let {
+                    it.endsWith("/api/v1/airports/KRK") || it.endsWith("/api/v1/airports/KRK/knowledge")
+                }) audit.reads++
         }
+        page.context().setOffline(true)
+        assertThat(page.locator("#offline-mode")).containsText("You're offline")
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        assertThat(page.locator("#airport-passport-header")).containsText("Kraków John Paul II International Airport")
+        assertThat(page.locator("#airport-board-toggle,#airport-passport-weather")).hasCount(0)
+        assertThat(page.getByText("Could not load airport information.")).hasCount(0)
+        assertTrue(audit.reads == 0, "An unseen offline airport must not attempt a live profile or knowledge request")
+        frameAirportHeader()
+        return audit
+    }
+
+    private fun refreshAirportOnReconnect(audit: OfflineReadAudit) {
+        assertTrue(audit.reads == 0, "Offline profile must remain local until reconnect")
+        audit.active = false
+        // Knowledge is requested only after the actual matching online profile has been accepted.
+        lateinit var profile: com.microsoft.playwright.Response
+        val knowledge = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK/knowledge") }) {
+            profile = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") }) {
+                page.context().setOffline(false)
+            }
+        }
+        assertTrue(profile.ok())
+        assertTrue(knowledge.ok())
+        assertThat(page.locator("#offline-mode")).hasCount(0)
+        assertThat(page.locator("#airport-passport-header")).containsText("Kraków John Paul II International Airport")
+        frameAirportHeader()
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `public airport response cannot restore denied private airport history`() = withFailureArtifact {
-        seedManualFlight("LO9998", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        fun openKrakow(): com.microsoft.playwright.Response {
-            page.evaluate("location.hash='#/flights'")
-            if (page.locator("#airport-search").count() == 0) page.openAirportTools()
-            if (page.locator("#airport-passport-header").count() > 0) {
-                page.locator("#airport-search-clear").clickComposeInMainList()
+        try {
+            val airportId = beginPrivateHistoryDenial()
+            captureEvidence("airport-history-denied-phone", stable = true)
+            val audit = openDeniedAirportOffline(airportId)
+            captureEvidence("airport-history-offline-denied-phone", stable = true)
+            reconnectStillDenied(airportId, audit)
+            restorePrivateHistory(airportId)
+            captureEvidence("airport-history-restored-phone", stable = true)
+        } finally { page.context().setOffline(false) }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop public airport cannot restore denied private history`() = withFailureArtifact {
+        try {
+            val airportId = beginPrivateHistoryDenial()
+            captureEvidence("airport-history-denied-wide", stable = true)
+            val audit = openDeniedAirportOffline(airportId)
+            captureEvidence("airport-history-offline-denied-wide", stable = true)
+            reconnectStillDenied(airportId, audit)
+            restorePrivateHistory(airportId)
+            captureEvidence("airport-history-restored-wide", stable = true)
+        } finally { page.context().setOffline(false) }
+    }
+
+    private fun openKrakow(): com.microsoft.playwright.Response {
+        page.evaluate("location.hash='#/flights'")
+        page.waitForReadyFlightHistory()
+        val tools = page.locator("#flight-airport-tools")
+        if (tools.innerText().contains("Airport tools")) page.openAirportTools()
+        val clear = page.locator("#airport-search-clear")
+        if (clear.isVisible) clear.clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        lateinit var response: com.microsoft.playwright.Response
+        val knowledge = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK/knowledge") }) {
+            response = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") }) {
+                page.locator("#airport-result-KRK").clickComposeInMainList()
             }
-            page.locator("#airport-search").scrollComposeInMainList()
-            page.fillCompose("Search airports", "EPKK")
-            return page.waitForResponse(
-                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
-                { page.locator("#airport-result-KRK").clickComposeInMainList() },
-            )
         }
+        assertTrue(knowledge.ok())
+        return response
+    }
+
+    private fun beginPrivateHistoryDenial(): String {
+        seedManualFlight("LO9998", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
         val initial = openKrakow()
         assertTrue(initial.ok())
@@ -73,24 +150,72 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             page.evaluate("location.hash='#/explore/$airportId'")
         }
         assertFalse(denied.ok())
-        assertThat(page.locator("#entity-page")).isVisible()
+        assertThat(page.locator("#entity-page #screen-state-retry")).isVisible()
         assertThat(page.locator("#airport-passport-visits")).hasCount(0)
 
         // Same physical airport, different endpoint: public success must not clear the private entity denial.
         val publicProfile = openKrakow()
         assertTrue(publicProfile.ok())
         assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
-        assertThat(page.locator("#airport-passport-visits")).hasCount(0)
-        assertThat(page.locator("#airport-connections")).hasCount(0)
+        assertThat(page.locator("#airport-passport-visits,#airport-connections")).hasCount(0)
+        frameAirportHeader()
+        return airportId
+    }
 
+    private class OfflineReadAudit(var reads: Int = 0, var active: Boolean = true)
+
+    private fun openDeniedAirportOffline(airportId: String): OfflineReadAudit {
+        val path = "/api/v1/entities/$airportId"
+        val audit = OfflineReadAudit()
+        page.onRequest { request ->
+            if (audit.active && request.method() == "GET" && request.url().substringBefore('?').let {
+                    it.endsWith(path) || it.endsWith("/api/v1/airports/KRK") || it.endsWith("/api/v1/airports/KRK/knowledge") ||
+                        it.endsWith("/api/v1/explore/state")
+                }) audit.reads++
+        }
+        page.context().setOffline(true)
+        assertThat(page.locator("#offline-mode")).containsText("You're offline")
+        page.locator("#airport-search-clear").clickComposeInMainList()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "EPKK")
+        page.locator("#airport-result-KRK").clickComposeInMainList()
+        assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
+        assertThat(page.locator("#airport-passport-visits,#airport-connections,#airport-board-toggle")).hasCount(0)
+        frameAirportHeader()
+        return audit
+    }
+
+    private fun reconnectStillDenied(airportId: String, audit: OfflineReadAudit) {
+        val path = "/api/v1/entities/$airportId"
+        page.evaluate("location.hash='#/explore/$airportId'")
+        val shell = page.locator("#entity-page")
+        assertThat(shell).containsText(java.util.regex.Pattern.compile("Kraków|Connect to the internet to load these details[.]"))
+        assertThat(shell.locator("#screen-state-retry")).hasCount(0)
+        assertThat(shell.locator("#entity-name,#airport-passport-visits")).hasCount(0)
+        assertTrue(audit.reads == 0, "Denied private history must not be fetched while offline")
+        audit.active = false
+        val stillDenied = page.waitForResponse({ it.url().substringBefore('?').endsWith(path) && it.status() == 403 }) {
+            page.context().setOffline(false)
+        }
+        assertFalse(stillDenied.ok())
+        assertThat(page.locator("#offline-mode")).hasCount(0)
+        assertThat(page.locator("#entity-page #screen-state-retry")).isVisible()
+        assertThat(page.locator("#airport-passport-visits")).hasCount(0)
+    }
+
+    private fun restorePrivateHistory(airportId: String) {
+        val path = "/api/v1/entities/$airportId"
+        assertTrue(openKrakow().ok())
+        assertThat(page.locator("#airport-passport-visits,#airport-connections")).hasCount(0)
         page.unroute("**$path")
         val restored = page.waitForResponse({ it.url().substringBefore('?').endsWith(path) && it.status() == 200 }) {
             page.evaluate("location.hash='#/explore/$airportId'")
         }
         assertTrue(restored.ok())
-        assertThat(page.locator("#entity-page")).isVisible()
+        assertThat(page.locator("#entity-name")).containsText("Kraków")
         assertTrue(openKrakow().ok())
         assertThat(page.locator("#airport-passport-visit-takeoff")).isVisible()
+        frameAirportHeader()
     }
 
     @Test
