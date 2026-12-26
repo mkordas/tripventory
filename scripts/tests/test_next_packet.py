@@ -4,6 +4,7 @@ import io
 import json
 import importlib.util
 import os
+import re
 from pathlib import Path
 import subprocess
 import shutil
@@ -45,10 +46,39 @@ class PacketTest(unittest.TestCase):
                      "Cross-check decisive facts", "Exclude remoteness and fitness", "natural and scientific",
                      "Name both visits", "five random rows"):
             self.assertIn(rule, rendered)
+        for lane in ("airports-18", "attractions-17", "attractions-18-extra", "attractions-99",
+                     "attractions-18, data/ratings/attractions-18",
+                     "attractions-18 · Lanes: data/ratings/attractions-18",
+                     "attractions-18 · lanes: data/ratings/attractions-17",
+                     "attractions-18 ·   Lanes: data/ratings/attractions-17"):
+            with self.subTest(lane=lane), redirect_stdout(io.StringIO()) as rejected:
+                with self.assertRaisesRegex(ValueError, "requires exactly one owned batch lane"):
+                    packet.packet(ticket.replace("attractions-18", lane))
+                self.assertEqual("", rejected.getvalue())
+        with self.assertRaisesRegex(ValueError, "requires exactly one owned batch lane"):
+            packet.packet(ticket.replace(" · Lanes: data/ratings/attractions-18", ""))
+        with self.assertRaisesRegex(ValueError, "Noncanonical attraction ticket ID"):
+            packet.packet(ticket.replace("TV-1118", "TV-01118"))
+
+    def test_attraction_packet_ignores_unowned_references(self):
+        ticket = """### TV-42 - Review a dependency
+**PLANNED** · Lanes: docs/review
+- **Lookup:** Existing data/ratings/attractions-18 for comparison.
+- **Accept:** Do not change data/ratings/attractions-18.
+"""
         out = io.StringIO()
         with redirect_stdout(out):
-            packet.packet(ticket.replace("attractions-18", "airports-18"))
-        self.assertNotIn("ATTRACTIONS", out.getvalue())
+            packet.packet(ticket)
+        self.assertNotIn("ATTRACTIONS Apply", out.getvalue())
+        self.assertNotIn("validate_ratings.py --batch", out.getvalue())
+
+    def test_all_actual_attraction_tickets_own_the_expected_batch(self):
+        backlog = (SCRIPTS.parent / packet.BACKLOG).read_text(encoding="utf-8")
+        tickets = [part for part in re.split(r"(?m)(?=^### TV-[0-9]+ - )", backlog)
+                   if re.match(r"^### TV-(?:110[1-9]|11[12][0-9]|113[0-4]) - ", part)]
+        self.assertEqual(34, len(tickets))
+        self.assertEqual({f"attractions-{n:02d}" for n in range(1, 35)},
+                         {packet.owned_attraction_batch(ticket) for ticket in tickets})
 
     def test_selects_pinned_section_only_and_emits_existing_file_hint(self):
         with tempfile.TemporaryDirectory() as td:

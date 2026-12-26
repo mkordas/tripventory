@@ -70,14 +70,31 @@ def touch_hints(ticket, tracked):
                 yield "SEARCH_SYMBOL " + hint
 
 
+def owned_attraction_batch(ticket):
+    """Only the frozen, uniquely declared TV-1101–1134 batch can expand inherited work."""
+    heading = re.match(r"^### TV-([0-9]+) - ", ticket)
+    if not heading or not 1101 <= int(heading[1]) <= 1134:
+        return None
+    number = int(heading[1])
+    if heading[1] != str(number):
+        raise ValueError("Noncanonical attraction ticket ID")
+    batch = f"attractions-{number - 1100:02d}"
+    lines = ticket.splitlines()
+    fields = [field.strip() for field in lines[1].split("·")[1:]] if len(lines) > 1 and re.match(r"^\*\*[A-Z_]+\*\* · ", lines[1]) else []
+    declared = [field for field in fields if field.lower().startswith("lanes:")]
+    expected = f"Lanes: data/ratings/{batch}"
+    if declared != [expected]:
+        raise ValueError(f"TV-{heading[1]} requires exactly one owned batch lane: {expected}")
+    return batch
+
+
 def packet(ticket, root=ROOT, tracked=()):
+    batch = owned_attraction_batch(ticket)
     print(ticket.rstrip())
     blocks = 0
     used = 0
     next_id = re.match(r"^### (TV-[0-9]+) - ", ticket)
-    attraction = re.search(r"\bdata/ratings/(attractions-[0-9]+)\b", ticket)
-    if attraction:
-        batch = attraction[1]
+    if batch:
         print("ATTRACTIONS Apply TV-1101 to this batch. Read docs/research/top-1000/RATING_GUIDE.md "
               "#research-rules-for-batches. Work in small groups and save reviewed rows as you go. "
               "Follow broad searches with targeted checks for each gap. Continue past individual gaps. "
@@ -230,7 +247,11 @@ def main():
               "the recommendation is not proof of actual effort.", file=sys.stderr)
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True,
                              stdout=subprocess.PIPE, check=False)
-    packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())
+    try:
+        packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())
+    except ValueError as exc:
+        print(f"Invalid ticket scope: {exc}; no claim was attempted.", file=sys.stderr)
+        return 2
     return 0
 
 
