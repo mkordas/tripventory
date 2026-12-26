@@ -98,7 +98,8 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
             .reduce { _, latest, candidate -> if (candidate.arrivedOn > latest.arrivedOn) candidate else latest }.values
         return listOf(
             projected.map { it.constituentId ?: it.countryId }.toTypedArray(),
-            projected.map { it.arrivedOn }.toTypedArray(),
+            // The legacy latest-day reader cannot invent an exact day for coarse stays.
+            projected.map { it.arrivedOn.takeIf { date -> date.length == 10 } }.toTypedArray(),
             projected.map { it.flightId }.toTypedArray(),
         )
     }
@@ -185,6 +186,10 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>
     ): List<CountryItem> = readCountries(userId, options, language, landings)
 
+    override fun findCountryCatalogueMetadata(
+        userId: UUID, options: CountryCountingOptions, language: LanguagePreferences,
+    ): List<CountryItem> = readCountries(userId, options, language, emptyList(), readLifetimeLastVisit = false)
+
     override fun findOverviewCountries(
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean
@@ -231,7 +236,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         selection: OverviewSelection? = null,
         readLifetimeLastVisit: Boolean = true,
     ): List<CountryItem> {
-        require(readLifetimeLastVisit || (selection != null && !selection.includeStoredVisits))
+        require(readLifetimeLastVisit || selection?.includeStoredVisits != true)
         val selectionSql = when {
             selection == null -> ""
             !readLifetimeLastVisit -> "AND e.id = ANY(?::uuid[])"

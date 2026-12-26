@@ -13,7 +13,10 @@ import io.tripventory.shared.domain.StatisticsCoverageState
 internal data class FlownFlight(
     val departure: Instant?, val arrival: Instant?, val departureDate: LocalDate,
     val origin: FlightAirportRead?, val destination: FlightAirportRead?, val km: Double?, val carrier: String?,
-    val scheduledDepartureDate: LocalDate
+    val scheduledDepartureDate: LocalDate,
+    val timePrecision: String = "EXACT_INSTANT",
+    val originAirportId: UUID? = origin?.id,
+    val destinationAirportId: UUID? = destination?.id,
 )
 
 data class OverviewMonth(val month: Int, val flights: Int, val distanceKm: Double)
@@ -35,6 +38,9 @@ internal data class OverviewFlightSummary(
     val topAirport: OverviewTop?,
     val topRoute: OverviewTop?,
     val topAirline: OverviewTop?,
+    val dateOnlyFlights: Int,
+    val monthOnlyFlights: Int,
+    val yearOnlyFlights: Int,
 )
 
 /** Flight totals, monthly chart and favourites all share the same selected period and departure time zone. */
@@ -53,6 +59,9 @@ internal object OverviewHighlights {
         val monthlyCounts = IntArray(12)
         val monthlyDistances = DoubleArray(12)
         var flightCount = 0
+        var dateOnlyFlights = 0
+        var monthOnlyFlights = 0
+        var yearOnlyFlights = 0
         var distanceKm = 0.0
         var knownDistances = 0
         var missingDistances = 0
@@ -78,19 +87,25 @@ internal object OverviewHighlights {
             if (!inPeriod(departure.year)) continue
 
             flightCount++
+            when (flight.timePrecision) {
+                "DATE_ONLY" -> dateOnlyFlights++
+                "MONTH" -> monthOnlyFlights++
+                "YEAR" -> yearOnlyFlights++
+            }
             flight.km?.let {
                 distanceKm += it
                 knownDistances++
             } ?: missingDistances++
-            if (flight.departure != null && flight.arrival != null) {
-                minutesInAir += Duration.between(flight.departure, flight.arrival).toMinutes().coerceAtLeast(0)
-                knownAirTimes++
-            } else missingAirTimes++
-            val month = departure.monthValue - 1
-            monthlyCounts[month]++
-            monthlyDistances[month] += flight.km ?: 0.0
-            flight.origin?.let { airportIds.add(it.id) }
-            flight.destination?.let { airportIds.add(it.id) }
+            val airMinutes = if (flight.timePrecision == "EXACT_INSTANT" && flight.departure != null && flight.arrival != null)
+                Duration.between(flight.departure, flight.arrival).toMinutes().takeIf { it >= 0 } else null
+            if (airMinutes != null) { minutesInAir += airMinutes; knownAirTimes++ } else missingAirTimes++
+            if (flight.timePrecision != "YEAR") {
+                val month = departure.monthValue - 1
+                monthlyCounts[month]++
+                monthlyDistances[month] += flight.km ?: 0.0
+            }
+            flight.originAirportId?.let(airportIds::add)
+            flight.destinationAirportId?.let(airportIds::add)
 
             val originIata = flight.origin?.iata.orEmpty()
             val destinationIata = flight.destination?.iata.orEmpty()
@@ -131,7 +146,7 @@ internal object OverviewHighlights {
             shortest?.highlight(checkNotNull(shortestDay)),
             top(airportCounts),
             top(routeCounts.mapKeys { (route, _) -> "${route.first}–${route.second}" }),
-            top(carrierCounts),
+            top(carrierCounts), dateOnlyFlights, monthOnlyFlights, yearOnlyFlights,
         )
     }
 
@@ -140,12 +155,16 @@ internal object OverviewHighlights {
             ?.let { OverviewTop(it.key, it.value) }
 
     private fun FlownFlight.calendarDay(zone: ZoneId, useScheduledLocalDate: Boolean): LocalDate =
-        if (useScheduledLocalDate) scheduledDepartureDate else departure?.atZone(zone)?.toLocalDate() ?: departureDate
+        departureDate // both modes use recorded effective origin-local date, never device timezone
 
     private fun FlownFlight.highlight(day: LocalDate) = km?.let { knownKm ->
         OverviewFlightHighlight(
             origin?.iata.orEmpty(), destination?.iata.orEmpty(), knownKm,
-            day.toString(),
+            when (timePrecision) {
+                "YEAR" -> day.year.toString()
+                "MONTH" -> day.toString().take(7)
+                else -> day.toString()
+            },
         )
     }
 }

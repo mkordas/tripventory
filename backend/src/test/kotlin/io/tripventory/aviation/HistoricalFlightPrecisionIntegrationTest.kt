@@ -7,6 +7,16 @@ import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightSelectionService
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightService
+import io.tripventory.aviation.application.ManualFlightMoment
+import io.tripventory.dashboard.application.TravelAnalyticsReadService
+import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
+import io.tripventory.shared.domain.analytics.AnalyticsItemKind
+import io.tripventory.shared.domain.analytics.AnalyticsStatus
+import io.tripventory.collections.application.CollectionService
+import io.tripventory.visits.application.VisitEpisodeService
+import io.tripventory.visits.application.CreateVisitCommand
+import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.backend.TripventoryApplication
@@ -18,6 +28,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,7 +49,8 @@ import java.util.UUID
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
 class HistoricalFlightPrecisionIntegrationTest {
-    @Autowired private lateinit var jdbc: JdbcTemplate
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var objectMapper: tools.jackson.databind.ObjectMapper
     @Autowired private lateinit var manualFlights: ManualFlightService
     @Autowired private lateinit var selection: FlightSelectionService
     @Autowired private lateinit var corrections: FlightCorrectionService
@@ -48,6 +60,10 @@ class HistoricalFlightPrecisionIntegrationTest {
     @Autowired private lateinit var csvImport: FlightCsvImportService
     @Autowired private lateinit var logbook: LogbookService
     @Autowired private lateinit var journey: io.tripventory.aviation.application.LiveFlightJourneyService
+    @Autowired private lateinit var analytics: TravelAnalyticsReadService
+    @Autowired private lateinit var overviewStats: OverviewStatsService
+    @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var visits: VisitEpisodeService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -60,8 +76,119 @@ class HistoricalFlightPrecisionIntegrationTest {
         jdbc.update("DELETE FROM flight_country_stay_override WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_booking_detail WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", userId)
+    }
+
+    @Test
+    fun `period analytics and existing country and overview readers share authoritative historical facts`() {
+        fun precise(origin: String, destination: String, dep: String, arr: String, precision: FlightTimePrecision, owner: UUID = userId) =
+            manualFlights.create(owner, ManualFlightCommand(UUID.randomUUID(), if (precision == FlightTimePrecision.EXACT_INSTANT) "LH1363" else null, origin, destination,
+                ManualFlightMoment(dep), ManualFlightMoment(arr), FlightStatus.COMPLETED, precision)).id
+        val dateOnly = precise("KRK", "FRA", "2023-02-01", "2023-02-01", FlightTimePrecision.DATE_ONLY)
+        val transit = precise("FRA", "KRK", "2023-02-02", "2023-02-02", FlightTimePrecision.DATE_ONLY)
+        extras.setStayOverride(userId, transit, "TRANSIT")
+        fun coarse(destination: String, precision: FlightTimePrecision, from: String, to: String) = manualFlights.create(userId,
+            ManualFlightCommand(UUID.randomUUID(), null, "KRK", destination, status = FlightStatus.COMPLETED,
+                timePrecision = precision, departureSpanStart = from, departureSpanEnd = to)).id
+        val month = coarse("CDG", FlightTimePrecision.MONTH, "2023-03-01", "2023-03-31")
+        val year = coarse("FRA", FlightTimePrecision.YEAR, "2023-01-01", "2023-12-31")
+        extras.setStayOverride(userId, month, "COUNT")
+        extras.setStayOverride(userId, year, "TRANSIT")
+        val newYear = precise("KRK", "FRA", "2023-12-31T23:00", "2024-01-01T01:00", FlightTimePrecision.EXACT_INSTANT)
+        val period = AnalyticsPeriod.Year(2023)
+        val summary = analytics.summary(userId, period, false, "Pacific/Kiritimati")
+        assertEquals(summary, analytics.summary(userId, period, false, "Pacific/Pago_Pago"))
+        assertEquals(5, summary.flights.count)
+        assertEquals(2, summary.flights.dateOnly)
+        assertEquals(1, summary.flights.monthOnly)
+        assertEquals(1, summary.flights.yearOnly)
+        assertEquals(4, summary.flights.minutesCoverage.missingCount)
+        val march = analytics.summary(userId, AnalyticsPeriod.Month(2023, 3), false, "UTC")
+        assertEquals(1, march.flights.count)
+        assertEquals(1, march.flights.possible)
+        val firstPage = analytics.items(userId, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, null, 2, "en")
+        val rest = analytics.items(userId, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, firstPage.nextCursor, 3, "en")
+        assertEquals(setOf(dateOnly, transit, month, year, newYear).map { it.toString() }.toSet(), (firstPage.items + rest.items).mapNotNull { it.activityId }.toSet())
+        assertNull(rest.nextCursor)
+        val overview = overviewStats.stats(userId, "Pacific/Pago_Pago", 2023, "en")
+        assertEquals(summary.flights.count, overview.flights)
+        assertEquals(summary.flights.distanceKm, Math.round(overview.distanceKm))
+        assertEquals(1, overview.yearOnlyFlights)
+        assertEquals(4, overview.monthly.sumOf { it.flights }, "Unknown month is not January")
+        assertEquals(overview.flights, overviewStats.stats(userId, "Pacific/Kiritimati", 2023, "en", studioFlightCalendar = true).flights)
+        val nextYear = analytics.summary(userId, AnalyticsPeriod.Year(2024), false, "UTC")
+        assertEquals(0, nextYear.flights.count)
+        assertEquals(1, nextYear.kinds.single { it.kind == "AIRPORT" }.inPeriod, "New Year arrival belongs to its local arrival year")
+        assertEquals(nextYear.kinds.single { it.kind == "AIRPORT" }.inPeriod, overviewStats.stats(userId, "UTC", 2024, "en").airports)
+        fun lifetimeCountries() = analytics.summary(userId, AnalyticsPeriod.Lifetime, false, "UTC").kinds.single { it.kind == "COUNTRY" }.inPeriod
+        assertEquals(countries.visitedCount(userId), lifetimeCountries())
+        assertEquals(2, lifetimeCountries(), "Only counted German and French arrivals; no takeoff country")
+        extras.remove(userId, year)
+        assertEquals(4, analytics.summary(userId, period, false, "UTC").flights.count)
+        trash.restore(userId, year)
+        assertEquals(5, analytics.summary(userId, period, false, "UTC").flights.count)
+        fun queries() = org.mockito.Mockito.mockingDetails(jdbc).invocations.count {
+            it.arguments.firstOrNull() is String && (it.method.name.startsWith("query") || it.method.name == "execute")
+        }
+        org.mockito.Mockito.clearInvocations(jdbc)
+        analytics.summary(userId, AnalyticsPeriod.Lifetime, false, "UTC")
+        val lifetimeQueries = queries()
+        org.mockito.Mockito.clearInvocations(jdbc)
+        analytics.summary(userId, period, true, "UTC")
+        assertTrue(lifetimeQueries > 0)
+        assertEquals(lifetimeQueries, queries(), "Years and comparisons add no SQL reads")
+        val controller = io.tripventory.dashboard.api.TravelAnalyticsController(analytics,
+            object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId }, objectMapper)
+        val initial = controller.summary(2023, null, null, null, null, false, "UTC", null)
+        val tag = checkNotNull(initial.headers.eTag)
+        assertEquals(200, initial.statusCode.value())
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(checkNotNull(initial.body)).joinToString("") { "%02x".format(it) }
+        assertEquals("\"$hash\"", tag)
+        assertEquals(304, controller.summary(2023, null, null, null, null, false, "UTC", tag).statusCode.value())
+
+        val included = countries.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }.toSet()
+        countries.updateIncludedCategories(userId, included, null, "en", allowManualCountryMarking = true)
+        val manualCountry = checkNotNull(jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'ES'", UUID::class.java))
+        visits.create(userId, CreateVisitCommand(manualCountry, VisitDatePrecision.UNKNOWN))
+        assertEquals(3, lifetimeCountries())
+        countries.updateIncludedCategories(userId, included, null, "en", allowManualCountryMarking = false)
+        assertEquals(2, lifetimeCountries())
+        assertEquals(countries.visitedCount(userId), lifetimeCountries())
+        assertThrows(IllegalArgumentException::class.java) {
+            analytics.items(userId, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, firstPage.nextCursor, 2, "en")
+        }
+        countries.updateIncludedCategories(userId, emptySet(), null, "en")
+        assertEquals(0, lifetimeCountries())
+        assertEquals(0, overviewStats.stats(userId, "UTC", 2023, "en").visitedCountries)
+        countries.updateIncludedCategories(userId, included, null, "en")
+
+        // The member-specific source must match the existing collection reader on the exact edition.
+        val unescoMember = jdbc.queryForList("""SELECT cm.geo_entity_id FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
+            JOIN geo_entity e ON e.id = cm.geo_entity_id WHERE c.system_code = 'WORLD_UNESCO' AND cm.removed_at IS NULL
+            AND e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE'
+            AND (SELECT count(*) FROM geo_entity_relationship r JOIN territorial_unit_detail u ON u.geo_entity_id = r.parent_geo_entity_id
+                 WHERE r.child_geo_entity_id = e.id) <= 1 ORDER BY cm.geo_entity_id LIMIT 1""", UUID::class.java).single()
+        visits.create(userId, CreateVisitCommand(unescoMember, VisitDatePrecision.EXACT_DAY, LocalDate.of(2022, 1, 1), LocalDate.of(2022, 1, 1)))
+        val lifetime = analytics.summary(userId, AnalyticsPeriod.Lifetime, false, "UTC")
+        val sets = collections.list(userId).associateBy { it.systemCode }
+        assertEquals(sets.getValue("WORLD_UNESCO").visitedCount, lifetime.kinds.single { it.kind == "UNESCO" }.inPeriod)
+        assertEquals(sets["TOP_1000_SIGHTS"]?.visitedCount ?: 0, lifetime.kinds.single { it.kind == "SIGHT" }.inPeriod)
+        assertTrue(lifetime.kinds.single { it.kind == "UNESCO" }.inPeriod > 0)
+
+        val other = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id) VALUES (?)", other)
+        try {
+            val foreign = precise("KRK", "CDG", "2023-02-02", "2023-02-02", FlightTimePrecision.DATE_ONLY, other)
+            assertFalse(analytics.items(userId, period, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, null, 100, "en").items.any { it.activityId == foreign.toString() })
+            assertEquals(1, analytics.summary(other, period, false, "UTC").flights.count)
+        } finally {
+            jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", other)
+            jdbc.update("DELETE FROM activity WHERE user_id = ?", other)
+            jdbc.update("DELETE FROM app_user WHERE id = ?", other)
+        }
     }
 
     @Test
@@ -193,6 +320,10 @@ class HistoricalFlightPrecisionIntegrationTest {
         assertEquals(FlightTimePrecision.YEAR, edited.timePrecision)
         assertEquals(FlightStatus.DIVERTED, edited.status)
         assertEquals("CDG", edited.actualDestinationIata)
+        val divertedAnalytics = analytics.items(userId, AnalyticsPeriod.Year(2023), AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, null, 30, "en")
+            .items.single { it.activityId == monthFlight.id.toString() }
+        assertEquals("CDG", divertedAnalytics.destinationIata)
+        assertEquals(true, divertedAnalytics.diverted)
         assertEquals("LH1365", edited.flightNumber)
         assertEquals(LocalDate.of(2023, 1, 1), edited.departureSpanStart)
         val replay = journey.getJourney(userId, monthFlight.id, download = true, identify = true)

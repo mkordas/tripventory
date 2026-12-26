@@ -31,6 +31,9 @@ data class NonFlightFootprintFacts(
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
 
+    /** The flight landing reader has already supplied flights for analytics. */
+    fun loadAnalyticsNonFlightFacts(userId: UUID): UserFootprintFacts = loadFacts(userId).copy(flights = emptyList())
+
     /** Same eligible facts, requiring a known physical endpoint for regional landing evidence. */
     fun loadRegionalFacts(userId: UUID): UserFootprintFacts = loadFacts(userId)
 
@@ -130,6 +133,8 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         val facts = repository.loadFacts(userId)
         return projection(userId, facts)
     }
+
+    fun analyticsProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadAnalyticsNonFlightFacts(userId))
 
     fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))
 
