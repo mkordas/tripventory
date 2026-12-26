@@ -37,6 +37,24 @@ import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EarthLoaderTest {
+    @Test
+    fun expiryDuringDecodeDoesNotRetainPixelsOrBudget() {
+        var valid = true
+        val budget = ImageBudget(1000)
+        val cache = ImageLru<String, String>(budget, Long.MAX_VALUE, { 0L }, { false }) {}
+        assertFalse(cache.decode("licensed", 100, valid = { valid }) {
+            valid = false
+            "decoded after expiry"
+        })
+        assertNull(cache["licensed"])
+        assertEquals(0L, budget.used)
+        valid = true
+        assertTrue(cache.decode("licensed", 100, valid = { valid }) { "fresh" })
+        assertEquals("fresh", cache["licensed"])
+        cache.clear()
+        assertEquals(0L, budget.used)
+    }
+
     private val bounds = GeoBounds(-80.0, -180.0, 80.0, 180.0)
     private val descriptor = EarthImageryDescriptor(
         "fixture", "edition", "https://tiles.example/", Instant.fromEpochMilliseconds(0),
@@ -177,6 +195,47 @@ class EarthLoaderTest {
         }
         assertEquals(30_000L, retryDeadline("Thu, 01 Jan 1970 00:00:30 GMT", 0))
         assertEquals(Long.MAX_VALUE, retryDeadline("999999999999999999999999", 1))
+    }
+
+    @Test
+    fun sourceDenialPurgesDecodedImagesAcrossOpenSurfacesAndOfflinePurgesLocalCache() = runTest {
+        val first = loader()
+        val second = loader()
+        val saved = job(1) { EarthResponse(200, byteArrayOf(1)) }
+        first.request(listOf(saved), true)
+        advanceUntilIdle()
+        assertIs<EarthTexture.Ready<Int>>(first.peek(saved.decision.request))
+        assertEquals(EARTH_TILE_BYTES, budget.used)
+        val originalVersion = first.version
+        second.request(listOf(job(2) { EarthResponse(403) }), true)
+        advanceUntilIdle()
+        // The other surface is invalidated even if it has not drawn another frame.
+        assertEquals(0L, budget.used)
+        assertTrue(first.version > originalVersion)
+        assertEquals(EarthTexture.Unavailable, first.peek(saved.decision.request))
+        first.close()
+        second.close()
+
+        val offline = EarthTileLoader(this, budget, EarthSession(), { now }, { 1 })
+        offline.request(listOf(saved), true)
+        advanceUntilIdle()
+        assertEquals(EARTH_TILE_BYTES, budget.used)
+        offline.request(emptyList(), false)
+        assertEquals(0L, budget.used)
+        offline.close()
+    }
+
+    @Test
+    fun expiredOffscreenEntryIsNotRetainedWhenAnotherViewportIsRequested() = runTest {
+        val loader = loader()
+        loader.request(listOf(job(1) { EarthResponse(200, byteArrayOf(1)) }), true)
+        advanceUntilIdle()
+        loader.request(emptyList(), true)
+        assertEquals(EARTH_TILE_BYTES, budget.used)
+        now = 100_000
+        loader.request(emptyList(), true)
+        assertEquals(0L, budget.used)
+        loader.close()
     }
 
     @Test

@@ -31,6 +31,13 @@ internal class EarthSession {
     private val disabled = mutableSetOf<String>()
     private val blockedUntil = mutableMapOf<String, Long>()
     private val failed = mutableMapOf<EarthImageryRequest, Long>()
+    // Session denials affect every surface, including those with already-decoded pixels.
+    private val denialObservers = mutableSetOf<(String) -> Unit>()
+
+    fun observeDenial(observer: (String) -> Unit): () -> Unit {
+        denialObservers += observer
+        return { denialObservers -= observer }
+    }
 
     fun denied(source: String) = source in disabled
     fun blocked(source: String, now: Long) = denied(source) || now < (blockedUntil[source] ?: Long.MIN_VALUE)
@@ -41,7 +48,7 @@ internal class EarthSession {
         failed[key] = now
         val source = key.sourceId
         when (response.status) {
-            401, 403 -> disabled.add(source)
+            401, 403 -> if (disabled.add(source)) denialObservers.toList().forEach { it(source) }
             429 -> blockedUntil[source] = maxOf(
                 blockedUntil[source] ?: Long.MIN_VALUE, retryDeadline(response.retryAfter, now),
             )
@@ -76,6 +83,13 @@ internal class EarthTileLoader<T : Any>(
         version++
     }
 
+    private val stopObservingDenial = session.observeDenial { source ->
+        cache.removeWhere { it.sourceId == source }
+        // Keep the reporting job alive through its final state update; pending fetches
+        // observe the session denial before admission and after returning.
+        version++
+    }
+
     fun peek(key: EarthImageryRequest): EarthTexture<T> {
         val job = visible[key] ?: return EarthTexture.Unavailable
         if (!job.valid() || session.denied(key.sourceId)) {
@@ -89,6 +103,8 @@ internal class EarthTileLoader<T : Any>(
     /** Recomposition and a stationary viewport never reopen a failed request. */
     fun request(jobs: Collection<EarthJob>, online: Boolean, retry: Boolean = false) {
         if (closed) return
+        cache.pruneInvalid()
+        if (!online) cache.removeWhere { true }
         visible = if (!online) emptyMap() else jobs.asSequence()
             .filter { it.valid() }
             .distinctBy { it.decision.request }
@@ -115,7 +131,11 @@ internal class EarthTileLoader<T : Any>(
                     currentCoroutineContext().ensureActive()
                     if (!job.valid() || session.denied(key.sourceId)) return@fetching
                     val bytes = response.jpeg
-                    if (bytes == null || !cache.decode(key, EARTH_TILE_BYTES) { decode(bytes) }) {
+                    if (bytes == null || !cache.decode(key, EARTH_TILE_BYTES,
+                        valid = { job.valid() && !session.denied(key.sourceId) }) { decode(bytes) }) {
+                        // Expiry during decode is not a provider failure; a new
+                        // valid lease must be able to request this key normally.
+                        if (!job.valid() || session.denied(key.sourceId)) return@fetching
                         failedHere.add(key)
                         session.failure(key, response, now())
                         version++
@@ -130,6 +150,7 @@ internal class EarthTileLoader<T : Any>(
     fun close() {
         if (closed) return
         closed = true
+        stopObservingDenial()
         visible = emptyMap()
         loads.retain(emptySet())
         cache.clear()

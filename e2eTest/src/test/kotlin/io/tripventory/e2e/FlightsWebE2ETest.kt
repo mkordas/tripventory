@@ -1886,7 +1886,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
         // Same named real option, same physical click and selected-value assertion.
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        suggestion.clickComposeInMainList(browserBottomInset = 112.0)
+        suggestion.clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         suggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
 
@@ -1908,7 +1908,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val destinationSuggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("FRA · Frankfurt Airport"))
         destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        destinationSuggestion.clickComposeInMainList(browserBottomInset = 112.0)
+        destinationSuggestion.clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         destinationSuggestion.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         assertThat(destination).hasText("FRA · Frankfurt Airport")
         assertThat(origin).hasText("KRK · Kraków John Paul II International Airport")
@@ -2033,9 +2033,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val unvisited = page.locator("#unvisited-airports")
             assertThat(unvisited).isVisible()
             page.fillCompose("Search airports", "EPKK")
-            page.locator("#airport-result-KRK").clickComposeInMainList()
-            val passport = page.locator("#airport-passport")
-            assertThat(passport).isVisible()
+            val profile = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
+                { page.locator("#airport-result-KRK").clickComposeInMainList(minimumStableMillis = 350L) },
+            )
+            assertTrue(profile.ok(), "Airport profile must load successfully for the IATA result")
+            // The lazy Compose wrapper can be absent from Web semantics while the
+            // actual header is already rendered. Assert the real selected profile.
+            val header = page.locator("#airport-passport-header")
+            assertThat(header).isVisible()
+            assertThat(header).containsText("Kraków")
             assertThat(unvisited).hasCount(0)
 
             val code = page.locator("#airport-copy-iata, #airport-copy-iata-focused")

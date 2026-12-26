@@ -61,14 +61,14 @@ internal class ImageLru<K, T : Any>(
     private val pinned: (K) -> Boolean,
     private val changed: () -> Unit,
 ) {
-    private class Entry<T>(val value: T, val held: ImageBudget.Reservation, val at: Long)
+    private class Entry<T>(val value: T, val held: ImageBudget.Reservation, val at: Long, val valid: () -> Boolean)
     private val entries = mutableMapOf<K, Entry<T>>()
     val totalBytes get() = entries.values.sumOf { it.held.bytes }
     val size get() = entries.size
 
     operator fun get(key: K): T? {
         val entry = entries[key] ?: return null
-        if (clockMs() - entry.at > maxAgeMs) {
+        if (!entry.valid() || clockMs() - entry.at > maxAgeMs) {
             remove(key)
             return null
         }
@@ -80,17 +80,31 @@ internal class ImageLru<K, T : Any>(
         entries.remove(key)?.held?.release()
     }
 
-    fun decode(key: K, bytes: Long, load: () -> T?): Boolean {
+    fun removeWhere(predicate: (K) -> Boolean) {
+        val removed = entries.keys.filter(predicate)
+        removed.forEach(::remove)
+        if (removed.isNotEmpty()) changed()
+    }
+
+    fun pruneInvalid() {
+        val now = clockMs()
+        removeWhere { key -> entries[key]?.let { !it.valid() || now - it.at > maxAgeMs } == true }
+    }
+
+    fun decode(key: K, bytes: Long, valid: () -> Boolean = { true }, load: () -> T?): Boolean {
         remove(key)
         val now = clockMs()
-        entries.filterValues { now - it.at > maxAgeMs }.keys.forEach(::remove)
+        pruneInvalid()
+        if (!valid()) return false
         val held = budget.reserve(bytes) ?: return false
         try {
             val value = load() ?: return false
+            // A lease can expire while a synchronous native decoder is working.
+            if (!valid()) return false
             held.pinned = { pinned(key) }
             held.evict = { entries.remove(key); changed() }
             held.touch()
-            entries[key] = Entry(value, held, now)
+            entries[key] = Entry(value, held, now, valid)
             changed()
             return true
         } finally {
