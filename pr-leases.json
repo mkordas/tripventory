@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "new:screenshot-late-reuse": {
-      "owner": "dot-late-1703",
-      "expectedHead": "b21bbcf76862d96fdd30a2c62f28cbc9b9d5086c",
-      "baseHead": "b21bbcf76862d96fdd30a2c62f28cbc9b9d5086c",
-      "leaseUntil": "2026-12-26T16:08:13.867Z"
-    }
-  }
+  "leases": {}
 }
