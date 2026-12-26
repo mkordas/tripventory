@@ -39,8 +39,11 @@ internal fun logFraction(value: Long?, low: Double, high: Double): Float {
 internal fun CountryFactsRow(population: Long?, annualVisitors: Long?, accent: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, tagPrefix: String = "overview-country") {
     val strings = LocalUiStrings.current
     val benchmarks = LocalCountryBenchmarks.current
-    val progress = remember(population, annualVisitors) { Animatable(0f) }
-    LaunchedEffect(population, annualVisitors) { progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) }
+    val reduced = io.tripventory.compose.common.rememberReducedMotion() || platformPrefersReducedMotion()
+    val progress = remember(population, annualVisitors, reduced) { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(progress) {
+        if (!reduced) progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+    }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FactBox(
             icon = StatIcons.Groups, label = strings.text(UiTextWorld.OVERVIEW_FACT_POPULATION),

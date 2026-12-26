@@ -1437,20 +1437,32 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.waitForCondition { !selected() && flag.count() == 1 }
             page.setViewportSize(original.width, original.height)
         }
-        flag.clickCompose()
-        page.locator("#overview-country-definition").waitFor()
-        val savedBefore = page.locator("#overview-country-counted").innerText()
-        val factsToggle = page.locator("#overview-country-facts-toggle")
-        val facts = page.locator("#overview-country-facts-toggle-content")
-        assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
+        flag.clickComposeInMainList()
+        assertThat(page.locator("#country-profile-screen")).containsText("Italy")
+        page.navigate("$webBaseUrl/#/overview")
+        val canvas = page.locator("#country-map-canvas")
         val card = page.locator("#overview-country-panel")
-        val hover = page.locator("#overview-flag-hover-name")
-        assertTrue(hover.count() == 0 || !hover.innerText().contains("Italy"), "Selected flag must not repeat the card identity")
+        fun tapCountry(x: Double, y: Double, name: String) {
+            canvas.scrollComposeInMainList()
+            val box = checkNotNull(canvas.boundingBox())
+            page.mouse().click(box.x + x * box.width, box.y + y * box.height)
+            assertThat(card.locator("#overview-country-open-profile")).containsText(name)
+        }
+        // Robinson projection at 1×. Reopen the same islands and then change country in place.
+        tapCountry(0.365, 0.803, "Falkland")
+        assertThat(card.locator("#overview-country-definition-include")).isVisible()
+        card.locator("#overview-country-close").clickCompose()
+        assertThat(card).hasCount(0)
+        tapCountry(0.365, 0.803, "Falkland")
+        assertThat(card.locator("#overview-country-population")).containsText("Population")
+        assertThat(card.locator("#overview-country-visitors")).containsText("Visitors a year")
+        val details = page.locator("#overview-country-definition-toggle")
         fun frameCountryCard(bottomInset: Double) {
-            factsToggle.scrollComposeIntoView(bottomInset)
+            details.scrollComposeIntoView(bottomInset)
             card.scrollComposeIntoView(bottomInset)
-            val title = checkNotNull(page.locator("#overview-country-name").boundingBox())
-            val bottom = checkNotNull(factsToggle.boundingBox())
+            val title = checkNotNull(page.locator("#overview-country-open-profile").boundingBox())
+            val bottom = checkNotNull(details.boundingBox())
             assertTrue(title.y >= 0 && bottom.y + bottom.height <= checkNotNull(page.viewportSize()).height - bottomInset,
                 "Country screenshot must include both identity and the final disclosure")
         }
@@ -1458,17 +1470,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             frameCountryCard(10.0)
             captureEvidence("country-card-summary-wide")
         }
-        if (evidenceRequested("country-card-summary-phone")) {
-            val wide = checkNotNull(page.viewportSize())
-            page.setViewportSize(390, 844)
-            frameCountryCard(160.0)
-            captureEvidence("country-card-summary-phone")
-            page.setViewportSize(wide.width, wide.height)
-        }
-        factsToggle.clickComposeInMainList()
-        facts.waitFor()
-        factsToggle.clickComposeInMainList()
-        facts.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        tapCountry(0.525, 0.234, "Italy")
         assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
         val definitionToggle = page.locator("#overview-country-definition-toggle")
         val definitionContent = page.locator("#overview-country-definition-toggle-content")
@@ -1477,6 +1479,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // behavior without moving focus programmatically between keys.
         definitionToggle.clickComposeInMainList()
         definitionContent.waitFor()
+        val savedBefore = page.locator("#overview-country-counted").innerText()
         page.keyboard().press("Space")
         definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.keyboard().press("Enter")

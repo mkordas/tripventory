@@ -275,16 +275,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
         page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
-        val dock = page.locator("#global-action-dock")
+        val nav = page.locator("#main-bottom-navigation")
         val list = page.locator("#main-scroll-list")
-        val capture = page.locator("#global-quick-capture")
-        dock.waitFor()
-        page.waitForCondition {
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            val action = capture.boundingBox() ?: return@waitForCondition false
-            viewport.y + viewport.height <= action.y - 7.0 &&
-                action.width in 48.0..64.0 && action.height in 48.0..64.0
-        }
+        val capture = page.locator("#global-header #global-quick-capture")
+        nav.waitFor()
+        assertEquals(0, page.locator("#global-action-dock").count())
+        capture.waitFor()
+        val listBox = checkNotNull(list.boundingBox())
+        val action = checkNotNull(capture.boundingBox())
+        val bar = checkNotNull(nav.boundingBox())
+        assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
+        assertTrue(action.x >= listBox.x + listBox.width * 0.75 && action.y < listBox.y + 80,
+            "Quick Capture must be in the top right at ${action.x}, ${action.y}")
+        assertTrue(action.width in 48.0..56.0 && action.height in 48.0..56.0,
+            "Quick Capture target is ${action.width} × ${action.height}")
         val period = page.locator("#atlas-period")
         val slider = page.locator("#overview-era-slider")
         period.waitFor()
@@ -466,10 +470,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val bottom get() = y + height
         }
         // One browser evaluation samples the actual list, all cards in DOM order and
-        // the mobile dock from the same layout frame. Sequential boundingBox calls
+        // the navigation bar from the same layout frame. Sequential boundingBox calls
         // can straddle the Compose canvas wheel animation and invent a non-aligned row.
         fun shelfFrame(): List<ShelfBounds> = (page.locator(
-            "#main-scroll-list, [id^='overview-rarest-find-'], #global-action-dock #global-quick-capture"
+            "#main-scroll-list, [id^='overview-rarest-find-'], #main-bottom-navigation"
         ).evaluateAll("""nodes => nodes.map(n => {
             const r = n.getBoundingClientRect();
             return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
@@ -516,12 +520,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
-        // Wait for the actual narrow-layout dock outside the scroll viewport first.
-        val capture = page.locator("#global-action-dock #global-quick-capture")
+        // Wait for the compact navigation bar to meet the scroll viewport.
+        val navigation = page.locator("#main-bottom-navigation")
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
-            val fab = capture.boundingBox() ?: return@waitForCondition false
-            viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+            val bar = navigation.boundingBox() ?: return@waitForCondition false
+            viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
         }
         revealShelf()
         // A partially clipped Compose semantics node can report only its visible rectangle.
@@ -531,21 +535,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val phoneViewport = checkNotNull(list.boundingBox())
         page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
-        val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
-        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        val navigationInset = requireNotNull(page.viewportSize()).height - checkNotNull(navigation.boundingBox()).y + 8.0
+        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = navigationInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val phoneFrame = shelfFrame()
         val phoneCards = cards(phoneFrame)
         assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
         assertEquals(expectedIds, phoneCards.map { it.id.removePrefix("overview-rarest-find-") }, "Phone lifetime finds retain server rank order: $phoneFrame")
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column: $phoneFrame")
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
-        val fabBounds = phoneFrame.single { it.id == "global-quick-capture" }
+        val navBounds = phoneFrame.single { it.id == "main-bottom-navigation" }
         val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
         val lastCard = phoneCards.last()
         assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
             "The last trophy must be fully visible after scrolling: $phoneFrame")
-        assertTrue(lastCard.bottom <= fabBounds.y - 8.0,
-            "The last trophy must clear the floating capture action by at least 8 px: $phoneFrame")
+        assertTrue(lastCard.bottom <= navBounds.y - 8.0,
+            "The last trophy must clear the bottom navigation by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
     }
 

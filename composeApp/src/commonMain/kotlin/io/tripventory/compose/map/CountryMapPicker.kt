@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.foundation.layout.FlowRow
 import io.tripventory.compose.countries.CountryCategorySelection
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,7 +97,7 @@ internal fun CountryMapPicker(
     airportContactKeys: Set<String> = emptySet(),
     controls: AtlasControls? = null,
     focusedAirports: Set<String> = emptySet(),
-    periodCountry: CountryItemDto? = null,
+    countryPanel: (@Composable () -> Unit)? = null,
     history: io.tripventory.compose.AtlasHistory? = null,
     clearCountry: () -> Unit = {},
     onSelect: (CountryItemDto) -> Unit
@@ -131,6 +134,9 @@ internal fun CountryMapPicker(
     var panX by remember { mutableFloatStateOf(0f) }
     var panY by remember { mutableFloatStateOf(0f) }
     var tappedRoute by remember(flightRoutes) { mutableStateOf<FlightRoute?>(null) }
+    var tapOnLeft by remember { mutableStateOf(false) }
+    val dismissCountry by androidx.compose.runtime.rememberUpdatedState(clearCountry)
+    val selectCountry by androidx.compose.runtime.rememberUpdatedState(onSelect)
     val overview = controls != null
     val hidden = controls?.hidden.orEmpty()
     val visits = AtlasLayer.VISITS !in hidden
@@ -253,8 +259,9 @@ internal fun CountryMapPicker(
                 panY = axis(heightPx, at.y - pad.y, panY, pan.y)
                 zoom = next
             }
+            val docked = !full && canvasWidth < 720.dp
             Box(
-                Modifier.width(canvasWidth).height(canvasHeight)
+                Modifier.align(Alignment.TopCenter).width(canvasWidth).height(canvasHeight)
                     .clip(RoundedCornerShape(if (overview) 0.dp else 16.dp))
                     .background(if (overview) Color(0xFF0D1D30) else if (darkTheme) Color(0xFF091524) else Color(0xFFEAF4FB))
             ) {
@@ -318,13 +325,13 @@ internal fun CountryMapPicker(
                                 airport = hub
                                 hover = null
                                 if (landmark != null || hub != null) {
-                                    clearCountry()
+                                    dismissCountry()
                                     return@detectTapGestures
                                 }
                                 if (overview && arcs) {
                                     tappedRoute = network.nearest(point, 3.5.dp.toPx() / zoom)
                                     if (tappedRoute != null) {
-                                        clearCountry()
+                                        dismissCountry()
                                         return@detectTapGestures
                                     }
                                 } else if (!overview) {
@@ -358,7 +365,15 @@ internal fun CountryMapPicker(
                                         includeDisputedOverlays = includeDisputedOverlays
                                     ).firstNotNullOfOrNull { key -> countries.firstOrNull { it.mapKey == key } }
                                 }
-                                if (picked != null) onSelect(picked) else clearCountry()
+                                    ?: if (overview) {
+                                        // Only assist near misses over water. A real land hit always wins.
+                                        val key = nearbyIsland(mapRings, point, widthPx, heightPx, 9.dp.toPx() / zoom)
+                                        countries.firstOrNull { it.mapKey == key }
+                                    } else null
+                                if (picked != null) {
+                                    tapOnLeft = tap.x < size.width / 2f
+                                    selectCountry(picked)
+                                } else dismissCountry()
                             }
                         }
                 ) {
@@ -494,16 +509,13 @@ internal fun CountryMapPicker(
                         }
                     }
                 }
-                // The name of the landmark last tapped; tapping the map again clears it.
-                if (overview && (airport != null || selected != null)) {
-                    val hub = airport
-                    val text = if (hub != null) listOfNotNull(hub.code, flightRoutes?.airportLabels?.get(hub.code),
+                if (overview) airport?.let { hub ->
+                    val text = listOfNotNull(hub.code, flightRoutes?.airportLabels?.get(hub.code),
                         strings.text(UiTextWorld.ATLAS_ROUTES) + " · " + flightRoutes?.routes.orEmpty().count {
                             it.originIata == hub.code || it.destinationIata == hub.code
                         }).joinToString("  ·  ")
-                    else periodCountry?.let { it.name + "  ·  " + strings.text(if (it.visited) UiTextWorld.COUNTRY_MAP_LEGEND_VISITED else UiTextWorld.COUNTRY_MAP_LEGEND_UNVISITED) }.orEmpty()
-                    Surface(onClick = { airport = null; clearCountry() }, shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.align(Alignment.TopStart).padding(6.dp).testTag(if (hub != null) "atlas-airport" else "atlas-country")) {
+                    Surface(onClick = { airport = null }, shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.align(Alignment.TopStart).padding(6.dp).testTag("atlas-airport")) {
                         Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.labelLarge)
                     }
                 }
@@ -581,6 +593,24 @@ internal fun CountryMapPicker(
                             zoom = 1f; panX = 0f; panY = 0f
                         }
                     }
+                }
+            }
+            // One composition slot preserves an expanded comparison through a resize.
+            if (selected != null && countryPanel != null) {
+                val corner = when {
+                    docked -> Alignment.TopCenter
+                    tapOnLeft -> Alignment.TopEnd
+                    else -> Alignment.TopStart
+                }
+                val panelHeight = if (docked) 420.dp else (canvasHeight - 56.dp).coerceAtLeast(0.dp)
+                val reveal = remember { BringIntoViewRequester() }
+                LaunchedEffect(docked, selectedCountryId) {
+                    if (docked) reveal.bringIntoView()
+                }
+                Box(Modifier.align(corner).padding(horizontal = 8.dp)
+                    .padding(top = if (docked) canvasHeight else 8.dp)
+                    .width(360.dp).heightIn(max = panelHeight).bringIntoViewRequester(reveal).testTag("atlas-country")) {
+                    countryPanel()
                 }
             }
         } }
@@ -722,7 +752,12 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
             val (nx, ny) = WorldMapProjection.projectUnwrapped(lon + lonOffsetDegrees, lat)
             val x = nx * w
             val y = ny * h
-            if (!hasPoint || kotlin.math.abs(x - previousX) > w * 0.45f) path.moveTo(x, y) else path.lineTo(x, y)
+            // The two ends of the South Pole are one continuous map edge.
+            // Splitting there closes both halves diagonally back to the coast.
+            val polarEdge = lat == -90.0 && index >= 2 && ring.coordinates[index - 1] == -90f
+            if (!hasPoint || (!polarEdge && kotlin.math.abs(x - previousX) > w * 0.45f)) {
+                path.moveTo(x, y)
+            } else path.lineTo(x, y)
             hasPoint = true
             previousX = x
             index += 2
@@ -733,4 +768,20 @@ internal fun buildProjectedAtlas(mapRings: List<WorldMapRing>, w: Float, h: Floa
         }
     }
     return ProjectedAtlas(globePath, parallels, meridians, projectedRings)
+}
+
+/** Small island rings can be just a pixel wide on a phone, even for a larger archipelago. */
+internal fun nearbyIsland(rings: List<WorldMapRing>, tap: Offset, width: Float, height: Float, radius: Float): String? {
+    var nearest: String? = null
+    var best = radius * radius
+    for (ring in rings) {
+        if (ring.spanDegrees > 3f) continue
+        val (x, y) = WorldMapProjection.project((ring.minLon + ring.maxLon) / 2.0, (ring.minLat + ring.maxLat) / 2.0)
+        val distance = (Offset(x * width, y * height) - tap).getDistanceSquared()
+        if (distance < best) {
+            nearest = ring.countryKey
+            best = distance
+        }
+    }
+    return nearest
 }

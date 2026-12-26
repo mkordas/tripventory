@@ -1,12 +1,52 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
 
 class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("mobile")
+    @Tag("touch")
+    fun `tapping the Falklands again opens a usable country profile link on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val map = page.locator("#country-map-canvas")
+        val panel = page.locator("#atlas-country")
+        fun tapIslands() {
+            map.scrollComposeIntoView(bottomInset = 104.0)
+            val bounds = checkNotNull(map.boundingBox())
+            page.touchscreen().tap(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+            assertThat(panel.locator("#overview-country-open-profile")).containsText("Falkland")
+        }
+        tapIslands()
+        page.waitForCondition {
+            val card = panel.boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= checkNotNull(page.viewportSize()).height - 152
+        }
+        assertThat(panel.locator("#overview-country-population")).containsText("Population")
+        assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
+        captureEvidence("country-card-summary-phone", stable = true)
+        val affected = panel.locator("#overview-country-definition-which")
+        affected.tapCompose(bottomInset = 152.0)
+        assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-definition-include")).isVisible()
+        affected.tapCompose(bottomInset = 152.0)
+        panel.locator("#overview-country-close").tapCompose(bottomInset = 104.0)
+        assertThat(panel).hasCount(0)
+        tapIslands()
+        val profile = panel.locator("#overview-country-open-profile")
+        profile.scrollComposeIntoView(bottomInset = 104.0)
+        val link = checkNotNull(profile.boundingBox())
+        assertTrue(link.y >= 0 && link.y + link.height <= checkNotNull(page.viewportSize()).height - 104)
+        profile.tapCompose(bottomInset = 104.0)
+        assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
+        assertTrue(page.url().contains("#/country/FLK"))
+    }
+
     @Test
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {

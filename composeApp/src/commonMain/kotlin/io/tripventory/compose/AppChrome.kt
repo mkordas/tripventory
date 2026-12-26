@@ -91,7 +91,7 @@ internal fun resolveAppChromeLayout(
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
     val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
-    val captureInHeader = isLogbook || inFlightJourney ||
+    val captureInHeader = route == AppRoute.Overview || isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
