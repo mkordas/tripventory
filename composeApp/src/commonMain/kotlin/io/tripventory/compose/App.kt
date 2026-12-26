@@ -167,12 +167,30 @@ fun App(
     val uiStrings = remember(displayLanguage.code, loadedLocaleVersion) { UiStrings(displayLanguage) }
     // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before session restore, catalogue loads and the sign-in gate, so it never touches account data.
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
+    // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
+    var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
-            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
+            val route = AppRoutes.parse(platformRouteHash())
+            val parsed = route as? AppRoute.SharedSnapshot
             if (parsed != publicShare) publicShare = parsed
+            val live = route as? AppRoute.LiveOdyssey
+            if (live != publicLive) publicLive = live
         }
+    }
+    publicLive?.let { live ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    io.tripventory.compose.live.LiveOdysseyPage(
+                        token = live.token,
+                        source = remember { io.tripventory.compose.live.KtorLiveOdysseySource(platformApiBaseUrl()) },
+                    )
+                }
+            }
+        }
+        return
     }
     publicShare?.let { share ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {

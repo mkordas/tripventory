@@ -179,4 +179,17 @@ class LiveMomentTextTest {
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "xx"))
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "en-US"))
     }
+
+    /** The Live Odyssey page (TV-1053) renders moments from copies of the server templates in the client packs. */
+    @Test
+    fun clientPacksCarryTheSameMomentTemplatesAsTheServer() {
+        val clientDir = File("../composeApp/src/commonMain/composeResources/files/i18n").canonicalFile
+        val momentKeys = LiveMomentKind.entries.map { "live.${it.name}" } + "live.completed"
+        LiveMomentText.LOCALES.forEach { locale ->
+            val client = Utf8Properties.parseStrict(File(clientDir, "$locale.properties").readText())
+            momentKeys.forEach { key ->
+                assertEquals(templates.getValue(locale).getValue(key), client[key], "$key in $locale")
+            }
+        }
+    }
 }

@@ -194,7 +194,7 @@ class LiveLinkIntegrationTest {
         assertFalse(result.toString().contains("PRIVATE"))
         val moments = result.path("moments")
         val allowed = setOf("id", "kind", "templateKey", "placeEntityId", "placeName", "localTime",
-            "point", "departurePoint", "ordinal", "denominator", "count")
+            "point", "departurePoint", "ordinal", "denominator", "count", "artKey")
         for (index in 0..4) {
             val m = moments.path(index)
             assertTrue(allowed.containsAll(m.properties().map { it.key }.toSet()))

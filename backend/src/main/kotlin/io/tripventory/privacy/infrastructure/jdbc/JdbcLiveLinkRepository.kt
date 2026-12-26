@@ -1,6 +1,7 @@
 package io.tripventory.privacy.infrastructure.jdbc
 
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityDetailRepository
+import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.privacy.domain.SnapshotTokenCodec
 import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.shared.api.GeoPointDto
@@ -84,6 +85,8 @@ class JdbcLiveLinkRepository(
                       (page.kind = 'COLLECTION_MILESTONE' AND NOT jsonb_exists(page.payload, 'collectionId')
                            AND jsonb_exists(page.payload, 'count')) AS country_milestone,
                       e.id AS place_id,
+                      CASE WHEN page.kind IN ('AT_ATTRACTION', 'ARRIVED_CITY')
+                           THEN (${placeArtKeySql("e.id", "pd.unesco_ref")}) END AS art_key,
                       ${JdbcEntityDetailRepository.nameSql("e")} AS place_name, a.current_iata_code,
                       COALESCE(a.latitude, ST_Y(g.pt)) AS lat, COALESCE(a.longitude, ST_X(g.pt)) AS lon,
                       COALESCE(d.latitude, ST_Y(dg.pt)) AS dep_lat, COALESCE(d.longitude, ST_X(dg.pt)) AS dep_lon
@@ -103,6 +106,7 @@ class JdbcLiveLinkRepository(
                    WHEN 'UPCOMING_COUNTRY' THEN 'TERRITORIAL_UNIT' END
                LEFT JOIN collection cs ON page.kind = 'COLLECTION_MILESTONE' AND cs.collection_kind = 'SYSTEM_SET'
                    AND cs.id = ${payloadUuid("collectionId")}
+               LEFT JOIN place_detail pd ON pd.geo_entity_id = e.id
                LEFT JOIN airport_detail a ON a.geo_entity_id = e.id
                LEFT JOIN airport_detail d ON page.kind = 'LANDED'
                    AND d.geo_entity_id = ${payloadUuid("departureAirportEntityId")}
@@ -150,6 +154,7 @@ class JdbcLiveLinkRepository(
             },
             if (kind == LiveMomentKind.LANDED) point("dep_") else null,
             getString("ordinal")?.toIntOrNull(), getString("denominator")?.toIntOrNull(), getString("total")?.toIntOrNull(),
+            getString("art_key"),
         )
     }
 

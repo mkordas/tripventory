@@ -35,4 +35,6 @@ data class PublicLiveMomentDto(
     val ordinal: Int?,
     val denominator: Int?,
     val count: Int?,
+    /** Public catalogue art key for the place miniature (attractions and cities only); never user data. */
+    val artKey: String? = null,
 )
