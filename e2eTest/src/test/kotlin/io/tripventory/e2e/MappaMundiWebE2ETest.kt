@@ -79,7 +79,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
-        page.addInitScript("window.__tvMappaMovingDraws = { samples: [], pending: false, capturing: false, pointerMoves: 0 };")
+        page.addInitScript("window.__tvMappaMovingDraws = { samples: [], frames: [], moves: [], capturing: false };")
         var reads = 0
         page.onRequest { if (it.url().contains("/api/v1/dashboard/overview-stats")) reads++ }
         page.navigate("$webBaseUrl/#/overview")
@@ -123,39 +123,52 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         assertTrue(!start.contentEquals(zoomedImage), "Wheel zoom must move and redraw the circles")
 
         // A semantic-node bounding box is accessibility evidence, not draw cadence.
-        // Opt in before mounting; arm only after zoom is settled. The actual Canvas
-        // records a display frame after changing camera, never a stationary repaint.
+        // Capture actual draw completions synchronously, then bucket them using an
+        // independent display clock. A deferred callback can alias every other draw.
         frames()
         page.evaluate("""() => {
             const s = window.__tvMappaMovingDraws;
             s.samples.length = 0;
-            s.pointerMoves = 0;
+            s.frames.length = 0;
+            s.moves.length = 0;
             s.capturing = true;
-            s.listener = () => { if (s.capturing) s.pointerMoves++; };
+            s.listener = e => {
+                if (s.capturing && e.isTrusted && (e.buttons & 1) && s.moves.length < 512) s.moves.push(performance.now());
+            };
             document.addEventListener('pointermove', s.listener, true);
+            function tick(t) {
+                if (window.__tvMappaMovingDraws !== s || !s.capturing) return;
+                if (s.frames.length < 512) s.frames.push(t);
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
         }""")
+        val driverTimes = mutableListOf<Double>()
         val evidence = try {
+            // Ensure the display-clock baseline brackets every moving draw.
+            frames()
             page.mouse().down()
             try {
-                // Real driver events at 60 Hz. Do not separately await a browser frame
-                // for each move, which can inadvertently halve input cadence.
-                val interval = 1_000_000_000L / 60
+                // Real 120 Hz input workload, same distance and duration. It can
+                // legitimately coalesce at a 60 Hz display, but not be a 30 Hz test.
+                val interval = 1_000_000_000L / 120
                 var deadline = System.nanoTime()
-                repeat(60) { index ->
+                repeat(120) { index ->
                     deadline += interval
                     while (true) {
                         val remaining = deadline - System.nanoTime()
                         if (remaining <= 0L) break
                         java.util.concurrent.locks.LockSupport.parkNanos(remaining)
                     }
-                    page.mouse().move(x + 2.0 * (index + 1), y + index + 1)
+                    driverTimes += System.nanoTime() / 1_000_000.0
+                    page.mouse().move(x + index + 1.0, y + (index + 1) * 0.5)
                     if (System.nanoTime() - deadline > interval) deadline = System.nanoTime()
                 }
             } finally {
                 page.mouse().up()
             }
             frames()
-            page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), pointerMoves: window.__tvMappaMovingDraws.pointerMoves })") as Map<*, *>
+            page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), frames: window.__tvMappaMovingDraws.frames.slice(), moves: window.__tvMappaMovingDraws.moves.slice() })") as Map<*, *>
         } finally {
             page.evaluate("""() => {
                 const s = window.__tvMappaMovingDraws;
@@ -166,16 +179,55 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
                 }
             }""")
         }
-        val timestamps = (evidence["samples"] as List<*>).map { (it as Number).toDouble() }
+        fun numbers(key: String) = (evidence[key] as List<*>).map { (it as Number).toDouble() }
+        val raw = numbers("samples")
+        val displayFrames = numbers("frames")
+        val pointerMoves = numbers("moves")
+        fun intervals(times: List<Double>) = times.zipWithNext { a, b -> b - a }.sorted()
+        fun describe(times: List<Double>): String {
+            val gaps = intervals(times)
+            if (gaps.isEmpty()) return "n=${times.size}"
+            val median = gaps[gaps.size / 2]
+            val p95 = gaps[((gaps.size * 0.95).toInt()).coerceAtMost(gaps.lastIndex)]
+            return "n=${times.size}, median=${median}ms, p95=${p95}ms"
+        }
+        val baseDiagnostic = "draw completions ${describe(raw)}; display ${describe(displayFrames)}; " +
+            "trusted input ${describe(pointerMoves)}; driver ${describe(driverTimes)}"
+        fun ordered(times: List<Double>, strict: Boolean): Boolean = times.isNotEmpty() &&
+            times.all { it.isFinite() } && times.zipWithNext().all { (a, b) -> if (strict) b > a else b >= a }
+        assertTrue(ordered(raw, false) && ordered(displayFrames, true) && ordered(pointerMoves, true) &&
+            ordered(driverTimes, true), "Invalid timing samples: $baseDiagnostic")
+        assertTrue(raw.first() >= displayFrames.first() && raw.last() < displayFrames.last(),
+            "Display baseline must bracket every draw: $baseDiagnostic")
+        val movingFrames = buildList<Double> {
+            var i = 0
+            for (time in raw) {
+                while (i + 1 < displayFrames.size && displayFrames[i + 1] <= time) i++
+                check(i + 1 < displayFrames.size)
+                val frame = displayFrames[i]
+                if (lastOrNull() != frame) add(frame)
+            }
+        }
+        val diagnostic = "$baseDiagnostic; moving frames ${describe(movingFrames)}"
+        println("Mappa movement cadence: $diagnostic")
+        fun medianFps(times: List<Double>): Int {
+            val gaps = intervals(times)
+            if (gaps.isEmpty()) return 0
+            return (1000.0 / gaps[gaps.size / 2]).roundToInt()
+        }
+        assertTrue(displayFrames.size >= 25 && medianFps(displayFrames) >= 60,
+            "Host display cadence cannot establish 60 FPS: $diagnostic")
+        assertTrue(pointerMoves.size >= 25 && medianFps(pointerMoves) >= 60,
+            "Physical input cadence cannot establish 60 FPS: $diagnostic")
         val panned = checkNotNull(circle.boundingBox())
         assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
         assertTrue(abs(checkNotNull(map.boundingBox()).y - bounds.y) < 2)
         assertTrue(!zoomedImage.contentEquals(page.screenshot(interior)), "Pan must visibly redraw the map")
-        val gaps = timestamps.zipWithNext { a, b -> b - a }.sorted()
-        assertTrue(gaps.all { it.isFinite() && it > 0.0 }, "Moving draw samples must be monotonic display frames")
-        assertTrue(gaps.size >= 24, "Only ${gaps.size} moving draw intervals for ${evidence["pointerMoves"]} pointer events")
-        val fps = (1000.0 / gaps[gaps.size / 2]).roundToInt()
-        assertTrue(fps >= 60, "Median moving Canvas draw cadence was $fps fps")
+        val gaps = intervals(movingFrames)
+        assertTrue(gaps.all { it.isFinite() && it > 0.0 }, "Moving draw samples must be monotonic display frames: $diagnostic")
+        assertTrue(gaps.size >= 24, "Only ${gaps.size} moving draw intervals during the drag: $diagnostic")
+        val fps = medianFps(movingFrames)
+        assertTrue(fps >= 60, "Median moving Canvas draw cadence was $fps fps: $diagnostic")
         captureEvidence("mappa-zoom-wide", stable = true)
         page.locator("#mappa-fit").clickCompose()
         page.mouse().move(x, y)
