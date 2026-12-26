@@ -576,8 +576,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `rarest find airport shows its country not traffic and opens the real profile`() = withFailureArtifact {
-        // Only a synthetic manual visit is seeded; no live provider call.
-        seedManualFlight("WM401", "SXM", "SAB", "2020-05-01T08:00", "2020-05-01T08:15")
+        // Only a synthetic manual visit is seeded; no live provider call. KRK and SAB are present in the E2E fixture.
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-01T08:00", "2020-05-01T12:15")
         val response = httpClient.send(
             backendRequest("/api/v1/dashboard/rarest-finds").header("Accept-Language", "en").GET().build(),
             HttpResponse.BodyHandlers.ofString(),
@@ -600,6 +600,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val b = list.boundingBox() ?: return@waitForCondition false
                 if (width == 390) b.width <= 391 else b.width > 390
             }
+            val bottomInset = if (width == 390) {
+                val capture = page.locator("#global-action-dock #global-quick-capture")
+                capture.waitFor()
+                page.waitForCondition {
+                    val viewport = list.boundingBox() ?: return@waitForCondition false
+                    val fab = capture.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+                }
+                height - checkNotNull(capture.boundingBox()).y + 8.0
+            } else 0.0
             // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
             for (step in 1..35) {
                 if (row.count() == 1 && row.isVisible) break
@@ -609,7 +619,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
                     Page.WaitForConditionOptions().setTimeout(1000.0)) }
             }
-            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = if (width == 390) 88.0 else 0.0,
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
                 minimumStableMillis = 350L, minimumTargetHeight = 87.0)
             assertThat(row).containsText("SAB")
             assertThat(row).containsText(name)
@@ -617,11 +627,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
             assertTrue(!row.innerText().contains("passenger", ignoreCase = true))
             assertTrue("32,400" !in row.innerText() && "2025" !in row.innerText())
             val box = checkNotNull(row.boundingBox())
-            assertTrue(box.y >= 0.0 && box.y + box.height <= height - (if (width == 390) 88 else 0),
+            assertTrue(box.y >= 0.0 && box.y + box.height <= height - bottomInset,
                 "The full card must clear the navigation")
             if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
             else captureEvidence("rarest-airport-country-wide", stable = true)
-            row.clickComposeInMainList(browserBottomInset = if (width == 390) 88.0 else 0.0,
+            row.clickComposeInMainList(browserBottomInset = bottomInset,
                 minimumStableMillis = 350L)
             page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
             page.locator("#entity-back").waitFor()
