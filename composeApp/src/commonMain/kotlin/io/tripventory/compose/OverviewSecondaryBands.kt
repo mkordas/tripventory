@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,7 +49,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.airports.AirportWorldSet
 
@@ -57,17 +60,17 @@ private fun OverviewSection.icon(): ImageVector = when (this) {
 }
 
 private fun AirportWorldSet.overviewTitleKey(): String = when (this) {
-    AirportWorldSet.MEGA_HUBS -> UiTextAviation.SET_MEGA_HUBS
-    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME
-    AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR
-    AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED
+    AirportWorldSet.MEGA_HUBS -> UiTextWorld.OVERVIEW_AIRPORT_HUBS
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME
+    AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR
+    AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC
 }
 
 private fun AirportWorldSet.overviewAccent(): Color = when (this) {
-    AirportWorldSet.MEGA_HUBS -> RarityTier.RARE.accent()
-    AirportWorldSet.EXTREME_APPROACHES_STOL -> RarityTier.EPIC.accent()
-    AirportWorldSet.POLAR_RUNWAYS -> RarityTier.LEGENDARY.accent()
-    AirportWorldSet.VAULTED_LEGENDS -> RarityTier.MYTHIC.accent()
+    AirportWorldSet.MEGA_HUBS -> TripventorySemanticColors.hub
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> TripventorySemanticColors.challengingApproach
+    AirportWorldSet.POLAR_RUNWAYS -> TripventorySemanticColors.polar
+    AirportWorldSet.VAULTED_LEGENDS -> TripventorySemanticColors.achievement
 }
 
 /** Secondary sections stay configurable even when the collections band is hidden. */
@@ -131,6 +134,7 @@ internal fun OverviewActiveWorldSetsBand(
     sets: List<AirportSetProgress>,
     emptyCopyKey: String,
     modifier: Modifier = Modifier,
+    historyIncomplete: Boolean = false,
     prefs: OverviewSectionPrefs = OverviewSectionPrefs(),
     onToggle: ((OverviewSection) -> Unit)? = null,
 ) {
@@ -154,21 +158,30 @@ internal fun OverviewActiveWorldSetsBand(
                 prefs = prefs,
                 onToggle = onToggle,
             )
+            if (historyIncomplete) {
+                BandCallout(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE))
+            }
             if (sets.isEmpty()) {
-                BandCallout(strings.text(emptyCopyKey))
+                if (!historyIncomplete) BandCallout(strings.text(emptyCopyKey))
             } else {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val columns = if (maxWidth >= 520.dp) 2 else 1
+                    val capacity = (maxWidth / (244.dp * LocalDensity.current.fontScale)).toInt().coerceAtLeast(1)
+                    val columns = if (sets.size == 4 && capacity == 3) 2 else capacity
+                    var selected by remember(sets) { mutableStateOf<AirportWorldSet?>(null) }
+                    sets.firstOrNull { it.set == selected }?.let { highlight ->
+                        AirportHighlightDetails(highlight) { selected = null }
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         sets.chunked(columns).forEach { row ->
-                            Row(
+                            if (row.size == 1) {
+                                AirportHighlight(row.single(), Modifier.fillMaxWidth()) { selected = row.single().set }
+                            } else Row(
                                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 row.forEach { set ->
-                                    WorldSetMiniCard(set, Modifier.weight(1f).fillMaxHeight())
+                                    AirportHighlight(set, Modifier.weight(1f).fillMaxHeight()) { selected = set.set }
                                 }
-                                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
                     }
@@ -178,64 +191,106 @@ internal fun OverviewActiveWorldSetsBand(
     }
 }
 
-@Composable
-private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modifier) {
-    val strings = LocalUiStrings.current
-    val accent = if (set.done == 0) MaterialTheme.colorScheme.onSurfaceVariant else set.set.overviewAccent()
-    val ratio = if (set.total <= 0) 0f else (set.done.toFloat() / set.total.toFloat()).coerceIn(0f, 1f)
+private fun AirportWorldSet.overviewDescriptionKey(): String = when (this) {
+    AirportWorldSet.MEGA_HUBS -> UiTextWorld.OVERVIEW_AIRPORT_HUBS_DESCRIPTION
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME_DESCRIPTION
+    AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR_DESCRIPTION
+    AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC_DESCRIPTION
+}
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.testTag("overview-world-set-${set.set.name.lowercase()}")
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
+private fun AirportWorldSet.highlightIcon() = when (this) {
+    AirportWorldSet.MEGA_HUBS -> StatIcons.Public
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> StatIcons.Flame
+    AirportWorldSet.POLAR_RUNWAYS -> StatIcons.Snowflake
+    AirportWorldSet.VAULTED_LEGENDS -> StatIcons.EmojiEvents
+}
+
+@Composable
+private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClick: () -> Unit) {
+    val accent = set.set.overviewAccent()
+    val preview = set.visited.take(3).joinToString(" · ") { it.iataCode }
+    val suffix = if (set.done > 3) " +${set.done - 3}" else ""
+    val city = set.visited.singleOrNull()?.cityName?.takeIf { it.isNotBlank() }
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val card = modifier.clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent)))
+            .testTag("overview-world-set-${set.set.name.lowercase()}")
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 16.dp)
+    val labels: @Composable (Modifier) -> Unit = { labelModifier ->
+        Column(labelModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(LocalUiStrings.current.text(set.set.overviewTitleKey()), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold)
+            Text(if (city == null) preview + suffix else "$preview · $city",
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = strings.text(set.set.overviewTitleKey()),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = accent.copy(alpha = 0.14f)
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (stacked) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    if (stacked) {
+        Column(card, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(set.set.highlightIcon(), null, tint = accent, modifier = Modifier.size(24.dp))
+                Text(set.done.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, color = accent)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent)
+            }
+            labels(Modifier.fillMaxWidth())
+        }
+    } else Row(
+        card,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 40.dp)) {
+            Icon(set.set.highlightIcon(), null, tint = accent, modifier = Modifier.size(20.dp))
+            Text(set.done.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = accent)
+        }
+        labels(Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val accent = set.set.overviewAccent()
+    var selected by remember(set) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    // Replace the category modal, rather than mounting a second focus root and duplicate close tag.
+    val selectedAirport = selected
+    if (selectedAirport != null) {
+        AirportChipDialog(selectedAirport.iataCode, mapOf(selectedAirport.iataCode to selectedAirport), strings) { selected = null }
+        return
+    }
+    ChipCardShell(set.set.highlightIcon(), strings.text(set.set.overviewTitleKey()),
+        "overview-airport-highlight", strings.text(UiTextDiscovery.CARD_CLOSE), onClose, iconTint = accent) {
+        Text(strings.text(set.set.overviewDescriptionKey()), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Column {
+            set.visited.forEach { airport ->
+                Row(
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+                        .testTag("overview-airport-${airport.geoEntityId}")
+                        .clickable(role = Role.Button) { selected = airport }
+                        .heightIn(min = 56.dp).padding(horizontal = 8.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = accent,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
+                    Text(airport.iataCode, color = accent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Column(Modifier.weight(1f)) {
+                        Text(airport.name, style = MaterialTheme.typography.bodyMedium)
+                        val place = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
+                        if (place.isNotBlank()) Text(place, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, modifier = Modifier.size(18.dp))
                 }
             }
-            val track = RoundedCornerShape(50)
-            Box(
-                Modifier.fillMaxWidth().height(5.dp).clip(track)
-                    .background(MaterialTheme.colorScheme.outlineVariant).progressSemantics(ratio)
-            ) {
-                if (ratio > 0f) Box(Modifier.fillMaxWidth(ratio).fillMaxHeight().background(accent, track))
-            }
-            if (set.visited.isNotEmpty()) {
-                val preview = set.visited.take(6).joinToString(" · ") { it.iataCode }
-                val suffix = if (set.visited.size > 6) " +${set.visited.size - 6}" else ""
-                Text(
-                    text = preview + suffix,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
+        Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_CATALOGUE_COUNT, set.total),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center)
     }
 }
 

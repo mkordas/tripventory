@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    ["overview-airport-highlights-wide", "desktop"],
+    ["overview-airport-highlights-phone", "mobile"],
+    ["overview-airport-category-wide", "desktop"],
+    ["overview-airport-category-phone", "mobile"],
+    ["overview-airport-selected-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/DiscoveryPromptChips.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OverviewSecondaryBands.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/OverviewTravelCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/StatIcons.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripventoryTheme.kt"
+  ]
+}
