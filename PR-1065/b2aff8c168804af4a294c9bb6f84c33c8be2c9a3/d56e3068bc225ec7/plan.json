@@ -1,13 +1,15 @@
 {
   "pr": 1065,
-  "head": "f05ad54caa4871799799a2bcb958fe72c12f91a5",
-  "revision": "f05ad54caa4871799799a2bcb958fe72c12f91a5",
+  "head": "b2aff8c168804af4a294c9bb6f84c33c8be2c9a3",
+  "revision": "b2aff8c168804af4a294c9bb6f84c33c8be2c9a3",
   "spec": "flights, personal-records, overview",
   "views": [
     "flight-list-wide",
     "flight-list-phone",
     "personal-records-elevation-wide",
     "personal-records-elevation-phone",
+    "personal-records-history-wide",
+    "personal-records-history-phone",
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "overview-empty-phone",
@@ -22,19 +24,9 @@
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
     "personal-records-elevation-wide": "desktop",
-    "personal-records-elevation-phone": "mobile"
+    "personal-records-elevation-phone": "mobile",
+    "personal-records-history-wide": "desktop",
+    "personal-records-history-phone": "mobile"
   },
-  "merge": {
-    "revision": "5dc8d1cd8a6451dc71d9b583479c978e8c1ec126",
-    "base": "326112751b3addf3d0f18de0149e7c7b4a787671",
-    "run": 51897989528,
-    "attempt": 1,
-    "job": 160457452155,
-    "artifacts": {
-      "web-e2e-backend-jar": 17893478189,
-      "web-e2e-revision": 17893452810,
-      "web-e2e-wasm-dist": 17892954520
-    }
-  },
-  "key": "ec906c1418a242ed"
+  "key": "d56e3068bc225ec7"
 }
