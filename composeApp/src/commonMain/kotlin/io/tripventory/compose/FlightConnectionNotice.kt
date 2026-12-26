@@ -1,6 +1,11 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
@@ -86,23 +92,33 @@ internal fun FlightConnectionNotice(connection: FlightConnection, cache: Offline
     val key = connection.key
     val focus = LocalFocusManager.current
     var accepted by remember(cache, key) { mutableStateOf(key in cache.acceptances()) }
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag("connection-risk-${key.inboundId}")) {
-        if (!accepted) {
-            Text(
-                strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        TextButton(
-            onClick = {
-                focus.clearFocus()
-                if (cache.setAccepted(key, !accepted)) accepted = !accepted
-            },
-            modifier = Modifier.testTag("connection-${if (accepted) "undo" else "accept"}-${key.inboundId}"),
-        ) {
-            Text(if (accepted) strings.text(UiTextAviation.CONNECTION_ACCEPTED, connection.onward) +
-                " · " + strings.text(UiTextAviation.CONNECTION_UNDO) else strings.text(UiTextAviation.CONNECTION_ACCEPT))
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("connection-risk-${key.inboundId}"),
+        shape = RoundedCornerShape(14.dp),
+        color = if (accepted) MaterialTheme.colorScheme.surfaceVariant else TripventorySemanticColors.warningContainer,
+        contentColor = if (accepted) MaterialTheme.colorScheme.onSurfaceVariant else TripventorySemanticColors.onWarningContainer,
+        border = if (accepted) null else BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.6f)),
+    ) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (accepted) 0.dp else 12.dp)) {
+            if (!accepted) {
+                Text(
+                    strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            TextButton(
+                onClick = {
+                    focus.clearFocus()
+                    if (cache.setAccepted(key, !accepted)) accepted = !accepted
+                },
+                colors = ButtonDefaults.textButtonColors(contentColor = if (accepted)
+                    MaterialTheme.colorScheme.primary else TripventorySemanticColors.onWarningContainer),
+                modifier = Modifier.testTag("connection-${if (accepted) "undo" else "accept"}-${key.inboundId}"),
+            ) {
+                Text(if (accepted) strings.text(UiTextAviation.CONNECTION_ACCEPTED, connection.onward) +
+                    " · " + strings.text(UiTextAviation.CONNECTION_UNDO) else strings.text(UiTextAviation.CONNECTION_ACCEPT))
+            }
         }
     }
 }
