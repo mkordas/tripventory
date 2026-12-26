@@ -1,7 +1,7 @@
 {
   "pr": 1112,
-  "head": "4884b00bf21b62bf8eb563ad62cf10c7fe301990",
-  "revision": "4884b00bf21b62bf8eb563ad62cf10c7fe301990",
+  "head": "15c8f3edc757db94059b1553f99ddb2d6ec56ec9",
+  "revision": "15c8f3edc757db94059b1553f99ddb2d6ec56ec9",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -47,5 +47,5 @@
     "travel-story-ai-unavailable-phone": "mobile",
     "travel-story-save-retry-phone": "mobile"
   },
-  "key": "b04c969507190afa"
+  "key": "5953ec4ca5c679f9"
 }
