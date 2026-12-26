@@ -63,10 +63,21 @@ class ManualVisitTest {
     fun rejectedAndCancelledRequestsNeverEnterTheQueue() = runTest {
         val outbox = OfflineOutbox(MapSettings(), "traveller")
         assertIs<ManualVisitResult.Rejected>(saveManualVisit(request, outbox) { throw ApiCallException(422, "invalid") })
+        assertIs<ManualVisitResult.Rejected>(saveManualVisit(request, outbox) { throw kotlinx.serialization.SerializationException("bad payload") })
+        assertIs<ManualVisitResult.Rejected>(saveManualVisit(request, outbox) { throw UnsupportedOperationException("unsupported") })
         assertFailsWith<CancellationException> {
             saveManualVisit(request, outbox) { throw CancellationException() }
         }
         assertTrue(outbox.pending().isEmpty())
+    }
+
+    @Test
+    fun offlineFallbackExcludesDecodeAndUnsupportedErrors() {
+        assertTrue(isOfflineFallbackError(Exception("offline")))
+        assertTrue(isOfflineFallbackError(ApiCallException(503, "unavailable")))
+        assertFalse(isOfflineFallbackError(ApiCallException(422, "invalid")))
+        assertFalse(isOfflineFallbackError(kotlinx.serialization.SerializationException("bad payload")))
+        assertFalse(isOfflineFallbackError(UnsupportedOperationException("unsupported")))
     }
 
     @Test

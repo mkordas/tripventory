@@ -17,6 +17,11 @@ import kotlin.time.Clock
 
 internal fun allowsManualVisit(type: String) = type == "CITY" || type == "ATTRACTION" || type == "TERRITORIAL_UNIT"
 
+internal fun isOfflineFallbackError(error: Throwable): Boolean =
+    isRetryableForOffline(error) &&
+        error !is kotlinx.serialization.SerializationException &&
+        error !is UnsupportedOperationException
+
 internal sealed interface ManualVisitResult {
     data class Saved(val visit: VisitEpisodeDto) : ManualVisitResult
     data object Queued : ManualVisitResult
@@ -36,7 +41,7 @@ internal suspend fun saveManualVisit(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            if (!isRetryableForOffline(error) || error is kotlinx.serialization.SerializationException) {
+            if (!isOfflineFallbackError(error)) {
                 return ManualVisitResult.Rejected(error)
             }
         }

@@ -531,6 +531,12 @@ internal fun EntityDetailPage(
                                     ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
                                 var overviewConfirmed by remember(card.id, sheetOpen) { mutableStateOf(false) }
+                                LaunchedEffect(card.id, openCheckIn, sheetOpen) {
+                                    if (!allowsManualVisit(card.entityType) && (openCheckIn || sheetOpen)) {
+                                        sheetOpen = false
+                                        if (openCheckIn) onCheckInOpened()
+                                    }
+                                }
                                 if (sheetOpen && allowsManualVisit(card.entityType) && card.sightParts.isNotEmpty() && !overviewConfirmed) {
                                     LaunchedEffect(card.id) {
                                         androidx.compose.runtime.withFrameNanos { }

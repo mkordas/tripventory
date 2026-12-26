@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -222,8 +223,10 @@ internal fun VisitHistoryCard(
                         val trimmed = value.trim()
                         delay(200)
                         val response = cancellableRunCatching { api.searchPlaces(trimmed) }
-                        val local = response.exceptionOrNull()?.let(::isRetryableForOffline) == true
-                        val results = response.getOrNull() ?: if (local) placeCatalogue?.searchPlaceDtos(trimmed).orEmpty() else emptyList()
+                        val local = response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
+                        val results = response.getOrNull() ?: if (local) {
+                            placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed).orEmpty()
+                        } else emptyList()
                         if (generation == searchGeneration && selected == null) {
                             localSearch = local
                             places = results.filter { allowsManualVisit(it.entityType) }
@@ -267,10 +270,14 @@ internal fun VisitHistoryCard(
                         }
                     }
                     if (!busy) StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = {
-                        focusManager.clearFocus(force = true)
-                        showAdvanced = !showAdvanced
-                    }, enabled = !busy) {
+                    TextButton(
+                        onClick = {
+                            focusManager.clearFocus(force = true)
+                            showAdvanced = !showAdvanced
+                        },
+                        enabled = !busy,
+                        contentPadding = PaddingValues(start = 0.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+                    ) {
                         Text(strings.text(UiText.ADVANCED_OPTIONS))
                     }
                     if (showAdvanced && !busy) {
@@ -305,32 +312,35 @@ internal fun VisitHistoryCard(
                             )
                             busy = true; message = null; messageError = false
                             scope.launch {
-                                val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, create = api::createVisit)
-                                messageError = result is ManualVisitResult.Rejected || result == ManualVisitResult.StorageFailed
-                                message = strings.text(when (result) {
-                                    is ManualVisitResult.Saved -> if (result.visit.source == "DERIVED_PROPAGATION")
-                                        UiTextWorld.VISIT_SAVED_PARENT else UiTextWorld.VISIT_SAVED
-                                    ManualVisitResult.Queued -> UiTextWorld.VISIT_SAVED_OFFLINE
-                                    ManualVisitResult.StorageFailed -> UiTextWorld.VISIT_OFFLINE_FAILED
-                                    is ManualVisitResult.Rejected -> UiText.GENERIC_ERROR
-                                })
-                                if (!messageError) {
-                                    selected = null; query = ""; places = emptyList(); whenPick = WhenPick()
-                                    localSearch = false
-                                    if (stayGroupId == defaultGroup) {
-                                        defaultGroup = newUuid()
-                                        stayGroupId = defaultGroup
+                                try {
+                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, create = api::createVisit)
+                                    messageError = result is ManualVisitResult.Rejected || result == ManualVisitResult.StorageFailed
+                                    message = strings.text(when (result) {
+                                        is ManualVisitResult.Saved -> if (result.visit.source == "DERIVED_PROPAGATION")
+                                            UiTextWorld.VISIT_SAVED_PARENT else UiTextWorld.VISIT_SAVED
+                                        ManualVisitResult.Queued -> UiTextWorld.VISIT_SAVED_OFFLINE
+                                        ManualVisitResult.StorageFailed -> UiTextWorld.VISIT_OFFLINE_FAILED
+                                        is ManualVisitResult.Rejected -> UiText.GENERIC_ERROR
+                                    })
+                                    if (!messageError) {
+                                        selected = null; query = ""; places = emptyList(); whenPick = WhenPick()
+                                        localSearch = false
+                                        if (stayGroupId == defaultGroup) {
+                                            defaultGroup = newUuid()
+                                            stayGroupId = defaultGroup
+                                        }
+                                        showAdvanced = false
+                                        if (result == ManualVisitResult.Queued) {
+                                            refreshOfflineQueue()
+                                            exploreStore?.recompute()
+                                        } else {
+                                            refreshTimeline()
+                                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                        }
                                     }
-                                    showAdvanced = false
-                                    if (result == ManualVisitResult.Queued) {
-                                        refreshOfflineQueue()
-                                        exploreStore?.recompute()
-                                    } else {
-                                        refreshTimeline()
-                                        scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
-                                    }
+                                } finally {
+                                    busy = false
                                 }
-                                busy = false
                             }
                         },
                         enabled = !busy && !checkingSides && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),
@@ -347,7 +357,7 @@ internal fun VisitHistoryCard(
             }
             if (empty && selected == null && pendingVisits == 0 && !timelineOffline) {
                 VisitEmptyHero()
-            } else {
+            } else if (!empty || pendingVisits > 0 || timelineOffline || !timelineKnown || timelineFailed) {
                 Text(
                     if (timelineKnown && timeline.isNotEmpty()) strings.text(UiText.VISITS_COUNT, timeline.count { it.eventType == "VISIT" })
                     else strings.text(UiTextEntity.YOUR_VISITS),

@@ -39,9 +39,8 @@ internal suspend fun resolveManualCityEquivalent(
 }
 
 internal fun cityLookupFailure(error: Exception, allowOfflineCity: Boolean): ManualCityEquivalent =
-    if (allowOfflineCity && io.tripventory.compose.isRetryableForOffline(error) &&
-        error !is kotlinx.serialization.SerializationException && error !is UnsupportedOperationException
-    ) ManualCityEquivalent.None else ManualCityEquivalent.Unavailable
+    if (allowOfflineCity && io.tripventory.compose.isOfflineFallbackError(error)) ManualCityEquivalent.None
+    else ManualCityEquivalent.Unavailable
 
 internal fun ManualCityEquivalent.canConfirm(justTheTown: Boolean): Boolean =
     justTheTown || this is ManualCityEquivalent.None || this is ManualCityEquivalent.Mapped
