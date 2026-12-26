@@ -472,7 +472,7 @@ internal fun AppRouteHost(
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                if (route == AppRoute.Flights) {
+                                if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
                                     IconButton(
                                         onClick = { showQuickCapture = true },
                                         modifier = Modifier.testTag("global-quick-capture")

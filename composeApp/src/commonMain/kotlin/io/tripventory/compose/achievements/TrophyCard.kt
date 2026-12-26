@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -115,37 +114,36 @@ internal fun TrophyCard(
         shape = shape,
         border = BorderStroke(1.dp, borderColor),
         colors = CardDefaults.cardColors(
-            containerColor = if (tier.unlocked) {
-                MaterialTheme.colorScheme.surface
-            } else {
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-            }
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                TrophyIllustration(family.familyId, Modifier.fillMaxWidth().aspectRatio(1.25f), earned = tier.unlocked)
+                TrophyIllustration(
+                    family.familyId,
+                    Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp)
+                        .aspectRatio(1.25f).clip(RoundedCornerShape(12.dp)),
+                    earned = tier.unlocked,
+                )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 7.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
                         Text(
                             text = formatTrophyTitle(family, strings),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = if (tier.unlocked) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (tier.unlocked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     if (showProgress) {
-                        Box(modifier = meterTag.fillMaxWidth().padding(horizontal = 2.dp)) {
-                            TrophyMeter(rarity = tier.tier, progress = count.toFloat() / tier.threshold, height = 4.dp)
+                        Box(modifier = meterTag.fillMaxWidth()) {
+                            TrophyMeter(rarity = tier.tier, progress = count.toFloat() / tier.threshold, height = 6.dp)
                         }
                     }
                     if (tier.unlocked && tier.evidenceArt.isNotEmpty()) {
@@ -174,11 +172,9 @@ internal fun TrophyCard(
                     } else if (!tier.unlocked) {
                         Text(
                             text = metaText,
-                            style = tabularStyle(MaterialTheme.typography.labelMedium),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = tabularStyle(MaterialTheme.typography.labelLarge),
+                            color = if (inProgress) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -191,15 +187,15 @@ internal fun TrophyCard(
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = 6.dp, end = 6.dp)
+                        .padding(top = 12.dp, end = 12.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(badgeBg)
-                        .padding(horizontal = 5.dp, vertical = 1.5.dp)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                         .testTag("trophy-tier-count-${family.familyId}"),
                 ) {
                     Text(
                         text = "$earnedTiers/$totalTiers",
-                        style = tabularStyle(MaterialTheme.typography.labelMedium),
+                        style = tabularStyle(MaterialTheme.typography.labelLarge),
                         fontWeight = if (earnedTiers > 0) FontWeight.SemiBold else FontWeight.Medium,
                         color = badgeFg,
                         maxLines = 1,
@@ -239,7 +235,7 @@ internal fun TrophyMeter(
 ) {
     val label = LocalUiStrings.current.text(rarity.labelKey())
     val accent = rarity.accent()
-    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
     val clamped = progress.coerceIn(0f, 1f)
     val fillStart = accent.copy(alpha = if (clamped >= 1f) 0.85f else 0.65f)
     val fillEnd = accent

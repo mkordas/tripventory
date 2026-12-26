@@ -55,6 +55,27 @@ class AppChromeLayoutTest {
     }
 
     @Test
+    fun achievementCaptureUsesTheHeaderAndPreservesOnlyRealConflictDocks() {
+        for (wide in listOf(false, true)) {
+            for (conflicts in listOf(false, true)) {
+                val chrome = resolveAppChromeLayout(
+                    route = AppRoute.Achievements,
+                    expandedLayout = wide,
+                    hasSyncConflicts = conflicts,
+                    inWrappedStudio = false,
+                    bodyWidthDp = if (wide) 1440f else 390f,
+                    mainContentMaxWidthDp = 1040f,
+                )
+                assertTrue(chrome.showGlobalHeader)
+                assertTrue(chrome.showBottomNavigation == !wide)
+                assertTrue(chrome.showCaptureDock == conflicts)
+                assertFalse(chrome.showCaptureInDock)
+                assertFalse(chrome.showFloatingCapture)
+            }
+        }
+    }
+
+    @Test
     fun narrowRootDestinationsKeepNavigationAndContextAppropriateCapture() {
         val overview = resolveAppChromeLayout(
             route = AppRoute.Overview,

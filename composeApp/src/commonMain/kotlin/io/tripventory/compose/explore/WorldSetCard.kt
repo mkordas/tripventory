@@ -872,12 +872,31 @@ internal fun CollectionMemberMetadata(
                 matches else emptyList()
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        flags.forEach { item ->
-            CountryFlag(item, modifier = Modifier.width(20.dp).height(16.dp),
-                emojiSize = MaterialTheme.typography.labelMedium.fontSize)
+    // Scale text independently of the flag artwork, including custom vector flags.
+    val flagSize = with(LocalDensity.current) { 18.dp.toSp() }
+    val artwork: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            flags.forEach { item ->
+                CountryFlag(item, modifier = Modifier.width(26.dp).height(22.dp), emojiSize = flagSize)
+            }
         }
-        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    val caption: @Composable (Modifier) -> Unit = { modifier ->
+        Text(detail, modifier = modifier,
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (flags.isEmpty()) {
+        caption(Modifier)
+    } else if (LocalDensity.current.fontScale > 1.3f || flags.size > 1) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            artwork()
+            caption(Modifier)
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            artwork()
+            caption(Modifier.weight(1f, fill = false))
+        }
     }
 }
 
