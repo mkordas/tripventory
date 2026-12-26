@@ -10,6 +10,39 @@ import kotlin.test.assertTrue
 
 class PrivateAirportProjectionTest {
     @Test
+    fun coalescedAirportHistoryDenialCannotRestorePreviousOverviewRarestOrSetProgress() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "traveller")
+        val first = io.tripventory.shared.api.AirportSnapshotEntryDto(
+            geoEntityId = "airport-first", iataCode = "KRK", name = "First", lifecycleStatus = "ACTIVE",
+            annualPassengers = 100_000, rarityTier = "RARE",
+        )
+        val second = first.copy(geoEntityId = "airport-second", iataCode = "FRA", name = "Second", annualPassengers = 1_000_000)
+        val airports = listOf(first, second)
+        fun project(visited: Set<String>) = PrivateHistoryProjection(
+            cache, cache.privateReadRevocations.value, buildOverviewAirportProjection(airports, visited),
+        )
+
+        val before = project(setOf(first.geoEntityId))
+        val old = requireNotNull(before.visible(cache, privateAirportHistoryKeys))
+        assertEquals(first, old.rarest)
+        assertEquals(listOf(first), old.sets.single().visited)
+
+        // Combined airport data also depends on visits, not just flight history.
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val denied = cache.beginPrivateRead(key)
+        assertTrue(cache.resolvePrivateRead(key, denied, false, listOf(key)))
+        val granted = cache.beginPrivateRead(key)
+        assertTrue(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+        // No composition is required in between; the old projection is still invalid.
+        assertNull(before.visible(cache, privateAirportHistoryKeys))
+
+        val restored = requireNotNull(project(setOf(second.geoEntityId)).visible(cache, privateAirportHistoryKeys))
+        assertEquals(second, restored.rarest)
+        assertEquals(listOf(second), restored.sets.single().visited)
+        assertEquals(setOf(first, second), restored.sets.single().members.toSet())
+    }
+
+    @Test
     fun coalescedDenyAndRegrantCannotRestoreOldFleetOrRouteProjection() = runTest {
         val settings = MapSettings()
         val cache = OfflineReadCache(settings, "traveller")

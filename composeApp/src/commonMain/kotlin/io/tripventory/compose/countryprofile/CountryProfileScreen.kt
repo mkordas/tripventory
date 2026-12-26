@@ -409,6 +409,11 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
                 )
             }
         }
+        val population = profile.population ?: profile.atlas.population
+        if (population != null || profile.annualVisitors != null) {
+            io.tripventory.compose.CountryFactsRow(population, profile.annualVisitors,
+                MaterialTheme.colorScheme.primary, tagPrefix = "cp-country")
+        }
         // Prominent warning directly beneath identity when safety tier is elevated (>= CAUTION / 3)
         val safety = TravelSafety.of(profile.safetyLevel)
         if (safety != null && safety.level >= 3) {
