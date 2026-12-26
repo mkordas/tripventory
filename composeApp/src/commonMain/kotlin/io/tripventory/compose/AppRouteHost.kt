@@ -899,24 +899,10 @@ internal fun AppRouteHost(
                     val albumRoute = route as? AppRoute.StampAlbum
                     if (exploreSection == "country-memories") {
                         io.tripventory.compose.imports.addCountryMemoriesItems(
-                            list = this,
-                            accountNamespace = accountNamespace,
-                            readCache = readCache,
-                            offlineOutbox = offlineOutbox,
-                            api = activeTravelDataApi,
-                            flightApi = activeFlightApi,
-                            pendingMutations = pendingMutations,
+                            this, accountNamespace, readCache, offlineOutbox,
+                            activeTravelDataApi, activeFlightApi, pendingMutations, controller,
                             onBack = { navigate(AppRoute.Explore("countries")) },
-                            onQueued = { send ->
-                                controller.refreshPendingMutations()
-                                if (send) controller.performOfflineSync()
-                            },
-                            onCountryChanged = {
-                                countryPrefsVersion++
-                                overviewVisitRevision++
-                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
-                            }
+                            onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
                         )
                     } else item {
                         io.tripventory.compose.explore.ExploreScreen(

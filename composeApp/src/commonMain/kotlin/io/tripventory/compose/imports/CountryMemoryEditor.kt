@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.AppLoad
+import io.tripventory.compose.AppSessionController
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -158,8 +160,8 @@ internal fun addCountryMemoriesItems(
     api: TravelDataApi,
     flightApi: FlightApi,
     pendingMutations: List<PendingMutation>,
+    controller: AppSessionController,
     onBack: () -> Unit,
-    onQueued: suspend (Boolean) -> Unit,
     onCountryChanged: () -> Unit,
 ) {
     list.item("country-memories-back") {
@@ -173,11 +175,18 @@ internal fun addCountryMemoriesItems(
             CountryHistoryImportCard(
                 cache = readCache,
                 outbox = offlineOutbox,
-                onQueued = onQueued,
+                onQueued = { send ->
+                    controller.refreshPendingMutations()
+                    if (send) controller.performOfflineSync()
+                },
                 queue = pendingMutations,
                 api = api,
                 flightApi = flightApi,
-                onCountryChanged = onCountryChanged,
+                onCountryChanged = {
+                    onCountryChanged()
+                    readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                    controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
+                },
             )
         }
     }

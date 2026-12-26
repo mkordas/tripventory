@@ -241,20 +241,15 @@ if (!iosSimOnly && !jvmOnly) {
             outputs.file(workerFile)
             doLast {
                 val root = distribution.get().asFile
+                // Only allowlist and precache the core shell and country-memory assets so the worker never
+                // intercepts optional resources (such as inlined trophies, place-art packs, or basemap binaries).
                 val assets = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }
                     .filter {
-                        (it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
-                            it.startsWith("composeResources/")) &&
-                            !it.contains("/drawable/trophy_") && !it.startsWith("drawable/trophy_")
+                        it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
+                            it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
+                            it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
                     }.sorted().toList()
-                // Precache only the core shell and country-memory files; cache other allowlisted resources on demand.
-                // Trophy vectors are already inlined on web (PR #1049) and must never be fetched over the network.
-                val precache = assets.filter {
-                    it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
-                        it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
-                        it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
-                }
-                require("index.html" in precache && "composeApp.js" in precache && precache.any { it.endsWith(".wasm") })
+                require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })
                 val digest = MessageDigest.getInstance("SHA-256")
                 digest.update(workerTemplate.asFile.readBytes())
                 assets.forEach { path ->
@@ -269,13 +264,12 @@ if (!iosSimOnly && !jvmOnly) {
                     }
                 }
                 val version = digest.digest().joinToString("") { "%02x".format(it) }
-                fun jsList(paths: List<String>) = paths.joinToString(",") { path ->
+                val files = assets.joinToString(",") { path ->
                     require(path.none { it in "'\\\r\n?#" })
                     "'$path'"
                 }
                 workerFile.get().asFile.writeText(
-                    "const version = '$version', precache = [${jsList(precache)}], assets = [${jsList(assets)}];\n" +
-                        workerTemplate.asFile.readText()
+                    "const version = '$version', assets = [$files];\n" + workerTemplate.asFile.readText()
                 )
             }
         }
