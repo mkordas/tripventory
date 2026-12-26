@@ -2,8 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,7 +118,6 @@ internal fun LedgerFlyover(index: ExploreIndex, airports: AirportOfflineCatalogu
     FlyoverCard(result, flights.availability == FlightHistoryAvailability.CACHED)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FlyoverCard(result: FlyoverEstimate?, cached: Boolean) {
     val strings = LocalUiStrings.current
@@ -131,35 +129,43 @@ internal fun FlyoverCard(result: FlyoverEstimate?, cached: Boolean) {
         color = colors.primary.copy(alpha = 0.09f),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(TripventoryIcons.Flight, null, Modifier.size(22.dp).align(Alignment.CenterVertically), tint = colors.primary)
-                if (count != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Icon(TripventoryIcons.Flight, null, Modifier.size(22.dp), tint = colors.primary)
+                // A weighted, full-width text column avoids fractional intrinsic widths
+                // and allows both number and label to wrap at large font scales.
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (count != null) {
+                        Text(
+                            strings.integer(count.toLong()),
+                            modifier = Modifier.fillMaxWidth().testTag("explore-ledger-flyover-count"),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.primary,
+                        )
+                    }
                     Text(
-                        strings.integer(count.toLong()),
-                        modifier = Modifier.align(Alignment.CenterVertically).testTag("explore-ledger-flyover-count"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primary,
+                        strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER),
+                        modifier = Modifier.fillMaxWidth().testTag("explore-ledger-flyover-title"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.onSurface,
                     )
                 }
-                Text(
-                    strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER),
-                    modifier = Modifier.align(Alignment.CenterVertically).testTag("explore-ledger-flyover-title"),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.onSurface,
-                )
             }
             val note = when {
                 result == null -> strings.text(UiText.STATE_LOADING)
                 count == null -> strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_UNKNOWN)
                 else -> strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_DETAIL, FlyoverStats.HALF_WIDTH_KM.toString())
             }
-            Text(note, Modifier.testTag("explore-ledger-flyover-note"), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(note, Modifier.fillMaxWidth().testTag("explore-ledger-flyover-note"), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             if (count != null && result?.incomplete == true) {
-                Text(strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_PARTIAL), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_PARTIAL), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
             }
             if (count != null && cached) {
-                Text(strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_CACHED), style = MaterialTheme.typography.bodySmall)
+                Text(strings.text(UiTextWorld.EXPLORE_LEDGER_FLYOVER_CACHED), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

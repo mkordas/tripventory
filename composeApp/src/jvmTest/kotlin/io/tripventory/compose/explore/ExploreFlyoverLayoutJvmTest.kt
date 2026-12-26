@@ -46,7 +46,7 @@ class ExploreFlyoverLayoutJvmTest {
                     }
                     scene.semanticsOwners.forEach { inspect(it.unmergedRootSemanticsNode) }
                     assertTrue(layouts.size >= 5 && layouts.any { "25" in it.layoutInput.text.text }, locale)
-                    layouts.forEach { assertTrue(!it.hasVisualOverflow, "$locale clipped: ${it.layoutInput.text}") }
+                    layouts.forEach { assertTrue(!it.hasVisualOverflow, "$locale clipped: ${it.layoutInput.text}; widthOverflow=${it.didOverflowWidth}, heightOverflow=${it.didOverflowHeight}, size=${it.size}, constraints=${it.layoutInput.constraints}") }
                 } finally {
                     scene.close()
                 }
