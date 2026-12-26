@@ -30,17 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -57,10 +49,11 @@ import io.tripventory.compose.FlightReferenceNames
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextDiscovery
 import io.tripventory.compose.UiTextWrapped
-import io.tripventory.compose.accent
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.common.rememberReducedMotion
 import io.tripventory.compose.globe.*
 import io.tripventory.compose.platformPrefersReducedMotion
+import io.tripventory.compose.platformUsesWheelZoom
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.worldmark_aircraft
 import io.tripventory.compose.resources.worldmark_airports
@@ -69,9 +62,10 @@ import io.tripventory.compose.resources.worldmark_places
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.AtlasRing
 import io.tripventory.shared.domain.wrapped.AtlasRingDomain
-import io.tripventory.shared.domain.wrapped.AtlasRings
-import kotlin.math.cos
-import kotlin.math.sin
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.loadFlightRouteBasemap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
@@ -81,6 +75,9 @@ internal fun WorldmarkCard(
     worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit, onDismiss: () -> Unit
 ) {
     val rings = snapshot.rings
+    val gestureHint = LocalUiStrings.current.text(
+        if (platformUsesWheelZoom()) "wrapped.worldmark_gestures_wheel" else "wrapped.worldmark_gestures"
+    )
     // Only the first expansion after Back inherits the old offsets. New selections reveal normally.
     var restored by remember { mutableStateOf(worldmark.position) }
     var expanded by remember { mutableStateOf(restored?.index) }
@@ -93,9 +90,9 @@ internal fun WorldmarkCard(
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
     var selected by remember { mutableIntStateOf(restored?.index ?: 0) }
-    var showLegend by remember { mutableStateOf(restored?.legend ?: false) }
+    var showLegend by remember { mutableStateOf(restored?.legend ?: true) }
     val space = remember { globePalette().space }
-    val accent = lerp(rings[selected].tier?.accent() ?: colors.primary, colors.onSurface, 0.26f)
+    val accent = rings[selected].domain.orbitColor()
     // The page selection container lives in a separate layout tree from the dialog on Wasm.
     DisableSelection {
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -123,7 +120,8 @@ internal fun WorldmarkCard(
                             if (it) scope.launch { scroll.scrollTo(0) }
                         },
                             modifier = Modifier.testTag("worldmark-info")) {
-                            Icon(Icons.Filled.Info, strings.text(UiTextWrapped.WORLDMARK_OPEN_HINT),
+                            Icon(if (showLegend) Icons.Filled.KeyboardArrowUp else Icons.Filled.Info,
+                                strings.text(if (showLegend) "wrapped.worldmark_hide" else "wrapped.worldmark_open_hint"),
                                 tint = if (showLegend) accent else colors.onSurfaceVariant)
                         }
                         Text(strings.text(UiTextWrapped.WORLDMARK_OPEN), Modifier.weight(1f),
@@ -140,12 +138,26 @@ internal fun WorldmarkCard(
                     ) {
                         Column(Modifier.background(space).onSizeChanged { heroHeight = it.height }) {
                             if (showLegend) {
-                                Text(strings.text("wrapped.worldmark_gestures"), Modifier.padding(horizontal = 24.dp),
-                                    style = MaterialTheme.typography.bodyMedium)
-                                Text(strings.text("wrapped.worldmark_read"), Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(strings.text("wrapped.worldmark_read"), style = MaterialTheme.typography.bodyMedium)
+                                    Text(gestureHint, style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant)
+                                }
                             }
-                            WorldmarkOrbits(rings, selected, accent, motion, reduced) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(worldmarkRingDescription(rings[selected], strings),
+                                    Modifier.weight(1f).testTag("worldmark-selected"),
+                                    style = MaterialTheme.typography.titleMedium, color = accent)
+                                TextButton(onClick = { motion.playing = !motion.playing },
+                                    modifier = Modifier.testTag("worldmark-playback"),
+                                    border = BorderStroke(1.dp, accent.copy(alpha = 0.42f)),
+                                    colors = ButtonDefaults.textButtonColors(containerColor = accent.copy(alpha = 0.08f))) {
+                                    Text(strings.text(if (motion.playing) "motion.pause" else "story.record.resume"), color = accent)
+                                }
+                            }
+                            WorldmarkOrbits(snapshot, selected, motion, reduced, gestureHint) {
                                 restored = null
                                 selected = it
                                 expanded = null
@@ -161,7 +173,7 @@ internal fun WorldmarkCard(
                             val reveal = remember { BringIntoViewRequester() }
                             val open = expanded == index
                             Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal)) {
-                                WorldmarkEntry(ring, selected == index, open, largeText, accent) {
+                                WorldmarkEntry(ring, selected == index, open, largeText, ring.domain.orbitColor()) {
                                     focus.clearFocus(force = true)
                                     restored = null
                                     selected = index
@@ -178,7 +190,13 @@ internal fun WorldmarkCard(
                                     Text(strings.text("wrapped.worldmark_story_${ring.domain.name.lowercase()}"),
                                         Modifier.padding(horizontal = 28.dp, vertical = 10.dp),
                                         style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                                    if (members.isEmpty() || ring.collected != members.size) {
+                                    val hasUnlisted = ring.domain == AtlasRingDomain.AIRCRAFT && snapshot.unlistedTypes.isNotEmpty()
+                                    if (hasUnlisted) {
+                                        Text(strings.text("wrapped.worldmark_unlisted", snapshot.unlistedTypes.sorted().joinToString(", ")),
+                                            Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
+                                            style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                    }
+                                    if ((members.isEmpty() && !hasUnlisted) || ring.collected != members.size) {
                                         val key = if (ring.collected == 0) "wrapped.worldmark_empty" else "wrapped.worldmark_partial"
                                         Text(strings.text(key), Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
                                             color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -253,6 +271,7 @@ private fun WorldmarkEntry(ring: AtlasRing, active: Boolean, expanded: Boolean, 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Box(Modifier.size(9.dp).background(accent, RoundedCornerShape(8.dp)))
         Image(painterResource(icon), null, Modifier.size(32.dp))
         Column(Modifier.weight(1f)) {
             Text(strings.text(ring.domain.statKey()), style = MaterialTheme.typography.titleSmall,
@@ -274,7 +293,7 @@ private fun WorldmarkValue(ring: AtlasRing, active: Boolean, accent: Color) {
     Row(Modifier.clearAndSetSemantics {
         contentDescription = worldmarkValueDescription(ring, strings)
     }, verticalAlignment = Alignment.CenterVertically) {
-        Text(count?.let { strings.integer(it.toLong()) } ?: "—",
+        Text(count?.let { strings.integer(it.toLong()) } ?: strings.text("wrapped.worldmark_no_data"),
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
             color = if (count == null) muted else if (active) accent else MaterialTheme.colorScheme.onSurface)
         if (count != null && total != null && total > 0) {
@@ -285,75 +304,51 @@ private fun WorldmarkValue(ring: AtlasRing, active: Boolean, accent: Color) {
 
 @Composable
 private fun WorldmarkOrbits(
-    rings: List<AtlasRing>, selected: Int, accent: Color, motion: WorldmarkMotion, reduced: Boolean, onSelect: (Int) -> Unit
+    snapshot: WorldmarkSnapshot, selected: Int, motion: WorldmarkMotion, reduced: Boolean, label: String, onSelect: (Int) -> Unit
 ) {
+    val rings = snapshot.rings
     val lifts = rings.indices.map { index ->
         animateFloatAsState(if (selected == index) 1f else 0f, if (reduced) snap() else tween(260))
     }
-    var geography by remember { mutableStateOf(GlobeGeography.rings) }
-    LaunchedEffect(Unit) { if (geography == null) geography = GlobeGeography.ensureLoaded() }
+    val categories = snapshot.categories
+    val geography by produceState<List<GlobeRing>?>(null, categories) {
+        value = null
+        if (!categories.includeUkConstituents && categories.isoExpandedGroups.isEmpty() && categories.includeDisputedOverlays) {
+            value = GlobeGeography.ensureLoaded()
+        } else {
+            val source = loadFlightRouteBasemap()
+            value = withContext(Dispatchers.Default) {
+                GlobeRings.build(WorldMapData.visibleRings(
+                    sourceRings = source, includeUkConstituents = categories.includeUkConstituents,
+                    expandedGroups = categories.isoExpandedGroups, includeDisputedOverlays = categories.includeDisputedOverlays
+                ))
+            }
+        }
+    }
     val renderer = remember(geography) { GlobeRenderer(geography.orEmpty()) }
-    val palette = remember { globePalette() }
-    val scene = remember { GlobeScene() }
-    val label = LocalUiStrings.current.text("wrapped.worldmark_gestures")
-    Canvas(Modifier.fillMaxWidth().aspectRatio(1.60f).clipToBounds()
+    val palette = remember {
+        globePalette().copy(visitedLand = TripventorySemanticColors.onAchievementContainer,
+            visitedGradientEnd = AtlasRingDomain.COUNTRIES.orbitColor())
+    }
+    val scene = remember(snapshot.visitedKeys) { GlobeScene(visitedKeys = snapshot.visitedKeys) }
+    val imagery by produceState<GlobeImagery?>(null) { if (GlobeShaders.isSupported) value = GlobeImagery.load() }
+    Canvas(Modifier.fillMaxWidth().aspectRatio(1.30f).clipToBounds()
         .worldmarkGestures(motion, rings.size, label, onSelect)) {
-        val radius = motion.radius(size.width)
-        val stroke = radius * 0.62f / rings.size * 0.62f
+        val band = motion.band(size.width, rings.size)
         val limb = motion.limb(size.width)
         val view = motion.view(size)
         val detail = if (motion.playing || motion.touching) GlobeDetail.MOVING else GlobeDetail.FINE
-        with(renderer) { draw(view, scene, palette, detail, null) }
+        with(renderer) { draw(view, scene, palette, detail, null, style = GlobeStyle.SATELLITE, imagery = imagery) }
 
-        // At overview distance the limb is a circle. Hide the far halves of the orbits behind it.
-        drawRect(Brush.radialGradient(
-            0f to Color.Transparent, 0.27f to Color.Transparent,
-            0.30f to palette.oceanShelf.copy(alpha = 0.48f),
-            0.64f to accent.copy(alpha = 0.13f), 1f to Color.Transparent, center = center, radius = radius * 1.12f
-        ))
-        drawRect(Brush.verticalGradient(
-            0f to palette.space, 0.06f to Color.Transparent, 0.94f to Color.Transparent, 1f to palette.space
-        ))
-        drawCircle(Brush.linearGradient(listOf(palette.ink, palette.brand, palette.space),
-            center - Offset(limb, limb), center + Offset(limb, limb)), limb, style = Stroke(1.dp.toPx()))
-        rotate(WorldmarkMotion.ROLL) {
-            val farLimb = Path().apply {
-                arcTo(Rect(center, limb), 180f, 180f, true)
-                close()
-            }
-            clipPath(farLimb, ClipOp.Difference) {
-                scale(1f, WorldmarkMotion.TILT, center) {
-                    rings.forEachIndexed { i, ring ->
-                        val lift = lifts[i].value
-                        val origin = center - Offset(0f, stroke * 0.35f * lift)
-                        val r = radius * AtlasRings.radiusFraction(i, rings.size) - stroke * 0.65f
-                        val ink = ring.tier?.accent() ?: palette.brand
-                        val light = lerp(ink, palette.ink, 0.52f)
-                        val rim = Brush.sweepGradient(
-                            0f to ink, 0.12f to light, 0.30f to palette.oceanDeep, 0.52f to ink,
-                            0.64f to palette.ink, 0.77f to ink, 0.90f to palette.oceanDeep, 1f to ink, center = origin
-                        )
-                        if (lift > 0f) {
-                            drawCircle(ink.copy(alpha = 0.11f * lift), r, origin, style = Stroke(stroke * 1.85f))
-                            drawCircle(light.copy(alpha = 0.18f * lift), r, origin, style = Stroke(stroke * 1.24f))
-                        }
-                        if (ring.fraction != null) {
-                            drawCircle(palette.space, r, origin + Offset(0f, stroke * 0.46f), style = Stroke(stroke))
-                            drawCircle(rim, r, origin + Offset(0f, stroke * 0.42f), alpha = 0.45f, style = Stroke(stroke))
-                            drawCircle(palette.oceanDeep, r, origin, style = Stroke(stroke))
-                            drawCircle(rim, r, origin, alpha = 0.38f + lift * 0.30f, style = Stroke(stroke))
-                            drawCircle(rim, r + stroke * 0.44f, origin, style = Stroke(stroke * 0.12f))
-                            drawCircle(palette.space, r - stroke * 0.44f, origin, style = Stroke(stroke * 0.12f))
-                        }
-                        drawWorldmarkRing(ring, i, rings.size, origin, radius, stroke, density, 0.12f)
-                        if (lift > 0f) {
-                            val point = origin + Offset(r * cos(motion.phase), r * sin(motion.phase))
-                            drawCircle(Brush.radialGradient(listOf(light, ink.copy(alpha = 0.4f), Color.Transparent),
-                                point, stroke * 1.6f), stroke * 1.6f, point, alpha = lift)
-                            drawCircle(palette.ink, stroke * 0.48f, point, alpha = lift)
-                        }
-                    }
-                }
+        drawWorldmarkSky(palette, limb, rings[selected].domain.orbitColor())
+        withTransform({
+            rotate(WorldmarkMotion.ROLL, center)
+            scale(1f, WorldmarkMotion.TILT, center)
+            rotate(WorldmarkMotion.START_ROTATION, center)
+        }) {
+            rings.forEachIndexed { index, ring ->
+                drawOrbit(ring, motion.orbit(size.width, index, rings.size), band,
+                    lifts[index].value, motion.phase, palette)
             }
         }
     }

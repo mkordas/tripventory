@@ -209,7 +209,9 @@ data class WrappedInput(
      * Null means either source is unavailable; an empty map is a known empty history. */
     val videoFlightCountsByYear: Map<Int, Long>? = null,
     /** Same deduplicated segments as videoFlightCountsByYear; null/missing year means unknown distance. */
-    val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap()
+    val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap(),
+    /** The offline fleet checklist. Empty on read failure, null for inputs without a checklist. */
+    val aircraftCatalogue: Set<String>? = null
 )
 
 /**

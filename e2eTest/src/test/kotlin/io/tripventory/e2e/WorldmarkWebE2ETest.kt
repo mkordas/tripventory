@@ -115,9 +115,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
             send("touchEnd", null)
         }
         try {
-            page.touchscreen().tap(x + box.width * 0.33, y - box.width * 0.076)
+            page.touchscreen().tap(x + box.width * 0.366, y - box.width * 0.091)
             page.getByText("Every airport you visit counts").waitFor()
-            assertThat(page.locator("#worldmark-card [aria-label*='2 (total unknown)']").first()).isVisible()
+            page.getByText("Airports: 2 /").waitFor()
             val initial = globe.screenshot()
             gesture(listOf(0.0), listOf(68.0))
             page.waitForCondition { !globe.screenshot().contentEquals(initial) }
@@ -185,10 +185,17 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val x = bounds.x + bounds.width / 2
         val y = bounds.y + bounds.height / 2
         fun frame() = globe.screenshot()
+        val legend = page.getByText("Tap a ring to select it")
+        legend.waitFor()
+        page.getByText("Use the mouse wheel to zoom").waitFor()
+        val playback = page.locator("#worldmark-playback")
+        playback.getByText("Resume").waitFor()
         val still = frame()
         page.mouse().click(x, y)
         page.waitForCondition { !frame().contentEquals(still) }
-        page.mouse().click(x, y)
+        playback.getByText("Pause").waitFor()
+        playback.clickCompose(requireWholeBounds = true)
+        playback.getByText("Resume").waitFor()
         val beforeDrag = frame()
         page.mouse().move(x, y)
         page.mouse().down()
@@ -201,14 +208,14 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.waitForCondition { !frame().contentEquals(rotated) }
         page.mouse().wheel(0.0, 120.0)
         page.waitForCondition { frame().contentEquals(rotated) }
-        page.mouse().click(x + bounds.width * 0.33, y - bounds.width * 0.076)
+        page.mouse().click(x + bounds.width * 0.366, y - bounds.width * 0.091)
         val airportStory = page.getByText("Every airport you visit counts")
         airportStory.waitFor()
         val storyBounds = checkNotNull(airportStory.boundingBox())
         assertTrue(storyBounds.y >= 0 && storyBounds.y + storyBounds.height <= 844)
         assertEquals(overviewUrl, page.url())
-        assertThat(card.locator("[aria-label*='3 (total unknown)']").first()).isVisible()
-        assertThat(card.locator("[aria-label*='2 (total unknown)']").first()).isVisible()
+        page.getByText("Airports: 3 /").waitFor()
+        assertThat(card.locator("[aria-label^='2 / ']").first()).isVisible()
         captureEvidence("worldmark-card-phone-dark", stable = true)
         fun toggle(domain: String) = page.locator("#worldmark-ring-$domain").clickCompose(requireWholeBounds = true)
         toggle("AIRPORTS")
@@ -253,10 +260,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         toggle("PLACES")
         val info = page.locator("#worldmark-info")
         info.clickCompose(requireWholeBounds = true)
-        val legend = page.getByText("Your rarest find gives each ring")
-        legend.waitFor()
-        info.clickCompose(requireWholeBounds = true)
         page.waitForCondition { legend.count() == 0 }
+        info.clickCompose(requireWholeBounds = true)
+        legend.waitFor()
         closeCard.clickCompose(requireWholeBounds = true)
         page.waitForCondition { card.count() == 0 }
         page.setViewportSize(1440, 1000)
@@ -271,7 +277,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
         card.waitFor()
         page.locator("#worldmark-ring-AIRCRAFT").clickCompose(requireWholeBounds = true)
-        page.getByText("Every new aircraft type in your flight history").waitFor()
+        page.getByText("Each aircraft type in the ICAO catalogue").waitFor()
         card.getByText("A320").first().waitFor()
         card.getByText("E195").first().waitFor()
         assertEquals(overviewUrl, page.url())

@@ -1,6 +1,13 @@
 package io.tripventory.compose.wrapped
 
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.AirportSnapshotDto
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.offline.airports.AirportCatalogSync
+import io.tripventory.shared.offline.airports.AirportLocalStore
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -64,6 +71,28 @@ class WrappedMotionLoaderTest {
 
     private fun facts(input: WrappedInput, year: Int?) =
         WrappedMotionSnapshot.build(input, year, "en", "catalogue-2026.12").snapshot.facts
+
+    @Test
+    fun worldmarkUsesDistinctAirportIdentitiesFromTheVerifiedSnapshot() = runTest {
+        val storage = MemoryStorage()
+        val cache = OfflineReadCache(storage)
+        val store = AirportLocalStore(storage)
+        val catalogue = AirportOfflineCatalogue(store, AirportCatalogSync({ error("offline") }, store))
+        val airport = AirportSnapshotEntryDto("a", "AAA", name = "Alpha", lifecycleStatus = "ACTIVE")
+        assertTrue(store.save(AirportSnapshotDto("v1", listOf(airport, airport, airport.copy(geoEntityId = "b", iataCode = "BBB")))))
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), emptyList())
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), emptyList())
+        cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), emptyList())
+        val ring = loadWrappedInput(AchievementsDto(), cache, catalogue, worldmark = WorldmarkPlaces()).worldmarkAirportRing!!
+        assertEquals(2, ring.total)
+        assertEquals(0f, ring.fraction)
+        val diverted = DateOnlyFlightDto("test", "DIVERTED", originIata = "AAA", destinationIata = "ZZZ", actualDestinationIata = "BBB")
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(diverted))
+        val places = WorldmarkPlaces()
+        val updated = loadWrappedInput(AchievementsDto(), cache, catalogue, worldmark = places).worldmarkAirportRing!!
+        assertEquals(1f, updated.fraction)
+        assertEquals(setOf("a", "b"), places.airports.map { it.geoEntityId }.toSet())
+    }
 
     private class MemoryStorage : OfflineCacheStorage {
         private val entries = mutableMapOf<String, String>()
