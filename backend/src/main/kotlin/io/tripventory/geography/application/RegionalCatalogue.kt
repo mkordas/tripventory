@@ -6,6 +6,7 @@ import io.tripventory.shared.domain.footprint.RegionalPresenceCriterion
 import io.tripventory.shared.domain.footprint.RegionalPresenceTarget
 import org.springframework.core.io.ClassPathResource
 import org.springframework.jdbc.core.JdbcTemplate
+import java.time.LocalDate
 import java.util.UUID
 
 /** Review-only snapshot. Resolve once against a synced catalogue, never on a user read. */
@@ -17,6 +18,7 @@ internal data class RegionalCatalogue(
 
 internal object CatalanQuartet {
     const val EDITION = "catalan-quartet/2026-12-26"
+    private val reviewedOn = LocalDate.parse(EDITION.substringAfterLast('/'))
     private val slots = listOf("catalonia", "andorra", "valencia", "balearics")
     private val locales = WorldSetCatalogLoader.SUPPORTED_LOCALES
 
@@ -114,6 +116,9 @@ internal object CatalanQuartet {
             GeoType.AIRPORT -> """SELECT a.geo_entity_id FROM airport_detail a
                 JOIN territorial_unit_detail t ON t.geo_entity_id = a.country_geo_entity_id
                 WHERE a.source_ident = ? AND a.current_iata_code = ? AND t.iso_3166_1_alpha2 = 'ES'
+                  AND airport_iata_on(a.geo_entity_id, ?) = ?
+                  AND (a.operational_from IS NULL OR a.operational_from <= ?)
+                  AND (a.operational_to IS NULL OR a.operational_to >= ?)
                   AND a.latitude = ? AND a.longitude = ?"""
             GeoType.CITY -> """SELECT geo_entity_id FROM geo_entity_external_id
                 WHERE source_code = 'GEONAMES' AND external_id = ?"""
@@ -124,7 +129,10 @@ internal object CatalanQuartet {
             else -> throw IllegalArgumentException("Unsupported regional target")
         }
         val args: List<Any> = if (entry.type == GeoType.AIRPORT) {
-            listOf(entry.key, entry.iata, entry.latitude.toDouble(), entry.longitude.toDouble())
+            listOf(
+                entry.key, entry.iata, reviewedOn, entry.iata, reviewedOn, reviewedOn,
+                entry.latitude.toDouble(), entry.longitude.toDouble(),
+            )
         } else listOf(entry.key)
         val ids = jdbc.query(
             """SELECT e.id FROM ($query) candidate JOIN geo_entity e ON e.id = candidate.geo_entity_id

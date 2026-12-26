@@ -425,6 +425,41 @@ class SightCatalogIntegrationTest {
             }
         }
         assertEquals(snapshot, CatalanQuartet.resolve(jdbc))
+        // A dated code on the edition day takes precedence over the current IATA field.
+        val syntheticLineage = UUID.randomUUID()
+        jdbc.update(
+            """INSERT INTO geo_entity_identifier
+               (id, geo_entity_id, identifier_type, identifier_value, valid_from, valid_to, source_code)
+               SELECT ?, geo_entity_id, 'IATA_LINEAGE', 'ZZZ', DATE '2026-12-26', DATE '2026-12-26', 'TEST'
+               FROM airport_detail WHERE source_ident = 'LEGE'""",
+            syntheticLineage
+        )
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            CatalanQuartet.resolve(jdbc)
+        }
+        jdbc.update("UPDATE geo_entity_identifier SET valid_from = NULL, valid_to = DATE '2026-12-25' WHERE id = ?", syntheticLineage)
+        assertEquals(snapshot, CatalanQuartet.resolve(jdbc))
+
+        // The edition day is included at both ends of a known operating period.
+        fun setPeriod(start: String?, end: String?) {
+            assertEquals(1, jdbc.update(
+                "UPDATE airport_detail SET operational_from = ?::date, operational_to = ?::date WHERE source_ident = 'LEGE'",
+                start, end
+            ))
+        }
+        setPeriod("2026-12-26", "2026-12-26")
+        assertEquals(snapshot, CatalanQuartet.resolve(jdbc))
+        setPeriod(null, "2026-12-25")
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            CatalanQuartet.resolve(jdbc)
+        }
+        setPeriod("2026-12-27", null)
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+            CatalanQuartet.resolve(jdbc)
+        }
+        setPeriod(null, null)
+        assertEquals(snapshot, CatalanQuartet.resolve(jdbc))
+
         jdbc.update("UPDATE airport_detail SET latitude = 40 WHERE source_ident = 'LEGE'")
         try {
             org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
