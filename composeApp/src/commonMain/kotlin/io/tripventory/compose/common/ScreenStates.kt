@@ -98,6 +98,8 @@ fun RetryState(
     modifier: Modifier = Modifier,
     tag: String = "screen-state-retry",
     actionTag: String = "screen-state-retry-action",
+    // Only opt into quiet for a recoverable read/preview; uncertain writes retain error emphasis.
+    quiet: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val retryFocus = remember(error) { FocusRequester() }
@@ -113,9 +115,9 @@ fun RetryState(
     val insets = if (grouped) Modifier else Modifier.padding(16.dp)
     Column(modifier = modifier.fillMaxWidth().then(insets).testTag(tag), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (grouped) {
-            ErrorBanner(error, quiet = false, recoveryAction = retryAction)
+            ErrorBanner(error, quiet = quiet, recoveryAction = retryAction)
         } else {
-            ErrorBanner(error = error)
+            ErrorBanner(error = error, quiet = quiet)
             retryAction()
         }
     }
