@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:claim-only-ci": {
+      "owner": "dot-owner-approved-claim-ci",
+      "expectedHead": "b21bbcf76862d96fdd30a2c62f28cbc9b9d5086c",
+      "baseHead": "b21bbcf76862d96fdd30a2c62f28cbc9b9d5086c",
+      "leaseUntil": "2026-12-26T15:44:48.869Z"
+    }
+  }
 }
