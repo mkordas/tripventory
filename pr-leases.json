@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1074": {
+      "owner": "dot-C-1230-album",
+      "expectedHead": "a47e791b4f0277ecda14acbfcd170fb65e5ac39c",
+      "baseHead": "3dd90de0bce0da7be1493a533e051290a953bd69",
+      "leaseUntil": "2026-12-26T11:33:44.413Z"
+    }
+  }
 }
