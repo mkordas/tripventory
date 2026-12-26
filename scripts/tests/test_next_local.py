@@ -1531,11 +1531,21 @@ esac
         prompt = Path(str(self.log) + ".prompt").read_text()
         self.assertNotIn("## Place rating", prompt)
         self.assert_prompt_budget(4200)
+        self.assertIn("Do the next unfinished step now", prompt)
+        self.assertIn("Never turn quota exhaustion into UNKNOWN", prompt)
+        persistence = self.procedures("Research persistence")
+        for rule in ("compare saved work with acceptance", "materially different permitted approach",
+                     "continue independent work", "remaining authorized steps", "mandatory stops",
+                     "exact remaining items, attempts and missing dependency"):
+            self.assertIn(rule, persistence)
         self.assertIn("required vs verified records and fields", prompt)
         self.assertIn("gaps with reasons", prompt)
         self.assertIn("research-evidence.json", prompt)
         self.assertNotIn("checked_source_text", prompt)
         self.assertIn("independent authoritative evidence", prompt)
+        self.assertIn("personal travel data, credentials or private sources", prompt)
+        self.assertIn("one bounded retry max", prompt)
+        self.assertIn("No progress or status calls until terminal result", self.procedures("CI-only wait"))
         self.assertIn("confirmed dirty branch", prompt)
         self.assertIn("Fix actionable failed gates", prompt)
         resumed = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
