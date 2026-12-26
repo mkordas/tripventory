@@ -1,0 +1,30 @@
+{
+  "pr": 1063,
+  "head": "0f52fde6ca5c68ef924dc625b21aa4b77fc82900",
+  "revision": "0f52fde6ca5c68ef924dc625b21aa4b77fc82900",
+  "spec": "manual-flight",
+  "views": [
+    "manual-flight-route-wide",
+    "manual-flight-day-phone",
+    "manual-flight-save-failed-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "manual-flight-route-wide": "desktop",
+    "manual-flight-day-phone": "mobile",
+    "manual-flight-save-failed-phone": "mobile"
+  },
+  "merge": {
+    "revision": "a36abbc7cc1da5f48db8de20b1675178aacd5a3d",
+    "base": "f6f026deef8e7f2c725bfe9d34a6c6b1b3b524b1",
+    "run": 51963604549,
+    "attempt": 1,
+    "job": 160665522868,
+    "artifacts": {
+      "web-e2e-backend-jar": 17919036166,
+      "web-e2e-wasm-dist": 17918771932,
+      "web-e2e-revision": 17918427934
+    }
+  },
+  "key": "8947678b9713ebef"
+}
