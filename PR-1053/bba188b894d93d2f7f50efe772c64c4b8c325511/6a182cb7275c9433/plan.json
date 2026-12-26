@@ -1,0 +1,22 @@
+{
+  "pr": 1053,
+  "head": "bba188b894d93d2f7f50efe772c64c4b8c325511",
+  "revision": "bba188b894d93d2f7f50efe772c64c4b8c325511",
+  "spec": "overview-airport-highlights",
+  "views": [
+    "overview-airport-highlights-wide",
+    "overview-airport-highlights-phone",
+    "overview-airport-category-wide",
+    "overview-airport-category-phone",
+    "overview-airport-selected-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "overview-airport-highlights-wide": "desktop",
+    "overview-airport-highlights-phone": "mobile",
+    "overview-airport-category-wide": "desktop",
+    "overview-airport-category-phone": "mobile",
+    "overview-airport-selected-phone": "mobile"
+  },
+  "key": "6a182cb7275c9433"
+}
