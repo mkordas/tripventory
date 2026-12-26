@@ -1,9 +1,13 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
 import io.tripventory.compose.explore.BrowserExploreSearchEditor
@@ -12,6 +16,8 @@ import io.tripventory.compose.explore.map.OsmBasemapRuntime
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
+import kotlinx.browser.window
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -22,7 +28,7 @@ import org.w3c.dom.HTMLElement
 private external fun markStartup(name: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("() => { performance.mark('tv:first-compose-frame'); document.getElementById('tripventory-startup')?.remove(); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
+@JsFun("() => { performance.mark('tv:first-compose-frame'); window.dispatchEvent(new Event('tripventory-startup-finished')); }")
 private external fun finishStartup()
 
 /** Web-only, runtime-injected CARTO key (TV-888); absent on every deployment that has not enabled it. */
@@ -58,16 +64,34 @@ fun main() {
                     markStartup("tv:territories-ready")
                 }
             }
-            ComposeViewport(document.getElementById("tripventory-app") as HTMLElement) {
-                CompositionLocalProvider(LocalExploreWebSearchEditor provides BrowserExploreSearchEditor) {
-                    App(googleAuthProvider = platformGoogleAuthProvider())
-                }
-                LaunchedEffect(Unit) {
-                    withFrameNanos { }
-                    withFrameNanos { }
-                    finishStartup()
+            val container = document.getElementById("tripventory-app") as HTMLElement
+            // Removing the old compose-component disposes its window via disconnectedCallback.
+            // Recreate Skia resources without re-running storage setup or navigating.
+            fun mount() {
+                ComposeViewport(container) {
+                    val drawn = remember { CompletableDeferred<Unit>() }
+                    Box(
+                        modifier = Modifier.drawWithContent {
+                            drawContent()
+                            if (!drawn.isCompleted && size.width > 0 && size.height > 0) drawn.complete(Unit)
+                        },
+                        propagateMinConstraints = true,
+                    ) {
+                        CompositionLocalProvider(LocalExploreWebSearchEditor provides BrowserExploreSearchEditor) {
+                            App(googleAuthProvider = platformGoogleAuthProvider())
+                        }
+                    }
+                    LaunchedEffect(drawn) {
+                        drawn.await()
+                        withFrameNanos { }
+                        finishStartup()
+                    }
                 }
             }
+            window.addEventListener("tripventory-recreate-viewport", {
+                if (container.childElementCount == 0) mount()
+            })
+            mount()
         } catch (failure: Throwable) {
             failStartup()
             throw failure

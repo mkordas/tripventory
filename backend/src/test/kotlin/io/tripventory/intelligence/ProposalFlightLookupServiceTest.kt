@@ -42,6 +42,8 @@ class ProposalFlightLookupServiceTest {
     private class Repo(val stored: List<StagedProposal>, val cities: Map<UUID, List<JdbcStagedProposalRepository.AirportOption>>) :
         JdbcStagedProposalRepository(JdbcTemplate(), NamedParameterJdbcTemplate(JdbcTemplate()), ObjectMapper()) {
         override fun list(userId: UUID) = stored
+        override fun airportOptions(airportId: UUID?, countryId: UUID?) =
+            cities.getValue(countryId ?: requireNotNull(airportId))
         override fun airportOptionsOfSameCity(airportId: UUID) = cities.getValue(airportId)
     }
 
@@ -76,6 +78,19 @@ class ProposalFlightLookupServiceTest {
         Repo(listOf(p), mapOf(lhr to listOf(option(lhr, "LHR"), option(lgw, "LGW")), lgw to listOf(option(lgw, "LGW"), option(lhr, "LHR")), krk to listOf(option(krk, "KRK")))),
         FlightSearchService(catalog, listOfNotNull(provider))
     )
+
+    @Test
+    fun `country route only searches the explicitly chosen airport even beyond the city limit`() {
+        val country = UUID.randomUUID()
+        val p = proposal().copy(details = FlightProposal(lhr, null, day, day, destinationCountryId = country))
+        val choices = List(9) { option(UUID.randomUUID(), "QZ${'A' + it}") } + option(krk, "KRK")
+        val repo = Repo(listOf(p), mapOf(lhr to listOf(option(lhr, "LHR")), country to choices))
+        val provider = Provider(mapOf("LHR-KRK" to listOf(flight("a", "LHR", 9))))
+        val lookup = ProposalFlightLookupService(repo, FlightSearchService(catalog, listOf(provider)))
+        assertFailsWith<IllegalArgumentException> { lookup.lookup(user, p.id, null, null, day, false) }
+        assertFailsWith<IllegalArgumentException> { lookup.lookup(user, p.id, null, lgw, day, false) }
+        assertEquals("a", lookup.lookup(user, p.id, null, krk, day, false).single().candidateId)
+    }
 
     @Test
     fun `only the chosen airports are searched unless the whole city is asked for`() {

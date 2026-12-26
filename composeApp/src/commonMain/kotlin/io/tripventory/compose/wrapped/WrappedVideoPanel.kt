@@ -112,7 +112,7 @@ import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
 import kotlin.math.roundToInt
 
-internal enum class WrappedStudioTab { CARDS, VIDEO }
+internal enum class WrappedStudioTab { CARDS, VIDEO, EDITORIAL }
 
 internal enum class WrappedAtlasStatus { IDLE, LOADING, READY, FAILED }
 

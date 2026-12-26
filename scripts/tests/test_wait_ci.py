@@ -215,6 +215,16 @@ class WaitCiTest(unittest.TestCase):
                     self.assertEqual(["27", "--repo", "mkordas/tripventory", "--json"], args[-4:])
                     self.assertTrue(args[2].endswith("screenshot-access.py"))
 
+    def test_wait_accepts_all_required_views(self):
+        views = [f"view-{i}" for i in range(20)]
+        argv = ["wait-ci.py", "27", "--expect-head", HEAD, "--wait-screenshots"]
+        for view in views:
+            argv.extend(["--require-view", view])
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "mkordas/tripventory"}), \
+             patch.object(sys, "argv", argv), patch.object(ci, "exclusive_wait", return_value=0) as wait:
+            self.assertEqual(ci.main(), 0)
+            self.assertEqual(wait.call_args.args[1].require_view, views)
+
     def test_named_view_missing_from_ready_manifest(self):
         data = {"pr": 27, "head": HEAD, "status": "ready", "views": [{"id": "a"}]}
         with patch.object(ci.subprocess, "run", return_value=SimpleNamespace(

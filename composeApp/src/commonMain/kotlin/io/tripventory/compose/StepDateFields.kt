@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -64,9 +66,27 @@ private fun rangePick(from: String, to: String): WhenPick {
 @Composable
 private fun StepDateHeader(
     label: String, summary: String?, tag: String, open: Boolean, modifier: Modifier,
-    enabled: Boolean = true, onToggle: () -> Unit
+    enabled: Boolean = true, compact: Boolean = false, onToggle: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    if (compact) {
+        Surface(
+            onClick = onToggle, enabled = enabled, shape = RoundedCornerShape(12.dp),
+            color = if (open) scheme.secondaryContainer else scheme.surfaceContainerHigh,
+            modifier = modifier.fillMaxWidth().testTag(tag)
+        ) {
+            Row(
+                Modifier.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.primary)
+                Text(summary ?: label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                Text(if (open) "▴" else "▾", color = scheme.onSurfaceVariant)
+            }
+        }
+        return
+    }
     Surface(
         onClick = onToggle, enabled = enabled, shape = RoundedCornerShape(12.dp), color = scheme.surface.copy(alpha = 0f),
         border = BorderStroke(if (open) 1.5.dp else 1.dp, if (open) scheme.primary else scheme.outline),
@@ -86,7 +106,7 @@ private fun StepDateHeader(
 @Composable
 internal fun StepDateField(
     value: String, onValueChange: (String) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
-    allowFuture: Boolean = false, optional: Boolean = true
+    allowFuture: Boolean = false, optional: Boolean = true, compact: Boolean = false
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -97,7 +117,7 @@ internal fun StepDateField(
     LaunchedEffect(value) { if (value != pick.start?.toString().orEmpty()) pick = exactPick(value) }
     fun collapse() { focus.clearFocus(force = true); open = false }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StepDateHeader(label, value.takeIf { it.isNotBlank() }?.let(strings::date), tag, open, Modifier) { focus.clearFocus(force = true); open = !open }
+        StepDateHeader(label, value.takeIf { it.isNotBlank() }?.let(strings::date), tag, open, Modifier, compact = compact) { focus.clearFocus(force = true); open = !open }
         if (open) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilterChip(

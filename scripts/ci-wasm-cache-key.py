@@ -24,6 +24,10 @@ EXCLUDED_FILES = frozenset({
     b"scripts/check-pr-body.sh", b"scripts/test-check-pr-body.sh",
     # Verified shell fixtures and the post-test reporter are not production inputs.
     b"scripts/test-check-help.sh", b"scripts/test-run-local-demo-options.sh",
+    # Standalone maintenance fixtures run via the digest, selector, or release checks.
+    b"scripts/test-backlog-item.sh", b"scripts/test-claim-integration.sh",
+    b"scripts/test-ci-changes.sh", b"scripts/test-ci-art-shards.sh",
+    b"scripts/test-release-plan.sh", b"scripts/test-wait-ci.sh",
     b"scripts/e2e-run-metrics.py",
     # The place-art launcher only invokes the JVM authoring/classpath task.
     b"scripts/place-art.sh",

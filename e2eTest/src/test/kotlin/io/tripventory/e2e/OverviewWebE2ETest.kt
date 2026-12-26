@@ -220,7 +220,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val strip = trophy.locator("#trophy-member-art-world_icons-rare")
         fun assertTrophyArtworkVisible() {
-            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+            listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").forEach { (key, name) ->
                 strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
                     it.waitFor()
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
@@ -242,23 +242,46 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 } == true
             }
             trophy.scrollComposeIntoView(bottomInset = 110.0, minimumStableMillis = 350L)
-            // Filtering can move the tile between separate Playwright bounds reads.
-            // Compare all three rectangles in one browser layout snapshot.
-            val artwork = art.map { it.getAttribute("id") }
             page.waitForCondition {
-                trophy.evaluate("""
-                    (tile, ids) => {
-                        const card = tile.getBoundingClientRect();
-                        if (card.width <= 0 || card.height <= 0 || card.left < 0 || card.top < 0 ||
-                            card.right > innerWidth || card.bottom > innerHeight - 110) return false;
-                        return ids.every(id => {
-                            const image = tile.querySelector('#' + CSS.escape(id))?.getBoundingClientRect();
-                            return image && image.width > 0 && image.height > 0 &&
-                                image.left >= card.left && image.right <= card.right &&
-                                image.top >= card.top && image.bottom <= card.bottom;
-                        });
-                    }
-                """.trimIndent(), artwork) == true
+                trophy.boundingBox()?.let { box ->
+                    box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&
+                        box.y + box.height <= viewport.height - 110.0
+                } == true
+            }
+            // Sample the actual card and both loaded art nodes in one browser
+            // evaluation. Sequential boundingBox() calls can straddle a Compose
+            // remeasure; observe stable geometry without waiting for a passing box.
+            fun geometry(): List<List<Double>> {
+                val boxes = trophy.evaluate("""root => [
+                    root,
+                    root.querySelector('#trophy-evidence-art-fixture-eiffel-inked'),
+                    root.querySelector('#trophy-evidence-art-fixture-matterhorn-inked')
+                ].map(node => {
+                    if (!node) return [];
+                    const b = node.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                })""".trimIndent()) as List<*>
+                return boxes.map { row -> (row as List<*>).map { (it as Number).toDouble() } }
+            }
+            var boxes = geometry()
+            var stableSamples = 0
+            page.waitForCondition {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val next = geometry()
+                stableSamples = if (next == boxes && next.all { it.size == 4 }) stableSamples + 1 else 0
+                boxes = next
+                stableSamples >= 2
+            }
+            val (x, y, width, height) = boxes.first()
+            assertTrue(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= viewport.width &&
+                y + height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: ${boxes.first()}, $viewport")
+            for ((index, image) in boxes.drop(1).withIndex()) {
+                val (ix, iy, iw, ih) = image
+                assertTrue(iw > 0 && ih > 0 &&
+                    ix >= x && ix + iw <= x + width &&
+                    iy >= y && iy + ih <= y + height,
+                    "Loaded artwork #$index must fit inside the actual trophy card: art=$image card=${boxes.first()} viewport=$viewport")
             }
         }
         assertTrophyArtworkVisible()

@@ -11,27 +11,19 @@ import tools.jackson.databind.ObjectMapper
 
 class AbuseLimitFilter(
     private val properties: AbuseLimitProperties,
+    private val limiter: IpRateLimiter,
     private val problems: ApiExceptionHandler,
     private val objectMapper: ObjectMapper,
 ) : OncePerRequestFilter() {
-    private val authLimiter = TokenBucketIpLimiter(
-        properties.authSessions.capacity,
-        properties.authSessions.refillPerMinute
-    )
-    private val snapshotLimiter = TokenBucketIpLimiter(
-        properties.publicSnapshots.capacity,
-        properties.publicSnapshots.refillPerMinute
-    )
-    private val connectLimiter = TokenBucketIpLimiter(
-        properties.connectEndpoints.capacity,
-        properties.connectEndpoints.refillPerMinute
-    )
+    private val trustedProxies: Set<String> = properties.trustedProxies
+        .mapNotNull { it.trim().takeIf(String::isNotEmpty)?.let(ClientAddressNormalizer::normalize) }
+        .toSet()
 
     override fun shouldNotFilter(request: HttpServletRequest): Boolean {
         val path = request.servletPath
         val method = request.method
         return when {
-            path.startsWith("/api/v1/public/snapshots/") && method == "GET" -> false
+            path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
             path == "/api/v1/auth/sessions/logout" && method == "POST" -> false
@@ -45,19 +37,20 @@ class AbuseLimitFilter(
     override fun doFilterInternal(
         request: HttpServletRequest,
         response: HttpServletResponse,
-        filterChain: FilterChain
+        filterChain: FilterChain,
     ) {
-        val identity = clientIdentity(request) ?: run {
-            filterChain.doFilter(request, response)
-            return
-        }
-        val path = request.servletPath
-        val limiter = when {
-            path.startsWith("/api/v1/public/snapshots/") -> snapshotLimiter
-            path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" -> connectLimiter
-            else -> authLimiter
-        }
-        val retryAfter = limiter.tryConsume(TokenBucketIpLimiter.hashClientAddress(identity))
+        val identity = ClientAddressNormalizer.resolveClientIdentity(
+            remoteAddr = request.remoteAddr,
+            forwardedHeaders = request.getHeaders("X-Forwarded-For"),
+            normalizedTrustedProxies = trustedProxies,
+        )
+        val (scope, limits) = resolveScopeAndLimits(request.servletPath)
+        val identityHash = TokenBucketIpLimiter.hashClientIdentity(
+            scope = scope.storageKey,
+            normalizedAddress = identity,
+            hashKey = properties.hashKey,
+        )
+        val retryAfter = limiter.tryConsume(scope, identityHash, limits)
         if (retryAfter != null) {
             writeTooManyRequests(response, request, retryAfter)
             return
@@ -65,19 +58,27 @@ class AbuseLimitFilter(
         filterChain.doFilter(request, response)
     }
 
-    private fun clientIdentity(request: HttpServletRequest): String? {
-        val remote = request.remoteAddr?.trim().orEmpty()
-        if (remote.isEmpty()) return null
-        val forwarded = request.getHeader("X-Forwarded-For")?.substringBefore(',')?.trim().orEmpty()
-        return if (properties.trustedProxies.contains(remote) && forwarded.isNotEmpty()) forwarded else remote
-    }
+    private fun resolveScopeAndLimits(path: String): Pair<AbuseLimitScope, AbuseLimitProperties.IpBucketLimits> =
+        when {
+            path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
+            path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" ->
+                AbuseLimitScope.CONNECT_ENDPOINTS to properties.connectEndpoints
+            else -> AbuseLimitScope.AUTH_SESSIONS to properties.authSessions
+        }
 
     private fun writeTooManyRequests(response: HttpServletResponse, request: HttpServletRequest, retryAfter: Long) {
         val entity = problems.tooManyRequests(retryAfter, request, reason = null)
         response.status = entity.statusCode.value()
-        response.setHeader(HttpHeaders.RETRY_AFTER, retryAfter.toString())
-        entity.headers.forEach { name, values -> values.forEach { response.addHeader(name, it) } }
+        entity.headers.forEach { name, values ->
+            values.forEachIndexed { index, value ->
+                if (index == 0) response.setHeader(name, value) else response.addHeader(name, value)
+            }
+        }
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store")
+        response.characterEncoding = Charsets.UTF_8.name()
         response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
-        objectMapper.writeValue(response.writer, entity.body)
+        if (request.method != "HEAD") {
+            objectMapper.writeValue(response.writer, entity.body)
+        }
     }
 }

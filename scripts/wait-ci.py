@@ -703,10 +703,10 @@ def main():
         parser.error("provide a PR number or --evaluate-json")
     if opts.wait_screenshots and (not opts.expect_head or not opts.pr or opts.once):
         parser.error("--wait-screenshots requires a live PR, --expect-head and a bounded wait (no --once)")
-    if opts.require_view and (not opts.wait_screenshots or len(opts.require_view) > 12
+    if opts.require_view and (not opts.wait_screenshots
                               or len(set(opts.require_view)) != len(opts.require_view)
                               or any(not re.fullmatch(r"[a-z0-9][a-z0-9-]*", v) for v in opts.require_view)):
-        parser.error("--require-view requires --wait-screenshots and up to 12 distinct checkpoint IDs")
+        parser.error("--require-view requires --wait-screenshots and distinct checkpoint IDs")
     if opts.recover_screenshots and not opts.require_view:
         parser.error("--recover-screenshots requires explicit --require-view checkpoints")
     if opts.retry_query_budget and (opts.once or not opts.pr or not opts.expect_head):
