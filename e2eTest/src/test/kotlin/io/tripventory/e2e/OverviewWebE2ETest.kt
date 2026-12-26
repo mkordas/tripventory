@@ -126,7 +126,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         installRankingFixture()
         val historicalRoute = "**/api/v1/flights/date-only"
-        page.route(historicalRoute) { it.abort() }
+        val abortMessage = "Failed to load resource: net::ERR_FAILED"
+        var abortedUrl: String? = null
+        var expectedConsoleErrors = 0
+        page.onConsoleMessage { message ->
+            val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
+            if (message.type() == "error" && message.text() == abortMessage && source == abortedUrl) {
+                expectedConsoleErrors++
+            }
+        }
+        page.route(historicalRoute) { route ->
+            if (route.request().method() == "GET" && abortedUrl == null) {
+                abortedUrl = route.request().url()
+                route.abort()
+            } else {
+                route.resume()
+            }
+        }
         page.navigate("$webBaseUrl/#/overview")
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
@@ -142,12 +158,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         captureEvidence("overview-unvisited-history-incomplete-wide")
+        val rejectedUrl = checkNotNull(abortedUrl)
+        val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
+        page.waitForCondition { expectedFailure in failedApiRequests }
         page.unroute(historicalRoute)
-        retry.clickComposeInMainList()
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "The real historical flight retry must succeed")
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
         assertThat(panel).not().containsText("KRK")
         assertThat(panel).not().containsText("FRA")
+        // Consume only the single intentionally aborted GET and console message
+        // attributed to that exact observed URL; all other errors stay fatal.
+        assertEquals(1, failedApiRequests.count { it == expectedFailure })
+        assertTrue(failedApiRequests.remove(expectedFailure))
+        assertTrue(expectedConsoleErrors in 0..1, "Unexpected repeated console failure for $rejectedUrl")
+        repeat(expectedConsoleErrors) { assertTrue(consoleErrors.remove(abortMessage)) }
     }
 
     @Test
