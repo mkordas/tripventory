@@ -26,7 +26,6 @@ data class NonFlightFootprintFacts(
     val stops: List<TripStopFact>,
     val visits: List<DirectVisitFact>,
     val touchedAirportIds: Set<String>,
-    val episodesById: Map<String, MappaEpisode> = emptyMap(),
 )
 
 data class OverviewPresence(
@@ -154,15 +153,21 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     /** Resolve each distinct place and explicit side once, then expand its original source ids (TV-390). */
     fun overviewPresence(userId: UUID, airportIds: Set<String>, lifetime: Boolean): OverviewPresence {
         val facts = repository.loadNonFlightFacts(userId, airportIds)
-        val datesBySource = mutableMapOf<String, List<Pair<String, LocalDate?>>>()
+        data class Occurrence(val id: String, val date: LocalDate?, val episode: MappaEpisode?)
+        val datesBySource = mutableMapOf<String, List<Occurrence>>()
         val stops = facts.stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "stop:$index")
-            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
+            datesBySource[representative.id] = group.map {
+                val year = (it.arrivalOn ?: it.departureOn)?.year
+                Occurrence(it.id, it.occurredOn, if (lifetime) MappaEpisode(year, it.arrivalOn, it.departureOn) else null)
+            }
             representative
         }
         val visits = facts.visits.groupBy { it.entityId to it.allSelectedTerritorialUnitIds }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "visit:$index")
-            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
+            datesBySource[representative.id] = group.map {
+                Occurrence(it.id, it.occurredOn, if (lifetime) MappaEpisode(it.occurredOn?.year, it.occurredOn, it.knownThrough) else null)
+            }
             representative
         }
         val nodes = nodes(userId, stops, visits, airportIds)
@@ -189,13 +194,10 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
                         if (entity in result.cities || entity in result.places) found.add(entity)
                         nodes[entity]?.withinCityId?.takeIf { it in result.cities }?.let(found::add)
                     }
-                    datesBySource.getValue(because.sourceId).forEach { (factId, date) ->
+                    datesBySource.getValue(because.sourceId).forEach { (factId, date, episode) ->
                         if (seen.add(factId)) {
                             add(date)
-                            if (lifetime) {
-                                val episode = facts.episodesById[factId] ?: MappaEpisode(date?.year, date, null)
-                                episodes.getOrPut(country) { mutableListOf() }.add(episode)
-                            }
+                            if (episode != null) episodes.getOrPut(country) { mutableListOf() }.add(episode)
                         }
                     }
                 }

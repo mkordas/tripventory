@@ -53,6 +53,9 @@ data class TripStopFact(
     val previousStopId: String? = null,
     /** Explicitly reviewed attraction credited by this stop; route and arrival identity remain [entityId]. */
     val visitEntityId: String? = null,
+    /** Explicit local endpoints only. The trip fallback in occurredOn cannot establish a stay. */
+    val arrivalOn: LocalDate? = null,
+    val departureOn: LocalDate? = null,
 )
 
 /** Directed recorded travel between two consecutive non-transit city stops. No claims about intermediate stops. */
@@ -73,6 +76,8 @@ data class DirectVisitFact(
     val additionalTerritorialUnitIds: List<String> = emptyList(),
     /** A normalized year-only date or a range crossing quarters cannot prove a calendar quarter. */
     val quarterKnown: Boolean = occurredOn != null,
+    /** Inclusive end for an exact day or recorded duration. Uncertainty windows leave this absent. */
+    val knownThrough: LocalDate? = null,
 ) {
     val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
 }
