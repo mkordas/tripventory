@@ -114,13 +114,13 @@ internal fun StampAlbumScreen(
         }
     }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
     }
 
-    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version

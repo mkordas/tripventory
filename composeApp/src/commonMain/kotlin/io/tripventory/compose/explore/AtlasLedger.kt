@@ -124,13 +124,13 @@ internal fun AtlasLedger(
         }
     }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
     }
 
-    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
@@ -216,7 +216,7 @@ internal fun AtlasLedger(
 
         when {
             uiState.catalogue == null && uiState.catalogueLoading -> LoadingState(tag = "explore-ledger-loading")
-            uiState.catalogue == null && uiState.catalogueError != null -> RetryState(
+            uiState.catalogue == null && (uiState.catalogueError != null || uiState.catalogueOffline) -> RetryState(
                 error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = retryCatalogue,
             )

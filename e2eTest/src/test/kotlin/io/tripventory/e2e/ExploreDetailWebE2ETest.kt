@@ -37,6 +37,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/$placeId")
         val edit = page.locator("[id^='entity-visit-edit-']")
         assertThat(edit).hasCount(1)
+        // Finish the ordinary online checklist asset load before deliberately cutting
+        // connectivity; this scenario tests private-history revocation, not font/art download.
+        val artwork = page.locator("#sightach-art-five-lakes-walk")
+        artwork.waitFor()
+        artwork.scrollComposeInMainList()
+        edit.scrollComposeInMainList()
+        var offlineSnapshotRequests = 0
+        var auditingOffline = true
+        page.onRequest { request ->
+            if (auditingOffline && request.method() == "GET" &&
+                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+        }
         context.setOffline(true)
         try {
             assertThat(page.locator("#offline-mode")).isVisible()
@@ -50,12 +62,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
             val response = page.waitForResponse(
                 { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },
-                { context.setOffline(false) },
+                { auditingOffline = false; context.setOffline(false) },
             )
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            auditingOffline = true
             context.setOffline(true)
+            assertThat(page.locator("#offline-mode")).isVisible()
             page.evaluate("location.hash='#/explore'")
             assertThat(page.locator("#entity-page")).hasCount(0)
             assertThat(page.locator("#explore-sight-map")).isVisible()
@@ -63,6 +77,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#entity-page")).isVisible()
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            auditingOffline = false
             page.unroute("**/api/v1/entities/$placeId")
             val restored = page.waitForResponse(
                 { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 200 },

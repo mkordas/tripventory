@@ -176,13 +176,42 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
             deny = true
+            var recordsReconnect = false
+            var roadTripsSettled = false
+            val reconnectReads = mutableSetOf<Request>()
+            page.onRequest { request ->
+                if (recordsReconnect && request.method() == "GET" &&
+                    request.url().substringBefore('?').endsWith("/api/v1/road-trips")) reconnectReads += request
+            }
+            page.onRequestFinished { request ->
+                if (reconnectReads.remove(request)) roadTripsSettled = true
+            }
+            page.onRequestFailed { request -> reconnectReads.remove(request) }
             val rejected = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith(path) && it.status() == 403 }) {
+                recordsReconnect = true
                 page.context().setOffline(false)
             }
             assertFalse(rejected.ok())
             // The tools route remains mounted; private projections, not the public airport search, disappear.
             assertThat(page.locator("#personal-fleet,#airport-world-sets,#fleet-tails-B738")).hasCount(0)
             assertTrue(page.url().endsWith("#/flights"), "Denial must not leave the open Flight tools route")
+            // The first reconnect also starts the already-mounted records shelf's
+            // independent reads. Finish those online before the next controlled disconnect.
+            assertThat(page.locator("#offline-mode")).hasCount(0)
+            val records = page.locator("#personal-records")
+            val main = page.locator("#main-scroll-list")
+            for (step in 1..30) {
+                if (records.count() == 1) break
+                val bounds = checkNotNull(main.boundingBox())
+                page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+                page.mouse().wheel(0.0, -bounds.height * 0.65)
+                runCatching { page.waitForCondition({ records.count() == 1 },
+                    com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(500.0)) }
+            }
+            records.waitFor()
+            page.waitForCondition { roadTripsSettled && reconnectReads.isEmpty() }
+            page.locator("#personal-records-data-settled").waitFor()
+            recordsReconnect = false
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
             deny = false

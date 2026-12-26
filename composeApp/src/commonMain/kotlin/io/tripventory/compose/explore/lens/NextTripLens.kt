@@ -208,14 +208,16 @@ private fun TripDialog(
     val ui by model.uiState.collectAsState()
     val snapshot by sources.store.snapshot.collectAsState()
     var retry by remember { mutableIntStateOf(0) }
-    LaunchedEffect(model, sources.places, strings.language.code, retry) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(model, sources.places, strings.language.code, retry, disconnected) {
         model.loadCatalogue(sources.places, strings.language.code, forceRefresh = retry > 0)
     }
     val catalogue = ui.catalogue
-    LaunchedEffect(sources.store, catalogue?.version, retry) {
+    LaunchedEffect(sources.store, catalogue?.version, retry, disconnected) {
         val edition = catalogue?.version ?: return@LaunchedEffect
         if (snapshot.serverRevision == null) sources.store.loadCached(edition)
-        if (sources.store.snapshot.value.isStale || snapshot.catalogueEdition != edition || retry > 0) sources.store.refresh(edition)
+        if (!disconnected && !OfflineMode.disconnected.value &&
+            (sources.store.snapshot.value.isStale || snapshot.catalogueEdition != edition || retry > 0)) sources.store.refresh(edition)
     }
     TripWindow(close) {
         val focus = LocalFocusManager.current

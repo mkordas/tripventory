@@ -147,7 +147,8 @@ internal fun PersonalRecordsCard(
             return@LaunchedEffect
         }
 
-        val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        val types = if (OfflineMode.disconnected.value) emptyList() else
+            cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
             countries = refresh(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), countries,
                 grantFresh = readCache::grantCountryProgress) {
@@ -255,6 +256,7 @@ internal suspend fun <T : Any> readRecordPrivateSource(
 ): RecordSourceRead<T> {
     currentCoroutineContext().ensureActive()
     if (cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
+    if (OfflineMode.disconnected.value) return RecordSourceRead(fallback.takeUnless { cache.privateReadDenied(key) })
     val attempt = cache.beginPrivateRead(key)
     val result = cancellableRunCatching { fetch() }
     currentCoroutineContext().ensureActive()

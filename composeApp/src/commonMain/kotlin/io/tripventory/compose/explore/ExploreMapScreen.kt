@@ -146,7 +146,7 @@ internal fun ExploreMapScreen(
     var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
     val filterToggleFocus = remember { FocusRequester() }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
