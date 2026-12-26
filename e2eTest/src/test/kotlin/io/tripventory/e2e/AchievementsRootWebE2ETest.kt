@@ -4,7 +4,9 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
+import java.util.regex.Pattern
 import org.junit.jupiter.api.Test
 
 /** The Achievements root, captured at phone and wide sizes for the screenshot registry. */
@@ -14,6 +16,7 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     @Tag("touch")
     fun `achievements root shows its page on a phone`() = withFailureArtifact {
+        val blockedTrophies = blockStandaloneTrophyArtwork()
         openLoadedAchievements()
         captureEvidence("achievements-phone")
         verifyAirlineCabinet(touch = true)
@@ -21,11 +24,13 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         verifyTravelPatternCabinet(touch = true)
         captureEvidence("achievements-patterns-phone", stable = true)
         verifyAircraftCabinet(touch = true, capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-phone", stable = true) })
+        assertTrue(blockedTrophies.isEmpty(), "Trophy artwork must never require network: ${blockedTrophies.size} requests")
     }
 
     @Test
     @Tag("smoke")
     fun `achievements root shows its page on a wide screen`() = withFailureArtifact {
+        val blockedTrophies = blockStandaloneTrophyArtwork()
         openLoadedAchievements()
         captureEvidence("achievements-wide")
         verifyAirlineCabinet(touch = false)
@@ -33,6 +38,19 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         verifyTravelPatternCabinet(touch = false)
         captureEvidence("achievements-patterns-wide", stable = true)
         verifyAircraftCabinet(touch = false, capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-wide", stable = true) })
+        assertTrue(blockedTrophies.isEmpty(), "Trophy artwork must never require network: ${blockedTrophies.size} requests")
+    }
+
+    /** Deny the standalone artwork resource before entering the real cabinet.
+     * API data remains real; only per-trophy resource fetches are unavailable.
+     */
+    private fun blockStandaloneTrophyArtwork(): List<String> {
+        val blocked = mutableListOf<String>()
+        context.route(Pattern.compile(".*/trophy_[^/?]+(?:[?].*)?$")) { route ->
+            blocked += route.request().url()
+            route.abort("internetdisconnected")
+        }
+        return blocked
     }
 
     private fun verifyTravelPatternCabinet(touch: Boolean) {
