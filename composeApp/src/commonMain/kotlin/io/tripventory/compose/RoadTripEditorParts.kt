@@ -5,8 +5,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,7 +67,7 @@ internal fun formatClock(hour: Int, minute: Int): String = "${hour.toString().pa
 /** A small optional time pill ("--:--" until chosen) that opens the Material time picker; the stored value stays "HH:MM". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CompactTimeField(value: String, description: String, tag: String, isError: Boolean, onChange: (String) -> Unit) {
+internal fun CompactTimeField(value: String, description: String, tag: String, isError: Boolean, emptyLabel: String = "--:--", onChange: (String) -> Unit) {
     val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
     val chosen = clockParts(value) != null
@@ -71,11 +76,11 @@ internal fun CompactTimeField(value: String, description: String, tag: String, i
         shape = RoundedCornerShape(50),
         color = if (chosen) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
         border = if (isError) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error) else null,
-        modifier = Modifier.height(32.dp).semantics { contentDescription = description }.testTag(tag)
+        modifier = Modifier.heightIn(min = 40.dp).semantics { contentDescription = description }.testTag(tag)
     ) {
         Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(
-                if (chosen) formatClock(clockParts(value)!!.first, clockParts(value)!!.second) else "--:--",
+                if (chosen) formatClock(clockParts(value)!!.first, clockParts(value)!!.second) else emptyLabel,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (chosen) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1
@@ -106,10 +111,63 @@ internal fun CompactTimeField(value: String, description: String, tag: String, i
 @Composable
 internal fun LiveDistanceBadge(distance: RouteDistance, strings: UiStrings, hint: String) {
     val shown by animateFloatAsState(distance.totalKm.toFloat(), tween(500), label = "route-km")
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.fillMaxWidth().testTag("road-trip-live-distance")) {
+    Surface(shape = RoundedCornerShape(14.dp), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("road-trip-live-distance")) {
         Row(Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("≈ ${strings.decimal(shown.roundToInt().toDouble(), 0)} km", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("≈ ${strings.decimal(shown.roundToInt().toDouble(), 0)} km", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             InfoHint(hint, tag = "road-trip-live-distance-hint")
+        }
+    }
+}
+
+@Composable
+internal fun TripPlaceOption(
+    place: PlaceDto, strings: UiStrings, previewKm: Double?, keyboardHint: Boolean, enabled: Boolean, onClick: () -> Unit,
+) {
+    val details = listOfNotNull(
+        localizedEntityType(strings, place.entityType),
+        previewKm?.let { "+${strings.decimal(it, 0)} km" },
+    ).joinToString(" · ")
+    Surface(
+        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(12.dp),
+        color = if (keyboardHint) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
+        modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }.testTag("road-trip-city-option-${place.geoEntityId}")
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = if (compactTripLayout()) 5.dp else 8.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TripPlaceBadge(place.entityType)
+            Column(Modifier.weight(1f)) {
+                Text("+ " + listOfNotNull(place.name, place.countryName?.takeUnless { it.equals(place.name, true) }).joinToString(" · "),
+                    style = MaterialTheme.typography.titleSmall)
+                Text(details, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (keyboardHint) Text("Tab", style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+internal fun TripRouteHeading(route: RouteDistance, strings: UiStrings) {
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(strings.text(UiTextWorld.STOP_ORDER), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiTextWorld.DISTANCE_STRAIGHT))
+    }
+}
+
+@Composable
+internal fun TripStopLabel(place: PlaceDto, index: Int, leg: Double?, strings: UiStrings, modifier: Modifier, transit: Boolean) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        TripPlaceBadge(place.entityType)
+        Column(Modifier.weight(1f)) {
+            Text("${index + 1}. ${place.name}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            val detail = listOfNotNull(
+                if (transit) strings.text(UiTextWorld.STOP_TRANSIT) else null,
+                place.countryName?.takeUnless { it.equals(place.name, true) },
+                leg?.let { "+${strings.decimal(it, 0)} km" }
+            ).joinToString(" · ")
+            if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

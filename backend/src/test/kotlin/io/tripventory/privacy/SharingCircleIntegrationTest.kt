@@ -47,12 +47,25 @@ class SharingCircleIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var links: io.tripventory.privacy.application.LiveLinkService
     @Autowired private lateinit var service: SharingCircleService
     @Autowired private lateinit var mapper: ObjectMapper
     @Autowired private lateinit var transactions: TransactionTemplate
     @Autowired private lateinit var lock: UserTimelineLock
     private val http: HttpClient = HttpClient.newHttpClient()
     private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
+
+    @Test
+    fun localLiveLinkPreflight() {
+        val request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/public/live"))
+            .header("Origin", "http://localhost:8080")
+            .header("Access-Control-Request-Method", "GET")
+            .header("Access-Control-Request-Headers", "Tripventory-Live-Link")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build()
+        val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        assertTrue(response.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("Tripventory-Live-Link", true))
+    }
 
     @BeforeEach
     fun reset() {
@@ -226,7 +239,9 @@ class SharingCircleIntegrationTest {
         assertEquals(setOf(LiveConsentKind.PLACES), service.consentedKinds(other), "still theirs")
         assertFalse(circles().circles.any { it.id == foreign.toString() })
 
+        val link = links.issue(other, foreign, java.time.Instant.now().plusSeconds(600).toString())
         val counts = archive.eraseAccount(other).deletedCounts
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_link WHERE id=?", Int::class.java, UUID.fromString(link.id)))
         assertEquals(2, counts["sharing_circle"])
         assertEquals(2, counts["circle_consent"])
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM sharing_circle WHERE user_id = ?", Int::class.java, other))

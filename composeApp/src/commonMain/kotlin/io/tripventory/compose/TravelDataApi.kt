@@ -19,6 +19,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.MarginaliaSummaryDto
+import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
@@ -67,6 +69,7 @@ import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.EditorialSightDto
 import io.tripventory.shared.api.SetMemberPageDto
+import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.api.SetProgressDto
 import io.tripventory.shared.api.SetProgressRequestDto
 import io.tripventory.shared.api.TopSightsProgressDto
@@ -104,6 +107,8 @@ interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null
+    /** Private only. Null means this client has no projection reader. */
+    suspend fun marginalia(range: WrappedRange? = null): MarginaliaSummaryDto? = null
     /** Read-only what this selected place would unlock; null when the API is not configured. */
     suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
@@ -167,6 +172,8 @@ interface TravelDataApi {
     /** Sourced Place Experience Intelligence guide for one canonical attraction; null on 204/404. */
     suspend fun experienceGuide(entityId: String, languageTag: String? = null): ExperienceGuideDto? = null
     suspend fun experienceCalendar(): List<ExperienceCalendarEntryDto> = emptyList()
+    /** Editions remain unavailable until reviewed publication. */
+    suspend fun regionalPresence(code: String): RegionalCollectionDto = RegionalCollectionDto(code)
     /** Progress of the given system sets in one call (TV-327). */
     suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = emptyList()
     /** Entities that would finish started, almost-complete sets (TV-335). */
@@ -297,6 +304,16 @@ class KtorTravelDataApi(
 
     override suspend fun achievements(): AchievementsDto? = call { token ->
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
+    }
+
+    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = call { token ->
+        http.get("$baseUrl/api/v1/achievements/marginalia") {
+            auth(token)
+            if (range != null) {
+                parameter("from", range.start.toString())
+                parameter("to", range.end.toString())
+            }
+        }.body<MarginaliaSummaryDto>()
     }
 
     override suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String>): PlaceImpactDto? = call { token ->
@@ -470,6 +487,11 @@ class KtorTravelDataApi(
 
     override suspend fun listTopSights(): List<SightCatalogItemDto> = call { token ->
         http.get("$baseUrl/api/v1/sights/top-1000") { auth(token) }.body()
+    }
+
+    override suspend fun regionalPresence(code: String): RegionalCollectionDto = call { token ->
+        require(code.matches(Regex("[a-zA-Z0-9_-]{1,64}")))
+        http.get("$baseUrl/api/v1/collections/regional/$code") { auth(token) }.body()
     }
 
     override suspend fun setProgress(collectionIds: List<String>): List<SetProgressDto> = call { token ->

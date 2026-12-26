@@ -35,6 +35,10 @@ object AtlasRings {
     /** Ring radii as fractions of the emblem radius, outermost first, so the geometry is shared by the preview and the export. */
     fun radiusFraction(index: Int, count: Int = AtlasRingDomain.entries.size): Float = 1f - index * (0.62f / count.coerceAtLeast(1))
 
+    fun recordedTypes(input: WrappedInput): Set<String> = input.flights.mapNotNullTo(linkedSetOf()) {
+        it.aircraftType?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+    }
+
     fun of(input: WrappedInput): List<AtlasRing> {
         val countryCount = if (input.motionCoverage.countries != WrappedReadCoverage.UNAVAILABLE || input.countries.isNotEmpty()) {
             input.countries.size
@@ -54,13 +58,23 @@ object AtlasRings {
         val sets = input.setProgress
         val completed = sets.filter { it.collectedKnown && it.total > 0 && it.collected >= it.total }
         val setsKnown = input.worldmarkSetsComplete != false && sets.isNotEmpty() && sets.all { it.collectedKnown && it.total > 0 }
-        val types = input.flights.mapNotNull { it.aircraftType }.toSet().size
+        val catalogue = input.aircraftCatalogue
+        val recorded = recordedTypes(input)
+        val types = when {
+            catalogue == null -> recorded.size
+            catalogue.isEmpty() -> null
+            else -> recorded.count { it in catalogue }
+        }
+        // Count documented types only. An available history with no codes has zero documented types.
+        val hasFlightData = input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE || recorded.isNotEmpty()
         return listOf(
             AtlasRing(AtlasRingDomain.COUNTRIES, countryCount, input.countriesTotal?.takeIf { it > 0 }, countryTier),
             input.worldmarkAirportRing ?: AtlasRing(AtlasRingDomain.AIRPORTS, airports, null, airportTier),
             AtlasRing(AtlasRingDomain.PLACES, places, sights.size.takeIf { it > 0 }, sights.filter { it.visited }.mapNotNull { it.tier }.maxOrNull()),
             AtlasRing(AtlasRingDomain.SETS, completed.size.takeIf { setsKnown }, sets.size.takeIf { setsKnown }, completed.mapNotNull { it.tier }.maxOrNull(), observed = completed.isNotEmpty()),
-            AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { it > 0 || (input.flights.isEmpty() && input.motionCoverage.timedFlights != WrappedReadCoverage.UNAVAILABLE) }, null, input.flights.mapNotNull { it.aircraftTier }.maxOrNull())
+            AtlasRing(AtlasRingDomain.AIRCRAFT, types.takeIf { hasFlightData }, catalogue?.size?.takeIf { it > 0 },
+                input.flights.filter { catalogue == null || it.aircraftType?.trim()?.uppercase() in catalogue }
+                    .mapNotNull { it.aircraftTier }.maxOrNull(), observed = recorded.isNotEmpty())
         )
     }
 

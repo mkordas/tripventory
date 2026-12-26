@@ -70,11 +70,47 @@ def touch_hints(ticket, tracked):
                 yield "SEARCH_SYMBOL " + hint
 
 
+def owned_attraction_batch(ticket):
+    """Only the frozen, uniquely declared TV-1101–1134 batch can expand inherited work."""
+    heading = re.match(r"^### TV-([0-9]+) - ", ticket)
+    if not heading or not 1101 <= int(heading[1]) <= 1134:
+        return None
+    number = int(heading[1])
+    if heading[1] != str(number):
+        raise ValueError("Noncanonical attraction ticket ID")
+    batch = f"attractions-{number - 1100:02d}"
+    lines = ticket.splitlines()
+    fields = [field.strip() for field in lines[1].split("·")[1:]] if len(lines) > 1 and re.match(r"^\*\*[A-Z_]+\*\* · ", lines[1]) else []
+    declared = [field for field in fields if field.lower().startswith("lanes:")]
+    expected = f"Lanes: data/ratings/{batch}"
+    if declared != [expected]:
+        raise ValueError(f"TV-{heading[1]} requires exactly one owned batch lane: {expected}")
+    return batch
+
+
 def packet(ticket, root=ROOT, tracked=()):
+    batch = owned_attraction_batch(ticket)
     print(ticket.rstrip())
     blocks = 0
     used = 0
     next_id = re.match(r"^### (TV-[0-9]+) - ", ticket)
+    if batch:
+        print("ATTRACTIONS Apply TV-1101 to this batch. Read docs/research/top-1000/RATING_GUIDE.md "
+              "#research-rules-for-batches. Work in small groups and save reviewed rows as you go. "
+              "Follow broad searches with targeted checks for each gap. Continue past individual gaps. "
+              "Use RATED for supported scores, SEEDED for verified aliases and UNKNOWN with a specific "
+              "reason and blank scores only after row-level research. Never mark unattempted rows UNKNOWN. "
+              "After each group compare saved keys with the manifest and start the next unresolved group immediately. "
+              "Revisit deferred gaps before validation. Preserve unfinished work on quota exhaustion. "
+              "For each RATED note identify the ordinary route and decisive encounter. Compare a close peer "
+              "on a named dimension. Exclude unverified extras and count each restriction once. "
+              "Apply the guide’s Evidence and scoring checks for each group. Cross-check decisive facts "
+              "independently where available. Exclude remoteness and fitness. Check natural and scientific "
+              "Story. Name both visits and verify that the score order matches the comparison. "
+              "Recheck ties, outliers and repeated notes with place names hidden. "
+              f"Reconcile every key in ratings/{batch}.tsv and run "
+              f"python3 docs/research/top-1000/validate_ratings.py --batch {batch} "
+              "plus ticket tests. Require independent review of five random rows.")
     architecture = root / WIRE_CONTRACT
     if next_id and architecture.is_file() and architecture.resolve().is_relative_to(root.resolve()):
         matches = [(index, row) for index, row in enumerate(architecture.read_text(encoding="utf-8").splitlines(), 1)
@@ -211,7 +247,11 @@ def main():
               "the recommendation is not proof of actual effort.", file=sys.stderr)
     tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, text=True,
                              stdout=subprocess.PIPE, check=False)
-    packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())
+    try:
+        packet(result.stdout, tracked=tracked.stdout.split("\0") if tracked.returncode == 0 else ())
+    except ValueError as exc:
+        print(f"Invalid ticket scope: {exc}; no claim was attempted.", file=sys.stderr)
+        return 2
     return 0
 
 

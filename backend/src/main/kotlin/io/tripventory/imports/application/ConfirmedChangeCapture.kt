@@ -183,7 +183,7 @@ class ConfirmedChangeCapture(
         )
     }
 
-    private fun diffCompletedSets(
+    internal fun diffCompletedSets(
         beforeFootprint: FootprintResult,
         afterFootprint: FootprintResult,
     ): Pair<Set<String>, Set<String>> {

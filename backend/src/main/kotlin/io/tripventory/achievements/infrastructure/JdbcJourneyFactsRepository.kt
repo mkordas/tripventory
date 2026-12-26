@@ -10,6 +10,7 @@ import io.tripventory.shared.domain.journey.JourneyPlace
 import io.tripventory.shared.domain.journey.JourneyTripRow
 import io.tripventory.shared.offline.airports.AirportRarityInputs
 import io.tripventory.shared.offline.airports.AirportRarityV2
+import io.tripventory.visits.domain.recordedSpan
 import kotlinx.datetime.LocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowCallbackHandler
@@ -138,7 +139,8 @@ class JdbcJourneyFactsRepository(private val jdbc: JdbcTemplate) : JourneyFactsR
 
     // Same date fallback as the footprint's stops, so a trip's days and its presence rows agree.
     override fun completedTrips(userId: UUID): List<JourneyTripRow> = jdbc.query(
-        """SELECT t.id AS trip_id, COALESCE(t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS starts_on,
+        """SELECT t.id AS trip_id, t.date_precision, t.starts_on AS local_start, t.ends_on AS local_end,
+                  COALESCE(t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS starts_on,
                   COALESCE(t.ends_on, (t.ended_at AT TIME ZONE 'UTC')::date) AS ends_on, s.id AS stop_id
              FROM road_trip_entry t
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
@@ -148,7 +150,8 @@ class JdbcJourneyFactsRepository(private val jdbc: JdbcTemplate) : JourneyFactsR
     )
 
     private fun ResultSet.toRow() = JourneyTripRow(
-        getString("trip_id"), getDate("starts_on")?.toLocalDate()?.toKx(), getDate("ends_on")?.toLocalDate()?.toKx(), getString("stop_id")
+        getString("trip_id"), getDate("starts_on")?.toLocalDate()?.toKx(), getDate("ends_on")?.toLocalDate()?.toKx(), getString("stop_id"),
+        recordedSpan(getString("date_precision"), getDate("local_start")?.toLocalDate(), getDate("local_end")?.toLocalDate(), trip = true),
     )
 
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)

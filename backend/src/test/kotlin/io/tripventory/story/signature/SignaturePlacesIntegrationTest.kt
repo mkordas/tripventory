@@ -181,6 +181,19 @@ class SignaturePlacesIntegrationTest {
         assertEquals(listOf(last.id, transit.id, first.id), reordered.cityStops.map { it.id })
         assertEquals(listOf(null, null, sienaUnescoId), reordered.cityStops.map { it.visitTargetId })
         assertEquals(trip.distanceKm, reordered.distanceKm)
+        val retried = roadTrips.updateHistorical(userId, trip.id, null, day, day, listOf(
+            HistoricalCityStopInput(sienaCityId, stopId = last.id, arrivalOn = day),
+            HistoricalCityStopInput(veniceCityId, stopId = transit.id, arrivalOn = day, transit = true),
+            HistoricalCityStopInput(sienaCityId, stopId = first.id, arrivalOn = day)
+        ), null, TravelMode.TRAIN, expectedRowVersion = 0L)
+        assertEquals(reordered, retried)
+        assertFailsWith<io.tripventory.common.ConflictException> {
+            roadTrips.updateHistorical(userId, trip.id, null, day, day, listOf(
+                HistoricalCityStopInput(sienaCityId, stopId = last.id, arrivalOn = day),
+                HistoricalCityStopInput(veniceCityId, stopId = transit.id, arrivalOn = day, transit = true),
+                HistoricalCityStopInput(sienaCityId, stopId = first.id, arrivalOn = day, visitTargetId = sienaCityId)
+            ), null, TravelMode.TRAIN, expectedRowVersion = 0L)
+        }
         kotlin.test.assertFailsWith<IllegalArgumentException> {
             roadTrips.updateHistorical(userId, trip.id, null, day, day, listOf(
                 HistoricalCityStopInput(sienaCityId, stopId = first.id, visitTargetId = veniceUnescoId)

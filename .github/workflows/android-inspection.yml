@@ -1,0 +1,42 @@
+name: Android artifact inspection
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/android-inspection.yml
+      - scripts/android-inspection/**
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Test report boundaries
+        run: python3 -m unittest discover -s scripts/android-inspection
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools"
+      - name: Install pinned Android SDK platform and build tools
+        run: sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Resolve archives and merge the existing app manifest
+        run: |
+          ./gradlew --no-configuration-cache --no-build-cache -Ptripventory.androidOnly=true \
+            --init-script scripts/android-inspection/resolve.init.gradle.kts \
+            :androidApp:stageAndroidInspection :androidApp:processReleaseMainManifest
+      - name: Inspect static evidence
+        run: python3 scripts/android-inspection/report.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: android-inspection-${{ github.event_name }}-${{ github.sha }}
+          path: build/android-inspection/
+          if-no-files-found: error
+          retention-days: 14

@@ -101,6 +101,9 @@ internal fun AtlasLedger(
     accountNamespace: String,
     countryPrefsVersion: Int,
     active: Boolean,
+    flights: LedgerFlights?,
+    airports: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
+    airportCatalogueRefreshPending: Boolean,
     sharedStore: ExploreStateStore? = null,
     onOpenEntity: (String) -> Unit,
     onOpenMapAtYear: (Int?) -> Unit,
@@ -237,6 +240,12 @@ internal fun AtlasLedger(
                     )
 
                     LedgerKpiSection(ledger = ledger, wide = wide)
+
+                    if (active && flights != null) {
+                        uiState.catalogue?.let {
+                            LedgerFlyover(it.index, airports, flights, effectiveSelectedYear, airportCatalogueRefreshPending)
+                        }
+                    }
 
                     LedgerSpotlights(
                         rarestInked = ledger.rarestInked,

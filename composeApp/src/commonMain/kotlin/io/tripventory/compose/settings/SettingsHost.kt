@@ -913,6 +913,7 @@ private fun SettingsGroupDetail(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 ConnectSettingsSection(api = api)
+                io.tripventory.compose.settings.gmail.GmailSettingsSection(accountNamespace)
             }
 
             SettingsGroup.LANGUAGE -> {

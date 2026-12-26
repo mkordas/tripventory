@@ -37,7 +37,7 @@ private fun monthOf(date: String?): Int? = date?.takeIf { it.length >= 7 }?.subs
 /** The whole interval a visit occupies: a month-precision visit spans its month, a year-precision one its year; unknown dates give null. */
 internal fun visitSpan(precision: String, startsOn: String?, endsOn: String?): WrappedSpan? = when (precision) {
     "EXACT_DAY" -> WrappedSpan.of(startsOn)
-    "DATE_RANGE" -> WrappedSpan.of(startsOn, endsOn ?: startsOn)
+    "DATE_RANGE" -> WrappedSpan.of(startsOn, endsOn)
     "MONTH" -> yearOf(startsOn)?.let { y -> monthOf(startsOn)?.let { m -> WrappedSpan.month(y, m) } }
     "YEAR" -> yearOf(startsOn)?.let(WrappedSpan::year)
     else -> null
@@ -61,14 +61,14 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
     }
     val cachedVisits = if (worldmarkOnly) null else readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
     val places = cachedVisits.orEmpty()
-        .filter { it.eventType == "VISIT" && it.entityType == "ATTRACTION" && it.source != "DERIVED_PROPAGATION" }
+        .filter { it.inWrapped() }
         .map {
             val dated = it.precision != "UNKNOWN"
             val monthKnown = it.precision == "EXACT_DAY" || it.precision == "DATE_RANGE" || it.precision == "MONTH"
             WrappedPlace(
                 it.geoEntityId, it.placeName, if (dated) yearOf(it.startsOn) else null, if (monthKnown) monthOf(it.startsOn) else null,
                 it.latitude, it.longitude, it.elevationMeters, it.rarityTier?.let { t -> RarityTier.entries.firstOrNull { e -> e.name == t } },
-                span = visitSpan(it.precision, it.startsOn, it.endsOn)
+                span = it.journeySpan()
             )
         }
     val sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty().map {
@@ -78,12 +78,12 @@ internal fun loadMoreInput(dto: AchievementsDto, readCache: OfflineReadCache, wo
     }
     val cachedTrips = if (worldmarkOnly) null else readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))
     val trips = cachedTrips.orEmpty()
-        .filter { it.status == "COMPLETED" }
+        .filter { it.inWrapped() }
         .map {
             val days = runCatching { LocalDate.parse(it.endsOn!!).toEpochDays() - LocalDate.parse(it.startsOn!!).toEpochDays() + 1 }.getOrNull()?.takeIf { d -> d in 1..3650 }?.toInt()
             WrappedTrip(
                 it.title.takeIf { _ -> it.customTitle }, it.travelMode, yearOf(it.startsOn), monthOf(it.startsOn), days, it.distanceKm,
-                it.countriesVisited, it.firstTimeCountries.size, WrappedSpan.of(it.startsOn, it.endsOn ?: it.startsOn)
+                it.countriesVisited, it.firstTimeCountries.size, it.journeySpan()
             )
         }
     return WrappedInput(

@@ -19,6 +19,7 @@ import io.tripventory.compose.wrapped.renderWorldmarkBitmap
 import io.tripventory.compose.wrapped.toRenderModel
 import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
+import io.tripventory.shared.domain.wrapped.WrappedStamp
 import io.tripventory.shared.domain.wrapped.WrappedLine
 import io.tripventory.shared.domain.wrapped.WrappedLineKind
 import io.tripventory.shared.domain.wrapped.WrappedValue
@@ -153,6 +154,40 @@ class CollectorMotionDrawingTest {
                     assertNotNull(result.emblem, context)
                     assertTrue(model.tiles.all { tile -> result.texts.any { it.text == tile.label } }, context)
                     assertTrue(result.texts.all { it.y + it.layout.size.height <= format.heightPx }, context)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Wrapped atlas retains all facts and stamp captions in both formats at double text scale`() {
+        val density = Density(1f, 2f)
+        val direction = LayoutDirection.Ltr
+        val measurer = TextMeasurer(createFontFamilyResolver(), density, direction)
+        val date = WrappedLine("wrapped.line.year", WrappedValue.Year(2024), WrappedLineKind.DATE)
+        val counts = listOf("wrapped.line.places_visited", "wrapped.line.new_ink", "explore.ledger_kpi_fulfilled",
+            "wrapped.line.unplaced", "wrapped.line.unplaced_dreams").map {
+            WrappedLine(it, WrappedValue.Count(123), WrappedLineKind.FIGURE)
+        }
+        val name = WrappedLine("explore.ledger_rarest", WrappedValue.Text("Test Mountain"), WrappedLineKind.NAME)
+        val facts = WrappedSlide(WrappedSlideKind.EXPLORE, subject = date, lines = counts + name)
+        val sheet = WrappedSlide(WrappedSlideKind.STAMP_SHEET, subject = date, lines = emptyList(),
+            stamps = List(6) { WrappedStamp("Test $it", null, "LANDMARK", null, null) })
+        for (locale in UiLanguages.supported) {
+            val strings = UiStrings(locale)
+            for (format in WrappedFormat.entries) {
+                for (widthPx in listOf(264f, 320f, 1080f)) {
+                    val heightPx = widthPx * format.heightPx / format.widthPx
+                    fun layout(card: WrappedSlide) = layoutWrappedSlide(
+                        card.toRenderModel(strings), measurer, widthPx, heightPx, density, direction, null,
+                    )
+                    val summary = layout(facts)
+                    assertTrue(facts.lines.all { row -> summary.texts.any { it.text == strings.text(row.labelKey) } })
+                    val page = layout(sheet)
+                    assertEquals(6, page.stamps.size)
+                    assertTrue(page.stamps.all { it.rect.width > 0 && it.rect.bottom < heightPx })
+                    assertTrue(sheet.stamps.all { stamp -> page.texts.any { it.text == stamp.name } })
+                    assertTrue((page.texts + summary.texts).all { it.y >= 0 && it.y + it.layout.size.height <= heightPx })
                 }
             }
         }

@@ -208,11 +208,15 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-csv-loading").waitFor()
         assertTrue(preview.isDisabled, "A new upload cannot run concurrently with batch restoration")
         assertEquals(1, previews)
+        // Editing and clearing must still count as a new draft, even though its text is empty.
+        page.fillCompose("CSV content", "", inMainList = true)
         requireNotNull(restore).fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
             .setBody("""{"batchId":"review-batch-1","status":"PREVIEWED",
                 "rows":[{"rowNumber":2,"originalRow":"SYNTH","state":"READY"}]}"""))
 
         page.locator("#flight-csv-loading").waitFor(hidden())
+        assertThat(page.locator("#flight-csv-new")).hasCount(0)
+        page.fillCompose("CSV content", nextCsv, inMainList = true)
         preview.clickComposeInMainList()
         page.waitForCondition { previews == 2 }
         page.locator("#flight-csv-loading").waitFor(hidden())
@@ -408,6 +412,60 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         confirm.clickComposeInMainList()
         page.waitForCondition { commit.isEnabled }
         assertEquals(3, confirmations)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `ambiguous ICS commit requires an authoritative reload and fresh passenger approval`() = withFailureArtifact {
+        allowedConsoleErrorFragments += "408 (Request Timeout)"
+        var writes = 0
+        var confirmations = 0
+        var reads = 0
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/rows?*") { route ->
+            route.passengerPreview(true, "SKIPPED")
+        }
+        page.route("**/api/v1/imports/flights/ics/preview") { route -> route.passengerPreview(false, "SKIPPED") }
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/confirm-passenger") { route ->
+            confirmations++
+            route.passengerPreview(true, "SKIPPED")
+        }
+        page.route("**/api/v1/imports/flights/ics/passenger-batch/commit") { route ->
+            writes++
+            route.fulfill(Route.FulfillOptions().setStatus(408).setContentType("application/json")
+                .setBody("""{"status":408,"title":"Request Timeout"}"""))
+        }
+        page.route("**/api/v1/imports/flights/ics/passenger-batch") { route ->
+            reads++
+            // The server still reports the previously acknowledged passenger, not fresh local consent.
+            route.passengerPreview(true, "SKIPPED")
+        }
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.openFlightImport()
+        page.locator("#flight-import-tab-ics").clickComposeInMainList()
+        page.fillCompose("Flight import", "BEGIN:VCALENDAR", testTagOverride = "flight-ics-input")
+        page.locator("#flight-ics-preview").clickComposeInMainList()
+        val confirm = page.locator("#flight-ics-passenger-confirm")
+        val commit = page.locator("#flight-ics-commit")
+        confirm.clickComposeInMainList()
+        page.waitForCondition { commit.isEnabled }
+        assertEquals(1, confirmations)
+        commit.clickComposeInMainList()
+        page.locator("#flight-ics-retry").waitFor()
+        assertEquals(1, writes)
+        assertThat(confirm).isDisabled()
+        assertThat(confirm).not().isChecked()
+        assertThat(commit).isDisabled()
+        assertThat(page.locator("#flight-ics-passenger-name")).isDisabled()
+        page.locator("#flight-ics-reload").clickComposeInMainList()
+        page.waitForCondition { reads == 1 && confirm.isEnabled }
+        assertThat(confirm).not().isChecked()
+        assertThat(commit).isDisabled()
+        assertEquals(1, writes)
+        confirm.clickComposeInMainList()
+        page.waitForCondition { commit.isEnabled }
+        assertEquals(2, confirmations)
+        assertEquals(1, writes)
     }
 
     @Test

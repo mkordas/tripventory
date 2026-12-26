@@ -363,7 +363,9 @@ data class HistoricalRoadTripRequestDto(
     /** Optional local clock times (HH:mm) with an IANA zone; with them the trip occupies the timeline and may not overlap other activities. */
     val startTime: String? = null,
     val endTime: String? = null,
-    val timeZoneId: String? = null
+    val timeZoneId: String? = null,
+    val expectedRowVersion: Long? = null,
+    val creationId: String? = null
 )
 
 @Serializable
@@ -403,7 +405,8 @@ data class RoadTripCityStopDto(
     val transit: Boolean = false,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val visitTargetId: String? = null
+    val visitTargetId: String? = null,
+    val entityType: String = "CITY"
 )
 
 @Serializable

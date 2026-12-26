@@ -38,19 +38,14 @@ class CopyZeroStateUiFormattingTest {
         assertEquals("Most used", english.text(UiTextWorld.ROAD_HL_MODE))
         assertEquals("Countries: 3 · 12 km", roadTripTravelStatsSummary(3, 12.0, english))
         assertEquals("Countries: 3 · 0 km", roadTripTravelStatsSummary(3, 0.0, english))
-        assertEquals("Countries: 3 · 12 km (measured portion)", roadTripTravelStatsSummary(3, 12.0, english, partial = true))
+        assertEquals("Countries: 3 · 12 km (part of the route)", roadTripTravelStatsSummary(3, 12.0, english, partial = true))
     }
 
     @Test
-    fun `web recording is a notice and makes import primary`() {
-        assertEquals(
-            RoadTripWebRecordingUiState(showMobileOnlyNotice = true, importActionPrimary = true),
-            roadTripWebRecordingUiState(gpsAvailable = false)
-        )
-        assertEquals(
-            RoadTripWebRecordingUiState(showMobileOnlyNotice = false, importActionPrimary = false),
-            roadTripWebRecordingUiState(gpsAvailable = true)
-        )
-        assertEquals("Record trips in the mobile app", english.text(UiTextWorld.GPS_MOBILE_ONLY))
+    fun `top actions use short labels and the distance hint explains the route`() {
+        assertEquals("Import GPX", english.text(UiTextWorld.ROAD_GPX_IMPORT_TITLE))
+        assertEquals("Travel log", english.text(UiTextWorld.LOGBOOK_TITLE))
+        assertEquals("Add name", english.text(UiTextWorld.ADD_TRIP_NAME))
+        assertEquals(true, english.text(UiTextWorld.DISTANCE_NOTE).contains("straight line"))
     }
 }

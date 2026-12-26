@@ -7,6 +7,7 @@ import io.tripventory.shared.domain.motion.MotionCamera
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionLimits
+import io.tripventory.shared.domain.motion.MotionPurpose
 import io.tripventory.shared.domain.motion.MotionScene
 
 /** Scene families a contribution can render; one per [MotionScene] subtype. */
@@ -47,6 +48,8 @@ internal class MotionFrameInput private constructor(
     /** Only the facts the scene references, in reference order. Unresolvable refs are in [missingFactRefs]. */
     val facts: List<MotionFact>,
     val missingFactRefs: List<String>,
+    /** A local example may identify public subjects, never a personal history. */
+    val publicNamesAllowed: Boolean,
 ) {
     val kind: MotionSceneKind get() = MotionSceneKind.of(scene)
 
@@ -91,6 +94,7 @@ internal class MotionFrameInput private constructor(
                 if (motion == CollectorMotion.REDUCED) 1000 else active.progressPermille,
                 active.opacityPermille, format, locale, seed, motion, found,
                 refs.filter { it !in byId },
+                snapshot.purpose == MotionPurpose.EDITORIAL_PUBLIC && snapshot.privacy.showNames,
             )
         }
     }

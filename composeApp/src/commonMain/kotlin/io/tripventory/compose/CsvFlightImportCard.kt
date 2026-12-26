@@ -68,6 +68,7 @@ import io.tripventory.compose.imports.CsvFormatHelp
 import io.tripventory.compose.imports.ImportFlightLink
 import io.tripventory.compose.imports.ImportPageControls
 import io.tripventory.compose.imports.ImportSourceKind
+import io.tripventory.compose.imports.ImportCommitRecovery
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.isCurrentImportBatch
 import io.tripventory.compose.imports.rememberImportPage
@@ -75,6 +76,8 @@ import io.tripventory.compose.imports.withOriginal
 import io.tripventory.compose.telemetry.FlightImportFunnelSession
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.serializer
 
 private sealed interface CsvRetryAction {
@@ -96,6 +99,7 @@ internal fun CsvFlightImportCard(
     discoveryNavigation: DiscoveryNavigation? = null,
     pendingImport: io.tripventory.compose.imports.PendingImportText? = null,
     onPendingImportConsumed: () -> Unit = {},
+    recovery: ImportCommitRecovery,
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -171,13 +175,24 @@ internal fun CsvFlightImportCard(
     }
 
     fun reload(batchId: String) {
-        if (busy) return
+        if (busy || (recovery.pending != null && recovery.pending?.batchId != batchId)) return
+        val recovering = recovery.pending?.takeIf { it.kind == ImportSourceKind.CSV }?.batchId == batchId
+        val sourceRevision = draftRevision
+        val sourcePending = latestPendingImport
         busy = true
         scope.launch {
-            val result = cancellableRunCatching { api.getFlightCsvPreview(batchId) }
+            val result = cancellableRunCatching {
+                val current = api.getFlightCsvPreview(batchId)
+                currentCoroutineContext().ensureActive()
+                require(current.batchId == batchId)
+                if (recovering) require(recovery.finish(ImportSourceKind.CSV, batchId, current))
+                current
+            }
+            currentCoroutineContext().ensureActive()
             busy = false
-            // A paste made while restoring takes precedence over the old batch, even on failure.
-            if (preview == null && csvText.isNotBlank()) return@launch
+            // Never replace an edited or newly picked draft with a late cached read.
+            if (!recovering && (sourceRevision != draftRevision || sourcePending != latestPendingImport ||
+                (preview == null && csvText.isNotBlank()))) return@launch
             result
                 .onSuccess {
                     applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH))
@@ -191,13 +206,18 @@ internal fun CsvFlightImportCard(
     }
 
     LaunchedEffect(api, accountNamespace) {
+        val unresolved = recovery.pending?.takeIf { it.kind == ImportSourceKind.CSV }
+        if (unresolved != null) {
+            reload(unresolved.batchId)
+            return@LaunchedEffect
+        }
         if (preview != null || pendingImport != null) return@LaunchedEffect
         readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
             ?.takeIf(String::isNotBlank)?.let(::reload)
     }
 
     fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false, retry: Boolean = false) {
-        if (busy || (!fromRoute && text != csvText)) return
+        if (busy || recovery.pending != null || (!fromRoute && text != csvText)) return
         val sourceRevision = draftRevision
         reloadBatch = null
         preview = null
@@ -247,15 +267,16 @@ internal fun CsvFlightImportCard(
 
     LaunchedEffect(pendingImport, busy) {
         // Keep a newly picked file queued until the current batch operation has finished.
-        if (busy) return@LaunchedEffect
+        if (busy || recovery.pending != null) return@LaunchedEffect
         val pending = pendingImport ?: return@LaunchedEffect
+        draftRevision++
         csvText = pending.text
         onPendingImportConsumed()
         submitCsvPreview(pending.text)
     }
 
     fun submitReview(batchId: String, decisions: List<CsvRowDecisionDto>, failureKey: String) {
-        if (decisions.isEmpty() || busy || !isCurrentImportBatch(preview, batchId)) return
+        if (decisions.isEmpty() || busy || recovery.pending != null || !isCurrentImportBatch(preview, batchId)) return
         busy = true
         importError = null
         retryAction = null
@@ -274,7 +295,7 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitResetReview(batchId: String) {
-        if (busy || !isCurrentImportBatch(preview, batchId)) return
+        if (busy || recovery.pending != null || !isCurrentImportBatch(preview, batchId)) return
         busy = true
         importError = null
         retryAction = null
@@ -293,13 +314,16 @@ internal fun CsvFlightImportCard(
     }
 
     fun submitCommit(batchId: String) {
-        if (!canCommitCurrentImport(preview, busy, batchId)) return
+        if (recovery.pending != null || !canCommitCurrentImport(preview, busy, batchId)) return
         busy = true
         importError = null
         retryAction = null
         scope.launch {
-            cancellableRunCatching { api.commitFlightCsv(batchId) }
+            cancellableRunCatching {
+                recovery.execute(ImportSourceKind.CSV, batchId) { api.commitFlightCsv(batchId) }
+            }
                 .onSuccess { committed ->
+                    currentCoroutineContext().ensureActive()
                     funnelSession.commitResult(committed)
                     applyPreviewUpdate(committed, strings.text(UiTextAviation.IMPORT_COMMITTED))
                     onFlightChanged?.invoke()
@@ -374,7 +398,7 @@ internal fun CsvFlightImportCard(
                         showWorldReveal = false
                         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
                     },
-                    enabled = !busy,
+                    enabled = !busy && recovery.pending == null,
                     modifier = Modifier.testTag("flight-csv-new")
                 ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
             }
@@ -382,7 +406,7 @@ internal fun CsvFlightImportCard(
         val previewRetry = retryAction as? CsvRetryAction.Preview
         val csvPreviewRetry = previewRetry?.takeUnless { it.fromRoute }
         val routePreviewRetry = previewRetry?.takeIf { it.fromRoute }
-        if (preview?.rows.isNullOrEmpty()) {
+        if (preview?.rows.isNullOrEmpty() && recovery.pending == null) {
             ImportMethods(paste = {
                 ImportHeading(StatIcons.Copy, strings.text(UiTextImportCleanup.PASTE_CSV))
                 Text(strings.text(UiTextImportCleanup.CSV_LIMIT), style = MaterialTheme.typography.bodyMedium,
@@ -427,7 +451,7 @@ internal fun CsvFlightImportCard(
             }, route = {
                 io.tripventory.compose.imports.RouteChainPasteSection(
                     accountNamespace = accountNamespace,
-                    enabled = !busy,
+                    enabled = !busy && recovery.pending == null,
                     onAddFlight = discoveryNavigation?.addFlight,
                     onReview = { csv -> submitCsvPreview(csv, fromRoute = true) },
                     onDraftChanged = {
@@ -489,7 +513,7 @@ internal fun CsvFlightImportCard(
                                 is CsvRetryAction.Preview -> submitCsvPreview(pendingRetry.text, fromRoute = pendingRetry.fromRoute, retry = true)
                                 is CsvRetryAction.Review -> submitReview(pendingRetry.batchId, pendingRetry.decisions, pendingRetry.failureKey)
                                 is CsvRetryAction.ResetReview -> submitResetReview(pendingRetry.batchId)
-                                is CsvRetryAction.Commit -> submitCommit(pendingRetry.batchId)
+                                is CsvRetryAction.Commit -> reload(pendingRetry.batchId)
                             }
                         }
                     )
@@ -498,7 +522,7 @@ internal fun CsvFlightImportCard(
                 }
             }
 
-            val refreshId = reloadBatch ?: preview?.batchId?.takeIf { retryAction is CsvRetryAction.Commit }
+            val refreshId = recovery.pending?.takeIf { it.kind == ImportSourceKind.CSV }?.batchId ?: reloadBatch ?: preview?.batchId?.takeIf { retryAction is CsvRetryAction.Commit }
             if (refreshId != null) {
                 TextButton(onClick = { reload(refreshId) }, enabled = !busy, modifier = Modifier.testTag("flight-csv-reload")) {
                     Text(strings.text(UiTextVisitEdit.RELOAD))
@@ -601,12 +625,12 @@ internal fun CsvFlightImportCard(
                             val skipSelected = buildBatchReviewDecisions(current.rows, selectedRows, keep = false, batchStatus = current.status)
                             OutlinedButton(
                                 onClick = { submitReview(current.batchId, keepSelected, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
-                                enabled = !busy && keepSelected.isNotEmpty(),
+                                enabled = !busy && recovery.pending == null && keepSelected.isNotEmpty(),
                                 modifier = Modifier.testTag("flight-csv-keep-selected")
                             ) { Text(strings.text(UiTextAviation.CSV_BATCH_KEEP_SELECTED, keepSelected.size)) }
                             OutlinedButton(
                                 onClick = { submitReview(current.batchId, skipSelected, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
-                                enabled = !busy && skipSelected.isNotEmpty(),
+                                enabled = !busy && recovery.pending == null && skipSelected.isNotEmpty(),
                                 modifier = Modifier.testTag("flight-csv-skip-selected")
                             ) { Text(strings.text(UiTextAviation.CSV_BATCH_SKIP_SELECTED, skipSelected.size)) }
                         } else if (summary.needsReview > 0) {
@@ -614,19 +638,19 @@ internal fun CsvFlightImportCard(
                             val skipAll = buildBatchReviewDecisions(current.rows, emptySet(), keep = false, batchStatus = current.status)
                             OutlinedButton(
                                 onClick = { submitReview(current.batchId, keepAll, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
-                                enabled = !busy,
+                                enabled = !busy && recovery.pending == null,
                                 modifier = Modifier.testTag("flight-csv-keep-all")
                             ) { Text(strings.text(UiTextAviation.CSV_BATCH_KEEP_ALL, keepAll.size)) }
                             OutlinedButton(
                                 onClick = { submitReview(current.batchId, skipAll, UiTextAviation.CSV_BATCH_REVIEW_FAILED) },
-                                enabled = !busy,
+                                enabled = !busy && recovery.pending == null,
                                 modifier = Modifier.testTag("flight-csv-skip-all")
                             ) { Text(strings.text(UiTextAviation.CSV_BATCH_SKIP_ALL, skipAll.size)) }
                         }
                         if (summary.reviewedPending > 0) {
                             TextButton(
                                 onClick = { submitResetReview(current.batchId) },
-                                enabled = !busy,
+                                enabled = !busy && recovery.pending == null,
                                 modifier = Modifier.testTag("flight-csv-reset-review")
                             ) { Text(strings.text(UiTextAviation.CSV_RESET_REVIEW)) }
                         }
@@ -834,7 +858,7 @@ internal fun CsvFlightImportCard(
                                                     focusedRow = row.rowNumber
                                                     submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, true)), UiText.KEEP_ROW_FAILED)
                                                 },
-                                                enabled = !busy,
+                                                enabled = !busy && recovery.pending == null,
                                                 modifier = Modifier.testTag("flight-csv-keep-${row.rowNumber}")
                                             ) { Text(strings.text(UiText.KEEP_ROW)) }
                                         }
@@ -844,7 +868,7 @@ internal fun CsvFlightImportCard(
                                                     focusedRow = row.rowNumber
                                                     submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED)
                                                 },
-                                                enabled = !busy,
+                                                enabled = !busy && recovery.pending == null,
                                                 modifier = Modifier.testTag("flight-csv-skip-${row.rowNumber}")
                                             ) { Text(strings.text(UiTextWorld.SKIP_ROW)) }
                                         }
@@ -855,7 +879,7 @@ internal fun CsvFlightImportCard(
                                                 focusedRow = row.rowNumber
                                                 submitReview(current.batchId, listOf(CsvRowDecisionDto(row.rowNumber, false)), UiTextWorld.SKIP_ROW_FAILED)
                                             },
-                                            enabled = !busy,
+                                            enabled = !busy && recovery.pending == null,
                                             modifier = Modifier.testTag("flight-csv-remove-${row.rowNumber}")
                                         ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
                                     }
@@ -882,7 +906,7 @@ internal fun CsvFlightImportCard(
 
                 if (current.status != "COMMITTED") Button(
                     onClick = { submitCommit(current.batchId) },
-                    enabled = canCommitCurrentImport(current, busy, current.batchId),
+                    enabled = recovery.pending == null && canCommitCurrentImport(current, busy, current.batchId),
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")
                 ) { Text(strings.text(UiTextAviation.IMPORT_REVIEWED, summary.ready)) }
             }

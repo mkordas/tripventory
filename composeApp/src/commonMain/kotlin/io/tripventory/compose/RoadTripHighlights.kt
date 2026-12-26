@@ -7,9 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,13 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,11 +33,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.RoadTripDto
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -46,8 +47,6 @@ import kotlinx.coroutines.delay
 private class HighlightTile(
     val tag: String,
     val icon: ImageVector,
-    val container: Color,
-    val content: Color,
     val label: String,
     val number: Double?,
     val numberSuffix: String,
@@ -66,16 +65,15 @@ internal fun RoadTripHighlightsRow(highlights: TripHighlights, strings: UiString
         highlights.longest?.let {
             add(
                 HighlightTile(
-                    "road-trip-highlight-longest", TripventoryIcons.Trophy, Color(0xFFFDEBC8), Color(0xFF7C4A03), strings.text(UiTextWorld.ROAD_HL_LONGEST),
+                    "road-trip-highlight-longest", TripventoryIcons.Trophy, strings.text(UiTextWorld.ROAD_HL_LONGEST),
                     it.distanceKm ?: 0.0, " km", "", roadTripDisplayName(it, strings)
                 )
             )
         }
         highlights.favouriteMode?.let {
-            val (container, content) = it.accent()
             add(
                 HighlightTile(
-                    "road-trip-highlight-mode", it.icon(), container, content, strings.text(UiTextWorld.ROAD_HL_MODE),
+                    "road-trip-highlight-mode", it.icon(), strings.text(UiTextWorld.ROAD_HL_MODE),
                     null, "", localizedTravelMode(strings, it), strings.text(UiTextWorld.ROAD_HL_TRIPS, highlights.favouriteModeTrips)
                 )
             )
@@ -83,7 +81,7 @@ internal fun RoadTripHighlightsRow(highlights: TripHighlights, strings: UiString
         highlights.bestYear?.let {
             add(
                 HighlightTile(
-                    "road-trip-highlight-year", Icons.Filled.DateRange, Color(0xFFD7F0DD), Color(0xFF14532D), strings.text(UiTextWorld.ROAD_HL_YEAR),
+                    "road-trip-highlight-year", Icons.Filled.DateRange, strings.text(UiTextWorld.ROAD_HL_YEAR),
                     null, "", it, strings.text(UiTextWorld.ROAD_HL_COUNTRIES, highlights.bestYearCountries)
                 )
             )
@@ -117,9 +115,7 @@ private fun HighlightCard(tile: HighlightTile, strings: UiStrings, index: Int, m
         ) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(28.dp).background(tile.container, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(tile.icon, contentDescription = null, tint = tile.content, modifier = Modifier.size(16.dp))
-                    }
+                    Icon(tile.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                     Text(
                         tile.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
@@ -131,6 +127,57 @@ private fun HighlightCard(tile: HighlightTile, strings: UiStrings, index: Int, m
                     tile.caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TripStats(trips: List<RoadTripDto>, strings: UiStrings, modifier: Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    val countries = trips.flatMap { it.countriesVisited }.toSet().size
+    val places = trips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
+    val summary = roadTripTravelStatsSummary(countries, trips.measuredTripDistanceKm(), strings, trips.any { it.hasIncompleteDistance() })
+    Card(modifier.testTag("road-trip-stats"), shape = RoundedCornerShape(16.dp),
+        colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        val compact = compactTripLayout()
+        val title = strings.text(UiTextWorld.TRAVEL_STATS)
+        val counts = strings.text(UiTextWorld.CITY_TRIPS, places, trips.size)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = if (compact) 0.dp else 4.dp)) {
+            if (compact) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { expanded = !expanded },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                        modifier = Modifier.weight(1f).testTag("road-trip-stats-toggle").semantics { contentDescription = title }) {
+                        TripGlyph(TripArt.Stats)
+                        FlowRow(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(summary, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                        TripChevron(expanded)
+                    }
+                }
+                if (expanded) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(counts, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodySmall)
+                    InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                }
+            } else {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface), onClick = { expanded = !expanded }, modifier = Modifier.testTag("road-trip-stats-toggle")) {
+                            TripGlyph(TripArt.Stats)
+                            Text(title, Modifier.padding(horizontal = 6.dp))
+                            TripChevron(expanded)
+                        }
+                        InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+                        Text(summary, style = MaterialTheme.typography.titleSmall)
+                        Text(counts, style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+            }
+            if (expanded) RoadTripHighlightsRow(tripHighlights(trips), strings)
         }
     }
 }

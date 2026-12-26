@@ -1,6 +1,9 @@
 package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.TopSightsProgressDto
+import io.tripventory.shared.api.CountryCandidateDto
+import io.tripventory.shared.api.CountryHistoryProposalDto
+import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -13,6 +16,20 @@ private class InMemoryCacheStorage : OfflineCacheStorage {
 }
 
 class OfflineReadCacheTest {
+    @Test
+    fun `offline country proposals belong to one account and are cleared with its cache`() {
+        val storage = InMemoryCacheStorage()
+        val key = OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS
+        val codec = ListSerializer(CountryHistoryProposalDto.serializer())
+        val rows = listOf(CountryHistoryProposalDto("p1", CountryCandidateDto("c1", "Poland"), "UNKNOWN"))
+        val cache = OfflineReadCache(storage, "sub-a")
+        cache.save(key, codec, rows)
+        assertEquals(rows, OfflineReadCache(storage, "sub-a").load(key, codec))
+        assertNull(OfflineReadCache(storage, "sub-b").load(key, codec))
+        cache.clearAll()
+        assertNull(cache.load(key, codec))
+    }
+
     @Test
     fun `round-trips cached payloads partitioned by account namespace`() {
         val storage = InMemoryCacheStorage()

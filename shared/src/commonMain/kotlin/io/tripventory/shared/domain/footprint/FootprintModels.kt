@@ -1,5 +1,6 @@
 package io.tripventory.shared.domain.footprint
 
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 
 /** Canonical `GeoEntity` types (five, fixed). */
@@ -73,6 +74,8 @@ data class DirectVisitFact(
     val additionalTerritorialUnitIds: List<String> = emptyList(),
     /** A normalized year-only date or a range crossing quarters cannot prove a calendar quarter. */
     val quarterKnown: Boolean = occurredOn != null,
+    /** Complete normalized source interval, absent for ambiguous or unavailable bounds. */
+    val recordedSpan: WrappedSpan? = null,
 ) {
     val allSelectedTerritorialUnitIds: List<String> get() = (listOfNotNull(selectedTerritorialUnitId) + additionalTerritorialUnitIds).distinct()
 }

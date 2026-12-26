@@ -3,12 +3,18 @@ package io.tripventory.compose.motion
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.accent
+import io.tripventory.compose.art.ArtLod
 import io.tripventory.compose.art.InkState
+import io.tripventory.compose.art.drawPlaceArt
+import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.art.Postmark
 import io.tripventory.compose.icons.CollectibleCategory
@@ -50,6 +56,19 @@ internal fun CollectorArtwork(mark: CollectorMark, palette: CollectorPalette, mo
             postmark = mark.postmark,
             progress = mark.progress,
             modifier = modifier
+        )
+    }
+}
+
+/** A resolved Place mark occupies the same square in the preview and offscreen export. */
+internal data class PlacedStamp(val rect: Rect, val mark: CollectorMark.Place, val drawing: PlaceArtDrawing?)
+
+internal fun DrawScope.drawStamp(stamp: PlacedStamp) {
+    val (box, mark, drawing) = stamp
+    inset(box.left, box.top, size.width - box.right, size.height - box.bottom) {
+        drawPlaceArt(
+            drawing, mark.category, mark.state, ArtLod.forSize(mark.size), darkTheme = true,
+            rarity = mark.rarity, postmark = mark.postmark, progress = mark.progress,
         )
     }
 }

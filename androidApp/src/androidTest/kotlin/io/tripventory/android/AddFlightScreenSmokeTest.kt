@@ -3,12 +3,13 @@ package io.tripventory.android
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -51,7 +52,15 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("navigation-road_trips").performClick()
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasText("Trips"))
         composeRule.onAllNodesWithText("Trips").get(0).assertIsDisplayed()
-        composeRule.onNodeWithTag("road-trip-record-button").fetchSemanticsNode()
+        val record = composeRule.onNodeWithTag("road-trip-record-button")
+        record.assertDoesNotExist()
+        composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed().performClick()
+        record.assertIsEnabled()
+        composeRule.onNode(
+            hasContentDescription("Dismiss") and hasAnyAncestor(hasTestTag("road-trip-record-card"))
+        ).performClick()
+        record.assertDoesNotExist()
+        composeRule.onNodeWithTag("road-trip-show-record").assertIsDisplayed()
         // Compact windows start with a single action. Wide windows already show the fields.
         val editor = composeRule.onNodeWithTag("road-trip-editor")
         if (hasClickAction().matches(editor.fetchSemanticsNode())) {
@@ -66,7 +75,11 @@ class AddFlightScreenSmokeTest {
         composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
         composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
-        composeRule.onNodeWithTag("trip-mode").assertTextContains("Ferry")
+        // The dropdown anchor owns the action, its child owns the selected label.
+        composeRule.onNode(
+            hasText("Ferry") and hasAnyAncestor(hasTestTag("trip-mode")),
+            useUnmergedTree = true
+        ).assertIsDisplayed()
     }
 
     @Test

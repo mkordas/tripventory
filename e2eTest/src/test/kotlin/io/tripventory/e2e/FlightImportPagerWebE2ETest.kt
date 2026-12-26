@@ -98,6 +98,8 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
     private fun reviewCsv(review: () -> Unit, result: () -> Unit) {
         val base = "**/api/v1/imports/flights/csv"
         var writes = 0
+        var reloads = 0
+        var coldRestore: Route? = null
         var restored = false
         fun batch(cursor: Int? = null): String {
             val state = if (restored) "COMMITTED" else "READY"
@@ -122,7 +124,11 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
             writes++
             it.json("""{"status":408,"title":"Request Timeout"}""", 408)
         }
-        page.route("$base/TEST-csv") { restored = true; it.json(batch()) }
+        page.route("$base/TEST-csv") {
+            reloads++
+            if (reloads == 1) it.json("""{"status":408,"title":"Request Timeout"}""", 408)
+            else coldRestore = it
+        }
         choose("\uFEFFflight_number,origin_iata,destination_iata\r\nSYNTH,WAW,LHR")
         page.locator("#flight-csv-page-next").clickComposeInMainList()
         page.locator("#flight-csv-skip-52").waitFor()
@@ -134,7 +140,25 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         show("flight-csv-skip-52")
         review()
         page.locator("#flight-csv-commit").clickComposeInMainList()
+        page.locator("#flight-csv-retry").waitFor()
+        for (tag in listOf("flight-csv-new", "flight-csv-commit", "flight-import-pick-file", "flight-import-tab-ics")) {
+            assertThat(page.locator("#$tag")).isDisabled()
+        }
         page.locator("#flight-csv-reload").clickComposeInMainList()
+        page.waitForCondition { reloads == 1 }
+        page.locator("#flight-csv-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(page.locator("#flight-csv-new")).isDisabled()
+        assertEquals(1, writes)
+        // Recreate the screen from the durable marker, not from stale in-memory state.
+        page.reload()
+        page.waitForCondition { coldRestore != null }
+        assertThat(page.locator("#flight-import-pick-file")).isDisabled()
+        assertThat(page.locator("#flight-import-tab-ics")).isDisabled()
+        assertThat(page.locator("#flight-csv-commit")).hasCount(0)
+        restored = true
+        requireNotNull(coldRestore).json(batch())
+        assertEquals(2, reloads)
         assertThat(page.locator("#import-outcome")).containsText("Timed, awaiting confirmation: 1")
         show("import-flight-52")
         assertThat(page.locator("#flight-csv-commit")).hasCount(0)

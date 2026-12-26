@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    ["gmail-consent-phone", "mobile"],
+    ["gmail-consent-wide", "desktop"],
+    ["gmail-inbox-phone", "mobile"],
+    ["gmail-inbox-wide", "desktop"],
+    ["gmail-review-phone", "mobile"],
+    ["gmail-review-wide", "desktop"]
+  ],
+  "paths": [
+    "composeApp/src/**/compose/settings/gmail/*.kt",
+    "composeApp/src/**/compose/imports/gmail/*.kt",
+    "e2eTest/src/**/GmailImportWebE2ETest.kt"
+  ]
+}

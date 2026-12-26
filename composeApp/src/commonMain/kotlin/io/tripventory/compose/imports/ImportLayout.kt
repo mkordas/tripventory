@@ -31,7 +31,7 @@ import io.tripventory.compose.*
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ImportSources(active: FlightImportSourceTab, countries: Boolean, select: (FlightImportSourceTab) -> Unit) {
+internal fun ImportSources(active: FlightImportSourceTab, enabled: Boolean, select: (FlightImportSourceTab) -> Unit) {
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -41,16 +41,14 @@ internal fun ImportSources(active: FlightImportSourceTab, countries: Boolean, se
                 fontWeight = FontWeight.Bold)
             FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 for (tab in FlightImportSourceTab.entries) {
-                    if (!countries && tab == FlightImportSourceTab.COUNTRIES) continue
                     val (image, label) = when (tab) {
                         FlightImportSourceTab.CSV -> QuickCaptureIcons.FileUpload to UiTextImportCleanup.IMPORT_TAB_CSV
                         FlightImportSourceTab.ICS -> StatIcons.CalendarMonth to UiTextImportCleanup.IMPORT_TAB_ICS
-                        FlightImportSourceTab.COUNTRIES -> TripventoryIcons.Public to UiTextCountryHistory.TAB
                     }
                     val selected = tab == active
                     val tint = if (selected) colors.primary else colors.onSurfaceVariant
                     Column(Modifier.width(IntrinsicSize.Max).testTag("flight-import-tab-${tab.name.lowercase()}")
-                        .selectable(selected, role = Role.Tab, onClick = { select(tab) })) {
+                        .selectable(selected, enabled = enabled, role = Role.Tab, onClick = { select(tab) })) {
                         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (showIcons) Icon(image, null, Modifier.size(18.dp), tint)
@@ -66,7 +64,7 @@ internal fun ImportSources(active: FlightImportSourceTab, countries: Boolean, se
 }
 
 @Composable
-internal fun ImportFileBanner(csv: Boolean, pick: () -> Unit) {
+internal fun ImportFileBanner(csv: Boolean, pick: () -> Unit, enabled: Boolean) {
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
@@ -79,7 +77,7 @@ internal fun ImportFileBanner(csv: Boolean, pick: () -> Unit) {
             FlightSky()
         }
         val uploadButton: @Composable (Modifier) -> Unit = { buttonModifier ->
-            Button(pick, buttonModifier.heightIn(min = 48.dp).testTag("flight-import-pick-file"),
+            Button(pick, buttonModifier.heightIn(min = 48.dp).testTag("flight-import-pick-file"), enabled = enabled,
                 shape = MaterialTheme.shapes.small, colors = ButtonDefaults.buttonColors(containerColor = colors.onPrimaryContainer)) {
                 Icon(QuickCaptureIcons.FileUpload, null, Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))

@@ -26,6 +26,7 @@ class WorldmarkSnapshotTest {
         })
         val labels = mapOf("A320" to "Airbus A320", "E195" to "Embraer E195")
         val members = snapshot.rings.associate { it.domain to snapshot.members(it.domain, labels) }
+        assertEquals(setOf("PL", "DE"), snapshot.visitedKeys)
         assertEquals(4, members.size)
         assertEquals(AppRoute.EntityCard("airport2", overviewRoot = "airport2"), members.getValue(AtlasRingDomain.AIRPORTS).first().route)
         assertEquals(AppRoute.CountryProfile("DE"), members.getValue(AtlasRingDomain.COUNTRIES).first().route)
