@@ -39,7 +39,9 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -52,7 +54,19 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeRing
 import io.tripventory.compose.explore.lens.AroundMeSession
 import io.tripventory.compose.explore.lens.aroundMeRadiiMeters
+import io.tripventory.compose.explore.map.AtlasBasemap
 import io.tripventory.compose.explore.map.Basemap
+import io.tripventory.compose.explore.map.EarthCredit
+import io.tripventory.compose.explore.map.EarthCreditEntry
+import io.tripventory.compose.explore.map.EarthImageryBasemap
+import io.tripventory.compose.explore.map.EarthLayerText
+import io.tripventory.compose.explore.map.ExploreLayer
+import io.tripventory.compose.explore.map.ExploreLayerChooser
+import io.tripventory.compose.explore.map.ImageryCoverage
+import io.tripventory.compose.explore.map.availableLayers
+import io.tripventory.compose.explore.map.displayImageryAvailable
+import io.tripventory.compose.explore.map.rememberEarthImageryLoader
+import io.tripventory.compose.explore.map.resolveLayerChoice
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
@@ -74,6 +88,7 @@ import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.WonderDensity
 import io.tripventory.shared.explore.WonderDensityCell
 import kotlin.math.roundToInt
+import kotlin.time.Clock
 
 private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
 
@@ -235,11 +250,46 @@ internal fun ExploreInteractiveMapPane(
     }
 
     val osmTiles = if (windowMode == null) rememberOsmTileController() else null
-    val requestedBasemap = if (osmTiles != null) Basemap.OSM else Basemap.ATLAS
-    val showRasterAttribution = resolveEffectiveBasemap(
+    // The chooser exists only when a reviewed source is permitted for display; in-flight window mode stays offline.
+    val imageryAvailable = windowMode == null && remember { displayImageryAvailable(Clock.System.now()) }
+    val layers = availableLayers(osmAvailable = osmTiles != null, imageryAvailable = imageryAvailable)
+    var layerChoice by remember { mutableStateOf<ExploreLayer?>(null) }
+    val layer = resolveLayerChoice(layerChoice, layers, osmAvailable = osmTiles != null)
+    val imageryLoader = if (imageryAvailable) rememberEarthImageryLoader() else null
+    val imageryOn = layer.imagery && imageryLoader != null
+    var earthCredits by remember { mutableStateOf(emptyList<EarthCreditEntry>()) }
+    var imageryCoverage by remember { mutableStateOf(ImageryCoverage.NOT_VISIBLE) }
+    val requestedBasemap = when {
+        layer == ExploreLayer.ATLAS -> Basemap.ATLAS
+        imageryOn || osmTiles != null -> Basemap.OSM
+        else -> Basemap.ATLAS
+    }
+    val basemapSlot: (@Composable (MapCameraState, Modifier) -> Unit)? = when {
+        imageryOn -> { cam, slotModifier ->
+            EarthImageryBasemap(
+                camera = cam,
+                loader = imageryLoader!!,
+                onCredits = { earthCredits = it },
+                onCoverage = { imageryCoverage = it },
+                modifier = slotModifier,
+            )
+            if (layer == ExploreLayer.HYBRID) {
+                AtlasBasemap(
+                    camera = cam,
+                    territoryOptions = uiState.territoryOptions,
+                    modifier = slotModifier,
+                    showCountryLabels = true,
+                    labelsOnly = true,
+                )
+            }
+        }
+        osmTiles != null && layer == ExploreLayer.MAP -> { cam, slotModifier -> OsmBasemap(cam, osmTiles, slotModifier) }
+        else -> null
+    }
+    val showRasterAttribution = layer == ExploreLayer.MAP && resolveEffectiveBasemap(
         requested = requestedBasemap,
         zoom = viewModel.camera.zoom,
-        osmAvailable = osmTiles != null,
+        osmAvailable = basemapSlot != null,
     ) == Basemap.OSM
     val densityMode = uiState.densityVisible && windowMode == null
     val densityCells = remember(
@@ -282,9 +332,7 @@ internal fun ExploreInteractiveMapPane(
                 nodes = if (windowMode == null && !densityMode) uiState.nodes else emptyList(),
                 selectedId = requestedId.takeUnless { densityMode },
                 basemap = requestedBasemap,
-                osmBasemapContent = osmTiles?.let { tiles ->
-                    { cam, tileModifier -> OsmBasemap(cam, tiles, tileModifier) }
-                },
+                osmBasemapContent = basemapSlot,
                 visitedCountryKeys = uiState.visitedCountryKeys,
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
@@ -478,7 +526,24 @@ internal fun ExploreInteractiveMapPane(
             // appear beneath any in-map corner after a pan, and must keep its hit target.
             MapViewport(Modifier.weight(1f).fillMaxWidth())
             // Loading tiles must not push the map's origin down under the mouse pointer.
-            if (showRasterAttribution) OsmAttribution(Modifier.align(Alignment.Start))
+            ExploreLayerChooser(layers, layer, onSelect = { layerChoice = it }, modifier = Modifier.align(Alignment.Start))
+            val noImagery = layer.imagery && imageryOn && imageryCoverage == ImageryCoverage.NONE
+            if (showRasterAttribution || earthCredits.isNotEmpty() || noImagery) {
+                Row(Modifier.align(Alignment.Start), verticalAlignment = Alignment.CenterVertically) {
+                    if (showRasterAttribution) OsmAttribution(Modifier)
+                    if (noImagery) {
+                        Text(
+                            strings.text(EarthLayerText.UNAVAILABLE),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                                .semantics { liveRegion = LiveRegionMode.Polite }
+                                .testTag("explore-layer-unavailable"),
+                        )
+                    }
+                    EarthCredit(earthCredits)
+                }
+            }
             if (dockPreview && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
