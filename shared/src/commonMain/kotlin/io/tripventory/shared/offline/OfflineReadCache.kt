@@ -22,6 +22,12 @@ import kotlinx.serialization.builtins.SetSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
+/** Monotonic in-memory revocations distinguish a new authorization from stale rendered data. */
+data class PrivateReadRevocations(val accountEpoch: Long = 0, val scopes: Map<String, Long> = emptyMap()) {
+    fun currentFor(other: PrivateReadRevocations, scope: String): Boolean =
+        accountEpoch == other.accountEpoch && scopes[scope] == other.scopes[scope]
+}
+
 interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
     fun putString(key: String, value: String)
@@ -83,6 +89,8 @@ class OfflineReadCache(
     // null means a marker write/removal was attempted but its durable contents are unknown.
     private var persistedDenials: Set<String>? = initialDenials
     val privateReadDenials = _privateReadDenials.asStateFlow()
+    private val _privateReadRevocations = MutableStateFlow(PrivateReadRevocations())
+    val privateReadRevocations = _privateReadRevocations.asStateFlow()
     private var readSequence = 0L
     private var cacheEpoch = 0L
     private val readGenerations = mutableMapOf<String, Long>()
@@ -98,6 +106,7 @@ class OfflineReadCache(
         // Revoke in memory before the first suspension. The outbox is never evicted.
         if (!allowed) {
             _privateReadDenials.value = _privateReadDenials.value + scope
+            _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt)) }
             // Direct denied cache domains are removed immediately, but denial of one entity
             // must not erase unrelated account-wide flight/visit history on a working store.
             if (scope in evictOnFailure) remove(scope)
@@ -332,6 +341,7 @@ class OfflineReadCache(
 
     fun clearAll() {
         cacheEpoch++
+        _privateReadRevocations.value = PrivateReadRevocations(accountEpoch = cacheEpoch)
         overviewPeriodKeys().forEach(::remove)
         ALL_KEYS.forEach(::remove)
         _privateReadDenials.value = emptySet()

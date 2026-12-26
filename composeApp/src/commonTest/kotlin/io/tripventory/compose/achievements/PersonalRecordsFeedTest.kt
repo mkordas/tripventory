@@ -18,12 +18,106 @@ import io.tripventory.shared.domain.records.RecordDistanceBasis
 import io.tripventory.shared.domain.records.PersonalRecords
 import io.tripventory.shared.domain.records.RecordEntry
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.builtins.serializer
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.autovisit.MapSettings
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
+    @Test
+    fun `record projection is account-bound and only hides revoked dependencies`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "records-account-a")
+        val other = OfflineReadCache(MapSettings(), "records-account-b")
+        val initial = cache.privateReadRevocations.value
+        val record = RecordEntry("private")
+        val data = PersonalRecords(
+            airportExtremes = mapOf(Extreme.NORTH to record), placeExtremes = mapOf(Extreme.NORTH to record),
+            observedElevations = mapOf(Extreme.HIGHEST to record), rarestCountry = record, rarestAirport = record,
+            rarestPlace = record, rarestAircraft = record, longestFlight = record, shortestFlight = record,
+            mostFlownRoute = record, mostFlownAircraft = record, mostFlownTail = record, mostFlownAirline = record,
+            busiestMonth = record, busiestYear = record, longestTrip = record,
+        )
+        val projected = PersonalRecordProjection(cache, initial, emptyMap(), data)
+        fun visible() = projected.visible(cache, cache.privateReadDenials.value, cache.privateReadRevocations.value)
+        assertEquals(data, visible())
+        assertNull(projected.visible(other, other.privateReadDenials.value, other.privateReadRevocations.value))
+        val flights = OfflineReadCache.KEY_FLIGHTS
+        assertTrue(cache.resolvePrivateRead(flights, cache.beginPrivateRead(flights), false, listOf(flights)))
+        assertNull(visible()?.longestFlight)
+        assertTrue(visible()?.airportExtremes.orEmpty().isEmpty())
+        assertEquals(record, visible()?.longestTrip)
+        assertEquals(record, visible()?.rarestPlace)
+        assertTrue(cache.resolvePrivateRead(flights, cache.beginPrivateRead(flights), true, listOf(flights)))
+        assertNull(visible()?.longestFlight, "rapid regrant never resurrects the earlier retained projection")
+        val timeline = OfflineReadCache.KEY_VISIT_TIMELINE
+        assertTrue(cache.resolvePrivateRead(timeline, cache.beginPrivateRead(timeline), false, listOf(timeline)))
+        assertTrue(visible()?.placeExtremes.orEmpty().isEmpty())
+        assertTrue(visible()?.observedElevations.orEmpty().isEmpty())
+        assertEquals(record, visible()?.longestTrip)
+        cache.clearAll()
+        assertNull(visible(), "same cache instance after erasure cannot expose an older result")
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `overlapping denied record source cannot be republished by a stale success`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "record-race-account")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = String.serializer()
+        cache.save(key, serializer, "old visit data")
+        val old = CompletableDeferred<String>()
+        val pending = async { readRecordPrivateSource(cache, key, serializer, "old visit data") { old.await() } }
+        runCurrent()
+        val denied = readRecordPrivateSource(cache, key, serializer, "old visit data") {
+            throw ApiCallException(403, "denied")
+        }
+        assertNull(denied.value)
+        assertTrue(cache.privateReadDenied(key))
+        old.complete("stale success")
+        assertNull(pending.await().value)
+        assertNull(cache.load(key, serializer))
+        val restored = readRecordPrivateSource(cache, key, serializer, null) { "fresh authorized data" }
+        assertEquals("fresh authorized data", restored.value)
+        assertFalse(cache.privateReadDenied(key))
+        assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
+        assertEquals("fresh authorized data", cache.load(key, serializer))
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `late record read after account reset cannot repopulate old or new account`() = runTest {
+        val storage = MapSettings()
+        val oldCache = OfflineReadCache(storage, "record-old-account")
+        val newCache = OfflineReadCache(storage, "record-new-account")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = String.serializer()
+        val oldReply = CompletableDeferred<String>()
+        val initialEpoch = oldCache.privateReadRevocations.value.accountEpoch
+        val old = async { readRecordPrivateSource(oldCache, key, serializer, null) { oldReply.await() } }
+        runCurrent()
+        oldCache.clearAll()
+        assertEquals("new account visit", readRecordPrivateSource(newCache, key, serializer, null) { "new account visit" }.value)
+        oldReply.complete("old account visit")
+        assertNull(old.await().value)
+        var subsequentRead = false
+        val blocked = readRecordPrivateSource(oldCache, key, serializer, null, expectedAccountEpoch = initialEpoch) {
+            subsequentRead = true
+            "old loader's next source"
+        }
+        assertNull(blocked.value)
+        assertFalse(subsequentRead)
+        assertNull(oldCache.load(key, serializer))
+        assertEquals("new account visit", newCache.load(key, serializer))
+    }
+
     @Test
     fun `record focus requesters survive hydration and reordering without exposing removed actions`() {
         val cache = mutableMapOf<String, FocusRequester>()
