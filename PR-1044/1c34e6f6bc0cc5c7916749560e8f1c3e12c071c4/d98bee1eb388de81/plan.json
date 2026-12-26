@@ -1,7 +1,7 @@
 {
   "pr": 1044,
-  "head": "f8360709abf438bee354cd4e48bca6ba8d3f408d",
-  "revision": "f8360709abf438bee354cd4e48bca6ba8d3f408d",
+  "head": "1c34e6f6bc0cc5c7916749560e8f1c3e12c071c4",
+  "revision": "1c34e6f6bc0cc5c7916749560e8f1c3e12c071c4",
   "spec": "flight-plans-choice-phone, flight-plans-choice-wide, flight-plans-result-phone, flight-plans-result-wide",
   "views": [
     "flight-plans-choice-phone",
@@ -16,5 +16,5 @@
     "flight-plans-result-wide": "desktop",
     "flight-plans-result-phone": "mobile"
   },
-  "key": "21023f32f49a3b03"
+  "key": "d98bee1eb388de81"
 }
