@@ -73,7 +73,6 @@ import io.tripventory.compose.explore.ExploreStateStore
 import io.tripventory.compose.explore.SetBrowseMemory
 import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
-import io.tripventory.compose.telemetry.FunnelOnboardingConsentCard
 import io.tripventory.compose.timeline.LogbookApi
 import io.tripventory.compose.timeline.LogbookMemoryNavigation
 import io.tripventory.shared.domain.AddFlightState
@@ -422,6 +421,8 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
+                rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
             val horizontalPadding = when {
                 compactTrips -> 14.dp
@@ -542,36 +543,12 @@ internal fun AppRouteHost(
       if (route == AppRoute.Overview) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
-            if (dashboardOverviewPanelVisible(dashboardState)) item {
-              DashboardOverviewPanel(
-                dashboardState = dashboardState,
-                strings = strings,
-                onRetryDashboard = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
-                onOpenPlaces = { navigateTo(AppDestination.EXPLORE) },
-                onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                onOpenFlightImport = { navigate(AppRoute.FlightImport) },
-                firstAtlasDismissed = firstAtlasDismissed,
-                onDismissFirstAtlas = {
-                  firstAtlasDismissed = true
-                  preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
-                  funnelTelemetry.onOnboardingDismissed()
-                },
-                onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { navigate(AppRoute.TravelStory(startVoice = true)) }
-                } else null,
-                onStartTextStory = { navigate(AppRoute.TravelStory()) },
-                viewportHeight = viewportHeight,
-                onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
-                telemetryConsentSlot = {
-                  if (funnelTelemetry.capability.enabled && funnelConsentState.needsOnboardingPrompt) {
-                    FunnelOnboardingConsentCard(
-                      onAllow = { funnelTelemetry.optIn() },
-                      onDecline = { funnelTelemetry.decline() }
-                    )
-                  }
-                }
+              overviewDashboardItem(
+                  dashboardState, strings, controller, navigate, navigateTo,
+                  firstAtlasDismissedState, preferences, accountNamespace,
+                  storyVoiceCapability.offersVoiceEntry, viewportHeight, funnelTelemetry,
+                  needsConsentPrompt = { funnelConsentState.needsOnboardingPrompt },
               )
-            }
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
@@ -686,7 +663,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (flightHistory != null) {
+                if (preview != null && preview.open) {
+                    flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
+                } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -706,9 +685,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {

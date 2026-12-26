@@ -48,6 +48,19 @@ class FlightOverviewCopyLayoutJvmTest {
     private val strings = UiStrings(UiLanguages.fromTag("pl"))
 
     @Test
+    fun `planned flight choice wraps its date and route at 200 percent`() {
+        val plan = SavedFlightOption("one", "LH1363", "KRK → FRA", "PLANNED",
+            departureZone = "Europe/Warsaw", arrivalZone = "Europe/Berlin", scheduledDepartureLocal = "2030-01-02T08:00")
+        withPhoneScene(content = {
+            PlanChoice(plan, strings, checked = true, enabled = true, wide = false) {}
+        }) { nodes ->
+            val labels = nodes.filter { it.config.getOrNull(SemanticsProperties.Text) != null }
+            assertTrue(labels.size >= 2)
+            labels.forEach { assertFullyReadable(it, "Flight selection") }
+        }
+    }
+
+    @Test
     fun `flight count and add action fit at 200 percent on a narrow phone`() {
         val flights = List(3) { index ->
             SavedFlightOption(id = "flight-$index", flightNumber = "LO381", routeLabel = "WAW → LHR",

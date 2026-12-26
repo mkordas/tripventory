@@ -39,6 +39,7 @@ class OverviewStatsIntegrationTest {
     @Autowired private lateinit var stats: OverviewStatsService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var countryCatalog: CountryCatalogService
+    @Autowired private lateinit var countryRepository: io.tripventory.countries.application.CountryCatalogRepository
     @Autowired private lateinit var reasons: CountryReasonsService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
@@ -220,6 +221,89 @@ class OverviewStatsIntegrationTest {
         val measured = countryCatalog.overviewFlights(userId).second
         assertTrue(inbound in measured.knownStayEnds, "Removing planned tie restores completed-flight duration evidence")
         assertTrue(countryCatalog.overviewFlights(userId, includeMeasuredStays = false).second.knownStayEnds.isEmpty())
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `unknown diverted destination retains departure context without inventing a country or route`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "CDG", "2020-05-03T08:00", "2020-05-03T10:30", "LH1041")
+        val inbound = jdbc.queryForObject("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number = 'LH1363'", UUID::class.java, userId)!!
+        val diverted = jdbc.queryForObject("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number = 'LH1041'", UUID::class.java, userId)!!
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET flight_status = 'DIVERTED', actual_destination_airport_id = NULL WHERE activity_id = ?", diverted))
+        jdbc.update("INSERT INTO flight_country_stay_override(activity_id, user_id, mode) VALUES (?, ?, 'COUNT')", diverted, userId)
+        val flightOverview = countryCatalog.overviewFlights(userId).second
+        assertEquals(listOf(inbound), flightOverview.landings.map { it.flightId })
+        assertEquals(LocalDate.of(2020, 5, 3), flightOverview.knownStayEnds[inbound])
+        val unknown = flightOverview.flights.single { it.flightId == diverted }
+        assertEquals("FRA", unknown.origin?.iata)
+        assertEquals("LH", unknown.carrier)
+        assertEquals(null, unknown.destination)
+        assertTrue(unknown.departure != null && unknown.arrival != null)
+        assertEquals(2, flightOverview.footprintAirportIds.size)
+        val contacts = countryRepository.findAirportContacts(userId, countryCatalog.overviewFlights(userId).first.transitThresholdMinutes)
+            .filter { it.segmentId == diverted }
+        assertEquals(listOf(io.tripventory.countries.application.AirportContactRole.DEPARTURE), contacts.map { it.role })
+        assertEquals(listOf("FRA"), contacts.map { it.airportIata })
+
+        val measured = stats.stats(userId, "UTC", null, "en")
+        assertEquals(2, measured.flights)
+        assertEquals(2, measured.airports)
+        assertEquals(1, measured.airlines)
+        assertEquals(StatisticsCoverageState.PARTIAL, measured.distanceCoverage.state)
+        assertEquals(1, measured.distanceCoverage.missingInputs)
+        assertEquals(StatisticsCoverageState.COMPLETE, measured.timeInAirCoverage.state)
+        assertTrue(measured.countries.none { it.isoAlpha2 == "FR" })
+
+        // Once the real endpoint becomes known, credit that airport and its country,
+        // never the original scheduled destination.
+        val krk = flightOverview.flights.single { it.flightId == inbound }.origin!!.id
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_destination_airport_id = ? WHERE activity_id = ?", krk, diverted))
+        val resolved = countryCatalog.overviewFlights(userId).second
+        assertEquals("KRK", resolved.flights.single { it.flightId == diverted }.destination?.iata)
+        assertEquals("PL", resolved.landings.single { it.flightId == diverted }.countryIsoAlpha2)
+        assertEquals(StatisticsCoverageState.COMPLETE, stats.stats(userId, "UTC", null, "en").distanceCoverage.state)
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_destination_airport_id = NULL WHERE activity_id = ?", diverted))
+
+        // A provider can report a diversion without actual times. The schedule of the
+        // airport not reached cannot stand in for the actual flown duration.
+        assertEquals(1, jdbc.update("""UPDATE flight_activity SET
+            actual_departure_at = NULL, actual_departure_local = NULL,
+            actual_departure_zone = NULL, actual_departure_offset = NULL, actual_departure_source = NULL,
+            actual_arrival_at = NULL, actual_arrival_local = NULL,
+            actual_arrival_zone = NULL, actual_arrival_offset = NULL, actual_arrival_source = NULL
+            WHERE activity_id = ?""".trimIndent(), diverted))
+        val noClock = countryCatalog.overviewFlights(userId).second
+        assertEquals(null, noClock.knownStayEnds[inbound])
+        val untimed = noClock.flights.single { it.flightId == diverted }
+        assertEquals(null, untimed.departure)
+        assertEquals(null, untimed.arrival)
+        assertEquals(null, untimed.destination)
+        val partial = stats.stats(userId, "UTC", null, "en")
+        assertEquals(2, partial.flights)
+        assertEquals(StatisticsCoverageState.PARTIAL, partial.timeInAirCoverage.state)
+        assertEquals(1, partial.timeInAirCoverage.missingInputs)
+        assertEquals(150L, partial.minutesInAir)
+        assertTrue(partial.countries.none { it.isoAlpha2 == "FR" })
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `date only flight assigns recorded arrival date to country rather than departure year`() {
+        val flight = flights.create(userId, ManualFlightCommand(
+            UUID.randomUUID(), "LH1363", "KRK", "FRA",
+            ManualFlightMoment("2020-12-31"), ManualFlightMoment("2021-01-01"),
+            FlightStatus.COMPLETED, timePrecision = FlightTimePrecision.DATE_ONLY
+        ))
+        val overview = countryCatalog.overviewFlights(userId).second
+        assertEquals("2021-01-01", overview.landings.single { it.flightId == flight.id }.arrivedOn)
+        assertEquals(LocalDate.of(2020, 12, 31), overview.flights.single { it.flightId == flight.id }.departureDate)
+        assertEquals(listOf(2021, 2020), stats.stats(userId, "UTC", null, "en").availableYears)
+        assertEquals(1, stats.stats(userId, "UTC", 2020, "en").flights)
+        assertTrue(stats.stats(userId, "UTC", 2020, "en").countries.none { it.isoAlpha2 == "DE" })
+        val arrival = stats.stats(userId, "UTC", 2021, "en")
+        assertEquals(0, arrival.flights)
+        assertTrue(arrival.countries.any { it.isoAlpha2 == "DE" })
     }
 
     @Test

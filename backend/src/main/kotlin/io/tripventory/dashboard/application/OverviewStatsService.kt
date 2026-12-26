@@ -133,14 +133,13 @@ class OverviewStatsService(
         val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
         val flightVisits = mutableMapOf<UUID, Int>()
         val lastInPeriod = mutableMapOf<UUID, String>()
-        fun creditLanding(landing: FlightLanding, country: UUID, iata: String?) {
+        fun creditLanding(landing: FlightLanding, country: UUID, iata: String?, yearOfArrival: Int?) {
             if (!iata.isNullOrEmpty()) airportsByCountry.getOrPut(country) { mutableSetOf() }.add(iata)
             if (landing.counted) {
                 flightVisits.merge(country, 1, Int::plus)
                 if (allTime) {
                     // The flight projection emits one landing per segment, credited once per distinct
                     // unit below. Avoid parsing thousands of dates for open-ended stays.
-                    val yearOfArrival = landingYear(landing.arrivedOn)
                     if (yearOfArrival != null && yearOfArrival < (firstLanding[country] ?: Int.MAX_VALUE)) {
                         firstLanding[country] = yearOfArrival
                     }
@@ -157,10 +156,12 @@ class OverviewStatsService(
         }
         // Only airports reached in the selected period contribute to the rarity filter.
         landings.forEach { landing ->
-            if (allTime || inPeriod(landingYear(landing.arrivedOn))) {
+            val yearOfArrival = landingYear(landing.arrivedOn)
+            if (landing.counted && yearOfArrival != null) years.add(yearOfArrival)
+            if (allTime || inPeriod(yearOfArrival)) {
                 val iata = landing.destinationIata?.trim()?.uppercase()
-                creditLanding(landing, landing.countryId, iata)
-                landing.constituentId?.takeIf { it != landing.countryId }?.let { creditLanding(landing, it, iata) }
+                creditLanding(landing, landing.countryId, iata, yearOfArrival)
+                landing.constituentId?.takeIf { it != landing.countryId }?.let { creditLanding(landing, it, iata, yearOfArrival) }
             }
         }
         // Trips and visits count alongside flights; an undated trip or visit only counts for "all time".
