@@ -104,7 +104,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun stops(
         userId: UUID, targets: Array<UUID>? = null, episodes: MutableMap<String, MappaEpisode>? = null,
-    ): List<TripStopFact> = jdbc.query(
+    ): List<TripStopFact> = readStopRows(
+        episodes,
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
                     s.arrival_on, s.departure_on, t.travel_mode, prev.id AS previous_stop_id
              FROM road_trip_city_stop s
@@ -115,19 +116,27 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                     AND prev.ordinal = s.ordinal - 1 AND NOT prev.is_transit
             WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
               AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
-        { rs, _ ->
-            val id = rs.getString("id")
-            if (episodes != null) {
-                // A trip date can group a stop in Overview, but cannot date the stop or prove its duration.
-                val arrival = rs.getDate("arrival_on")?.toLocalDate()?.toKx()
-                val departure = rs.getDate("departure_on")?.toLocalDate()?.toKx()
-                episodes[id] = MappaEpisode((arrival ?: departure)?.year, arrival, departure)
-            }
-            TripStopFact(id, rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
-                travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-                previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id"))
-        }, userId, targets, targets
+        { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
+            travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
+            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets
     )
+
+    /** Add the map's explicit interval to the same stop read, independently of the
+     * fact mapper and its trip-date fallback. Only the lifetime projection consumes it. */
+    private fun readStopRows(
+        episodes: MutableMap<String, MappaEpisode>?,
+        sql: String,
+        fact: (ResultSet, Int) -> TripStopFact,
+        vararg args: Any?,
+    ): List<TripStopFact> = jdbc.query(sql, { rs, index ->
+        val stop = fact(rs, index)
+        if (episodes != null) {
+            val arrival = rs.getDate("arrival_on")?.toLocalDate()?.toKx()
+            val departure = rs.getDate("departure_on")?.toLocalDate()?.toKx()
+            episodes[stop.id] = MappaEpisode((arrival ?: departure)?.year, arrival, departure)
+        }
+        stop
+    }, *args)
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(
