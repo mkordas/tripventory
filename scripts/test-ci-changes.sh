@@ -105,6 +105,7 @@ run_case "screenshot planner" "false false false false false" $'scripts/pr-scree
 run_case "screenshot publisher" "false true false false true" $'scripts/publish-evidence.sh'
 run_case "screenshot requester" "false false false false false" $'scripts/request-pr-screenshots.sh'
 run_case "screenshot bundle reuse" "false false false false false" $'scripts/reuse-screenshot-bundle.sh'
+run_case "late screenshot bundle reuse" "false false false false false" $'scripts/late-screenshot-bundle.sh'
 run_case "screenshot workflow" "false true false false true" $'.github/workflows/pr-screenshots.yml'
 run_case "screenshot renderer" "false true false false true" ".github/workflows/render-pr-screenshots.yml"
 run_case "screenshot HEAD bundle" "false true false false true" "scripts/head-screenshot-bundle.sh"
