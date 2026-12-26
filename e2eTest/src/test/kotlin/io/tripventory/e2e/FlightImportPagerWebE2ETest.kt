@@ -160,6 +160,19 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         requireNotNull(coldRestore).json(batch())
         assertEquals(2, reloads)
         assertThat(page.locator("#import-outcome")).containsText("Timed, awaiting confirmation: 1")
+        // A cold reload restores the batch, not the previously open UI page.
+        // Row 52 is on the second 50-row page; open it with the real paging control.
+        assertThat(page.locator("#flight-csv-page-previous")).isDisabled()
+        assertThat(page.locator("#import-flight-52")).hasCount(0)
+        val recoveredPage = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                response.url().contains("/api/v1/imports/flights/csv/TEST-csv/rows?") &&
+                response.url().contains("cursor=51")
+        }) {
+            page.locator("#flight-csv-page-next").clickComposeInMainList()
+        }
+        assertTrue(recoveredPage.ok(), "The recovered batch's second page must load")
+        assertThat(page.locator("#flight-csv-page-range")).hasText("51 / 51")
         show("import-flight-52")
         assertThat(page.locator("#flight-csv-commit")).hasCount(0)
         assertEquals(1, writes)
