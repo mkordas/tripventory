@@ -11,8 +11,11 @@ internal class MailboxSync(
     private val template: MailboxTemplate,
     private val clock: Clock,
     private val quota: MailboxQuota,
+    private val intervalPageLimit: Int = 1000,
     private val jitter: (Long) -> Long = { Random.nextLong(it) }
 ) {
+    init { require(intervalPageLimit in 5..1000) }
+
     private val running = ConcurrentHashMap<UUID, MailboxPort>()
 
     fun start(owner: MailboxOwner) = store.locked(owner) {
@@ -102,7 +105,14 @@ internal class MailboxSync(
         private fun <T> request(method: MailMethod, call: () -> T): T {
             if (requests-- <= 0) throw Budget()
             if (!quota.allow(owner.connection, method)) throw MailFailure.Temporary()
-            guarded { Unit }
+            guarded {
+                // A changing token or a cycle longer than the recent page history must also terminate.
+                if (method == MailMethod.SEARCH || method == MailMethod.HISTORY) {
+                    if (state.pagesAttempted >= intervalPageLimit) throw MailFailure.InvalidPage()
+                    state = state.copy(pagesAttempted = state.pagesAttempted + 1)
+                }
+                Unit
+            }
             return call()
         }
 
@@ -141,7 +151,10 @@ internal class MailboxSync(
                     now, now - 90 * DAY, now + 1, low ?: watermark, phase,
                     high = watermark.takeIf { low != null }
                 )
-                state = state.copy(scan = scan, result = SyncResult.PARTIAL)
+                state = state.copy(
+                    scan = scan, result = SyncResult.PARTIAL,
+                    pagesAttempted = if (baseline == null) 0 else state.pagesAttempted
+                )
                 scan
             }
         }
@@ -243,7 +256,7 @@ internal class MailboxSync(
                 if (clock.instant().epochSecond >= deadline) throw LostLease()
                 state = if (next != null) state.copy(scan = next, result = SyncResult.PARTIAL)
                 else state.copy(
-                    checkpoint = checkNotNull(scan.high), scan = null, retries = 0,
+                    checkpoint = checkNotNull(scan.high), scan = null, retries = 0, pagesAttempted = 0,
                     lastComplete = now, expires = now + 30 * DAY, result = SyncResult.COMPLETE,
                     nextRun = now + DAY + jitter(3600)
                 )
@@ -272,7 +285,7 @@ internal class MailboxSync(
                         state = if (scan == null || scan.restarts >= 3) {
                             state.copy(result = SyncResult.STALLED, gap = true)
                         } else state.copy(
-                            result = SyncResult.PARTIAL, gap = true, scan = scan.copy(
+                            result = SyncResult.PARTIAL, gap = true, pagesAttempted = 0, scan = scan.copy(
                                 searchPage = null, historyPage = null, lastEvent = scan.low,
                                 partialWitness = null, historyWitness = null, recentPages = emptyList(),
                                 recentHistory = emptyList(), emptyHistory = 0, emptySearch = 0,

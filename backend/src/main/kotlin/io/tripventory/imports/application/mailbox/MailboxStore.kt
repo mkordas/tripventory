@@ -40,6 +40,7 @@ internal data class MailboxState(
     val scan: MailScan? = null,
     val gap: Boolean = false,
     val retries: Int = 0,
+    val pagesAttempted: Int = 0,
     val nextRun: Long = 0,
     val lastComplete: Long? = null,
     val expires: Long

@@ -480,6 +480,24 @@ class MailboxSyncIntegrationTest {
         assertTrue(change.suggestion.related.isEmpty())
     }
 
+    @Test
+    fun `a cycle longer than the fingerprint history exhausts the durable interval limit`() {
+        port.listed = { _, token ->
+            val index = token?.toInt() ?: 0
+            MailPage(listOf("SYNTH-${index % 9}"), (index + 1).toString())
+        }
+        repeat(12) {
+            // A fresh worker on every run cannot reset the persisted quota for this interval.
+            sync = MailboxSync(store, MailboxTemplate { code, _ -> airports[code] }, clock, quota, intervalPageLimit = 12)
+            val result = runSync()
+            assertEquals(if (it == 11) SyncResult.STALLED else SyncResult.PARTIAL, result)
+        }
+        assertEquals(48, port.pages)
+        assertEquals(9, count())
+        assertNull(state()?.checkpoint)
+        assertTrue(assertNotNull(state()).gap)
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource
