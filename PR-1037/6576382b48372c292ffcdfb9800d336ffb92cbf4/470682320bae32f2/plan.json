@@ -1,7 +1,7 @@
 {
   "pr": 1037,
-  "head": "ae188053c1f28f29f8c28f559c529517d519c106",
-  "revision": "ae188053c1f28f29f8c28f559c529517d519c106",
+  "head": "6576382b48372c292ffcdfb9800d336ffb92cbf4",
+  "revision": "6576382b48372c292ffcdfb9800d336ffb92cbf4",
   "spec": "wrapped-studio-atlas-phone, wrapped-studio-atlas-wide, wrapped-studio-stamps-phone, wrapped-studio-stamps-wide, wrapped-studio-figures-phone, wrapped-studio-cards-phone, wrapped-studio-cards-wide",
   "views": [
     "wrapped-studio-atlas-phone",
@@ -22,17 +22,5 @@
     "wrapped-studio-stamps-phone": "mobile",
     "wrapped-studio-figures-phone": "mobile"
   },
-  "merge": {
-    "revision": "9f10ebe1249ce5279321151702147a14acbb5311",
-    "base": "326112751b3addf3d0f18de0149e7c7b4a787671",
-    "run": 51897159895,
-    "attempt": 1,
-    "job": 160457226963,
-    "artifacts": {
-      "web-e2e-revision": 17893615658,
-      "web-e2e-wasm-dist": 17893361751,
-      "web-e2e-backend-jar": 17892784902
-    }
-  },
-  "key": "4336c694e4dd7644"
+  "key": "470682320bae32f2"
 }
