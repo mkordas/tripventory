@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1048": {
-      "owner": "dot-C-1048-lock-ids",
-      "expectedHead": "53d3d63c33e74065cf15c9a090fd7320792d6da4",
-      "baseHead": "5dba80f3b36294c2eb68baa8ac11114e6028ce6c",
-      "leaseUntil": "2026-12-26T10:12:44.189Z"
-    }
-  }
+  "leases": {}
 }
