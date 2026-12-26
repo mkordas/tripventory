@@ -1,6 +1,7 @@
 package io.tripventory.compose.wrapped
 
 import io.tripventory.compose.AircraftTypeApi
+import io.tripventory.compose.wrapped.film.loadTravelFilms
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -142,7 +143,8 @@ internal suspend fun loadWrappedInput(
         aircraftCatalogue = io.tripventory.compose.FlightReferenceNames.aircraftCatalogue()?.keys.orEmpty(),
         motionCoverage = more.motionCoverage.copy(timedFlights = flightCoverage),
         videoFlightCountsByYear = videoHistory?.counts,
-        videoFlightDistancesByYear = videoHistory?.distances.orEmpty()
+        videoFlightDistancesByYear = videoHistory?.distances.orEmpty(),
+        travelFilms = if (worldmarkOnly) null else loadTravelFilms(readCache, cachedFlights, dateOnly, airports)
     )
 }
 

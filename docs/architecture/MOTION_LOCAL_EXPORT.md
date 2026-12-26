@@ -23,6 +23,22 @@ Only product owner can create/edit arbitrary-topic editorial drafts and invoke r
 
 Motion Doctor runs static and full layout checks in the actual device renderer on exact immutable revision/profile before local export. Server validates authorization, canonical claims, rights, strict script and policy versions, not a fictitious server rendering result. Never accept client PASS as authoritative proof for server claims; local report governs local export and is revalidated on edits. Block missing mandatory coverage, stale manifest and unsupported profile; warning acknowledgement bound to revision/profile. No server worker or hidden encoding.
 
+## Travel film (personal, owner request of 2026-12-26)
+
+The Travel film in Wrapped Studio shows every completed or diverted flight and every completed ferry of one year on the shared globe. It is the one approved exception to TV-1194's "no individual personal route" for personal Wrapped. The Wrapped snapshot, share links and every other video still contain no routes.
+
+- **Axis:** `TravelFilmTimeline` works in microseconds and is at most 60 s long. When the usual pace does not fit, all legs, gaps and camera flights shrink by the same factor. No leg is merged or left out. In a year of roughly 130 legs or more some place names are skipped, because they would only flash.
+- **Routes:** flights use the estimates of the flight maps ([FLIGHT_ROUTE_ESTIMATES](FLIGHT_ROUTE_ESTIMATES.md)), so they go around closed airspace. Without a valid estimate there is no line, and without the airspace model there is no film. The credited distance stays the great circle, marked `≈`. A ferry line is solid only for a recorded track.
+- **Profiles:** `MotionOutputProfile.travelFilm`, 1080 × 1920 or 2160 × 3840 at 30 or 60 fps. Each variant samples the same continuous axis, so 30 fps is not a decimated 60 fps file. The native 4K/60 script profiles and their hashes are unchanged.
+- **Motion blur:** a 180° shutter, worked out from one sharp globe picture and the camera's movement (`CameraMotionBlur`). It covers the globe and routes; the vehicle and text stay sharp. It exists only in the MP4 and can be switched off.
+- **File flow:** the Studio offers "Save film file" to the owner on a desktop, the same access as other local exports. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no dates, flight numbers, notes or record identifiers. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
+
+  ```
+  ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"
+  ```
+
+  The encoder is an FFmpeg program that the person installed. Tripventory ships none, so TV-514 (built-in encoder) and TV-547 (codec clearance) stay open, and there is no one-click MP4 in the app. Cancelling or failing removes the unfinished file. The finished MP4 belongs to the person: the app does not manage or expire it.
+
 ## Release gate
 
 TV-518 base and TV-531 creator verify the runnable TV-542 host and qualified desktop 4K/60 targets, 30/60-second representative scenes, actual frame cadence, file size, memory, thermals/battery/disk, background/interrupt/cancel, seven-day lifecycle, offline/identity change, privacy/rights, source evidence, no audio, local file shares, 7 locale/200% font, 9:16/4:5 and preview/encoded parity. Independently TV-541 implements and verifies mobile vector playback (no MP4 export) using exact-revision native CI and visual evidence; TV-1189 requires positive physical Android/iOS evidence before enabling mobile playback in a release, without a desktop dependency. TV-543/546 optional browser export. Test no frame upload, no paid provider, no accidental public link. Device-local diagnostic measurements are opt-in and sanitized; production anonymous funnels only under OP-02 approved audit. Record actual results; mark blocked capability honestly rather than silently substitute 1080p/30 or cloud rendering. Production activation needs TV-547 and relevant platform release/signing; no deployment expenditure implied.

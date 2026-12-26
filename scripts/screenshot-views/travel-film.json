@@ -1,0 +1,12 @@
+{
+  "checkpoints": [
+    ["travel-film-wide", "desktop"],
+    ["travel-film-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/wrapped/film/**",
+    "composeApp/src/**/globe/GlobeFilmLayer.kt",
+    "composeApp/src/**/UiTextTravelFilm.kt",
+    "e2eTest/src/**/TravelFilmWebE2ETest.kt"
+  ]
+}

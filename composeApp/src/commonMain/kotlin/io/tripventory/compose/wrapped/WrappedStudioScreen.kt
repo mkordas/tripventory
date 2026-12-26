@@ -72,6 +72,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
+import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.UiTextPrivacy
 import io.tripventory.compose.cancellableRunCatching
@@ -84,6 +85,7 @@ import io.tripventory.compose.motion.editorial.EditorialMotionStudioPanel
 import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
+import io.tripventory.compose.wrapped.film.TravelFilmPanel
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
 import io.tripventory.shared.api.CreatedRedactedSnapshotDto
 import io.tripventory.shared.api.PrivacyScopeDto
@@ -136,6 +138,7 @@ internal fun WrappedStudioScreen(
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
     var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
+    var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -160,7 +163,7 @@ internal fun WrappedStudioScreen(
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                 runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears)
+            } } + input.videoFlightCountsByYear?.keys.orEmpty() + input.travelFilms?.films?.keys.orEmpty() + atlasYears)
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
     // The local studio can have fewer activities than the server's logbook.
@@ -211,22 +214,27 @@ internal fun WrappedStudioScreen(
     }
 
     @Composable
+    fun Periods() {
+        WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+            WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+            years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
+            if (studioTab == WrappedStudioTab.CARDS || rangeMode) {
+                WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
+            }
+        }
+        if (rangeMode) {
+            StepDateRangeField(
+                from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
+                label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
+    @Composable
     fun PeriodAndFormat() {
         @Composable
         fun Groups() {
-            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
-                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
-                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
-                if (studioTab == WrappedStudioTab.CARDS || rangeMode) {
-                    WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
-                }
-            }
-            if (rangeMode) {
-                StepDateRangeField(
-                    from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
-                    label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
-                )
-            }
+            Periods()
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
                 WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
                 WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), StatIcons.Explore, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
@@ -354,7 +362,20 @@ internal fun WrappedStudioScreen(
                     onAccessDenied = { editorialRevoked = true; editorialAccess = false; studioTab = WrappedStudioTab.CARDS },
                 ) }
             } else if (studioTab == WrappedStudioTab.VIDEO) {
-                WrappedVideoPanel(
+                WrappedFilterGroup(strings.text(UiTextTravelFilm.STYLE_GROUP)) {
+                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_RECAP), StatIcons.Timer, !travelFilm, "wrapped-video-recap") { travelFilm = false }
+                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_FILM), TripventoryIcons.Flight, travelFilm, "wrapped-video-travel-film") {
+                        focusManager.clearFocus(force = true)
+                        travelFilm = true
+                        // A film always tells one year; start with the latest that has journeys.
+                        if (year == null) input.travelFilms?.films?.keys?.maxOrNull()?.let { year = it; rangeMode = false }
+                    }
+                }
+                if (travelFilm) TravelFilmPanel(
+                    history = input.travelFilms, year = year, periods = { Periods() },
+                    // The same access as every other local Motion export: the owner, on a desktop.
+                    saveFilmFile = if (editorialAccess && isDesktopWidth) { name, bytes -> saveFile(name, "application/json", bytes, false) } else null,
+                ) else WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,
                     explorerRankEnabled = false,
                     preferences = videoPreferences,

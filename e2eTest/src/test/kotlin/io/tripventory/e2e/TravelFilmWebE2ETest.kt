@@ -1,0 +1,56 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.util.regex.Pattern
+
+class TravelFilmWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `travel film of a year plays from Wrapped Studio on a desktop`() = withFailureArtifact { watchFilm(phone = false) }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `travel film fits a phone above the navigation bar`() = withFailureArtifact { watchFilm(phone = true) }
+
+    private fun watchFilm(phone: Boolean) {
+        seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
+        seedManualFlight("LH778", "FRA", "SIN", "2025-05-02T22:00", "2025-05-03T16:30")
+        seedManualFlight("LH779", "SIN", "FRA", "2025-05-20T23:30", "2025-05-21T06:00")
+        val uploads = mutableListOf<String>()
+        page.onRequest { if (it.method() != "GET" && it.url().startsWith(backendBaseUrl)) uploads += it.url() }
+        page.navigate("$webBaseUrl/#/achievements")
+        page.locator("#wrapped-open").clickComposeInMainList()
+        page.locator("#wrapped-preview").waitFor()
+        val inset = if (phone) 112.0 else 0.0
+        fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset, minimumStableMillis = 180)
+        tap("wrapped-tab-video")
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        uploads.clear()
+        tap("wrapped-video-travel-film")
+        // Without a chosen year the film opens the latest one that has journeys.
+        val summary = page.locator("#travel-film-summary")
+        assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(60_000.0))
+        assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
+        assertThat(page.locator("#travel-film-note-routes")).containsText("avoid closed airspace")
+        assertEquals(0, page.locator("#travel-film-pause").count(), "The film must not start by itself")
+        if (phone) {
+            val preview = requireNotNull(page.locator("#travel-film-preview").boundingBox())
+            assertTrue(preview.height <= requireNotNull(page.viewportSize()).height, "The whole frame must fit the screen")
+        }
+        tap("travel-film-play")
+        page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[3-7] / 0:08"))).waitFor()
+        tap("travel-film-pause")
+        page.locator("#travel-film-play").waitFor()
+        page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
+        captureEvidence(if (phone) "travel-film-phone" else "travel-film-wide", stable = true)
+        assertTrue(uploads.isEmpty(), "The film stays on the device: $uploads")
+        tap("wrapped-video-recap")
+        page.locator("#motion-preview").waitFor()
+    }
+}
