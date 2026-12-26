@@ -43,6 +43,7 @@ import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.currentPreparedFlight
 import io.tripventory.compose.flight.journey.restoreEstimate
 import io.tripventory.shared.explore.*
+import io.tripventory.shared.flight.preview.HandoffRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
@@ -95,7 +96,8 @@ private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recorded
 @Composable
 internal fun WindowPanel(
     session: WindowSession, request: OneShotLocationRequest, cache: OfflineReadCache, index: ExploreIndex?,
-    move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit
+    move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit,
+    handoffSource: (suspend () -> List<HandoffRoute>)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -183,6 +185,12 @@ internal fun WindowPanel(
             previous = sample
             delay(15_000L)
         }
+    }
+    // Opt-in handoff of one flight's planned sights. In memory only: no GPS starts here, no visit is credited.
+    var handoffRoutes by remember(session) { mutableStateOf(emptyList<HandoffRoute>()) }
+    var handoffChosen by remember(session) { mutableStateOf<HandoffRoute?>(null) }
+    LaunchedEffect(session, handoffSource) {
+        handoffRoutes = handoffSource?.let { runCatching { it() }.getOrNull() }.orEmpty()
     }
     val point = session.position
     val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
@@ -406,6 +414,17 @@ internal fun WindowPanel(
                     )
                 }
             }
+
+            val liveFix = !session.needsFix && !session.estimated
+            PlannedHandoff(
+                routes = handoffRoutes,
+                chosen = handoffChosen,
+                onChoose = { handoffChosen = it },
+                position = point.takeIf { liveFix },
+                course = session.course.takeIf { liveFix },
+                strings = strings,
+                open = open,
+            )
 
             if (point != null) SolarStrip(point, session.height)
         }

@@ -520,7 +520,9 @@ internal fun ExploreMapScreen(
                 viewModel.markLocationDerivedCenter()
                 viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
-            }, openEntity, { flightWindow = null })
+            }, openEntity, { flightWindow = null }, handoffSource = {
+                loadHandoffRoutes(readCache, airportCatalogue, placeCatalogue, strings.language.code)
+            })
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
