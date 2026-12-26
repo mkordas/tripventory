@@ -97,7 +97,7 @@ An event becomes a moment only if **all** of these hold:
 4. **Prompt processing.** `processedAt − observedAt ≤ 15 min`. An offline outbox replay that arrives later is suppressed with `SYNC_REPLAY`. It is not delayed.
 5. **Confident.** Automatic visits need the AUTO confidence of TV-820, and a detected landing needs the `HIGH` confidence the server grants after its re-check (step 3 above). A suggestion the user later confirms counts as `LIVE_HERE_NOW` only if it is confirmed from the suggestion's "I'm here now" action within 30 min. Unknown confidence gives `LOW_CONFIDENCE`.
 6. **New.** The dedup key is not in `announcedDedupKeys`, otherwise `DUPLICATE`.
-7. **Consented.** At least one circle has active consent for the kind's consent kind, otherwise `NO_CONSENT`.
+7. **Consented.** At least one circle has active consent for the kind's consent kind and its current consent window contains the occurrence, otherwise `NO_CONSENT`. A pre-grant or gap event saves its underlying travel fact but does not reserve an announcement dedup key.
 
 Dedup keys:
 
@@ -109,6 +109,8 @@ Dedup keys:
 | `UPCOMING_COUNTRY` | `UPCOMING_COUNTRY:<segmentId>` | once per segment |
 | `NEW_COUNTRY` | `NEW_COUNTRY:<countryId>` | permanent |
 | `COLLECTION_MILESTONE` | `MILESTONE:COUNTRIES:<threshold>` or `MILESTONE:SET:<setId>` | permanent |
+
+For an automatic visit the first inside fix determines the travel history date, while the qualifying last fix determines the moment occurrence and its local-day key. A dwell across midnight does not rewrite the visit's date.
 
 A permanent key survives soft deletion of the moment and of the source fact. Deleting a visit and adding it again never announces the same country twice. Only account erasure removes it.
 

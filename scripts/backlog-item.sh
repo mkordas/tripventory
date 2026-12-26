@@ -362,6 +362,8 @@ def claim_label(key, raw):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
         return None
     value = re.sub(r"[ _]+", "-", raw.strip().lower())
+    if key == "model" and re.fullmatch(r"claude-sonnet-5[.-][56]", value) and "claude-sonnet" in (models or {}):
+        return "claude-sonnet"
     return CLAIM_ALIASES[key].get(value, value)
 
 def table_rows(guide, name, width):
@@ -497,6 +499,19 @@ def model_slots(it):
         override_model, override_effort = it["override"]
         slots = [("override", override_model, override_effort)] + [
             s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
+    if p and it["tier"] == "high":
+        # Both current Opus releases can start HIGH work, including profiles
+        # where Opus was previously reserved for escalation.
+        for opus in ("claude-opus-5-6", "claude-opus-5-5"):
+            if opus not in models:
+                continue
+            for index, (role, model, effort) in enumerate(slots):
+                if model["id"] == opus:
+                    slots[index] = ("economical" if role == "fallback" else role, model,
+                                    effort if effort_at_least(effort, "high") else "high")
+                    break
+            else:
+                slots.append(("economical", models[opus], "high"))
     model_id, effort = None, None
     if it["tier"] == "med" and it["profile"] in ASTRA_MED:
         model_id, effort = "gpt-6.3-astra", ASTRA_MED[it["profile"]]
@@ -559,6 +574,8 @@ LOW_FRESH_MAX_EFFORT = {
 
 
 def low_model_effort_ok(model_id, effort, it):
+    if model_id == "claude-sonnet" and it["profile"] == "code-low":
+        return effort == "medium"
     ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
     if model_id == "gemini-helium" and it["profile"] not in HELIUM_RESEARCH_PROFILES:
         ceiling = "high"
@@ -708,10 +725,15 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
-route_base = os.environ.get("TRIPVENTORY_ROUTE_BASE_MODEL")
-route_visual = os.environ.get("TRIPVENTORY_ROUTE_VISUAL_MODEL")
-route_light = os.environ.get("TRIPVENTORY_ROUTE_LIGHT_MODEL")
-route_research = os.environ.get("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
+
+def configured_model(key):
+    raw = os.environ.get(key)
+    return None if raw is None else claim_label("model", raw) or ""
+
+route_base = configured_model("TRIPVENTORY_ROUTE_BASE_MODEL")
+route_visual = configured_model("TRIPVENTORY_ROUTE_VISUAL_MODEL")
+route_light = configured_model("TRIPVENTORY_ROUTE_LIGHT_MODEL")
+route_research = configured_model("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
 raw_base_caps = os.environ.get("TRIPVENTORY_ROUTE_BASE_CAPS")
 route_enabled = any(v is not None for v in (route_base, route_visual, route_light, route_research, raw_base_caps))
 base_caps = parse_caps(raw_base_caps) if route_enabled else agent_caps
@@ -803,7 +825,7 @@ def caps_for(it):
     return slot_caps(*routed_slot(it))
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
-fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
+fixed_effort_model = configured_model("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
@@ -1716,7 +1738,11 @@ elif cmd == "--run-model":
         sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
         sys.exit(2)
     slot = agent_slot(by_id[tid])
-    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra" or (slot[1]["id"] == "gpt-6.3-astra" and agent_caps is not None)) and not caps_ok(by_id[tid])):
+    if (agent_caps is not None or route_enabled or local_model_policy == "astra") and not caps_ok(by_id[tid]):
+        missing = sorted(set(effective_needs(by_id[tid])) - (caps_for(by_id[tid]) or set()))
+        sys.stderr.write(f"{tid}: unavailable capabilities: {', '.join(missing) or 'local route policy'}.\n")
+        sys.exit(4)
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")
