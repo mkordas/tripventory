@@ -1959,7 +1959,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openManualEntry() {
         page.navigate("$webBaseUrl/#/flights")
-        page.openAirportTools()
+        page.openFlightEditor()
         revealBelow(page.locator("#offline-capture"), frame = false)
         page.locator("#manual-departure-date-step-year").scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(page.locator("#manual-flight-save")).isDisabled()
