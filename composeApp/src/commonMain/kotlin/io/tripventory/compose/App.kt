@@ -537,8 +537,8 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
-    val showingOverview = route == AppRoute.Overview || (route is AppRoute.Explore &&
-        selectedDestination == AppDestination.OVERVIEW && route.section != "country-memories")
+    val showingOverview = route.showsOverviewAtlas()
+    val isCountryMemories = route.isCountryMemoriesRoute()
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
@@ -558,7 +558,7 @@ fun App(
     }
     val destinationScroll = remember(accountNamespace, scrollDestination) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
-    val countryMemoriesScroll = remember(accountNamespace, route.takeIf { it is AppRoute.Explore && it.section == "country-memories" }) { LazyListState() }
+    val countryMemoriesScroll = remember(accountNamespace, route.takeIf { isCountryMemories }) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     // Retain the list anchor across detail navigation, but never across accounts.
     val journeysScroll = remember(accountNamespace) { LazyListState() }
@@ -582,7 +582,7 @@ fun App(
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
-        route is AppRoute.Explore && route.section == "country-memories" -> countryMemoriesScroll
+        isCountryMemories -> countryMemoriesScroll
         showingOverview -> overviewScroll
         route == AppRoute.RoadTrips -> journeysScroll
         route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll

@@ -7,6 +7,26 @@ import kotlin.test.assertTrue
 
 class AppChromeLayoutTest {
     @Test
+    fun overviewAtlasAndDedicatedMemoriesStaySeparateFromTheExploreMap() {
+        for (route in listOf(AppRoute.Overview, AppRoute.Explore("countries"),
+            AppRoute.Explore("collections"), AppRoute.Explore("ledger"))) {
+            assertTrue(route.showsOverviewAtlas(), "Expected the Overview atlas for $route")
+            assertFalse(route.isCountryMemoriesRoute())
+        }
+        for (route in listOf(AppRoute.Explore(), AppRoute.Explore("map"), AppRoute.Explore("visits"),
+            AppRoute.StampAlbum(), AppRoute.Settings(), AppRoute.Trash, AppRoute.Flights)) {
+            assertFalse(route.showsOverviewAtlas(), "No hidden Overview reads for $route")
+            assertFalse(route.isCountryMemoriesRoute())
+        }
+        for (section in listOf("country-memories", "COUNTRY-MEMORIES")) {
+            val memories = AppRoute.Explore(section)
+            assertTrue(memories.destination() == AppDestination.OVERVIEW)
+            assertTrue(memories.isCountryMemoriesRoute())
+            assertFalse(memories.showsOverviewAtlas(), "Memories uses its own content and scroll state")
+        }
+    }
+
+    @Test
     fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
         val routes = listOf(
             AppRoute.FlightDetail("flight-1"),

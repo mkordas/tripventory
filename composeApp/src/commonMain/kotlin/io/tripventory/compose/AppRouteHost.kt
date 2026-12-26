@@ -262,7 +262,7 @@ internal fun AppRouteHost(
                     bodyWidthDp = bodyWidth.value,
                     mainContentMaxWidthDp = mainContentMaxWidth.value,
                 )
-                val isCountryMemories = (route as? AppRoute.Explore)?.section == "country-memories"
+                val isCountryMemories = route.isCountryMemoriesRoute()
                 val isOverviewPage = selectedDestination == AppDestination.OVERVIEW && !isCountryMemories
                 val isFirstRunOverview = isOverviewPage &&
                     route == AppRoute.Overview &&

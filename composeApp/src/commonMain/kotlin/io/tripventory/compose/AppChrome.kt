@@ -64,6 +64,15 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
 
+/** Country Memories shares Overview navigation, but not its atlas, widgets or scroll state. */
+internal fun AppRoute.isCountryMemoriesRoute(): Boolean =
+    this is AppRoute.Explore && section.equals("country-memories", ignoreCase = true)
+
+/** Legacy atlas widget links share Overview; the map and dedicated memories do not. */
+internal fun AppRoute.showsOverviewAtlas(): Boolean =
+    this == AppRoute.Overview ||
+        (this is AppRoute.Explore && destination() == AppDestination.OVERVIEW && !isCountryMemoriesRoute())
+
 internal data class AppChromeLayout(
     val focusedNarrowDetail: Boolean,
     val showGlobalHeader: Boolean,
