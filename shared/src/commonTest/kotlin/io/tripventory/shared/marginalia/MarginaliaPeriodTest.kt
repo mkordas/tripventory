@@ -40,6 +40,16 @@ class MarginaliaPeriodTest {
         emptyMap(), emptyMap(), emptyMap(), stops, visits, FootprintPolicy.evaluate(flights, stops, visits, nodes), trips,
     )
 
+    @Test fun wrappedEligibilityRejectsMissingBoundsEvenWhenTheKnownDayFits() {
+        assertTrue(!year.contains(WrappedSpan.flight(first, null)))
+        assertTrue(!year.contains(WrappedSpan.flight(null, first)))
+        assertTrue(!year.contains(WrappedSpan.closed(first, null)))
+        assertTrue(!year.contains(WrappedSpan.closed(null, first)))
+        assertTrue(!year.contains(WrappedSpan.closed(year.end, first)))
+        assertTrue(year.contains(WrappedSpan.flight(year.end, first)))
+        assertTrue(year.contains(WrappedSpan.closed(first, year.end)))
+    }
+
     @Test fun wholeFlightsUseBothEndpointDatesInEitherDirection() {
         val flight = FlightSegmentFact("out", "A", "B", FlightPrecision.DATE_ONLY, last, first)
         val data = input(listOf(

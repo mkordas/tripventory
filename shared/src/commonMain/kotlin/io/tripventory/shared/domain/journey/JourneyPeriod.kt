@@ -23,12 +23,11 @@ data class JourneyPeriod(val facts: JourneyFacts, val eligibleFlights: Int) {
         }
 
         private fun FlightSegmentFact.span(): WrappedSpan? {
-            // A west/east date-line crossing may put the arrival on the previous local day.
-            val both = WrappedSpan(minOf(departLocalDate, arriveLocalDate), maxOf(departLocalDate, arriveLocalDate))
+            val both = WrappedSpan.flight(departLocalDate, arriveLocalDate) ?: return null
             return when (precision) {
                 FlightPrecision.TIMED, FlightPrecision.DATE_ONLY -> both
-                FlightPrecision.MONTH -> both.takeIf { it == WrappedSpan.month(departLocalDate.year, departLocalDate.monthNumber) }
-                FlightPrecision.YEAR -> both.takeIf { it == WrappedSpan.year(departLocalDate.year) }
+                FlightPrecision.MONTH -> both.takeIf { it.start == departLocalDate && it == WrappedSpan.month(departLocalDate.year, departLocalDate.monthNumber) }
+                FlightPrecision.YEAR -> both.takeIf { it.start == departLocalDate && it == WrappedSpan.year(departLocalDate.year) }
             }
         }
     }

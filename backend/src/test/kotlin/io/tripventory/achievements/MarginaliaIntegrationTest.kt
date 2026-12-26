@@ -7,6 +7,7 @@ import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.shared.api.MarginaliaAvailability
+import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.marginalia.EvidenceKind
 import io.tripventory.shared.marginalia.MarginEvidence
@@ -24,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.RowCallbackHandler
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -96,7 +98,9 @@ class MarginaliaIntegrationTest {
         val cache = response.headers().firstValue("Cache-Control").orElse("")
         assertTrue("no-store" in cache && "private" in cache)
         val wire = response.body()
-        assertEquals(mapper.readTree(mapper.writeValueAsString(expected)), mapper.readTree(wire))
+        // HTTP can omit default arguments (zero decimals and empty notes). Compare the decoded contract.
+        assertEquals(expected, mapper.readValue(wire, MarginaliaSummaryDto::class.java))
+        assertEquals(4, mapper.readTree(wire).size()) // no additional top-level payload
         for (blocked in listOf(me, other, unrelated, onward, airport("CDG"), "XX123", "latitude", "longitude",
             "departure", "arrival", "utcMs", "presence", "roadTrips", "sourceId", "flightNumber", "notesText")) {
             assertFalse(wire.contains(blocked.toString(), ignoreCase = true))
@@ -138,9 +142,14 @@ class MarginaliaIntegrationTest {
         fun measure(): Pair<Int, Int> {
             clearInvocations(jdbc)
             val summary = service.summary(me, null, "en")
-            val sql = mockingDetails(jdbc).invocations.mapNotNull { it.arguments.firstOrNull() as? String }
-            assertTrue(sql.none { it.trimStart().startsWith("UPDATE", true) })
-            assertEquals(1, sql.count { "FROM airport_detail a JOIN geo_entity g" in it })
+            val calls = mockingDetails(jdbc).invocations
+            assertTrue(calls.none { it.method.name in setOf("update", "batchUpdate") })
+            // JdbcTemplate delegates through several overloads on the same spy. Count the caller's entry point once.
+            val sql = calls.filter { it.method.name == "query" && it.method.isVarArgs && it.method.parameterTypes.first() == String::class.java }
+            assertEquals(1, sql.count {
+                it.method.parameterTypes[1] == RowCallbackHandler::class.java &&
+                    "FROM airport_detail a JOIN geo_entity g" in it.arguments[0].toString()
+            })
             return summary.facts.size to sql.size
         }
         val single = measure()

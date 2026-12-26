@@ -116,6 +116,8 @@ object MarginaliaEngine {
         private val parsedOffsets = HashMap<String?, Int?>()
         private fun cachedOffset(text: String?): Int? =
             if (parsedOffsets.containsKey(text)) parsedOffsets[text] else offsetMinutes(text).also { parsedOffsets[text] = it }
+        // MONTH/YEAR endpoints encode interval bounds, never a particular day of travel.
+        private val dayFlights = flights.filter { it.precision == FlightPrecision.TIMED || it.precision == FlightPrecision.DATE_ONLY }
         private val measured = flights.filter { it.segmentId in kmByFlight }
         private fun km(f: JourneyFlight) = kmByFlight.getValue(f.segmentId)
         private val totalKm = kmByFlight.values.sum()
@@ -225,7 +227,8 @@ object MarginaliaEngine {
         fun takeoffRhythm(): MarginFact? {
             val n = flights.size
             if (n < 10) return null
-            val first = flights.minOf { it.departure.localDate }
+            val first = dayFlights.minOfOrNull { it.departure.localDate } ?: return null
+            if (flights.any { it.departure.localDate < first }) return null
             val days = first.daysUntil(v.today)
             if (days <= 0) return null
             val d = days.toDouble() / n
@@ -267,6 +270,7 @@ object MarginaliaEngine {
         }
 
         fun favouriteWeekday(): MarginFact? {
+            if (dayFlights.size != flights.size) return null // the percentage describes all departures
             val n = flights.size
             if (n < 10) return null
             val counts = flights.groupBy { it.departure.localDate.dayOfWeek.isoDayNumber }.mapValues { it.value.size }
@@ -283,7 +287,7 @@ object MarginaliaEngine {
         }
 
         fun busiestDay(): MarginFact? {
-            val byDay = flights.groupBy { it.departure.localDate }
+            val byDay = dayFlights.groupBy { it.departure.localDate }
             val best = byDay.entries.maxWithOrNull(compareBy<Map.Entry<LocalDate, List<JourneyFlight>>> { it.value.size }.thenByDescending { it.key }) ?: return null
             if (best.value.size < 3) return null
             return fact("BUSIEST_DAY", mapOf("n" to num(best.value.size), "date" to MarginValue.Date(best.key)), flightEv(best.value), best.value.size / 3.0)
@@ -322,14 +326,18 @@ object MarginaliaEngine {
             val gone = LinkedHashMap<String, JourneyAirport>()
             for (f in flights) for ((airport, date) in listOf(f.departure.airport to f.departure.localDate, f.arrival.airport to f.arrival.localDate)) {
                 val closed = airport.closedOn ?: continue
-                if (closed <= v.today && date < closed && airport.airportId !in gone) gone[airport.airportId] = airport
+                val latest = when (f.precision) {
+                    FlightPrecision.MONTH, FlightPrecision.YEAR -> f.arrival.localDate
+                    else -> date
+                }
+                if (closed <= v.today && latest < closed && airport.airportId !in gone) gone[airport.airportId] = airport
             }
             if (gone.isEmpty()) return null
             return fact("VANISHED_AIRPORTS", mapOf("n" to num(gone.size)), airportEv(gone.values.toList()), gone.size.toDouble(), oneIf(gone.size))
         }
 
         fun ghostCode(): MarginFact? {
-            val matches = flights.filter { f ->
+            val matches = dayFlights.filter { f ->
                 val a = f.arrival.airport
                 a.iataOnDate != null && a.currentCodeHolderId != null && a.currentCodeHolderId != a.airportId
             }.sortedWith(compareBy<JourneyFlight> { it.arrival.localDate }.thenBy { it.segmentId })
@@ -357,6 +365,8 @@ object MarginaliaEngine {
 
         fun changedPlanes(): MarginFact? {
             val counted = facts.presence.mapTo(HashSet()) { it.countryId }
+            // A country hidden by the user's lens can still have a qualifying stay.
+            flights.filter { it.landing == LandingClass.STAY }.mapNotNullTo(counted) { v.airportCountryIds[it.arrival.airport.airportId] }
             val countries = mutableSetOf<String>()
             for (f in flights) {
                 if (f.landing != LandingClass.TRANSIT) continue
@@ -418,13 +428,13 @@ object MarginaliaEngine {
         }
 
         fun calendarCollection(): MarginFact? {
-            val days = flights.distinctBy { it.departure.localDate.monthNumber to it.departure.localDate.dayOfMonth }
+            val days = dayFlights.distinctBy { it.departure.localDate.monthNumber to it.departure.localDate.dayOfMonth }
             if (days.size < 30) return null
             return fact("CALENDAR_COLLECTION", mapOf("n" to num(days.size)), flightEv(days), days.size / 30.0)
         }
 
         fun lastTicket(): MarginFact? {
-            val candidates = flights.mapNotNull { f ->
+            val candidates = dayFlights.mapNotNull { f ->
                 val closed = f.departure.airport.closedOn ?: return@mapNotNull null
                 if (closed > v.today) return@mapNotNull null
                 val days = f.departure.localDate.daysUntil(closed)
@@ -516,7 +526,7 @@ object MarginaliaEngine {
         }
 
         fun leapDay(): MarginFact? {
-            val f = earliest(flights.filter {
+            val f = earliest(dayFlights.filter {
                 it.departure.localDate.monthNumber == 2 && it.departure.localDate.dayOfMonth == 29
             }) ?: return null
             return fact("LEAP_DAY",

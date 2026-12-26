@@ -16,7 +16,7 @@ internal fun recordedSpan(precision: String, start: LocalDate?, end: LocalDate?,
     val policy = if (trip && kind == VisitDatePrecision.EXACT_DAY) VisitDatePrecision.DATE_RANGE else kind
     return try {
         val (from, to) = VisitDateRange.normalize(policy, start, end)
-        WrappedSpan(requireNotNull(from).toKotlinLocalDate(), requireNotNull(to).toKotlinLocalDate())
+        WrappedSpan.closed(from?.toKotlinLocalDate(), to?.toKotlinLocalDate())
     } catch (_: IllegalArgumentException) {
         null
     }
