@@ -109,6 +109,7 @@ class MotionEncodingProbeWebTest {
     fun `cancellation closes the encoder and leaves no partial output`() {
         val run = run(listOf(spec("story-cancel", 2160, 3840, 600, cancelAfter = 20)))
         val case = run.cases.single()
+        assertNoUpload(run)
         if (case["status"] == "UNSUPPORTED") return // an honest unsupported browser has nothing to cancel
         assertEquals("CANCELLED_CLEAN", case["status"], run.json)
         @Suppress("UNCHECKED_CAST")
@@ -116,7 +117,69 @@ class MotionEncodingProbeWebTest {
         assertEquals("closed", cancel["closedState"])
         assertEquals(0, (cancel["outputsAfterClose"] as Number).toInt())
         assertEquals(0, (cancel["retainedChunks"] as Number).toInt())
+    }
+
+    @Test
+    fun `decoded identity detects repeated content with distinct presentation timestamps`() {
+        // Use the real codec on a small synthetic fixture; alter ONLY one decoded image.
+        val run = run(listOf(spec("repeated-content", 320, 240, 60)), """
+            if (window.VideoDecoder) {
+                const RealDecoder = window.VideoDecoder;
+                window.VideoDecoder = function(init) {
+                    let first = null, seen = 0;
+                    return new RealDecoder({
+                        error: init.error,
+                        output(frame) {
+                            if (++seen === 1) { first = frame.clone(); init.output(frame); }
+                            else if (seen === 2) {
+                                const repeated = new VideoFrame(first, {timestamp: frame.timestamp, duration: frame.duration ?? 16667});
+                                first.close(); frame.close(); init.output(repeated);
+                            } else init.output(frame);
+                        }
+                    });
+                };
+            }
+        """.trimIndent())
         assertNoUpload(run)
+        val case = run.cases.single()
+        if (case["status"] == "UNSUPPORTED") return
+        assertEquals("INCONCLUSIVE", case["status"], run.json)
+        assertEquals(60, (case["encodedFrames"] as Number).toInt())
+        assertEquals(60, (case["decodedFrames"] as Number).toInt())
+        assertEquals(true, case["decodedCadenceExact"])
+        assertEquals(true, case["decodedDimensionsExact"])
+        assertEquals(false, case["decodedIdentityExact"])
+        assertEquals(59, (case["decodedDistinctVisualIds"] as Number).toInt())
+    }
+
+    @Test
+    fun `decoded display dimensions cannot be inferred from encoder configuration`() {
+        val run = run(listOf(spec("wrong-resolution", 320, 240, 60)), """
+            if (window.VideoDecoder) {
+                const RealDecoder = window.VideoDecoder;
+                window.VideoDecoder = function(init) {
+                    let seen = 0;
+                    return new RealDecoder({
+                        error: init.error,
+                        output(frame) {
+                            if (++seen === 2) {
+                                const canvas = new OffscreenCanvas(160, 120);
+                                const wrong = new VideoFrame(canvas, {timestamp: frame.timestamp, duration: frame.duration ?? 16667});
+                                frame.close(); init.output(wrong);
+                            } else init.output(frame);
+                        }
+                    });
+                };
+            }
+        """.trimIndent())
+        assertNoUpload(run)
+        val case = run.cases.single()
+        if (case["status"] == "UNSUPPORTED") return
+        assertEquals("INCONCLUSIVE", case["status"], run.json)
+        assertEquals(60, (case["encodedFrames"] as Number).toInt())
+        assertEquals(60, (case["decodedFrames"] as Number).toInt())
+        assertEquals(true, case["decodedCadenceExact"])
+        assertEquals(false, case["decodedDimensionsExact"])
     }
 
     @Test
@@ -142,6 +205,13 @@ class MotionEncodingProbeWebTest {
                 assertEquals(0, (case["dropped"] as Number).toInt())
                 assertEquals(0, (case["duplicated"] as Number).toInt())
                 assertEquals(true, case["cadenceOk"])
+                assertEquals(true, case["decodedDimensionsExact"])
+                assertEquals(true, case["decodedCadenceExact"])
+                assertEquals(true, case["decodedIdentityExact"])
+                assertEquals(true, case["decoderConfigExact"])
+                assertEquals(listOf("${(case["width"] as Number).toInt()}x${(case["height"] as Number).toInt()}"), case["decodedDisplaySizes"])
+                assertEquals(600, (case["decodedDistinctVisualIds"] as Number).toInt())
+                assertEquals(600, (case["decodedDistinctTimestamps"] as Number).toInt())
             } else {
                 assertTrue((case["reason"] as String).isNotBlank(), "a non-verified finding must name its reason")
             }

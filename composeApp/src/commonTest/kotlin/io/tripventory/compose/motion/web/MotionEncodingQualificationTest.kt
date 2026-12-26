@@ -9,6 +9,7 @@ class MotionEncodingQualificationTest {
     private val good = EncodingObservation(
         apiPresent = true, configSupported = true, requestedFrames = 600, encodedFrames = 600,
         inspectedFrames = 600, dropped = 0, duplicated = 0, cadenceExact = true,
+        decodedIdentityExact = true, decodedCadenceExact = true, observedWidth = 2160, observedHeight = 3840,
     )
 
     private fun verdict(o: EncodingObservation, p: MotionOutputProfile = MotionOutputProfile.NATIVE_STORY_9_16) =
@@ -16,7 +17,8 @@ class MotionEncodingQualificationTest {
 
     @Test
     fun verifiesOnlyExactNativeFramesOnBothProfiles() {
-        for (p in MotionOutputProfile.allNative) assertEquals(EncodingFinding.VERIFIED, verdict(good, p).finding)
+        for (p in MotionOutputProfile.allNative) assertEquals(EncodingFinding.VERIFIED,
+            verdict(good.copy(observedWidth = p.width, observedHeight = p.height), p).finding)
     }
 
     @Test
@@ -30,6 +32,8 @@ class MotionEncodingQualificationTest {
         val bad = listOf(
             good.copy(dropped = 1), good.copy(duplicated = 1), good.copy(encodedFrames = 599),
             good.copy(inspectedFrames = 599), good.copy(cadenceExact = false),
+            good.copy(decodedIdentityExact = false), good.copy(decodedCadenceExact = false),
+            good.copy(observedWidth = 1080), good.copy(observedHeight = null),
             good.copy(silentFallback = true), good.copy(requestedFrames = 599, encodedFrames = 599, inspectedFrames = 599),
             good.copy(requestedFrames = 3601, encodedFrames = 3601, inspectedFrames = 3601),
         )

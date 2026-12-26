@@ -19,6 +19,10 @@ data class EncodingObservation(
     val duplicated: Int,
     val cadenceExact: Boolean,
     val silentFallback: Boolean = false,
+    val decodedIdentityExact: Boolean = false,
+    val decodedCadenceExact: Boolean = false,
+    val observedWidth: Int? = null,
+    val observedHeight: Int? = null,
 )
 
 data class EncodingVerdict(val finding: EncodingFinding, val reason: String) {
@@ -39,7 +43,10 @@ object MotionEncodingQualification {
         if (o.dropped != 0 || o.duplicated != 0) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "dropped ${o.dropped} / duplicated ${o.duplicated} frames")
         if (o.encodedFrames != o.requestedFrames) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "encoded ${o.encodedFrames} of ${o.requestedFrames} frames")
         if (o.inspectedFrames != o.requestedFrames) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "inspected ${o.inspectedFrames} of ${o.requestedFrames} frames")
-        if (!o.cadenceExact) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "frame cadence is not ${profile.fps} fps")
+        if (!o.cadenceExact || !o.decodedCadenceExact) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "frame cadence is not ${profile.fps} fps")
+        if (!o.decodedIdentityExact) return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "decoded visual number differs or repeats")
+        if (o.observedWidth != profile.width || o.observedHeight != profile.height)
+            return EncodingVerdict(EncodingFinding.INCONCLUSIVE, "decoded display dimensions differ from ${profile.id}")
         return EncodingVerdict(EncodingFinding.VERIFIED, "${o.requestedFrames} frames at ${profile.fps} fps for ${profile.id}")
     }
 }
