@@ -77,6 +77,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("native-cdp-input")
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
         page.addInitScript("window.__tvMappaMovingDraws = { samples: [], frames: [], moves: [], capturing: false };")
@@ -125,59 +126,42 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // A semantic-node bounding box is accessibility evidence, not draw cadence.
         // Capture actual draw completions synchronously, then bucket them using an
         // independent display clock. A deferred callback can alias every other draw.
-        frames()
-        page.evaluate("""() => {
-            const s = window.__tvMappaMovingDraws;
-            s.samples.length = 0;
-            s.frames.length = 0;
-            s.moves.length = 0;
-            s.capturing = true;
-            s.listener = e => {
-                if (s.capturing && e.isTrusted && (e.buttons & 1) && s.moves.length < 512) s.moves.push(performance.now());
-            };
-            document.addEventListener('pointermove', s.listener, true);
-            function tick(t) {
-                if (window.__tvMappaMovingDraws !== s || !s.capturing) return;
-                if (s.frames.length < 512) s.frames.push(t);
-                requestAnimationFrame(tick);
-            }
-            requestAnimationFrame(tick);
-        }""")
         val driverTimes = mutableListOf<Double>()
-        val evidence = try {
-            // Ensure the display-clock baseline brackets every moving draw.
-            frames()
-            page.mouse().down()
-            try {
-                // Real 120 Hz input workload, same distance and duration. It can
-                // legitimately coalesce at a 60 Hz display, but not be a 30 Hz test.
-                val interval = 1_000_000_000L / 120
-                var deadline = System.nanoTime()
-                repeat(120) { index ->
-                    deadline += interval
-                    while (true) {
-                        val remaining = deadline - System.nanoTime()
-                        if (remaining <= 0L) break
-                        java.util.concurrent.locks.LockSupport.parkNanos(remaining)
-                    }
-                    driverTimes += System.nanoTime() / 1_000_000.0
-                    page.mouse().move(x + index + 1.0, y + (index + 1) * 0.5)
-                    if (System.nanoTime() - deadline > interval) deadline = System.nanoTime()
-                }
-            } finally {
-                page.mouse().up()
-            }
-            frames()
-            page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), frames: window.__tvMappaMovingDraws.frames.slice(), moves: window.__tvMappaMovingDraws.moves.slice() })") as Map<*, *>
-        } finally {
+        val evidence = NativeChromiumMouse.open(sessionBrowser, context, page).use { nativeMouse ->
+            // Start the bounded display baseline only after the external input transport and
+            // exact target are ready. Endpoint setup is not part of moving draw cadence.
             page.evaluate("""() => {
                 const s = window.__tvMappaMovingDraws;
-                if (s) {
-                    s.capturing = false;
-                    document.removeEventListener('pointermove', s.listener, true);
-                    delete window.__tvMappaMovingDraws;
+                s.samples.length = 0;
+                s.frames.length = 0;
+                s.moves.length = 0;
+                s.capturing = true;
+                s.listener = e => {
+                    if (s.capturing && e.isTrusted && e.pointerType === 'mouse' && (e.buttons & 1) && s.moves.length < 512) s.moves.push(performance.now());
+                };
+                document.addEventListener('pointermove', s.listener, true);
+                function tick(t) {
+                    if (window.__tvMappaMovingDraws !== s || !s.capturing) return;
+                    if (s.frames.length < 512) s.frames.push(t);
+                    requestAnimationFrame(tick);
                 }
+                requestAnimationFrame(tick);
             }""")
+            try {
+                frames()
+                driverTimes += nativeMouse.drag(x, y, steps = 120, frequencyHz = 120, deltaX = 120.0, deltaY = 60.0)
+                frames()
+                page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), frames: window.__tvMappaMovingDraws.frames.slice(), moves: window.__tvMappaMovingDraws.moves.slice() })") as Map<*, *>
+            } finally {
+                page.evaluate("""() => {
+                    const s = window.__tvMappaMovingDraws;
+                    if (s) {
+                        s.capturing = false;
+                        document.removeEventListener('pointermove', s.listener, true);
+                        delete window.__tvMappaMovingDraws;
+                    }
+                }""")
+            }
         }
         fun numbers(key: String) = (evidence[key] as List<*>).map { (it as Number).toDouble() }
         val raw = numbers("samples")
@@ -195,20 +179,14 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             "trusted input ${describe(pointerMoves)}; driver ${describe(driverTimes)}"
         fun ordered(times: List<Double>, strict: Boolean): Boolean = times.isNotEmpty() &&
             times.all { it.isFinite() } && times.zipWithNext().all { (a, b) -> if (strict) b > a else b >= a }
-        assertTrue(ordered(raw, false) && ordered(displayFrames, true) && ordered(pointerMoves, true) &&
+        assertTrue(ordered(raw, false) && ordered(displayFrames, true) && ordered(pointerMoves, false) &&
             ordered(driverTimes, true), "Invalid timing samples: $baseDiagnostic")
-        assertTrue(raw.first() >= displayFrames.first() && raw.last() < displayFrames.last(),
-            "Display baseline must bracket every draw: $baseDiagnostic")
-        val movingFrames = buildList<Double> {
-            var i = 0
-            for (time in raw) {
-                while (i + 1 < displayFrames.size && displayFrames[i + 1] <= time) i++
-                check(i + 1 < displayFrames.size)
-                val frame = displayFrames[i]
-                if (lastOrNull() != frame) add(frame)
-            }
-        }
-        val diagnostic = "$baseDiagnostic; moving frames ${describe(movingFrames)}"
+        assertTrue(raw.first() >= displayFrames.first() && raw.last() < displayFrames.last() &&
+            pointerMoves.first() >= displayFrames.first() && pointerMoves.last() < displayFrames.last(),
+            "Display baseline must bracket every draw and trusted mouse event: $baseDiagnostic")
+        val movingFrames = distinctDisplayFramesForSamples(raw, displayFrames)
+        val trustedMoveFrames = distinctDisplayFramesForSamples(pointerMoves, displayFrames)
+        val diagnostic = "$baseDiagnostic; moving frames ${describe(movingFrames)}; trusted input frames ${describe(trustedMoveFrames)}"
         println("Mappa movement cadence: $diagnostic")
         fun medianFps(times: List<Double>): Int {
             val gaps = intervals(times)
@@ -217,7 +195,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         }
         assertTrue(displayFrames.size >= 25 && medianFps(displayFrames) >= 60,
             "Host display cadence cannot establish 60 FPS: $diagnostic")
-        assertTrue(pointerMoves.size >= 25 && medianFps(pointerMoves) >= 60,
+        assertTrue(pointerMoves.size >= 25 && trustedMoveFrames.size >= 25 && medianFps(trustedMoveFrames) >= 60,
             "Physical input cadence cannot establish 60 FPS: $diagnostic")
         val panned = checkNotNull(circle.boundingBox())
         assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
@@ -255,5 +233,17 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         assertEquals(0, page.locator("#mappa-days").count())
         visible("mappa-empty", 96.0)
         captureEvidence("mappa-empty-phone", stable = true)
+    }
+}
+
+/** Both draw completions and real trusted input occupy distinct independent display-clock frames. */
+internal fun distinctDisplayFramesForSamples(samples: List<Double>, displayFrames: List<Double>): List<Double> = buildList {
+    var i = 0
+    for (time in samples) {
+        check(displayFrames.isNotEmpty() && time >= displayFrames.first())
+        while (i + 1 < displayFrames.size && displayFrames[i + 1] <= time) i++
+        check(i + 1 < displayFrames.size)
+        val frame = displayFrames[i]
+        if (lastOrNull() != frame) add(frame)
     }
 }

@@ -26,12 +26,13 @@ internal class WebE2ERunExtension : BeforeEachCallback, BeforeTestExecutionCallb
         test.beginLifecycle(context.requiredTestClass.simpleName, context.requiredTestMethod.name)
         // Keep performance probes isolated from other classes' warmed browser processes.
         val performance = "performance" in context.tags
+        val nativeCdpInput = "native-cdp-input" in context.tags
         val parallel = System.getProperty("tripventory.e2e.workers", "1") == "2"
         val classScope = context.parent.orElseThrow()
         val namespace = ExtensionContext.Namespace.create(WebE2ERunExtension::class.java)
         // Each concurrent class owns its account and Playwright process for its entire lifetime.
         // Methods within the class run on the same thread. Ordinary serial runs retain root reuse.
-        val scope = if (performance || parallel) classScope else context.root
+        val scope = if (performance || parallel || nativeCdpInput) classScope else context.root
         if (parallel) {
             val slots = context.root.getStore(namespace)
                 .computeIfAbsent("fixture-slots", {
@@ -41,11 +42,11 @@ internal class WebE2ERunExtension : BeforeEachCallback, BeforeTestExecutionCallb
                 .computeIfAbsent("fixture-lease", { slots.acquire() }, E2eFixtureSlots.Lease::class.java)
             test.fixtureOrigin = lease.origin
         }
-        val label = if (performance) "performance" else if (parallel) "worker-${classScope.requiredTestClass.simpleName}" else "standard"
+        val label = if (nativeCdpInput) "native-cdp-input" else if (performance) "performance" else if (parallel) "worker-${classScope.requiredTestClass.simpleName}" else "standard"
         val pool = scope.getStore(namespace)
             .computeIfAbsent(label, { BrowserSessionPool(label, Paths.get(
                 System.getProperty("tripventory.e2e.artifacts", "build/e2e-artifacts")
-            )) }, BrowserSessionPool::class.java)
+            ), nativeCdpInput) }, BrowserSessionPool::class.java)
         val session = pool.acquire()
         test.sessionBrowser = session.browser
         test.httpClient = session.httpClient
@@ -108,7 +109,11 @@ internal class E2eFixtureSlots {
 }
 
 /** Recreate a disconnected session only for the next test; never rerun a failed test. */
-internal class BrowserSessionPool(private val label: String, private val artifacts: Path) : AutoCloseable {
+internal class BrowserSessionPool(
+    private val label: String,
+    private val artifacts: Path,
+    private val nativeCdpInput: Boolean = false,
+) : AutoCloseable {
     private var current: BrowserSession? = null
 
     fun acquire(): BrowserSession {
@@ -125,7 +130,7 @@ internal class BrowserSessionPool(private val label: String, private val artifac
         val started = System.nanoTime()
         var outcome = "failed"
         try {
-            return BrowserSession().also {
+            return BrowserSession(nativeCdpInput).also {
                 current = it
                 outcome = "passed"
             }
@@ -146,7 +151,7 @@ internal class BrowserSessionPool(private val label: String, private val artifac
     }
 }
 
-internal class BrowserSession : AutoCloseable {
+internal class BrowserSession(private val nativeCdpInput: Boolean = false) : AutoCloseable {
     private val playwright = Playwright.create()
     val browser: Browser = try {
         launch()
@@ -165,12 +170,20 @@ internal class BrowserSession : AutoCloseable {
         val executable = System.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
         val options = BrowserType.LaunchOptions().setHeadless(true)
         if (!executable.isNullOrBlank()) options.setExecutablePath(Paths.get(executable))
+        val launchArgs = mutableListOf<String>()
         if (System.getProperty("os.name").lowercase().contains("linux") &&
             System.getProperty("user.name") == "root" &&
             browserName.equals("chromium", ignoreCase = true)
         ) {
-            options.setArgs(listOf("--no-sandbox", "--disable-dev-shm-usage"))
+            launchArgs += listOf("--no-sandbox", "--disable-dev-shm-usage")
         }
+        if (nativeCdpInput) {
+            require(browserName.equals("chromium", ignoreCase = true)) { "Native CDP input requires the Chromium fixture browser" }
+            // Keep Playwright's automation pipe and temporary profile. Only this isolated
+            // synthetic test browser has a second loopback transport on an ephemeral port.
+            launchArgs += listOf("--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0")
+        }
+        if (launchArgs.isNotEmpty()) options.setArgs(launchArgs)
         if (browserName.equals("firefox", ignoreCase = true)) {
             options.setFirefoxUserPrefs(
                 mapOf(
