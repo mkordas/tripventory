@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
@@ -78,6 +80,8 @@ class BestWindowCardJvmTest {
         )
         val airports = mapOf("AAA" to airport("AAA", -5.0), "BBB" to airport("BBB", 5.0))
         val flight = dto.toSavedOption()
+        assertNull(loadWindow(flight.copy(rowVersion = 2), airports, cache, null, "en"))
+        assertNull(loadWindow(flight.copy(destinationIata = "AAA"), airports, cache, null, "en"))
         assertNull(loadWindow(flight, airports - "BBB", cache, null, "en"))
         assertNull(loadWindow(flight.copy(scheduledDepartureLocal = "2001-01-01"), airports, cache, null, "en"))
         val model = assertNotNull(loadWindow(flight, airports, cache, null, "en"))
@@ -86,6 +90,19 @@ class BestWindowCardJvmTest {
         val offline = assertNotNull(loadWindow(flight, airports, cache, catalogue, "en"))
         assertEquals("TEST-peak", assertNotNull(offline.advice).rightSights.single().place.id)
         assertEquals(before, data)
+
+        // The same route may have an old prepared pack with a revised departure
+        // but no original schedule. It cannot revive a timed flight that has left.
+        val oldPack = FlightJourneyDto(
+            flightId = flight.id, status = "PLANNED", positionSource = "ESTIMATED", phase = "PLANNED",
+            origin = FlightJourneyAirportDto("AAA", "AAA", latitude = 0.0, longitude = -5.0),
+            destination = FlightJourneyAirportDto("BBB", "BBB", latitude = 0.0, longitude = 5.0),
+            revisedDepartureUtc = "2099-12-21T12:00:00Z",
+            progress = FlightJourneyProgressDto(distanceBasis = "GREAT_CIRCLE"), evaluatedAtUtc = departure.toString(),
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(oldPack))
+        val past = flight.copy(dateOnly = false, scheduledDepartureInstant = "2001-01-01T10:00:00Z")
+        assertNull(loadWindow(past, airports, cache, catalogue, "en"))
 
         for (status in listOf("CANCELLED", "COMPLETED", "DIVERTED")) {
             val prepared = FlightJourneyDto(
@@ -205,11 +222,73 @@ class BestWindowCardJvmTest {
                     scene.render(verdict.ordinal * 32_000_000L).close()
                     val node = assertNotNull(findByTag(scene, "flight-best-window-verdict"))
                     assertEquals(state.value.verdictText(de, route.pathKind), semanticText(node))
+                    val spoken = node.config[SemanticsProperties.ContentDescription].single()
+                    assertTrue(spoken.contains(de.text("window.estimated")))
+                    assertTrue(spoken.contains(semanticText(node)))
                     assertTrue(node.boundsInRoot.width > 0 && node.boundsInRoot.right <= width)
                     assertTrue(assertNotNull(findByTag(scene, "flight-best-window-note")).boundsInRoot.bottom < 2400)
                 }
             } finally {
                 scene.close()
+            }
+        }
+    }
+
+    @Test
+    fun germanWindowCardsAtPhoneWidthsAndLargeText() {
+        val de = UiStrings(UiLanguages.fromTag("de"))
+        val zurich = GeoPoint(47.4581, 8.5555)
+        val nice = GeoPoint(43.6584, 7.2159)
+        val alpine = PreviewInput(
+            "TEST-ZRH-NCE", PreviewAirport("ZRH", zurich), PreviewAirport("NCE", nice),
+            listOf(PreviewPathPart(listOf(zurich, nice))), PreviewPathKind.GREAT_CIRCLE,
+            PreviewUtcBounds(Instant.parse("2032-06-17T10:00:00Z"), Instant.parse("2032-06-17T11:20:00Z")),
+        )
+        val uncertain = route.copy(utcBounds = PreviewUtcBounds(
+            Instant.parse("2032-06-18T11:00:00Z"), Instant.parse("2032-06-18T13:00:00Z"),
+        ))
+        val cases = listOf(
+            Triple("zrh-nce", alpine, listOf(
+                peak("Matterhorn", 45.9763).copy(lon = 7.6586),
+                peak("Mont Blanc", 45.8326).copy(lon = 6.8652),
+            )),
+            Triple("depends", uncertain, listOf(peak("Nordgipfel", 0.54), peak("Südgipfel", -0.11))),
+        )
+        for ((name, input, peaks) in cases) {
+            val advice = WindowAdviceCatalogue(peaks, emptyList()).advice(input)
+            if (input == uncertain) assertEquals(WindowAdviceVerdict.DEPENDS, advice.verdict)
+            val zone = if (input == alpine) "Europe/Zurich" else "UTC"
+            val model = WindowModel(input.utcBounds!!.departureUtc, zone, input, advice)
+            for ((width, scale) in listOf(412 to 1f, 360 to 2f, 412 to 2f)) {
+                val density = Density(1f, scale)
+                // Include phone gutters. A tall surface captures the entire vertically scrollable card.
+                val scene = ImageComposeScene(width = width, height = 2000, density = density) {
+                    TripventoryTheme {
+                        CompositionLocalProvider(LocalDensity provides density) {
+                            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(horizontal = 16.dp)) {
+                                WindowPanel(model, de) {}
+                            }
+                        }
+                    }
+                }
+                try {
+                    scene.render(0L).close()
+                    scene.render(32_000_000L).use { frame ->
+                        val card = assertNotNull(findByTag(scene, "flight-best-window")).boundsInRoot
+                        assertTrue(card.left >= 16 && card.right <= width - 16 && card.bottom < 2000)
+                        assertTrue(assertNotNull(findByTag(scene, "flight-best-window-note")).boundsInRoot.bottom < card.bottom)
+                        val visible = advice.leftSights + advice.rightSights
+                        assertTrue(visible.any { findByTag(scene, "flight-best-window-sight-${it.place.id}") != null })
+                        System.getenv("TRIPVENTORY_WINDOW_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let { dir ->
+                            val png = checkNotNull(frame.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG))
+                            png.use {
+                                java.io.File(dir).apply { mkdirs() }.resolve("$name-$width-${scale.toInt()}x.png").writeBytes(it.bytes)
+                            }
+                        }
+                    }
+                } finally {
+                    scene.close()
+                }
             }
         }
     }

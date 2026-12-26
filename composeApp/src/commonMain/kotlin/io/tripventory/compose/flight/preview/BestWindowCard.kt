@@ -12,6 +12,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightDetailPanel
 import io.tripventory.compose.UiStrings
@@ -84,7 +86,8 @@ internal suspend fun loadWindow(
     val destination = airports[flight.destinationIata]
     val zone = origin?.timeZoneId ?: flight.departureZone.takeIf { it.isNotBlank() }
     val journey = cache.preparedJourney(flight.id)?.takeIf {
-        it.origin?.iataCode == flight.originIata && it.destination?.iataCode == flight.destinationIata
+        it.origin?.iataCode == flight.originIata && it.destination?.iataCode == flight.destinationIata &&
+            it.scheduledDepartureUtc == flight.scheduledDepartureInstant
     }
     if (journey != null && (journey.actualDepartureUtc != null || journey.status in setOf("CANCELLED", "COMPLETED", "DIVERTED"))) return null
     val deadline = flight.windowDeadline(zone, journey?.revisedDepartureUtc) ?: return null
@@ -92,10 +95,17 @@ internal suspend fun loadWindow(
     val prepared = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
     val result = prepared ?: if (flight.dateOnly) {
         cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
-            ?.firstOrNull { it.id == flight.id }?.let { PreviewInput.from(it, origin?.point(), destination?.point()) }
+            ?.firstOrNull {
+                it.id == flight.id && it.rowVersion == flight.rowVersion && it.status == flight.status &&
+                    it.originIata == flight.originIata && it.destinationIata == flight.destinationIata
+            }?.let { PreviewInput.from(it, origin?.point(), destination?.point()) }
     } else {
         cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
-            ?.firstOrNull { it.id == flight.id }?.let { PreviewInput.from(it, origin?.point(), destination?.point()) }
+            ?.firstOrNull {
+                it.id == flight.id && it.rowVersion == flight.rowVersion && it.status == flight.status &&
+                    it.actualDeparture == null &&
+                    it.flight.originIata == flight.originIata && it.flight.destinationIata == flight.destinationIata
+            }?.let { PreviewInput.from(it, origin?.point(), destination?.point()) }
     }
     val ready = result as? PreviewInputResult.Ready ?: return null
     val input = if (flight.dateOnly) ready.input.copy(utcBounds = null) else ready.input
@@ -167,7 +177,11 @@ internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String)
             return@FlightDetailPanel
         }
         val zone = model.zone?.takeIf { model.input.utcBounds != null }
-        Text(advice.verdictText(strings, model.input.pathKind), Modifier.testTag("flight-best-window-verdict"),
+        val kind = model.input.pathKind
+        val verdict = advice.verdictText(strings, kind)
+        val route = strings.text(if (kind == PreviewPathKind.FILED) "window.planned" else "window.estimated")
+        val spoken = if (route in verdict) verdict else "$route: $verdict"
+        Text(verdict, Modifier.testTag("flight-best-window-verdict").semantics { contentDescription = spoken },
             style = MaterialTheme.typography.titleLarge)
         if (zone != null) {
             Text(strings.text("window.zone", model.input.origin.iataCode, zone), style = MaterialTheme.typography.labelLarge)

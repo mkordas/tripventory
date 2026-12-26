@@ -95,10 +95,10 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             card.getByText("Abhängig von der Flugroute").waitFor()
         } else {
             card.getByText("Geschätzte Route: rechts").waitFor()
-            card.getByText("ZRH · Ortszeit (Europe/Zurich)").waitFor()
+            card.getByText("Ortszeit in ZRH (Europe/Zurich)").waitFor()
             page.getByText("NCE").first().waitFor()
         }
-        card.getByText(java.util.regex.Pattern.compile("gegen [0-9]{2}:[0-9]{2} Uhr")).first().waitFor()
+        card.getByText(java.util.regex.Pattern.compile("gegen [0-9]{2}:[0-9]{2}[  ]Uhr")).first().waitFor()
         page.locator("[id^='flight-best-window-sight-']").first().waitFor()
         frameCard()
     }
