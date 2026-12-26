@@ -25,6 +25,14 @@
       "comparedRevision": "d16462f8c9878657a691617f9a1ce8942b359158",
       "workflowRunId": 50076044558,
       "artifactId": 17127631789
+    },
+    {
+      "fromRendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+      "toRendererVersion": "tv-place-art-v2-0cc196b6f74570d4c8ed26bf62bd4fc270748904",
+      "validatedBase": "326112751b3addf3d0f18de0149e7c7b4a787671",
+      "comparedRevision": "d9dec0d98a7699fab9e05d43de76824ad2a94b5e",
+      "workflowRunId": 51897935810,
+      "artifactId": 17894120751
     }
   ]
 }

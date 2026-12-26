@@ -620,7 +620,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val resultRows = page.locator("[id^=explore-result-]")
         page.waitForCondition { resultRows.count() >= 2 }
         val firstResult = resultRows.first()
-        assertThat(firstResult).containsText("UNESCO · Mixed")
+        assertThat(firstResult.locator("[id^=explore-unesco-kind-]")).hasAccessibleName("UNESCO · Mixed")
         mixedChip.scrollComposeIntoView()
         captureEvidence("unesco-filtered-desktop")
 
@@ -631,7 +631,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val listBox = listPane.boundingBox()
             mapBox != null && listBox != null && listBox.y > mapBox.y
         }
-        assertThat(firstResult).containsText("UNESCO · Mixed")
+        assertThat(firstResult.locator("[id^=explore-unesco-kind-]")).hasAccessibleName("UNESCO · Mixed")
         val searchBox = checkNotNull(page.locator("#explore-omni-search").boundingBox())
         for (lens in listOf("around", "surprise")) {
             val control = page.locator("#explore-lens-$lens")
@@ -771,6 +771,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertEquals(3, rowsBefore.size)
         assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
+        // The default map shows visited pins only. This empty account must
+        // explicitly request all pins before comparing the density layer.
+        page.locator("#explore-pins-all").clickCompose(requireWholeBounds = true)
         pins.first().waitFor()
         val density = page.locator("#explore-layer-density")
         density.clickComposeInMainList()

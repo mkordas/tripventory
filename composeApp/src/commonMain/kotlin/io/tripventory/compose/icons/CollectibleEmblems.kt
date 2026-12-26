@@ -47,11 +47,10 @@ internal object CollectibleEmblems {
         PathFillType.EvenOdd
     )
 
-    /** A map pin. */
+    /** Stepped triumphal arch with an open central passage. */
     val Landmark: ImageVector = emblem(
         "Landmark",
-        "M12 2C8.1 2 5 5.1 5 9C5 14.2 12 22 12 22S19 14.2 19 9C19 5.1 15.9 2 12 2Z M12 6.5A2.5 2.5 0 1 0 12 11.5A2.5 2.5 0 1 0 12 6.5Z",
-        PathFillType.EvenOdd
+        "M3 4H21V6H3Z M5 2H19V3H5Z M4 7H20V19H16V14A4 4 0 0 0 8 14V19H4Z M3 20H9V22H3Z M15 20H21V22H15Z",
     )
 
     /** A five-point star. */

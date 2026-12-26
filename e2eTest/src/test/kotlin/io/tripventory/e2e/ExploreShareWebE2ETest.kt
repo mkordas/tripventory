@@ -9,6 +9,68 @@ import org.junit.jupiter.api.Test
 /** Public area link sharing and local Dream Map / Been export menu in Explore (TV-833). */
 class ExploreShareWebE2ETest : WebE2ESupport() {
 
+    /** Desktop toolbar is already framed above the map. Sample target and main-list geometry atomically
+     * on browser frames instead of sending separate IPC calls while the canvas is rendering tiles. */
+    private fun clickFramedDesktopToolbar(selector: String) {
+        val control = page.locator(selector)
+        assertThat(control).isVisible()
+        assertThat(control).isEnabled()
+        val measured = control.evaluate("""el => new Promise(resolve => {
+            let anchor = null, stable = 0, stableSince = 0, last = null, done = false;
+            const finish = result => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
+            const timer = setTimeout(() => finish({ok: false, last}), 15000);
+            const rect = node => { const r = node.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+            // Playwright resolved the actual control, including an open shadow root. Walk composed
+            // ancestry first; if semantics are siblings, look in the nearest root and its outer roots.
+            const resolveList = () => {
+                for (let node = el; node; node = node.parentElement || node.getRootNode().host || null) {
+                    if (node.id === 'main-scroll-list') return node;
+                }
+                for (let root = el.getRootNode(); root; root = root.host ? root.host.getRootNode() : null) {
+                    const matches = root.querySelectorAll('#main-scroll-list');
+                    if (matches.length === 1) return matches[0];
+                    if (matches.length > 1) return null;
+                }
+                const matches = [];
+                const visit = root => {
+                    matches.push(...root.querySelectorAll('#main-scroll-list'));
+                    for (const node of root.querySelectorAll('*')) if (node.shadowRoot) visit(node.shadowRoot);
+                };
+                visit(el.ownerDocument);
+                return matches.length === 1 ? matches[0] : null;
+            };
+            let list = resolveList();
+            const isEnabled = () => {
+                for (let node = el; node; node = node.parentElement || node.getRootNode().host || null) {
+                    if (node.matches('[aria-disabled="true"], [disabled]')) return false;
+                }
+                return true;
+            };
+            const sample = () => {
+                if (done) return;
+                if (!list || !list.isConnected) list = resolveList();
+                if (el.isConnected && list && list.isConnected) {
+                    const target = rect(el), viewport = rect(list);
+                    last = {target, viewport};
+                    const [x,y,w,h] = target, [lx,ly,lw,lh] = viewport;
+                    const fits = isEnabled() && w > 0 && h > 0 && x >= lx && x+w <= lx+lw &&
+                        y >= ly+8 && y+h <= ly+lh-8 && x >= 0 && x+w <= innerWidth && y >= 0 && y+h <= innerHeight;
+                    const pair = target.concat(viewport);
+                    if (!fits) { anchor = null; stable = 0; }
+                    else if (anchor && pair.every((v,i) => Math.abs(v-anchor[i]) < 1)) stable++;
+                    else { anchor = pair; stable = 0; stableSince = performance.now(); }
+                    if (stable >= 3 && performance.now() - stableSince >= 350) {
+                        finish({ok: true, x: x+w/2, y: y+h/2, last}); return;
+                    }
+                } else { anchor = null; stable = 0; }
+                requestAnimationFrame(sample);
+            };
+            requestAnimationFrame(sample);
+        })""") as Map<*, *>
+        assertTrue(measured["ok"] == true, "Desktop toolbar never settled inside the actual main viewport: $selector $measured")
+        page.mouse().click((measured["x"] as Number).toDouble(), (measured["y"] as Number).toDouble())
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -62,11 +124,11 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         context.grantPermissions(listOf("geolocation"))
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-lens-around").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-lens-around")
         assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
-        page.locator("#explore-lens-around").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-lens-around")
         assertThat(page.locator("#explore-around-source")).hasCount(0)
-        page.locator("#explore-share-toggle").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-share-toggle")
         assertThat(page.locator("#explore-share-dialog")).isVisible()
         val confirm = page.locator("#explore-share-location-confirm")
         val copy = page.locator("#explore-share-copy-link")
@@ -184,7 +246,7 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
 
         val shareToggle = page.locator("#explore-share-toggle")
         assertThat(shareToggle).isVisible()
-        shareToggle.clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-share-toggle")
 
         val dialog = page.locator("#explore-share-dialog")
         assertThat(dialog).isVisible()

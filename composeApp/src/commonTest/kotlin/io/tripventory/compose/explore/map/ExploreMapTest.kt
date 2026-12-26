@@ -363,6 +363,18 @@ class ExploreMapTest {
     }
 
     @Test
+    fun selectedMarkerWinsOnlyOnEqualDistanceNotAtAnotherMarkersCenter() {
+        val cam = camera(zoom = 8.0)
+        val center = cam.project(GeoPoint(20.0, 0.0))
+        val selected = MapNode.Place("selected", cam.unproject(center + Offset(16f, 0f)))
+        val nearest = MapNode.Place("nearest", cam.unproject(center))
+        assertEquals(nearest, hitTestMapNode(center, listOf(selected, nearest), cam, 24f, 24f, "selected"))
+        val tied = MapNode.Place("tied", nearest.anchor)
+        assertEquals(tied, hitTestMapNode(center, listOf(nearest, tied), cam, 24f, 24f, "tied"))
+        assertEquals(nearest, hitTestMapNode(center, listOf(nearest, tied), cam, 24f, 24f))
+    }
+
+    @Test
     fun basemapFallsBackToAtlasBelowZoomFourOrWhenOsmUnavailable() {
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.ATLAS, zoom = 10.0, osmAvailable = true))
         assertEquals(Basemap.ATLAS, resolveEffectiveBasemap(Basemap.OSM, zoom = 3.4, osmAvailable = true))

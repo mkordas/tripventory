@@ -113,6 +113,7 @@ fun ExploreMap(
     showSinglePlaceLabel: Boolean = false,
     onAuxiliaryTap: (Offset) -> Boolean = { false },
     clusterBadgeObstruction: Rect? = null,
+    pinSwitchBounds: Rect? = null,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -358,6 +359,7 @@ fun ExploreMap(
             nodeMetadata = nodeMetadata,
             showSinglePlaceLabel = showSinglePlaceLabel,
             clusterBadgeObstruction = clusterBadgeObstruction,
+            pinSwitchBounds = pinSwitchBounds,
             modifier = Modifier.fillMaxSize(),
         )
     }

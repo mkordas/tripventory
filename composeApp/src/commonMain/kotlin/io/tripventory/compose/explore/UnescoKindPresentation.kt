@@ -1,6 +1,22 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.graphics.Path
@@ -152,4 +168,36 @@ internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List
     }
     if (labels.isNotEmpty()) Text(labels.distinct().joinToString(" · "), style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+internal fun UnescoBadge(kind: UnescoKind, placeId: String) {
+    val label = "UNESCO · ${LocalUiStrings.current.text(kind.labelKey())}"
+    var expanded by remember(placeId, kind) { mutableStateOf(false) }
+    Box {
+        UnescoKindIcon(
+            kind,
+            Modifier.testTag("explore-unesco-kind-$placeId")
+                .semantics { contentDescription = label }
+                .clickable(role = Role.Button) { expanded = true }
+                .size(18.dp),
+        )
+        if (expanded) {
+            Popup(
+                alignment = Alignment.BottomStart,
+                offset = IntOffset(0, with(LocalDensity.current) { (-24).dp.roundToPx() }),
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = true),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    shadowElevation = 6.dp,
+                    modifier = Modifier.clickable { expanded = false },
+                ) {
+                    UnescoKindLabel(kind, Modifier.padding(horizontal = 12.dp, vertical = 9.dp))
+                }
+            }
+        }
+    }
 }

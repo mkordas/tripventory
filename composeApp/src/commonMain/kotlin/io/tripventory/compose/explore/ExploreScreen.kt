@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -106,6 +107,8 @@ internal fun ExploreScreen(
     onOpenPrivacySettings: (() -> Unit)? = null,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
+    onVisitsChanged: () -> Unit = {},
+    wideRouteContentHeight: Dp? = null,
     ledgerFlights: LedgerFlights? = null,
     airportCatalogueRefreshPending: Boolean = false,
     refreshOfflineQueue: suspend () -> Unit,
@@ -299,6 +302,8 @@ internal fun ExploreScreen(
                 searchEditorObscured = searchEditorObscured,
                 onOpenEntity = { id -> onOpenEntity?.invoke(id) },
                 onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+                onVisitsChanged = onVisitsChanged,
+                wideRouteContentHeight = wideRouteContentHeight,
                 onOpenCandidatePreview = if (canOpenCandidatePreview) ({
                     focusManager.clearFocus(force = true)
                     candidatePreviewOpen = true

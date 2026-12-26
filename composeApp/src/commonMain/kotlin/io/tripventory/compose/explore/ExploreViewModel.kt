@@ -20,6 +20,7 @@ import io.tripventory.shared.explore.ExploreResult
 import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreSort
+import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.HistoricalExploreProjection
@@ -91,6 +92,7 @@ internal data class ExploreUiState(
     val overlapCluster: MapNode.Cluster? = null,
     val sheetStop: ExploreSheetStop = ExploreSheetStop.HALF,
     val mapHidden: Boolean = false,
+    val showAllPins: Boolean = false,
     val showUnmapped: Boolean = false,
     val canUndoFilterClear: Boolean = false,
     val unescoBarVisible: Boolean = false,
@@ -113,6 +115,9 @@ internal data class ExploreUiState(
     val timeMachineYear: Int? = null,
     val historicalProjection: HistoricalExploreProjection? = null,
 ) {
+    val discoveryOrder: Boolean
+        get() = stateKnown && !hasActiveFilters && !mapHidden && !showUnmapped && query.sort == ExploreSort.PROMINENCE
+    val visitedPinsOnly: Boolean get() = !showAllPins && !hasActiveFilters
     val isGlobalListScope: Boolean get() = mapHidden
     val dreamMapActive: Boolean get() = dreamMapPreviousStatus != null
     val effectiveExploreState: ExploreState
@@ -830,6 +835,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
     }
 
+    fun setShowAllPins(show: Boolean) {
+        updateState { copy(showAllPins = show, overlapCluster = null) }
+    }
+
     fun setCityLayerVisible(visible: Boolean) {
         _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
     }
@@ -1259,12 +1268,27 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val displayedIds = when {
             base.huntLensActive && !base.isGlobalListScope -> viewportResult.mappedIds
             base.showUnmapped && !base.isGlobalListScope -> viewportResult.unmappedIds
+            base.discoveryOrder -> {
+                // Stable partition keeps catalogue rank within both sections, including repeat wishes.
+                val (visited, undiscovered) = viewportResult.ids.partition { id ->
+                    when (exploreState.inkStateOf(id)) {
+                        InkState.INKED, InkState.GO_AGAIN -> true
+                        else -> false
+                    }
+                }
+                undiscovered + visited
+            }
             else -> viewportResult.ids
         }
-        val nodes = if (!base.mapHidden) {
-            index.nodes(base.query.copy(bounds = base.query.bounds), exploreState, base.zoom)
-        } else {
-            emptyList()
+        // Filter before clustering so even a world-scale badge counts only visible pins.
+        // The viewport list and its progress always include undiscovered places.
+        val nodes = when {
+            base.mapHidden || (base.visitedPinsOnly && !base.stateKnown) -> emptyList()
+            base.visitedPinsOnly -> index.discoveryNodes(
+                base.query.copy(filter = base.query.filter.copy(status = ExploreStatusFilter.BEEN)),
+                exploreState, base.zoom,
+            )
+            else -> index.discoveryNodes(base.query, exploreState, base.zoom)
         }
         val validOverlap = base.overlapCluster?.let { existing ->
             nodes.filterIsInstance<MapNode.Cluster>().firstOrNull { it.key == existing.key }

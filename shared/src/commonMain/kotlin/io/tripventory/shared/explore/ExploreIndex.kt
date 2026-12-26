@@ -261,7 +261,18 @@ class ExploreIndex(
      *
      * Invariant: every ID in `query(q, state).mappedIds` appears in exactly one returned node.
      */
-    fun nodes(q: ExploreQuery, state: ExploreState, zoom: Int): List<MapNode> {
+    fun nodes(q: ExploreQuery, state: ExploreState, zoom: Int): List<MapNode> =
+        buildNodes(q, state, zoom, cellSizeDp, minMarkerSpacingDp)
+
+    /** Explore uses small unframed glyphs and prioritises illustrated anchors. A cell diagonal is
+     * smaller than the marker spacing, so unrelated sites never merge just for sharing a cell. */
+    fun discoveryNodes(q: ExploreQuery, state: ExploreState, zoom: Int): List<MapNode> =
+        buildNodes(q, state, zoom, cellSizeDp = 8.0, minMarkerSpacingDp = 16.0, preferArt = true)
+
+    private fun buildNodes(
+        q: ExploreQuery, state: ExploreState, zoom: Int, cellSizeDp: Double, minMarkerSpacingDp: Double,
+        preferArt: Boolean = false,
+    ): List<MapNode> {
         if (q.filter.onlyUnmapped) return emptyList()
         val z = zoom.coerceIn(0, MAX_ZOOM)
         val worldDp = TILE_SIZE_DP * (1L shl z).toDouble()
@@ -304,13 +315,14 @@ class ExploreIndex(
 
         if (cells.isEmpty()) return emptyList()
 
+        val priority = if (preferArt) compareBy<CellMember> { it.entry.place.artKey.isNullOrBlank() }
+            .then(memberComparator) else memberComparator
+        if (preferArt) cells.values.forEach { it.members.sortWith(priority) }
+
         // Process cells by prominence. Collision checks use exactly the positions
         // emitted below, not a surrogate centroid. A merged group keeps its existing
         // top anchor, so merging cannot introduce a new collision.
-        val orderedCells = cells.values.sortedWith(
-            compareBy<MutableCell> { it.members[0].entry.place.prominence }
-                .thenBy { it.members[0].entry.place.id }
-        )
+        val orderedCells = cells.values.sortedWith { a, b -> priority.compare(a.members[0], b.members[0]) }
         val minSpacingSq = minMarkerSpacingDp * minMarkerSpacingDp
         val binCount = if (minMarkerSpacingDp > 0.0) {
             max(1L, (worldDp / minMarkerSpacingDp).toLong().coerceAtMost(1L shl 30))
@@ -355,7 +367,7 @@ class ExploreIndex(
                             for (marker in bins[nx to ny].orEmpty()) {
                                 if (pixelDistanceSq(member.px, member.py, marker.member.px, marker.member.py, worldDp) < minSpacingSq) {
                                     val previous = collision
-                                    if (previous == null || memberComparator.compare(marker.cell.members[0], previous.members[0]) < 0) {
+                                    if (previous == null || priority.compare(marker.cell.members[0], previous.members[0]) < 0) {
                                         collision = marker.cell
                                     }
                                 }
@@ -384,7 +396,7 @@ class ExploreIndex(
                 for (m in members) result.add(MapNode.Place(id = m.entry.place.id, anchor = m.anchor))
                 continue
             }
-            members.sortWith(memberComparator)
+            members.sortWith(priority)
             val top = members[0]
             result.add(
                 MapNode.Cluster(

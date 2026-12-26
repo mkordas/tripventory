@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -28,6 +29,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
 import io.tripventory.compose.map.worldCopiesFor
+import io.tripventory.shared.explore.Geodesic
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -58,13 +60,13 @@ internal data class AtlasPalette(
 
 internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) {
     AtlasPalette(
-        oceanTop = Color(0xFF0E2238),
-        oceanBottom = Color(0xFF0A192B),
-        graticule = Color(0x2293C5FD),
-        unvisitedLand = Color(0xFF304454),
-        visitedLand = Color(0xFF2E9E72),
-        border = Color(0xFF71889B),
-        visitedBorder = Color(0xFF6CD6AA),
+        oceanTop = Color(0xFF0D2732),
+        oceanBottom = Color(0xFF071620),
+        graticule = Color(0x17A4D9DA),
+        unvisitedLand = Color(0xFF28505A),
+        visitedLand = Color(0xFF248875),
+        border = Color(0xFF628085),
+        visitedBorder = Color(0xFF60BD9F),
     )
 } else {
     AtlasPalette(
@@ -113,7 +115,11 @@ internal fun buildMercatorAtlasGeometry(rings: List<WorldMapRing>): MercatorAtla
             val lat = ring.coordinates[i + 1].toDouble()
             val x = (MapCameraState.lonToMercatorX(lon) * ATLAS_BASE_WORLD).toFloat()
             val y = (MapCameraState.latToMercatorY(lat) * ATLAS_BASE_WORLD).toFloat()
-            if (!hasPoint || abs(x - prevX) > ANTIMERIDIAN_JUMP_THRESHOLD) {
+            // The Antarctic closing edge runs along the clipped South Pole from +180 to -180.
+            // Splitting it would close both halves diagonally through the continent.
+            val polarEdge = i >= 2 && lat <= -Geodesic.MAX_MERCATOR_LAT &&
+                ring.coordinates[i - 1] <= -Geodesic.MAX_MERCATOR_LAT
+            if (!hasPoint || (!polarEdge && abs(x - prevX) > ANTIMERIDIAN_JUMP_THRESHOLD)) {
                 path.moveTo(x, y)
             } else {
                 path.lineTo(x, y)
@@ -233,7 +239,14 @@ private fun DrawScope.drawAtlasBasemap(
 
     val gridWidth = 0.55.dp.toPx() * invScale
     val equatorWidth = 0.85.dp.toPx() * invScale
-    val borderStroke = Stroke(width = 0.95.dp.toPx() * invScale)
+    val borderStroke = Stroke(width = 0.65.dp.toPx() * invScale)
+    val night = palette.oceanTop.luminance() < .4f
+    val inshore = Stroke(width = 2.8.dp.toPx() * invScale, join = StrokeJoin.Round)
+    val shelf = Stroke(width = 7.dp.toPx() * invScale, join = StrokeJoin.Round)
+    val landWash = Brush.verticalGradient(
+        listOf(Color(0xFF203746), Color(0xFF386168), Color(0xFF25424E), Color(0xFF102532)),
+        startY = 0f, endY = ATLAS_BASE_WORLD,
+    )
     val visitedBorderStroke = Stroke(width = 0.85.dp.toPx() * invScale)
 
     for (copy in copies) {
@@ -260,13 +273,18 @@ private fun DrawScope.drawAtlasBasemap(
                 )
             }
 
+            // Draw the two coastal contours before the opaque land fills so inland
+            // borders stay fine, even where several countries meet.
+            if (night && camera.zoom <= 5.0) {
+                // Opaque passes keep island chains from accumulating a bright halo.
+                for (ring in geometry.rings) drawPath(ring.path, Color(0xFF112E3B), style = shelf)
+                for (ring in geometry.rings) drawPath(ring.path, Color(0xFF193E48), style = inshore)
+            }
             // Territory polygons
             for (ring in geometry.rings) {
                 val visited = ring.countryKey in visitedCountryKeys
-                drawPath(
-                    path = ring.path,
-                    color = if (visited) palette.visitedLand else palette.unvisitedLand,
-                )
+                if (night && !visited) drawPath(ring.path, landWash)
+                else drawPath(ring.path, if (visited) palette.visitedLand else palette.unvisitedLand)
             }
             // Keep shared borders legible even when the neighbouring polygon is drawn later.
             for (ring in geometry.rings) {
@@ -277,6 +295,18 @@ private fun DrawScope.drawAtlasBasemap(
                     style = if (visited) visitedBorderStroke else borderStroke,
                 )
             }
+        }
+    }
+    if (night) {
+        drawRect(Brush.radialGradient(
+            listOf(Color.Transparent, Color(0x77030E19)),
+            center = Offset(size.width / 2, size.height / 2), radius = size.maxDimension * .73f,
+        ))
+        if (camera.zoom <= 2.0) {
+            drawRect(Brush.verticalGradient(
+                listOf(Color.Transparent, palette.oceanBottom),
+                startY = originY + world * .73f, endY = originY + world,
+            ))
         }
     }
 }

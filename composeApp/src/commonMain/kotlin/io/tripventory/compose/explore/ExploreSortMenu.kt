@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,7 +31,7 @@ internal fun ExploreSortMenu(
     val usesBrowserEditor = LocalExploreWebSearchEditor.current != null
 
     Box(modifier = modifier) {
-        FilterChip(
+        ExploreChip(
             selected = selected != ExploreSort.PROMINENCE,
             onClick = {
                 focusManager.clearFocus(force = true)

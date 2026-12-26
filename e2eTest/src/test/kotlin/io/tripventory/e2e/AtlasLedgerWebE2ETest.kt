@@ -103,8 +103,14 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         for (y in top until bottom step 3) {
             for (x in left until right step 3) {
                 val rgb = image.getRGB(x, y) and 0xffffff
-                // Atlas unvisited land in dark/light themes; neither color is ocean or grid.
-                if (rgb == 0x304454 || rgb == 0xF3EFE6) {
+                // The new dark Atlas uses a vertical land wash and a vignette;
+                // require interior teal land samples, not the ocean or its grid.
+                val r = (rgb ushr 16) and 255
+                val g = (rgb ushr 8) and 255
+                val b = rgb and 255
+                val darkLand = r in 31..57 && g in 51..99 && b in 65..108 &&
+                    g - r >= 18 && b - g in 3..22
+                if (rgb == 0xF3EFE6 || darkLand) {
                     if (++land >= 24) return true
                 }
             }
