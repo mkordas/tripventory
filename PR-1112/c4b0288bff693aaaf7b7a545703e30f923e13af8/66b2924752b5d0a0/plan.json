@@ -1,12 +1,16 @@
 {
   "pr": 1112,
-  "head": "15c8f3edc757db94059b1553f99ddb2d6ec56ec9",
-  "revision": "15c8f3edc757db94059b1553f99ddb2d6ec56ec9",
+  "head": "c4b0288bff693aaaf7b7a545703e30f923e13af8",
+  "revision": "c4b0288bff693aaaf7b7a545703e30f923e13af8",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
     "airport-estimate-phone",
     "airport-verified-phone",
+    "trip-exchange-export-gpx-wide",
+    "trip-exchange-export-gpx-phone",
+    "trip-exchange-review-wide",
+    "trip-exchange-review-phone",
     "travel-story-entry-phone",
     "travel-story-recording-phone",
     "travel-story-recording-unavailable-phone",
@@ -25,7 +29,6 @@
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/PlatformBridge.kt",
-    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripExchangeCard.kt",
     "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/platform/PlatformBridge.kt"
   ],
   "viewports": {
@@ -45,7 +48,11 @@
     "travel-story-context-phone": "mobile",
     "travel-story-reveal-phone": "mobile",
     "travel-story-ai-unavailable-phone": "mobile",
-    "travel-story-save-retry-phone": "mobile"
+    "travel-story-save-retry-phone": "mobile",
+    "trip-exchange-export-gpx-wide": "desktop",
+    "trip-exchange-export-gpx-phone": "mobile",
+    "trip-exchange-review-wide": "desktop",
+    "trip-exchange-review-phone": "mobile"
   },
-  "key": "5953ec4ca5c679f9"
+  "key": "66b2924752b5d0a0"
 }
