@@ -134,6 +134,7 @@ internal fun OverviewActiveWorldSetsBand(
     sets: List<AirportSetProgress>,
     emptyCopyKey: String,
     modifier: Modifier = Modifier,
+    historyIncomplete: Boolean = false,
     prefs: OverviewSectionPrefs = OverviewSectionPrefs(),
     onToggle: ((OverviewSection) -> Unit)? = null,
 ) {
@@ -157,8 +158,11 @@ internal fun OverviewActiveWorldSetsBand(
                 prefs = prefs,
                 onToggle = onToggle,
             )
+            if (historyIncomplete) {
+                BandCallout(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE))
+            }
             if (sets.isEmpty()) {
-                BandCallout(strings.text(emptyCopyKey))
+                if (!historyIncomplete) BandCallout(strings.text(emptyCopyKey))
             } else {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val capacity = (maxWidth / (244.dp * LocalDensity.current.fontScale)).toInt().coerceAtLeast(1)
@@ -185,6 +189,13 @@ internal fun OverviewActiveWorldSetsBand(
             }
         }
     }
+}
+
+private fun AirportWorldSet.overviewDescriptionKey(): String = when (this) {
+    AirportWorldSet.MEGA_HUBS -> UiTextWorld.OVERVIEW_AIRPORT_HUBS_DESCRIPTION
+    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME_DESCRIPTION
+    AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR_DESCRIPTION
+    AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC_DESCRIPTION
 }
 
 private fun AirportWorldSet.highlightIcon() = when (this) {
@@ -246,8 +257,16 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
     val strings = LocalUiStrings.current
     val accent = set.set.overviewAccent()
     var selected by remember(set) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+    // Replace the category modal, rather than mounting a second focus root and duplicate close tag.
+    val selectedAirport = selected
+    if (selectedAirport != null) {
+        AirportChipDialog(selectedAirport.iataCode, mapOf(selectedAirport.iataCode to selectedAirport), strings) { selected = null }
+        return
+    }
     ChipCardShell(set.set.highlightIcon(), strings.text(set.set.overviewTitleKey()),
         "overview-airport-highlight", strings.text(UiTextDiscovery.CARD_CLOSE), onClose, iconTint = accent) {
+        Text(strings.text(set.set.overviewDescriptionKey()), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Column {
             set.visited.forEach { airport ->
                 Row(
@@ -272,9 +291,6 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
         Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_CATALOGUE_COUNT, set.total),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
-    }
-    selected?.let { airport ->
-        AirportChipDialog(airport.iataCode, mapOf(airport.iataCode to airport), strings) { selected = null }
     }
 }
 

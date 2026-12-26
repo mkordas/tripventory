@@ -61,6 +61,11 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.builtins.ListSerializer
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.api.VisitEpisodeDto
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
 
@@ -124,13 +129,22 @@ internal fun OverviewTravelCard(
     var rarestAirport by remember(catalogue, accountNamespace) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
     var airportSets by remember(accountNamespace) { mutableStateOf<List<AirportSetProgress>>(emptyList()) }
     var airportSetsProjectionReady by remember(catalogue, accountNamespace) { mutableStateOf(false) }
+    var airportHistoryIncomplete by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     val catalogueRevision by catalogue.revision.collectAsState()
     LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
         val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
         rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
-        airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.done > 0 }
+        val allSets = AirportWorldSets.progress(airports, visitedIds)
+        // Missing history is not an empty history. Keep real positive matches but label them partial.
+        val timedKnown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())) != null
+        val historicalKnown = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())) != null
+        val visitsKnown = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) != null ||
+            readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) != null
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        airportHistoryIncomplete = allSets.any { it.total > 0 } && !(timedKnown && historicalKnown && visitsKnown)
+        airportSets = allSets.filter { it.done > 0 }
         airportCatalogueAvailable = airports.isNotEmpty()
         airportSetsProjectionReady = true
     }
@@ -421,6 +435,7 @@ internal fun OverviewTravelCard(
                     emptyCopyKey = overviewWorldSetsEmptyKey(
                         airportSetsProjectionReady, airportCatalogueRefreshPending, airportCatalogueAvailable
                     ),
+                    historyIncomplete = airportHistoryIncomplete,
                     prefs = sectionPrefs,
                     onToggle = onToggleSection,
                 )

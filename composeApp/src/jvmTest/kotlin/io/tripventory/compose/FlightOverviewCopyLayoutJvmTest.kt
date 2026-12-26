@@ -93,6 +93,20 @@ class FlightOverviewCopyLayoutJvmTest {
     }
 
     @Test
+    fun `unknown airport history never claims a settled empty result at 200 percent`() {
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(emptyList(), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                historyIncomplete = true)
+        }) { nodes ->
+            val incompleteText = strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE)
+            val incomplete = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == incompleteText } == true }
+            assertFullyReadable(incomplete, "Overview incomplete airport history")
+            val settled = strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == settled } == true })
+        }
+    }
+
+    @Test
     fun `one polar visit stands alone without a target at 200 percent`() {
         val visited = AirportSnapshotEntryDto("polar-a", "AAA", name = "Test A", lifecycleStatus = "ACTIVE")
         val other = visited.copy(geoEntityId = "polar-b", iataCode = "BBB", name = "Test B")
