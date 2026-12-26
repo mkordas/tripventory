@@ -1,0 +1,31 @@
+{
+  "checkpoints": [
+    [
+      "country-card-definition-phone",
+      "mobile"
+    ],
+    [
+      "atlas-country-summary-wide",
+      "desktop"
+    ],
+    [
+      "country-card-definition-wide",
+      "desktop"
+    ],
+    [
+      "country-card-profile-facts-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppChrome.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppRouteHost.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/CardDetailsDisclosure.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryDefinitionSection.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryFacts.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryInfoCard.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/WorldMapProjection.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/CountryMapPicker.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/countryprofile/CountryProfileScreen.kt"
+  ]
+}
