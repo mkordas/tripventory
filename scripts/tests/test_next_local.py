@@ -147,14 +147,14 @@ class LocalLauncherTest(unittest.TestCase):
              "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             self.assertEqual("ready", holder.stdout.readline().strip())
-            blocked = self.launch("/next", "med")
+            blocked = self.launch("next", "med")
             self.assertNotEqual(0, blocked.returncode)
             self.assertIn("prawo zapisu", blocked.stderr)
             self.assertFalse(any(line.startswith("claim ") for line in self.events()))
         finally:
             holder.communicate("\n", timeout=5)
         self.assertEqual(0, holder.returncode)
-        resumed = self.launch("/next", "med")
+        resumed = self.launch("next", "med")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
 
     def test_preclaim_local_lock_selects_another_ticket_without_model_probe(self):
@@ -165,7 +165,7 @@ class LocalLauncherTest(unittest.TestCase):
              "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
             self.assertEqual("ready", holder.stdout.readline().strip())
-            result = self.launch("/next", "med", FALLBACK_TICKET="1")
+            result = self.launch("next", "med", FALLBACK_TICKET="1")
             self.assertEqual(0, result.returncode, result.stderr + result.stdout)
             self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
             self.assertNotIn("claim TV-27", self.events())
@@ -453,15 +453,15 @@ esac
                    'print -r -- "$TRIPVENTORY_BOOTSTRAP_SHA|$TRIPVENTORY_BOOTSTRAP_RESTARTED|$TRIPVENTORY_CAPS|$*"\n')
         newer = self.commit_workflow_fixture("Change runner")
         self.git("update-ref", "refs/remotes/origin/main", newer)
-        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned, TRIPVENTORY_CAPS="vision")
+        result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned, TRIPVENTORY_CAPS="vision")
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn(f"{newer}|1|vision|/next med", result.stdout)
+        self.assertIn(f"{newer}|1|vision|next med", result.stdout)
         self.assertIn("wznawiam wybór raz", result.stderr)
-        repeated = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
+        repeated = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
                                TRIPVENTORY_BOOTSTRAP_RESTARTED="1")
         self.assertNotEqual(0, repeated.returncode)
         self.assertIn("uruchom ponownie", repeated.stderr)
-        mismatched = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
+        mismatched = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned,
                                  FETCH_HEAD_OVERRIDE=pinned)
         self.assertNotEqual(0, mismatched.returncode)
         self.assertIn("origin/main zmienił się", mismatched.stderr)
@@ -474,7 +474,7 @@ esac
         self.write("scripts/unrelated-fixture", "new worktree data\n")
         newer = self.commit_workflow_fixture("Unrelated script")
         self.git("update-ref", "refs/remotes/origin/main", newer)
-        result = self.launch("/next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+        result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("packet --next med", self.events())
 
@@ -482,8 +482,13 @@ esac
         run_log = self.log.with_name(self.log.name + ".run")
         return run_log.read_text().splitlines() if run_log.exists() else []
 
+    def test_old_slash_shortcut_keeps_the_same_tier(self):
+        result = self.launch("/next", "med")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(["packet --next med", "claim TV-27"], self.events()[:2])
+
     def test_claim_precedes_model_and_never_asks_for_approval(self):
-        result = self.launch("/next", "med", TRIPVENTORY_APPROVAL_POLICY="on-request",
+        result = self.launch("next", "med", TRIPVENTORY_APPROVAL_POLICY="on-request",
                              TRIPVENTORY_CLAIM_SESSION_ID="not-for-publication")
         self.assertEqual(0, result.returncode, result.stderr)
         events = self.events()
@@ -526,7 +531,7 @@ esac
         self.assertNotIn(f'"{self.coord}" = "write"', model)
 
     def test_ticket_effort_and_provider_survive_resume(self):
-        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high")
+        result = self.launch("next", "med", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn('model_reasoning_effort="high"', self.events()[-1])
         worktree, = self.root.iterdir()
@@ -544,11 +549,11 @@ esac
         # Each independent fixture uses its own repo; remove the claimed test branch before trying HIGH.
         self.git("worktree", "remove", str(worktree))
         self.git("branch", "-D", "tv-27-example")
-        high = self.launch("/next", "high")
+        high = self.launch("next", "high")
         self.assertEqual(1, high.returncode, high.stderr)
         self.assertIn("HIGH wymaga Google AI Ultra", high.stderr)
         self.enable_visual()
-        high = self.launch("/next", "high", RUN_MODEL="gemini-4-neon xhigh")
+        high = self.launch("next", "high", RUN_MODEL="gemini-4-neon xhigh")
         self.assertEqual(0, high.returncode, high.stderr)
         self.assertIn("--model google-ai-plan/gemini-4-neon#xhigh", self.events()[-1])
         prompt = self.log.with_name(self.log.name + ".prompt").read_text()
@@ -558,7 +563,7 @@ esac
         self.assertIn('premium 10/10', prompt)
 
     def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
-        started = self.launch("/next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
+        started = self.launch("next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
         self.assertIn(' exec Execute only TV-27', self.events()[-1])
@@ -577,13 +582,13 @@ esac
 
     def test_missing_terminal_high_uses_noninteractive_neon(self):
         self.enable_visual()
-        started = self.launch("/next", "high", TERM="", RUN_MODEL="gemini-4-neon xhigh")
+        started = self.launch("next", "high", TERM="", RUN_MODEL="gemini-4-neon xhigh")
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn('--model google-ai-plan/gemini-4-neon#xhigh', self.events()[-1])
         self.assertIn('--agent tripventory-visual', self.events()[-1])
 
     def test_low_uses_same_approval_free_path(self):
-        result = self.launch("/next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
+        result = self.launch("next", "low", FIXTURE_TIER="Low", TRIPVENTORY_CAPS="render,vision",
                              TRIPVENTORY_FIXED_EFFORT="fixed")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
@@ -595,7 +600,7 @@ esac
         self.assertIn("--ask-for-approval never", self.events()[-1])
 
     def test_low_high_reasoning_is_rejected_before_claim(self):
-        result = self.launch("/next", "low", FIXTURE_TIER="Low", RUN_MODEL="glm-5.3 high")
+        result = self.launch("next", "low", FIXTURE_TIER="Low", RUN_MODEL="glm-5.3 high")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertNotIn("claim TV-27", self.events())
         self.assertEqual([], list(self.root.iterdir()))
@@ -627,7 +632,7 @@ esac
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
                 shutil.rmtree(self.coord / "research-cache", ignore_errors=True)
-                result = self.launch("/next", tier, FIXTURE_TIER=tier.title(),
+                result = self.launch("next", tier, FIXTURE_TIER=tier.title(),
                                      RUN_MODEL=f"{model} {effort}", RUN_ROUTE="research")
                 self.assertEqual(0, result.returncode, result.stderr)
                 events = self.events()
@@ -649,7 +654,7 @@ esac
 
     def test_google_execution_failure_preserves_claim_and_prints_exact_resume(self):
         self.enable_research()
-        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+        result = self.launch("next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
                              OPENCODE_RUN_RC="7")
         self.assertEqual(7, result.returncode, result.stderr)
         self.assertIn("Claim TV-27 i worktree zachowane", result.stderr)
@@ -676,7 +681,7 @@ esac
         self.assertEqual(0, checked.returncode, checked.stderr)
         self.assertIn("HIGH → Neon XHigh / Gemini API (metered)", checked.stdout)
         self.assertFalse(self.log.exists(), "check must not call inference or claim")
-        started = self.launch("/next", "high", RUN_MODEL="gemini-4-neon xhigh",
+        started = self.launch("next", "high", RUN_MODEL="gemini-4-neon xhigh",
                               API_ONLINE="1", ULTRA_OFFLINE="1")
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn("--model google/gemini-4-neon#xhigh", self.events()[-1])
@@ -684,7 +689,7 @@ esac
 
     def test_ultra_failure_resume_switches_only_explicit_transport(self):
         self.enable_research()
-        failed = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+        failed = self.launch("next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
                              OPENCODE_RUN_RC="7")
         self.assertEqual(7, failed.returncode, failed.stderr)
         self.assertIn("--model google-ai-plan/gemini-helium#medium", self.events()[-1])
@@ -710,7 +715,7 @@ esac
     def test_api_marker_does_not_change_glm_route(self):
         self.enable_visual()
         self.enable_api()
-        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", API_ONLINE="1")
+        result = self.launch("next", "med", RUN_MODEL="glm-5.3 high", API_ONLINE="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("--profile go --model glm-5.3", self.events()[-1])
         self.assertFalse(any("research-probe " in e or "google/" in e for e in self.events()))
@@ -719,7 +724,7 @@ esac
     def test_api_research_probe_and_execution_use_same_provider(self):
         self.enable_research()
         self.enable_api()
-        started = self.launch("/next", "low", FIXTURE_TIER="Low", RUN_MODEL="gemini-helium medium",
+        started = self.launch("next", "low", FIXTURE_TIER="Low", RUN_MODEL="gemini-helium medium",
                               RUN_ROUTE="research", API_ONLINE="1")
         self.assertEqual(0, started.returncode, started.stderr)
         events = self.events()
@@ -731,7 +736,7 @@ esac
         self.enable_visual()
         self.enable_api()
         for env in ({}, {"API_ONLINE": "1", "API_HELIUM_MISSING": "1"}):
-            result = self.launch("/next", "low", FIXTURE_TIER="Low",
+            result = self.launch("next", "low", FIXTURE_TIER="Low",
                                  RUN_MODEL="gemini-helium high", **env)
             self.assertNotEqual(0, result.returncode)
             self.assertNotIn("claim TV-27", self.events())
@@ -757,14 +762,14 @@ esac
 
     def test_helium_old_opencode_fails_closed(self):
         self.enable_research()
-        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research", OPENCODE_VERSION="2.2.5")
+        result = self.launch("next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research", OPENCODE_VERSION="2.2.5")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("2.6.5", result.stderr)
         self.assertNotIn("claim TV-27", self.events())
 
     def test_helium_failed_live_proof_does_not_consume_claim(self):
         self.enable_research()
-        result = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research", PROBE_OFFLINE="1")
+        result = self.launch("next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research", PROBE_OFFLINE="1")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("nie potwierdził web-research", result.stderr)
         worktree, = self.root.iterdir()
@@ -773,7 +778,7 @@ esac
 
     def test_failed_research_selects_next_compatible_ticket_and_caches_failure(self):
         self.enable_research()
-        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+        result = self.launch("next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
                              FIXTURE_TIER="Low", PROBE_OFFLINE="1", FALLBACK_TICKET="1")
         self.assertEqual(0, result.returncode, result.stderr + result.stdout)
         self.assertNotIn("claim TV-27", self.events())
@@ -781,7 +786,7 @@ esac
         self.assertIn("provenance codex:glm-5.3:low:medium:unset", self.events())
         self.assertEqual(1, sum(e.startswith("research-probe ") for e in self.events()))
         # A separate invocation of the identical failed probe must not call the model again.
-        result = self.launch("/next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
+        result = self.launch("next", "low", RUN_MODEL="gemini-helium medium", RUN_ROUTE="research",
                              PROBE_OFFLINE="1")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("cache", result.stderr)
@@ -796,7 +801,7 @@ esac
                                     ("high", "gemini-4-neon", "xhigh")):
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
-                result = self.launch("/next", tier, FIXTURE_TIER=tier.title(),
+                result = self.launch("next", tier, FIXTURE_TIER=tier.title(),
                                      RUN_MODEL=f"{model} {effort}", TRIPVENTORY_CAPS="web-research")
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(f"provenance opencode:{model}:{tier}:{effort}:unset", self.events())
@@ -828,7 +833,7 @@ esac
 
     def test_visual_login_block_does_not_consume_claim(self):
         self.enable_visual()
-        result = self.launch("/next", "med", RUN_MODEL="gemini-4-neon medium", ULTRA_OFFLINE="1")
+        result = self.launch("next", "med", RUN_MODEL="gemini-4-neon medium", ULTRA_OFFLINE="1")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("logowania OpenCode", result.stderr)
         worktree, = self.root.iterdir()
@@ -837,14 +842,14 @@ esac
 
     def test_mixed_route_text_runtime_has_only_base_caps_and_model(self):
         self.enable_visual()
-        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", TRIPVENTORY_CAPS="vision,web-research")
+        result = self.launch("next", "med", RUN_MODEL="glm-5.3 high", TRIPVENTORY_CAPS="vision,web-research")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:glm-5.3:med:high:unset", self.events())
         self.assertIn("--model glm-5.3", self.events()[-1])
         self.assertFalse(any(line.startswith("visual ") for line in self.events()))
 
     def test_collision_stops_before_model_and_cannot_reclaim(self):
-        result = self.launch("/next", "med", CLAIM_RC="4")
+        result = self.launch("next", "med", CLAIM_RC="4")
         self.assertEqual(4, result.returncode, result.stderr)
         worktree, = self.root.iterdir()
         self.assertTrue((self.coord / worktree.name / "claim-attempted").exists())
@@ -854,7 +859,7 @@ esac
         self.assertFalse(any(line.startswith("model ") for line in self.events()))
 
     def test_sandbox_denial_is_before_claim_and_can_resume_unattempted_ticket(self):
-        result = self.launch("/next", "med", SANDBOX_RC="1")
+        result = self.launch("next", "med", SANDBOX_RC="1")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertIn("sandbox Codex", result.stderr)
         worktree, = self.root.iterdir()
@@ -872,7 +877,7 @@ esac
                       dict(RUN_MODEL="claude-opus-5-5 high"), dict(RUN_MODEL="glm-5.3 max")):
             with self.subTest(**extra):
                 self.log.unlink(missing_ok=True)
-                result = self.launch("/next", "med", **extra)
+                result = self.launch("next", "med", **extra)
                 self.assertEqual(1, result.returncode, result.stderr)
                 self.assertIn("nie poleca modelu tego launchera", result.stderr)
                 self.assertEqual(["packet --next med"], self.events())
@@ -883,7 +888,7 @@ esac
         for tier, effort in (("low", "medium"), ("med", "high")):
             with self.subTest(tier=tier):
                 self.log.unlink(missing_ok=True)
-                result = self.launch("/next", tier, FIXTURE_TIER=tier.title(), RUN_MODEL=f"glm-5.3 {effort}",
+                result = self.launch("next", tier, FIXTURE_TIER=tier.title(), RUN_MODEL=f"glm-5.3 {effort}",
                                      TRIPVENTORY_CAPS="", ASSERT_BASE_WEB="1")
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(f"provenance codex:glm-5.3:{tier}:{effort}:unset", self.events())
@@ -892,7 +897,7 @@ esac
                 self.git("branch", "-D", "tv-27-example")
 
     def test_unset_capability_default_is_text_only_without_visual_route(self):
-        result = self.launch("/next", "med", ASSERT_BASE_WEB="1", RECORD_CAPS="1")
+        result = self.launch("next", "med", ASSERT_BASE_WEB="1", RECORD_CAPS="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("plan caps ", self.events())
         self.assertIn("claim caps ", self.events())
@@ -900,7 +905,7 @@ esac
     def test_model_capability_gate_applies_before_local_selection_and_claim(self):
         declared = " WeB , ViSiOn ,render,vision"
         env = dict(RECORD_CAPS="1", TRIPVENTORY_CAPS=declared)
-        med = self.launch("/next", "med", **env)
+        med = self.launch("next", "med", **env)
         self.assertEqual(0, med.returncode, med.stderr)
         cap_events = [line for line in self.events() if " caps " in line]
         self.assertEqual(["plan caps render", "claim caps render"], cap_events)
@@ -930,14 +935,14 @@ esac
     def test_high_retains_vision_capability(self):
         self.enable_visual()
         declared = "vision,render,web,docker,device,owner"
-        result = self.launch("/next", "high", RECORD_CAPS="1", TRIPVENTORY_CAPS=declared,
+        result = self.launch("next", "high", RECORD_CAPS="1", TRIPVENTORY_CAPS=declared,
                              RUN_MODEL="gemini-4-neon xhigh")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual([f"plan caps {declared}", f"claim caps {declared}"],
                          [line for line in self.events() if " caps " in line])
 
     def test_resume_rejects_changed_run_before_consuming_claim(self):
-        started = self.launch("/next", "med", RUN_MODEL="glm-5.3 high", SANDBOX_RC="1")
+        started = self.launch("next", "med", RUN_MODEL="glm-5.3 high", SANDBOX_RC="1")
         self.assertEqual(1, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         changed = self.launch("/resume", "med", str(worktree), RUN_MODEL="glm-5.3 medium",
@@ -948,7 +953,7 @@ esac
         self.assertEqual(["packet --next med"], self.events())
 
     def test_resume_ready_restores_draft_before_model(self):
-        self.assertEqual(0, self.launch("/next", "med").returncode)
+        self.assertEqual(0, self.launch("next", "med").returncode)
         worktree = next(self.root.iterdir())
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
                               RESUME_DRAFT="false")
@@ -957,7 +962,7 @@ esac
         self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_resume_pins_github_host_and_repo_without_logging_credentials(self):
-        self.assertEqual(0, self.launch("/next", "med").returncode)
+        self.assertEqual(0, self.launch("next", "med").returncode)
         worktree = next(self.root.iterdir())
         resumed = self.launch(
             "/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
@@ -979,7 +984,7 @@ esac
         self.assertIn("STATUS PENDING", result.stdout)
 
     def test_resume_refuses_independent_remote_head(self):
-        first = self.launch("/next", "med")
+        first = self.launch("next", "med")
         self.assertEqual(0, first.returncode, first.stderr)
         worktree = next(self.root.iterdir())
         before = self.events()
@@ -995,7 +1000,7 @@ esac
         self.git("add", "shared.txt", "old retained.txt")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        first = self.launch("/next", "med")
+        first = self.launch("next", "med")
         self.assertEqual(0, first.returncode, first.stderr)
         worktree = next(self.root.iterdir())
         def feature_git(*args):
@@ -1074,7 +1079,7 @@ esac
         self.git("add", "shared.txt")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base shared")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        started = self.launch("/next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="visual")
+        started = self.launch("next", "med", RUN_MODEL="gemini-helium medium", RUN_ROUTE="visual")
         self.assertEqual(0, started.returncode, started.stderr)
         worktree = next(self.root.iterdir())
         def feature_git(*args):
@@ -1118,7 +1123,7 @@ esac
         self.git("add", "scripts", ".agents")
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "old Bash fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        first = self.launch("/next", "med")
+        first = self.launch("next", "med")
         self.assertEqual(0, first.returncode, first.stderr)
         worktree, = self.root.iterdir()
         remote = subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip()
@@ -1134,7 +1139,7 @@ esac
         self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_resume_refuses_unverified_pr_without_reclaiming(self):
-        started = self.launch("/next", "med")
+        started = self.launch("next", "med")
         self.assertEqual(0, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         before = self.events()
@@ -1159,7 +1164,7 @@ esac
             ("01", dict(GIT_CONFIG_KEY_0="tripventory.fixture", GIT_CONFIG_VALUE_0="keep"), "keep"),
         ):
             with self.subTest(count=count):
-                result = self.launch("/next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
+                result = self.launch("next", "med", CHECK_GIT_CONFIG="1", GIT_CONFIG_COUNT=count, **inherited)
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(f"git config {fixture}:false:0:false", self.events())
                 worktree, = self.root.iterdir()
@@ -1167,7 +1172,7 @@ esac
                 self.git("branch", "-D", "tv-27-example")
 
     def new_claim_worktree(self):
-        started = self.launch("/next", "med", SANDBOX_RC="1")
+        started = self.launch("next", "med", SANDBOX_RC="1")
         self.assertEqual(1, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         git_dir = Path(subprocess.check_output(
@@ -1218,16 +1223,16 @@ esac
         self.assertEqual("unchanged", target.read_text())
 
     def test_operator_can_opt_into_local_checks_or_reject_unknown_mode(self):
-        invalid = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="typo")
+        invalid = self.launch("next", "med", TRIPVENTORY_VERIFY_MODE="typo")
         self.assertEqual(1, invalid.returncode)
         self.assertFalse(self.log.exists())
-        local = self.launch("/next", "med", TRIPVENTORY_VERIFY_MODE="local")
+        local = self.launch("next", "med", TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(0, local.returncode, local.stderr)
         self.assertIn("[verification=local]", self.events()[-1])
         self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[-1])
 
     def test_resume_rejects_legacy_ci_only_checkout_without_starting_model(self):
-        started = self.launch("/next", "med")
+        started = self.launch("next", "med")
         self.assertEqual(0, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         before = self.events()
@@ -1241,7 +1246,7 @@ esac
         self.assertEqual(before, self.events()[:-1])
 
     def test_resume_accepts_compatible_ci_only_checkout_without_reselection(self):
-        started = self.launch("/next", "med")
+        started = self.launch("next", "med")
         self.assertEqual(0, started.returncode, started.stderr)
         worktree, = self.root.iterdir()
         source = LAUNCHER.parent
@@ -1256,13 +1261,13 @@ esac
         self.assertEqual(before, self.events()[:-1])
 
     def test_empty_selection_removes_worktree_without_model(self):
-        result = self.launch("/next", "med", NO_TICKET="1")
+        result = self.launch("next", "med", NO_TICKET="1")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual(["packet --next med", "packet --next med"], self.events())
         self.assertEqual([], list(self.root.iterdir()))
 
     def test_empty_queue_refresh_can_find_released_reservation(self):
-        result = self.launch("/next", "med", NO_TICKET_ONCE="1")
+        result = self.launch("next", "med", NO_TICKET_ONCE="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(2, self.events().count("packet --next med"))
         self.assertEqual(1, self.events().count("claim TV-27"))
@@ -1301,7 +1306,7 @@ esac
     def test_owner_local_astra_routes_and_preserves_no_discovery(self):
         self.enable_astra()
         # MED runs native even when Google and Go are not configured.
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra low",
                              TRIPVENTORY_CAPS="web-research,docker", RECORD_CAPS="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("provenance codex:gpt-6.3-astra:med:low:unset", self.events())
@@ -1337,7 +1342,7 @@ esac
         alias = self.home / "bin" / "codex"
         alias.parent.mkdir()
         alias.symlink_to(real_cli)
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium",
                              RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1",
                              TRIPVENTORY_CODEX_BIN=str(alias))
         self.assertEqual(0, result.returncode, result.stderr)
@@ -1404,7 +1409,7 @@ esac
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com",
                  "commit", "-qm", "unsafe instruction fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium",
                              RUN_ROUTE="research", NATIVE_EXA_ONLINE="1")
         self.assertNotEqual(0, result.returncode)
         self.assertNotIn("native-exa-probe", self.events())
@@ -1412,7 +1417,7 @@ esac
 
     def test_native_exa_accepts_installed_codex_o_auth_enum(self):
         self.enable_native_exa()
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
                              NATIVE_EXA_ONLINE="0", NATIVE_EXA_AUTH_STATUS="o_auth")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertLess(self.events().index("native-exa-probe"), self.events().index("claim TV-27"))
@@ -1421,7 +1426,7 @@ esac
         self.enable_native_exa()
         for status in ("unsupported", "not_logged_in", "not_authenticated", "no_auth", "bearer_token", "unknown", "OAuth", ""):
             with self.subTest(status=status):
-                result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+                result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
                                      NATIVE_EXA_ONLINE="1", NATIVE_EXA_AUTH_STATUS=status)
                 self.assertNotEqual(0, result.returncode, result.stderr)
                 if self.log.exists():
@@ -1430,7 +1435,7 @@ esac
 
     def test_native_exa_requires_effective_registry_only_exa_enabled(self):
         self.enable_native_exa()
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research",
                              NATIVE_EXA_ONLINE="1", NATIVE_EXA_OVERRIDE_IGNORED="1")
         self.assertNotEqual(0, result.returncode, result.stderr)
         if self.log.exists():
@@ -1443,7 +1448,7 @@ esac
                       {"NATIVE_EXA_ONLINE":"1", "NATIVE_SANDBOX_DENIED":"1"},
                       {"NATIVE_EXA_ONLINE":"1", "NATIVE_PROBE_OFFLINE":"1"}):
             with self.subTest(extra=extra):
-                result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra medium",
+                result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium",
                                      RUN_ROUTE="research", **extra)
                 self.assertNotEqual(0, result.returncode, result.stderr)
                 if self.log.exists():
@@ -1452,7 +1457,7 @@ esac
 
     def test_native_exa_nonresearch_route_does_not_enable_quota_or_advertise_research(self):
         self.enable_native_exa()
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low", RUN_ROUTE="base",
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra low", RUN_ROUTE="base",
                              NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertNotIn("native-exa-probe", self.events())
@@ -1461,13 +1466,13 @@ esac
 
     def test_owner_local_astra_refuses_missing_native_catalog_before_claim(self):
         self.enable_astra()
-        result = self.launch("/next", "med", RUN_MODEL="gpt-6.3-astra low", NATIVE_MODEL_MISSING="1")
+        result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra low", NATIVE_MODEL_MISSING="1")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("katalogu zainstalowanego Codex CLI", result.stderr)
         self.assertNotIn("claim TV-27", self.events())
 
     def test_owner_local_astra_rejects_old_pin_without_reclaim(self):
-        result = self.launch("/next", "med", RUN_MODEL="glm-5.3 high")
+        result = self.launch("next", "med", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, result.returncode, result.stderr)
         worktree, = self.root.iterdir()
         self.enable_astra()
@@ -1480,7 +1485,7 @@ esac
         self.enable_astra()
         for tier, model, effort in (("med", "gpt-6.3-astra", "medium"),
                                     ("high", "gpt-6-astra", "high")):
-            result = self.launch("/next", tier, RUN_MODEL=f"{model} {effort}",
+            result = self.launch("next", tier, RUN_MODEL=f"{model} {effort}",
                                  FIXTURE_TIER=tier.title())
             self.assertEqual(0, result.returncode, result.stderr)
             self.assertIn(f"--model {model}", self.events()[-1])
@@ -1493,7 +1498,7 @@ esac
     def test_owner_local_astra_low_helium_and_invalid_marker(self):
         marker = self.enable_astra()
         self.enable_visual()
-        result = self.launch("/next", "low", RUN_MODEL="gemini-helium high", FIXTURE_TIER="Low")
+        result = self.launch("next", "low", RUN_MODEL="gemini-helium high", FIXTURE_TIER="Low")
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertIn("--model google-ai-plan/gemini-helium#high", self.events()[-1])
         marker.chmod(0o644)
@@ -1550,6 +1555,82 @@ class LocalBootstrapTest(unittest.TestCase):
             text=True, capture_output=True, timeout=5,
         )
 
+    def test_owner_demo_uses_pinned_blob_for_cli_prompt_and_local_wrapper(self):
+        shutil.copyfile(LAUNCHER, self.runner)
+        owner = self.runner.parent / "codespaces-owner" / "tripventory.py"
+        owner.parent.mkdir()
+        owner.write_text("import sys\nassert sys.flags.isolated\nprint(repr(sys.argv[1:]))\n")
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Pin owner demo")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        owner.write_text("raise SystemExit(98)\n")
+        for args, forwarded in [
+            (("start",), ["start"]),
+            (("update", "--byair", "my file.json"), ["update", "--byair", "my file.json"]),
+            (("status",), ["status"]),
+            (("public", "--full"), ["public", "--full"]),
+        ]:
+            result = self.launch(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), repr(forwarded))
+        for args in [("/demo",), ("/demo", "start"), ("_remote",), ("next", "demo"), ("/next", "demo"), ("next", "typo")]:
+            self.assertEqual(self.launch(*args).returncode, 2)
+        env = {**isolated_tripventory_env(), "HOME": str(self.home)}
+        prompt = subprocess.run(["sh", str(LAUNCHER.with_name("tripventory-bootstrap.sh"))],
+                                env=env, input="stop\n", capture_output=True, text=True, timeout=5)
+        self.assertEqual(prompt.returncode, 0, prompt.stderr)
+        self.assertIn("['stop']", prompt.stdout)
+        self.assertIn("next low | next med | next high", prompt.stdout)
+        self.assertNotIn("/next ", prompt.stdout)
+        self.assertNotIn("/demo", prompt.stdout)
+        wrapper = ["bash", str(LAUNCHER.with_name("run-local-demo.sh"))]
+        for args, expected in [(["--codespace"], ["start"]), (["--codespace", "resume"], ["resume"]),
+                               (["--codespace", "--help"], ["help"])]:
+            result = subprocess.run(wrapper + args, env=env, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), repr(expected))
+        blocked = subprocess.run(wrapper + ["--codespace", "next", "med"], env=env,
+                                 capture_output=True, text=True, timeout=5)
+        self.assertEqual(blocked.returncode, 2)
+        self.assertIn("Unknown Codespace action", blocked.stderr)
+        self.assertFalse((self.home / ".local" / "demo").exists())
+
+    def test_pinned_help_is_read_only_for_shell_prompt_and_wrapper(self):
+        shutil.copyfile(LAUNCHER, self.runner)
+        owner = self.runner.parent / "codespaces-owner" / "tripventory.py"
+        owner.parent.mkdir()
+        shutil.copyfile(LAUNCHER.parent / "codespaces-owner" / "tripventory.py", owner)
+        self.git("add", "scripts")
+        self.git("-c", "user.name=Tripventory test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Pin help")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        owner.write_text("raise SystemExit(98)\n")
+        general = self.launch("help")
+        self.assertEqual(general.returncode, 0, general.stderr)
+        self.assertIn("tripventory start", general.stdout)
+        self.assertIn("tripventory next med", general.stdout)
+        self.assertNotIn("/demo", general.stdout)
+        for flag in ("--help", "-h"):
+            self.assertEqual(general.stdout, self.launch(flag).stdout)
+        for action in ("public", "start", "rollback", "next", "stop", "diagnose"):
+            detail = self.launch("help", action)
+            self.assertEqual(detail.returncode, 0, detail.stderr)
+            self.assertEqual(detail.stdout, self.launch(action, "--help").stdout)
+            self.assertIn("tripventory " + action, detail.stdout)
+        self.assertEqual(self.launch("help", "_remote").returncode, 2)
+        env = {**isolated_tripventory_env(), "HOME": str(self.home)}
+        for script, args, stdin in [
+            ("tripventory-bootstrap.sh", [], "help public\n"),
+            ("run-local-demo.sh", ["--codespace", "help", "public"], ""),
+        ]:
+            result = subprocess.run(["bash", str(LAUNCHER.with_name(script)), *args],
+                                    env=env, input=stdin, capture_output=True, text=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("public --full", result.stdout)
+        self.assertFalse((self.home / ".tripventory").exists())
+        self.assertFalse((self.home / "Library").exists())
+
     def test_runs_cached_trusted_ref_without_fetch_and_preserves_args(self):
         # The origin is a real URL but the fixture commit exists only locally.
         result = self.launch("/resume", "med", "my worktree; not shell", GIT_DIR=str(self.home / "absent"))
@@ -1558,7 +1639,7 @@ class LocalBootstrapTest(unittest.TestCase):
 
     def test_ref_does_not_fall_back_to_checkout(self):
         self.git("update-ref", "-d", "refs/remotes/origin/main")
-        result = self.launch("/next", "low")
+        result = self.launch("next", "low")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("origin/main", result.stderr)
         self.assertNotIn("untrusted", result.stdout)
