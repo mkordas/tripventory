@@ -52,6 +52,7 @@ fun localizedVisitSource(strings: UiStrings, source: String): String = strings.t
 })
 
 fun localizedEntityType(strings: UiStrings, entityType: String): String = strings.text(when (entityType.uppercase()) {
+    "AIRPORT" -> UiTextEntity.TYPE_AIRPORT
     "CITY", "PPL", "PPLA", "PPLC", "PPLG" -> UiTextWorld.ENTITY_CITY
     "ATTRACTION", "UNESCO_SITE", "POI", "POINT_OF_INTEREST" -> UiTextWorld.ENTITY_ATTRACTION
     "COUNTRY", "SOVEREIGN_STATE", "DEPENDENT_TERRITORY" -> UiTextWorld.ENTITY_COUNTRY

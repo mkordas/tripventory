@@ -24,6 +24,9 @@ internal class OfflineCopyStatus {
     var roadTripRevision = 0L
         private set
 
+    var journeyRevision by mutableIntStateOf(0)
+        private set
+
     val messageKey: String?
         get() = when {
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
@@ -36,6 +39,8 @@ internal class OfflineCopyStatus {
             LocalWriteResult.Stored -> {
                 failures.remove(key)
                 if (key == OfflineReadCache.KEY_ROAD_TRIPS) roadTripRevision++
+                if (key == OfflineReadCache.KEY_FLIGHTS || key == OfflineReadCache.KEY_ROAD_TRIPS ||
+                    key == OfflineReadCache.KEY_VISIT_TIMELINE) journeyRevision++
                 if (key in setOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_COUNTRIES_PROGRESS,
                         OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_COLLECTIONS)) worldmarkRevision++
             }

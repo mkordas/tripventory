@@ -172,16 +172,29 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Settle each real Tab before inspecting the tag; a transient semantic node is
         // not proof that Enter will still target it on the next browser frame.
         val focused = page.locator("#$tag-focused")
+        // Entering the lazy records grid can take longer than an ordinary Tab.
+        // Wait for its focus event before another key can skip the first record.
+        val focusTimeout = if (tag.startsWith("record-")) 2_000.0 else 500.0
         repeat(48) {
             page.keyboard().press("Tab")
             page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             try {
-                focused.waitFor(Locator.WaitForOptions().setTimeout(500.0))
+                focused.waitFor(Locator.WaitForOptions().setTimeout(focusTimeout))
+                // Resolve the locator again after each frame. Compose may replace the
+                // shadow DOM node while the same control stays focused during scrolling.
+                var previous = focused.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))
+                var still = 0
+                for (frame in 1..60) {
+                    page.evaluate("() => new Promise(requestAnimationFrame)")
+                    val current = focused.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))
+                    still = if (current != null && previous != null &&
+                        current.x == previous.x && current.y == previous.y) still + 1 else 0
+                    if (still >= 4) return
+                    previous = current
+                }
             } catch (_: TimeoutError) {
                 return@repeat
             }
-            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            if (focused.isVisible) return
         }
         // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
@@ -1129,7 +1142,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(precisionMonth).isVisible()
         precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
         val month = page.locator("#historical-edit-dep-month")
-        assertThat(month).containsText("–")
+        assertThat(month).hasText("Departure month")
         assertThat(month).not().containsText("January")
         month.clickComposeInMainList(browserBottomInset = 88.0)
         page.locator("#historical-edit-dep-month-year-2024").clickComposeInMainList(browserBottomInset = 88.0)
@@ -1165,6 +1178,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val rows = page.locator("[id^='flight-item-']")
         val month = rows.filter(Locator.FilterOptions().setHasText("LO3911"))
         val year = rows.filter(Locator.FilterOptions().setHasText("LO3912"))
+        // Wait for the seeded rows to load before asserting their date precision.
+        month.waitFor()
         assertThat(month).containsText("March 2024")
         assertThat(month).containsText("Month-only flight")
         assertThat(year).containsText("Year-only flight")
