@@ -673,7 +673,10 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
-                        FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings)
+                        // The expanded export controls belong to the current account only.
+                        androidx.compose.runtime.key(accountNamespace) {
+                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings)
+                        }
                     }
                 }
                 if (flightHistory != null) {

@@ -26,6 +26,22 @@ class FlightCsvExportTest {
         assertTrue(FlightCsvFormat.OPEN_FLIGHTS.render(rows).contains("2024-01-04,WAW,STN,LO123,LO,,3:01,"))
     }
 
+
+    @Test fun recordedPartialClocksAreNotReplacedByScheduledClocks() {
+        val departureOnly = flight.copy(
+            actualDepartureLocal = "2024-01-04T00:10", actualDepartureOffset = "+01:00",
+        )
+        val arrivalOnly = flight.copy(
+            actualArrivalLocal = "2024-01-04T02:11", actualArrivalOffset = "Z",
+        )
+        val csv = FlightCsvFormat.FR24.render(listOf(departureOnly, arrivalOnly))
+        assertEquals(
+            listOf("2024-01-04,LO123,WAW,LHR,00:10,,", "2024-01-03,LO123,WAW,LHR,,02:11,"),
+            csv.trimEnd().lines().drop(1),
+        )
+        assertTrue(FlightCsvFormat.OPEN_FLIGHTS.render(listOf(departureOnly)).contains("2024-01-04,WAW,LHR,LO123,LO,,,"))
+    }
+
     @Test fun unknownDiversionNeverUsesScheduledArrival() {
         val diverted = flight.copy(status = "DIVERTED")
         assertEquals("2024-01-03,LO123,WAW,,,,",

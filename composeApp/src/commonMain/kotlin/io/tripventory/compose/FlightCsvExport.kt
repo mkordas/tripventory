@@ -37,9 +37,15 @@ internal enum class FlightCsvFormat(val label: String, val slug: String, val hea
         for (flight in flights) {
             if (!includes(flight)) continue
             val times = flightHeaderTimes(flight).let { header ->
-                // The scheduled arrival belongs to the original airport even if the diversion target is missing.
-                if (flight.status == "DIVERTED" && !header.actual) {
+                // Export recorded clocks when present, without presenting the other endpoint's
+                // scheduled time or a planned duration as a measured value. The display header
+                // may use a complete scheduled pair for comparison; CSV has no basis column.
+                val recordedClock = !flight.actualDepartureLocal.isNullOrBlank() ||
+                    !flight.actualArrivalLocal.isNullOrBlank()
+                if (!header.actual && !flight.dateOnly && (flight.status == "DIVERTED" || recordedClock)) {
                     FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, null)
+                } else if (flight.status == "DIVERTED" && !header.actual) {
+                    FlightHeaderTimes(null, null, true, null)
                 } else header
             }
             val date = when (flight.timePrecision) {
