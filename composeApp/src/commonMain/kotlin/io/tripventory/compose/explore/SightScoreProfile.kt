@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.AttributedCatalogueTextView
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.SightScore
@@ -205,8 +206,13 @@ internal fun SightScoreProfile(
                 Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.helpKey())}",
                     style = MaterialTheme.typography.bodySmall)
             }
-            Text(strings.text(UiTextWorld.SIGHT_SCORE_RATIONALE_EN), style = MaterialTheme.typography.labelMedium)
-            Text(score.rationale, style = MaterialTheme.typography.bodyMedium)
+            score.explanationFor(strings.language.code)?.let { copy ->
+                Column(Modifier.fillMaxWidth().testTag("score-public-explanation"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val label = if (copy.locale == "en") UiTextWorld.SIGHT_SCORE_RATIONALE_EN else UiTextWorld.SIGHT_SCORE_RATIONALE
+                    Text(strings.text(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    AttributedCatalogueTextView(content = copy, tagPrefix = "score-rationale")
+                }
+            }
             Text(score.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
