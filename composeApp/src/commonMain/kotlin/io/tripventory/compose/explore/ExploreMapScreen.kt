@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
@@ -113,7 +114,7 @@ internal fun ExploreMapScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val rawUiState by viewModel.uiState.collectAsState()
-    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    val disconnected by OfflineMode.disconnected.collectAsState()
     val countryFrame = io.tripventory.compose.privateHistoryFrame(readCache, exploreCountryProjectionKeys)
     var countryProjection by remember(viewModel, readCache, accountNamespace) {
         mutableStateOf<io.tripventory.compose.PrivateHistoryProjection<CountryProgressDto>?>(null)
@@ -191,7 +192,7 @@ internal fun ExploreMapScreen(
 
     LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected) {
         if (!active) return@LaunchedEffect
-        if (disconnected || io.tripinventory.compose.OfflineMode.disconnected.value) return@LaunchedEffect
+        if (disconnected || OfflineMode.disconnected.value) return@LaunchedEffect
         val fresh = refreshExploreCountryProjection(readCache) { api.countriesProgress() }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (fresh?.visible(readCache, exploreCountryProjectionKeys) != null) countryProjection = fresh
