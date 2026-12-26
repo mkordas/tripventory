@@ -370,6 +370,43 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
     }
 
     @Test
+    fun `persisted purge boundaries reject stale callers even with wider local retention`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        // A peer may have a shorter approved retention configuration; another caller must
+        // never reconstruct purged days or read restored weeks under a wider local policy.
+        val status = repository.runDailyMaintenance(now, today, 7, 1)
+        val dayFloor = checkNotNull(status.lastPurgedBeforeDay)
+        val weekFloor = checkNotNull(status.lastPurgedBeforeWeek)
+        // The entire older week (including its seal) has expired. The old implementation
+        // would accept this unsealed day because its caller-provided floor is permissive.
+        val expiredDay = weekFloor.minusDays(1)
+        assertTrue(expiredDay.isBefore(dayFloor))
+        assertNull(repository.loadSealedWeekStatus(weekFloor.minusWeeks(1)))
+        assertEquals(FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, expiredDay, expiredDay.minusDays(34)))
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT COUNT(*) FROM funnel_counter WHERE period_type = 'DAY' AND period_start = ?",
+            Int::class.java, Date.valueOf(expiredDay),
+        ))
+        // The current day is still accepted; this is not a blanket denial.
+        assertEquals(FunnelIncrementResult.INCREMENTED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, today, dayFloor))
+
+        // Simulate inconsistent/restored old aggregates after purge. Even if a stale caller's
+        // local 13-month window and a seal would otherwise allow access, the shared floor wins.
+        val expiredWeek = weekFloor.minusWeeks(1)
+        for (week in listOf(expiredWeek, weekFloor)) {
+            jdbc.update("INSERT INTO funnel_sealed_week VALUES (?, 'FINALIZED', ?) ON CONFLICT (week_start) DO NOTHING",
+                Date.valueOf(week), Timestamp.from(now))
+            jdbc.update("INSERT INTO funnel_counter VALUES ('WEEK', ?, 'import_started', 25) ON CONFLICT DO NOTHING",
+                Date.valueOf(week))
+        }
+        assertNull(repository.loadFinalizedWeekCounts(expiredWeek, today, 13))
+        assertEquals(25L, repository.loadFinalizedWeekCounts(weekFloor, today, 13)?.get(FunnelEvent.IMPORT_STARTED))
+    }
+
+    @Test
     fun `report cannot bypass an in-flight disclosure seal`() {
         val now = Instant.parse("2026-12-24T12:00:00Z")
         val today = LocalDate.of(2026, 12, 24)

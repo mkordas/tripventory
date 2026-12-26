@@ -39,7 +39,11 @@ class JdbcFunnelCounterRepository(
         receiptUtcDate: LocalDate,
         minAllowedDay: LocalDate,
     ): FunnelIncrementResult {
-        if (receiptUtcDate.isBefore(minAllowedDay) || !maintenanceAllowsAccess()) {
+        if (receiptUtcDate.isBefore(minAllowedDay)) {
+            return FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED
+        }
+        val retainedFrom = maintenanceAccessStatus()?.lastPurgedBeforeDay
+        if (retainedFrom == null || receiptUtcDate.isBefore(retainedFrom)) {
             return FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED
         }
         val weekMonday = receiptUtcDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -246,9 +250,9 @@ class JdbcFunnelCounterRepository(
     })
 
     // Recheck under the maintenance lock in case the service's SLA check preceded a failed job.
-    private fun maintenanceAllowsAccess(): Boolean {
+    private fun maintenanceAccessStatus(): FunnelMaintenanceStatus? {
         jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
-        return loadMaintenanceStatus()?.lastStatus == "OK"
+        return loadMaintenanceStatus()?.takeIf { it.lastStatus == "OK" }
     }
 
     @Transactional
@@ -278,7 +282,8 @@ class JdbcFunnelCounterRepository(
         if (isWeekExpired(weekEndExclusive, todayUtc, weeklyRetentionMonths)) {
             return null
         }
-        if (!maintenanceAllowsAccess()) return null
+        val retainedFrom = maintenanceAccessStatus()?.lastPurgedBeforeWeek
+        if (retainedFrom == null || weekStart.isBefore(retainedFrom)) return null
         // Match disclosure's exclusive week lock: reads linearize before or after withholding.
         jdbc.query("SELECT pg_advisory_xact_lock_shared(?)", { _, _ -> Unit }, weekLockKey(weekStart))
         val status = loadSealedWeekStatus(weekStart)
