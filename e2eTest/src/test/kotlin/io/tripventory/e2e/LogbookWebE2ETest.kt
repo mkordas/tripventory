@@ -23,6 +23,38 @@ class LogbookWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    @Tag("polish")
+    @Tag("touch")
+    fun `touch selection opens a journey preview from Trips`() = withFailureArtifact {
+        seedHistory()
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").tapCompose(bottomInset = 0.0)
+        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0)
+        val rows = page.locator("[id='logbook-entry']")
+        assertThat(rows).hasCount(2)
+        page.locator("#logbook-wrap-toggle").tapComposeInMainList()
+        val create = page.locator("#logbook-wrap-go")
+        val range = page.locator("#logbook-wrap-range")
+        // Opening selection removes anniversaries. The first date then inserts a range
+        // above the timeline, so wait for each layout and its actual selection count.
+        assertThat(create).isDisabled()
+        rows.first().tapComposeInMainList(minimumStableMillis = 350L)
+        assertThat(range).containsText("Wybrano: 1")
+        assertThat(create).isDisabled()
+        rows.nth(1).tapComposeInMainList(minimumStableMillis = 350L)
+        assertThat(range).containsText("Wybrano: 2")
+        assertThat(create).isEnabled()
+        create.scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("logbook-selection-pl-phone", stable = true)
+        create.tapComposeInMainList()
+        assertThat(page.locator("#wrapped-counter")).isVisible()
+        page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 90.0)
+        captureEvidence("logbook-journey-phone")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `real history and anniversary endpoints render on the logbook`() = withFailureArtifact {
         seedHistory()
         page.navigate("$webBaseUrl/#/trips?view=logbook")
@@ -39,6 +71,16 @@ class LogbookWebE2ETest : WebE2ESupport() {
         assertThat(rows.nth(1)).containsText(Pattern.compile("KRK.*FRA", Pattern.DOTALL))
         assertThat(page.locator("#logbook-on-this-day-entry").first())
             .containsText(Pattern.compile("KRK.*FRA", Pattern.DOTALL))
+        if (evidenceRequested("logbook-selection-wide")) {
+            val toggle = page.locator("#logbook-wrap-toggle")
+            toggle.clickComposeInMainList()
+            rows.first().clickComposeInMainList()
+            rows.nth(1).clickComposeInMainList()
+            assertThat(page.locator("#logbook-wrap-go")).isEnabled()
+            captureEvidence("logbook-selection-wide", stable = true)
+            toggle.clickComposeInMainList()
+            page.locator("#logbook-on-this-day-entry").first().waitFor()
+        }
         val header = page.locator("#logbook-header")
         val capture = page.locator("#global-quick-capture")
         assertThat(page.locator("#logbook-title")).hasText("Travel log")
@@ -73,6 +115,18 @@ class LogbookWebE2ETest : WebE2ESupport() {
         val range = page.locator("#logbook-wrap-range")
         toggle.clickCompose()
         range.waitFor()
+        val create = page.locator("#logbook-wrap-go")
+        assertThat(create).isDisabled()
+        rows.first().clickComposeInMainList()
+        assertThat(range).containsText("Selected: 1")
+        assertThat(create).isDisabled()
+        rows.nth(1).clickComposeInMainList()
+        assertThat(create).isEnabled()
+        assertThat(range).containsText("Selected: 2")
+        if (evidenceRequested("logbook-selection-phone")) {
+            create.scrollComposeIntoView(bottomInset = 156.0)
+            captureEvidence("logbook-selection-phone", stable = true)
+        }
         // The range insertion remeasures the lazy list. Wait for the target to
         // settle before the second pointer action instead of clicking stale bounds.
         var previous = toggle.boundingBox()
