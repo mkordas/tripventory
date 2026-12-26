@@ -1,0 +1,49 @@
+{
+  "pr": 1084,
+  "head": "2903d43dfa52bf173c7cb2df899edf226cc7b4d5",
+  "revision": "2903d43dfa52bf173c7cb2df899edf226cc7b4d5",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "settings-phone",
+    "settings-wide",
+    "settings-privacy-phone",
+    "settings-privacy-wide",
+    "settings-privacy-metrics-phone",
+    "settings-privacy-metrics-wide",
+    "account-cleanup-unverified-phone",
+    "account-cleanup-unverified-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextLiveSharing.kt"
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "settings-phone": "mobile",
+    "settings-wide": "desktop",
+    "settings-privacy-phone": "mobile",
+    "settings-privacy-wide": "desktop",
+    "settings-privacy-metrics-phone": "mobile",
+    "settings-privacy-metrics-wide": "desktop",
+    "account-cleanup-unverified-phone": "mobile",
+    "account-cleanup-unverified-wide": "desktop"
+  },
+  "merge": {
+    "revision": "690c696a6e986e930fee7b574b59dc5c0bbd65c4",
+    "base": "f6f026deef8e7f2c725bfe9d34a6c6b1b3b524b1",
+    "run": 51965595462,
+    "attempt": 1,
+    "job": 160669681426,
+    "artifacts": {
+      "web-e2e-wasm-dist": 17919995642,
+      "web-e2e-backend-jar": 17919801733,
+      "web-e2e-revision": 17919546901
+    }
+  },
+  "key": "df997ee30d0a557c"
+}
