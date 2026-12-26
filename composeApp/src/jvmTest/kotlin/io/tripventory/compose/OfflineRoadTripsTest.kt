@@ -18,6 +18,8 @@ import io.tripventory.shared.offline.QueuedPastTrips
 import io.tripventory.shared.offline.TripHistoricalUpsertPayload
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
@@ -123,18 +125,18 @@ class OfflineRoadTripsTest {
                     engine.syncOnce()
                 }
             }
-            kotlinx.coroutines.test.runCurrent()
+            runCurrent()
             first.save(TripHistoricalUpsertPayload(title = "First"), 1)
             first.close()
-            kotlinx.coroutines.test.runCurrent()
+            runCurrent()
             assertEquals(1, refreshes)
             assertEquals(1, attempts)
-            kotlinx.coroutines.test.advanceTimeBy(1_000L)
-            kotlinx.coroutines.test.runCurrent()
+            advanceTimeBy(1_000L)
+            runCurrent()
             assertEquals(1, attempts)
             second.save(TripHistoricalUpsertPayload(title = "Second"), 2)
             second.close()
-            kotlinx.coroutines.test.runCurrent()
+            runCurrent()
             assertEquals(2, refreshes)
             assertEquals(3, attempts)
             assertTrue(outbox.pending().isEmpty())
