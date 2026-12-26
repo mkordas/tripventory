@@ -84,6 +84,52 @@ class CountriesWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `visit save survives switching to journeys while the real write is in flight`() = withFailureArtifact {
+        var held: com.microsoft.playwright.Route? = null
+        var writes = 0
+        page.route("**/api/v1/visits") { route ->
+            if (route.request().method() == "POST") {
+                writes++
+                if (writes == 1) held = route else route.resume()
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/explore/visits")
+        page.fillCompose("Where have you been?", "Colosseum")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        val save = page.locator("#visit-save")
+        assertThat(save).isEnabled()
+        save.clickComposeInMainList()
+        page.waitForCondition { held != null }
+        assertThat(save).isDisabled()
+        try {
+            page.locator("#trips-journeys").clickComposeInMainList()
+            assertThat(save).hasCount(0)
+            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+                checkNotNull(held).resume()
+                held = null
+            }
+            assertTrue(response.ok(), "Visit write must survive leaving the visit form")
+            val requestBody = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+            assertEquals("YEAR", requestBody.get("precision").asString)
+            assertEquals("2025-01-01", requestBody.get("startsOn").asString)
+            assertEquals("2025-12-31", requestBody.get("endsOn").asString)
+            val visitId = com.google.gson.JsonParser.parseString(response.text()).asJsonObject.get("id").asString
+            page.locator("#trips-visits").clickComposeInMainList()
+            val entry = page.locator("[id='visit-timeline-entry-visit:$visitId']")
+            assertThat(entry).containsText("Colosseum")
+            assertThat(save).hasCount(0)
+            assertEquals(1, writes, "Returning to Visits must not replay the write")
+        } finally {
+            held?.resume()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/visits")
         val search = page.locator("#visit-place-search")
@@ -161,14 +207,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
         page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         val collectionId = createParisCollection()
         assertParisMembership(collectionId, visited = false)
 
-        page.selectPlacesTab("visits")
+        page.openVisits()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -180,7 +226,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         assertCollectionProgress("1 / 1")
         assertParisMembership(collectionId, visited = true)
     }
@@ -235,7 +281,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
 
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
@@ -270,7 +316,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails(countries = true)
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()

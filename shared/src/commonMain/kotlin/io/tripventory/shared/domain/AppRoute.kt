@@ -26,6 +26,7 @@ sealed interface AppRoute {
         val fromFlightRecords: Boolean = false,
         val focusChecklist: Boolean = false,
         val focusVisitId: String? = null,
+        val album: StampAlbum? = null,
     ) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
@@ -83,6 +84,7 @@ object AppRoutes {
             }
         }
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
+            route.album != null -> "?album=" + toHash(route.album).removePrefix("#/explore/album/")
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
             route.focusChecklist -> "?focus=checklist"
@@ -126,6 +128,15 @@ object AppRoutes {
         return null
     }
 
+    private fun parseAlbumOrigin(query: String): AppRoute.StampAlbum? {
+        val parts = query.split('&').firstOrNull { it.startsWith("album=") }
+            ?.substringAfter('=')?.split('/') ?: return null
+        if (parts.size != 2) return null
+        val kind = parts[0].lowercase().takeIf { it in ALBUM_KINDS } ?: return null
+        val code = parts[1].uppercase().takeIf(::isSafeAlbumCode) ?: return null
+        return AppRoute.StampAlbum(kind, code)
+    }
+
     fun parse(hash: String): AppRoute {
         val path = hash.removePrefix("#").substringBefore('?')
         val query = hash.substringAfter('?', "")
@@ -167,9 +178,10 @@ object AppRoutes {
                         fromFlightRecords = root == null && "from=flight-records" in params,
                         focusChecklist = focusChecklist,
                         focusVisitId = focusVisitId,
+                        album = parseAlbumOrigin(query),
                     )
                 }
-                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
+                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second, album = parseAlbumOrigin(query))
                 else {
                     val section = second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS }
                     val areaLink = if (section == null && (second == null || second.equals("map", ignoreCase = true)) && query.isNotEmpty()) {

@@ -576,8 +576,27 @@ abstract class WebE2ESupport {
             .clickComposeAndDismiss()
     }
 
-    protected fun Page.selectPlacesTab(tag: String) {
-        locator("#explore-tab-$tag").clickCompose()
+    protected fun Page.openVisits() {
+        locator("#navigation-road_trips").clickCompose()
+        locator("#trips-visits").clickComposeInMainList()
+        locator("#visit-place-search").waitFor()
+    }
+
+    protected fun Page.openOverviewDetails(countries: Boolean = false) {
+        locator("#navigation-overview").clickCompose()
+        waitForCondition { url().endsWith("#/overview") }
+        val toggle = locator(if (countries) "#overview-countries" else "#overview-sets")
+        val content = locator(if (countries) "#explore-section-countries" else "#explore-omni-search")
+        val list = checkNotNull(locator("#main-scroll-list").boundingBox())
+        mouse().move(list.x + 12.0, list.y + list.height / 2)
+        waitForCondition {
+            if (toggle.count() > 0) true else {
+                mouse().wheel(0.0, list.height / 3)
+                false
+            }
+        }
+        if (content.count() == 0) toggle.clickComposeInMainList()
+        content.waitFor()
     }
 
     /**

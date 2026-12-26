@@ -135,6 +135,8 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         }
         page.navigate("$webBaseUrl/#/explore/ledger")
         assertThat(page.locator("#explore-ledger-screen")).isVisible()
+        // The dashboard mounts before the catalogue-backed progress widget is ready.
+        page.getByText("Travel progress").waitFor()
         assertThat(page.locator("#explore-ledger-header")).isVisible()
         assertThat(page.locator("#explore-ledger-era-slider")).isVisible()
         assertThat(page.locator("#explore-ledger-era-label")).hasText("All time")

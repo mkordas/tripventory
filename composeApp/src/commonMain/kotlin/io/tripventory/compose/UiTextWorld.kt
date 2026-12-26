@@ -507,6 +507,7 @@ object UiTextWorld {
     const val EXPLORE_RARITY_TITLE = "explore.rarity_title"
     const val EXPLORE_RARITY_CLEAR = "explore.rarity_clear"
     const val EXPLORE_RARITY_RESULTS = "explore.rarity_results"
+    const val OVERVIEW_PLACES_AND_SETS = "overview.places_and_sets"
     const val EXPLORE_WORLD_SETS_TITLE = "explore.world_sets_title"
     const val EXPLORE_SET_COUNTRIES_TITLE = "explore.set_countries_title"
     const val EXPLORE_SET_COUNTRIES_SUBTITLE = "explore.set_countries_subtitle"

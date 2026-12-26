@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 
@@ -33,7 +34,8 @@ internal enum class AppDestination(val labelKey: String) {
     FLIGHTS(UiText.NAV_FLIGHTS),
     ROAD_TRIPS(UiText.NAV_ROAD_TRIPS),
     EXPLORE(UiText.NAV_EXPLORE),
-    ACHIEVEMENTS(UiText.NAV_ACHIEVEMENTS);
+    ACHIEVEMENTS(UiText.NAV_ACHIEVEMENTS),
+    ALBUM(UiTextWorld.EXPLORE_TAB_ALBUM);
 }
 
 internal fun AppDestination.route(): AppRoute = when (this) {
@@ -41,6 +43,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
     AppDestination.FLIGHTS -> AppRoute.Flights
     AppDestination.ROAD_TRIPS -> AppRoute.RoadTrips
     AppDestination.EXPLORE -> AppRoute.Explore()
+    AppDestination.ALBUM -> AppRoute.StampAlbum()
     AppDestination.ACHIEVEMENTS -> AppRoute.Achievements
 }
 
@@ -48,7 +51,15 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
-    is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard, is AppRoute.CountryProfile -> AppDestination.EXPLORE
+    is AppRoute.Explore -> when (section?.lowercase()) {
+        "visits" -> AppDestination.ROAD_TRIPS
+        "countries", "collections", "ledger" -> AppDestination.OVERVIEW
+        "album" -> AppDestination.ALBUM
+        else -> AppDestination.EXPLORE
+    }
+    is AppRoute.StampAlbum -> AppDestination.ALBUM
+    is AppRoute.EntityCard -> if (album != null) AppDestination.ALBUM else AppDestination.EXPLORE
+    is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
     AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
 }
@@ -123,6 +134,7 @@ internal fun AppDestinationIcon(destination: AppDestination) {
         AppDestination.FLIGHTS -> androidx.compose.material3.Icon(TripventoryIcons.Flight, contentDescription = null)
         AppDestination.ROAD_TRIPS -> androidx.compose.material3.Icon(TripventoryIcons.Route, contentDescription = null)
         AppDestination.EXPLORE -> androidx.compose.material3.Icon(TripventoryIcons.Public, contentDescription = null)
+        AppDestination.ALBUM -> androidx.compose.material3.Icon(TripventoryIcons.Album, contentDescription = null)
         AppDestination.ACHIEVEMENTS -> androidx.compose.material3.Icon(TripventoryIcons.Trophy, contentDescription = null)
     }
 }
@@ -166,6 +178,28 @@ internal fun MessageCard(message: String, strings: UiStrings, isError: Boolean, 
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(message, modifier = Modifier.weight(1f), color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface)
             TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
+        }
+    }
+}
+
+
+@Composable
+internal fun TripsViewPicker(visits: Boolean, navigate: (AppRoute) -> Unit) {
+    val strings = LocalUiStrings.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    androidx.compose.foundation.layout.Row(
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+    ) {
+        listOf(false, true).forEach { history ->
+            androidx.compose.material3.FilterChip(
+                selected = visits == history,
+                onClick = {
+                    focus.clearFocus(force = true)
+                    navigate(if (history) AppRoute.Explore("visits") else AppRoute.RoadTrips)
+                },
+                label = { Text(strings.text(if (history) UiTextWorld.VISIT_HISTORY else UiText.NAV_ROAD_TRIPS)) },
+                modifier = Modifier.testTag(if (history) "trips-visits" else "trips-journeys"),
+            )
         }
     }
 }

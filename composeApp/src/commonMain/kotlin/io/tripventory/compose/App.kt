@@ -510,15 +510,16 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val showingOverview = route == AppRoute.Overview || (route is AppRoute.Explore && selectedDestination == AppDestination.OVERVIEW)
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = showingOverview
     )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
-        enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
+        enabled = showingOverview && overviewPrefs.showRarityVaultPreview,
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
@@ -527,22 +528,48 @@ fun App(
     } else {
         selectedDestination
     }
-    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(scrollDestination, saver = LazyListState.Saver) { LazyListState() }
+    val destinationScroll = remember(accountNamespace, scrollDestination) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    // Retain the list anchor across detail navigation, but never across accounts.
+    val journeysScroll = remember(accountNamespace) { LazyListState() }
+    val visitsScroll = remember(accountNamespace) { LazyListState() }
+    val albumHubScroll = remember(accountNamespace) { LazyListState() }
+    val albumOrigin = when (val current = route) {
+        is AppRoute.StampAlbum -> current
+        is AppRoute.EntityCard -> current.album
+        is AppRoute.Settings -> when (val origin = settingsOriginRoute) {
+            is AppRoute.StampAlbum -> origin
+            is AppRoute.EntityCard -> origin.album
+            else -> null
+        }
+        else -> null
+    }
+    val albumPageScroll = remember(accountNamespace, albumOrigin?.kind, albumOrigin?.code) { LazyListState() }
+    val albumDetailScroll = remember(accountNamespace, (route as? AppRoute.EntityCard)?.entityId) { LazyListState() }
+    val tripDetailScroll = remember(accountNamespace, route.takeIf { it is AppRoute.RoadTripDetail || it is AppRoute.JourneyDetail }) { LazyListState() }
+    fun retainedList(current: AppRoute): Boolean = current == AppRoute.RoadTrips ||
+        current is AppRoute.Explore && current.section == "visits" || current is AppRoute.StampAlbum
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
         route == AppRoute.Overview -> overviewScroll
+        route == AppRoute.RoadTrips -> journeysScroll
+        route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll
+        route is AppRoute.Explore && selectedDestination == AppDestination.ROAD_TRIPS -> visitsScroll
+        route is AppRoute.StampAlbum -> if (albumOrigin?.code == null) albumHubScroll else albumPageScroll
+        albumOrigin != null && route is AppRoute.EntityCard -> albumDetailScroll
         else -> destinationScroll
     }
+    val latestMainListState by rememberUpdatedState(mainListState)
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
         }
-        if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+        if (!retainedList(route) && !retainedList(target) && route.destination() == target.destination() && route != target &&
+            (target.destination() == AppDestination.ROAD_TRIPS ||
+                route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
                 ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
                     (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
@@ -586,10 +613,10 @@ fun App(
                 if (route !is AppRoute.Settings && current is AppRoute.Settings) {
                     settingsOriginRoute = route
                 }
-                if (route.destination() == current.destination() &&
+                if (!retainedList(route) && !retainedList(current) && route.destination() == current.destination() &&
                     (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
                 ) {
-                    mainListState.requestScrollToItem(0)
+                    latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
@@ -638,10 +665,12 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            (showingOverview && state.savedFlights.isNotEmpty()) ||
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
-    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
+    // Legacy widget links must still load their catalogue even though they now open in Overview.
+    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW ||
+        route is AppRoute.Explore
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
         if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }

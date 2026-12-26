@@ -70,6 +70,7 @@ import com.russhwolf.settings.Settings
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.platform.UriHandler
 import io.tripventory.compose.explore.ExploreStateStore
+import io.tripventory.compose.explore.ExploreSection
 import io.tripventory.compose.explore.SetBrowseMemory
 import io.tripventory.compose.settings.SettingsGroup
 import io.tripventory.compose.settings.SettingsHost
@@ -178,6 +179,9 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
+    val visitDraft = remember(accountNamespace) { VisitDraft() }
+    val visitSaveScope = androidx.compose.runtime.key(accountNamespace) { androidx.compose.runtime.rememberCoroutineScope() }
+    val albumNavigationMemory = remember(accountNamespace) { io.tripventory.compose.explore.album.AlbumNavigationMemory() }
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
@@ -427,6 +431,60 @@ internal fun AppRouteHost(
                 if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
             val bottomPadding = 20.dp +
                 if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+            OverviewAnchor(route, mainListState)
+            val albumRoute = route as? AppRoute.StampAlbum
+            val openPlace: (String) -> Unit = { id ->
+                navigate(AppRoute.EntityCard(id, overviewRoot = id.takeIf { selectedDestination == AppDestination.OVERVIEW }, album = albumRoute))
+            }
+            val placeContent: @Composable (ExploreSection) -> Unit = { section ->
+                androidx.compose.runtime.key(accountNamespace, section) { io.tripventory.compose.explore.PlaceContent(
+                    api = activeTravelDataApi,
+                    ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                        accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                    ) {
+                        io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                    },
+                    airportCatalogue = airportCatalogue,
+                    airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                    readCache = readCache,
+                    offlineOutbox = offlineOutbox,
+                    accountNamespace = accountNamespace,
+                    countryPrefsVersion = countryPrefsVersion,
+                    onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
+                    onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
+                    onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
+                    section = section,
+                    visitDraft = visitDraft,
+                    visitSaveScope = visitSaveScope,
+                    albumNavigationMemory = albumNavigationMemory,
+                    focusSegment = (route as? AppRoute.Explore)?.section,
+                    areaLink = (route as? AppRoute.Explore)?.areaLink,
+                    onNavigate = { navigateFeature(AppRoute.Explore(it.routeSegment)) },
+                    onOpenEntity = openPlace,
+                    exploreStore = exploreStore,
+                    onCheckInPlace = { id ->
+                        openPlace(id)
+                        captureCheckInEntity = id
+                    },
+                    onSearchEntity = { id ->
+                        val checkIn = captureCheckInSearch
+                        openPlace(id)
+                        if (checkIn) captureCheckInEntity = id
+                    },
+                    quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
+                    onQuickCaptureHandled = { captureFocus = null },
+                    searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
+                    placeCatalogue = placeCatalogue,
+                    onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
+                    onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                    albumKind = albumRoute?.kind,
+                    albumCode = albumRoute?.code,
+                    onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
+                    onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
+                    evidenceReturnMemory = evidenceReturnMemory,
+                    onOpenEvidenceTarget = openEvidenceTarget,
+                ) { controller.refreshPendingMutations() } }
+            }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
@@ -601,6 +659,7 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    overviewPlaceWidgets(route, viewportHeight, placeContent)
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
@@ -811,7 +870,13 @@ internal fun AppRouteHost(
                         io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
                     }
                 }
-        if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
+        if (route == AppRoute.RoadTrips || (route is AppRoute.Explore && selectedDestination == AppDestination.ROAD_TRIPS)) {
+            item {
+                TripsViewPicker(route != AppRoute.RoadTrips) { navigateFeature(it) }
+            }
+            if (route != AppRoute.RoadTrips) item { placeContent(ExploreSection.VISITS) }
+        }
+        if (route == AppRoute.RoadTrips) {
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, activeTravelDataApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
@@ -845,7 +910,7 @@ internal fun AppRouteHost(
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
-                        io.tripventory.compose.explore.EntityCardRouteContent(
+                        androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.explore.EntityCardRouteContent(
                             card = card,
                             compactDetail = chrome.focusedNarrowDetail,
                             expandedLayout = expandedLayout,
@@ -864,7 +929,7 @@ internal fun AppRouteHost(
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                        )
+                        ) }
                     }
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
@@ -888,62 +953,10 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) {
-                    val exploreSection = when (val currentRoute = route) {
-                        is AppRoute.Explore -> currentRoute.section
-                        is AppRoute.StampAlbum -> "album"
-                        else -> null
-                    }
-                    val albumRoute = route as? AppRoute.StampAlbum
-                    item {
-                        io.tripventory.compose.explore.ExploreScreen(
-                            api = activeTravelDataApi,
-                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
-                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
-                            ) {
-                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
-                            },
-                            airportCatalogue = airportCatalogue,
-                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                            readCache = readCache,
-                            offlineOutbox = offlineOutbox,
-                            accountNamespace = accountNamespace,
-                            countryPrefsVersion = countryPrefsVersion,
-                            onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                            onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                            onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            section = exploreSection,
-                            areaLink = (route as? AppRoute.Explore)?.areaLink,
-                            onSectionChanged = { sec ->
-                                if (sec == "album") navigate(AppRoute.StampAlbum())
-                                else navigateFeature(AppRoute.Explore(sec))
-                            },
-                            onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-                            exploreStore = exploreStore,
-                            onCheckInPlace = { id ->
-                                navigate(AppRoute.EntityCard(id))
-                                captureCheckInEntity = id
-                            },
-                            onSearchEntity = { id ->
-                                val checkIn = captureCheckInSearch
-                                navigate(AppRoute.EntityCard(id))
-                                if (checkIn) captureCheckInEntity = id
-                            },
-                            quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
-                            onQuickCaptureHandled = { captureFocus = null },
-                            searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-                            placeCatalogue = placeCatalogue,
-                            onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
-                            onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
-                            albumKind = albumRoute?.kind,
-                            albumCode = albumRoute?.code,
-                            onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
-                            onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
-                            evidenceReturnMemory = evidenceReturnMemory,
-                            onOpenEvidenceTarget = openEvidenceTarget,
-                        ) { controller.refreshPendingMutations() }
-                    }
+                if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
+                    item { placeContent(ExploreSection.MAP) }
                 }
+                if (albumRoute != null) item { placeContent(ExploreSection.ALBUM) }
                 if (route is AppRoute.CountryProfile) {
                     val cpRoute = route as AppRoute.CountryProfile
                     item {

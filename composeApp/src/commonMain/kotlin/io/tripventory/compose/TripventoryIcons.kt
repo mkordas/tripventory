@@ -12,6 +12,15 @@ import androidx.compose.ui.unit.dp
  * Keeping them here avoids pulling `material-icons-extended` (~23 MB Wasm klib, ~2,500 icons).
  */
 internal object TripventoryIcons {
+    val AlbumGrid: ImageVector by lazy {
+        fromPath("AlbumGrid", "M3 3h8v8H3z M13 3h8v8h-8z M3 13h8v8H3z M13 13h8v8h-8z")
+    }
+    val AlbumList: ImageVector by lazy {
+        fromPath("AlbumList", "M3 4h4v4H3z M9 5h12v2H9z M3 10h4v4H3z M9 11h12v2H9z M3 16h4v4H3z M9 17h12v2H9z")
+    }
+    val Album: ImageVector by lazy {
+        fromPath("Album", "M3 3h18v18H3z M5 5v14h2V5z M9 5v14h10V5z M10 16l3-4 2 2 1-1 2 3z M14 8h3v3h-3z")
+    }
     val Dashboard: ImageVector by lazy {
         ImageVector.Builder(
             name = "Tripventory.Dashboard",

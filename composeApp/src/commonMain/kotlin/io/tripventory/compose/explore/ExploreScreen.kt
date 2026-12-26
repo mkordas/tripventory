@@ -1,13 +1,9 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -15,20 +11,16 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -52,7 +44,7 @@ internal enum class ExploreSection(val routeSegment: String?) {
     ALBUM("album");
 
     companion object {
-        /** `countries` and `collections` open Collections; `ledger` opens Ledger; `visits` opens Visits; `album` opens Stamp Album; null or `map` opens the Map. */
+        /** Existing links still identify the widget or destination they originally addressed. */
         fun fromSegment(segment: String?): ExploreSection = when (segment?.lowercase()) {
             "ledger" -> LEDGER
             "collections", "countries" -> COLLECTIONS
@@ -67,14 +59,8 @@ internal enum class ExploreSection(val routeSegment: String?) {
 internal fun shouldExposeCandidatePreview(devEnvironment: Boolean, pilotAccess: Boolean): Boolean =
     devEnvironment && pilotAccess
 
-/**
- * Thin Explore destination switch (`TV-808`):
- * - Opens on the map + synchronized list (`#/explore`, `#/explore/map`).
- * - Exposes the existing Collections + Countries hub at `#/explore/collections` / `#/explore/countries`.
- * - Exposes Visit History at `#/explore/visits`.
- */
 @Composable
-internal fun ExploreScreen(
+internal fun PlaceContent(
     api: TravelDataApi,
     airportCatalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
@@ -84,10 +70,13 @@ internal fun ExploreScreen(
     onOpenRoadTrips: (() -> Unit)? = null,
     onOpenFlights: (() -> Unit)? = null,
     onOpenFlight: ((String) -> Unit)? = null,
-    /** Route segment: `collections`/`countries` open Collections, `visits` opens Visits, null opens Map. */
-    section: String? = null,
+    section: ExploreSection,
+    visitDraft: io.tripventory.compose.VisitDraft,
+    visitSaveScope: kotlinx.coroutines.CoroutineScope,
+    albumNavigationMemory: io.tripventory.compose.explore.album.AlbumNavigationMemory,
+    focusSegment: String?,
     areaLink: io.tripventory.shared.explore.ExploreAreaLink? = null,
-    onSectionChanged: ((String?) -> Unit)? = null,
+    onNavigate: (ExploreSection) -> Unit,
     /** Opens the Collectible Entity Card (`#/explore/<id>`) for a place. */
     onOpenEntity: ((String) -> Unit)? = null,
     onCheckInPlace: ((String) -> Unit)? = null,
@@ -112,30 +101,108 @@ internal fun ExploreScreen(
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
-    val routedSection = ExploreSection.fromSegment(section)
-    var selectedSection by remember(accountNamespace) { mutableStateOf(routedSection) }
-    var openedSections by remember(accountNamespace) {
-        mutableStateOf(
-            if (routedSection == ExploreSection.MAP) emptySet() else setOf(routedSection)
-        )
-    }
-    // A normal tab tap opens the hub at its top, not its legacy deep-link anchor.
-    // External links to collections/countries keep their original anchor behavior.
-    var collectionsEnteredByTab by remember(accountNamespace) { mutableStateOf(false) }
-    LaunchedEffect(section) {
-        if (section != ExploreSection.COLLECTIONS.routeSegment) collectionsEnteredByTab = false
-    }
-    LaunchedEffect(routedSection) {
-        if (selectedSection != routedSection) {
-            focusManager.clearFocus(force = true)
-            if (routedSection != ExploreSection.MAP) {
-                openedSections = openedSections + routedSection
-            }
-            selectedSection = routedSection
-        }
-    }
-
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
+    fun selectSection(target: ExploreSection) {
+        focusManager.clearFocus(force = true)
+        onNavigate(target)
+    }
+    when (section) {
+        ExploreSection.LEDGER -> AtlasLedger(
+            flights = ledgerFlights,
+            airports = airportCatalogue,
+            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+            viewModel = exploreViewModel,
+            api = api,
+            placeCatalogue = placeCatalogue,
+            readCache = readCache,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            countryPrefsVersion = countryPrefsVersion,
+            active = true,
+            sharedStore = exploreStore,
+            onOpenEntity = { id -> onOpenEntity?.invoke(id) },
+            onOpenVisits = { selectSection(ExploreSection.VISITS) },
+            onOpenMapAtYear = { year ->
+                exploreViewModel.openTimeMachineAt(year)
+                selectSection(ExploreSection.MAP)
+            },
+        )
+        ExploreSection.COLLECTIONS -> OverviewDiscovery(
+            api = api,
+            airportCatalogue = airportCatalogue,
+            placeCatalogue = placeCatalogue,
+            readCache = readCache,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            countryPrefsVersion = countryPrefsVersion,
+            active = true,
+            focusSegment = focusSegment,
+            onOpenVisits = { selectSection(ExploreSection.VISITS) },
+            onOpenRoadTrips = onOpenRoadTrips,
+            onOpenFlights = onOpenFlights,
+            onOpenFlight = onOpenFlight,
+            onOpenEntity = onOpenEntity,
+            onSearchEntity = onSearchEntity,
+            onBrowseUnesco = { kind ->
+                exploreViewModel.applyUnescoBrowse(kind)
+                selectSection(ExploreSection.MAP)
+            },
+            canBrowseSystemSet = exploreViewModel::supportsSystemSetScope,
+            onBrowseSystemSet = { code, members ->
+                if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
+            },
+            onShowHuntOnMap = { ids ->
+                exploreViewModel.openHuntLens(ids)
+                selectSection(ExploreSection.MAP)
+            },
+            refreshOfflineQueue = refreshOfflineQueue,
+            evidenceReturnMemory = evidenceReturnMemory,
+            onOpenEvidenceTarget = onOpenEvidenceTarget,
+        )
+        ExploreSection.VISITS -> VisitHistoryCard(
+            draft = visitDraft,
+            saveScope = visitSaveScope,
+            api = api,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            active = true,
+            placeCatalogue = placeCatalogue,
+            refreshOfflineQueue = refreshOfflineQueue,
+        )
+        ExploreSection.ALBUM -> io.tripventory.compose.explore.album.StampAlbumScreen(
+            navigationMemory = albumNavigationMemory,
+            viewModel = exploreViewModel,
+            api = api,
+            placeCatalogue = placeCatalogue,
+            readCache = readCache,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            countryPrefsVersion = countryPrefsVersion,
+            active = true,
+            albumKind = albumKind,
+            albumCode = albumCode,
+            sharedStore = exploreStore,
+            onAlbumRouteChanged = { kind, code ->
+                onAlbumRouteChanged?.invoke(kind, code)
+            },
+            onOpenEntity = { id -> onOpenEntity?.invoke(id) },
+            onOpenMapWithFilter = { scope, memberFilter ->
+                when (scope.kind) {
+                    io.tripventory.compose.explore.album.AlbumScopeKind.SET ->
+                        exploreViewModel.applySystemSetScope(scope.normalizedCode, memberFilter)
+                    io.tripventory.compose.explore.album.AlbumScopeKind.COUNTRY ->
+                        exploreViewModel.applyAlbumCountryScope(scope.normalizedCode, memberFilter)
+                    io.tripventory.compose.explore.album.AlbumScopeKind.CONTINENT ->
+                        exploreViewModel.applyAlbumContinentScope(scope.normalizedCode, memberFilter)
+                }
+                selectSection(ExploreSection.MAP)
+            },
+            onOpenPrivacySettings = onOpenPrivacySettings,
+        )
+        ExploreSection.MAP -> Unit
+    }
+    if (section != ExploreSection.MAP) return
+
     var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
     var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
@@ -152,85 +219,16 @@ internal fun ExploreScreen(
             quickCheckInOpen = true
         }
     }
-    val showQuickCheckIn = selectedSection == ExploreSection.MAP && (quickCheckInOpen || quickCapture)
-
-    fun selectSection(target: ExploreSection) {
-        collectionsEnteredByTab = target == ExploreSection.COLLECTIONS
-        focusManager.clearFocus(force = true)
-        quickCheckInOpen = false
-        candidatePreviewOpen = false
-        if (target != ExploreSection.MAP) {
-            openedSections = openedSections + target
-        }
-        selectedSection = target
-        onSectionChanged?.invoke(target.routeSegment)
-    }
-
+    val showQuickCheckIn = quickCheckInOpen || quickCapture
     val compactHeader = onQuickCapture != null || onOpenSettings != null
     Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
-        val tabsRow: @Composable (Modifier) -> Unit = { tabModifier ->
-            BoxWithConstraints(modifier = tabModifier) {
-                val compactTabs = compactHeader || maxWidth < 400.dp
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = selectedSection.ordinal,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    edgePadding = 0.dp,
-                    minTabWidth = if (compactTabs) 48.dp else 90.dp,
-                    divider = {
-                        if (!compactHeader) {
-                            androidx.compose.material3.HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    ExploreSection.entries.forEach { tab ->
-                        val label = when (tab) {
-                            ExploreSection.MAP -> strings.text(UiTextWorld.EXPLORE_TAB_MAP)
-                            ExploreSection.LEDGER -> strings.text(UiTextWorld.EXPLORE_TAB_LEDGER)
-                            ExploreSection.COLLECTIONS -> strings.text(UiText.COLLECTIONS)
-                            ExploreSection.VISITS -> strings.text(UiTextWorld.VISIT_HISTORY)
-                            ExploreSection.ALBUM -> strings.text(UiTextWorld.EXPLORE_TAB_ALBUM)
-                        }
-                        val tag = Modifier.testTag("explore-tab-${tab.name.lowercase()}")
-                        if (compactTabs) {
-                            // Let the label set its intrinsic width instead of reserving 90 dp
-                            // for every tab. Keep the Material tab semantics and 48 dp target.
-                            // Larger text and translations can still scroll horizontally.
-                            Tab(
-                                selected = selectedSection == tab,
-                                onClick = { selectSection(tab) },
-                                modifier = tag.heightIn(min = 48.dp),
-                            ) {
-                                Text(
-                                    label,
-                                    // Preserve the full final 48 dp target on 360 dp phones.
-                                    modifier = Modifier.padding(horizontal = 3.dp),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
-                            }
-                        } else {
-                            Tab(
-                                selected = selectedSection == tab,
-                                onClick = { selectSection(tab) },
-                                modifier = tag,
-                                text = { Text(label, maxLines = 1) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
         if (compactHeader) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().testTag("explore-phone-header"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    tabsRow(Modifier.weight(1f))
+                    Text(strings.text(UiText.NAV_EXPLORE), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     onQuickCapture?.let { capture ->
                         IconButton(
                             onClick = capture,
@@ -252,8 +250,6 @@ internal fun ExploreScreen(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
-        } else {
-            tabsRow(Modifier.fillMaxWidth())
         }
 
         if (showQuickCheckIn) {
@@ -273,7 +269,7 @@ internal fun ExploreScreen(
                 },
                 onClose = { quickCheckInOpen = false },
             )
-        } else if (selectedSection == ExploreSection.MAP) {
+        } else {
             if (candidatePreviewOpen) {
                 TextButton(
                     onClick = {
@@ -306,120 +302,6 @@ internal fun ExploreScreen(
                 sharedStore = exploreStore,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
-        }
-
-        val secondarySections = ExploreSection.entries.filter { it != ExploreSection.MAP && it in openedSections }
-        if (secondarySections.isNotEmpty()) {
-            // Keep opened secondary tabs (Collections / Visits) composed so drafts and in-flight work survive switching.
-            Layout(content = {
-                secondarySections.forEach { tab ->
-                    key(accountNamespace, tab) {
-                        Box {
-                            when (tab) {
-                                ExploreSection.LEDGER -> AtlasLedger(
-                                    flights = ledgerFlights,
-                                    airports = airportCatalogue,
-                                    airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                                    viewModel = exploreViewModel,
-                                    api = api,
-                                    placeCatalogue = placeCatalogue,
-                                    readCache = readCache,
-                                    offlineOutbox = offlineOutbox,
-                                    accountNamespace = accountNamespace,
-                                    countryPrefsVersion = countryPrefsVersion,
-                                    active = tab == selectedSection,
-                                    sharedStore = exploreStore,
-                                    onOpenEntity = { id -> onOpenEntity?.invoke(id) },
-                                    onOpenMapAtYear = { year ->
-                                        exploreViewModel.openTimeMachineAt(year)
-                                        selectSection(ExploreSection.MAP)
-                                    },
-                                )
-                                ExploreSection.COLLECTIONS -> ExploreCollectionsHub(
-                                    api = api,
-                                    airportCatalogue = airportCatalogue,
-                                    placeCatalogue = placeCatalogue,
-                                    readCache = readCache,
-                                    offlineOutbox = offlineOutbox,
-                                    accountNamespace = accountNamespace,
-                                    countryPrefsVersion = countryPrefsVersion,
-                                    active = tab == selectedSection,
-                                    focusSegment = section.takeUnless {
-                                        it == ExploreSection.COLLECTIONS.routeSegment && collectionsEnteredByTab
-                                    },
-                                    onOpenVisits = { selectSection(ExploreSection.VISITS) },
-                                    onOpenRoadTrips = onOpenRoadTrips,
-                                    onOpenFlights = onOpenFlights,
-                                    onOpenFlight = onOpenFlight,
-                                    onOpenEntity = onOpenEntity,
-                                    onSearchEntity = onSearchEntity,
-                                    onBrowseUnesco = { kind ->
-                                        exploreViewModel.applyUnescoBrowse(kind)
-                                        selectSection(ExploreSection.MAP)
-                                    },
-                                    canBrowseSystemSet = exploreViewModel::supportsSystemSetScope,
-                                    onBrowseSystemSet = { code, members ->
-                                        if (exploreViewModel.applySystemSetScope(code, members)) selectSection(ExploreSection.MAP)
-                                    },
-                                    onShowHuntOnMap = { ids ->
-                                        exploreViewModel.openHuntLens(ids)
-                                        selectSection(ExploreSection.MAP)
-                                    },
-                                    refreshOfflineQueue = refreshOfflineQueue,
-                                    evidenceReturnMemory = evidenceReturnMemory,
-                                    onOpenEvidenceTarget = onOpenEvidenceTarget,
-                                )
-                                ExploreSection.VISITS -> VisitHistoryCard(
-                                    api = api,
-                                    offlineOutbox = offlineOutbox,
-                                    accountNamespace = accountNamespace,
-                                    active = tab == selectedSection,
-                                    placeCatalogue = placeCatalogue,
-                                    refreshOfflineQueue = refreshOfflineQueue,
-                                )
-                                ExploreSection.ALBUM -> io.tripventory.compose.explore.album.StampAlbumScreen(
-                                    viewModel = exploreViewModel,
-                                    api = api,
-                                    placeCatalogue = placeCatalogue,
-                                    readCache = readCache,
-                                    offlineOutbox = offlineOutbox,
-                                    accountNamespace = accountNamespace,
-                                    countryPrefsVersion = countryPrefsVersion,
-                                    active = tab == selectedSection,
-                                    albumKind = albumKind,
-                                    albumCode = albumCode,
-                                    sharedStore = exploreStore,
-                                    onAlbumRouteChanged = { kind, code ->
-                                        onAlbumRouteChanged?.invoke(kind, code)
-                                    },
-                                    onOpenEntity = { id -> onOpenEntity?.invoke(id) },
-                                    onOpenMapWithFilter = { scope, memberFilter ->
-                                        when (scope.kind) {
-                                            io.tripventory.compose.explore.album.AlbumScopeKind.SET ->
-                                                exploreViewModel.applySystemSetScope(scope.normalizedCode, memberFilter)
-                                            io.tripventory.compose.explore.album.AlbumScopeKind.COUNTRY ->
-                                                exploreViewModel.applyAlbumCountryScope(scope.normalizedCode, memberFilter)
-                                            io.tripventory.compose.explore.album.AlbumScopeKind.CONTINENT ->
-                                                exploreViewModel.applyAlbumContinentScope(scope.normalizedCode, memberFilter)
-                                        }
-                                        selectSection(ExploreSection.MAP)
-                                    },
-                                    onOpenPrivacySettings = onOpenPrivacySettings,
-                                )
-                                ExploreSection.MAP -> Unit
-                            }
-                        }
-                    }
-                }
-            }) { measurables, constraints ->
-                val activeIndex = secondarySections.indexOf(selectedSection)
-                if (activeIndex < 0) {
-                    layout(0, 0) { }
-                } else {
-                    val placeable = measurables[activeIndex].measure(constraints)
-                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-                }
-            }
         }
     }
 }
