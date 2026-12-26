@@ -2,13 +2,16 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.options.ReducedMotion
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.util.regex.Pattern
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -57,6 +60,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE))
         page.navigate("$webBaseUrl/#/overview")
         val entry = visible("overview-mappa", 96.0)
+        page.waitForCondition { entry.isEnabled() }
         captureEvidence("mappa-entry-phone")
         entry.tapComposeInMainList(browserBottomInset = 96.0)
         ready()
@@ -81,10 +85,34 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
         page.addInitScript("window.__tvMappaMovingDraws = { samples: [], frames: [], moves: [], capturing: false };")
-        var reads = 0
-        page.onRequest { if (it.url().contains("/api/v1/dashboard/overview-stats")) reads++ }
+        fun isAtlasRead(url: String, method: String) =
+            method == "GET" && URI.create(url).path == "/api/v1/dashboard/overview-stats"
+        val reads = mutableListOf<String>()
+        val responses = mutableListOf<Int>()
+        page.onRequest { if (isAtlasRead(it.url(), it.method())) reads += URI.create(it.url()).rawQuery.orEmpty() }
+        page.onResponse { if (isAtlasRead(it.url(), it.request().method())) responses += it.status() }
+        // Hold the real lifetime read before it reaches the backend. The entry stays visible
+        // but must not trigger a duplicate request while the Overview snapshot is in flight.
+        var firstRead: Route? = null
+        var heldOnce = false
+        page.route(Pattern.compile(".*/api/v1/dashboard/overview-stats(?:\\?.*)?$")) { route ->
+            if (!heldOnce && isAtlasRead(route.request().url(), route.request().method())) {
+                heldOnce = true
+                firstRead = route
+            } else route.resume()
+        }
         page.navigate("$webBaseUrl/#/overview")
-        val entry = visible("overview-mappa", 96.0)
+        val entry = try {
+            page.waitForCondition { firstRead != null }
+            visible("overview-mappa", 96.0).also {
+                assertTrue(!it.isEnabled(), "The lifetime atlas entry waits visibly for its existing read")
+                assertEquals(1, reads.size, "No duplicate request before the lifetime handoff")
+            }
+        } finally {
+            firstRead?.resume()
+        }
+        page.waitForCondition { entry.isEnabled() }
+        assertEquals(listOf(200), responses, "A successful real lifetime response is ready before opening the atlas")
         captureEvidence("mappa-entry-wide")
         entry.clickComposeInMainList(browserBottomInset = 96.0)
         ready()
@@ -217,7 +245,8 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // Wait for the same exact pixels; do not mask differences or relax equality.
         page.waitForCondition { start.contentEquals(page.screenshot(interior)) }
         assertTrue(start.contentEquals(page.screenshot(interior)), "Fit restores the original map")
-        assertEquals(1, reads, "The atlas hands off its existing footprint")
+        assertEquals(1, reads.size, "The atlas hands off its existing footprint; actual GET queries: $reads")
+        assertEquals(listOf(200), responses, "The handoff does not need another backend response")
     }
 
     private fun frames() {

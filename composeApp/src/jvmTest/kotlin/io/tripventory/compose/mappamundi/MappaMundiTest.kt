@@ -8,10 +8,44 @@ import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.OverviewStatsCountryDto
 import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.MappaMundiTotals
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.*
 
 class MappaMundiTest {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun lifetimeAtlasWaitsOnlyForItsBoundedHandoffAndAllowsFallback() = runTest {
+        assertFalse(lifetimeMappaEntryEnabled(null, null, readSettled = false))
+        assertTrue(lifetimeMappaEntryEnabled(2020, null, readSettled = false))
+        assertTrue(lifetimeMappaEntryEnabled(null, 2020, readSettled = false))
+        val hung = async { readLifetimeMappaStats { delay(Long.MAX_VALUE); error("unreachable") } }
+        runCurrent()
+        advanceTimeBy(LIFETIME_ATLAS_READ_TIMEOUT_MILLIS - 1)
+        assertFalse(hung.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertNull(hung.await())
+        assertNull(readLifetimeMappaStats { error("offline") })
+        assertTrue(lifetimeMappaEntryEnabled(null, null, readSettled = true), "Timeout/error can open the atlas fallback")
+        val started = CompletableDeferred<Unit>()
+        val cancelled = async {
+            readLifetimeMappaStats {
+                started.complete(Unit)
+                delay(Long.MAX_VALUE)
+                error("unreachable")
+            }
+        }
+        started.await()
+        cancelled.cancel()
+        assertFailsWith<CancellationException> { cancelled.await() }
+    }
+
     @Test
     fun equalEarthHasCorrectPolesEquatorAndMidLatitude() {
         assertEquals(0.0, equalEarth(-180.0, 0.0).first, 1e-12)

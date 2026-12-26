@@ -118,7 +118,10 @@ internal fun OverviewTravelCard(
     var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
-    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    var freshAtlasStats by remember(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    var atlasReadSettled by remember(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) {
+        mutableStateOf(false)
+    }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
@@ -153,7 +156,9 @@ internal fun OverviewTravelCard(
         }
         freshAtlasStats = false
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val fresh = cancellableRunCatching { api.overviewStats(year, zone, target) }.getOrNull()
+        val fresh = if (year == null && target == null) {
+            io.tripventory.compose.mappamundi.readLifetimeMappaStats { api.overviewStats(year, zone, target) }
+        } else cancellableRunCatching { api.overviewStats(year, zone, target) }.getOrNull()
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         through = target
         if (fresh != null) {
@@ -164,6 +169,7 @@ internal fun OverviewTravelCard(
         } else {
             stats = cached ?: stats?.takeIf { it.year == year && it.through == target }
         }
+        atlasReadSettled = true
     }
     LaunchedEffect(logbook, accountNamespace, refreshKey) {
         val eras = logbook?.let { cancellableRunCatching { it.eras() }.getOrNull() } ?: return@LaunchedEffect
@@ -319,7 +325,9 @@ internal fun OverviewTravelCard(
                 if (!controls.full) {
                     atlas()
                     timeline()
-                    io.tripventory.compose.mappamundi.MappaEntry {
+                    io.tripventory.compose.mappamundi.MappaEntry(
+                        enabled = io.tripventory.compose.mappamundi.lifetimeMappaEntryEnabled(year, requestedThrough, atlasReadSettled)
+                    ) {
                         onMappa(current?.takeIf { year == null && through == null && freshAtlasStats })
                     }
                 }

@@ -32,6 +32,7 @@ import io.tripventory.shared.mappamundi.offersDays
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Single-use handoff from the account's live lifetime atlas. A deep link uses the same read and cache. */
 internal class MappaSource {
@@ -45,14 +46,26 @@ internal class MappaSource {
     fun take(): OverviewStatsDto? = current.also { current = null }
 }
 
+/** Keep only the lifetime Overview→Mappa handoff bounded; other reads keep their existing policy. */
+internal const val LIFETIME_ATLAS_READ_TIMEOUT_MILLIS = 15_000L
+internal suspend fun readLifetimeMappaStats(read: suspend () -> OverviewStatsDto?): OverviewStatsDto? =
+    withTimeoutOrNull(LIFETIME_ATLAS_READ_TIMEOUT_MILLIS) { cancellableRunCatching { read() }.getOrNull() }
+
+internal fun lifetimeMappaEntryEnabled(year: Int?, requestedThrough: Int?, readSettled: Boolean): Boolean =
+    year != null || requestedThrough != null || readSettled
+
 @Composable
-internal fun MappaEntry(open: () -> Unit) {
+internal fun MappaEntry(enabled: Boolean = true, open: () -> Unit) {
     val focus = LocalFocusManager.current
-    TextButton(onClick = { focus.clearFocus(force = true); open() },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-mappa")) {
-        Icon(TripventoryIcons.Public, null, Modifier.size(20.dp))
+    val strings = LocalUiStrings.current
+    val loading = strings.text(UiText.STATE_LOADING)
+    TextButton(onClick = { focus.clearFocus(force = true); open() }, enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-mappa")
+            .then(if (enabled) Modifier else Modifier.semantics { stateDescription = loading })) {
+        if (enabled) Icon(TripventoryIcons.Public, null, Modifier.size(20.dp))
+        else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(8.dp))
-        Text(LocalUiStrings.current.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
+        Text(strings.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
     }
 }
 
