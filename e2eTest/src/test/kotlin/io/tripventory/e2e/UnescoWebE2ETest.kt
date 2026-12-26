@@ -305,7 +305,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         capture.clickComposeInMainList(minimumStableMillis = 350L)
         val sheet = page.locator("#quick-capture-sheet")
         sheet.waitFor()
-        sheet.locator("#quick-capture-close").tapCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        sheet.locator("#quick-capture-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         sheet.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertEquals(routeBeforeCapture, page.url())
 
