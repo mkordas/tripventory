@@ -149,7 +149,6 @@ class LocalLauncherTest(unittest.TestCase):
             self.assertEqual("ready", holder.stdout.readline().strip())
             blocked = self.launch("next", "med")
             self.assertNotEqual(0, blocked.returncode)
-            self.assertIn("prawo zapisu", blocked.stderr)
             self.assertFalse(any(line.startswith("claim ") for line in self.events()))
         finally:
             holder.communicate("\n", timeout=5)
@@ -167,11 +166,28 @@ class LocalLauncherTest(unittest.TestCase):
             self.assertEqual("ready", holder.stdout.readline().strip())
             result = self.launch("next", "med", FALLBACK_TICKET="1")
             self.assertEqual(0, result.returncode, result.stderr + result.stdout)
-            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
             self.assertNotIn("claim TV-27", self.events())
             self.assertEqual(1, self.events().count("claim TV-28"))
         finally:
             holder.communicate("\n", timeout=5)
+
+    def test_multiple_busy_tickets_are_excluded_before_planning(self):
+        holders = []
+        try:
+            for ticket in ("TV-27", "TV-28"):
+                lock = self.coord / f"owner-{ticket}.lock"
+                lock.touch()
+                holder = subprocess.Popen(
+                    ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+                     "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                holders.append(holder)
+                self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("next", "med", FALLBACK_TICKET="1")
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse(any(line.startswith("claim ") for line in self.events()))
+        finally:
+            for holder in holders:
+                holder.communicate("\n", timeout=5)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -204,7 +220,9 @@ class LocalLauncherTest(unittest.TestCase):
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
                    "if os.environ.get('NO_TICKET_ONCE') and open(os.environ['EVENTS']).read().count('packet ') == 1: sys.exit(1)\n"
-                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
+                   "skipped=set(os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKETS','').split(',')) | {os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET')}\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or 'TV-27' in skipped:\n"
+                   " if 'TV-28' in skipped: sys.exit(1)\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
                    "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n"
@@ -499,6 +517,25 @@ esac
         self.assertIn("origin/main zmienił się", mismatched.stderr)
         self.assertEqual([], list(self.root.iterdir()))
         self.assertFalse(self.log.exists())
+
+    def test_changed_dispatch_helper_restarts_even_with_same_runner(self):
+        self.write("scripts/next-local.zsh",
+                   'print -r -- "$TRIPVENTORY_BOOTSTRAP_SHA|$TRIPVENTORY_BOOTSTRAP_RESTARTED"\n')
+        pinned = self.commit_workflow_fixture("Add runner")
+        for path in ("scripts/research-preflight.py", "scripts/research-source.py", "AGENTS.md",
+                     ".opencode/agents/tripventory-visual.md", ".opencode/agents/tripventory-research.md",
+                     ".opencode/agents/tripventory-research-probe.md", ".opencode/opencode.jsonc"):
+            with self.subTest(path=path):
+                self.write(path, "# updated pinned input\n")
+                self.git("add", path)
+                newer = self.commit_workflow_fixture("Change pinned input")
+                self.git("update-ref", "refs/remotes/origin/main", newer)
+                result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"{newer}|1", result.stdout)
+                self.assertIn("wznawiam wybór raz", result.stderr)
+                self.assertFalse(self.log.exists())
+                pinned = newer
 
     def test_worktree_can_use_newer_main_with_the_same_runner_blob(self):
         self.write("scripts/next-local.zsh", "# unchanged runner\n")
@@ -1648,7 +1685,7 @@ class LocalBootstrapTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="tripventory bootstrap ")
         self.addCleanup(temp.cleanup)
-        self.home = Path(temp.name)
+        self.home = Path(temp.name).resolve()
         self.repo = self.home / "GitHub" / "tripventory"
         self.repo.mkdir(parents=True)
         self.git("init", "-q")

@@ -363,7 +363,9 @@ data class HistoricalRoadTripRequestDto(
     /** Optional local clock times (HH:mm) with an IANA zone; with them the trip occupies the timeline and may not overlap other activities. */
     val startTime: String? = null,
     val endTime: String? = null,
-    val timeZoneId: String? = null
+    val timeZoneId: String? = null,
+    val expectedRowVersion: Long? = null,
+    val creationId: String? = null
 )
 
 @Serializable
@@ -903,7 +905,12 @@ data class FlightBookingDto(val bookingCode: String? = null)
 @Serializable
 data class FlightStayOverrideRequestDto(val mode: String)
 
-/** Private read-only scenario for one saved planned flight (TV-337); IDs are canonical GeoEntity UUIDs. */
+/**
+ * Private read-only progress changes for one plan or a selection (TV-337/369).
+ * POST /api/v1/flights/potential takes 1–8 flightIds and optionally expectedVersions keyed by every
+ * distinct ID. The first requested flight anchors flightId/version. Variants cover the full selection,
+ * using canonical GeoEntity IDs. Only a single distinct flight includes a route briefing.
+ */
 @Serializable
 data class FlightPotentialDto(
     val flightId: String,

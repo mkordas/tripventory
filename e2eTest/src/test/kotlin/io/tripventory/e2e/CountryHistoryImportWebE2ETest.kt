@@ -16,19 +16,62 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
     )
 
     @Test
+    @Tag("mobile")
+    fun `country memories survive a network disconnected reload and sync the selected visit`() = withFailureArtifact {
+        enableManualCountryMarking()
+        page.navigate("$webBaseUrl/#/explore/country-memories")
+        val stage = page.locator("#country-history-stage")
+        page.fillCompose("Country memories", "Fiji", testTagOverride = "country-history-input", inMainList = true)
+        assertThat(stage).isEnabled()
+        page.waitForFunction("() => !!navigator.serviceWorker.controller", null,
+            com.microsoft.playwright.Page.WaitForFunctionOptions().setTimeout(90_000.0))
+        allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
+        page.context().setOffline(true)
+        try {
+            val shell = requireNotNull(page.reload())
+            assertTrue(shell.fromServiceWorker(), "Reload must come from the installed offline shell")
+            page.locator("#country-history-error").waitFor()
+            assertThat(page.locator("#country-history-preview")).containsText("1 of 1")
+            stage.clickComposeInMainList()
+            assertThat(page.locator("#country-history-result-0")).containsText("Fiji")
+            page.locator("[id^=country-history-select-local]").clickComposeInMainList()
+            page.locator("#country-history-confirm").clickComposeInMainList()
+            page.locator("#country-history-queued").waitFor()
+            assertThat(page.locator("[id^=country-history-proposal-local]")).hasCount(0)
+            // Only disconnected GETs are expected. Any failed write or other diagnostic stays red.
+            val expected = failedApiRequests.filter { it.startsWith("GET ") && it.endsWith("net::ERR_INTERNET_DISCONNECTED") }
+            assertTrue(expected.any { it.contains("/proposals/country-history") })
+            failedApiRequests.removeAll(expected.toSet())
+        } finally {
+            page.context().setOffline(false)
+        }
+        val synced = page.waitForResponse(
+            { it.url().endsWith("/api/v1/sync/mutations") && it.request().postData().orEmpty().contains("COUNTRY_MEMORY") },
+            { page.reload() }
+        )
+        assertTrue(synced.ok(), "Server must accept the reviewed country after reconnect")
+        assertTrue(!synced.request().postData().orEmpty().contains("deviceRows"))
+        page.locator("#country-history-input").waitFor()
+        assertThat(page.locator("#country-history-queued")).hasCount(0)
+    }
+
+    @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `country history load failure is shown instead of an empty review list`() = withFailureArtifact {
         allowExpectedConflictConsoleError = true // The fixture returns an intentional 409.
         page.route("**/api/v1/countries") { route ->
-            route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":false}""")
+            route.fulfillJson(200, """{"visitedCount":0,"categoryProgress":[],"countries":[],"allowManualCountryMarking":true}""")
         }
         var failedReads = 0
         var admitRetry = false
         page.route("**/api/v1/proposals/country-history") { route ->
             if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
             failedReads++
-            if (admitRetry) return@route route.fulfillJson(200, "[]")
+            if (admitRetry) return@route route.fulfillJson(
+                200,
+                """[{"id":"p1","country":{"id":"c1","name":"Japan"},"precision":"YEAR","startsOn":"2019-01-01","endsOn":"2019-12-31"}]"""
+            )
             route.fulfillJson(
                 409,
                 """{"type":"about:blank","title":"Conflict","status":409,"detail":"Could not load suggestions."}"""
@@ -36,23 +79,20 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         }
 
         page.navigate("$webBaseUrl/#/flights/import")
-        // Wait for the default import surface, not an early semantic tab whose canvas position can still move.
-        page.locator("#tripventory-startup").waitFor(
-            com.microsoft.playwright.Locator.WaitForOptions()
-                .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
-        )
         page.locator("#flight-import-pick-file").waitFor()
-        val tab = page.locator("#flight-import-tab-countries")
+        assertThat(page.locator("#flight-import-tab-countries")).hasCount(0)
+        page.navigate("$webBaseUrl/#/explore/countries")
+        val tab = page.locator("#country-memories-open")
+        tab.waitFor()
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            com.microsoft.playwright.Page.WaitForResponseOptions().setTimeout(5_000.0),
             { tab.clickComposeInMainList() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         val failure = page.locator("#country-history-error")
         failure.waitFor()
-        assertThat(failure).containsText("Could not load waiting country suggestions")
-        assertThat(page.getByText("Could not load waiting country suggestions. Check your connection and try again.",
+        assertThat(failure).containsText("You can review and save countries")
+        assertThat(page.getByText("You can review and save countries on this device. We’ll sync when you reconnect.",
             com.microsoft.playwright.Page.GetByTextOptions().setExact(true))).hasCount(1)
         assertThat(page.locator("#country-history-stage")).isDisabled()
         if (evidenceRequested("country-history-load-error-phone")) {
@@ -60,12 +100,34 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#country-history-retry")).isVisible()
             captureEvidence("country-history-load-error-phone")
         }
+        page.fillCompose("Country memories", "Pola", testTagOverride = "country-history-input", inMainList = true)
+        page.locator("#country-history-hint-POL").clickComposeInMainList()
+        assertThat(page.locator("#country-history-preview")).containsText("1 of 1")
+        assertThat(page.locator("#country-history-stage")).isEnabled()
+        page.locator("#country-history-stage").clickComposeInMainList()
+        assertThat(page.locator("#country-history-result-0")).containsText("Matched: Poland")
         val readsBeforeRetry = failedReads
         admitRetry = true
-        page.locator("#country-history-retry").clickCompose()
+        page.locator("#country-history-retry").clickComposeInMainList()
         page.waitForCondition { failedReads > readsBeforeRetry }
         assertThat(page.locator("#country-history-retry")).hasCount(0)
         assertThat(page.locator("#country-history-error")).hasCount(0)
+        assertThat(page.locator("#country-history-stage")).isEnabled()
+        assertThat(page.locator("#country-history-preview")).containsText("1 of 1")
+        assertThat(page.locator("#country-history-proposal-p1")).containsText("Japan")
+        page.locator("#country-memories-back").clickComposeInMainList()
+        tab.waitFor()
+        admitRetry = false
+        val offlineRead = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
+            { tab.clickComposeInMainList() }
+        )
+        assertEquals(409, offlineRead.status())
+        failure.waitFor()
+        assertThat(page.locator("#country-history-when-p1")).containsText("2019")
+        assertThat(page.locator("[id^=country-history-proposal-local]")).containsText("Poland")
+        assertThat(page.locator("#country-history-confirm")).isDisabled()
+        assertThat(page.locator("#country-history-preview")).containsText("1 of 1")
     }
 
     @Test
@@ -141,44 +203,45 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                 }
             }
         }
-        page.route("**/api/v1/proposals/p2") { route ->
+        page.route("**/api/v1/sync/mutations") { route ->
             if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
-            assertEquals("DELETE", route.request().method())
-            dismissed = true
-            route.fulfillJson(200, "{}")
-        }
-        page.route("**/api/v1/proposals/country-history/p1") { route ->
-            if (route.request().method() == "OPTIONS") return@route route.fulfillJson(200, "")
-            assertEquals("PUT", route.request().method())
-            editRoute = route
-        }
-        page.route("**/api/v1/proposals/country-history/confirm") { route ->
-            confirmedRequest = route.request().postData()
-            route.fulfillJson(200, """{"visitIds":["v1"]}""")
+            val body = route.request().postData().orEmpty().filterNot(Char::isWhitespace)
+            if (!body.contains("COUNTRY_MEMORY")) return@route route.resume()
+            assertEquals("POST", route.request().method())
+            assertTrue(!body.contains("deviceRows"), "Recovery copies stay on this device")
+            when {
+                body.contains(""""action":"DISMISS"""") -> {
+                    assertTrue(body.contains(""""proposalId":"p2""""))
+                    dismissed = true
+                    route.fulfillJson(200, """{"processed":1}""")
+                }
+                body.contains(""""action":"EDIT"""") -> editRoute = route
+                body.contains(""""action":"CONFIRM"""") -> {
+                    confirmedRequest = body
+                    route.fulfillJson(200, """{"processed":1}""")
+                }
+                else -> error("Unexpected country action")
+            }
         }
 
-        page.navigate("$webBaseUrl/#/flights/import")
-        // Use the real target inside the main list; the phone import header can reposition while mounting.
-        page.locator("#flight-import-tab-countries").clickComposeInMainList()
-        page.fillCompose("Country memories", "Poland\nCongo\nAtlantis\nFrance\nSvalbard", testTagOverride = "country-history-input")
+        page.navigate("$webBaseUrl/#/explore/country-memories")
+        page.locator("#country-history-input").waitFor()
+        page.fillCompose("Country memories", "Poland\nCongo\nAtlantis\nFrance\nSvalbard", testTagOverride = "country-history-input", inMainList = true)
 
-        page.locator("#country-history-when").clickCompose()
-        page.locator("#country-history-when-year-2019").clickCompose()
+        page.locator("#country-history-when").clickComposeInMainList()
+        page.locator("#country-history-when-year-2019").clickComposeInMainList()
         assertThat(page.locator("#country-history-when")).containsText("2019")
 
         val stage = page.locator("#country-history-stage")
         assertThat(stage).isDisabled()
-        page.getByRole(
-            com.microsoft.playwright.options.AriaRole.CHECKBOX,
-            com.microsoft.playwright.Page.GetByRoleOptions().setName("Mark countries manually").setExact(true)
-        ).clickCompose()
+        page.locator("#country-history-manual-consent").clickComposeInMainList(horizontalFraction = 0.92)
         assertThat(stage).isEnabled()
 
-        stage.clickCompose()
+        stage.clickComposeInMainList()
         page.locator("#country-history-error").waitFor()
         assertThat(page.locator("#country-history-error")).containsText("Could not read the list")
 
-        stage.clickCompose()
+        stage.clickComposeInMainList()
         page.locator("#country-history-result-4").waitFor()
         assertThat(page.locator("#country-history-result-0")).containsText("Matched: Poland")
         assertThat(page.locator("#country-history-result-1")).containsText("Choose the country")
@@ -186,7 +249,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-result-3")).containsText("Already in your history or suggestions: France")
         assertThat(page.locator("#country-history-result-4")).containsText("Outside your country settings: Svalbard")
 
-        page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input")
+        page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input", inMainList = true)
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
         assertThat(page.locator("#country-history-when-done")).hasCount(0)
@@ -246,12 +309,12 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
                 {
                     // Click the toggle side of the row, not its selectable label. Use distinct real
                     // points for off/on so a fast pair does not become a browser double click.
-                    consent.clickComposeInMainList(horizontalFraction = if (allowed) 0.10 else 0.045)
+                    consent.clickComposeInMainList(horizontalFraction = if (allowed) 0.90 else 0.955)
                 },
             )
             assertTrue(response.ok(), "Country marking preference must be accepted")
             assertEquals(allowed, manualMarking)
-            // The route may have updated before Compose publishes the checkbox state.
+            // The route may have updated before Compose publishes the switch state.
             assertThat(consent).hasAttribute("aria-checked", allowed.toString())
             assertThat(consent).isEnabled()
         }
@@ -269,14 +332,17 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertTrue(updateBody.contains(""""endsOn":"2020-12-31""""))
         assertThat(confirmButton).isDisabled()
         assertThat(page.locator("#country-history-when-p1")).isDisabled()
-        update.fulfillJson(200, """{"id":"p1","country":{"id":"c1","name":"Poland","isoAlpha2":"PL"},"precision":"YEAR","startsOn":"2020-01-01","endsOn":"2020-12-31"}""")
+        update.fulfillJson(200, """{"processed":1}""")
         assertThat(confirmButton).isEnabled()
         assertThat(page.locator("#country-history-when-p1")).containsText("2020")
         val confirmed = page.locator("#country-history-message")
         page.locator("#country-history-confirm").clickComposeInMainList()
         confirmed.waitFor()
         assertThat(confirmed).containsText("Added the selected countries to your history.")
-        assertEquals("""{"proposalIds":["p1"]}""", confirmedRequest?.filterNot(Char::isWhitespace))
+        val confirmedBody = requireNotNull(confirmedRequest)
+        assertTrue(confirmedBody.contains(""""proposalId":"p1""""))
+        assertEquals(1, confirmedBody.split("proposalId").size - 1)
+        assertTrue(confirmedBody.contains(""""startsOn":"2020-01-01""""))
         assertThat(page.locator("#country-history-proposal-p1")).hasCount(0)
         assertThat(page.locator("#country-history-proposal-p3")).hasCount(1)
         // This scenario starts at the phone viewport. The responsive helper
