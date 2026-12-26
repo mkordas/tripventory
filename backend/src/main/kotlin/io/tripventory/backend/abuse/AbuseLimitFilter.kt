@@ -65,20 +65,24 @@ class AbuseLimitFilter(
             return
         }
         if (live) {
-            // A link is a high-entropy secret. Isolate its bucket even without the optional IP HMAC key.
-            val token = request.getHeader(LIVE_HEADER).orEmpty()
-            val linkKey = SnapshotTokenCodec.sha256Hex("live_link:$token")
-            limiter.tryConsume(AbuseLimitScope.LIVE_LINK, linkKey, limits)?.let {
-                writeTooManyRequests(response, request, it)
-                return
-            }
-            // Also enforce the wrong-channel rejection on local runs without a JWT decoder.
+            // Reject the wrong authentication channel even without a JWT decoder.
             if (request.getHeaders("Authorization").asSequence().any {
                     it.startsWith("Bearer ", ignoreCase = true) &&
                         it.substringAfter(' ').trimStart().startsWith(SnapshotTokenCodec.TOKEN_PREFIX)
                 }) {
                 response.status = HttpServletResponse.SC_UNAUTHORIZED
                 return
+            }
+            // The IP bucket applies to every attempt. Malformed or repeated headers
+            // cannot represent a real link and must not allocate a link bucket.
+            val token = request.getHeaders(LIVE_HEADER).asSequence().singleOrNull().orEmpty()
+            if (SnapshotTokenCodec.isSyntacticallyValid(token)) {
+                // A link is high entropy; isolate its bucket even without the optional IP HMAC key.
+                val linkKey = SnapshotTokenCodec.sha256Hex("live_link:$token")
+                limiter.tryConsume(AbuseLimitScope.LIVE_LINK, linkKey, limits)?.let {
+                    writeTooManyRequests(response, request, it)
+                    return
+                }
             }
         }
         filterChain.doFilter(request, response)

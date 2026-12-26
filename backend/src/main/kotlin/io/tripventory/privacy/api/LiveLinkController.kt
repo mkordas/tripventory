@@ -39,8 +39,8 @@ class LiveLinkController(
         val page = service.read(
             token, request.getParameter("since"), request.getParameterValues("detail")?.singleOrNull() == "true",
             if (request.getHeader("Accept-Language") == null) "en" else request.locale.language,
-        ) ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(page)
+        ) ?: return secured(HttpStatus.NOT_FOUND).build()
+        return secured(HttpStatus.OK).body(page)
     }
 
     private fun secured(status: HttpStatus) = ResponseEntity.status(status).cacheControl(CacheControl.noStore())

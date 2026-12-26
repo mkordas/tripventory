@@ -205,12 +205,57 @@ class LiveLinkIntegrationTest {
     }
 
     @Test
+    fun malformedHeadersUseIpLimitWithoutCreatingLinkBuckets() {
+        for (invalid in listOf("", "not-a-live-token", "tvs_invalid")) {
+            val response = send(PATH, secret = invalid)
+            assertEquals(404, response.statusCode())
+            assertHeaders(response)
+        }
+        val duplicate = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1$PATH"))
+            .header(HEADER, token).header(HEADER, token).GET().build()
+        val rejected = http.send(duplicate, HttpResponse.BodyHandlers.ofString())
+        assertEquals(404, rejected.statusCode())
+        assertHeaders(rejected)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM abuse_rate_limit_bucket WHERE scope='live_link'", Int::class.java))
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM abuse_rate_limit_bucket WHERE scope='live_ip'", Int::class.java))
+        assertEquals(200, get().statusCode())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM abuse_rate_limit_bucket WHERE scope='live_link'", Int::class.java))
+    }
+
+    @Test
+    fun unresolvedSetMilestoneIsNeverRelabeledAsCountriesAndBadIdsDoNotBreakFeed() {
+        grant("COLLECTIBLES")
+        grant("NOTIFICATION_DETAIL")
+        val missing = record("COLLECTION_MILESTONE", null, 2, 60,
+            """{"collectionId":"${UUID.randomUUID()}","count":10}""")
+        val first = page("?detail=true")
+        assertEquals(missing.toString(), first.path("moments").path(0).path("id").asString())
+        assertFalse(first.path("moments").path(0).path("placeName").isString)
+        assertEquals(first.path("generic").asString(), first.path("notification").asString())
+        val bad = record("COLLECTION_MILESTONE", null, 3, 70, """{"collectionId":"not-a-uuid","count":11}""")
+        val second = page("?detail=true&since=${first.path("cursor").asString()}")
+        assertEquals(1, second.path("moments").size())
+        assertEquals(bad.toString(), second.path("moments").path(0).path("id").asString())
+        assertFalse(second.path("moments").path(0).path("placeName").isString)
+        assertEquals(second.path("generic").asString(), second.path("notification").asString())
+        val countries = record("COLLECTION_MILESTONE", null, 4, 80, """{"count":12}""")
+        val third = page("?detail=true&since=${second.path("cursor").asString()}")
+        assertEquals(countries.toString(), third.path("moments").path(0).path("id").asString())
+        assertEquals("Alex · Milestone: Countries — 12", third.path("notification").asString())
+    }
+
+    @Test
     fun tiedVisibilityAndIncrementalBacklog() {
         grant("PLACES")
         val empty = page().path("cursor").asString()
         val city = place("CITY")
         val ids = List(52) { record("ARRIVED_CITY", city, 1, 60).toString() }.sortedDescending()
-        fun idsOf(result: JsonNode) = result.path("moments").map { it.path("id").asString() }
+        fun idsOf(result: JsonNode): List<String> {
+            val moments = result.path("moments")
+            assertTrue(moments.isArray, "Expected an array of public moments")
+            // Jackson 3 JsonNode.map maps the node itself, not array elements.
+            return moments.values().map { it.path("id").asString() }
+        }
         assertEquals(ids.take(50), idsOf(page()))
         val batch = page("?since=$empty")
         assertEquals(ids.drop(2), idsOf(batch))
@@ -292,7 +337,11 @@ class LiveLinkIntegrationTest {
         send("/sharing/circles/$circle/links", "POST", bearer, """{"expiresAt":"$expiry"}""")
 
     private fun get(query: String = "") = send(PATH + query, secret = token)
-    private fun page(query: String = "") = json(get(query))
+    private fun page(query: String = ""): JsonNode {
+        val response = get(query)
+        assertEquals(200, response.statusCode(), "Live page must return HTTP 200")
+        return json(response)
+    }
     private fun json(response: HttpResponse<String>): JsonNode = mapper.readTree(response.body())
 
     private fun send(

@@ -25,6 +25,7 @@ data class AuthorizedLiveRow(
     val firstName: String?,
     val position: LivePosition?,
     val moment: PublicLiveMomentDto?,
+    val countryMilestone: Boolean = false,
 )
 
 @Repository
@@ -78,7 +79,11 @@ class JdbcLiveLinkRepository(
                       EXISTS(SELECT 1 FROM grants WHERE consent_kind = 'NOTIFICATION_DETAIL') AS detail,
                       cs.name AS set_name, cs.name_key, page.id, page.kind, page.visible_at, page.occurred_at, page.zone_id,
                       page.payload->>'ordinal' AS ordinal, page.payload->>'denominator' AS denominator,
-                      page.payload->>'count' AS total, e.id AS place_id,
+                      CASE WHEN page.kind = 'COLLECTION_MILESTONE' AND NOT jsonb_exists(page.payload, 'collectionId')
+                           THEN page.payload->>'count' END AS total,
+                      (page.kind = 'COLLECTION_MILESTONE' AND NOT jsonb_exists(page.payload, 'collectionId')
+                           AND jsonb_exists(page.payload, 'count')) AS country_milestone,
+                      e.id AS place_id,
                       ${JdbcEntityDetailRepository.nameSql("e")} AS place_name, a.current_iata_code,
                       COALESCE(a.latitude, ST_Y(g.pt)) AS lat, COALESCE(a.longitude, ST_X(g.pt)) AS lon,
                       COALESCE(d.latitude, ST_Y(dg.pt)) AS dep_lat, COALESCE(d.longitude, ST_X(dg.pt)) AS dep_lon
@@ -97,10 +102,10 @@ class JdbcLiveLinkRepository(
                    WHEN 'LANDED' THEN 'AIRPORT' WHEN 'NEW_COUNTRY' THEN 'TERRITORIAL_UNIT'
                    WHEN 'UPCOMING_COUNTRY' THEN 'TERRITORIAL_UNIT' END
                LEFT JOIN collection cs ON page.kind = 'COLLECTION_MILESTONE' AND cs.collection_kind = 'SYSTEM_SET'
-                   AND cs.id = (page.payload->>'collectionId')::uuid
+                   AND cs.id = ${payloadUuid("collectionId")}
                LEFT JOIN airport_detail a ON a.geo_entity_id = e.id
                LEFT JOIN airport_detail d ON page.kind = 'LANDED'
-                   AND d.geo_entity_id = (page.payload->>'departureAirportEntityId')::uuid
+                   AND d.geo_entity_id = ${payloadUuid("departureAirportEntityId")}
                LEFT JOIN LATERAL (${geometry("e.id")}) g ON TRUE
                LEFT JOIN LATERAL (${geometry("d.geo_entity_id")}) dg ON TRUE
                ORDER BY page.visible_at DESC, page.id DESC""",
@@ -111,11 +116,18 @@ class JdbcLiveLinkRepository(
                     rs.getBoolean("detail"), rs.getString("first_name"),
                     id?.let { LivePosition(rs.getTimestamp("visible_at").toInstant(), it) },
                     id?.let { rs.moment(it, locale) },
+                    rs.getBoolean("country_milestone"),
                 )
             },
             *args.toTypedArray(),
         )
     }
+
+    // A corrupted or obsolete payload cannot crash the entire authorised feed.
+    // These are closed, internal field names; invalid IDs simply have no catalogue match.
+    private fun payloadUuid(field: String): String =
+        "CASE WHEN page.payload->>'$field' ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\$' " +
+            "THEN (page.payload->>'$field')::uuid END"
 
     private fun geometry(entity: String) =
         """SELECT ST_PointOnSurface(geom) AS pt FROM geo_entity_geometry

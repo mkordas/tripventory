@@ -58,13 +58,15 @@ class LiveLinkService(
     }
 
     fun read(token: String, since: String?, detail: Boolean, language: String): PublicLivePageDto? {
+        if (!SnapshotTokenCodec.isSyntacticallyValid(token)) return null
         val locale = language.takeIf { it in LiveMomentText.LOCALES } ?: "en"
         val after = since?.let { decode(it) ?: return null }
         val rows = links.read(SnapshotTokenCodec.sha256Hex(token), locale, after)
         val link = rows.firstOrNull() ?: return null
         val moments = rows.mapNotNull { row ->
             val moment = row.moment ?: return@mapNotNull null
-            if (moment.kind == LiveMomentKind.COLLECTION_MILESTONE && moment.placeName == null && moment.count != null) {
+            if (row.countryMilestone && moment.kind == LiveMomentKind.COLLECTION_MILESTONE &&
+                moment.placeName == null && moment.count != null) {
                 moment.copy(placeName = templates.getValue(locale).getValue("live.countries"))
             } else moment
         }
