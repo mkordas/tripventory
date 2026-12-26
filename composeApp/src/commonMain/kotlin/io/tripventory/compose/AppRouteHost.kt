@@ -760,7 +760,7 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
+                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
                                 activeAircraftTypeApi
                             )
                         }
