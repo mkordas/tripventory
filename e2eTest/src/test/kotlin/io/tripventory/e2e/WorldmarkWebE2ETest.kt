@@ -49,7 +49,12 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").clickCompose()
         val header = page.locator("#worldmark-ring-PLACES")
         header.clickCompose()
-        val initial = checkNotNull(member("PLACES-2", sights[2]["name"].asString).boundingBox())
+        val third = member("PLACES-2", sights[2]["name"].asString)
+        page.waitForCondition {
+            val box = third.boundingBox() ?: return@waitForCondition false
+            box.y > 0 && box.y + box.height <= 770
+        }
+        val initial = checkNotNull(third.boundingBox())
         page.mouse().move(initial.x + 30, initial.y + initial.height / 2)
         page.mouse().wheel(0.0, 211.0)
         val row = member("PLACES-6", sights[6]["name"].asString)
@@ -221,8 +226,11 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         toggle("AIRPORTS")
         member("AIRPORTS-0", "FRA")
         member("AIRPORTS-1", "KRK")
-        val lastAirport = checkNotNull(member("AIRPORTS-2", "CDG").boundingBox())
-        assertTrue(lastAirport.y + lastAirport.height <= 770)
+        val lastAirport = member("AIRPORTS-2", "CDG")
+        page.waitForCondition {
+            val box = lastAirport.boundingBox() ?: return@waitForCondition false
+            box.y > 0 && box.y + box.height <= 770
+        }
         captureEvidence("worldmark-airports-phone-dark", stable = true)
         fun returnToWorldmark(back: String?) {
             assertEquals(0, card.count())

@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -101,6 +99,13 @@ internal fun WorldmarkCard(
             val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
             var heroHeight by remember { mutableIntStateOf(0) }
             val visible by remember { derivedStateOf { scroll.value < heroHeight } }
+            // Reveal the expanded list after layout, keeping the category controls in view.
+            // Back restores the saved outer and inner offsets without a second reveal.
+            LaunchedEffect(expanded, heroHeight, scroll.maxValue) {
+                if (expanded != null && restored == null && heroHeight > 0 && scroll.maxValue != Int.MAX_VALUE) {
+                    scroll.scrollTo(minOf(heroHeight, scroll.maxValue))
+                }
+            }
             RunWorldmarkMotion(motion, reduced, visible)
             val scope = rememberCoroutineScope()
             val largeText = LocalDensity.current.fontScale > 1.25f
@@ -170,9 +175,8 @@ internal fun WorldmarkCard(
                         }
                         // Keep the four touch targets mounted while their contents change on Wasm.
                         rings.forEachIndexed { index, ring ->
-                            val reveal = remember { BringIntoViewRequester() }
                             val open = expanded == index
-                            Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal)) {
+                            Column(Modifier.fillMaxWidth()) {
                                 WorldmarkEntry(ring, selected == index, open, largeText, ring.domain.orbitColor()) {
                                     focus.clearFocus(force = true)
                                     restored = null
@@ -180,10 +184,6 @@ internal fun WorldmarkCard(
                                     expanded = if (open) null else index
                                 }
                                 if (open) {
-                                    if (restored == null) LaunchedEffect(Unit) {
-                                        withFrameNanos { }
-                                        reveal.bringIntoView()
-                                    }
                                     val members = remember(snapshot, labels, ring.domain, referenceReady) {
                                         snapshot.members(ring.domain, labels)
                                     }
