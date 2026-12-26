@@ -207,7 +207,8 @@ class LocalLauncherTest(unittest.TestCase):
                    "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
-                   "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
+                   "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n"
+                   "if os.getenv('PACKET_RUN'): print(os.environ['PACKET_RUN'])\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 # TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL fixture markers for the mixed-capability dispatcher.
 if [[ $1 == --run-route ]]; then
@@ -1435,6 +1436,22 @@ esac
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "native research fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
 
+    def test_place_rating_brief_follows_pinned_run_on_launch_and_resume(self):
+        self.enable_native_exa()
+        options = dict(RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research", NATIVE_EXA_ONLINE="1")
+        def check_prompt(result):
+            self.assertEqual(0, result.returncode, result.stderr)
+            prompt = Path(str(self.log) + ".prompt").read_text()
+            self.assertIn("## Place rating", prompt)
+            self.assertLess(prompt.index("## Place rating"), prompt.index("## Boundaries"))
+            for phrase in ("RATING_GUIDE.md", "TV-1101", "Discover", "UNKNOWN", "compared_with",
+                           "web_fetch_exa", "within quota", "exact-HEAD CI"):
+                self.assertIn(phrase, prompt)
+
+        check_prompt(self.launch("next", "med", PACKET_RUN="  - **Run:**  place-rating· Why: fixture.", **options))
+        worktree, = self.root.iterdir()
+        check_prompt(self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", **options))
+
     def test_native_exa_proof_precedes_claim_and_pins_exact_model(self):
         self.enable_native_exa()
         # Real Homebrew exposes a symlink outside the canonical installation.
@@ -1444,7 +1461,7 @@ esac
         alias.symlink_to(real_cli)
         result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium",
                              RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1",
-                             TRIPVENTORY_CODEX_BIN=str(alias))
+                             TRIPVENTORY_CODEX_BIN=str(alias), PACKET_RUN="- **Run:** verify · Why: place-rating")
         self.assertEqual(0, result.returncode, result.stderr)
         for suffix in (".native-sandbox-runtime", ".native-probe-runtime"):
             actual = self.log.with_name(self.log.name + suffix).read_text().splitlines()
@@ -1475,6 +1492,7 @@ esac
         self.assertEqual("medium", evidence["effort"])
         self.assertEqual(3, len(evidence["evidence"]))
         prompt = Path(str(self.log) + ".prompt").read_text()
+        self.assertNotIn("## Place rating", prompt)
         self.assert_prompt_budget(4200)
         self.assertIn("required vs verified records and fields", prompt)
         self.assertIn("gaps with reasons", prompt)

@@ -240,7 +240,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(saveVisit).isEnabled()
         val beforeDuplicateConsole = consoleErrors.size
         val repeatedVisit = page.waitForResponse(
-            { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+            { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") },
         ) { saveVisit.clickComposeInMainList() }
         assertEquals(409, repeatedVisit.status(), "A repeated direct visit must not change history")
         assertThat(page.locator("#checkin-failed")).isVisible()
@@ -381,7 +381,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             val sides = page.locator("[id^='checkin-side-']")
             if (sides.count() > 0) sides.first().clickCompose()
             val created = page.waitForResponse(
-                { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+                { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") },
             ) { page.locator("#checkin-confirm").clickCompose() }
             assertTrue(created.ok(), "Memory Hunt save returned ${created.status()}")
             assertThat(page.locator("#memory-hunt-notice")).isVisible()
@@ -459,7 +459,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         var impactWrites = 0
         page.onRequest { request ->
             if (request.method() == "POST" && (request.url().endsWith("/api/v1/sync/mutations") ||
-                    request.url().endsWith("/api/v1/visits"))) impactWrites++
+                    request.url().substringBefore('?').endsWith("/api/v1/visits"))) impactWrites++
         }
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
@@ -1339,7 +1339,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }.toSet()
         assertEquals(2, selectedSideIds.size)
         val created = page.waitForResponse(
-            { it.request().method() == "POST" && it.url().endsWith("/api/v1/visits") },
+            { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") },
         ) { page.locator("#checkin-confirm").clickCompose() }
         assertEquals(201, created.status(), "Marking both sides must create one visit")
         val receipt = com.google.gson.JsonParser.parseString(created.text()).asJsonObject

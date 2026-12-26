@@ -51,7 +51,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).hasText("Siena")
         val writes = mutableListOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
         }
         val equivalentResponse = page.waitForResponse({ response ->
             response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
@@ -69,10 +69,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(toggle).containsText("Just the town")
         assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
         capture(sheet.locator("#city-equivalent-$cityId"))
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList()
         }
         assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+        requireManualVisitMutationId(response.request().url())
         val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
         assertEquals(attractionId, body.get("geoEntityId").asString)
         assertEquals("UNKNOWN", body.get("precision").asString)
@@ -575,6 +576,71 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `rarest find airport shows its country not traffic and opens the real profile`() = withFailureArtifact {
+        // Only a synthetic manual visit is seeded; no live provider call. KRK and SAB are present in the E2E fixture.
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-01T08:00", "2020-05-01T12:15")
+        val response = httpClient.send(
+            backendRequest("/api/v1/dashboard/rarest-finds").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, response.statusCode(), response.body())
+        val airport = page.evaluate(
+            "raw => JSON.parse(raw).items.find(x => x.airportCode === 'SAB')", response.body()
+        ) as Map<*, *>
+        val id = airport["geoEntityId"] as String
+        val name = airport["name"] as String
+        assertEquals("Saba · Netherlands", airport["airportCountryName"])
+        assertEquals(32400.0, (airport["annualVolume"] as Number).toDouble())
+        val row = page.locator("#overview-rarest-find-$id")
+        for ((width, height) in listOf(1440 to 1000, 390 to 844)) {
+            page.setViewportSize(width, height)
+            page.navigate("$webBaseUrl/#/overview")
+            val list = page.locator("#main-scroll-list")
+            list.waitFor()
+            page.waitForCondition {
+                val b = list.boundingBox() ?: return@waitForCondition false
+                if (width == 390) b.width <= 391 else b.width > 390
+            }
+            val bottomInset = if (width == 390) {
+                val capture = page.locator("#global-action-dock #global-quick-capture")
+                capture.waitFor()
+                page.waitForCondition {
+                    val viewport = list.boundingBox() ?: return@waitForCondition false
+                    val fab = capture.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+                }
+                height - checkNotNull(capture.boundingBox()).y + 8.0
+            } else 0.0
+            // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
+            for (step in 1..35) {
+                if (row.count() == 1 && row.isVisible) break
+                val b = checkNotNull(list.boundingBox())
+                page.mouse().move(b.x + 8.0, b.y + b.height / 2.0)
+                page.mouse().wheel(0.0, 800.0)
+                runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
+                    Page.WaitForConditionOptions().setTimeout(1000.0)) }
+            }
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            assertThat(row).containsText("SAB")
+            assertThat(row).containsText(name)
+            assertThat(row).containsText("Saba · Netherlands")
+            assertTrue(!row.innerText().contains("passenger", ignoreCase = true))
+            assertTrue("32,400" !in row.innerText() && "2025" !in row.innerText())
+            val box = checkNotNull(row.boundingBox())
+            assertTrue(box.y >= 0.0 && box.y + box.height <= height - bottomInset,
+                "The full card must clear the navigation")
+            if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
+            else captureEvidence("rarest-airport-country-wide", stable = true)
+            row.clickComposeInMainList(browserBottomInset = bottomInset,
+                minimumStableMillis = 350L)
+            page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+            page.locator("#entity-back").waitFor()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `overview shows partial air time for flights with and without times`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-02", "2020-05-02", timePrecision = "DATE_ONLY")
@@ -890,7 +956,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         visit.clickComposeInMainList(minimumStableMillis = 350L)
         val sheet = page.locator("#checkin-sheet")
         assertThat(sheet).containsText("Stonehenge")
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(201, response.status(), response.text())

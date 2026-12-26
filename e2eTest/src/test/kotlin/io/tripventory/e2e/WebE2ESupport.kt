@@ -40,6 +40,11 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
  */
 @ExtendWith(WebE2ERunExtension::class)
 abstract class WebE2ESupport {
+    /** Explicit manual visits carry the durable intent ID on the real HTTP request. */
+    protected fun requireManualVisitMutationId(url: String): String =
+        java.util.UUID.fromString(java.net.URI.create(url).rawQuery.orEmpty().split('&')
+            .single { it.startsWith("clientMutationId=") }.substringAfter('=')).toString()
+
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"

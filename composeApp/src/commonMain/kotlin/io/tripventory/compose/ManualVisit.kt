@@ -69,7 +69,7 @@ internal suspend fun saveManualVisit(
     }.getOrElse { return ManualVisitResult.StorageFailed }
     if (operation.state == MutationState.CONFLICT) return ManualVisitResult.Rejected(IllegalStateException("Visit requires conflict resolution"))
     if (queueOnly) return ManualVisitResult.Queued
-    val claimed = cancellableRunCatching { outbox.tryBeginSend(operation.clientMutationId) }
+    val claimed = cancellableRunCatching { outbox.tryBeginSend(operation) }
         .getOrElse { return ManualVisitResult.Queued }
     if (!claimed) return ManualVisitResult.Queued
     try {

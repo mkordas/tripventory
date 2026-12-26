@@ -99,20 +99,38 @@ class JdbcAirportCatalog(private val jdbc: JdbcTemplate) : AirportCatalog {
     override fun findForRarity(ids: Set<UUID>, languageTag: String): List<Airport> {
         if (ids.isEmpty()) return emptyList()
         val language = LanguagePreferences.fromAcceptLanguage(languageTag)
-        val label = """COALESCE((SELECT n.name FROM geo_entity_name n
-            WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+        fun label(alias: String) = """COALESCE((SELECT n.name FROM geo_entity_name n
+            WHERE n.geo_entity_id = $alias.id AND lower(n.language_tag) IN (?, ?, 'en')
             ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                     n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name)"""
+                     n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), $alias.canonical_name)"""
+        // An airport may point to Saba or directly to the Caribbean Netherlands.
+        // Show the sovereign state in either case without changing visit credit.
+        val sovereign = """(SELECT ${label("state")}
+            FROM geo_entity_relationship overseas
+            JOIN geo_entity state ON state.id = overseas.parent_geo_entity_id
+            WHERE overseas.source_code = 'TRIPVENTORY_INTEGRAL_OVERSEAS'
+              AND overseas.relationship_type = 'CONTAINS'
+              AND (overseas.child_geo_entity_id = country.id OR overseas.child_geo_entity_id IN (
+                  SELECT link.parent_geo_entity_id FROM geo_entity_relationship link
+                  WHERE link.child_geo_entity_id = country.id AND link.source_code = 'TRIPVENTORY_SPECIAL'
+                    AND link.relationship_type = 'CONTAINS'))
+            ORDER BY state.id LIMIT 1)"""
+        val location = """NULLIF(CONCAT_WS(' · ', ${label("country")}, $sovereign), '')"""
         return jdbc.query(
-            facetSelectSql().replace("e.canonical_name AS canonical_name", "$label AS canonical_name") +
+            facetSelectSql(label("e"), location) +
                 "WHERE e.id = ANY(?::uuid[]) ORDER BY e.id",
             { rs, _ -> mapFacets(rs) },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag,
             language.exactTag, language.baseTag, language.exactTag, language.baseTag, ids.toTypedArray()
         )
     }
 
-    private fun facetSelectSql() = """SELECT e.id, a.current_iata_code, a.current_icao_code, e.canonical_name AS canonical_name,
-                  city.canonical_name AS city_name, country.canonical_name AS country_name,
+    private fun facetSelectSql(
+        airportLabel: String = "e.canonical_name",
+        countryLabel: String = "country.canonical_name"
+    ) = """SELECT e.id, a.current_iata_code, a.current_icao_code, $airportLabel AS canonical_name,
+                  city.canonical_name AS city_name, $countryLabel AS country_name,
                   a.latitude, a.longitude, e.lifecycle_status, a.timezone_id,
                   a.source_ident, a.website_url, a.wikipedia_url, a.annual_passengers, a.passengers_year, a.passengers_source,
                   a.annual_enplanements, a.enplanements_year, a.enplanements_source,
