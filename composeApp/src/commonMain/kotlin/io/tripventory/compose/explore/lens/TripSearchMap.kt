@@ -20,7 +20,7 @@ import io.tripventory.compose.explore.ExploreStoreSnapshot
 import io.tripventory.compose.explore.nextOverlapSelection
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
-import io.tripinventory.compose.explore.map.MapNodeMetadata
+import io.tripventory.compose.explore.map.MapNodeMetadata
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.explore.*
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
