@@ -218,14 +218,35 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("mobile")
+    @Tag("smoke")
+    fun `flight import exposes CSV help and opens manual entry on a phone`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openFlightImport()
+        val guide = page.locator("#flight-csv-format")
+        val columns = page.getByText("Template columns:")
+        assertThat(columns).hasCount(0)
+        guide.clickComposeInMainList()
+        assertThat(columns).isVisible()
+        guide.clickComposeInMainList()
+        assertThat(columns).hasCount(0)
+        page.locator("#flight-route-manual").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        page.locator("#flight-origin-focus-ready").waitFor()
+        page.keyboard().insertText("KRK")
+        assertThat(page.locator("#origin-airport-field")).containsText("KRK")
+    }
+
+    @Test
     @Tag("smoke")
     fun `wide CSV preview retry keeps the original input and support code`() = withFailureArtifact {
         val requests = openFailedImport("csv", "date,flight_number,origin,destination")
         val preview = requireNotNull(page.locator("#flight-csv-preview").boundingBox())
         val recovery = requireNotNull(page.locator("#screen-state-retry").boundingBox())
         val routeInput = requireNotNull(page.locator("#flight-route-input").boundingBox())
-        assertTrue(preview.y + preview.height <= recovery.y && recovery.y + recovery.height <= routeInput.y,
-            "CSV recovery must follow Preview CSV and precede the unrelated route form")
+        assertTrue(preview.y + preview.height <= recovery.y && recovery.x + recovery.width <= routeInput.x &&
+            preview.x >= recovery.x && preview.x + preview.width <= recovery.x + recovery.width,
+            "CSV recovery must stay below Preview CSV in the left column, clear of the route form")
         captureEvidence("flight-csv-retry-wide")
         retryImport("csv", requests)
     }

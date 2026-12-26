@@ -2,6 +2,12 @@ package io.tripventory.compose
 
 /** TV-040 keys for removing broken rows/flights and for duplicate-import feedback (kept apart from `UiText`, `UiTextAviation` and `UiTextWorld` so each stays under its size budget). */
 object UiTextImportCleanup {
+    const val UPLOAD_CSV = "import_hub.upload_csv"
+    const val UPLOAD_ICS = "import_hub.upload_ics"
+    const val PASTE_ICS = "import_hub.paste_ics"
+    const val PASTE_CSV = "import_hub.paste_csv"
+    const val CSV_LIMIT = "import_hub.csv_limit"
+    const val CSV_COLUMNS = "import_hub.csv_columns"
     const val REMOVE_FROM_IMPORT = "csv.remove_from_import"
     const val REUSED_PREVIEW = "csv.reused_preview"
     const val ALL_ALREADY_IMPORTED = "csv.all_already_imported"

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -123,35 +124,10 @@ fun FlightImportHubScreen(
         pendingImport = PendingImportText(kind, picked.content)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = activeTab == FlightImportSourceTab.CSV,
-                onClick = { activeTab = FlightImportSourceTab.CSV },
-                label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_CSV)) },
-                modifier = Modifier.testTag("flight-import-tab-csv")
-            )
-            FilterChip(
-                selected = activeTab == FlightImportSourceTab.ICS,
-                onClick = { activeTab = FlightImportSourceTab.ICS },
-                label = { Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS)) },
-                modifier = Modifier.testTag("flight-import-tab-ics")
-            )
-            if (flightApi != null) {
-                FilterChip(
-                    selected = activeTab == FlightImportSourceTab.COUNTRIES,
-                    onClick = { activeTab = FlightImportSourceTab.COUNTRIES },
-                    label = { Text(strings.text(UiTextCountryHistory.TAB)) },
-                    modifier = Modifier.testTag("flight-import-tab-countries")
-                )
-            }
-        }
-
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
+        ImportSources(activeTab, flightApi != null) { activeTab = it }
         if (activeTab != FlightImportSourceTab.COUNTRIES) {
-            OutlinedButton(
-                onClick = pickFile,
-                modifier = Modifier.testTag("flight-import-pick-file")
-            ) { Text(strings.text(UiTextImportCleanup.IMPORT_CHOOSE_FILE)) }
+            ImportFileBanner(activeTab == FlightImportSourceTab.CSV, pickFile)
             pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
 
@@ -390,28 +366,28 @@ private fun IcsFlightImportCard(
         )
     }
 
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (preview != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(UiTextImportCleanup.IMPORT_TAB_ICS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (preview != null) {
-                    OutlinedButton(
-                        onClick = {
-                            focus.clearFocus(force = true)
-                            funnelSession.dismiss()
-                            reloadBatch = null
-                            preview = null; icsText = ""; message = null; importError = null; retryAction = null
-                            passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
-                            worldReveal = null; showWorldReveal = false
-                            readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.testTag("flight-ics-new")
-                    ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
-                }
+                OutlinedButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        funnelSession.dismiss()
+                        reloadBatch = null
+                        preview = null; icsText = ""; message = null; importError = null; retryAction = null
+                        passengerApproval = null; passengerName = ""; filter = CsvRowFilter.ALL
+                        worldReveal = null; showWorldReveal = false
+                        readCache.save(OfflineReadCache.KEY_ICS_IMPORT_BATCH_ID, String.serializer(), "")
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.testTag("flight-ics-new")
+                ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
             }
-            if (preview?.rows.isNullOrEmpty()) {
-                Text(strings.text(UiTextImportCleanup.IMPORT_ICS_HINT), style = MaterialTheme.typography.bodySmall)
+        }
+        if (preview?.rows.isNullOrEmpty()) {
+            ImportPanel(Modifier.fillMaxWidth()) {
+                ImportHeading(io.tripventory.compose.StatIcons.Copy, strings.text(UiTextImportCleanup.PASTE_ICS))
                 OutlinedTextField(
                     value = icsText,
                     onValueChange = { text ->
@@ -425,16 +401,20 @@ private fun IcsFlightImportCard(
                     modifier = Modifier.fillMaxWidth().testTag("flight-ics-input"),
                     label = { Text(strings.text(UiTextImportCleanup.IMPORT_ICS_CONTENT)) },
                     placeholder = { Text("BEGIN:VCALENDAR\nBEGIN:VEVENT\n...") },
-                    minLines = 4,
+                    shape = MaterialTheme.shapes.small,
+                    minLines = 3,
                     maxLines = 8
                 )
                 Button(
                     onClick = { submitIcsPreview() },
                     enabled = !busy && icsText.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth().testTag("flight-ics-preview")
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("flight-ics-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextImportCleanup.IMPORT_ICS_PREVIEW)) }
             }
+        }
 
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             if (worldReveal != null) {
                 OutlinedButton(

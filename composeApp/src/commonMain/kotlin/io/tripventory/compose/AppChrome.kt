@@ -90,13 +90,13 @@ internal fun resolveAppChromeLayout(
         (route as? AppRoute.Explore)?.let {
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
-    val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
+    val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
-    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
+    val suppressCapture = route == AppRoute.FlightImport || inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
     val showCaptureDock = !isSettings && (
         hasSyncConflicts || (!suppressCapture && !captureInHeader && bodyWidthDp < mainContentMaxWidthDp + 128f)
     )
@@ -104,7 +104,7 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,

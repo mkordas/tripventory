@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
+import io.tripventory.compose.TripventoryIcons
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
@@ -105,6 +105,7 @@ private fun isIsoDay(value: String): Boolean =
 internal fun RouteChainPasteSection(
     accountNamespace: String,
     enabled: Boolean,
+    onAddFlight: (() -> Unit)? = null,
     onReview: (csv: String) -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -129,11 +130,11 @@ internal fun RouteChainPasteSection(
         }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ImportHeading(TripventoryIcons.Route, strings.text(UiTextImportCleanup.ROUTE_PASTE_TITLE))
         Text(
             strings.text(UiTextImportCleanup.ROUTE_PASTE_HINT),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedTextField(
@@ -142,12 +143,14 @@ internal fun RouteChainPasteSection(
             modifier = Modifier.fillMaxWidth().testTag("flight-route-input"),
             label = { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_INPUT)) },
             placeholder = { Text("KRK → WAW → TPE") },
+            shape = MaterialTheme.shapes.small,
             singleLine = true
         )
-        OutlinedButton(
+        Button(
             onClick = { build() },
             enabled = enabled && pasted.isNotBlank(),
-            modifier = Modifier.testTag("flight-route-build")
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("flight-route-build")
         ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_BUILD)) }
         parseError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
@@ -174,10 +177,16 @@ internal fun RouteChainPasteSection(
                 ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, legs.size)) }
             }
         }
-        Text(
-            strings.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (onAddFlight != null) {
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onAddFlight()
+                },
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("flight-route-manual")
+            ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE)) }
+        }
     }
 }

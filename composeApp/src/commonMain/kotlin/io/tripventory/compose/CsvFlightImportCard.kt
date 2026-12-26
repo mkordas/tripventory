@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -60,6 +61,9 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.imports.ImportHeading
+import io.tripventory.compose.imports.ImportMethods
+import io.tripventory.compose.imports.CsvFormatHelp
 import io.tripventory.compose.imports.ImportFlightLink
 import io.tripventory.compose.imports.ImportPageControls
 import io.tripventory.compose.imports.ImportSourceKind
@@ -337,37 +341,39 @@ internal fun CsvFlightImportCard(
         )
     }
 
-    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (preview != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                if (preview != null) {
-                    OutlinedButton(
-                        onClick = {
-                            focus.clearFocus(force = true)
-                            funnelSession.dismiss()
-                            reloadBatch = null
-                            preview = null
-                            csvText = ""
-                            selectedRows = emptySet()
-                            focusedRow = null
-                            filter = CsvRowFilter.ALL
-                            page = 0
-                            message = null
-                            importError = null
-                            retryAction = null
-                            worldReveal = null
-                            showWorldReveal = false
-                            readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.testTag("flight-csv-new")
-                    ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
-                }
+                OutlinedButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        funnelSession.dismiss()
+                        reloadBatch = null
+                        preview = null
+                        csvText = ""
+                        selectedRows = emptySet()
+                        focusedRow = null
+                        filter = CsvRowFilter.ALL
+                        page = 0
+                        message = null
+                        importError = null
+                        retryAction = null
+                        worldReveal = null
+                        showWorldReveal = false
+                        readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "")
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.testTag("flight-csv-new")
+                ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
             }
-            if (preview?.rows.isNullOrEmpty()) {
-                Text(strings.text(UiTextImportCleanup.IMPORT_CSV_FORMATS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
+        }
+        val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
+        if (preview?.rows.isNullOrEmpty()) {
+            ImportMethods(paste = {
+                ImportHeading(StatIcons.Copy, strings.text(UiTextImportCleanup.PASTE_CSV))
+                Text(strings.text(UiTextImportCleanup.CSV_LIMIT), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(
                     value = csvText,
                     onValueChange = { text ->
@@ -381,33 +387,38 @@ internal fun CsvFlightImportCard(
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
                     label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
                     placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
-                    minLines = 4,
+                    shape = MaterialTheme.shapes.small,
+                    minLines = 3,
                     maxLines = 8
                 )
                 Button(
                     onClick = { submitCsvPreview() },
                     enabled = !busy && csvText.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth().testTag("flight-csv-preview")
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("flight-csv-preview")
                 ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextWorld.PREVIEW_CSV)) }
-            }
-
-            val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
-            if (csvPreviewRetry != null) {
-                importError?.let { error ->
-                    RetryState(
-                        error = error,
-                        actionTag = "flight-csv-retry",
-                        onRetry = { submitCsvPreview(csvPreviewRetry.text, retry = true) },
-                    )
+                if (csvPreviewRetry != null) {
+                    importError?.let { error ->
+                        RetryState(
+                            error = error,
+                            actionTag = "flight-csv-retry",
+                            onRetry = { submitCsvPreview(csvPreviewRetry.text, retry = true) },
+                        )
+                    }
                 }
-            }
 
-            if (preview?.rows.isNullOrEmpty()) io.tripventory.compose.imports.RouteChainPasteSection(
-                accountNamespace = accountNamespace,
-                enabled = !busy,
-                onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
-            )
+                CsvFormatHelp()
+            }, route = {
+                io.tripventory.compose.imports.RouteChainPasteSection(
+                    accountNamespace = accountNamespace,
+                    enabled = !busy,
+                    onAddFlight = discoveryNavigation?.addFlight,
+                    onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
+                )
+            })
+        }
 
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (flightApi != null) {
                 FlightQualityCompactBanner(
                     openCount = openQualityCount + discoveryPromptCount,

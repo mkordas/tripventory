@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.material.icons.filled.ArrowBack
+
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.toAppRoute
@@ -652,7 +654,12 @@ internal fun AppRouteHost(
                         TextButton(
                             onClick = { navigate(AppRoute.Flights) },
                             modifier = Modifier.testTag("flight-import-back")
-                        ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
+                        ) {
+                            androidx.compose.material3.Icon(
+                                androidx.compose.material.icons.Icons.Filled.ArrowBack, null
+                            )
+                            Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS), Modifier.padding(start = 8.dp))
+                        }
                     }
                     item {
                         io.tripventory.compose.imports.FlightImportHubScreen(
