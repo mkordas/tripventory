@@ -61,38 +61,43 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
                                   COALESCE(f.scheduled_arrival_date, f.departure_span_end)::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
+        // Values that nearly every flight repeats arrive as NULL and are restored by the row mapper: COMPLETED, EXACT_INSTANT,
+        // and a scheduled departure or arrival on the departure day. A long history then moves and allocates less.
         val flights = jdbc.query(
-            """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
+            """SELECT f.activity_id, NULLIF(f.flight_status, 'COMPLETED') AS other_status, f.flight_number, f.origin_airport_id,
                       CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                            ELSE f.destination_airport_id END AS destination_id,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
-                      COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) - DATE '1970-01-01' AS scheduled_dep_day,
-                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_departure_at, f.scheduled_departure_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS dep_micros,
+                      NULLIF(COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start),
+                             COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start)) - DATE '1970-01-01' AS other_scheduled_dep_day,
+                      ${postgresEpochMicros("COALESCE(f.actual_departure_at, f.scheduled_departure_at)")} AS dep_micros,
                       COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) - DATE '1970-01-01' AS dep_day,
-                      ((EXTRACT(EPOCH FROM COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint AS arr_micros,
-                      COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end) - DATE '1970-01-01' AS arr_day,
-                      f.time_precision, f.departure_span_start, f.departure_span_end,
+                      ${postgresEpochMicros("COALESCE(f.actual_arrival_at, f.scheduled_arrival_at)")} AS arr_micros,
+                      NULLIF(COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end),
+                             COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start)) - DATE '1970-01-01' AS other_arr_day,
+                      NULLIF(f.time_precision, 'EXACT_INSTANT') AS other_precision, f.departure_span_start, f.departure_span_end,
                       stay_override.mode
                  FROM flight_activity f
-                 JOIN activity a ON a.id = f.activity_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                 JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
                  LEFT JOIN flight_country_stay_override stay_override ON stay_override.activity_id = f.activity_id
                 WHERE f.user_id = ?
                   AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED')
                 $arrivalOrder""".trimIndent(),
             { rs, _ ->
                 val id = rs.getObject("activity_id", UUID::class.java)
+                val departureDate = LocalDate.ofEpochDay(rs.getLong("dep_day"))
                 Flight(
                     CountryDeparture(id, rs.getObject("origin_airport_id", UUID::class.java),
-                        rs.flightInstant("dep_micros"), rs.flightDate("dep_day")),
-                    CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("arr_day")),
-                    rs.getString("flight_status"),
+                        rs.flightInstant("dep_micros"), departureDate),
+                    CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("other_arr_day", departureDate)),
+                    rs.getString("other_status") ?: "COMPLETED",
                     rs.getObject("destination_id", UUID::class.java),
                     rs.getString("carrier")?.takeIf(String::isNotBlank),
-                    rs.flightDate("scheduled_dep_day"),
+                    rs.flightDate("other_scheduled_dep_day", departureDate),
                     rs.getString("flight_number").orEmpty(),
                     rs.getString("mode"),
-                    rs.getString("time_precision") ?: "EXACT_INSTANT",
+                    rs.getString("other_precision") ?: "EXACT_INSTANT",
                     rs.getObject("departure_span_start", LocalDate::class.java),
                     rs.getObject("departure_span_end", LocalDate::class.java),
                 )
@@ -241,7 +246,10 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         )
     }
 
-    private fun ResultSet.flightDate(column: String): LocalDate = LocalDate.ofEpochDay(getLong(column))
+    private fun ResultSet.flightDate(column: String, same: LocalDate): LocalDate {
+        val day = getLong(column)
+        return if (wasNull()) same else LocalDate.ofEpochDay(day)
+    }
 
     private fun ResultSet.flightInstant(column: String): Instant? {
         val micros = getLong(column)
@@ -297,3 +305,13 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
 
 // Measure offsets from PostgreSQL’s timestamp epoch to keep the full finite timestamp range.
 private const val POSTGRES_EPOCH_SECONDS = 946_684_800L
+
+/**
+ * Whole microseconds since PostgreSQL's timestamp epoch. `EXTRACT` computes in `numeric`, which dominates a long history.
+ * Within 1902..2037 the epoch seconds stay below 2^31, where the combined double rounding error stays below half a
+ * microsecond, so the rounded product is the same exact value. Any other timestamp keeps the `numeric` calculation.
+ */
+internal fun postgresEpochMicros(timestamp: String): String =
+    """CASE WHEN $timestamp >= TIMESTAMPTZ '1902-01-01 00:00:00+00' AND $timestamp < TIMESTAMPTZ '2038-01-01 00:00:00+00'
+            THEN (date_part('epoch', $timestamp) * 1000000)::bigint - ${POSTGRES_EPOCH_SECONDS * 1_000_000}
+            ELSE ((EXTRACT(EPOCH FROM $timestamp) - $POSTGRES_EPOCH_SECONDS) * 1000000)::bigint END"""

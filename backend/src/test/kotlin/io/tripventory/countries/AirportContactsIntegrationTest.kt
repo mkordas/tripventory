@@ -79,6 +79,58 @@ class AirportContactsIntegrationTest {
         }
     }
 
+    @Test
+    fun `flight read restores the values it omits for ordinary flights`() {
+        fun number(value: String, origin: String, destination: String, dep: String, arr: String, status: FlightStatus = FlightStatus.COMPLETED) =
+            flights.create(userId, ManualFlightCommand(UUID.randomUUID(), value, origin, destination, ManualFlightMoment(dep), ManualFlightMoment(arr), status)).id
+        number("XX1", "FRA", "KRK", "2021-01-10T10:00", "2021-01-10T11:40")
+        number("XX2", "FRA", "KRK", "2021-02-10T23:00", "2021-02-11T00:40")
+        // Local dates only: a landing on the calendar day before departure, as when crossing the date line eastbound.
+        val dateLine = number("XX3", "FRA", "KRK", "2021-03-10T10:00", "2021-03-10T11:40")
+        jdbc.update(
+            """UPDATE flight_activity SET scheduled_arrival_local = scheduled_arrival_local - INTERVAL '1 day',
+                      actual_arrival_local = actual_arrival_local - INTERVAL '1 day' WHERE activity_id = ?""", dateLine
+        )
+        val delayed = number("XX4", "FRA", "KRK", "2021-04-10T22:00", "2021-04-10T23:40")
+        jdbc.update(
+            """UPDATE flight_activity
+                  SET actual_departure_local = scheduled_departure_local + INTERVAL '3 hours', actual_departure_at = scheduled_departure_at + INTERVAL '3 hours',
+                      actual_arrival_local = scheduled_arrival_local + INTERVAL '3 hours', actual_arrival_at = scheduled_arrival_at + INTERVAL '3 hours'
+                WHERE activity_id = ?""", delayed
+        )
+        val diverted = number("XX5", "KRK", "FRA", "2021-05-10T10:00", "2021-05-10T11:40")
+        jdbc.update(
+            """UPDATE flight_activity SET flight_status = 'DIVERTED',
+                      actual_destination_airport_id = (SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'CDG')
+                WHERE activity_id = ?""", diverted
+        )
+        // A planned onward flight still turns this landing into a transit, but is not a flown flight itself.
+        number("XX6", "KRK", "FRA", "2021-06-10T10:00", "2021-06-10T11:40")
+        number("XX7", "FRA", "CDG", "2021-06-10T12:00", "2021-06-10T13:10", FlightStatus.PLANNED)
+
+        val overview = countries.overviewFlights(userId).second
+        assertEquals(
+            listOf(
+                "XX1 2021-01-10 2021-01-10 FRA-KRK EXACT_INSTANT false",
+                "XX2 2021-02-10 2021-02-10 FRA-KRK EXACT_INSTANT false",
+                "XX3 2021-03-10 2021-03-10 FRA-KRK EXACT_INSTANT false",
+                "XX4 2021-04-10 2021-04-11 FRA-KRK EXACT_INSTANT false",
+                "XX5 2021-05-10 2021-05-10 KRK-CDG EXACT_INSTANT true",
+                "XX6 2021-06-10 2021-06-10 KRK-FRA EXACT_INSTANT false",
+            ),
+            overview.flights.sortedBy { it.flightNumber }.map {
+                "${it.flightNumber} ${it.scheduledDepartureDate} ${it.departureDate} ${it.origin?.iata}-${it.destination?.iata} ${it.timePrecision} ${it.diverted}"
+            },
+        )
+        val expectedLandings = listOf(
+            "XX1 2021-01-10 true", "XX2 2021-02-11 true", "XX3 2021-03-09 true",
+            "XX4 2021-04-11 true", "XX5 2021-05-10 true", "XX6 2021-06-10 false",
+        )
+        listOf(overview.landings, countries.flightLandings(userId)).forEach { landings ->
+            assertEquals(expectedLandings, landings.sortedBy { it.flightNumber }.map { "${it.flightNumber} ${it.arrivedOn} ${it.counted}" })
+        }
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource
