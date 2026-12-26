@@ -911,12 +911,23 @@ def wake(name,info):
 def visibility(name,mode):
     gh('codespace','ports','visibility','8082:'+mode,'-c',name)
 
-def check_ports(name):
+def port_visibility(name):
     entries=json.loads(gh('codespace','ports','-c',name,'--json','sourcePort,visibility'))
-    p={int(x['sourcePort']):x['visibility'].lower() for x in entries}
+    return {int(x['sourcePort']):x['visibility'].lower() for x in entries}
+
+def check_ports(name, *, close_demo=False):
+    """Check sensitive ports and return the original visibility of 8082."""
+    p=port_visibility(name)
+    previous=p.get(8082)
+    # Organization access also exposes a copy outside the owner account. Revoke
+    # access before validating other ports so a separate problem cannot block unshare.
+    if close_demo and previous not in (None, 'private'):
+        visibility(name,'private')
+        p=port_visibility(name)
+        require(p.get(8082) in (None, 'private'),'Nie potwierdzono prywatności 8082.')
     require(p.get(8081,'private')=='private' and all(p.get(n,'private')=='private' for n in (18082,54329,54330)),
             'Sprawdź prywatność 8081, 18082, 54329 i 54330.')
-    return p.get(8082)
+    return previous
 
 def register_demo(name):
     import socket
@@ -1268,6 +1279,8 @@ def client():
             require(info['state']=='Available','Diagnose wymaga działającej aplikacji. Użyj start.')
         if action=='repair':
             require(info['state']=='Available','Codespace nie działa. Użyj start, a potem sprawdź stan bramy.')
+            require(check_ports(name) in (None, 'private', 'public'),
+                    'Port 8082 ma niestandardową widoczność. Użyj unshare przed naprawą.')
             upload(name)
             retry_tunnel(lambda: execute_remote(name,action,{}))
             arm(name,folder)
@@ -1281,8 +1294,7 @@ def client():
         if action=='unshare':
             atomic(folder/'unshared.json',True)
             if info['state']=='Available':
-                if check_ports(name)=='public': visibility(name,'private')
-                require(check_ports(name) in (None,'private'),'Nie potwierdzono wyłączenia portu.')
+                check_ports(name, close_demo=True)
                 log('Dostęp publiczny wyłączony. Ponowne udostępnienie przez public albo public --full.')
             elif info['state']=='Shutdown':
                 log('Maszyna zatrzymana. Zapamiętano wyłączenie publikacji na tym Macu.')
@@ -1323,12 +1335,10 @@ def client():
             check_ports(name)
             retry_tunnel(lambda: execute_remote(name,action,{}))
             return
-        was_public=False
+        # Backups may also start PostgreSQL. Verify the database ports without
+        # changing visibility of an existing demo during a backup.
+        was_public=check_ports(name, close_demo=action!='backup') not in (None, 'private')
         if action!='backup':
-            was_public=check_ports(name)=='public'
-            if was_public:
-                visibility(name,'private')
-                require(check_ports(name) in (None,'private'),'Nie potwierdzono prywatności 8082.')
             atomic(folder/'watch.json',None)
         ident=None
         try:
@@ -1349,7 +1359,7 @@ def client():
                 else:
                     log('8082 pozostaje prywatny. Użyj public dla demo lub public --full dla edytowalnej kopii.')
         except BaseException:
-            if was_public:
+            if was_public and action!='backup':
                 log('Sprawdź widoczność 8082. Po błędzie nie ponawiam publikacji.')
             raise
         finally:

@@ -42,3 +42,54 @@ class PublicTests(unittest.TestCase):
     def test_private_exposure_blocks(self):
         with patch.object(tv,'gh',return_value='[{"sourcePort":8081,"visibility":"public"}]'):
             with self.assertRaises(RuntimeError): tv.check_ports('test')
+
+    def test_unshare_closes_organization_port_before_reporting_other_exposure(self):
+        for other_visibility in ('private', 'public'):
+            with self.subTest(other_visibility=other_visibility), tempfile.TemporaryDirectory() as d:
+                ports = '[{"sourcePort":8081,"visibility":"%s"},{"sourcePort":8082,"visibility":"%%s"}]' % other_visibility
+                with patch.object(tv, 'LOCAL', Path(d)), \
+                     patch.object(tv.sys, 'argv', ['tripventory', 'unshare']), \
+                     patch.object(tv, 'choose', return_value=('machine', {'state':'Available'})), \
+                     patch.object(tv, 'gh', side_effect=[ports % 'org', ports % 'private']), \
+                     patch.object(tv, 'visibility') as change:
+                    if other_visibility == 'public':
+                        with self.assertRaisesRegex(RuntimeError, '8081'):
+                            tv.client()
+                    else:
+                        tv.client()
+                    change.assert_called_once_with('machine', 'private')
+                    self.assertIs(tv.read(Path(d)/'machine'/'unshared.json'), True)
+
+    def test_rollback_requires_confirmed_private_port_before_remote_change(self):
+        for after in ('private', 'org'):
+            with self.subTest(after=after), tempfile.TemporaryDirectory() as d:
+                ports = '[{"sourcePort":8082,"visibility":"%s"}]'
+                with patch.object(tv, 'LOCAL', Path(d)), \
+                     patch.object(tv.sys, 'argv', ['tripventory', 'rollback']), \
+                     patch.object(tv, 'choose', return_value=('machine', {'state':'Available'})), \
+                     patch.object(tv, 'gh', side_effect=[ports % 'org', ports % after]), \
+                     patch.object(tv, 'visibility') as change, patch.object(tv, 'credentials'), \
+                     patch.object(tv, 'wake'), patch.object(tv, 'upload'), patch.object(tv, 'arm'), \
+                     patch.object(tv, 'execute_remote', return_value=None) as execute:
+                    if after == 'private':
+                        tv.client()
+                        execute.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, '8082'):
+                            tv.client()
+                        execute.assert_not_called()
+                    change.assert_called_once_with('machine', 'private')
+
+    def test_backup_checks_database_ports_without_unsharing_and_repair_preserves_visibility(self):
+        for action, port in (('backup', 54329), ('repair', 8082)):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as d:
+                with patch.object(tv, 'LOCAL', Path(d)), \
+                     patch.object(tv.sys, 'argv', ['tripventory', action]), \
+                     patch.object(tv, 'choose', return_value=('machine', {'state':'Available'})), \
+                     patch.object(tv, 'gh', return_value='[{"sourcePort":%d,"visibility":"org"}]' % port), \
+                     patch.object(tv, 'visibility') as change, patch.object(tv, 'wake'), \
+                     patch.object(tv, 'upload'), patch.object(tv, 'execute_remote') as execute:
+                    with self.assertRaisesRegex(RuntimeError, str(port)):
+                        tv.client()
+                    change.assert_not_called()
+                    execute.assert_not_called()
