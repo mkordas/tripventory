@@ -1,0 +1,20 @@
+{
+  "pr": 1047,
+  "head": "742d60c8c6efedf87d645fd4cfc4eeb609d2a520",
+  "revision": "742d60c8c6efedf87d645fd4cfc4eeb609d2a520",
+  "spec": "rarest-finds-wide-dark, rarest-finds-phone-dark, rarest-airport-country-wide, rarest-airport-country-phone",
+  "views": [
+    "rarest-finds-wide-dark",
+    "rarest-finds-phone-dark",
+    "rarest-airport-country-wide",
+    "rarest-airport-country-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "rarest-finds-wide-dark": "desktop",
+    "rarest-finds-phone-dark": "mobile",
+    "rarest-airport-country-wide": "desktop",
+    "rarest-airport-country-phone": "mobile"
+  },
+  "key": "ba1a3fde2a126d3f"
+}
