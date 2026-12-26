@@ -466,9 +466,9 @@ class ExploreStateStoreTest {
             expectSuccess = true
             install(ContentNegotiation) { json(json) }
         }
-        val transport = KtorOfflineMutationTransport(http, "https://api.test") { mutation, body ->
+        val transport = KtorOfflineMutationTransport(http, "https://api.test", onMutationApplied = { mutation, body ->
             ExploreStateStore.onWantMutationApplied(outbox, mutation, body)
-        }
+        })
         val syncEngine = OfflineSyncEngine(outbox, transport)
         val api = FakeExploreApi {
             ExploreStateFetch.Updated(
