@@ -32,8 +32,12 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(names, ["flight-list-phone", "airport-card-wide"])
         self.assertFalse(unknown)
 
-    def test_invalid_and_oversized_requests(self):
-        for spec in ("https://example.com", "flights; echo x", "flights giant", "not-a-view", ",".join(screens.VIEWS)):
+    def test_explicit_request_can_select_the_entire_registry(self):
+        expected = [name for group in screens.VIEWS.values() for name, _ in group]
+        self.assertEqual(screens.select(",".join(screens.VIEWS), []), (expected, []))
+
+    def test_invalid_requests(self):
+        for spec in ("https://example.com", "flights; echo x", "flights giant", "not-a-view"):
             with self.subTest(spec=spec), self.assertRaises(ValueError):
                 screens.select(spec, [])
 
@@ -154,13 +158,9 @@ class ScreenshotSelectionTest(unittest.TestCase):
                          (["explore-wide"] + names, []))
         explore_desktop = [name for name, size in screens.VIEWS["explore"] if size == "desktop"]
         combined = explore_desktop + names
-        if len(combined) > screens.MAX_IMAGES:
-            with self.assertRaisesRegex(ValueError, "At most .* screenshots per request"):
-                screens.select("explore desktop, candidate-preview", [])
-        else:
-            self.assertEqual(screens.select("explore desktop, candidate-preview", []), (combined, []))
-        with self.assertRaisesRegex(ValueError, "At most .* screenshots per request"):
-            screens.select("explore, candidate-preview", [])
+        self.assertEqual(screens.select("explore desktop, candidate-preview", []), (combined, []))
+        all_views = [name for name, _ in screens.VIEWS["explore"]] + names
+        self.assertEqual(screens.select("explore, candidate-preview, explore", []), (all_views, []))
 
     def test_collection_checkpoints_are_selectable(self):
         names = ["collections-related-unesco-wide", "collections-related-unesco-phone"]
@@ -172,19 +172,17 @@ class ScreenshotSelectionTest(unittest.TestCase):
             selected, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/" + changed])
             expected = [name for group in ("collection-rosters", "collection-related-unesco", "collection-states")
                         for name, _ in screens.VIEWS[group]]
-            self.assertEqual(len(expected), screens.MAX_IMAGES + 1)
-            self.assertEqual(selected, expected[:screens.MAX_IMAGES])
-            self.assertEqual(unknown, ["Automatic selection exceeds image budget; specify affected views."])
+            self.assertEqual(selected, expected)
+            self.assertEqual(unknown, [])
             for name in expected:
                 self.assertEqual(screens.select(name, []), ([name], []))
         self.assertEqual(screens.select("collections-personal-edit-phone", [])[0],
                          ["collections-personal-edit-phone"])
 
-    def test_flight_recovery_has_desktop_and_mobile_scenarios_within_image_budget(self):
+    def test_flight_recovery_has_desktop_and_mobile_scenarios(self):
         names, unknown = screens.select("flights, flight-detail, flight-recovery", [])
         recovery = [name for name, _ in screens.VIEWS["flight-recovery"]]
         self.assertEqual(len(recovery), 5)
-        self.assertLessEqual(len(names), screens.MAX_IMAGES)
         self.assertEqual(unknown, [])
         self.assertEqual(names[-5:], recovery)
         root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
@@ -409,11 +407,34 @@ class ScreenshotSelectionTest(unittest.TestCase):
             self.assertEqual(screens.immutable_paths("owner/repo", base, head), ["old.kt", "new.kt"])
             self.assertIn(base + "..." + head, git.call_args.args[0])
 
+    def test_capture_viewport_contract_for_full_gallery_without_count_limit(self):
+        plan = {"views": ["phone", "compact", "wide", "hidpi"],
+                "viewports": {"phone": "mobile", "compact": "mobile-compact",
+                              "wide": "desktop", "hidpi": "mobile-3x"}}
+        self.assertEqual(screens.capture_viewport_contract(plan),
+                         "phone:390x844@1,compact:360x800@1,wide:1440x1000@1,hidpi:390x844@3")
+        views = [f"view-{i}" for i in range(500)]
+        large = {"views": views, "viewports": {view: "desktop" for view in views}}
+        self.assertEqual(len(screens.capture_viewport_contract(large).split(",")), 500)
+        self.assertTrue(screens.capture_viewport_contract(large).endswith("view-499:1440x1000@1"))
+        large["viewports"]["view-499"] = "invalid"
+        with self.assertRaises(ValueError):
+            screens.capture_viewport_contract(large)
+        for invalid in (
+            {"views": ["phone", "phone"], "viewports": {"phone": "mobile"}},
+            {"views": ["phone"], "viewports": {}},
+            {"views": [], "viewports": {"phone": "mobile"}},
+            {"views": ["phone"], "viewports": {"phone": []}},
+            {"views": ["bad:name"], "viewports": {"bad:name": "mobile"}},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                screens.capture_viewport_contract(invalid)
+
     def test_running_renderer_stops_when_reservation_changes(self):
         head = "a" * 40
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
-            raw = json.dumps({"pr": 42, "head": head, "spec": "auto"}).encode()
+            raw = json.dumps({"pr": 42, "head": head, "spec": "auto", "views": ["wide"], "viewports": {"wide": "desktop"}}).encode()
             (directory / "plan.json").write_bytes(raw)
             digest = hashlib.sha256(raw).hexdigest()
             with patch.object(screens, "reservation_current", side_effect=[True, False]) as current:
@@ -426,13 +447,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         head = "a" * 40
         with tempfile.TemporaryDirectory() as tmp:
             directory = pathlib.Path(tmp)
-            raw = json.dumps({"pr": 42, "head": head, "spec": "auto"}).encode()
+            raw = json.dumps({"pr": 42, "head": head, "spec": "auto", "views": ["wide"], "viewports": {"wide": "desktop"}}).encode()
             (directory / "plan.json").write_bytes(raw)
             digest = hashlib.sha256(raw).hexdigest()
             with patch.object(screens, "reservation_current", return_value=True), \
-                 patch.dict(screens.os.environ, {"GH_TOKEN": "dummy", "GITHUB_TOKEN": "dummy"}):
+                 patch.dict(screens.os.environ, {"GH_TOKEN": "dummy", "GITHUB_TOKEN": "dummy",
+                                                "TRIPVENTORY_SCREENSHOT_VIEWPORTS": "bad",
+                                                "TRIPVENTORY_SCREENSHOT_VIEWS": "bad"}):
                 code = screens.run_current("owner/repo", 42, head, directory, digest, "123",
-                                           [sys.executable, "-c", "import os; assert 'GH_TOKEN' not in os.environ; assert 'GITHUB_TOKEN' not in os.environ"])
+                                           [sys.executable, "-c", "import os; assert 'GH_TOKEN' not in os.environ; assert 'GITHUB_TOKEN' not in os.environ; assert os.environ['TRIPVENTORY_SCREENSHOT_VIEWPORTS'] == 'wide:1440x1000@1'; assert os.environ['TRIPVENTORY_SCREENSHOT_VIEWS'] == 'wide'"])
                 self.assertEqual(code, 0)
                 self.assertEqual(screens.run_current("owner/repo", 42, head, directory, digest, "123",
                                                     [sys.executable, "-c", "raise SystemExit(75)"]), 1)

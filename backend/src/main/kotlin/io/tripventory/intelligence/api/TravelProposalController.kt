@@ -131,11 +131,11 @@ class TravelProposalController(
         return reviews.map { toDto(it, labels, mapped) }
     }
 
-    private fun options(airportId: UUID) =
-        catalogue.airportOptionsOfSameCity(airportId).map { io.tripventory.shared.api.AirportOptionDto(it.id.toString(), it.code, it.name) }
+    private fun options(airportId: UUID?, countryId: UUID?) =
+        if (airportId == null && countryId == null) emptyList() else catalogue.airportOptions(airportId, countryId).map { io.tripventory.shared.api.AirportOptionDto(it.id.toString(), it.code, it.name, it.cityId?.toString()) }
 
     private fun placeIds(d: io.tripventory.intelligence.application.ProposalDetails) = when (d) {
-        is FlightProposal -> listOf(d.originAirportId, d.destinationAirportId)
+        is FlightProposal -> d.placeIds()
         is VisitProposal -> listOf(d.geoEntityId)
         is TripProposal -> d.cityIds
     }
@@ -143,7 +143,7 @@ class TravelProposalController(
     private fun toDto(review: ProposalReview, labels: Map<UUID, String>, mapped: Map<String, CityEquivalentDto>): StagedProposalDto {
         val proposal = review.proposal
         val (type, places) = when (val d = proposal.details) {
-            is FlightProposal -> "FLIGHT_PROPOSAL" to listOf(d.originAirportId, d.destinationAirportId)
+            is FlightProposal -> "FLIGHT_PROPOSAL" to d.placeIds()
             is VisitProposal -> "VISIT_PROPOSAL" to listOf(d.geoEntityId)
             is TripProposal -> "TRIP_PROPOSAL" to d.cityIds
         }
@@ -154,9 +154,14 @@ class TravelProposalController(
             placeLabels = places.map { labels[it].orEmpty() },
             startsOn = when (details) { is FlightProposal -> details.departureDate; is VisitProposal -> details.startsOn; is TripProposal -> details.startsOn }?.toString(),
             endsOn = when (details) { is FlightProposal -> details.arrivalDate; is VisitProposal -> details.endsOn; is TripProposal -> details.endsOn }?.toString(),
+            travelMode = (details as? TripProposal)?.travelMode?.name,
             flightNumber = (details as? FlightProposal)?.flightNumber,
-            originOptions = (details as? FlightProposal)?.let { options(it.originAirportId) }.orEmpty(),
-            destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId) }.orEmpty(),
+            originOptions = (details as? FlightProposal)?.let { options(it.originAirportId, it.originCountryId) }.orEmpty(),
+            destinationOptions = (details as? FlightProposal)?.let { options(it.destinationAirportId, it.destinationCountryId) }.orEmpty(),
+            chooseOrigin = details is FlightProposal && details.originAirportId == null,
+            searchOrigin = details is FlightProposal && details.originAirportId == null && details.originCountryId == null,
+            chooseDestination = details is FlightProposal && details.destinationAirportId == null,
+            searchDestination = details is FlightProposal && details.destinationAirportId == null && details.destinationCountryId == null,
             hasClockTimes = (details as? FlightProposal)?.departure != null,
             yearUnknown = (details as? FlightProposal)?.yearUnknown == true,
             datePrecision = (details as? VisitProposal)?.precision?.name,

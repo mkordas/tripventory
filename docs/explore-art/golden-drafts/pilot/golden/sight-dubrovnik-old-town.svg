@@ -10,27 +10,23 @@
     <path class="t-mid" d="M25.3 46 l2.7 -1 v13 l-2.7 1Z"/>
     <path class="t-a1" d="M18 48 l4.05 -9 l6.3 6 l-5.85 4Z"/>
     <path class="t-light" d="M18 48 l4.05 -9 l1 7Z"/>
-    <path class="t-shade" d="M22 52 l2 -1 v4 l-2 1Z"/>
     <path class="t-paper" d="M29 40 l11 -3 v16 l-11 4Z"/>
     <path class="t-mid" d="M36.7 38 l3.3 -1 v16 l-3.3 1Z"/>
     <path class="t-a1" d="M28 40 l4.95 -9 l7.7 6 l-7.15 4Z"/>
     <path class="t-light" d="M28 40 l4.95 -9 l1 7Z"/>
-    <path class="t-shade" d="M32 44 l2 -1 v4 l-2 1Z"/>
     <path class="t-paper" d="M42 37 l11 -3 v17 l-11 4Z"/>
     <path class="t-mid" d="M49.7 35 l3.3 -1 v17 l-3.3 1Z"/>
     <path class="t-a1" d="M41 37 l4.95 -9 l7.7 6 l-7.15 4Z"/>
     <path class="t-light" d="M41 37 l4.95 -9 l1 7Z"/>
-    <path class="t-shade" d="M45 41 l2 -1 v4 l-2 1Z"/>
     <path class="t-paper" d="M55 38 l10 -3 v17 l-10 4Z"/>
     <path class="t-mid" d="M62 36 l3 -1 v17 l-3 1Z"/>
     <path class="t-a1" d="M54 38 l4.5 -9 l7 6 l-6.5 4Z"/>
     <path class="t-light" d="M54 38 l4.5 -9 l1 7Z"/>
-    <path class="t-shade" d="M58 42 l2 -1 v4 l-2 1Z"/>
     <path class="t-paper" d="M67 45 l11 -3 v13 l-11 4Z"/>
     <path class="t-mid" d="M74.7 43 l3.3 -1 v13 l-3.3 1Z"/>
     <path class="t-a1" d="M66 45 l4.95 -9 l7.7 6 l-7.15 4Z"/>
     <path class="t-light" d="M66 45 l4.95 -9 l1 7Z"/>
-    <path class="t-shade" d="M70 49 l2 -1 v4 l-2 1Z"/>
+    <path class="t-shade" d="M22 52 l2 -1 v4 l-2 1Z M32 44 l2 -1 v4 l-2 1Z M45 41 l2 -1 v4 l-2 1Z M58 42 l2 -1 v4 l-2 1Z M70 49 l2 -1 v4 l-2 1Z"/>
     <path class="t-paper" d="M26 55 l11 -3 v12 l-11 4Z"/>
     <path class="t-mid" d="M33.7 53 l3.3 -1 v12 l-3.3 1Z"/>
     <path class="t-a1" d="M25 55 l4.95 -9 l7.7 6 l-7.15 4Z"/>

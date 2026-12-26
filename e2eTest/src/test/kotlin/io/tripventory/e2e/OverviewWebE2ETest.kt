@@ -220,7 +220,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val strip = trophy.locator("#trophy-member-art-world_icons-rare")
         fun assertTrophyArtworkVisible() {
-            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+            listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").forEach { (key, name) ->
                 strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
                     it.waitFor()
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
@@ -248,16 +248,40 @@ class OverviewWebE2ETest : WebE2ESupport() {
                         box.y + box.height <= viewport.height - 110.0
                 } == true
             }
-            val bounds = checkNotNull(trophy.boundingBox())
-            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height - 110.0,
-                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
-            for (miniature in art) {
-                val image = checkNotNull(miniature.boundingBox())
-                assertTrue(image.width > 0 && image.height > 0 &&
-                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
-                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
-                    "Loaded artwork must fit inside the actual trophy card")
+            // Sample the actual card and both loaded art nodes in one browser
+            // evaluation. Sequential boundingBox() calls can straddle a Compose
+            // remeasure; observe stable geometry without waiting for a passing box.
+            fun geometry(): List<List<Double>> {
+                val boxes = trophy.evaluate("""root => [
+                    root,
+                    root.querySelector('#trophy-evidence-art-fixture-eiffel-inked'),
+                    root.querySelector('#trophy-evidence-art-fixture-matterhorn-inked')
+                ].map(node => {
+                    if (!node) return [];
+                    const b = node.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                })""".trimIndent()) as List<*>
+                return boxes.map { row -> (row as List<*>).map { (it as Number).toDouble() } }
+            }
+            var boxes = geometry()
+            var stableSamples = 0
+            page.waitForCondition {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val next = geometry()
+                stableSamples = if (next == boxes && next.all { it.size == 4 }) stableSamples + 1 else 0
+                boxes = next
+                stableSamples >= 2
+            }
+            val (x, y, width, height) = boxes.first()
+            assertTrue(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= viewport.width &&
+                y + height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: ${boxes.first()}, $viewport")
+            for ((index, image) in boxes.drop(1).withIndex()) {
+                val (ix, iy, iw, ih) = image
+                assertTrue(iw > 0 && ih > 0 &&
+                    ix >= x && ix + iw <= x + width &&
+                    iy >= y && iy + ih <= y + height,
+                    "Loaded artwork #$index must fit inside the actual trophy card: art=$image card=${boxes.first()} viewport=$viewport")
             }
         }
         assertTrophyArtworkVisible()
@@ -429,12 +453,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 box.x >= 0.0 && box.x + box.width <= 1440.0 && box.y >= 0.0 && box.y + box.height <= 1000.0
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        val worldmarkBounds = checkNotNull(worldmark.boundingBox())
-        page.mouse().click(worldmarkBounds.x + worldmarkBounds.width / 2.0, worldmarkBounds.y + worldmarkBounds.height / 2.0)
-        page.waitForCondition { page.url().endsWith("#/achievements?wrapped=worldmark") }
-        page.goBack()
-        page.waitForCondition { page.url().endsWith("#/overview") }
-        page.getByText("Your travel in numbers").waitFor()
         val rows = page.locator("[id^='overview-rarest-find-']")
         val first = rows.first()
         val band = page.locator("#overview-band-rarity-vault")

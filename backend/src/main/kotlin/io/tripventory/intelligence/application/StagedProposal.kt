@@ -21,8 +21,8 @@ enum class PassengerNameConfirmation { MATCHES, DOES_NOT_MATCH }
 sealed interface ProposalDetails
 
 data class FlightProposal(
-    val originAirportId: UUID,
-    val destinationAirportId: UUID,
+    val originAirportId: UUID?,
+    val destinationAirportId: UUID?,
     val departureDate: LocalDate,
     val arrivalDate: LocalDate,
     val departure: FlightTime? = null,
@@ -38,8 +38,19 @@ data class FlightProposal(
     val knownYear: Int? = null,
     /** Local clock times (HH:mm) the text stated for a flight whose date is still missing; they prefill the form. */
     val departureClock: String? = null,
-    val arrivalClock: String? = null
-) : ProposalDetails
+    val arrivalClock: String? = null,
+    // A country-only endpoint has no airport until the user chooses one.
+    val originCountryId: UUID? = null,
+    val destinationCountryId: UUID? = null
+) : ProposalDetails {
+    init {
+        require(originAirportId == null || originCountryId == null)
+        require(destinationAirportId == null || destinationCountryId == null)
+        require(placeIds().isNotEmpty()) { "A flight needs at least one known endpoint" }
+    }
+
+    fun placeIds() = listOfNotNull(originAirportId ?: originCountryId, destinationAirportId ?: destinationCountryId)
+}
 
 data class TripProposal(
     val cityIds: List<UUID>,

@@ -1249,21 +1249,40 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             else captureEvidence("signature-explore-taj-mahal-map-phone-dark")
             // Open from the visible phone map before resizing: a desktop row can move
             // under the pointer while the responsive Compose tree is being rebuilt.
-            mapMarker.clickCompose()
-            page.locator("[id^='explore-preview-open-']").clickCompose()
+            // Leaving the preview cancels its request. Wait for the real result first.
+            val impact = page.waitForResponse({ response ->
+                response.url().endsWith("/api/v1/achievements/place-impact") && response.request().method() == "POST"
+            }) { mapMarker.clickCompose() }
+            assertTrue(impact.ok(), "Place impact failed for $name: ${impact.status()}")
+            val open = page.locator("[id^='explore-preview-open-']")
+            val placeId = checkNotNull(open.getAttribute("id")).removePrefix("explore-preview-open-")
+            assertThat(page.locator("[id='explore-preview-impact-$placeId']")).isEnabled()
+            open.clickCompose()
             page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
             page.setViewportSize(1440, 1000)
             page.locator("#entity-name").filter(Locator.FilterOptions().setHasText(name)).waitFor()
             page.locator("#entity-place-art-ready-ghost").waitFor()
             page.locator("#entity-no-visits").waitFor()
+            // The async sharing row shifts the vertically centered visit button.
+            // Wait for either sharing state before capturing the header and clicking it.
+            page.locator("#entity-setup-live-sharing, #entity-live-capture-bar").waitFor()
             if (key == "eiffel") captureEvidence("signature-eiffel-ghost-detail-dark")
             else captureEvidence("signature-taj-mahal-ghost-detail-dark")
-            page.locator("#entity-mark-visited").clickCompose()
+            page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
             page.locator("#checkin-confirm").clickCompose()
             page.getByText("Marked as visited").waitFor()
             page.locator("#entity-place-art-ready-inked").waitFor()
-            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark")
-            else captureEvidence("signature-taj-mahal-inked-detail-dark")
+            // The first-visit animation is separately evidenced. A detail screenshot
+            // must show the finished, interactive card, not a blocking mid-animation overlay.
+            val inkMoment = page.locator("#ink-in-moment")
+            val continueButton = inkMoment.locator("#ink-in-continue")
+            assertThat(inkMoment).isVisible()
+            assertThat(continueButton).isEnabled()
+            continueButton.clickCompose()
+            inkMoment.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+            prepareSignatureEvidence(page.locator("#entity-place-art-ready-inked"))
+            if (key == "eiffel") captureEvidence("signature-eiffel-inked-detail-dark", stable = true)
+            else captureEvidence("signature-taj-mahal-inked-detail-dark", stable = true)
             prepareSignatureEvidence(page.locator("#entity-geometry-art-ready-inked"))
             if (key == "eiffel") captureEvidence("signature-eiffel-map-dark")
             else captureEvidence("signature-taj-mahal-map-dark")
@@ -1291,13 +1310,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         context.waitFor()
         assertTrue(context.innerText().contains("Switzerland") && context.innerText().contains("Italy"))
         // Rarity provenance is still accessible, but must not clutter the default card.
+        // The centered header shifts when live sharing becomes available.
         assertEquals(0, page.locator("#entity-because").count())
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor()
-        page.locator("#entity-rarity-details").clickCompose()
+        page.locator("#entity-rarity-details").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#entity-because").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
 
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-sheet").waitFor()
         // Both country sides can be ticked; confirming stays disabled until at least one is.
         val sides = page.locator("[id^='checkin-side-']")
@@ -1399,7 +1419,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // A collected country is what the Overview shows flags for: mark one sight in Italy first (as the memory hunt test does).
         page.navigate("$webBaseUrl/#/explore")
         openCollectedCountryFixtureSight()
-        page.locator("#entity-mark-visited").clickCompose()
+        page.locator("#entity-mark-visited").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#checkin-confirm").clickCompose()
         page.getByText("Marked as visited").waitFor()
         assertThat(page.locator("#ink-in-moment")).isVisible()

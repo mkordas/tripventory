@@ -448,19 +448,6 @@ internal fun EntityDetailPage(
                                                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                                                         )
                                                     }
-                                                    androidx.compose.runtime.key(accountNamespace) {
-                                                        io.tripventory.compose.live.PlaceHereNowBar(
-                                                            entity = card,
-                                                            api = api,
-                                                            reloadKey = reload,
-                                                            onCaptured = {
-                                                                scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
-                                                                reload++
-                                                                onChanged()
-                                                            },
-                                                            onOpenLiveSharingSettings = onOpenLiveSharingSettings,
-                                                        )
-                                                    }
                                                 }
                                             }
                                         }
@@ -493,6 +480,24 @@ internal fun EntityDetailPage(
                                     }
                                 } else {
                                     summary(Modifier.fillMaxWidth())
+                                }
+                                // The live-consent request resolves asynchronously. Keep its variable-height
+                                // control outside both vertically centered hero rows so hydration cannot move
+                                // an already-visible rarity or Log visit target under the traveller's pointer.
+                                if (!sheetOpen) {
+                                    androidx.compose.runtime.key(accountNamespace) {
+                                        io.tripventory.compose.live.PlaceHereNowBar(
+                                            entity = card,
+                                            api = api,
+                                            reloadKey = reload,
+                                            onCaptured = {
+                                                scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                                                reload++
+                                                onChanged()
+                                            },
+                                            onOpenLiveSharingSettings = onOpenLiveSharingSettings,
+                                        )
+                                    }
                                 }
                                 if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
                                     ApprovedPlacePhotoFallback(card.id, card.name)
