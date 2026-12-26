@@ -1,7 +1,7 @@
 {
   "pr": 1049,
-  "head": "81b05a24690ea748321fde63e3a3599644d647b2",
-  "revision": "81b05a24690ea748321fde63e3a3599644d647b2",
+  "head": "214da7f63529b6de6d32249e62ace6d156d0b4b3",
+  "revision": "214da7f63529b6de6d32249e62ace6d156d0b4b3",
   "spec": "achievements-wide, achievements-phone",
   "views": [
     "achievements-wide",
@@ -12,5 +12,5 @@
     "achievements-phone": "mobile",
     "achievements-wide": "desktop"
   },
-  "key": "5777a12d9d66b724"
+  "key": "949128bb5965e9e9"
 }
