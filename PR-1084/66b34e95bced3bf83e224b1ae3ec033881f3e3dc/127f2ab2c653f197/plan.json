@@ -1,0 +1,34 @@
+{
+  "pr": 1084,
+  "head": "66b34e95bced3bf83e224b1ae3ec033881f3e3dc",
+  "revision": "66b34e95bced3bf83e224b1ae3ec033881f3e3dc",
+  "spec": "settings",
+  "views": [
+    "settings-phone",
+    "settings-wide",
+    "settings-privacy-phone",
+    "settings-privacy-wide",
+    "settings-live-sharing-actions-phone",
+    "settings-live-sharing-revoke-phone",
+    "settings-live-sharing-wide",
+    "settings-privacy-metrics-phone",
+    "settings-privacy-metrics-wide",
+    "account-cleanup-unverified-phone",
+    "account-cleanup-unverified-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "settings-phone": "mobile",
+    "settings-wide": "desktop",
+    "settings-privacy-phone": "mobile",
+    "settings-privacy-wide": "desktop",
+    "settings-live-sharing-actions-phone": "mobile",
+    "settings-live-sharing-revoke-phone": "mobile",
+    "settings-live-sharing-wide": "desktop",
+    "settings-privacy-metrics-phone": "mobile",
+    "settings-privacy-metrics-wide": "desktop",
+    "account-cleanup-unverified-phone": "mobile",
+    "account-cleanup-unverified-wide": "desktop"
+  },
+  "key": "127f2ab2c653f197"
+}
