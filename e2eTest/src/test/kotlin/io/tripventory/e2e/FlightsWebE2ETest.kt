@@ -89,9 +89,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
-        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboard = true)
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
-        // Scrolling a giant lazy item while the disclosure holds focus can discard that focus.
         tabTo("record-observed-highest")
         // A genuine forward/reverse step must follow the record order, even after
         // the asynchronously populated grid changes its size.
@@ -101,7 +100,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.keyboard().press("Shift+Tab")
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         assertThat(page.locator("#record-observed-lowest-focused")).hasCount(0)
-        framePersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
+        framePersonalElevationRecords(bottomInset = 24.0)
         assertThat(page.locator("#record-observed-highest-focused")).isVisible()
         captureEvidence("personal-records-elevation-wide")
         openRecordSource(sight) { page.keyboard().press("Enter") }
@@ -118,7 +117,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/sights/achievement-elevations") { route ->
             if (route.request().method() == "GET" && held == null) held = route else route.resume()
         }
-        openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true, afterRecordsOpen = {
+        openPersonalElevationRecords(bottomInset = 24.0, keyboard = true, afterRecordsOpen = {
             page.waitForCondition { held != null }
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
             tabTo("record-airport-north")
@@ -137,8 +136,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#record-airport-south-focused")).isVisible()
             page.keyboard().press("Shift+Tab")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
-            // Every single Tab must follow the newly hydrated action order, not
-            // skip the records to focus the manual flight form below the grid.
+            // Every Tab must follow the newly hydrated action order.
             for (record in listOf("airport-south", "place-north", "observed-highest", "observed-lowest")) {
                 page.keyboard().press("Tab")
                 assertThat(page.locator("#record-$record-focused")).isVisible()
@@ -233,13 +231,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun assertReturnedToOverview() {
         assertThat(page).hasURL("$webBaseUrl/#/overview")
         page.locator("#personal-records-data-settled").waitFor()
-        revealBelow(page.locator("#personal-records"))
+        revealBelow(page.locator("#record-observed-lowest"))
         assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
     }
 
     private fun openPersonalElevationRecords(
         bottomInset: Double,
-        keyboardTools: Boolean = false,
+        keyboard: Boolean = false,
         afterRecordsOpen: () -> Unit = {},
     ): String {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
@@ -270,38 +268,27 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#overview-stats-flights").waitFor()
-        if (keyboardTools) {
-            tabAndEnter("overview-records")
-            assertThat(page.locator("#overview-records-focused")).isVisible()
-        } else {
-            page.locator("#overview-records").clickComposeInMainList()
-        }
+        assertThat(page.locator("#overview-records")).hasCount(0)
+        assertThat(page.locator("#personal-records #overview-stats-flights")).hasCount(1)
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
-        if (keyboardTools) {
-            records.waitFor()
-        } else revealBelow(records)
+        records.waitFor()
         afterRecordsOpen()
         page.locator("#personal-records-data-settled").waitFor()
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")
         assertThat(lowest).containsText("-430 m · recorded by you")
-        if (!keyboardTools) framePersonalElevationRecords(bottomInset)
+        if (!keyboard) framePersonalElevationRecords(bottomInset)
         return sight
     }
 
-    private fun framePersonalElevationRecords(bottomInset: Double, keyboardTools: Boolean = false) {
+    private fun framePersonalElevationRecords(bottomInset: Double) {
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
         lowest.scrollComposeIntoView(bottomInset = bottomInset)
-        if (keyboardTools) {
-            // Grouped Personal Records are ~360 dp shorter than before TV-1025; frame the
-            // full card so desktop Tab traversal walks Personal Records instead of the offline form above.
-            records.locator("#record-busiest-year").scrollComposeIntoView(bottomInset = bottomInset)
-        }
         val frames = listOf(highest, lowest).map { requireNotNull(it.boundingBox()) }
         val viewport = requireNotNull(page.viewportSize())
         assertTrue(frames.all { it.y >= 0.0 && it.y + it.height <= viewport.height - bottomInset },
@@ -315,12 +302,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#overview-stats-flights").waitFor()
-        page.locator("#overview-records").clickComposeInMainList()
         page.locator("#personal-records-data-settled").waitFor()
         assertThat(page.locator("#overview-stat-longest")).isVisible()
         assertThat(page.locator("#record-longest-flight")).hasCount(0)
         assertThat(page.locator("#record-shortest-flight")).hasCount(0)
-        assertThat(page.locator("#unvisited-airports")).isVisible()
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
         val list = page.locator("#main-scroll-list")
@@ -340,6 +325,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         panel.waitFor()
+        assertThat(page.locator("#unvisited-airports")).isVisible()
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")

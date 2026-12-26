@@ -110,6 +110,36 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
+    @Test
+    fun `records fill the same Overview row as the standard tiles and open their source`() {
+        val id = "00000000-0000-4000-8000-000000000123"
+        for (size in listOf(390, 1010)) {
+            var opened: String? = null
+            withPhoneScene(width = size, density = Density(1f), content = {
+                val summary = StatTileSpec(TripventoryIcons.Flight, "Flights", "7", null, "overview-stats-flights",
+                    androidx.compose.material3.MaterialTheme.colorScheme.primary)
+                OverviewStatTiles(
+                    listOf(summary),
+                    listOf(RecordTileData("airport-north", "Northernmost", "WAW", sourceId = id)),
+                    null, onOpenEntity = { opened = it.entityId },
+                )
+            }) { nodes ->
+                fun bounds(tag: String) = nodes.single {
+                    it.config.getOrNull(SemanticsProperties.TestTag) == tag
+                }.boundsInRoot
+                val count = bounds("overview-stats-flights")
+                val record = bounds("record-airport-north")
+                assertEquals(count.top, record.top)
+                assertEquals(count.bottom, record.bottom)
+                assertTrue(count.right < record.left)
+                sendPointerEvent(PointerEventType.Press, record.center, type = PointerType.Touch)
+                sendPointerEvent(PointerEventType.Release, record.center, type = PointerType.Touch)
+                render(64_000_000L).close()
+                assertEquals(id, opened)
+            }
+        }
+    }
+
     private fun withPhoneScene(
         width: Int = this.width,
         density: Density = this.density,

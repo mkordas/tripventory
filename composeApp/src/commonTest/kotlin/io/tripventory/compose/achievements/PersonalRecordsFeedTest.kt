@@ -25,6 +25,17 @@ import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
     @Test
+    fun `Overview balances records across complete rows`() {
+        assertEquals(listOf(4, 4, 4, 4), overviewRowSizes(16, 5))
+        assertEquals(listOf(5, 4, 4, 4), overviewRowSizes(17, 5))
+        for (columns in 1..5) for (count in 0..40) {
+            val rows = overviewRowSizes(count, columns)
+            assertEquals(count, rows.sum())
+            assertTrue(rows.all { it in 1..columns })
+        }
+    }
+
+    @Test
     fun `overview adds only missing lifetime records and keeps the specific month and year`() {
         val tags = listOf("longest-flight", "shortest-flight", "airline", "route", "rarest-airport",
             "rarest-country", "busiest-month", "busiest-year", "aircraft", "tail")
@@ -161,13 +172,12 @@ class PersonalRecordsFeedTest {
         assertEquals("Places · Northernmost, Highest", holderTile.label)
         assertEquals("Matterhorn", holderTile.value)
         assertEquals("4478 m · place height from the catalogue", holderTile.note)
-        assertEquals("Places", holderTile.groupedHeading)
-        assertEquals(listOf("Northernmost", "Highest"), holderTile.groupedExtremes)
-        assertTrue(!holderTile.wide)
-        val wideHolder = holderTile.copy(groupedExtremes = listOf("Northernmost", "Southernmost", "Highest"))
-        val simple = RecordTileData("other", "Other", "FRA")
-        assertEquals(listOf(listOf(simple), listOf(wideHolder), listOf(holderTile, simple)),
-            recordTileRows(listOf(simple, wideHolder, holderTile, simple)))
+        val overview = holderTile.asStatTile(null)
+        assertEquals("record-place-north", overview.tag)
+        assertEquals(holderTile.value, overview.value)
+        assertEquals(holderTile.label, overview.label)
+        assertEquals(holderTile.note, overview.caption)
+        assertEquals("${holderTile.note} · All time", holderTile.asStatTile("All time").caption)
 
         val rarest = tiles.single { it.tag == "rarest-country" }
         assertEquals("Rarest country", rarest.label)

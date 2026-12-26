@@ -67,7 +67,7 @@ private data class LoadedAirlineArtwork(val sha: String, val vector: ImageVector
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String) {
+internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDate?, label: String, tag: String = "flight-detail-airline") {
     val metadata by produceState<Map<String, AirlineArtworkMark>?>(null, carrier.code, date) {
         value = FlightAirlineArtwork.load()
     }
@@ -121,13 +121,13 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
         val stack = hasMark && airlineMarkStacks(maxWidth.value, badgeWidth.value, fontScale)
         if (stack) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular)
-                AirlineBrandName(carrier.name, label)
+                AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, tag)
+                AirlineBrandName(carrier.name, label, tag)
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (hasMark) AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular)
-                AirlineBrandName(carrier.name, label, Modifier.weight(1f, fill = false))
+                if (hasMark) AirlineBrandBadge(bitmap, ink, vector, badgeWidth, badge.height.dp, badge.padding.dp, badge.background, circular, tag)
+                AirlineBrandName(carrier.name, label, tag, Modifier.weight(1f, fill = false))
             }
         }
     }
@@ -136,12 +136,12 @@ internal fun FlightAirlineBrandRow(carrier: ResolvedFlightCarrier, date: LocalDa
 @Composable
 private fun AirlineBrandBadge(
     bitmap: ImageBitmap?, ink: AirlineInkBounds?, vector: ImageVector?, width: Dp, height: Dp, padding: Dp,
-    background: Color, circular: Boolean
+    background: Color, circular: Boolean, tag: String
 ) {
     Surface(
         color = background,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.width(width).height(height).testTag("flight-detail-airline-logo")
+        modifier = Modifier.width(width).height(height).testTag("$tag-logo")
     ) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             val modifier = Modifier.clipToBounds().let { if (circular) it.clip(CircleShape) else it }
@@ -166,10 +166,10 @@ private fun AirlineBrandBadge(
 }
 
 @Composable
-private fun AirlineBrandName(name: String, label: String, modifier: Modifier = Modifier) {
+private fun AirlineBrandName(name: String, label: String, tag: String, modifier: Modifier = Modifier) {
     Text(
         name,
         style = MaterialTheme.typography.titleSmall,
-        modifier = modifier.testTag("flight-detail-airline").semantics { contentDescription = label }
+        modifier = modifier.testTag(tag).semantics { contentDescription = label }
     )
 }

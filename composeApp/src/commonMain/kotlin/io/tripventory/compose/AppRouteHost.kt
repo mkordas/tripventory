@@ -178,7 +178,6 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
-    var recordsOpen by remember(accountNamespace) { mutableStateOf(false) }
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
@@ -587,20 +586,15 @@ internal fun AppRouteHost(
                   },
                   placeCatalogue = placeCatalogue,
                   onOpenMarginNoteRoute = { navigate(it) },
-                  records = { existing ->
-                      OverviewRecords(
-                          expanded = recordsOpen,
-                          onToggle = { recordsOpen = !recordsOpen },
-                          existing = existing,
-                          catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
-                          aircraftTypeApi = activeAircraftTypeApi, travelDataApi = activeTravelDataApi,
-                          roadTripApi = activeRoadTripApi, strings = strings, refreshKey = overviewRefreshKey,
-                          onOpenEntity = navigate,
-                      )
-                  }
+                  aircraftTypeApi = activeAircraftTypeApi,
+                  roadTripApi = activeRoadTripApi,
+                  onOpenRecord = navigate,
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
+          if (!isFirstRunOverview) item("overview-airport-insights") {
+              AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, activeAircraftTypeApi)
+          }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item {
                             OverviewRarestFindsBand(

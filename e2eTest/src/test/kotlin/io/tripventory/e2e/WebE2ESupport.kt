@@ -789,7 +789,7 @@ abstract class WebE2ESupport {
                 'explore-facet-search-reset', 'explore-facet-done', 'entity-history-retry',
                 'wrapped-tab-cards', 'wrapped-tab-video', 'wrapped-period-lifetime',
                 'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
-                'motion-settings-toggle', 'motion-keyboard', 'overview-records-focused',
+                'motion-settings-toggle', 'motion-keyboard',
                 'record-airport-north-focused', 'record-airport-south-focused',
                 'record-observed-highest-focused', 'record-observed-lowest-focused',
                 'record-place-north-focused', 'record-place-south-focused',

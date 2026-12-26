@@ -1,43 +1,21 @@
 package io.tripventory.compose
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.key
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -49,8 +27,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
 import io.tripventory.shared.api.AircraftTypeDto
@@ -77,11 +53,22 @@ import io.tripventory.shared.domain.records.RecordEntry
 import io.tripventory.shared.domain.records.RecordFlight
 import io.tripventory.shared.domain.records.RecordSite
 import io.tripventory.shared.domain.records.RecordTrip
-import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
-import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.math.roundToLong
+
+internal data class RecordAirports(
+    val entries: List<AirportSnapshotEntryDto> = emptyList(),
+    val visited: Set<String> = emptySet(),
+)
+
+private data class RecordHistory(
+    val flights: List<FlightActivityDto>,
+    val types: List<AircraftTypeDto>,
+    val timeline: List<VisitTimelineEntryDto>,
+    val trips: List<RoadTripDto>,
+    val observed: AchievementElevationExtremaDto?,
+)
 
 /**
  * Personal all-time records (TV-243, TV-280): airport & place extremes (including Highest), rarest country/airport/place/aircraft,
@@ -89,48 +76,36 @@ import kotlin.math.roundToLong
  * Derived on the device from cached and refreshed travel data; a record without qualifying data is hidden (Tier E).
  */
 @Composable
-internal fun PersonalRecordsCard(
-    catalogue: AirportOfflineCatalogue,
+internal fun OverviewStatsWithRecords(
+    tiles: List<StatTileSpec>,
+    existing: Set<String>,
+    lifetime: Boolean,
+    airports: RecordAirports,
+    countries: CountryProgressDto?,
+    sights: List<SightCatalogItemDto>,
     readCache: OfflineReadCache,
-    outbox: OfflineOutbox,
     aircraftTypeApi: AircraftTypeApi?,
     strings: UiStrings,
     refreshKey: Any? = null,
     travelDataApi: TravelDataApi? = null,
     roadTripApi: RoadTripApi? = null,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
-    existing: Set<String> = emptySet(),
-    entryFocusRequester: FocusRequester? = null,
-    onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
 ) {
-    var records by remember { mutableStateOf<PersonalRecords?>(null) }
+    var history by remember(readCache) { mutableStateOf<RecordHistory?>(null) }
     var loadedOnce by remember { mutableStateOf(false) }
     var refreshComplete by remember { mutableStateOf(false) }
-    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
+    LaunchedEffect(readCache, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
         refreshComplete = false
-        val airports = catalogue.all()
-        val visited = loadVisitedAirportIds(airports, readCache, outbox)
         val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-        var countries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        var sights = readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
-        val labelOf: (RoadTripDto) -> String = { roadTripDisplayName(it, strings) }
         // Null is "unavailable" (never shown as 0 m); an extrema DTO with both sides null is a known-empty answer.
         var observed = readCache.load(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
 
-        records = buildPersonalRecords(airports, visited, flown, emptyList(), countries, sights, timeline, trips, labelOf, observed)
+        history = RecordHistory(flown, emptyList(), timeline, trips, observed)
 
         val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
-            cancellableRunCatching { travelDataApi.countriesProgress() }.onSuccess {
-                countries = it
-                readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-            }
-            cancellableRunCatching { travelDataApi.listTopSights() }.onSuccess {
-                sights = it
-                readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), it)
-            }
             cancellableRunCatching { travelDataApi.listVisitTimeline() }.onSuccess {
                 timeline = it
                 readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
@@ -153,27 +128,26 @@ internal fun PersonalRecordsCard(
                 readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), it)
             }
         }
-        records = buildPersonalRecords(airports, visited, flown, types, countries, sights, timeline, trips, labelOf, observed)
+        history = RecordHistory(flown, types, timeline, trips, observed)
         loadedOnce = true
         refreshComplete = true
     }
-    val r = records ?: return
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("personal-records"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(
-            Modifier.padding(16.dp).testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(strings.text(UiTextAviation.RECORDS_INTRO), style = MaterialTheme.typography.bodySmall)
-            if (r.isEmpty) {
-                Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
-            } else {
-                PersonalRecordsGrid(r, strings, onOpenEntity, existing, entryFocusRequester, onFirstRecordFocusChanged)
-            }
+    // Reuse the atlas projections. Catalogue hydration and country edits only recompute local records.
+    val records = remember(history, airports, countries, sights, strings) {
+        history?.let { data ->
+            buildPersonalRecords(airports.entries, airports.visited, data.flights, data.types, countries, sights,
+                data.timeline, data.trips, { roadTripDisplayName(it, strings) }, data.observed)
         }
+    }
+    val extras = remember(records, strings, existing) {
+        records?.let { additionalRecords(recordTiles(it, strings), existing) }.orEmpty()
+    }
+    val period = if (lifetime) null else strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
+    Column(Modifier.fillMaxWidth().testTag("personal-records")) {
+        OverviewStatTiles(
+            tiles, extras, period, onOpenEntity,
+            Modifier.testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
+        )
     }
 }
 
@@ -299,50 +273,6 @@ private fun visitedRecordCountries(progress: CountryProgressDto?): List<RecordCo
 private fun String?.toRarityTier(): RarityTier? =
     this?.let { name -> RarityTier.entries.firstOrNull { it.name == name } }
 
-/** The records as label/value tiles, two per row. */
-@Composable
-internal fun PersonalRecordsGrid(
-    records: PersonalRecords,
-    strings: UiStrings,
-    onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
-    existing: Set<String> = emptySet(),
-    entryFocusRequester: FocusRequester? = null,
-    onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
-) {
-    val tiles = additionalRecords(recordTiles(records, strings), existing)
-    val actionTags = actionableRecordTags(tiles, onOpenEntity != null)
-    // A data refresh can add/reorder actions while the keyboard is on an existing
-    // record. Keep those requester instances stable, and expose only current actions.
-    val requesterCache = remember { mutableMapOf<String, FocusRequester>() }
-    val requesters = recordFocusRequesters(actionTags, requesterCache)
-    val first = actionTags.firstOrNull()?.let(requesters::get)
-    val notifyFirst by rememberUpdatedState(onFirstRecordFocusChanged)
-    // Publish only attached, real actions. When the lazy card is disposed the
-    // disclosure falls back to normal traversal; a missing target is never forced.
-    DisposableEffect(first) {
-        notifyFirst(first)
-        onDispose { notifyFirst(null) }
-    }
-    Column(Modifier.focusGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        recordTileRows(tiles).forEach { pair ->
-            key(pair.map { it.tag }) {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    pair.forEach { tile ->
-                        key(tile.tag) {
-                            val index = actionTags.indexOf(tile.tag)
-                            val previous = if (index == 0) entryFocusRequester else actionTags.getOrNull(index - 1)?.let(requesters::get)
-                            val next = actionTags.getOrNull(index + 1)?.let(requesters::get)
-                            RecordTile(tile, Modifier.weight(1f).fillMaxHeight(), onOpenEntity,
-                                requesters[tile.tag], previous, next)
-                        }
-                    }
-                    if (pair.size == 1 && !pair.single().wide) Column(Modifier.weight(1f)) {}
-                }
-            }
-        }
-    }
-}
-
 /** Tags are bounded record categories; retain their focus identity for this grid lifetime. */
 internal fun recordFocusRequesters(tags: List<String>, cache: MutableMap<String, FocusRequester>): Map<String, FocusRequester> =
     tags.associateWith { cache.getOrPut(it) { FocusRequester() } }
@@ -372,29 +302,12 @@ internal fun additionalRecords(tiles: List<RecordTileData>, existing: Set<String
 
 internal data class RecordTileData(
     val tag: String, val label: String, val value: String, val note: String? = null,
-    val sourceId: String? = null, val groupedHeading: String? = null, val groupedExtremes: List<String> = emptyList(),
-) {
-    val wide: Boolean get() = groupedExtremes.size >= 3
-}
-
-internal fun recordTileRows(tiles: List<RecordTileData>): List<List<RecordTileData>> = buildList {
-    var pending: RecordTileData? = null
-    for (tile in tiles) {
-        if (tile.wide) {
-            pending?.let { add(listOf(it)) }
-            pending = null
-            add(listOf(tile))
-        } else {
-            val previous = pending
-            if (previous == null) pending = tile
-            else { add(listOf(previous, tile)); pending = null }
-        }
-    }
-    pending?.let { add(listOf(it)) }
-}
+    val sourceId: String? = null,
+)
 
 @Composable
-private fun RecordTile(
+internal fun RecordTile(
+    spec: StatTileSpec,
     tile: RecordTileData,
     modifier: Modifier,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)?,
@@ -407,7 +320,7 @@ private fun RecordTile(
     var focused by remember(tile.tag) { mutableStateOf(false) }
     // Keep the frame ID stable and put the focus ID on the real clickable semantics node.
     // Label semantics are merged into that node on Web and cannot reliably report focus.
-    val row = Modifier.fillMaxWidth()
+    val row = Modifier.fillMaxSize()
     val action = if (open != null) {
         row.testTag(if (focused) "record-${tile.tag}-focused" else "record-${tile.tag}-action")
             .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
@@ -437,32 +350,7 @@ private fun RecordTile(
             }
             .clickable(role = Role.Button, onClick = open)
     } else row
-    Surface(
-        shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        // Keep the modifier chain unchanged as focus crosses the two records.
-        border = if (open != null) BorderStroke(1.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent) else null,
-        modifier = modifier.testTag("record-${tile.tag}")
-    ) {
-        Row(
-            action.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    tile.groupedHeading ?: tile.label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(tile.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                if (tile.groupedExtremes.isNotEmpty()) {
-                    Text(tile.groupedExtremes.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                tile.note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-            if (open != null) Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp),
-            )
-        }
-    }
+    StatTile(spec, modifier, action, focused, open != null)
 }
 
 internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData> = buildList {
@@ -500,8 +388,6 @@ internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData>
             val note = heldExtremes.mapNotNull { (ex, _, e) -> noteFor(ex, e) }.distinct().joinToString(" · ").ifBlank { null }
             add(RecordTileData(
                 "$prefix-${firstExtreme.name.lowercase()}", "$heading · $extremeLabels", firstEntry.label, note, firstEntry.sourceId,
-                groupedHeading = heading.takeIf { heldExtremes.size > 1 },
-                groupedExtremes = heldExtremes.map { (_, key, _) -> s.text(key) }.takeIf { it.size > 1 }.orEmpty(),
             ))
         }
     }
