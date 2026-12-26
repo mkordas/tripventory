@@ -932,7 +932,23 @@ def native_exa_proof_ok(it, model, effort):
         return False
 
 
-def claim_gate(it, claim_model, claim_effort):
+def owner_rating_session(it, metadata):
+    """Owner-approved one-session direct claims only. No rights for automatic dispatch."""
+    import hashlib
+    proof = os.environ.get("TRIPVENTORY_RATING_PERMIT", "")
+    return (metadata["agent"] == "codex" and metadata["model"] == "gpt-6"
+            and metadata["reasoning_effort"] == "unknown"
+            and os.environ.get("TRIPVENTORY_CLAIM_REASONING_EFFORT", "unknown") == "unknown"
+            and re.fullmatch(r"TV-12(?:7[1-9]|8[0-7])", it["id"])
+            and it["profile"] in {"place-rating", "source-research"}
+            and time.time() < 1798414749  # One day maximum, even if the workspace survives.
+            and not it["override"] and not route_enabled and not local_model_policy
+            and {"vision", "web-research"} <= (caps_for(it) or set())
+            and hashlib.sha256(proof.encode()).hexdigest() ==
+            "d5c90541723f05826cb218fc63e9b02edffc7a03c35d9122af64a52c8caca4cb")
+
+
+def claim_gate(it, claim_model, claim_effort, *, session=False):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
     if (local_model_policy == "astra" and it["tier"] != "low"
             and "web-research" in effective_needs(it)
@@ -942,7 +958,7 @@ def claim_gate(it, claim_model, claim_effort):
         return "model/effort is outside the owner-local Astra policy; preserve security and rating floors"
     if not fresh_model_allowed(it, claim_model):
         return f"{claim_model} is forbidden for this tier or effective Needs (vision/web/web-research)"
-    if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
+    if place_rating(it) and not session and claim_model not in PLACE_RATING_MODELS:
         return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
         if claim_model == "gemini-helium" and not effort_at_least(claim_effort, "high"):
@@ -963,6 +979,8 @@ def claim_gate(it, claim_model, claim_effort):
         return f"needs {', '.join(sorted(needs))}; declare TRIPVENTORY_CAPS"
     if not needs <= (available or set()):
         return f"needs {', '.join(sorted(needs - (available or set())))} that TRIPVENTORY_CAPS does not declare"
+    if session:
+        return None  # The owner granted this direct session in lieu of a launcher slot.
     model = (models or {}).get(claim_model) if claim_model != "unknown" else None
     if model is None or model["id"] != claim_model:
         return "declare TRIPVENTORY_CLAIM_MODEL as a Claim ID the ticket recommends"
@@ -1696,7 +1714,8 @@ elif cmd == "--claim-metadata":
         # The dispatch declaration and the published provenance must describe the same run.
         sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")
         sys.exit(2)
-    problem = claim_gate(by_id[tid], metadata["model"], metadata["reasoning_effort"])
+    problem = claim_gate(by_id[tid], metadata["model"], metadata["reasoning_effort"],
+                         session=direct and owner_rating_session(by_id[tid], metadata))
     if problem:
         # Same exit as an unavailable ticket: this agent must not claim it, and nothing was written.
         sys.stderr.write(f"{tid}: {problem}; claim refused.\n")
