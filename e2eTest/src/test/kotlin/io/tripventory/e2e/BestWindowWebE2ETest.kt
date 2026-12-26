@@ -92,10 +92,10 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         verdict.waitFor()
         val card = page.locator("#flight-best-window")
         if (depends) {
-            card.getByText("Hängt von der geflogenen Route ab").waitFor()
+            card.getByText("Abhängig von der Flugroute").waitFor()
         } else {
             card.getByText("Geschätzte Route: rechts").waitFor()
-            card.getByText("ZRH (Europe/Zurich)").waitFor()
+            card.getByText("ZRH · Ortszeit (Europe/Zurich)").waitFor()
             page.getByText("NCE").first().waitFor()
         }
         card.getByText(java.util.regex.Pattern.compile("gegen [0-9]{2}:[0-9]{2} Uhr")).first().waitFor()

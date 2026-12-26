@@ -46,12 +46,22 @@ internal fun SavedFlightOption.windowDeadline(zoneId: String?, revised: String?)
         if (zoneId.isNullOrBlank()) return null
         val zone = runCatching { TimeZone.of(zoneId) }.getOrNull()
         if (zone != null) return next.atStartOfDayIn(zone)
-        // Wasm resolves airport offsets through Intl. Recheck at local midnight for DST.
-        val midnight = next.atStartOfDayIn(TimeZone.UTC)
-        val offset = airportOffsetAt(midnight, zoneId) ?: return null
-        val estimate = next.atTime(0, 0).toInstant(offset)
-        next.atTime(0, 0).toInstant(airportOffsetAt(estimate, zoneId) ?: return null)
+        airportDayStart(next, zoneId)
     }.getOrNull()
+}
+
+// Wasm uses Intl for named zones. Find the date boundary even when local midnight is skipped.
+internal fun airportDayStart(date: LocalDate, zoneId: String): Instant? {
+    val midnight = date.atStartOfDayIn(TimeZone.UTC).epochSeconds
+    // UTC offsets are bounded by 18 hours. Search to whole-second zone transition precision.
+    var low = midnight - 18 * 3600 - 1
+    var high = midnight + 18 * 3600
+    while (high - low > 1) {
+        val mid = low + (high - low) / 2
+        val offset = airportOffsetAt(Instant.fromEpochSeconds(mid), zoneId) ?: return null
+        if (mid + offset.totalSeconds < midnight) low = mid else high = mid
+    }
+    return Instant.fromEpochSeconds(high)
 }
 
 private fun AirportSnapshotEntryDto.point() = latitude?.let { lat -> longitude?.let { GeoPoint(lat, it) } }

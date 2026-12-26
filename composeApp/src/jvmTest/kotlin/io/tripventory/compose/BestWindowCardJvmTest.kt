@@ -125,6 +125,15 @@ class BestWindowCardJvmTest {
     }
 
     @Test
+    fun airportDateBoundaryHandlesSkippedAndRepeatedMidnight() {
+        assertEquals(Instant.parse("2024-09-08T04:00:00Z"),
+            airportDayStart(kotlinx.datetime.LocalDate.parse("2024-09-08"), "America/Santiago"))
+        assertEquals(Instant.parse("2024-11-03T04:00:00Z"),
+            airportDayStart(kotlinx.datetime.LocalDate.parse("2024-11-03"), "America/Havana"))
+        assertNull(airportDayStart(kotlinx.datetime.LocalDate.parse("2024-09-08"), "Unknown/TEST"))
+    }
+
+    @Test
     fun expiryUsesRevisionsAndInclusiveCalendarPeriods() {
         val flight = SavedFlightOption("TEST", "AB123", "AAA → BBB", "PLANNED",
             departureZone = "UTC", arrivalZone = "UTC", scheduledDepartureInstant = departure.toString())
