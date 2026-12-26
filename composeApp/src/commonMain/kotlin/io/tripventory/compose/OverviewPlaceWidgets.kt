@@ -14,6 +14,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.explore.ExploreSection
 import io.tripventory.shared.domain.AppRoute
 import kotlinx.coroutines.flow.first
@@ -46,9 +47,37 @@ internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWid
     }
 }
 
+/**
+ * Lazy layout can precompose a widget outside the viewport. Only real exposure or an
+ * explicit legacy progress link should start the catalogue-backed ledger.
+ */
+@Composable
+internal fun rememberOverviewLedgerDemand(
+    route: AppRoute,
+    list: LazyListState,
+    accountNamespace: String,
+): Boolean {
+    val explicit = route.overviewWidget() == ExploreSection.LEDGER
+    var demanded by remember(accountNamespace, list) { mutableStateOf(false) }
+    LaunchedEffect(accountNamespace, list, explicit) {
+        if (demanded) return@LaunchedEffect
+        if (!explicit) snapshotFlow {
+            val layout = list.layoutInfo
+            layout.visibleItemsInfo.any { item ->
+                item.key == "overview-LEDGER" &&
+                    item.offset < layout.viewportEndOffset &&
+                    item.offset + item.size > layout.viewportStartOffset
+            }
+        }.first { it }
+        demanded = true
+    }
+    return explicit || demanded
+}
+
 internal fun LazyListScope.overviewPlaceWidgets(
     route: AppRoute,
     viewportHeight: Dp,
+    ledgerDemanded: Boolean,
     content: @Composable (ExploreSection) -> Unit,
 ) {
     val target = route.overviewWidget()
@@ -56,7 +85,11 @@ internal fun LazyListScope.overviewPlaceWidgets(
         item(key = "overview-${widget.name}") {
             // Reserve enough height to keep the target mounted as earlier cards finish loading.
             Box(Modifier.heightIn(min = if (widget == target) viewportHeight else 0.dp)) {
-                content(widget)
+                if (widget == ExploreSection.LEDGER && !ledgerDemanded) {
+                    LoadingState(tag = "explore-ledger-loading")
+                } else {
+                    content(widget)
+                }
             }
         }
     }

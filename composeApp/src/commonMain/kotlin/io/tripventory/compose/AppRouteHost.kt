@@ -477,6 +477,9 @@ internal fun AppRouteHost(
                 (if (dashboardOverviewPanelVisible(dashboardState)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0)
+            val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+                rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
+            } else false
             if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
@@ -632,7 +635,7 @@ internal fun AppRouteHost(
                         }
                     }
                     if (overviewWidgetsVisible) {
-                        overviewPlaceWidgets(route, viewportHeight, placeContent)
+                        overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, placeContent)
                     }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->

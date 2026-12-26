@@ -2,6 +2,8 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.WaitForSelectorState
 import java.net.http.HttpResponse
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -270,18 +272,45 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
-        assertThat(capture).hasCount(1)
-        assertThat(capture).hasText("Add")
-        val captureBounds = requireNotNull(capture.boundingBox())
-        assertTrue(captureBounds.height >= 48.0 && captureBounds.width <= 128.0,
-            "The phone header should expose a compact, single-line add action")
-        if (evidenceRequested("collections-explore-header-phone")) {
-            capture.scrollComposeIntoView(bottomInset = 112.0)
-            captureEvidence("collections-explore-header-phone")
+        val mainList = page.locator("#main-scroll-list")
+        fun revealInList(target: Locator, direction: Double) {
+            fun fullyVisible(): Boolean {
+                if (target.count() != 1) return false
+                val bounds = target.boundingBox() ?: return false
+                val viewport = mainList.boundingBox() ?: return false
+                return bounds.y >= viewport.y && bounds.y + bounds.height <= viewport.y + viewport.height &&
+                    bounds.x >= viewport.x && bounds.x + bounds.width <= viewport.x + viewport.width
+            }
+            repeat(35) {
+                if (fullyVisible()) return
+                val viewport = checkNotNull(mainList.boundingBox())
+                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                page.mouse().wheel(0.0, direction * viewport.height * 0.55)
+                if (runCatching {
+                        page.waitForCondition({ fullyVisible() }, Page.WaitForConditionOptions().setTimeout(1000.0))
+                    }.isSuccess) return
+            }
+            assertTrue(fullyVisible(), "Target must be reachable inside the real Overview list")
         }
+        revealInList(capture, -1.0)
+        capture.scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 47.0)
+        assertThat(capture).hasCount(1)
+        assertThat(capture).hasAttribute("aria-label", "Add to your history")
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        val captureBounds = requireNotNull(capture.boundingBox())
+        assertTrue(captureBounds.height in 47.0..49.0 && captureBounds.width in 47.0..49.0,
+            "The phone Overview header should expose a compact 48dp add action")
+        if (evidenceRequested("collections-explore-header-phone")) captureEvidence("collections-explore-header-phone")
+        val routeBeforeCapture = page.url()
+        capture.clickComposeInMainList(minimumStableMillis = 350L)
+        val sheet = page.locator("#quick-capture-sheet")
+        sheet.waitFor()
+        sheet.locator("#quick-capture-close").tapCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        sheet.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(routeBeforeCapture, page.url())
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.waitFor()
+        revealInList(parks, 1.0)
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
         // The global viewport can still accept a mirrored target above the scrolled list after reload.
