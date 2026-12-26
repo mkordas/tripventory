@@ -29,7 +29,8 @@ class WrappedExtraSlidesTest {
     private fun WrappedSlide.line(key: String) = lines.firstOrNull { it.labelKey == key }
 
     @Test fun everySlideKindIsCounted() {
-        assertEquals(53, WrappedSlideKind.entries.size)
+        assertEquals(55, WrappedSlideKind.entries.size)
+        assertEquals(listOf(WrappedSlideKind.EXPLORE, WrappedSlideKind.STAMP_SHEET), WrappedSlideKind.entries.takeLast(2))
     }
 
     @Test fun yearOnYearComparesWithThePreviousYearOnly() {

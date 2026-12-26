@@ -46,6 +46,12 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
         visit("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e", "2024-01-01")
         visit("e2a21283-f9b7-26e7-864c-b426d39a2a7e", "2024-12-31")
         visit("405c2e5e-5f5b-6fda-8945-b7ce9916b96f", "2023-12-31")
+        // Hydrate the ordinary landmark cards as well. With a cold timeline the atlas
+        // can already be selected, which would never exercise the shortcut.
+        page.navigate("$webBaseUrl/#/explore/visits")
+        val rows = page.locator("[id^='visit-timeline-entry-']")
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Matterhorn"))).hasCount(1)
+        assertThat(rows.filter(Locator.FilterOptions().setHasText("Eiffel Tower"))).hasCount(1)
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickCompose()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
@@ -64,6 +70,7 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
         tap("wrapped-period-2024")
         page.locator("#wrapped-period-2024[aria-selected=true]").waitFor()
         if (!phone) tap("wrapped-format-portrait")
+        assertThat(page.locator("#wrapped-atlas")).isEnabled()
         tap("wrapped-atlas")
         assertThat(preview).containsText("MY ATLAS")
         assertThat(preview).containsText("2024")

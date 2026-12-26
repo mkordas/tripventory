@@ -332,7 +332,10 @@ internal fun WrappedStudioScreen(
                         Text(strings.text(notice), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         atlas.retry?.let { retry ->
-                            TextButton(onClick = retry, modifier = Modifier.testTag("wrapped-atlas-retry")) {
+                            TextButton(
+                                onClick = { focusManager.clearFocus(force = true); retry() },
+                                modifier = Modifier.testTag("wrapped-atlas-retry"),
+                            ) {
                                 Text(strings.text(io.tripventory.compose.UiText.STATE_RETRY))
                             }
                         }
