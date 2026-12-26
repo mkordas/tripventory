@@ -2,8 +2,9 @@ package io.tripventory.compose
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -22,9 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,10 +32,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,7 +55,7 @@ import io.tripventory.compose.common.resolveScreenState
 
 /** Stack text-heavy controls instead of squeezing them at accessibility font scales. */
 internal fun flightHistoryControlsInline(widthDp: Float, fontScale: Float): Boolean =
-    widthDp / fontScale.coerceAtLeast(1f) >= 260f
+    widthDp / fontScale.coerceAtLeast(1f) >= 300f
 
 internal fun flightHistoryStateKind(flightCount: Int, availability: FlightHistoryAvailability): ScreenStateKind =
     resolveScreenState(
@@ -98,41 +95,49 @@ internal fun FlightHistoryHeader(
     onAddOrClose: () -> Unit,
     onImport: () -> Unit,
     onTools: () -> Unit,
-    toolsFocusRequester: FocusRequester,
-    firstRecordFocusRequester: FocusRequester?,
-    onToolsFocusAttached: (Boolean) -> Unit,
 ) {
-    val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
-    DisposableEffect(toolsFocusRequester) {
-        notifyToolsFocus(true)
-        onDispose { notifyToolsFocus(false) }
-    }
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val total: @Composable (Modifier) -> Unit = { modifier ->
-            Text(if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—", modifier = modifier.testTag("flight-history-total"),
-                style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        val summary: @Composable (Modifier) -> Unit = { modifier ->
+            Column(modifier) {
+                Text(
+                    if (availability.hasKnownTotal) flightHistoryCountText(strings, flights.size) else "—",
+                    modifier = Modifier.fillMaxWidth().testTag("flight-history-total"),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+
+                if (availability.hasKnownTotal) {
+                    Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
-        val capture: @Composable () -> Unit = {
-            Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
-                Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
+        val actions: @Composable () -> Unit = {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
+                    Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
+                }
+                TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
+                    Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
+                }
+                TextButton(onClick = onTools, modifier = Modifier.testTag("flight-airport-tools")) {
+                    Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.AIRPORT_QUERY))
+                }
             }
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    total(Modifier.weight(1f))
-                    capture()
+            if (maxWidth >= 720.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    summary(Modifier.weight(1f))
+                    actions()
                 }
             } else {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    total(Modifier.fillMaxWidth())
-                    capture()
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    summary(Modifier.fillMaxWidth())
+                    actions()
                 }
             }
-        }
-        if (availability.hasKnownTotal) {
-            Text(strings.text("flight.list.summary", airports), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         when (availability) {
             FlightHistoryAvailability.CACHED, FlightHistoryAvailability.PARTIAL -> {
@@ -154,25 +159,6 @@ internal fun FlightHistoryHeader(
             )
             FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
-                Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
-            }
-            var toolsFocused by remember { mutableStateOf(false) }
-            Box(Modifier.testTag("flight-airport-tools")) {
-                TextButton(
-                    onClick = onTools,
-                    modifier = Modifier.focusRequester(toolsFocusRequester)
-                        .focusProperties {
-                            if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
-                        }
-                        .onFocusChanged { toolsFocused = it.isFocused }
-                        .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")
-                ) {
-                    Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))
-                }
-            }
         }
     }
 }
@@ -255,8 +241,12 @@ internal fun LazyListScope.flightHistoryItems(
                 month.length == 4 -> month
                 else -> "${strings.monthName(month.takeLast(2).toInt())} ${month.take(4)}"
             }
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-month-${month ?: "unknown"}"))
+                androidx.compose.material3.HorizontalDivider(Modifier.weight(1f))
+            }
         }
         items(entries, key = { it.id }) { flight ->
             FlightListItem(flight, airports, strings) { onOpen(flight.id) }

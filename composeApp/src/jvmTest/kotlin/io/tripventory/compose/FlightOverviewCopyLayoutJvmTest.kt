@@ -5,12 +5,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
+import io.tripventory.shared.domain.SavedFlightFilter
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
@@ -59,8 +58,6 @@ class FlightOverviewCopyLayoutJvmTest {
                 flights, FlightHistoryAvailability.READY, editing = false, toolsOpen = false,
                 strings = strings, onRetry = {}, onAddOrClose = { addActions += 1 },
                 onImport = {}, onTools = {},
-                toolsFocusRequester = remember { FocusRequester() },
-                firstRecordFocusRequester = null, onToolsFocusAttached = {},
             )
         }) { nodes ->
             val total = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "flight-history-total" }
@@ -89,7 +86,63 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
+    @Test
+    fun `flight search and filters align and stack at double text size`() {
+        for ((size, scale) in listOf(390 to 1f, 960 to 1f, 320 to 2f)) {
+            withPhoneScene(width = size, density = Density(1f, scale), content = {
+                FlightListFilterBar(emptyList(), SavedFlightFilter(), emptyMap(), strings) {}
+            }) { nodes ->
+                fun bounds(tag: String) = nodes.single {
+                    it.config.getOrNull(SemanticsProperties.TestTag) == tag
+                }.boundsInRoot
+                val search = bounds("flight-filter-search")
+                val toggle = bounds("flight-filter-toggle")
+                assertTrue(search.height >= 56f && toggle.height >= 56f)
+                if (scale == 1f) {
+                    assertEquals(search.top, toggle.top)
+                    assertEquals(search.bottom, toggle.bottom)
+                    assertTrue(search.right < toggle.left)
+                } else {
+                    assertTrue(search.bottom < toggle.top)
+                    assertEquals(search.width, toggle.width)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `records fill the same Overview row as the standard tiles and open their source`() {
+        val id = "00000000-0000-4000-8000-000000000123"
+        for (size in listOf(390, 1010)) {
+            var opened: String? = null
+            withPhoneScene(width = size, density = Density(1f), content = {
+                val summary = StatTileSpec(TripventoryIcons.Flight, "Flights", "7", null, "overview-stats-flights",
+                    androidx.compose.material3.MaterialTheme.colorScheme.primary)
+                OverviewStatTiles(
+                    listOf(summary),
+                    listOf(RecordTileData("airport-north", "Northernmost", "WAW", sourceId = id)),
+                    null, onOpenEntity = { opened = it.entityId },
+                )
+            }) { nodes ->
+                fun bounds(tag: String) = nodes.single {
+                    it.config.getOrNull(SemanticsProperties.TestTag) == tag
+                }.boundsInRoot
+                val count = bounds("overview-stats-flights")
+                val record = bounds("record-airport-north")
+                assertEquals(count.top, record.top)
+                assertEquals(count.bottom, record.bottom)
+                assertTrue(count.right < record.left)
+                sendPointerEvent(PointerEventType.Press, record.center, type = PointerType.Touch)
+                sendPointerEvent(PointerEventType.Release, record.center, type = PointerType.Touch)
+                render(64_000_000L).close()
+                assertEquals(id, opened)
+            }
+        }
+    }
+
     private fun withPhoneScene(
+        width: Int = this.width,
+        density: Density = this.density,
         content: @Composable () -> Unit,
         test: ImageComposeScene.(List<SemanticsNode>) -> Unit,
     ) {

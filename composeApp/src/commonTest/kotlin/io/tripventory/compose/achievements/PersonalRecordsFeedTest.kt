@@ -8,6 +8,10 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryCategoryProgressDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.FlightCandidateDto
+import io.tripventory.shared.api.FlightTimeDto
 import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.SightCatalogItemDto
@@ -24,6 +28,41 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
+    @Test
+    fun `Overview balances records across complete rows`() {
+        assertEquals(listOf(4, 4, 4, 4), overviewRowSizes(16, 5))
+        assertEquals(listOf(5, 4, 4, 4), overviewRowSizes(17, 5))
+        for (columns in 1..5) for (count in 0..40) {
+            val rows = overviewRowSizes(count, columns)
+            assertEquals(count, rows.sum())
+            assertTrue(rows.all { it in 1..columns })
+        }
+    }
+
+    @Test
+    fun `overview adds only missing lifetime records and keeps the specific month and year`() {
+        val tags = listOf("longest-flight", "shortest-flight", "airline", "route", "rarest-airport",
+            "rarest-country", "busiest-month", "busiest-year", "aircraft", "tail")
+        val tiles = tags.map { RecordTileData(it, it, it) }
+        val shown = setOf("overview-stat-longest", "overview-stat-shortest", "overview-stat-top-airline",
+            "overview-stat-top-route", "overview-stat-rarest-airport", "overview-stat-rarest", "overview-stat-busiest-month")
+        assertEquals(tags.drop(6), additionalRecords(tiles, shown).map { it.tag })
+        assertEquals(tiles, additionalRecords(tiles, emptySet()))
+        val oneFlight = shown.toList() - "overview-stat-shortest"
+        assertEquals(shown, coveredLifetimeStats(oneFlight, lifetime = true, tied = true))
+        assertEquals(setOf("overview-stat-rarest-airport"), coveredLifetimeStats(oneFlight, lifetime = false, tied = true))
+    }
+
+    @Test
+    fun `rarest airport tile carries All time label outside lifetime view`() {
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        assertNull(rarestAirportCaption(en, isVaulted = false, lifetime = true))
+        assertEquals("All time", rarestAirportCaption(en, isVaulted = false, lifetime = false))
+        val vaulted = en.text(UiTextAviation.AIRPORT_RARITY_VAULTED)
+        assertEquals(vaulted, rarestAirportCaption(en, isVaulted = true, lifetime = true))
+        assertEquals("$vaulted · All time", rarestAirportCaption(en, isVaulted = true, lifetime = false))
+    }
+
     @Test
     fun `record focus requesters survive hydration and reordering without exposing removed actions`() {
         val cache = mutableMapOf<String, FocusRequester>()
@@ -52,6 +91,69 @@ class PersonalRecordsFeedTest {
         assertEquals(emptyList(), actionableRecordTags(tiles, false))
     }
 
+
+    @Test
+    fun `untimed flights count in lifetime records without inventing a month or destination`() {
+        val history = listOf(
+            DateOnlyFlightDto("day", originIata = "KRK", destinationIata = "FRA", departureDate = "2024-06-01", carrierCode = "LH"),
+            DateOnlyFlightDto("month", timePrecision = "MONTH", originIata = "KRK", destinationIata = "FRA",
+                departureSpanStart = "2024-06-01", departureSpanEnd = "2024-06-30", carrierCode = "LH"),
+            DateOnlyFlightDto("year", timePrecision = "YEAR", originIata = "KRK", destinationIata = "FRA",
+                departureSpanStart = "2024-01-01", departureSpanEnd = "2024-12-31", carrierCode = "LH"),
+            DateOnlyFlightDto("diverted", status = "DIVERTED", originIata = "KRK", destinationIata = "CDG",
+                departureDate = "2024-06-02", actualDestinationIata = "FRA", carrierCode = "LH"),
+            DateOnlyFlightDto("cancelled", status = "CANCELLED", originIata = "KRK", destinationIata = "FRA", departureDate = "2024-06-01"),
+            DateOnlyFlightDto("invalid", timePrecision = "YEAR", originIata = "KRK", destinationIata = "FRA",
+                departureSpanStart = "2024-06-01", departureSpanEnd = "2024-12-31"),
+        )
+        val records = buildPersonalRecords(emptyList(), emptySet(), emptyList(), emptyList(), null,
+            emptyList(), emptyList(), emptyList(), dateOnlyFlights = history)
+        assertEquals("2024", records.busiestYear?.label)
+        assertEquals(4.0, records.busiestYear?.value)
+        assertEquals("2024-06", records.busiestMonth?.label)
+        assertEquals(3.0, records.busiestMonth?.value)
+        assertEquals("KRK → FRA", records.mostFlownRoute?.label)
+        assertEquals(4.0, records.mostFlownRoute?.value)
+        assertEquals("LH", records.mostFlownAirline?.label)
+        assertEquals(4.0, records.mostFlownAirline?.value)
+        val airports = listOf(
+            AirportSnapshotEntryDto("a1", "KRK", name = "Krakow", latitude = 50.08, longitude = 19.78, lifecycleStatus = "ACTIVE"),
+            AirportSnapshotEntryDto("a2", "KRK", name = "Historical code", latitude = -10.0, longitude = 20.0, lifecycleStatus = "CLOSED"),
+            AirportSnapshotEntryDto("a3", "FRA", name = "Frankfurt", latitude = 50.0, longitude = 8.57, lifecycleStatus = "ACTIVE"),
+        )
+        val ambiguousDistance = buildPersonalRecords(airports, emptySet(), emptyList(), emptyList(), null,
+            emptyList(), emptyList(), emptyList(), dateOnlyFlights = history)
+        assertNull(ambiguousDistance.longestFlight)
+        assertEquals(4.0, ambiguousDistance.mostFlownRoute?.value)
+        val yearOnly = buildPersonalRecords(emptyList(), emptySet(), emptyList(), emptyList(), null,
+            emptyList(), emptyList(), emptyList(), dateOnlyFlights = listOf(history[2]))
+        assertEquals("2024", yearOnly.busiestYear?.label)
+        assertNull(yearOnly.busiestMonth)
+    }
+
+    @Test
+    fun `newer corrected flight wins across cache lanes and actual local date wins over scheduled`() {
+        val scheduled = FlightTimeDto("2023-12-31T23:30", "UTC", "+00:00", "2023-12-31T23:30:00Z")
+        val actual = FlightTimeDto("2024-01-01T01:00", "UTC", "+00:00", "2024-01-01T01:00:00Z")
+        val candidate = FlightCandidateDto("MANUAL", "c", "LH1", "LH", null, "KRK", "FRA",
+            scheduled, actual, null, "MANUAL")
+        val timed = FlightActivityDto("a", "COMPLETED", candidate, "2024-01-01", rowVersion = 2,
+            actualDeparture = actual)
+        val coarse = DateOnlyFlightDto("a", timePrecision = "YEAR", originIata = "KRK", destinationIata = "FRA",
+            departureSpanStart = "2024-01-01", departureSpanEnd = "2024-12-31", rowVersion = 3)
+        fun records(a: FlightActivityDto, b: DateOnlyFlightDto) =
+            buildPersonalRecords(emptyList(), emptySet(), listOf(a), emptyList(), null,
+                emptyList(), emptyList(), emptyList(), dateOnlyFlights = listOf(b))
+        val historicalWins = records(timed, coarse)
+        assertEquals(1.0, historicalWins.busiestYear?.value)
+        assertNull(historicalWins.busiestMonth)
+        val exactWins = records(timed.copy(rowVersion = 4), coarse)
+        assertEquals(1.0, exactWins.busiestYear?.value)
+        assertEquals("2024-01", exactWins.busiestMonth?.label)
+        val cancelled = records(timed, coarse.copy(status = "CANCELLED"))
+        assertNull(cancelled.busiestYear)
+        assertNull(cancelled.mostFlownRoute)
+    }
 
     @Test
     fun `airport elevation feeds Highest airport while unknown elevation is omitted`() {
@@ -147,13 +249,12 @@ class PersonalRecordsFeedTest {
         assertEquals("Places · Northernmost, Highest", holderTile.label)
         assertEquals("Matterhorn", holderTile.value)
         assertEquals("4478 m · place height from the catalogue", holderTile.note)
-        assertEquals("Places", holderTile.groupedHeading)
-        assertEquals(listOf("Northernmost", "Highest"), holderTile.groupedExtremes)
-        assertTrue(!holderTile.wide)
-        val wideHolder = holderTile.copy(groupedExtremes = listOf("Northernmost", "Southernmost", "Highest"))
-        val simple = RecordTileData("other", "Other", "FRA")
-        assertEquals(listOf(listOf(simple), listOf(wideHolder), listOf(holderTile, simple)),
-            recordTileRows(listOf(simple, wideHolder, holderTile, simple)))
+        val overview = holderTile.asStatTile(null)
+        assertEquals("record-place-north", overview.tag)
+        assertEquals(holderTile.value, overview.value)
+        assertEquals(holderTile.label, overview.label)
+        assertEquals(holderTile.note, overview.caption)
+        assertEquals("${holderTile.note} · All time", holderTile.asStatTile("All time").caption)
 
         val rarest = tiles.single { it.tag == "rarest-country" }
         assertEquals("Rarest country", rarest.label)

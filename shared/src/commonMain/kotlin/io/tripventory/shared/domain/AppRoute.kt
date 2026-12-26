@@ -108,7 +108,7 @@ object AppRoutes {
         }
     }
 
-    /** Builds a Flights return link only for canonical IDs carried by a record's resolved source. */
+    /** Builds a personal records return link only for canonical IDs carried by a record's resolved source. */
     fun flightRecordSource(entityId: String?): AppRoute.EntityCard? =
         entityId?.takeIf(::isUuid)?.let { AppRoute.EntityCard(it.lowercase(), fromFlightRecords = true) }
 

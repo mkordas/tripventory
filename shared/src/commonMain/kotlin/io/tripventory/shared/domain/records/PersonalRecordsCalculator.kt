@@ -26,7 +26,8 @@ data class RecordFlight(
     val originCoordinate: GeoCoordinate? = null,
     val destinationCoordinate: GeoCoordinate? = null,
     val year: Int,
-    val month: Int,
+    /** Null for year-only history; never infer January. */
+    val month: Int?,
     val aircraftType: String? = null,
     val registration: String? = null,
     val airline: String? = null
@@ -129,7 +130,7 @@ object PersonalRecordsCalculator {
             mostFlownAircraft = mostFrequent(flights) { it.aircraftType },
             mostFlownTail = mostFrequent(flights) { it.registration },
             mostFlownAirline = mostFrequent(flights) { it.airline },
-            busiestMonth = mostFrequent(flights) { "${it.year}-${it.month.toString().padStart(2, '0')}" },
+            busiestMonth = mostFrequent(flights) { flight -> flight.month?.let { "${flight.year}-${it.toString().padStart(2, '0')}" } },
             busiestYear = mostFrequent(flights) { it.year.toString() },
             longestTrip = longestTrip(trips)
         )

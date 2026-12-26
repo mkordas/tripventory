@@ -7,7 +7,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -75,32 +87,40 @@ internal fun FlightListFilterBar(
     val focus = LocalFocusManager.current
     val selectedCount = listOf(filter.year, filter.airline, filter.from, filter.to, filter.airport, filter.country, filter.status, filter.aircraft).count { it != null }
     val all = strings.text(UiTextAviation.FLIGHT_TIMELINE_FILTER_ALL)
-    androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().testTag("flight-filters")) {
         val search: @Composable (Modifier) -> Unit = { modifier ->
+            val hint = strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)
             OutlinedTextField(
                 value = filter.query,
                 onValueChange = { onChange(filter.copy(query = it)) },
-                label = { Text(strings.text(UiTextAviation.FLIGHT_FILTER_SEARCH)) },
+                placeholder = { Text(hint) },
+                shape = MaterialTheme.shapes.large,
+                leadingIcon = { Icon(Icons.Filled.Search, null) },
                 singleLine = true,
-                modifier = modifier.testTag("flight-filter-search")
+                modifier = modifier.semantics { contentDescription = hint }.testTag("flight-filter-search")
             )
         }
-        val toggle: @Composable () -> Unit = {
-            OutlinedButton(onClick = { focus.clearFocus(force = true); expanded = !expanded }, modifier = Modifier.testTag("flight-filter-toggle")) {
+        val toggle: @Composable (Modifier) -> Unit = { modifier ->
+            FilledTonalButton(
+                shape = MaterialTheme.shapes.large,
+                onClick = { focus.clearFocus(force = true); expanded = !expanded },
+                modifier = modifier.heightIn(min = 56.dp).testTag("flight-filter-toggle"),
+            ) {
                 val label = strings.text("flight.list.filters")
+                Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null)
                 Text(if (selectedCount == 0) label else "$label ($selectedCount)")
             }
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (flightHistoryControlsInline(maxWidth.value, LocalDensity.current.fontScale)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    search(Modifier.weight(1f))
-                    toggle()
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    search(Modifier.weight(1f).fillMaxHeight())
+                    toggle(Modifier.fillMaxHeight())
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     search(Modifier.fillMaxWidth())
-                    toggle()
+                    toggle(Modifier.fillMaxWidth())
                 }
             }
         }

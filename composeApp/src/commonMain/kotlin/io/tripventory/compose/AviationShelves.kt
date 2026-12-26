@@ -24,26 +24,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AircraftTypeDto
-import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.flight.AircraftTypeInfo
 import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlownAircraft
 import io.tripventory.shared.flight.PersonalFleet
-import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
-import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
-import io.tripventory.shared.offline.airports.AirportSetProgress
-import io.tripventory.shared.offline.airports.AirportWorldSet
-import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.serialization.builtins.ListSerializer
-
-private fun AirportWorldSet.titleKey() = when (this) {
-    AirportWorldSet.MEGA_HUBS -> UiTextAviation.SET_MEGA_HUBS
-    AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME
-    AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR
-    AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED
-}
 
 private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActivityDto> =
     readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
@@ -99,38 +86,6 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("fleet-tails-${entry.typeCode}")
                 )
-            }
-        }
-    }
-}
-
-/** The four curated Airport World Sets with how many of each the user has been to. */
-@Composable
-internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox, strings: UiStrings, refreshKey: Any? = null) {
-    var progress by remember { mutableStateOf<List<AirportSetProgress>?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
-        val airports = catalogue.all()
-        progress = AirportWorldSets.progress(airports, loadVisitedAirportIds(airports, readCache, outbox))
-    }
-    val sets = progress?.takeIf { it.any { s -> s.total > 0 } } ?: return
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("airport-world-sets"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextAviation.SETS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.SETS_INTRO), style = MaterialTheme.typography.bodySmall)
-            sets.filter { it.total > 0 }.forEach { set ->
-                Column(Modifier.testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(strings.text(set.set.titleKey()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total), style = MaterialTheme.typography.labelMedium)
-                    }
-                    if (set.visited.isNotEmpty()) {
-                        Text(set.visited.joinToString(" ") { it.iataCode }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
             }
         }
     }

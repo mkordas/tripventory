@@ -1,7 +1,9 @@
 {
   "checkpoints": [
     ["personal-records-elevation-wide", "desktop"],
-    ["personal-records-elevation-phone", "mobile"]
+    ["personal-records-elevation-phone", "mobile"],
+    ["personal-records-history-wide", "desktop"],
+    ["personal-records-history-phone", "mobile"]
   ],
   "paths": [],
   "rules": [
