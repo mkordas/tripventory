@@ -1,0 +1,46 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.domain.SavedFlightOption
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class FlightCsvExportTest {
+    private val flight = SavedFlightOption(
+        id = "TEST", flightNumber = "LO123", routeLabel = "", status = "COMPLETED",
+        departureZone = "Europe/Warsaw", arrivalZone = "Europe/London",
+        originIata = "WAW", destinationIata = "LHR", carrierCode = "LO",
+        scheduledDepartureLocal = "2024-01-03T22:30", scheduledArrivalLocal = "2024-01-04T00:15",
+        scheduledDepartureInstant = "2024-01-03T21:30:00Z", scheduledArrivalInstant = "2024-01-04T00:15:00Z"
+    )
+
+    @Test fun onlyFlownSegmentsAndActualDiversion() {
+        val diverted = flight.copy(status = "DIVERTED", actualDestinationIata = "STN",
+            actualDepartureLocal = "2024-01-04T00:10", actualDepartureOffset = "+01:00",
+            actualArrivalLocal = "2024-01-04T02:11", actualArrivalOffset = "Z")
+        val rows = listOf(flight, diverted) + listOf("PLANNED", "CANCELED", "UNCONFIRMED", "UNKNOWN").map { flight.copy(status = it) }
+        assertEquals("Date,Flight number,From,To,Dep time,Arr time,Duration\r\n" +
+            "2024-01-03,LO123,WAW,LHR,22:30,00:15,2:45\r\n2024-01-04,LO123,WAW,STN,00:10,02:11,3:01\r\n",
+            FlightCsvFormat.FR24.render(rows))
+        assertEquals(2, rows.count(FlightCsvFormat.OPEN_FLIGHTS::includes))
+        assertTrue(FlightCsvFormat.OPEN_FLIGHTS.render(rows).contains("2024-01-04,WAW,STN,LO123,LO,,3:01,"))
+    }
+
+    @Test fun preservesPrecisionAndMissingNumber() {
+        val day = flight.copy(dateOnly = true, timePrecision = "DATE_ONLY", scheduledDepartureLocal = "2020-03-01",
+            scheduledArrivalLocal = null, flightNumber = "", carrierCode = null)
+        val month = day.copy(timePrecision = "MONTH", scheduledDepartureLocal = null, departureSpanStart = "2020-03-01")
+        val rows = listOf(day, month, month.copy(timePrecision = "YEAR", departureSpanStart = "2019-01-01"))
+        assertEquals("2020-03-01,,WAW,LHR,,,", FlightCsvFormat.FR24.render(rows).substringAfter("\r\n").trimEnd())
+        val open = FlightCsvFormat.OPEN_FLIGHTS.render(rows).trimEnd().lines()
+        assertEquals(listOf("Date", "2020-03-01", "2020-03", "2019"), open.map { it.substringBefore(',') })
+        assertTrue(open.all { it.split(',').size == 15 })
+    }
+
+    @Test fun protectsSpreadsheetCellsAndQuotesSpecialCharacters() {
+        val row = flight.copy(flightNumber = " \t=1+1", actualAircraftRegistration = "EX,\"A\"\nB")
+        val csv = FlightCsvFormat.OPEN_FLIGHTS.render(listOf(row))
+        assertTrue(csv.contains(",' \t=1+1,"))
+        assertTrue(csv.contains("\"EX,\"\"A\"\"\nB\""))
+    }
+}
