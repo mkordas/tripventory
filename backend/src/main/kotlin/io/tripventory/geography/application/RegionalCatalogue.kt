@@ -66,7 +66,7 @@ internal object CatalanQuartet {
         require(review.size == slots.size + 1)
         for ((slot, row) in slots.zip(review.drop(1))) {
             val cells = row.split('\t')
-            require(cells.size == 4 && cells[0] == EDITION && cells[1] == slot && cells[3].startsWith("https://"))
+            require(cells.size == 4 && cells[0] == EDITION && cells[1] == slot && cells[3].startsWith("https://") && cells[3].length > 8)
             require(cells[2].split(',') == bySlot.getValue(slot).map { it.key })
         }
         val world = WorldSetCatalogLoader().load()
