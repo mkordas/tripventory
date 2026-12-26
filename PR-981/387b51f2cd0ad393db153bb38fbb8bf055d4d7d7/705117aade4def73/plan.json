@@ -1,7 +1,7 @@
 {
   "pr": 981,
-  "head": "b519af16cd01d9192df836c954f1e5ae22a2bc0e",
-  "revision": "b519af16cd01d9192df836c954f1e5ae22a2bc0e",
+  "head": "387b51f2cd0ad393db153bb38fbb8bf055d4d7d7",
+  "revision": "387b51f2cd0ad393db153bb38fbb8bf055d4d7d7",
   "spec": "country-profile-pcn-emergency-phone, country-profile-emergency-phone, country-profile-offline-currency-phone",
   "views": [
     "country-profile-pcn-emergency-phone",
@@ -14,5 +14,5 @@
     "country-profile-pcn-emergency-phone": "mobile",
     "country-profile-offline-currency-phone": "mobile"
   },
-  "key": "0ec7629ec48b65f9"
+  "key": "705117aade4def73"
 }
