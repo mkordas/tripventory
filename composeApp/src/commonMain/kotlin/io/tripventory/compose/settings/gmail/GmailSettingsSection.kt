@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -40,9 +42,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.imports.gmail.GmailImportPreview
 import io.tripventory.compose.imports.gmail.PreviewAction
 import io.tripventory.compose.imports.gmail.PreviewStep
@@ -68,7 +72,7 @@ internal fun GmailSettingsSection(accountNamespace: String) {
             panel.bringIntoView()
         }
     }
-    Box(Modifier.fillMaxWidth().bringIntoViewRequester(panel)) {
+    Box(Modifier.fillMaxWidth().bringIntoViewRequester(panel).padding(bottom = 16.dp)) {
         GmailPreviewCard(current, { update(current.act(it)) }, { update(current.review(it)) })
     }
 }
@@ -102,10 +106,12 @@ internal fun GmailPreviewCard(
                     }
                     OutlinedButton(
                         { act(PreviewAction.OPEN) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("gmail-open"),
-                    ) { Text(uiText(GmailText.OPEN)) }
+                        modifier = actionBounds("open"),
+                        shape = MaterialTheme.shapes.medium,
+                    ) { ActionLabel(GmailText.OPEN) }
                 }
                 PreviewStep.CONSENT -> {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Status(uiText(GmailText.SCOPE), "scope")
                     Detail(uiText(GmailText.USE))
                     Detail(uiText(GmailText.LIMITS))
@@ -142,8 +148,9 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
     if (state.running) {
         OutlinedButton(
             { act(PreviewAction.PAUSE) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-pause"),
-        ) { Text(uiText(GmailText.PAUSE)) }
+            modifier = actionBounds("pause"),
+            shape = MaterialTheme.shapes.medium,
+        ) { ActionLabel(GmailText.PAUSE) }
     } else {
         Primary(GmailText.START, "start") { act(PreviewAction.START) }
     }
@@ -159,8 +166,9 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
                     Row(
                         Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .testTag("gmail-row-${notice.name.lowercase()}")
+                            .clip(MaterialTheme.shapes.small)
                             .clickable(role = Role.Button) { review(notice) }
-                            .padding(vertical = 8.dp),
+                            .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -195,7 +203,9 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
         Detail(uiText(GmailText.PLAN_NOTE))
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-passenger")
-                .toggleable(state.passenger, role = Role.Checkbox) { act(PreviewAction.PASSENGER) },
+                .clip(MaterialTheme.shapes.small)
+                .toggleable(state.passenger, role = Role.Checkbox) { act(PreviewAction.PASSENGER) }
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -206,7 +216,7 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
     } else {
         Detail(uiText(if (notice == SampleNotice.POSSIBLE_MATCH) GmailText.COMPARE else GmailText.EDIT))
     }
-    Secondary(UiText.DISMISS, "dismiss") { act(PreviewAction.DISMISS) }
+    Secondary(UiTextAviation.QUALITY_INBOX_DISMISS, "dismiss") { act(PreviewAction.DISMISS) }
     Secondary(UiText.COMMON_CANCEL, "cancel") { act(PreviewAction.CANCEL) }
 }
 
@@ -223,16 +233,25 @@ private fun Detail(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier = modifier, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
+private fun actionBounds(tag: String) = Modifier.widthIn(max = 360.dp).fillMaxWidth()
+    .heightIn(min = 48.dp).testTag("gmail-$tag")
+
+@Composable
+private fun ActionLabel(label: String) {
+    // Give short labels the available line width too, even at large font scales.
+    Text(uiText(label), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+}
+
 @Composable
 private fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
-    Button(click, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-$tag"), enabled = enabled) {
-        Text(uiText(label))
+    Button(click, modifier = actionBounds(tag), enabled = enabled, shape = MaterialTheme.shapes.medium) {
+        ActionLabel(label)
     }
 }
 
 @Composable
 private fun Secondary(label: String, tag: String, click: () -> Unit) {
-    TextButton(click, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-$tag")) {
-        Text(uiText(label))
+    TextButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
+        ActionLabel(label)
     }
 }

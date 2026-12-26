@@ -52,8 +52,9 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         var requests = 0
         page.onRequest { request ->
             val path = request.url().substringBefore('?')
+            val flightRoute = path.contains("/api/v1/flights") || path.contains("/api/v1/imports/flights/")
             if (path.contains("gmail", ignoreCase = true) || path.contains("/mailbox") ||
-                path.contains("accounts.google.com") || (path.contains("/api/v1/flights") && request.method() != "GET")
+                path.contains("accounts.google.com") || (flightRoute && request.method() != "GET")
             ) requests++
         }
         page.navigate("$webBaseUrl/#/settings/privacy")

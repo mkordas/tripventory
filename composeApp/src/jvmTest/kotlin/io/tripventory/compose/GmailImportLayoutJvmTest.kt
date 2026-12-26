@@ -1,9 +1,13 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
@@ -16,6 +20,7 @@ import io.tripventory.compose.imports.gmail.GmailImportPreview
 import io.tripventory.compose.imports.gmail.PreviewAction
 import io.tripventory.compose.imports.gmail.SampleNotice
 import io.tripventory.compose.settings.gmail.GmailPreviewCard
+import io.tripventory.compose.settings.gmail.GmailText
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -34,10 +39,12 @@ class GmailImportLayoutJvmTest {
                     consent, account, account.review(SampleNotice.BOOKING), account.act(PreviewAction.DISCONNECT),
                 )) {
                     // The surrounding Settings pane scrolls vertically, with 16 dp margins on a 360 dp phone.
-                    val scene = ImageComposeScene(width = 328, height = 4000, density = density) {
+                    val scene = ImageComposeScene(width = 328, height = 720, density = density) {
                         TripventoryTheme {
                             CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
-                                GmailPreviewCard(state, {}, {})
+                                Column(Modifier.verticalScroll(rememberScrollState())) {
+                                    GmailPreviewCard(state, {}, {})
+                                }
                             }
                         }
                     }
@@ -51,7 +58,15 @@ class GmailImportLayoutJvmTest {
                         }
                         scene.semanticsOwners.forEach { inspect(it.unmergedRootSemanticsNode) }
                         assertTrue(layouts.size >= 5, "Missing content in ${state.step}")
-                        layouts.forEach { assertTrue(!it.hasVisualOverflow, "Clipped $code text: ${it.layoutInput.text}") }
+                        if (state === consent) {
+                            assertTrue(layouts.any { it.layoutInput.text.text == strings.text(GmailText.DENY) })
+                        }
+                        layouts.forEach { layout ->
+                            assertTrue(!layout.hasVisualOverflow,
+                                "Clipped $code text: ${layout.layoutInput.text} at ${layout.size}, " +
+                                    "constraints ${layout.layoutInput.constraints}"
+                            )
+                        }
                     } finally {
                         scene.close()
                     }
