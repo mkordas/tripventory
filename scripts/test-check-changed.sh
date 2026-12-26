@@ -156,7 +156,7 @@ run_case "lint selector runs script regressions" \
 
 run_case "screenshot pipeline runs contract tests without Gradle" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
-  $'scripts/pr-screenshots.py\nscripts/publish-evidence.sh\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/screenshot-views/new-view.json\n.github/workflows/pr-screenshots.yml'
+  $'scripts/pr-screenshots.py\nscripts/publish-evidence.sh\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/late-screenshot-bundle.sh\nscripts/screenshot-views/new-view.json\n.github/workflows/pr-screenshots.yml'
 
 registry_check="python3 scripts/tests/test_pr_screenshots.py ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names"
 browser_case='e2eTest/src/test/kotlin/io/tripventory/e2e/CountryHistoryImportWebE2ETest.kt'
@@ -209,7 +209,7 @@ fi
 
 run_case "exact screenshot controller batch retains contract tests in CI only" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
-  $'docs/architecture/SCREENSHOT_REGISTRY.md\nscripts/pr-screenshots.py\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py' --ci-only --digest-already-passed
+  $'docs/architecture/SCREENSHOT_REGISTRY.md\nscripts/pr-screenshots.py\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/late-screenshot-bundle.sh\nscripts/tests/test_pr_screenshots.py\nscripts/tests/test_pr_screenshot_workflow.py' --ci-only --digest-already-passed
 
 run_case "screenshot contract test edit runs contract tests" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \

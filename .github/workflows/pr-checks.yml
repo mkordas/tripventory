@@ -15,6 +15,18 @@ jobs:
   checks:
     name: PR title, body and backlog
     runs-on: ubuntu-24.04
+    env:
+      CLAIM_ONLY_CANDIDATE: >-
+        ${{ github.event_name == 'pull_request' &&
+            github.event.action == 'opened' &&
+            github.event.pull_request.draft == true &&
+            github.event.pull_request.commits == 1 &&
+            github.event.pull_request.changed_files == 1 &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.base.ref == 'main' &&
+            startsWith(github.event.pull_request.head.ref, 'tv-') &&
+            startsWith(github.event.pull_request.title, 'chore(workflow): ') &&
+            contains(github.event.pull_request.body, 'Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.') }}
     steps:
       - name: Fingerprint the submitted PR title
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
@@ -54,23 +66,55 @@ jobs:
         with:
           # Claim provenance reads complete Git ancestry and selected historical blobs.
           fetch-depth: 0
+      - name: Confirm exact initial claim-only diff and status
+        id: claim-only
+        if: ${{ !cancelled() && env.CLAIM_ONLY_CANDIDATE == 'true' }}
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Use the trusted tested base script, never an unverified PR-head classifier.
+          IFS=' ' read -r revision tested_base tested_head extra < <(git rev-list --parents -n 1 "$GITHUB_SHA")
+          test "$revision" = "$GITHUB_SHA" && test "$tested_head" = "$PR_HEAD" && test -z "$extra"
+          git show "$tested_base:scripts/check-claim-only.py" > "$RUNNER_TEMP/check-claim-only.py"
+          python3 "$RUNNER_TEMP/check-claim-only.py" "$GITHUB_EVENT_PATH" "$GITHUB_REPOSITORY" "$tested_base" "$GITHUB_SHA"
+          echo 'confirmed=true' >> "$GITHUB_OUTPUT"
+      - name: Reject a claim placeholder on a ready PR
+        if: >-
+          ${{ !cancelled() && github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+              contains(github.event.pull_request.body, 'Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.') }}
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          marker=$'## What you can try\nWork in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.'
+          if [[ "$BODY" == "$marker"* ]]; then
+            echo 'A ready PR must replace the initial claim placeholder with implementation and verification evidence.'
+            exit 1
+          fi
       - name: Check PR body
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           BODY: ${{ github.event.pull_request.body }}
           BASE: origin/${{ github.event.pull_request.base.ref }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          CLAIM_ONLY: ${{ steps.claim-only.outputs.confirmed }}
         run: |
           test "$(git rev-parse --is-shallow-repository)" = false
           printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
-          bash scripts/test-check-pr-body.sh
+          if [[ "$CLAIM_ONLY" != true ]]; then bash scripts/test-check-pr-body.sh; fi
           bash scripts/check-pr-body.sh "$RUNNER_TEMP/body.md" "$BASE" --head "$PR_HEAD"
       # Runs here, not in Tripventory CI, so no test job waits for it. Includes the dispatcher tests.
       - name: Verify agent context digest is current
         if: ${{ !cancelled() }}
-        run: bash scripts/check-digest.sh
+        env:
+          CLAIM_ONLY: ${{ steps.claim-only.outputs.confirmed }}
+        run: |
+          if [[ "$CLAIM_ONLY" == true ]]; then
+            bash scripts/check-digest.sh --context-only
+          else
+            bash scripts/check-digest.sh
+          fi
       - name: Validate country profile evidence and native font coverage
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.claim-only.outputs.confirmed != 'true' }}
         env:
           CHECK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -84,7 +128,7 @@ jobs:
             python3 scripts/country_profile/validate_country_profile_data.py
           fi
       - name: Observe privacy findings on the PR head
-        if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+        if: ${{ github.event_name == 'pull_request' && !cancelled() && steps.claim-only.outputs.confirmed != 'true' }}
         env:
           PRIVACY_HEAD: ${{ github.event.pull_request.head.sha }}
           PRIVACY_BASE: ${{ github.event.pull_request.base.sha }}
@@ -97,10 +141,10 @@ jobs:
           git worktree add --quiet --detach "$worktree" "$PRIVACY_HEAD"
           bash scripts/check-privacy-diff.sh "$worktree" "$PRIVACY_BASE"
       - name: Owner decision consistency and regression tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.claim-only.outputs.confirmed != 'true' }}
         run: python3 scripts/owner-decision-doctor.py --self-test
       - name: Review policy consistency and regression tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.claim-only.outputs.confirmed != 'true' }}
         run: python3 -m unittest discover -s scripts/tests -p test_review_policy.py
       - name: Validate backlog graph
         if: ${{ !cancelled() }}

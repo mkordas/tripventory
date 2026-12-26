@@ -1,0 +1,50 @@
+# Evidence review · 2026-12-26.2
+
+[Sources, facts and dates](evidence.tsv) · [Exact memberships](roster.tsv) · [Rules and bonuses](editions.tsv)
+
+The review separates **what a source establishes** from **what evidence a user could supply**. The first is a catalogue question. The second requires a qualifying visit or confirmation under the existing rules. These are internal candidate decisions for TV-608. No access, deployment or scoring approval follows. Recheck active references, lawful use, precise evidence support and equivalent predicates before activation.
+
+## Physical sets
+
+| Proposals | Finding and remaining limit |
+|---|---|
+| Divided Isles and Island Capitals | [Five reviewed island identities](DIVIDED_ISLES.md) and five pinned capitals. Tourism Ireland and Dublin City Council, NASA, UNESCO, Timor-Leste’s government, the Dili assessment and Brunei’s information department support the city locations. An island-city visit is eligible only inside the reviewed city on the main island. Dili is useful even though West Timor is unresolved. A capital-only roster never completes Divided Isles. |
+| Archipelagos | The Galápagos authority separates marine and terrestrial sites. Ogasawara controls access. A Vega management plan does not open every island, and a Marquesas buffer is outside the property. Require verified, lawful land inside the inscribed property for all five, including the Aeolian Islands. No blanket access finding. Mexico’s INAH requires landing permission at Revillagigedo. UK FCDO advises against all travel to Socotra on the check date. Both remain excluded, without implying a universal ban on historic evidence. |
+| Enclave Capitals | The three government sources establish enclosure. The pinned capital set resolves the corresponding cities. Require actual city evidence, particularly inside Vatican City rather than Rome. This cannot justify a non-sovereign enclave by analogy. |
+| Volcanic Kingdoms and The Volcanic Atlas | NASA supports São Miguel, Hawaiʻi Island and Jeju. WHC 1258 and 1427 place volcanic landscapes on Tenerife and Sicily. WHC 409, 908 and 1657 complete the landscape roster. Require separate island and property scope. Shared evidence must satisfy each independently. No shortcut from a summit, crater or island near the property. |
+| Sea of Sand and Silk Road Chapter | All ten references have exact WHC pages. Turan (1693) and corridors 1442 and 1675 are transnational serial sites. Require in-property evidence on an identified side, with no credit for a route name, intervening territory or every component. |
+| Crown of the Alps and The Great Rifts | NASA corroborates the Alpine location of Mont Blanc and the Baikal rift. WHC identifies Alpine and rift settings of the other members. Require an explicit side at shared sites. A pass, train or city near a property is insufficient. Neither set proves a mountain range total, summit or geological period. |
+| Lakes of the World and Ocean Shores | All ten entries have a named lake or coastal property. The lake, shore or intertidal setting alone does not establish a valid shoreline check-in. Require reviewed safe land evidence within the property. Varying water levels, private land and marine-only locations preclude a generic proximity rule. |
+| Ocean Gateways | The five WHC properties document a trading post, harbour, naval port or port city. No port-wide radius, ship arrival or passage inference. Check each footprint against the exact historic area rather than the contemporary city. |
+
+## Classification and authorship
+
+* **Planet of Ecosystems.** RESOLVE Ecoregions 2017 has 846 terrestrial ecoregions grouped into 14 biomes. Use the source biome number, with the name for review. Do not count ecoregion identifiers as biomes. The catalogue lists CC BY 4.0. Preserve attribution to the source edition, record processing and verify the actual artifact and codebook before release.
+* **Climate Mosaic.** Beck et al. (2023) describe five major classes and 30 subclasses. Use only main classes from the GloH2O V3 historical 1991–2020 map and preserve its attribution. Confidence estimates exist. Low or missing confidence and boundary disagreement need a reviewed inclusion policy. No threshold invented here.
+* For both layers the [five unassigned probes](README.md#staged-pattern-batch) span localized, mixed and serial sites. A layer’s class count is **not** a count of qualifying classes available to users. No released geometry or class-to-place coverage was supplied or approved. A title, country, site centre or dominant area would fabricate precision. The roster denominators remain unknown.
+* **River Chronicles.** ICPDR identifies all four Danube capitals directly on the river. Each resolves to a pinned city. Only one river group exists in this proposal. Distinct confirmed city IDs count, with neither a visit to a Danube country nor the riverbank required as a separate feat.
+* **Beyond the Ridgeline.** The six properties explicitly identify five ranges. Jungfrau-Aletsch and the Dolomites both roll up to the Alps. Do not split out the Dolomites again, or substitute Everest for Sagarmatha. The first edition proposes the named parent ranges only.
+* **Earth Through Time.** The International Commission on Stratigraphy chart 2026/06 confirms all five proposed units at period rank. Use the specific fossil interpretation in each WHC citation. For example, Pennsylvanian evidence at Joggins is counted at Carboniferous rank only. An ambiguous site-wide age span earns nothing.
+* **Architectural DNA.** UNESCO describes Stoclet House (1298) as a turning point in Art Nouveau. Visit Brussels also describes a break with it and a Viennese Secession attribution. Withhold it. The four Horta town houses (1005) are all explicitly Art Nouveau. Substitute that one property for the disputed slot, keeping the five-style denominator. Do not count four works or introduce a second architect award.
+* **Masterworks Trail.** WHC 320 verifies Gaudí’s authorship of the named works. The [curated map](../../backend/src/main/resources/catalogue/sets/unesco-curated-map.tsv) already associates Sagrada Família with that serial reference. Require the precise attributed work, never a generic 320 claim. Park Güell is separately curated. Casa Batlló and Casa Milà appear in the [preview](../../backend/src/main/resources/catalogue/candidate-preview.tsv) with empty canonical fields. Neither supplies a third approved work. A separate exact eligible identity and attribution check remain necessary.
+* **Age of Civilizations.** The WHC facts record dated attribution for each of five places. Copán and Palenque are two Maya witnesses, leaving four affiliations in the denominator. Preserve the cited era and withhold disputed layers. No credit from modern nationality, the visitor’s own dates or a general heritage designation.
+
+## Rails of Wonder
+
+| Reference | Proposed corridor, either direction | Evidence boundary |
+|---|---|---|
+| 785 | Gloggnitz – Mürzzuschlag | ÖBB historical Semmering alignment. Exclude bypasses and parallel routes. |
+| 944 | New Jalpaiguri – Darjeeling via Ghoom | Indian Railways narrow-gauge Darjeeling Himalayan Railway only. No Nilgiri or Kalka–Shimla substitution. |
+| 1276 | Thusis – St. Moritz | RhB Albula line. Exclude Bernina to Tirano and unrelated approach tracks. |
+| 1585 | Bandar-e Torkaman – Bandar-e Imam Khomeini | Historic Trans-Iranian corridor per the World Heritage evaluation. The documented connection does not establish present passenger service. |
+
+These are line limits for review, not a service timetable or an endpoint-matching algorithm. Require an actual completed segment on an approved portion or a qualified explicit ride confirmation. Origin and destination alone cannot establish the route. [JourneyFacts](../../shared/src/commonMain/kotlin/io/tripventory/shared/domain/journey/JourneyFacts.kt) has flights, presence and road trips. It has no rail segment. The checked [experience roster](../../backend/src/main/resources/catalogue/journey-experience-trophies.tsv) supplies no equivalent ride mapping. A typed extension, canonical route bindings, minimum qualifying portion and one-award reconciliation remain necessary. No inference from a train station, line photograph or tourism availability.
+
+## Other seed checks
+
+The [remaining decisions](README.md#remaining-seed-decisions) still apply. The following checks narrow the specific missing evidence.
+
+* **Physical boundaries.** No complete eligible enclave, urban pair or tripoint roster emerged from the reviewed sets. Cabo da Roca, Cape Agulhas, Corinth Canal, Miraflores Locks and the Rock of Gibraltar have blank canonical bindings in the preview. Neither a nearby capital nor a named lock proves an exact extremity, strait crossing, continental boundary or canal traversal.
+* **Altitude.** The [attraction confirmations](../../backend/src/main/resources/catalogue/attraction-achievements.tsv) distinguish Rysy’s Polish summit from its main summit and Everest’s summit from both base camps. A collection would need exact national high-point sourcing and existing feat reuse. Badwater Basin and Dead Sea floating have individual confirmations, but the parent elevation is not the visitor’s measured elevation. Lake Assal is preview-only in the checked set. Keep the existing elevation awards.
+* **Island and settlement scope.** Madeira and São Miguel are curated islands. A territory-wide Atlantic group and a borderless-island definition still need explicit land and offshore rules. Svalbard and Easter Island do not stand in for Longyearbyen and Hanga Roa. An island or a northern lights feat cannot establish a latitude marker, a midnight-sun season or observation.
+* **Other collections.** No exact five-lake North American shoreline roster emerged from the curated sets. The global lake edition does not replace it. A gateway airport or a historic-country record cannot supply a distinct physical-place or closure predicate. Existing owners retain those approvals.

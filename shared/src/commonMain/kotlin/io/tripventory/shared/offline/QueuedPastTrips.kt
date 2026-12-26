@@ -1,5 +1,8 @@
 package io.tripventory.shared.offline
 
+import io.tripventory.shared.api.HistoricalRoadTripRequestDto
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -7,7 +10,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class TripHistoricalUpsertOfflinePayload(val tripHistoricalUpsert: TripHistoricalUpsertPayload)
 
-/** A past trip created while offline that has not reached the server yet. */
+/** A past trip created or edited while offline that has not reached the server yet. */
 data class QueuedPastTrip(
     val clientMutationId: String,
     val trip: TripHistoricalUpsertPayload,
@@ -41,18 +44,53 @@ object QueuedPastTrips {
         )
     }
 
+    fun fromRequest(tripId: String?, request: HistoricalRoadTripRequestDto): TripHistoricalUpsertPayload = with(request) {
+        payload(title, startsOn, endsOn, startTime, endTime, timeZoneId, travelMode, cityStops.map {
+            TripCityStopPayload(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId)
+        }).copy(tripId = tripId, notes = notes, expectedRowVersion = expectedRowVersion)
+    }
+
     fun encode(trip: TripHistoricalUpsertPayload): String =
         json.encodeToString(TripHistoricalUpsertOfflinePayload.serializer(), TripHistoricalUpsertOfflinePayload(trip))
 
-    /** New trips only (`tripId == null`), oldest first; unreadable items are skipped, never deleted. */
+    /** Creates and edits, oldest first; unreadable items are skipped, never deleted. */
     fun list(pending: List<PendingMutation>): List<QueuedPastTrip> = pending
         .filter { it.mutationType == MUTATION_TYPE }
         .mapNotNull { m ->
             val trip = runCatching {
                 json.decodeFromString(TripHistoricalUpsertOfflinePayload.serializer(), m.payloadJson).tripHistoricalUpsert
             }.getOrNull() ?: return@mapNotNull null
-            if (trip.tripId != null) null
-            else QueuedPastTrip(m.clientMutationId, trip, m.state, m.conflictMessage, m.createdAtEpochMillis)
+            QueuedPastTrip(m.clientMutationId, trip, m.state, m.conflictMessage, m.createdAtEpochMillis)
         }
         .sortedBy { it.createdAtEpochMillis }
+}
+
+/**
+ * Autosaves are durable immediately, but the timeline must not send a mutable payload.
+ * Only fresh UUIDs can be held. A process restart releases all holds, so a crash leaves
+ * the last durable snapshot ready for replay with its original idempotency key.
+ */
+class OfflineTripDraft(private val outbox: OfflineOutbox) {
+    val id = outbox.newClientMutationId()
+    private var closed = false
+
+    suspend fun save(payload: TripHistoricalUpsertPayload, now: Long): String {
+        check(!closed)
+        editing.update { it + id }
+        outbox.upsertPending(id, QueuedPastTrips.MUTATION_TYPE, QueuedPastTrips.encode(payload), now)
+        return id
+    }
+
+    fun close() {
+        closed = true
+        if (isEditing(id)) {
+            editing.update { it - id }
+            outbox.tripChanged()
+        }
+    }
+
+    companion object {
+        private val editing = MutableStateFlow(emptySet<String>())
+        internal fun isEditing(id: String) = id in editing.value
+    }
 }

@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import com.russhwolf.settings.Settings
+import java.lang.reflect.Proxy
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -14,6 +16,7 @@ import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.ManualFlightMomentDto
 import io.tripventory.shared.offline.MutationSendResult
 import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -21,6 +24,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.assertNotEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
@@ -30,6 +37,72 @@ class ManualFlightOfflineSyncTest {
         ManualFlightMomentDto("2026-06-10T06:30"), ManualFlightMomentDto("2026-06-10T08:05", "+02:00"), "COMPLETED"
     )
     private val mutationId = "7b0c4a5e-1111-4222-8333-444455556666"
+
+    @Test
+    fun `failed local persistence retains the same flight and immutable retry ID`() {
+        var next = 0
+        val submission = ManualFlightSubmission { "attempt-" + ++next }
+        val attempt = submission.attempt(flight)
+        assertFalse(submission.complete(attempt, durable = false, unchanged = true))
+        assertEquals(attempt, submission.attempt(flight))
+        assertTrue(submission.complete(attempt, durable = true, unchanged = true))
+        assertNotEquals(attempt.id, submission.attempt(flight).id)
+    }
+
+    @Test
+    fun `an edit made while saving is never cleared by the prior acknowledgement`() {
+        var next = 0
+        val submission = ManualFlightSubmission { "attempt-" + ++next }
+        val attempt = submission.attempt(flight)
+        assertFalse(submission.complete(attempt, durable = true, unchanged = false))
+        val edited = flight.copy(flightNumber = "LO3913")
+        val editedAttempt = submission.attempt(edited)
+        assertNotEquals(attempt.id, editedAttempt.id)
+        assertEquals(edited, editedAttempt.flight)
+        assertTrue(submission.complete(editedAttempt, durable = true, unchanged = true))
+    }
+
+    @Test
+    fun `derived status transition retains the original payload and retry id`() {
+        val submission = ManualFlightSubmission { "attempt" }
+        val original = submission.attempt(flight.copy(status = "PLANNED"))
+        assertFalse(submission.complete(original, durable = false, unchanged = true))
+        assertEquals(original, submission.attempt(flight.copy(status = "COMPLETED")))
+    }
+
+    @Test
+    fun `retry reconciles exact durable write and does not duplicate after storage fails`() = runBlocking {
+        var raw: String? = null
+        var failBeforeWrite = true
+        var failAfterWrite = true
+        val settings = Proxy.newProxyInstance(Settings::class.java.classLoader, arrayOf(Settings::class.java)) { _, method, args ->
+            when (method.name) {
+                "getStringOrNull" -> raw
+                "putString" -> {
+                    if (failBeforeWrite) error("simulated failure before the durable write")
+                    raw = requireNotNull(args)[1] as String
+                    if (failAfterWrite) error("simulated failure after the durable write")
+                    null
+                }
+                else -> error("unexpected Settings method: ${method.name}")
+            }
+        } as Settings
+        val outbox = OfflineOutbox(settings, "manual-flight-retry")
+        val submission = ManualFlightSubmission(outbox::newClientMutationId)
+        val attempt = submission.attempt(flight)
+        assertFailsWith<IllegalStateException> { outbox.enqueueManualFlight(attempt.flight, attempt.id) }
+        assertFalse(submission.complete(attempt, durable = false, unchanged = true))
+        assertTrue(outbox.pending().isEmpty())
+        failBeforeWrite = false
+        val retry = submission.attempt(flight)
+        assertEquals(attempt, retry)
+        val mutation = outbox.enqueueManualFlight(retry.flight, retry.id)
+        assertEquals(attempt.id, mutation.clientMutationId)
+        assertEquals(listOf(mutation), outbox.pending())
+        failAfterWrite = false
+        assertEquals(mutation, outbox.enqueueManualFlight(retry.flight, retry.id))
+        assertTrue(submission.complete(retry, durable = true, unchanged = true))
+    }
 
     private fun transport(engine: MockEngine): Pair<KtorOfflineMutationTransport, HttpClient> {
         val client = HttpClient(engine) {
