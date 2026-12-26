@@ -158,7 +158,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         captureEvidence("overview-airport-category-phone", stable = true)
         visitedAirport.clickCompose()
         val selectedAirport = page.locator("#discovery-airport-card")
-        selectedAirport.getByText("KRK", Page.GetByTextOptions().setExact(true)).waitFor()
+        selectedAirport.getByText("KRK", Locator.GetByTextOptions().setExact(true)).waitFor()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertEquals(1, page.locator("#discovery-card-close").count())
         captureEvidence("overview-airport-selected-phone", stable = true)
