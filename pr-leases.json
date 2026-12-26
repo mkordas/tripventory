@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1043": {
-      "owner": "dot-B-0533-1043-retry",
-      "expectedHead": "465830c54c5b56608cee7438df7546c8b56092fb",
-      "baseHead": "326112751b3addf3d0f18de0149e7c7b4a787671",
-      "leaseUntil": "2026-12-26T04:39:00.030Z"
-    }
-  }
+  "leases": {}
 }
