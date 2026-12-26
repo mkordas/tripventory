@@ -96,6 +96,7 @@ data class TripHistoricalUpsertPayload(
     val travelMode: String = "CAR",
     val notes: String? = null,
     val cityStops: List<TripCityStopPayload> = emptyList(),
+    val expectedRowVersion: Long? = null,
 )
 
 @Serializable

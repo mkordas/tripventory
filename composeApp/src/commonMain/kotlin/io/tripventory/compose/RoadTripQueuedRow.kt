@@ -13,6 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,17 +22,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.offline.MutationState
-import io.tripventory.shared.offline.OfflineOutbox
-import io.tripventory.shared.offline.TripHistoricalUpsertPayload
-import kotlin.time.Clock
 import io.tripventory.shared.offline.QueuedPastTrip
 import io.tripventory.shared.offline.QueuedPastTrips
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 
 /** A past trip saved on this device that has not synced yet: "waiting to sync", or the reason the server refused it. */
 @Composable
-internal fun RoadTripQueuedRow(item: QueuedPastTrip, strings: UiStrings, onDiscard: () -> Unit) {
+internal fun RoadTripQueuedRow(
+    item: QueuedPastTrip,
+    strings: UiStrings,
+    previousName: String?,
+    placeCatalogue: PlaceOfflineCatalogue? = null,
+    onDiscard: () -> Unit,
+) {
     val trip = item.trip
-    val name = trip.title ?: strings.text(UiText.ADD_PAST_TRIP)
+    val stopLabel by produceState<String?>(null, trip.title, previousName, trip.cityStops, placeCatalogue, strings.language.code) {
+        if (trip.title != null || previousName != null || trip.cityStops.isEmpty()) {
+            value = null
+            return@produceState
+        }
+        val catalogue = placeCatalogue?.takeIf { it.isAvailable() } ?: run {
+            value = null
+            return@produceState
+        }
+        val ids = trip.cityStops.map { it.geoEntityId }.toSet()
+        val names = cancellableRunCatching { catalogue.findByIds(ids).associate { it.geoEntityId to it.name } }
+            .getOrDefault(emptyMap())
+        value = trip.cityStops.mapNotNull { names[it.geoEntityId] }.joinToString(" → ").ifBlank { null }
+    }
+    val name = trip.title ?: previousName ?: stopLabel ?: strings.text(UiTextWorld.ROAD_QUEUED_UNTITLED)
     val dates = listOfNotNull(trip.startsOn?.let { "$it${trip.startTime?.let { t -> " $t" }.orEmpty()}" }, trip.endsOn?.let { "$it${trip.endTime?.let { t -> " $t" }.orEmpty()}" })
         .joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
     val meta = listOf(localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode)), dates, strings.text(UiTextWorld.ROAD_QUEUED_PLACES, trip.cityStops.size)).joinToString(" · ")
@@ -59,17 +79,4 @@ internal fun RoadTripQueuedRow(item: QueuedPastTrip, strings: UiStrings, onDisca
             TextButton(onClick = onDiscard, modifier = Modifier.testTag("road-trip-queued-discard")) { Text(strings.text(UiTextWorld.ROAD_QUEUED_DISCARD)) }
         }
     }
-}
-
-/**
- * Queues the form's offline copy and returns the mutation id used. The previous id is reused only while that item is still
- * pending; if it synced, conflicted or was removed, a new item is queued so the newest edit is never dropped as a replay.
- */
-internal suspend fun queuePastTripOffline(outbox: OfflineOutbox, currentId: String?, payload: TripHistoricalUpsertPayload): String {
-    val encoded = QueuedPastTrips.encode(payload)
-    val now = Clock.System.now().toEpochMilliseconds()
-    val reusable = currentId?.takeIf { id -> outbox.pending().any { it.clientMutationId == id && it.state == MutationState.PENDING } }
-    val id = reusable ?: outbox.newClientMutationId()
-    outbox.upsertPending(id, QueuedPastTrips.MUTATION_TYPE, encoded, now)
-    return id
 }
