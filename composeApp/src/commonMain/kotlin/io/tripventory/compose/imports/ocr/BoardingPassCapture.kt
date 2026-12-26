@@ -27,10 +27,7 @@ internal interface ScanOperation {
     fun release() // only after completion or confirmed stop
 }
 
-internal fun interface BoardingPassAdapter {
-    fun pickOne(session: BoardingPassCapture.Session)
-}
-
+internal fun interface BoardingPassAdapter { fun pickOne(session: BoardingPassCapture.Session) }
 internal val productionBoardingPassAdapter: BoardingPassAdapter? = null
 
 /** One process slot. Serialize lifecycle, accounting and native callbacks on the main dispatcher.
@@ -38,23 +35,31 @@ internal val productionBoardingPassAdapter: BoardingPassAdapter? = null
  */
 internal object BoardingPassCapture {
     private var active: Session? = null
+    private var live = 0 // reservations can outlive native stop
     // Bind to the original login generation, even if the same account signs back in.
     fun begin(scope: CoroutineScope, currentAccount: () -> Boolean, publish: (ScanResult) -> Unit): Session? {
-        if (active != null || !scope.isActive || !currentAccount()) return null
+        if (active != null || live != 0 || !scope.isActive || !currentAccount()) return null
         return Session(scope, currentAccount, publish).also { active = it }
     }
 
     class Session internal constructor(
-        private var scope: CoroutineScope?,
+        scope: CoroutineScope,
         private var current: (() -> Boolean)?,
         private var publish: ((ScanResult) -> Unit)?,
     ) {
         private var operation: ScanOperation? = null
-        private var timer: Job? = null
+        private var stopping = false
+        private val selection = CompletableDeferred<Unit>()
+        private val timer: Job = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                selection.await()
+                delay(20_000)
+                cancelCapture(ScanError.TIMEOUT)
+            } finally { cancelCapture() }
+        }
         private var started = TimeSource.Monotonic.markNow()
         private var readerClosed = false
         private var encoded = 0
-        private var live = 0
         private var source: Region? = null
         private var symbol: Region? = null
         private var parsed: PassResult.Parsed? = null
@@ -65,25 +70,15 @@ internal object BoardingPassCapture {
             if (operation != null || !valid()) return false
             operation = work
             started = TimeSource.Monotonic.markNow()
-            timer = checkNotNull(scope).launch(start = CoroutineStart.UNDISPATCHED) {
-                try {
-                    delay(20_000)
-                    cancelCapture(ScanError.TIMEOUT)
-                } finally {
-                    cancelCapture()
-                }
-            }
-            scope = null
-            return true
+            return selection.complete(Unit)
         }
 
         private fun valid(): Boolean {
             if (this !== active || publish == null) return false
-            if (current?.invoke() != true || scope?.isActive == false || timer?.isCancelled == true) cancelCapture()
+            if (current?.invoke() != true || timer.isCancelled) cancelCapture()
             else if (operation != null && started.elapsedNow().inWholeMilliseconds >= 20_000) cancelCapture(ScanError.TIMEOUT)
             return publish != null
         }
-
         fun background() { if (operation != null) cancelCapture() }
 
         fun cancelCapture(error: ScanError = ScanError.CANCELLED) {
@@ -93,7 +88,7 @@ internal object BoardingPassCapture {
             val work = operation
             if (work == null) active = null else {
                 closeReader()
-                if (operation === work) runCatching { work.cancel() } // keep slot until acknowledged, even on failure
+                if (!stopping && operation === work) runCatching { work.cancel() } // keep slot until acknowledged, even on failure
             }
             if (account?.invoke() == true) callback?.invoke(ScanResult.Failed(error))
         }
@@ -102,13 +97,9 @@ internal object BoardingPassCapture {
             val callback = publish.takeIf { current?.invoke() == true }
             publish = null
             current = null
-            parsed = null
-            text = null
-            source = null
-            symbol = null
-            scope = null
-            timer?.cancel()
-            timer = null
+            parsed = null; text = null
+            source = null; symbol = null
+            timer.cancel()
             return callback
         }
 
@@ -120,7 +111,7 @@ internal object BoardingPassCapture {
         }
 
         private fun accept(condition: Boolean, error: ScanError = ScanError.LIMIT): Boolean {
-            if (operation == null || !valid()) return false
+            if (operation == null || stopping || !valid()) return false
             if (!condition) cancelCapture(error)
             return condition
         }
@@ -131,9 +122,7 @@ internal object BoardingPassCapture {
             return true
         }
 
-        /** Reserve before allocating every buffer, including scratch and recognition output.
-         * Invoke the returned release once the allocation is no longer live.
-         */
+        // Reserve before allocating buffers (including scratch and output), release when no longer live.
         fun reserve(bytes: Int): (() -> Unit)? {
             if (!accept(bytes in 1..(64 * MIB - live))) return null
             live += bytes
@@ -175,16 +164,17 @@ internal object BoardingPassCapture {
 
         // Single terminal native callback, including confirmed stop. Release failures quarantine the slot.
         fun stopped(error: ScanError? = null) {
-            if (this !== active || operation == null) return
-            closeReader()
             val work = operation ?: return
-            operation = null
+            if (this !== active || stopping) return
+            stopping = true
+            closeReader()
             val released = runCatching { work.release() }.isSuccess
+            operation = null
             val result = when {
-                timer?.isCancelled == true -> ScanResult.Failed(ScanError.CANCELLED)
+                timer.isCancelled -> ScanResult.Failed(ScanError.CANCELLED)
                 started.elapsedNow().inWholeMilliseconds >= 20_000 -> ScanResult.Failed(ScanError.TIMEOUT)
-                !released || encoded == 0 || (parsed == null && text == null) -> ScanResult.Failed(error ?: ScanError.INVALID)
                 error != null -> ScanResult.Failed(error)
+                !released || live != 0 || encoded == 0 || (parsed == null && text == null) -> ScanResult.Failed(ScanError.INVALID)
                 else -> ScanResult.Review(parsed, text)
             }
             val callback = invalidate()
@@ -192,6 +182,5 @@ internal object BoardingPassCapture {
             callback?.invoke(result)
         }
     }
-
     private const val MIB = 1024 * 1024
 }

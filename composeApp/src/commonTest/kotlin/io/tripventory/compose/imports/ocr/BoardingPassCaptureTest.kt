@@ -1,7 +1,7 @@
 package io.tripventory.compose.imports.ocr
 
 import io.tripventory.shared.domain.bcbp.*
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.test.*
 
@@ -17,9 +17,9 @@ class BoardingPassCaptureTest {
         override fun leg(input: Cursor) = PassFields(ordinal = input.read(), origin = "CCC")
     }
 
-    private class Work : ScanOperation {
+    private class Work(val onClose: () -> Unit = {}) : ScanOperation {
         val events = mutableListOf<String>()
-        override fun closeReader() { events += "close" }
+        override fun closeReader() { events += "close"; onClose() }
         override fun cancel() { events += "cancel" }
         override fun release() { events += "release" }
     }
@@ -47,8 +47,7 @@ class BoardingPassCaptureTest {
             assertFalse(old.read(1))
             assertNull(begin())
             assertEquals(listOf("close", "cancel"), work.events)
-            old.stopped()
-            old.stopped()
+            old.stopped(); old.stopped()
             assertEquals(listOf("close", "cancel", "release"), work.events)
         }
         assertEquals(30, results.size)
@@ -56,7 +55,12 @@ class BoardingPassCaptureTest {
 
     @Test fun lifecycleAndAccountIsolation() = runTest {
         assertNull(productionBoardingPassAdapter)
+        val owner = Job()
+        val abandoned = BoardingPassCapture.begin(CoroutineScope(coroutineContext + owner), { true }) {}
+        owner.cancel()
+        runCurrent()
         val picker = assertNotNull(begin())
+        assertFalse(assertNotNull(abandoned).selected(Work()))
         picker.background()
         picker.cancelCapture(ScanError.DENIED)
         assertFalse(picker.selected(Work()))
@@ -78,6 +82,16 @@ class BoardingPassCaptureTest {
         assertEquals(ScanError.FILE_UNAVAILABLE, failed())
     }
 
+    @Test fun reentrantStopCannotPublishPartialReview() = runTest {
+        lateinit var scan: BoardingPassCapture.Session
+        val work = Work { scan.stopped() }
+        scan = start(work).loaded()
+        assertTrue(scan.ocr(pass, null, symbol, 5, fields))
+        scan.stopped(ScanError.FILE_UNAVAILABLE)
+        assertEquals(ScanError.FILE_UNAVAILABLE, failed())
+        assertEquals(listOf("close", "release"), work.events)
+    }
+
     @Test fun budgets() = runTest {
         val mib = 1024 * 1024
         with(start()) {
@@ -88,18 +102,18 @@ class BoardingPassCaptureTest {
         }
         with(start().loaded()) {
             val release = assertNotNull(reserve(32 * mib))
-            assertNotNull(raster(4000, 2000, 32 * mib))
-            release()
-            release()
-            assertNotNull(reserve(32 * mib - 1))
-            assertNotNull(reserve(1))
+            val rasterDone = assertNotNull(raster(4000, 2000, 32 * mib))
+            release(); release()
+            val scratchDone = assertNotNull(reserve(32 * mib - 1))
+            val last = assertNotNull(reserve(1))
             assertNull(reserve(1))
             stopped()
+            assertNull(begin())
+            rasterDone(); scratchDone()
+            assertNull(begin())
+            last()
         }
-        for (edge in listOf(-1, 8193, Int.MAX_VALUE)) with(start()) {
-            assertFalse(image(edge, 1, 1, pass))
-            stopped()
-        }
+        for (edge in listOf(-1, 8193, Int.MAX_VALUE)) with(start()) { assertFalse(image(edge, 1, 1, pass)); stopped() }
         with(start().loaded()) { assertNull(raster(4096, 2000, 32 * mib)); stopped() }
         with(start()) { assertFalse(image(1, 1, 2, pass)); stopped() }
         with(start()) { assertFalse(image(1, 1, 1, null)); stopped() }
