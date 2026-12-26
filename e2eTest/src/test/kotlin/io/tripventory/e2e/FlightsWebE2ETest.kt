@@ -1918,6 +1918,56 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertTrue(documentWidth <= 390, "The shared UI must not overflow a 390px mobile viewport (document width: $documentWidth)")
     }
 
+    private fun openManualEntry() {
+        page.navigate("$webBaseUrl/#/flights")
+        page.openAirportTools()
+        revealBelow(page.locator("#offline-capture"), frame = false)
+        page.locator("#manual-flight-precision-time").scrollComposeInMainList(browserBottomInset = 96.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `manual entry shows the selected route with local clocks`() = withFailureArtifact {
+        openManualEntry()
+        for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {
+            page.fillCompose(tag, code, testTagOverride = tag, inMainList = true)
+            page.locator("#$tag-result-$code").clickComposeInMainList()
+            page.locator("#$tag-selected").waitFor()
+        }
+        val clock = page.locator("#manual-departure-time")
+        clock.clickComposeInMainList()
+        page.locator("#manual-departure-hour-8").waitFor()
+        clock.clickComposeInMainList()
+        assertThat(clock).containsText("--:--")
+        for (step in listOf("time", "hour-8", "tens-10", "minute-15")) {
+            page.locator("#manual-departure-$step").clickComposeInMainList()
+        }
+        assertThat(clock).containsText("08:15")
+        clock.scrollComposeInMainList()
+        assertThat(page.locator("#manual-arrival-time")).isVisible()
+        captureEvidence("manual-flight-route-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `manual entry switches from local clocks to days and years on phone`() = withFailureArtifact {
+        openManualEntry()
+        page.locator("#manual-flight-precision-day").tapComposeInMainList(browserBottomInset = 96.0)
+        assertThat(page.locator("#manual-departure-time, #manual-arrival-time")).hasCount(0)
+        val day = page.locator("#manual-departure-date")
+        day.scrollComposeInMainList(browserBottomInset = 96.0, minimumTargetHeight = 44.0)
+        assertThat(day).containsText("Departure day")
+        captureEvidence("manual-flight-day-phone")
+        page.locator("#manual-flight-precision-year").tapComposeInMainList(browserBottomInset = 96.0)
+        page.locator("#manual-departure-year").waitFor()
+        assertThat(day).hasCount(0)
+        page.locator("#manual-flight-precision-time").tapComposeInMainList(browserBottomInset = 96.0)
+        page.locator("#manual-departure-time").waitFor()
+        assertThat(page.locator("#manual-flight-carrier")).hasCount(0)
+    }
+
     @Test
     fun `airport directory search opens canonical airport profile cleanly`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/flights")

@@ -216,7 +216,7 @@ object UiTextAviation {
     const val MF_P_ORDER = "manual_flight.p_order"
     const val MF_P_LONG = "manual_flight.p_long"
     const val MF_P_DATE_MISSING = "manual_flight.p_date_missing"
-    const val MF_DATE_ONLY = "manual_flight.date_only"
+    const val MF_PRECISION_TIME = "manual_flight.precision_time"
     const val MF_PRECISION_DAY = "manual_flight.precision_day"
     const val MF_PRECISION_MONTH = "manual_flight.precision_month"
     const val MF_PRECISION_YEAR = "manual_flight.precision_year"
