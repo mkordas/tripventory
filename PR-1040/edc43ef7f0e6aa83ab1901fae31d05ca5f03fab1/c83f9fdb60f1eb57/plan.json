@@ -1,0 +1,26 @@
+{
+  "pr": 1040,
+  "head": "edc43ef7f0e6aa83ab1901fae31d05ca5f03fab1",
+  "revision": "edc43ef7f0e6aa83ab1901fae31d05ca5f03fab1",
+  "spec": "worldmark-card-wide-dark, worldmark-airports-phone-dark, worldmark-card-phone-dark, worldmark-airport-detail-phone-dark, worldmark-country-detail-phone-dark, worldmark-sight-detail-phone-dark, worldmark-return-phone-dark",
+  "views": [
+    "worldmark-card-wide-dark",
+    "worldmark-airports-phone-dark",
+    "worldmark-card-phone-dark",
+    "worldmark-airport-detail-phone-dark",
+    "worldmark-country-detail-phone-dark",
+    "worldmark-sight-detail-phone-dark",
+    "worldmark-return-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "worldmark-card-wide-dark": "desktop",
+    "worldmark-airports-phone-dark": "mobile",
+    "worldmark-card-phone-dark": "mobile",
+    "worldmark-airport-detail-phone-dark": "mobile",
+    "worldmark-country-detail-phone-dark": "mobile",
+    "worldmark-sight-detail-phone-dark": "mobile",
+    "worldmark-return-phone-dark": "mobile"
+  },
+  "key": "c83f9fdb60f1eb57"
+}
