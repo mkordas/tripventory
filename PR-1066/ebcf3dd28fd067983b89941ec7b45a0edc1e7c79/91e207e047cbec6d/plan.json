@@ -1,0 +1,20 @@
+{
+  "pr": 1066,
+  "head": "ebcf3dd28fd067983b89941ec7b45a0edc1e7c79",
+  "revision": "ebcf3dd28fd067983b89941ec7b45a0edc1e7c79",
+  "spec": "flight-connection-wide, flight-connection-phone, flight-connection-accepted-wide, flight-connection-accepted-phone",
+  "views": [
+    "flight-connection-wide",
+    "flight-connection-phone",
+    "flight-connection-accepted-wide",
+    "flight-connection-accepted-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-connection-wide": "desktop",
+    "flight-connection-phone": "mobile",
+    "flight-connection-accepted-wide": "desktop",
+    "flight-connection-accepted-phone": "mobile"
+  },
+  "key": "91e207e047cbec6d"
+}
