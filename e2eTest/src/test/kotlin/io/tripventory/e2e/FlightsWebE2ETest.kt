@@ -2016,7 +2016,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/flights")
             page.openAirportTools()
             val unvisited = page.locator("#unvisited-airports")
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
             page.fillCompose("Search airports", "EPKK")
             page.locator("#airport-result-KRK").clickComposeInMainList()
             val passport = page.locator("#airport-passport")
@@ -2057,7 +2057,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
         }
     }
 

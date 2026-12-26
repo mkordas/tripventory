@@ -598,6 +598,11 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (!isFirstRunOverview) {
+                        item(key = "unvisited-airports") {
+                            UnvisitedAirportsPanel(airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey)
+                        }
+                    }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {

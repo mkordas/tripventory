@@ -24,6 +24,30 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview previews three unvisited airports and opens a ranked airport`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val toggle = page.locator("#unvisited-toggle")
+        // Scroll the gutter until the lazy list composes the last section.
+        page.waitForCondition {
+            if (toggle.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Largest unvisited airports")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(3)
+        toggle.clickComposeInMainList()
+        val fourth = page.locator("#unvisited-rank-4")
+        fourth.clickComposeInMainList()
+        assertThat(page.locator("#discovery-airport-card")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
         verifyReviewedCityCheckIn { banner ->
             banner.scrollComposeInMainList()
