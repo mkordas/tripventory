@@ -84,7 +84,7 @@ class FunnelTelemetryService(
             recordOutcomeMetric(FunnelIngestOutcome.UNAVAILABLE)
             return FunnelIngestOutcome.UNAVAILABLE
         }
-        val todayUtc = LocalDate.now(clock)
+        val todayUtc = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC)
         val minAllowedDay = todayUtc.minusDays((properties.dailyRetentionDays - 1).toLong())
         val result = try {
             repository.incrementDaily(event, todayUtc, minAllowedDay)
@@ -126,8 +126,8 @@ class FunnelTelemetryService(
                 weeklyRetentionMonths = properties.weeklyRetentionMonths,
             )
         } catch (ex: Throwable) {
-            // The database itself may be unavailable. Keep this instance closed even if the marker fails.
-            runCatching { repository.recordMaintenanceFailure(now) }
+            // The repository committed a fail-closed checkpoint before the purge.
+            // Never overwrite a newer successful attempt from a different instance.
             metrics.counter(METRIC_MAINTENANCE_RUN, "status", "failed").increment()
             recordMaintenanceFailureMetric()
             throw ex
@@ -155,7 +155,7 @@ class FunnelTelemetryService(
         if (weekStart.dayOfWeek != DayOfWeek.MONDAY) return null
         if (!isRetentionSlaHealthy()) return null
 
-        val todayUtc = LocalDate.now(clock)
+        val todayUtc = LocalDate.ofInstant(clock.instant(), ZoneOffset.UTC)
         val currentWeekMonday = todayUtc.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         if (!weekStart.isBefore(currentWeekMonday)) return null
 

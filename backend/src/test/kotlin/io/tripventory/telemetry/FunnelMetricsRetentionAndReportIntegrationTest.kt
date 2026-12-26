@@ -24,6 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
+import java.sql.SQLException
+import java.util.concurrent.TimeUnit
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -48,6 +52,9 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
 
     @Autowired
     private lateinit var repository: JdbcFunnelCounterRepository
+
+    @Autowired
+    private lateinit var transactionManager: PlatformTransactionManager
 
     @BeforeEach
     fun clean() {
@@ -306,6 +313,91 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
         restarted.runDailyMaintenance()
         assertEquals(FunnelIngestOutcome.ACCEPTED, restarted.ingest(FunnelEvent.IMPORT_STARTED))
         assertNotNull(restarted.getFinalizedWeeklyReport(recent))
+    }
+
+    @Test
+    fun `durable attempt closes peers before purge and a superseded attempt cannot reopen access`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        val recent = LocalDate.of(2026, 12, 14)
+        val service = serviceAt(Clock.fixed(now, ZoneOffset.UTC))
+        service.runDailyMaintenance()
+        assertTrue(service.isRetentionSlaHealthy())
+        assertNotNull(service.getFinalizedWeeklyReport(recent))
+
+        // Simulate process death after the first commit and before opening the purge transaction.
+        val abandoned = repository.beginMaintenanceAttempt(now)
+        assertFalse(service.isRetentionSlaHealthy())
+        assertEquals(FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.IMPORT_STARTED))
+        assertNull(service.getFinalizedWeeklyReport(recent))
+        assertNull(repository.loadFinalizedWeekCounts(recent, today, 13))
+        assertEquals(FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, today, today.minusDays(34)))
+
+        // A peer begins at exactly the same clock instant; attempt versions must still be distinct.
+        val recovery = repository.beginMaintenanceAttempt(now)
+        assertTrue(recovery.isAfter(abandoned))
+        assertThrows(IllegalStateException::class.java) {
+            repository.completeMaintenanceAttempt(abandoned, now, today, 35, 13)
+        }
+        assertFalse(service.isRetentionSlaHealthy())
+        repository.completeMaintenanceAttempt(recovery, now, today, 35, 13)
+        assertTrue(service.isRetentionSlaHealthy())
+        assertNotNull(service.getFinalizedWeeklyReport(recent))
+        assertThrows(IllegalStateException::class.java) {
+            repository.completeMaintenanceAttempt(abandoned, now, today, 35, 13)
+        }
+        assertTrue(service.isRetentionSlaHealthy())
+    }
+
+    @Test
+    fun `older clock cannot reverse a completed retention purge`() {
+        val today = LocalDate.of(2026, 12, 24)
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        repository.runDailyMaintenance(now, today, 35, 13)
+        val original = checkNotNull(repository.loadMaintenanceStatus())
+        assertThrows(IllegalStateException::class.java) {
+            repository.runDailyMaintenance(now.minusSeconds(86400), today.minusDays(1), 35, 13)
+        }
+        val blocked = checkNotNull(repository.loadMaintenanceStatus())
+        assertEquals("FAILED", blocked.lastStatus)
+        assertEquals(original.lastSuccessfulRunAt, blocked.lastSuccessfulRunAt)
+        assertEquals(original.lastPurgedBeforeDay, blocked.lastPurgedBeforeDay)
+        assertEquals(original.lastPurgedBeforeWeek, blocked.lastPurgedBeforeWeek)
+        val repaired = repository.runDailyMaintenance(now, today, 35, 13)
+        assertEquals(original.lastPurgedBeforeDay, repaired.lastPurgedBeforeDay)
+        assertEquals(original.lastPurgedBeforeWeek, repaired.lastPurgedBeforeWeek)
+    }
+
+    @Test
+    fun `report cannot bypass an in-flight disclosure seal`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        val week = LocalDate.of(2026, 12, 14)
+        val service = serviceAt(Clock.fixed(now, ZoneOffset.UTC))
+        service.runDailyMaintenance()
+        assertNotNull(service.getFinalizedWeeklyReport(week))
+        val transaction = TransactionTemplate(transactionManager)
+        val worker = Executors.newSingleThreadExecutor()
+        try {
+            transaction.executeWithoutResult {
+                repository.withholdWeekForDisclosure(week, now)
+                val attempt = worker.submit<Boolean> {
+                    val failure = assertThrows(Exception::class.java) {
+                        transaction.executeWithoutResult {
+                            jdbc.execute("SET LOCAL lock_timeout = '500ms'")
+                            repository.loadFinalizedWeekCounts(week, today, 13)
+                        }
+                    }
+                    generateSequence<Throwable>(failure) { it.cause }
+                        .filterIsInstance<SQLException>().any { it.sqlState == "55P03" }
+                }
+                assertTrue(attempt.get(5, TimeUnit.SECONDS))
+            }
+            assertNull(service.getFinalizedWeeklyReport(week))
+        } finally {
+            worker.shutdownNow()
+        }
     }
 
     private fun weeklyRows(week: LocalDate) = jdbc.queryForObject(
