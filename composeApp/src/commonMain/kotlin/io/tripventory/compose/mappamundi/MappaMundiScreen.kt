@@ -277,7 +277,7 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
                 if (country != null) {
                     val value = values.getValue(country.key)
                     val year = country.mappa?.firstYear
-                    CountryInfoCard(country.toCountryItem(), CountryCardActions.None, onClose = { selected = null },
+                    CountryInfoCard(country.toCountryItem(), actions = null, onClose = { selected = null }, scrollContent = false,
                         measureLine = if (year != null && measure == MappaMeasure.VISITS) strings.text("mappa.since", value, year) else value)
                 }
                 var expanded by remember { mutableStateOf(false) }
