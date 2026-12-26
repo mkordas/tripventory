@@ -2,6 +2,7 @@ package io.tripventory.telemetry
 
 import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.telemetry.application.FunnelAbuseLimiter
+import io.tripventory.telemetry.domain.FunnelMaintenanceStatus
 import io.tripventory.telemetry.domain.FunnelTelemetryProperties
 import io.tripventory.telemetry.domain.StrictFunnelPayloadParser
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,6 +10,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 
 class FunnelMetricsParserAndAbuseTest {
 
@@ -150,11 +153,16 @@ class FunnelMetricsParserAndAbuseTest {
     @Test
     fun `unavailable maintenance state fails closed without exposing repository errors`() {
         val repository = org.mockito.Mockito.mock(io.tripventory.telemetry.application.FunnelCounterRepository::class.java)
-        org.mockito.Mockito.`when`(repository.loadMaintenanceStatus()).thenThrow(IllegalStateException("synthetic outage"))
+        val clock = java.time.Clock.fixed(Instant.EPOCH, java.time.ZoneOffset.UTC)
         val service = io.tripventory.telemetry.application.FunnelTelemetryService(
-            FunnelTelemetryProperties(enabled = true), repository, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), java.time.Clock.systemUTC(),
+            FunnelTelemetryProperties(enabled = true), repository, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), clock,
         )
+        org.mockito.Mockito.`when`(repository.runDailyMaintenance(Instant.EPOCH, LocalDate.EPOCH, 35, 13))
+            .thenReturn(FunnelMaintenanceStatus(Instant.EPOCH, Instant.EPOCH, "OK", null, null))
+        service.runDailyMaintenance()
+        org.mockito.Mockito.`when`(repository.loadMaintenanceStatus()).thenThrow(IllegalStateException("synthetic outage"))
         assertFalse(service.isRetentionSlaHealthy())
+        org.mockito.Mockito.verify(repository).loadMaintenanceStatus()
         assertEquals(io.tripventory.telemetry.application.FunnelIngestOutcome.UNAVAILABLE, service.ingest(FunnelEvent.IMPORT_STARTED))
     }
 

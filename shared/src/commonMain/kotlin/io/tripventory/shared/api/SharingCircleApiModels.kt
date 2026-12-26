@@ -9,6 +9,15 @@ data class CircleConsentDto(
     val kind: LiveConsentKind,
     val grantedAt: String,
     val expiresAt: String,
+    val id: String? = null,
+)
+
+/** An active live link of one circle (TV-1052). The secret is shown once at issue time, so only metadata is listed. */
+@Serializable
+data class CircleLinkDto(
+    val id: String,
+    val createdAt: String,
+    val expiresAt: String,
 )
 
 @Serializable
@@ -17,6 +26,7 @@ data class SharingCircleDto(
     val name: String,
     val createdAt: String,
     val consents: List<CircleConsentDto> = emptyList(),
+    val links: List<CircleLinkDto> = emptyList(),
 )
 
 @Serializable
@@ -34,3 +44,10 @@ data class CreateSharingCircleRequestDto(val name: String)
  */
 @Serializable
 data class GrantCircleConsentRequestDto(val expiresAt: String? = null)
+
+/** Change the entire active consent window, but never create or revive an expired/revoked grant. */
+@Serializable
+data class UpdateCircleConsentExpiryRequestDto(
+    val expiresAt: String,
+    val expectedActive: List<CircleConsentDto>,
+)
