@@ -629,7 +629,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
             phone = true,
             onOpenButton = { captureEvidence("wrapped-studio-miniatures-phone", stable = true) },
             onInk = { captureEvidence("wrapped-studio-ink-phone", stable = true) },
-            onAtlas = { captureEvidence("wrapped-studio-atlas-phone", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-timelapse-phone", stable = true) },
         )
         page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
@@ -928,7 +928,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
             phone = false,
             onOpenButton = { captureEvidence("wrapped-studio-miniatures-wide", stable = true) },
             onInk = { captureEvidence("wrapped-studio-ink-wide", stable = true) },
-            onAtlas = { captureEvidence("wrapped-studio-atlas-wide", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-timelapse-wide", stable = true) },
         )
         // Desktop functional coverage must not depend on a preceding mobile resize.
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
