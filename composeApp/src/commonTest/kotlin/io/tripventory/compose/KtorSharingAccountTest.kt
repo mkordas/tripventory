@@ -59,11 +59,11 @@ class KtorSharingAccountTest {
             provider.token = "token-b"
             proceed.complete(Unit)
             assertIs<CancellationException>(result.await().exceptionOrNull())
-            assertEquals(listOf("Bearer token-a"), requests)
+            assertEquals(listOf<String?>("Bearer token-a"), requests)
             // Neither account-wide destructive actions nor private reads may use B from A's bound client.
             assertIs<CancellationException>(runCatching { api.revokeAllSharing() }.exceptionOrNull())
             assertIs<CancellationException>(runCatching { api.sharingCircles() }.exceptionOrNull())
-            assertEquals(listOf("Bearer token-a"), requests)
+            assertEquals(listOf<String?>("Bearer token-a"), requests)
         } finally { http.close() }
     }
 
@@ -120,14 +120,14 @@ class KtorSharingAccountTest {
         try {
             val api = KtorTravelDataApi(http, "https://api.example.test", provider).forSharingAccount("account-a")
             assertTrue(api.sharingCircles().circles.isEmpty())
-            assertEquals(listOf("Bearer token-a", "Bearer token-a-refreshed"), requests)
+            assertEquals(listOf<String?>("Bearer token-a", "Bearer token-a-refreshed"), requests)
             val old = async { runCatching { api.sharingCircles() } }
             responseEntered.await()
             provider.subject = "account-b"
             provider.token = "token-b"
             responseRelease.complete(Unit)
             assertIs<CancellationException>(old.await().exceptionOrNull())
-            assertEquals(listOf("Bearer token-a", "Bearer token-a-refreshed", "Bearer token-a-refreshed"), requests)
+            assertEquals(listOf<String?>("Bearer token-a", "Bearer token-a-refreshed", "Bearer token-a-refreshed"), requests)
         } finally { http.close() }
     }
 }
