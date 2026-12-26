@@ -9,6 +9,7 @@ class AppChromeLayoutTest {
     @Test
     fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
         val routes = listOf(
+            AppRoute.FlightImport,
             AppRoute.FlightDetail("flight-1"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45", overviewRoot = "22f15065-3bc4-97bd-2b76-040f298ada45"),
@@ -37,7 +38,7 @@ class AppChromeLayoutTest {
 
     @Test
     fun narrowDetailPreservesSyncConflictDockWithoutQuickCaptureFab() {
-        for (route in listOf(AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
+        for (route in listOf(AppRoute.FlightImport, AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
             val layout = resolveAppChromeLayout(
                 route = route,
                 expandedLayout = false,

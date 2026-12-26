@@ -80,6 +80,10 @@ if [ "${1:-}" = "--recover-closed" ]; then
 fi
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
+  # The pinned launcher consumes only the verified number on stdout.
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    exec 3>&1 1>&2
+  fi
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
@@ -217,6 +221,9 @@ $metadata" --jq .html_url)"; then
   printf 'Draft created for %s: %s\n' "$tid" "$url"
   echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
   printf 'Publish the implementation: git push origin HEAD:refs/heads/%s\n' "$branch"
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    printf '%s\n' "$number" >&3
+  fi
   exit 0
 fi
 
