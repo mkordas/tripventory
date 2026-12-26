@@ -433,14 +433,8 @@ internal fun AppRouteHost(
             val itemSpacing = if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp
             var mainViewportPx by remember { mutableStateOf(0) }
             var globalHeaderPx by remember { mutableStateOf(0) }
-            // Measure actual non-scrolling viewport and preceding header instead of
-            // guessing a title/toolbar height. These sizes do not change as the list scrolls.
-            val wideRouteContentHeight = with(LocalDensity.current) {
-                if (expandedLayout && mainViewportPx > 0 && (!chrome.showGlobalHeader || globalHeaderPx > 0)) {
-                    (mainViewportPx.toDp() - topPadding - bottomPadding -
-                        (if (chrome.showGlobalHeader) globalHeaderPx.toDp() + itemSpacing else 0.dp)).coerceAtLeast(0.dp)
-                } else null
-            }
+            val wideRouteContentHeight = resolveWideRouteContentHeight(expandedLayout, mainViewportPx, globalHeaderPx,
+                chrome.showGlobalHeader, LocalDensity.current, topPadding, bottomPadding, itemSpacing)
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")

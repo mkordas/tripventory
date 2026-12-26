@@ -23,6 +23,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 
@@ -168,4 +170,20 @@ internal fun MessageCard(message: String, strings: UiStrings, isError: Boolean, 
             TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
         }
     }
+}
+
+/** Available height in a wide route, based on the actual measured viewport and preceding header. */
+internal fun resolveWideRouteContentHeight(
+    expandedLayout: Boolean,
+    viewportPx: Int,
+    headerPx: Int,
+    showGlobalHeader: Boolean,
+    density: Density,
+    topPadding: Dp,
+    bottomPadding: Dp,
+    itemSpacing: Dp,
+): Dp? = with(density) {
+    if (!expandedLayout || viewportPx <= 0 || (showGlobalHeader && headerPx <= 0)) null
+    else (viewportPx.toDp() - topPadding - bottomPadding -
+        (if (showGlobalHeader) headerPx.toDp() + itemSpacing else 0.dp)).coerceAtLeast(0.dp)
 }

@@ -1,11 +1,27 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppChromeLayoutTest {
+    @Test
+    fun wideRouteHeightUsesMeasuredViewportAndOnlyVisibleHeader() {
+        fun height(wide: Boolean, viewport: Int, header: Int, shown: Boolean) =
+            resolveWideRouteContentHeight(wide, viewport, header, shown, Density(2f), 12.dp, 20.dp, 8.dp)
+        assertNull(height(false, 1200, 100, true))
+        assertNull(height(true, 0, 100, true))
+        assertNull(height(true, 1200, 0, true))
+        assertEquals(510.dp, height(true, 1200, 100, true))
+        assertEquals(568.dp, height(true, 1200, 100, false))
+        assertEquals(0.dp, height(true, 100, 100, true))
+    }
+
     @Test
     fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
         val routes = listOf(
