@@ -72,6 +72,11 @@ internal class VisitDraft {
     var showAdvanced by mutableStateOf(false)
     var sidesFor by mutableStateOf<String?>(null)
     var sides by mutableStateOf(emptySet<String>())
+    var saving by mutableStateOf(false)
+    var saveMessage by mutableStateOf<String?>(null)
+    var saveError by mutableStateOf(false)
+    var saveRevision by mutableStateOf(0)
+    var messageLanguage: String? = null
 }
 
 @Composable
@@ -82,6 +87,7 @@ internal fun VisitHistoryCard(
     active: Boolean,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     draft: VisitDraft = remember(accountNamespace) { VisitDraft() },
+    saveScope: kotlinx.coroutines.CoroutineScope? = null,
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -144,12 +150,17 @@ internal fun VisitHistoryCard(
     var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
     var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
-    var message by remember { mutableStateOf<String?>(null) }
-    var messageError by remember { mutableStateOf(false) }
-    var busy by remember { mutableStateOf(false) }
+    var message by draft::saveMessage
+    var messageError by draft::saveError
+    var busy by draft::saving
     var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
     var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
-    LaunchedEffect(strings.language.code) { message = null; messageError = false }
+    LaunchedEffect(strings.language.code) {
+        if (draft.messageLanguage != null && draft.messageLanguage != strings.language.code) {
+            message = null; messageError = false
+        }
+        draft.messageLanguage = strings.language.code
+    }
     LaunchedEffect(message, messageError, busy) {
         if (message != null && !messageError && !busy) {
             delay(4_000)
@@ -169,7 +180,7 @@ internal fun VisitHistoryCard(
             }
         }.onFailure { if (generation == timelineGeneration) timelineFailed = true }
     }
-    LaunchedEffect(api, active) { if (active) refreshTimeline() }
+    LaunchedEffect(api, active, draft.saveRevision) { if (active) refreshTimeline() }
 
     LaunchedEffect(query, selected, active, api, placeCatalogue) {
         val trimmed = query.trim()
@@ -266,29 +277,31 @@ internal fun VisitHistoryCard(
                                 countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() },
                             )
                             busy = true; message = null; messageError = false
-                            scope.launch {
-                                runCatching { api.createVisit(request) }
-                                    .onSuccess {
-                                        message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
-                                        draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; refreshTimeline()
-                                    }
-                                    .onFailure { error ->
-                                        val retryable = isRetryableForOffline(error)
-                                        if (retryable) {
-                                            runCatching {
-                                                offlineOutbox.enqueue(
-                                                    mutationType = "VISIT_CREATE",
-                                                    payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                                                )
-                                            }.onSuccess {
-                                                message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                                draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
-                                                refreshOfflineQueue()
-                                            }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED); messageError = true }
-                                        } else { message = strings.text(UiText.GENERIC_ERROR); messageError = true }
-                                    }
-                                busy = false
+                            (saveScope ?: scope).launch {
+                                try {
+                                    cancellableRunCatching { api.createVisit(request) }
+                                        .onSuccess {
+                                            message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
+                                            draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; draft.saveRevision++
+                                        }
+                                        .onFailure { error ->
+                                            val retryable = isRetryableForOffline(error)
+                                            if (retryable) {
+                                                cancellableRunCatching {
+                                                    offlineOutbox.enqueue(
+                                                        mutationType = "VISIT_CREATE",
+                                                        payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
+                                                        createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
+                                                    )
+                                                }.onSuccess {
+                                                    message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
+                                                    draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
+                                                    draft.saveRevision++
+                                                    refreshOfflineQueue()
+                                                }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED); messageError = true }
+                                            } else { message = strings.text(UiText.GENERIC_ERROR); messageError = true }
+                                        }
+                                } finally { busy = false }
                             }
                         },
                         enabled = !busy && selected != null && visitDates != null && equivalentChoice.ready && (!needsCountrySide || selectedSides.isNotEmpty()),

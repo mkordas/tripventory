@@ -528,21 +528,46 @@ fun App(
     } else {
         selectedDestination
     }
-    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(scrollDestination, saver = LazyListState.Saver) { LazyListState() }
+    val destinationScroll = remember(accountNamespace, scrollDestination) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    // Retain the list anchor across detail navigation, but never across accounts.
+    val journeysScroll = remember(accountNamespace) { LazyListState() }
+    val visitsScroll = remember(accountNamespace) { LazyListState() }
+    val albumHubScroll = remember(accountNamespace) { LazyListState() }
+    val albumOrigin = when (val current = route) {
+        is AppRoute.StampAlbum -> current
+        is AppRoute.EntityCard -> current.album
+        is AppRoute.Settings -> when (val origin = settingsOriginRoute) {
+            is AppRoute.StampAlbum -> origin
+            is AppRoute.EntityCard -> origin.album
+            else -> null
+        }
+        else -> null
+    }
+    val albumPageScroll = remember(accountNamespace, albumOrigin?.kind, albumOrigin?.code) { LazyListState() }
+    val albumDetailScroll = remember(accountNamespace, (route as? AppRoute.EntityCard)?.entityId) { LazyListState() }
+    val tripDetailScroll = remember(accountNamespace, route.takeIf { it is AppRoute.RoadTripDetail || it is AppRoute.JourneyDetail }) { LazyListState() }
+    fun retainedList(current: AppRoute): Boolean = current == AppRoute.RoadTrips ||
+        current is AppRoute.Explore && current.section == "visits" || current is AppRoute.StampAlbum
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
         route == AppRoute.Overview -> overviewScroll
+        route == AppRoute.RoadTrips -> journeysScroll
+        route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll
+        route is AppRoute.Explore && selectedDestination == AppDestination.ROAD_TRIPS -> visitsScroll
+        route is AppRoute.StampAlbum -> if (albumOrigin?.code == null) albumHubScroll else albumPageScroll
+        albumOrigin != null && route is AppRoute.EntityCard -> albumDetailScroll
         else -> destinationScroll
     }
+    val latestMainListState by rememberUpdatedState(mainListState)
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
         }
-        if (route.destination() == target.destination() && route != target &&
+        if (!retainedList(route) && !retainedList(target) && route.destination() == target.destination() && route != target &&
             (target.destination() == AppDestination.ROAD_TRIPS ||
                 route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
                 ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
@@ -588,10 +613,10 @@ fun App(
                 if (route !is AppRoute.Settings && current is AppRoute.Settings) {
                     settingsOriginRoute = route
                 }
-                if (route.destination() == current.destination() &&
+                if (!retainedList(route) && !retainedList(current) && route.destination() == current.destination() &&
                     (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
                 ) {
-                    mainListState.requestScrollToItem(0)
+                    latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()

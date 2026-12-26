@@ -180,6 +180,8 @@ internal fun AppRouteHost(
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
     val visitDraft = remember(accountNamespace) { VisitDraft() }
+    val visitSaveScope = androidx.compose.runtime.key(accountNamespace) { androidx.compose.runtime.rememberCoroutineScope() }
+    val albumNavigationMemory = remember(accountNamespace) { io.tripventory.compose.explore.album.AlbumNavigationMemory() }
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
@@ -435,7 +437,7 @@ internal fun AppRouteHost(
                 navigate(AppRoute.EntityCard(id, overviewRoot = id.takeIf { selectedDestination == AppDestination.OVERVIEW }, album = albumRoute))
             }
             val placeContent: @Composable (ExploreSection) -> Unit = { section ->
-                io.tripventory.compose.explore.PlaceContent(
+                androidx.compose.runtime.key(accountNamespace, section) { io.tripventory.compose.explore.PlaceContent(
                     api = activeTravelDataApi,
                     airportCatalogue = airportCatalogue,
                     readCache = readCache,
@@ -447,6 +449,8 @@ internal fun AppRouteHost(
                     onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                     section = section,
                     visitDraft = visitDraft,
+                    visitSaveScope = visitSaveScope,
+                    albumNavigationMemory = albumNavigationMemory,
                     focusSegment = (route as? AppRoute.Explore)?.section,
                     areaLink = (route as? AppRoute.Explore)?.areaLink,
                     onNavigate = { navigateFeature(AppRoute.Explore(it.routeSegment)) },
@@ -473,7 +477,7 @@ internal fun AppRouteHost(
                     onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
                     evidenceReturnMemory = evidenceReturnMemory,
                     onOpenEvidenceTarget = openEvidenceTarget,
-                ) { controller.refreshPendingMutations() }
+                ) { controller.refreshPendingMutations() } }
             }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
@@ -900,7 +904,7 @@ internal fun AppRouteHost(
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
-                        io.tripventory.compose.explore.EntityCardRouteContent(
+                        androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.explore.EntityCardRouteContent(
                             card = card,
                             compactDetail = chrome.focusedNarrowDetail,
                             expandedLayout = expandedLayout,
@@ -919,7 +923,7 @@ internal fun AppRouteHost(
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                        )
+                        ) }
                     }
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {

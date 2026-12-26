@@ -72,6 +72,8 @@ internal fun PlaceContent(
     onOpenFlight: ((String) -> Unit)? = null,
     section: ExploreSection,
     visitDraft: io.tripventory.compose.VisitDraft,
+    visitSaveScope: kotlinx.coroutines.CoroutineScope,
+    albumNavigationMemory: io.tripventory.compose.explore.album.AlbumNavigationMemory,
     focusSegment: String?,
     areaLink: io.tripventory.shared.explore.ExploreAreaLink? = null,
     onNavigate: (ExploreSection) -> Unit,
@@ -154,6 +156,7 @@ internal fun PlaceContent(
         )
         ExploreSection.VISITS -> VisitHistoryCard(
             draft = visitDraft,
+            saveScope = visitSaveScope,
             api = api,
             offlineOutbox = offlineOutbox,
             accountNamespace = accountNamespace,
@@ -162,6 +165,7 @@ internal fun PlaceContent(
             refreshOfflineQueue = refreshOfflineQueue,
         )
         ExploreSection.ALBUM -> io.tripventory.compose.explore.album.StampAlbumScreen(
+            navigationMemory = albumNavigationMemory,
             viewModel = exploreViewModel,
             api = api,
             placeCatalogue = placeCatalogue,

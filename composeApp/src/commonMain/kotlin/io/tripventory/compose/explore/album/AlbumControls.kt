@@ -77,12 +77,14 @@ internal fun AlbumControls(
     onStatus: (ExploreStatusFilter) -> Unit,
     query: String,
     onQuery: (String) -> Unit,
+    searching: Boolean,
+    onSearching: (Boolean) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val colors = MaterialTheme.colorScheme
-    var searching by remember(scope) { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
+    var requestSearchFocus by remember(scope) { mutableStateOf(false) }
     val searchLabel = strings.text(UiTextWorld.EXPLORE_ALBUM_SEARCH_PLACEHOLDER)
     val list = mode == AlbumDisplayMode.LIST
     Column(Modifier.fillMaxWidth().testTag("stamp-album-controls")) {
@@ -103,7 +105,8 @@ internal fun AlbumControls(
                 onClick = {
                     focus.clearFocus(force = true)
                     if (searching) onQuery("")
-                    searching = !searching
+                    requestSearchFocus = !searching
+                    onSearching(!searching)
                 },
                 modifier = Modifier.size(48.dp).testTag("stamp-album-search-toggle"),
             ) {
@@ -143,7 +146,12 @@ internal fun AlbumControls(
                     }
                 },
             )
-            LaunchedEffect(requester) { requester.requestFocus() }
+            LaunchedEffect(requestSearchFocus) {
+                if (requestSearchFocus) {
+                    requester.requestFocus()
+                    requestSearchFocus = false
+                }
+            }
         }
         if (list && scope.kind != AlbumScopeKind.COUNTRY) {
             FilterChip(

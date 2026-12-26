@@ -61,6 +61,22 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.launch
 
+/** Session-only navigation state, owned by the account-scoped route host. */
+internal class AlbumNavigationMemory {
+    var browseKind by mutableStateOf(AlbumScopeKind.SET)
+    var countrySearch by mutableStateOf("")
+    private var lastScope: AlbumScope? = null
+    private var lastPage = AlbumPageNavigationState()
+
+    fun pageFor(scope: AlbumScope): AlbumPageNavigationState {
+        if (scope != lastScope) {
+            lastScope = scope
+            lastPage = AlbumPageNavigationState()
+        }
+        return lastPage
+    }
+}
+
 /**
  * Stamp Album destination (`TV-828`, `#/explore/album/...`):
  * - Hub mode (`albumKind == null || albumCode == null`): global deduplicated totals,
@@ -81,6 +97,7 @@ internal fun StampAlbumScreen(
     albumKind: String? = null,
     albumCode: String? = null,
     sharedStore: ExploreStateStore? = null,
+    navigationMemory: AlbumNavigationMemory = remember(accountNamespace) { AlbumNavigationMemory() },
     onAlbumRouteChanged: (String?, String?) -> Unit,
     onOpenEntity: (String) -> Unit,
     onOpenMapWithFilter: (AlbumScope, SetMemberFilter) -> Unit,
@@ -164,6 +181,7 @@ internal fun StampAlbumScreen(
             catalogue = catalogue,
             snapshot = exploreSnapshot,
             scope = AlbumScope(activeKind, activeCode),
+            navigationState = navigationMemory.pageFor(AlbumScope(activeKind, activeCode)),
             privacySettings = privacySettings,
             onBack = { onAlbumRouteChanged(activeKind.routeSegment, null) },
             onOpenEntity = onOpenEntity,
@@ -174,10 +192,11 @@ internal fun StampAlbumScreen(
         return
     }
 
-    var browseKind by remember(accountNamespace, activeKind) {
-        mutableStateOf(activeKind ?: AlbumScopeKind.SET)
+    var browseKind by navigationMemory::browseKind
+    var countrySearch by navigationMemory::countrySearch
+    LaunchedEffect(activeKind) {
+        if (activeKind != null) browseKind = activeKind
     }
-    var countrySearch by remember(accountNamespace) { mutableStateOf("") }
 
     val globalTotals = remember(catalogue, exploreSnapshot.state) {
         StampAlbumEngine.globalTotals(catalogue, exploreSnapshot.state)

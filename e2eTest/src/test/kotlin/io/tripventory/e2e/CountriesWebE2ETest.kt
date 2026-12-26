@@ -84,6 +84,52 @@ class CountriesWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `visit save survives switching to journeys while the real write is in flight`() = withFailureArtifact {
+        var held: com.microsoft.playwright.Route? = null
+        var writes = 0
+        page.route("**/api/v1/visits") { route ->
+            if (route.request().method() == "POST") {
+                writes++
+                if (writes == 1) held = route else route.resume()
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/explore/visits")
+        page.fillCompose("Where have you been?", "Colosseum")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        val save = page.locator("#visit-save")
+        assertThat(save).isEnabled()
+        save.clickComposeInMainList()
+        page.waitForCondition { held != null }
+        assertThat(save).isDisabled()
+        try {
+            page.locator("#trips-journeys").clickComposeInMainList()
+            assertThat(save).hasCount(0)
+            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+                checkNotNull(held).resume()
+                held = null
+            }
+            assertTrue(response.ok(), "Visit write must survive leaving the visit form")
+            val requestBody = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+            assertEquals("YEAR", requestBody.get("precision").asString)
+            assertEquals("2025-01-01", requestBody.get("startsOn").asString)
+            assertEquals("2025-12-31", requestBody.get("endsOn").asString)
+            val visitId = com.google.gson.JsonParser.parseString(response.text()).asJsonObject.get("id").asString
+            page.locator("#trips-visits").clickComposeInMainList()
+            val entry = page.locator("[id='visit-timeline-entry-visit:$visitId']")
+            assertThat(entry).containsText("Colosseum")
+            assertThat(save).hasCount(0)
+            assertEquals(1, writes, "Returning to Visits must not replay the write")
+        } finally {
+            held?.resume()
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/visits")
         val search = page.locator("#visit-place-search")

@@ -85,6 +85,16 @@ internal val AlbumWantAmber = Color(0xFFF59E0B)
 
 private enum class AlbumAction { EDITION, MAP, SHARE }
 
+internal class AlbumPageNavigationState {
+    var displayMode by mutableStateOf(AlbumDisplayMode.ALBUM)
+    var groupByCountry by mutableStateOf(false)
+    var searchQuery by mutableStateOf("")
+    var statusFilter by mutableStateOf(ExploreStatusFilter.ALL)
+    var searching by mutableStateOf(false)
+    val gridScroll = androidx.compose.foundation.lazy.grid.LazyGridState()
+    val listScroll = androidx.compose.foundation.lazy.LazyListState()
+}
+
 /**
  * Individual Stamp Album page (`TV-828`, `#/explore/album/<kind>/<code>`):
  * displays a country, continent or set as a lazy miniature stamp grid or TV-336-style list,
@@ -97,6 +107,7 @@ internal fun StampAlbumPage(
     catalogue: ExploreCatalogue,
     snapshot: ExploreStoreSnapshot,
     scope: AlbumScope,
+    navigationState: AlbumPageNavigationState,
     privacySettings: PrivacySettingsResponseDto?,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
@@ -107,10 +118,10 @@ internal fun StampAlbumPage(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
 
-    var displayMode by remember(scope) { mutableStateOf(AlbumDisplayMode.ALBUM) }
-    var groupByCountry by remember(scope) { mutableStateOf(false) }
-    var searchQuery by remember(scope) { mutableStateOf("") }
-    var statusFilter by remember(scope) { mutableStateOf(ExploreStatusFilter.ALL) }
+    var displayMode by navigationState::displayMode
+    var groupByCountry by navigationState::groupByCountry
+    var searchQuery by navigationState::searchQuery
+    var statusFilter by navigationState::statusFilter
     var action by remember(scope) { mutableStateOf<AlbumAction?>(null) }
     fun toggle(target: AlbumAction) {
         focusManager.clearFocus(force = true)
@@ -229,6 +240,7 @@ internal fun StampAlbumPage(
             grouped = groupByCountry, onGroup = { groupByCountry = it },
             status = statusFilter, onStatus = { statusFilter = it },
             query = searchQuery, onQuery = { searchQuery = it },
+            searching = navigationState.searching, onSearching = { navigationState.searching = it },
         )
 
         if (page.filteredItems.isEmpty()) {
@@ -263,6 +275,7 @@ internal fun StampAlbumPage(
 
         if (displayMode == AlbumDisplayMode.ALBUM) {
             LazyVerticalGrid(
+                state = navigationState.gridScroll,
                 columns = GridCells.Adaptive(minSize = 128.dp),
                 contentPadding = PaddingValues(2.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -278,6 +291,7 @@ internal fun StampAlbumPage(
             }
         } else {
             LazyColumn(
+                state = navigationState.listScroll,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(max = 640.dp).testTag("stamp-album-list"),
             ) {

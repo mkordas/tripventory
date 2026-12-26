@@ -137,10 +137,53 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 val box = layoutSwitch.boundingBox() ?: return@waitForCondition false
                 val nav = page.locator("#navigation-album").boundingBox() ?: return@waitForCondition false
-                val want = page.locator("#stamp-album-filter-want").boundingBox() ?: return@waitForCondition false
                 val search = page.locator("#stamp-album-search-toggle").boundingBox() ?: return@waitForCondition false
-                want.width >= 47 && want.x + want.width <= search.x + 1 &&
+                search.width >= 47 && search.height >= 47 &&
+                    search.x + search.width <= box.x + 1 &&
                     box.x + box.width <= 360 && box.y + box.height <= nav.y && box.width >= 47 && box.height >= 47
+            }
+            // All four status tabs must be physically reachable within the strip. A clipped
+            // semantic node is not evidence that the touch target is accessible.
+            for (filter in listOf("all", "been", "not_been", "want", "all")) {
+                val control = page.locator("#stamp-album-filter-$filter")
+                val left = filter == "all"
+                fun whollyInsideStrip(): Boolean {
+                    val box = control.boundingBox() ?: return false
+                    val strip = page.locator("#stamp-album-controls").boundingBox() ?: return false
+                    val search = page.locator("#stamp-album-search-toggle").boundingBox() ?: return false
+                    return box.x >= strip.x - 1 && box.x + box.width <= search.x + 1 && box.width >= 47 && box.height >= 47
+                }
+                if (!whollyInsideStrip()) {
+                    val strip = checkNotNull(page.locator("#stamp-album-controls").boundingBox())
+                    val search = checkNotNull(page.locator("#stamp-album-search-toggle").boundingBox())
+                    val start = if (left) strip.x + 12 else search.x - 12
+                    val end = if (left) search.x - 12 else strip.x + 12
+                    val y = strip.y + 24
+                    val devtools = context.newCDPSession(page)
+                    fun dispatch(type: String, x: Double? = null) {
+                        devtools.send("Input.dispatchTouchEvent", com.google.gson.JsonObject().apply {
+                            addProperty("type", type)
+                            add("touchPoints", com.google.gson.JsonArray().apply {
+                                if (x != null) add(com.google.gson.JsonObject().apply {
+                                    addProperty("x", x); addProperty("y", y)
+                                })
+                            })
+                        })
+                    }
+                    try {
+                        dispatch("touchStart", start)
+                        for (step in 1..8) {
+                            dispatch("touchMove", start + (end - start) * step / 8.0)
+                            page.evaluate("() => new Promise(requestAnimationFrame)")
+                        }
+                    } finally {
+                        dispatch("touchEnd")
+                        devtools.detach()
+                    }
+                    page.waitForCondition { whollyInsideStrip() }
+                }
+                activate("stamp-album-filter-$filter")
+                assertThat(control).hasAttribute("aria-selected", "true")
             }
             captureCompactPage()
             page.setViewportSize(original.width, original.height)
@@ -170,6 +213,8 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().contains("#/explore/$inkedId?album=set/WORLD_UNESCO") }
         page.locator("#entity-back").clickCompose()
         assertThat(page.locator("#stamp-album-page")).isVisible()
+        assertThat(page.locator("#stamp-album-filter-been")).hasAttribute("aria-selected", "true")
+        assertThat(inkedTile).isVisible()
 
         // Switch to List mode and verify Group by country works
         activate("stamp-album-mode-list")
