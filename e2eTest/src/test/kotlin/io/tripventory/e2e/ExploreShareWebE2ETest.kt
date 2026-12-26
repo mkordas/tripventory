@@ -245,15 +245,25 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").first().waitFor()
 
         val shareToggle = page.locator("#explore-share-toggle")
+        val search = page.locator("input#explore-omni-search")
+        search.waitFor()
         assertThat(shareToggle).isVisible()
         clickFramedDesktopToolbar("#explore-share-toggle")
 
         val dialog = page.locator("#explore-share-dialog")
         assertThat(dialog).isVisible()
         assertThat(page.locator("#explore-share-link-preview")).isVisible()
+        val detached = com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        search.waitFor(detached)
         captureEvidence("explore-share-menu-wide")
 
         page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
+        // The native editor is mounted only after the actual modal dismisses.
+        // Wait for that lifecycle event and for removal of the dialog semantics,
+        // then retain the strict count assertion. Never issue a second click.
+        search.waitFor()
+        dialog.waitFor(detached)
         assertThat(dialog).hasCount(0)
     }
 }

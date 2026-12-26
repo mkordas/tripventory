@@ -79,11 +79,21 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         openMissingWorldIconsOnMap()
         // Establish a real non-top map offset before switching via the external hash.
         val toolbar = page.locator("#explore-phone-toolbar")
-        // Frame the map toolbar as test setup; the handoff does not promise a
-        // particular inherited scroll offset before the external deep link.
-        toolbar.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertThat(toolbar).isVisible()
         val mapList = page.locator("#main-scroll-list")
+        toolbar.waitFor()
+        mapList.waitFor()
+        fun toolbarFramed(): Boolean {
+            val viewport = mapList.boundingBox() ?: return false
+            val bounds = toolbar.boundingBox() ?: return false
+            return bounds.height >= 47.0 && bounds.width > 0.0 &&
+                bounds.y >= viewport.y - 1.0 && bounds.y + bounds.height <= viewport.y + viewport.height
+        }
+        // This is geometry-only setup, not a pointer click. If the toolbar is
+        // already fully framed, do not demand another stable-animation interval
+        // merely to establish a later real scroll. Still frame if necessary.
+        if (!toolbarFramed()) toolbar.scrollComposeInMainList()
+        page.waitForCondition { toolbarFramed() }
+        assertThat(toolbar).isVisible()
         val mapViewport = checkNotNull(mapList.boundingBox())
         val toolbarAtTop = checkNotNull(toolbar.boundingBox())
         assertTrue(toolbarAtTop.y >= mapViewport.y - 1.0 &&
