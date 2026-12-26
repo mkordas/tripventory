@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore.lens
 
+import io.tripventory.compose.explore.ExploreStoreSnapshot
 import io.tripventory.shared.api.*
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.explore.*
@@ -14,7 +15,12 @@ class ExploreNextTripTest {
         val past = listOf(flight("old", "2020-05-01", "COMPLETED"), flight("cancel", "2020-05-02", "CANCELLED"))
         assertTrue(plannedTrips(past).isEmpty())
         val plans = listOf(flight("c", "2027-01-02T10:00"), flight("b", "2027-01-01T10:00"), flight("a", "2027-01-01T10:00"))
-        assertEquals(listOf("a", "b", "c"), plannedTrips(past + plans).map { it.id })
+        val ordered = plannedTrips(past + plans)
+        assertEquals(listOf("a", "b", "c"), ordered.map { it.id })
+        assertEquals("a", selectPlannedTrip(ordered, null, null)?.id)
+        assertEquals("c", selectPlannedTrip(ordered, null, "c")?.id)
+        assertEquals("b", selectPlannedTrip(ordered, "b", "c")?.id)
+        assertNull(selectPlannedTrip(ordered, "missing", "c"))
     }
 
     @Test
@@ -33,6 +39,67 @@ class ExploreNextTripTest {
         assertEquals(TripArea.TRACK, recorded.area)
         assertEquals(setOf("near", "middle"), recorded.hits(index).map { it.placeId }.toSet())
         assertEquals(listOf("near"), TripSearch(TripArea.AIRPORT, stops.take(1)).hits(index).map { it.placeId })
+    }
+
+    @Test
+    fun scheduledAirportMustBeUniqueActiveAndNeverAnHistoricalSubstitute() {
+        val active = AirportSnapshotEntryDto("active", "CDG", name = "Paris", lifecycleStatus = "ACTIVE")
+        val closed = active.copy(geoEntityId = "closed", lifecycleStatus = "CLOSED")
+        assertEquals(active, plannedTripAirport(listOf(closed, active), "cdg"))
+        assertNull(plannedTripAirport(listOf(closed), "CDG"))
+        assertNull(plannedTripAirport(listOf(active, active.copy(geoEntityId = "other")), "CDG"))
+        assertNull(plannedTripAirport(listOf(active), null))
+    }
+
+    @Test
+    fun mapFrameContainsTrueSourceRadiusAndRecordedAntimeridianArcWithoutInventedStopsRoute() {
+        val source = GeoPoint(48.9, 2.5)
+        val airport = TripSearch(TripArea.AIRPORT, listOf(source))
+        val frame = tripMapFramePoints(airport, recordedTripMapPoints(airport), emptyList())
+        assertEquals(source, frame.first())
+        assertEquals(5, frame.size)
+        assertTrue(frame.drop(1).all { kotlin.math.abs(Geodesic.distanceMeters(source, it) - 50_000.0) < 1.0 })
+        val stops = TripSearch(TripArea.STOPS, listOf(source, GeoPoint(50.0, 8.5)))
+        assertTrue(recordedTripMapPoints(stops).isEmpty())
+        assertEquals(10, tripMapFramePoints(stops, emptyList(), emptyList()).size)
+
+        val recorded = TripSearch(TripArea.TRACK, listOf(GeoPoint(0.0, 179.0), GeoPoint(0.0, -179.0)))
+        val sampled = recordedTripMapPoints(recorded)
+        assertEquals(recorded.points.first(), sampled.first())
+        assertEquals(recorded.points.last(), sampled.last())
+        assertTrue(sampled.size > 2)
+        assertTrue(sampled.all { kotlin.math.abs(it.lon) >= 179.0 - 1e-6 })
+        val trackFrame = GeoBounds.fromPoints(tripMapFramePoints(recorded, sampled, emptyList()))
+        assertTrue(trackFrame.crossesAntimeridian)
+        val tiny = TripSearch(TripArea.TRACK, listOf(source, GeoPoint(source.lat, source.lon + 1e-8)))
+        assertEquals(tiny.points, recordedTripMapPoints(tiny))
+    }
+
+    @Test
+    fun clusteredMapUsesMatchedSerialComponentWithoutChangingCanonicalIdentity() {
+        val component = GeoPoint(48.0, 2.0)
+        val serial = ExplorePlace("serial", "Serial", 0.0, 0.0, null, null, null, 1, emptyList(), emptyList(),
+            null, 1, listOf(component), AutoVisitMode.OFF)
+        val neighbour = serial.copy(id = "nearby", componentCount = 0, componentPoints = emptyList(),
+            lat = component.lat, lon = component.lon + 0.00001)
+        val original = ExploreIndex(listOf(serial, neighbour))
+        val hits = listOf(Hit("serial", 0.0, 0.0, component), Hit("nearby", 1.0, 90.0, neighbour.primaryPoint!!))
+        val map = tripMapIndex(original, hits)
+        assertEquals(component, map.anchorFor("serial"))
+        assertEquals(GeoPoint(0.0, 0.0), original.anchorFor("serial"))
+        val nodes = map.nodes(ExploreQuery(), ExploreState(), 8)
+        val cluster = nodes.single() as MapNode.Cluster
+        assertEquals(setOf("serial", "nearby"), cluster.memberIds.toSet())
+        assertEquals(2, cluster.total)
+        val counted = cluster.copy(been = 1, want = 1)
+        val known = ExploreStoreSnapshot("test", serverRevision = "1")
+        assertTrue(tripMapClusterHistoryKnown(counted, known))
+        assertEquals(counted, tripMapHistorySafeNodes(listOf(counted), known).single())
+        val uncertain = known.copy(uncertainPlaces = setOf("nearby"))
+        assertFalse(tripMapClusterHistoryKnown(counted, uncertain))
+        assertEquals(counted.copy(been = 0, want = 0), tripMapHistorySafeNodes(listOf(counted), uncertain).single())
+        assertFalse(tripMapClusterHistoryKnown(counted, known.copy(serverRevision = null)))
+        assertFalse(tripMapClusterHistoryKnown(counted, known.copy(state = ExploreState(isPartial = true))))
     }
 
     @Test

@@ -15,15 +15,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.tripventory.compose.*
 import io.tripventory.compose.explore.*
-import io.tripventory.compose.explore.map.ExploreMap
-import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.explore.*
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
-import io.tripventory.compose.explore.map.MapNodeMetadata
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -44,13 +42,23 @@ internal val LocalTripSources = compositionLocalOf<TripSources?> { null }
 internal fun plannedTrips(flights: List<SavedFlightOption>) = flights.filter { it.status == "PLANNED" }
     .sortedWith(compareBy<SavedFlightOption> { it.scheduledDepartureLocal ?: "~~" }.thenBy { it.id })
 
+internal fun selectPlannedTrip(trips: List<SavedFlightOption>, flightId: String?, selected: String?): SavedFlightOption? =
+    if (flightId != null) trips.singleOrNull { it.id == flightId }
+    else trips.find { it.id == selected } ?: trips.firstOrNull()
+
+/** A reused/closed IATA code must not silently resolve to an arbitrary historical airport. */
+internal fun plannedTripAirport(airports: List<AirportSnapshotEntryDto>, code: String?): AirportSnapshotEntryDto? =
+    code?.takeIf { it.isNotBlank() }?.let { requested ->
+        airports.filter { it.lifecycleStatus == "ACTIVE" && it.iataCode.equals(requested, ignoreCase = true) }.singleOrNull()
+    }
+
 internal enum class TripArea(val label: String, val km: Int) {
     AIRPORT(UiTextWorld.TRIP_AIRPORT, 50),
     STOPS(UiTextWorld.TRIP_STOPS, 10),
     TRACK(UiTextWorld.TRIP_TRACK, 5),
 }
 
-internal data class TripSearch(val area: TripArea, val points: List<GeoPoint>) {
+internal data class TripSearch(val area: TripArea, val points: List<GeoPoint>, val sourceLabel: String? = null) {
     fun hits(index: ExploreIndex): List<Hit> {
         val radius = area.km * 1000.0
         return if (area == TripArea.TRACK) index.along(points, radius)
@@ -89,7 +97,11 @@ internal fun RoadTripLensLink(trip: RoadTripDto, detail: RoadTripDto?) {
     TextButton(onClick = { focus.clearFocus(force = true); open = true }, modifier = Modifier.testTag("next-trip-road")) {
         Text(strings.text(search.area.label, search.area.km))
     }
-    if (open) TripDialog(sources, roadTripDateLabel(trip, strings), search, { open = false })
+    if (open) {
+        val name = roadTripDisplayName(trip, strings)
+        val dates = roadTripDateLabel(trip, strings).takeIf { it.isNotBlank() && !name.endsWith(it) }
+        TripDialog(sources, name, search, { open = false }, subtitle = dates)
+    }
 }
 
 @Composable
@@ -104,7 +116,7 @@ internal fun NextTripChip(
     val focus = LocalFocusManager.current
     var open by remember(sources.account, flightId) { mutableStateOf(false) }
     var selected by remember(sources.account, flightId) { mutableStateOf(flightId) }
-    val flight = trips.find { it.id == selected } ?: trips.first()
+    val flight = selectPlannedTrip(trips, flightId, selected) ?: return
     val latestVisibility by rememberUpdatedState(onDialogVisibilityChanged)
     DisposableEffect(sources.account, flightId) {
         onDispose { if (open) latestVisibility(false) }
@@ -119,12 +131,12 @@ internal fun NextTripChip(
             modifier = Modifier.heightIn(min = 48.dp).testTag("next-trip-chip"))
     } else {
         TextButton(show, Modifier.testTag("next-trip-flight")) {
-            Text(strings.text(UiTextWorld.TRIP_NEAR, flight.destinationIata.orEmpty()))
+            Text(strings.text(UiTextWorld.TRIP_NEAR, (flight.scheduledDestinationIata ?: flight.destinationIata).orEmpty()))
         }
     }
     if (!open) return
     val revision by sources.airports.revision.collectAsState()
-    val code = flight.destinationIata
+    val code = flight.scheduledDestinationIata ?: flight.destinationIata
     var airportRetry by remember(code) { mutableIntStateOf(0) }
     var completedRetry by remember(code) { mutableIntStateOf(0) }
     LaunchedEffect(sources.airports, code, airportRetry) {
@@ -135,11 +147,12 @@ internal fun NextTripChip(
     }
     val search by key(sources.airports, code, completedRetry) {
         produceState<TripSearch?>(null, revision) {
-            val airport = cancellableRunCatching { sources.airports.all().find { it.iataCode == code } }.getOrNull()
+            val airport = cancellableRunCatching { plannedTripAirport(sources.airports.all(), code) }.getOrNull()
             val point = airport?.let {
                 GeoPoint(it.latitude ?: return@let null, it.longitude ?: return@let null).takeIf { p -> p.isValid }
             }
-            value = TripSearch(TripArea.AIRPORT, listOfNotNull(point))
+            val label = airport?.let { listOf(it.iataCode, it.cityName ?: it.name).distinct().joinToString(" · ") }
+            value = TripSearch(TripArea.AIRPORT, listOfNotNull(point), label)
         }
     }
     fun label(item: SavedFlightOption) = listOfNotNull(
@@ -174,6 +187,7 @@ private fun TripDialog(
     search: TripSearch?,
     close: () -> Unit,
     retryAirport: () -> Unit = {},
+    subtitle: String? = null,
     choices: @Composable ColumnScope.() -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
@@ -195,7 +209,12 @@ private fun TripDialog(
         Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().heightIn(max = 680.dp)) {
             Column(Modifier.padding(16.dp).testTag("next-trip-dialog")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, Modifier.weight(1f).testTag("next-trip-title"), style = MaterialTheme.typography.titleMedium)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(title, Modifier.testTag("next-trip-title"), style = MaterialTheme.typography.titleMedium)
+                        subtitle?.let {
+                            Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
                     TextButton({ focus.clearFocus(force = true); close() }, Modifier.testTag("next-trip-close")) { Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_CLOSE)) }
                 }
                 key(title, search, catalogue, retry) {
@@ -216,15 +235,22 @@ private fun TripDialog(
                                 item {
                                     Text(strings.text(search.area.label, search.area.km), Modifier.testTag("next-trip-area"),
                                         color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                                    search.sourceLabel?.let {
+                                        Text(it, style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("next-trip-source"))
+                                    }
+                                }
+                                item {
+                                    TripMap(search, hits, selected, catalogue.index, snapshot) { id ->
+                                        val position = hits.indexOfFirst { it.placeId == id }
+                                        if (position >= 0) {
+                                            selected = id
+                                            scope.launch { state.scrollToItem(3 + position) }
+                                        }
+                                    }
                                 }
                                 if (hits.isEmpty()) item { Text(strings.text(UiTextWorld.TRIP_EMPTY)) }
                                 else {
-                                    item {
-                                        TripMap(hits, selected, catalogue.index, snapshot) { id ->
-                                            selected = id
-                                            scope.launch { state.scrollToItem(3 + hits.indexOfFirst { it.placeId == id }) }
-                                        }
-                                    }
                                     items(hits, key = { it.placeId }) { hit ->
                                         val place = catalogue.index.findById(hit.placeId) ?: return@items
                                         TripRow(place, hit, snapshot, impacts, selected == place.id) {
@@ -251,27 +277,7 @@ private fun TripWindow(close: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
-@Composable
-private fun TripMap(hits: List<Hit>, selected: String?, index: ExploreIndex, snapshot: ExploreStoreSnapshot, select: (String) -> Unit) {
-    val camera = remember { MapCameraState() }
-    val nodes = remember { hits.map { MapNode.Place(it.placeId, it.matchedPoint) } }
-    LaunchedEffect(camera.viewportSize, selected) {
-        if (camera.viewportSize.width == 0) return@LaunchedEffect
-        val point = hits.firstOrNull { it.placeId == selected }?.matchedPoint
-        if (point != null) camera.moveTo(point, 11.0) else camera.fit(GeoBounds.fromPoints(hits.map { it.matchedPoint }))
-    }
-    ExploreMap(camera, nodes, selected, { if (it is MapNode.Place) select(it.id) }, { _, _ -> },
-        modifier = Modifier.fillMaxWidth().height(176.dp),
-        nodeMetadata = { node ->
-            (node as? MapNode.Place)?.let { index.findById(it.id) }?.let {
-                MapNodeMetadata(name = it.name, prominence = it.prominence, artKey = it.artKey, categoryCode = it.categoryCode,
-                    inkState = snapshot.knownInk(it.id))
-            }
-        })
-
-}
-
-private fun ExploreStoreSnapshot.knownInk(id: String): InkState? =
+internal fun ExploreStoreSnapshot.knownInk(id: String): InkState? =
     state.inkStateOf(id).takeIf { serverRevision != null && !editionMismatch && id !in uncertainPlaces }
 
 // Evaluate just the lazy rows on screen. Never send coordinates or a route to the evaluator.
@@ -327,8 +333,9 @@ private fun TripRow(
                     val count = finishingSets(impact, place.id)
                     when {
                         !loaded -> Text(strings.text(UiText.STATE_LOADING), style = MaterialTheme.typography.bodySmall)
-                        count != null -> Text(strings.text(UiTextWorld.TRIP_SETS, count),
+                        count != null && count > 0 -> Text(strings.text(UiTextWorld.TRIP_SETS, count),
                             Modifier.testTag("next-trip-sets"), style = MaterialTheme.typography.bodySmall)
+                        count == 0 -> Unit
                         impact == null -> TextButton({ loaded = false; attempt++ }) {
                             Text(strings.text(UiTextWorld.EXPLORE_PLACE_IMPACT_RETRY))
                         }
