@@ -11,7 +11,9 @@ import io.tripventory.compose.art.drawPlaceArt
 import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
+import io.tripventory.shared.art.PlaceArtCommand
 import io.tripventory.shared.art.PlaceArtDrawing
+import io.tripventory.shared.art.PlaceArtLayerId
 import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionScene
 
@@ -47,12 +49,41 @@ internal class PlaceInkInScene(
         with(scope) {
             inset(left, top, size.width - left - side, size.height - top - side) {
                 drawPlaceArt(
-                    drawing, null, InkState.INKED, ArtLod.PLATE, darkTheme = true,
+                    drawing.withParallax(4f * progress * (1f - progress)), null, InkState.INKED, ArtLod.PLATE, darkTheme = true,
                     progress = progress, plateBackground = false,
-                    layerDrift = 4f * progress * (1f - progress),
                     postmark = if (input.progressPermille >= 850) Postmark(title) else null,
                 )
             }
         }
     }
+}
+
+/** Offset the scene's transient input only. The canonical drawing and renderer stay unchanged. */
+internal fun PlaceArtDrawing.withParallax(amount: Float): PlaceArtDrawing {
+    if (amount == 0f) return this
+    return copy(layers = layers.map { layer ->
+        val dx = amount * when (layer.id) {
+            PlaceArtLayerId.BACKDROP -> -2.5f
+            PlaceArtLayerId.SUBJECT, PlaceArtLayerId.DETAIL -> 0.6f
+            PlaceArtLayerId.ACCENT -> 1.5f
+        }
+        val dy = -dx * 0.5f
+        layer.copy(shapes = layer.shapes.map { shape ->
+            shape.copy(commands = shape.commands.map { command ->
+                when (command) {
+                    is PlaceArtCommand.MoveTo -> command.copy(x = command.x + dx, y = command.y + dy)
+                    is PlaceArtCommand.LineTo -> command.copy(x = command.x + dx, y = command.y + dy)
+                    is PlaceArtCommand.QuadTo -> command.copy(
+                        cx = command.cx + dx, cy = command.cy + dy, x = command.x + dx, y = command.y + dy,
+                    )
+                    is PlaceArtCommand.CubicTo -> command.copy(
+                        c1x = command.c1x + dx, c1y = command.c1y + dy,
+                        c2x = command.c2x + dx, c2y = command.c2y + dy,
+                        x = command.x + dx, y = command.y + dy,
+                    )
+                    PlaceArtCommand.Close -> command
+                }
+            })
+        })
+    })
 }

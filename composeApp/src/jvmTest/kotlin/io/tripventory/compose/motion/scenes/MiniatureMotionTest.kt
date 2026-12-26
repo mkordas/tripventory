@@ -75,6 +75,9 @@ class MiniatureMotionTest {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art/places/production").isDirectory }
         val key = MiniaturePreview.ART_KEY
         val art = PlaceArtSvgSubset.parse(key, File(root, "catalogue-art/places/production/$key.svg").readText())
+        assertTrue(art.withParallax(0f) === art)
+        assertFalse(art.withParallax(1f) == art)
+        assertEquals(art.pathCount, art.withParallax(1f).pathCount)
         val rings = listOf("BRA", "IND", "CAN", "AUS", "DZA").mapIndexed { index, code ->
             val x = -140f + index * 60f
             WorldMapRing(code, floatArrayOf(x, 0f, x + 20f, 0f, x + 20f, 25f, x, 25f), x, x + 20f, 0f, 25f)

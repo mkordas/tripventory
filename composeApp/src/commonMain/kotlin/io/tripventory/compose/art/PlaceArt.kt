@@ -236,7 +236,6 @@ internal fun DrawScope.drawPlaceArt(
     postmark: Postmark? = null,
     progress: Float = 1f,
     plateBackground: Boolean = true,
-    layerDrift: Float = 0f,
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -275,7 +274,7 @@ internal fun DrawScope.drawPlaceArt(
             translate(left = originX + inset, top = originY + inset)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
         }) {
-            drawPlaceArtLayers(drawing, state, lod, palette, clampedProgress, layerDrift)
+            drawPlaceArtLayers(drawing, state, lod, palette, clampedProgress)
         }
     } else {
         drawMissingArtPlaceholder(
@@ -307,8 +306,7 @@ private fun DrawScope.drawPlaceArtLayers(
     state: InkState,
     lod: ArtLod,
     palette: PlaceArtPalette,
-    progress: Float,
-    layerDrift: Float,
+    progress: Float
 ) {
     val isGhost = state == InkState.GHOST || state == InkState.WANT
     val visibleLayerIds = when (lod) {
@@ -317,21 +315,12 @@ private fun DrawScope.drawPlaceArtLayers(
         ArtLod.PLATE -> listOf(PlaceArtLayerId.BACKDROP, PlaceArtLayerId.SUBJECT, PlaceArtLayerId.DETAIL, PlaceArtLayerId.ACCENT)
     }
 
-    val layers = visibleLayerIds.mapNotNull { drawing.layer(it) }
-    val total = layers.sumOf { it.shapes.size }
-    if (total == 0) return
-
-    // Move the pencil and colour passes together. Keep detail registered to its subject.
-    fun pathFor(shape: PlaceArtShape, layer: PlaceArtLayerId): Path = shape.toComposePath().also { path ->
-        if (layerDrift != 0f) {
-            val depth = when (layer) {
-                PlaceArtLayerId.BACKDROP -> -2.5f
-                PlaceArtLayerId.SUBJECT, PlaceArtLayerId.DETAIL -> 0.6f
-                PlaceArtLayerId.ACCENT -> 1.5f
-            }
-            path.translate(Offset(depth * layerDrift, -depth * layerDrift * 0.5f))
+    val activeShapes = buildList {
+        for (id in visibleLayerIds) {
+            drawing.layer(id)?.shapes?.forEach { add(it) }
         }
     }
+    if (activeShapes.isEmpty()) return
 
     // Unvisited art preserves the same geometry and detail in a muted pencil palette.
     // The full-colour inked state and the existing bookmark remain distinct.
@@ -350,8 +339,8 @@ private fun DrawScope.drawPlaceArtLayers(
     // strokes and fills are applied. No sudden switch back to an outline.
     if (!isGhost && progress < 1f) {
         val alpha = 1f - progress
-        for (layer in layers) for (shape in layer.shapes) {
-            val path = pathFor(shape, layer.id)
+        for (shape in activeShapes) {
+            val path = shape.toComposePath()
             shape.fill?.let { token ->
                 drawPath(path, artColor(token, ghost = true).copy(alpha = alpha))
             }
@@ -366,10 +355,10 @@ private fun DrawScope.drawPlaceArtLayers(
         }
     }
 
-    var index = 0
-    for (layer in layers) for (shape in layer.shapes) {
+    val total = activeShapes.size
+    for ((index, shape) in activeShapes.withIndex()) {
         val shapeStart = index.toFloat() / total
-        val shapeEnd = (++index).toFloat() / total
+        val shapeEnd = (index + 1).toFloat() / total
         val localProgress = when {
             isGhost || progress >= 1f -> 1f
             progress <= shapeStart -> 0f
@@ -378,7 +367,7 @@ private fun DrawScope.drawPlaceArtLayers(
         }
         if (localProgress <= 0f) continue
 
-        val path = pathFor(shape, layer.id)
+        val path = shape.toComposePath()
         val fillToken = shape.fill
         val strokeToken = shape.stroke
         val strokeWidth = shape.strokeWidth
