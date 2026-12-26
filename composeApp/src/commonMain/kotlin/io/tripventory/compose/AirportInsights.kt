@@ -127,7 +127,6 @@ internal fun AirportInsights(
             }
         }
         if (showRoutes) FlightRouteMapPanel(rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey))
-        ConnectionRiskCard(catalogue, readCache, strings, refreshKey)
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
         PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)

@@ -212,6 +212,7 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
@@ -407,6 +408,9 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
+            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
+                flightConnections(historyFlights, airportsByIata)
+            } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
@@ -758,7 +762,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings,
+                        flightHistory, strings, connections, readCache,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
@@ -855,6 +859,7 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
+                            exploreStore = exploreStore,
                             exportController = motionExportController,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
@@ -874,7 +879,13 @@ internal fun AppRouteHost(
                     item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                            ) {
+                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                            },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,

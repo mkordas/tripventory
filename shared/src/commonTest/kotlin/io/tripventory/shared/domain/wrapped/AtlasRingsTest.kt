@@ -76,6 +76,17 @@ class AtlasRingsTest {
         assertEquals(0, ring(empty, AtlasRingDomain.AIRCRAFT).collected)
     }
 
+    @Test fun aircraftProgressCountsOnlyDistinctRecordedCatalogueTypes() {
+        val catalogue = setOf("A388", "B77W", "E195")
+        val fleet = input.copy(aircraftCatalogue = catalogue, flights = input.flights + flight(" a388 ") + flight("TEST"),
+            motionCoverage = WrappedMotionCoverage(timedFlights = WrappedReadCoverage.CACHED))
+        val aircraft = AtlasRingDomain.AIRCRAFT
+        assertEquals(2f / 3, ring(fleet, aircraft).fraction)
+        assertEquals(0f, ring(fleet.copy(flights = listOf(flight(null))), aircraft).fraction)
+        assertNull(ring(WrappedInput(aircraftCatalogue = catalogue), aircraft).collected)
+        assertNull(ring(fleet.copy(aircraftCatalogue = emptySet()), aircraft).collected)
+    }
+
     @Test fun incompleteSetsNeverClaimCompletion() {
         val partial = input.copy(worldmarkSetsComplete = false)
         val unknown = input.copy(setProgress = listOf(WrappedSetProgress("a", "t", 3, 3, null, collectedKnown = false)))

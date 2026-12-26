@@ -1239,6 +1239,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `a short connection can be acknowledged and reopened on Flights`() = withFailureArtifact {
+        val inbound = seedManualFlight("LH1363", "KRK", "FRA", "2028-05-01T08:00", "2028-05-01T09:40", status = "PLANNED")
+        val id = JsonParser.parseString(inbound).asJsonObject.get("id").asString
+        seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        val note = page.locator("#connection-risk-$id")
+        val accept = page.locator("#connection-accept-$id")
+        val undo = page.locator("#connection-undo-$id")
+        note.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        assertThat(note).containsText("70 min at FRA before LH1028")
+        assertThat(accept).containsText("I accept the risk")
+        captureResponsiveEvidence("flight-connection-wide", "flight-connection-phone", accept,
+            phoneBottomInset = 100.0, phoneFrame = note)
+        accept.clickCompose()
+        assertThat(note).containsText("Risk accepted for LH1028")
+        assertThat(undo).containsText("Undo")
+        captureResponsiveEvidence("flight-connection-accepted-wide", "flight-connection-accepted-phone", undo,
+            phoneBottomInset = 100.0, phoneFrame = note)
+        undo.clickCompose()
+        assertThat(accept).containsText("I accept the risk")
+        assertThat(note).containsText("70 min at FRA before LH1028")
+    }
+
+    @Test
+    @Tag("smoke")
     fun `requested flight list preview uses several seeded flights`() = withFailureArtifact {
         // Deterministic reference metadata: the backend seeds the actual flights, the snapshot
         // supplies only the three known airport labels for this visual/interaction scenario.

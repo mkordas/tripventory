@@ -57,8 +57,9 @@ class WrappedMoreSlidesTest {
     private fun WrappedSlide.line(key: String) = lines.firstOrNull { it.labelKey == key }
     private fun kind(k: WrappedSlideKind, year: Int? = null) = deck(year).first { it.kind == k }
 
-    @Test fun lifetimeDeckHasEveryNewKind() {
-        val expected = WrappedSlideKind.entries.drop(WrappedSlideKind.entries.indexOf(WrappedSlideKind.COUNTRY_TALLY)).toSet()
+    @Test fun lifetimeDeckHasAllThirtyAdditionalKinds() {
+        val expected = WrappedSlideKind.entries
+            .slice(WrappedSlideKind.COUNTRY_TALLY.ordinal..WrappedSlideKind.REPEAT_AIRCRAFT.ordinal).toSet()
         assertEquals(30, expected.size)
         val missing = expected - deck().map { it.kind }.toSet()
         assertTrue(missing.isEmpty(), "missing: $missing")
