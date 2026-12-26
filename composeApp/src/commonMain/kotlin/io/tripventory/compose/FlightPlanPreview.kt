@@ -29,7 +29,11 @@ import kotlinx.coroutines.ensureActive
 private const val MAX_PLANS = 8
 
 internal class FlightPlanPreview(history: List<SavedFlightOption>) {
-    val plans = history.filter { it.status == "PLANNED" }
+    val plans = history.filter { it.status == "PLANNED" }.sortedWith(
+        compareBy<SavedFlightOption> {
+            it.scheduledDepartureInstant ?: it.scheduledDepartureLocal ?: it.departureSpanStart ?: "\uffff"
+        }.thenBy { it.id },
+    )
     private val byId = plans.associateBy { it.id }
     var open by mutableStateOf(false)
     var selected by mutableStateOf<Map<String, Long>>(emptyMap())

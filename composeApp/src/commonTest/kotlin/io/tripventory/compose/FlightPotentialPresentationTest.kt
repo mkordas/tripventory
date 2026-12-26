@@ -61,6 +61,21 @@ class FlightPotentialPresentationTest {
     }
 
     @Test
+    fun `plans list and result route use chronological departure order`() {
+        val flights = listOf(
+            SavedFlightOption("later", "AF101", "FRA → CDG", "PLANNED", departureZone = "Europe/Berlin",
+                arrivalZone = "Europe/Paris", scheduledDepartureInstant = "2020-05-01T09:00:00Z"),
+            SavedFlightOption("earlier", "LH1363", "KRK → FRA", "PLANNED", departureZone = "Europe/Warsaw",
+                arrivalZone = "Europe/Berlin", scheduledDepartureInstant = "2020-05-01T06:00:00Z"),
+        )
+        val preview = FlightPlanPreview(flights)
+        assertEquals(listOf("earlier", "later"), preview.plans.map { it.id })
+        preview.toggle("later")
+        preview.toggle("earlier")
+        assertEquals(listOf("KRK → FRA", "FRA → CDG"), preview.plans.filter { it.id in preview.selected }.map { it.routeLabel })
+    }
+
+    @Test
     fun `rows keep the pinned country airport and set order`() {
         val variant = FlightPotentialVariantDto(
             assumption = "CALCULATED",
