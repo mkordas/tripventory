@@ -62,7 +62,7 @@ internal suspend fun loadWindow(
     val journey = cache.preparedJourney(flight.id)?.takeIf {
         it.origin?.iataCode == flight.originIata && it.destination?.iataCode == flight.destinationIata
     }
-    if (journey?.actualDepartureUtc != null) return null
+    if (journey != null && (journey.actualDepartureUtc != null || journey.status in setOf("CANCELLED", "COMPLETED", "DIVERTED"))) return null
     val deadline = flight.windowDeadline(zone, journey?.revisedDepartureUtc) ?: return null
     if (deadline <= Clock.System.now()) return null
     val prepared = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }

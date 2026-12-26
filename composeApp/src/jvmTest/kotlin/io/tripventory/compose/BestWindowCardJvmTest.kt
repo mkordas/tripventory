@@ -21,8 +21,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 import io.tripventory.compose.flight.preview.*
-import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.DateOnlyFlightDto
+import io.tripventory.shared.api.*
+import io.tripventory.shared.offline.places.*
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.CompletableDeferred
@@ -54,13 +54,25 @@ class BestWindowCardJvmTest {
     @Test
     fun unpreparedOfflineFlightNeedsBothAirportsAndNoWrites() = runBlocking {
         val data = mutableMapOf<String, String>()
-        val cache = OfflineReadCache(object : OfflineCacheStorage {
+        val storage = object : OfflineCacheStorage {
             override fun getStringOrNull(key: String) = data[key]
             override fun putString(key: String, value: String) { data[key] = value }
             override fun remove(key: String) { data.remove(key) }
-        })
+        }
+        val cache = OfflineReadCache(storage)
         val dto = DateOnlyFlightDto("TEST", "PLANNED", originIata = "AAA", destinationIata = "BBB", departureDate = "2099-12-21")
         cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(dto))
+        val store = PlaceLocalStore(storage)
+        val peak = PlaceSnapshotEntryDto(
+            geoEntityId = "TEST-peak", entityType = "ATTRACTION", name = "Test peak",
+            latitude = -0.35, longitude = 0.0, categoryCode = "PEAK", worldSetCodes = listOf("WORLD_UNESCO"),
+            explore = ExploreMetadata(prominence = 1, unescoRef = "TEST", unescoKind = "NATURAL"),
+        )
+        store.save(PlaceSnapshotDto(
+            version = "TEST", places = listOf(peak),
+            exploreEdition = ExploreEdition(activeAttractionCount = 1, unescoKindsByRef = mapOf("TEST" to "NATURAL")),
+        ))
+        val catalogue = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Unexpected fetch") }, store))
         val before = data.toMap()
         fun airport(code: String, lon: Double) = AirportSnapshotEntryDto(
             code, code, name = code, latitude = 0.0, longitude = lon, timeZoneId = "UTC", lifecycleStatus = "ACTIVE"
@@ -72,7 +84,20 @@ class BestWindowCardJvmTest {
         val model = assertNotNull(loadWindow(flight, airports, cache, null, "en"))
         assertEquals(route, model.input)
         assertNull(model.advice)
+        val offline = assertNotNull(loadWindow(flight, airports, cache, catalogue, "en"))
+        assertEquals("TEST-peak", assertNotNull(offline.advice).rightSights.single().place.id)
         assertEquals(before, data)
+
+        for (status in listOf("CANCELLED", "COMPLETED", "DIVERTED")) {
+            val prepared = FlightJourneyDto(
+                flightId = flight.id, status = status, positionSource = "ESTIMATED", phase = "PLANNED",
+                origin = FlightJourneyAirportDto("AAA", "AAA", latitude = 0.0, longitude = -5.0),
+                destination = FlightJourneyAirportDto("BBB", "BBB", latitude = 0.0, longitude = 5.0),
+                progress = FlightJourneyProgressDto(distanceBasis = "GREAT_CIRCLE"), evaluatedAtUtc = departure.toString(),
+            )
+            cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(prepared))
+            assertNull(loadWindow(flight, airports, cache, catalogue, "en"))
+        }
     }
 
     @Test
