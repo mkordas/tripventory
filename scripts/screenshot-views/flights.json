@@ -1,9 +1,5 @@
 {
   "checkpoints": [
-    ["flight-connection-wide", "desktop"],
-    ["flight-connection-phone", "mobile"],
-    ["flight-connection-accepted-wide", "desktop"],
-    ["flight-connection-accepted-phone", "mobile"],
     [
       "flight-list-wide",
       "desktop"
