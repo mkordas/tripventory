@@ -11,6 +11,9 @@
 		A10000000000000000000001 /* TripventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TripventoryApp.swift */; };
 		A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* TripventoryLaunchTests.swift */; };
 		A10000000000000000000152 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000151 /* GoogleSignIn */; };
+		A10000000000000000000310 /* WrappedMotionEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000313 /* WrappedMotionEncoder.swift */; };
+		A10000000000000000000311 /* WrappedMotionEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000313 /* WrappedMotionEncoder.swift */; };
+		A10000000000000000000312 /* WrappedMotionEncoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000314 /* WrappedMotionEncoderTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +42,8 @@
 		A10000000000000000000154 /* GoogleAuth.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.example.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000014 /* Tripventory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tripventory.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000015 /* TripventoryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripventoryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000313 /* WrappedMotionEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappedMotionEncoder.swift; sourceTree = "<group>"; };
+		A10000000000000000000314 /* WrappedMotionEncoderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappedMotionEncoderTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +80,7 @@
 			sourceTree = "<group>";
 			children = (
 				A10000000000000000000011 /* TripventoryApp.swift */,
+				A10000000000000000000313 /* WrappedMotionEncoder.swift */,
 				A10000000000000000000013 /* Info.plist */,
 				A10000000000000000000016 /* Info-Debug.plist */,
 				A10000000000000000000153 /* GoogleAuth.xcconfig */,
@@ -89,6 +95,7 @@
 			sourceTree = "<group>";
 			children = (
 				A10000000000000000000012 /* TripventoryLaunchTests.swift */,
+				A10000000000000000000314 /* WrappedMotionEncoderTests.swift */,
 			);
 		};
 		A10000000000000000000073 /* Products */ = {
@@ -190,8 +197,8 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* TripventoryApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
-		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001 /* TripventoryApp.swift in Sources */, A10000000000000000000310 /* WrappedMotionEncoder.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */, A10000000000000000000312 /* WrappedMotionEncoderTests.swift in Sources */, A10000000000000000000311 /* WrappedMotionEncoder.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -281,6 +288,9 @@
 		A10000000000000000000105 /* UI Tests Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				FRAMEWORK_SEARCH_PATHS = ("$(inherited)", "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",);
+				OTHER_LDFLAGS = ("$(inherited)", "-framework", ComposeApp,);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.uitests;
