@@ -88,7 +88,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
     ) {
         fun activate(id: String) {
             val control = page.locator("#$id")
-            if (useTouch) control.tapComposeInMainList()
+            if (useTouch) control.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
             else control.clickComposeInMainList()
         }
 
@@ -217,10 +217,27 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         activate("explore-set-map-album-set-world_unesco")
         assertThat(page.locator("#explore-set-map-album-set-world_unesco-collected")).isVisible()
         activate("explore-set-map-album-set-world_unesco")
+        assertThat(page.locator("#explore-set-map-album-set-world_unesco-collected")).hasCount(0)
+        assertThat(page.locator("#stamp-album-page")).isVisible()
         // Open the visited stamp directly from the filtered album.
+        val visitedFilter = page.locator("#stamp-album-filter-been")
+        if (useTouch) {
+            visitedFilter.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+            page.waitForCondition {
+                val box = visitedFilter.boundingBox() ?: return@waitForCondition false
+                val strip = page.locator("#stamp-album-controls").boundingBox() ?: return@waitForCondition false
+                val search = page.locator("#stamp-album-search-toggle").boundingBox() ?: return@waitForCondition false
+                box.x >= strip.x - 1 && box.x + box.width <= search.x + 1 &&
+                    box.width >= 47 && box.height >= 47
+            }
+        }
         activate("stamp-album-filter-been")
+        assertThat(visitedFilter).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#stamp-album-page")).isVisible()
+        assertThat(page.locator("#entity-card")).hasCount(0)
         val inkedTile = page.locator("#stamp-album-tile-$inkedId")
-        inkedTile.scrollComposeInMainList(browserBottomInset = if (useTouch) 96.0 else 0.0)
+        inkedTile.scrollComposeInMainList(browserBottomInset = if (useTouch) 96.0 else 0.0,
+            minimumStableMillis = if (useTouch) 350L else 0L)
         assertThat(inkedTile).isVisible()
         // The clickable tile merges the rendered postmark into its accessible label;
         // the child Text tag is not a separate DOM accessibility node.
