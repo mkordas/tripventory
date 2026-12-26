@@ -1,7 +1,7 @@
 {
   "pr": 1032,
-  "head": "87cf401231a7ada045010ac33fe4ff0d1e40aec2",
-  "revision": "87cf401231a7ada045010ac33fe4ff0d1e40aec2",
+  "head": "7858d6787821949b7dd377d1f8d2e8774d24390a",
+  "revision": "7858d6787821949b7dd377d1f8d2e8774d24390a",
   "spec": "gmail-consent-phone, gmail-consent-wide, gmail-inbox-phone, gmail-inbox-wide, gmail-review-phone, gmail-review-wide",
   "views": [
     "gmail-consent-phone",
@@ -20,5 +20,5 @@
     "gmail-review-phone": "mobile",
     "gmail-review-wide": "desktop"
   },
-  "key": "49145d80e6288a86"
+  "key": "3ec88bd48ce7f1a6"
 }
