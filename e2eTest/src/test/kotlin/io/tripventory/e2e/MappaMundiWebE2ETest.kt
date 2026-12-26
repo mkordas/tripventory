@@ -125,30 +125,40 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // circle center as the canvas. A browser repaint of a stationary map is not a sample.
         circle.evaluate("""circle => {
             window.mappaFrames = [];
+            // Compose can replace a semantic node while updating its position. Resolve
+            // the current one in its shadow root, never the bounds of a detached element.
+            const root = circle.getRootNode();
             let previous = circle.getBoundingClientRect().x;
             function frame(t) {
                 if (!window.mappaFrames) return;
-                const current = circle.getBoundingClientRect().x;
-                if (current !== previous) window.mappaFrames.push(t);
-                previous = current;
+                const current = root.querySelector('#mappa-circle-ITA')?.getBoundingClientRect();
+                if (current && current.width > 0 && current.x !== previous) {
+                    window.mappaFrames.push(t);
+                    previous = current.x;
+                }
                 requestAnimationFrame(frame);
             }
             requestAnimationFrame(frame);
         }""")
         page.mouse().down()
-        page.mouse().move(x + 92, y + 52, com.microsoft.playwright.Mouse.MoveOptions().setSteps(40))
+        // Protocol mouse steps can be coalesced into a single frame on fast hosts.
+        // Drive a continuous one-second drag, with one real move per display frame.
+        repeat(60) { index ->
+            page.evaluate("() => new Promise(requestAnimationFrame)")
+            page.mouse().move(x + 2.0 * (index + 1), y + index + 1)
+        }
         page.mouse().up()
         frames()
         val timestamps = (page.evaluate("() => { const f = window.mappaFrames; delete window.mappaFrames; return f; }")
             as List<*>).map { (it as Number).toDouble() }
-        val gaps = timestamps.zipWithNext { a, b -> b - a }.sorted()
-        assertTrue(gaps.size >= 24, "Only ${gaps.size} movement intervals during the drag")
-        val fps = (1000.0 / gaps[gaps.size / 2]).roundToInt()
-        assertTrue(fps >= 60, "Median pan/zoom cadence was $fps fps")
         val panned = checkNotNull(circle.boundingBox())
         assertTrue(panned.x - zoomed.x > 40 && panned.y - zoomed.y > 20, "Dragging must move the zoomed map")
         assertTrue(abs(checkNotNull(map.boundingBox()).y - bounds.y) < 2)
         assertTrue(!zoomedImage.contentEquals(page.screenshot(interior)), "Pan must visibly redraw the map")
+        val gaps = timestamps.zipWithNext { a, b -> b - a }.sorted()
+        assertTrue(gaps.size >= 24, "Only ${gaps.size} movement intervals during the drag")
+        val fps = (1000.0 / gaps[gaps.size / 2]).roundToInt()
+        assertTrue(fps >= 60, "Median pan/zoom cadence was $fps fps")
         captureEvidence("mappa-zoom-wide", stable = true)
         page.locator("#mappa-fit").clickCompose()
         page.mouse().move(x, y)
