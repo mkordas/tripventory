@@ -78,10 +78,27 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         }
         val id = JsonParser.parseString(body).asJsonObject.get("id").asString
         if (!depends) installAlpineRoute(id)
+        page.route("**/api/v1/flights/$id/potential") { route ->
+            val response = route.fetch()
+            val potential = JsonParser.parseString(response.text()).asJsonObject
+            val distance = if (depends) 1111.95 else 435.76
+            val briefing = potential.getAsJsonObject("briefing")
+            briefing.getAsJsonObject("distanceKilometers").addProperty("value", distance)
+            briefing.getAsJsonObject("distanceEarthSharePercent").addProperty("value", distance / 400.3)
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(potential.toString()))
+        }
         page.navigate("$webBaseUrl/#/flights/$id")
         val verdict = page.locator("#flight-best-window-verdict")
         verdict.waitFor()
-        if (depends) page.getByText("Hängt von der geflogenen Route ab").waitFor()
+        val card = page.locator("#flight-best-window")
+        if (depends) {
+            card.getByText("Hängt von der geflogenen Route ab").waitFor()
+        } else {
+            card.getByText("Geschätzte Route: rechts").waitFor()
+            card.getByText("ZRH (Europe/Zurich)").waitFor()
+            page.getByText("NCE").first().waitFor()
+        }
+        card.getByText(java.util.regex.Pattern.compile("gegen [0-9]{2}:[0-9]{2} Uhr")).first().waitFor()
         page.locator("[id^='flight-best-window-sight-']").first().waitFor()
         frameCard()
     }

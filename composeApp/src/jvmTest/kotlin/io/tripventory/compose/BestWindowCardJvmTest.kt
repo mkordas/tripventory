@@ -31,7 +31,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.explore.*
 import io.tripventory.shared.flight.preview.*
-import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
@@ -129,14 +128,14 @@ class BestWindowCardJvmTest {
     fun expiryUsesRevisionsAndInclusiveCalendarPeriods() {
         val flight = SavedFlightOption("TEST", "AB123", "AAA → BBB", "PLANNED",
             departureZone = "UTC", arrivalZone = "UTC", scheduledDepartureInstant = departure.toString())
-        assertEquals(departure, flight.windowDeadline(TimeZone.UTC, null))
-        assertEquals(arrival, flight.windowDeadline(TimeZone.UTC, arrival.toString()))
+        assertEquals(departure, flight.windowDeadline("UTC", null))
+        assertEquals(arrival, flight.windowDeadline("UTC", arrival.toString()))
         for (status in listOf("CANCELLED", "COMPLETED", "DIVERTED")) {
-            assertNull(flight.copy(status = status).windowDeadline(TimeZone.UTC, null))
+            assertNull(flight.copy(status = status).windowDeadline("UTC", null))
         }
-        assertNull(flight.copy(actualDepartureLocal = "2032-12-21T19:00").windowDeadline(TimeZone.UTC, null))
+        assertNull(flight.copy(actualDepartureLocal = "2032-12-21T19:00").windowDeadline("UTC", null))
         val date = flight.copy(dateOnly = true, scheduledDepartureLocal = "2032-12-21")
-        val zone = TimeZone.of("Europe/Zurich")
+        val zone = "Europe/Zurich"
         assertEquals(Instant.parse("2032-12-21T23:00:00Z"), date.windowDeadline(zone, null))
         assertEquals(Instant.parse("2032-12-31T23:00:00Z"),
             date.copy(departureSpanEnd = "2032-12-31").windowDeadline(zone, null))
@@ -153,14 +152,14 @@ class BestWindowCardJvmTest {
         assertEquals(WindowAdviceVerdict.FIRM, unknown.verdict)
         assertEquals("Planned route: right side", unknown.verdictText(strings, PreviewPathKind.FILED))
         var opened: String? = null
-        val current = androidx.compose.runtime.mutableStateOf(WindowModel(departure, TimeZone.UTC, winter, night))
+        val current = androidx.compose.runtime.mutableStateOf(WindowModel(departure, "UTC", winter, night))
         val scene = ImageComposeScene(width = 360, height = 1800, density = Density(1f)) {
             TripventoryTheme { WindowPanel(current.value, strings) { opened = it } }
         }
         try {
             scene.render(0L).close()
             assertNull(findByTag(scene, "flight-best-window-sight-TEST-peak"))
-            current.value = WindowModel(departure, TimeZone.UTC, route, unknown)
+            current.value = WindowModel(departure, "UTC", route, unknown)
             scene.render(32_000_000L).close()
             val panel = semanticText(assertNotNull(findByTag(scene, "flight-best-window")))
             assertTrue("Flight time unknown" in panel && "UTC" !in panel && !Regex("[0-9]:[0-9]").containsMatchIn(panel))

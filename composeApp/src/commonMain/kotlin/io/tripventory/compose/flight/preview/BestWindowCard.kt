@@ -2,7 +2,11 @@ package io.tripventory.compose.flight.preview
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -11,6 +15,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightDetailPanel
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.airportLocalTime
+import io.tripventory.compose.airportOffsetAt
 import io.tripventory.compose.flight.journey.preparedJourney
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -31,12 +37,20 @@ import kotlin.time.Instant
 
 internal val LocalWindowCatalogue = staticCompositionLocalOf<PlaceOfflineCatalogue?> { null }
 
-internal fun SavedFlightOption.windowDeadline(zone: TimeZone?, revised: String?): Instant? {
+internal fun SavedFlightOption.windowDeadline(zoneId: String?, revised: String?): Instant? {
     if (status in setOf("CANCELLED", "COMPLETED", "DIVERTED") || actualDepartureLocal != null) return null
     if (!dateOnly) return (revised ?: scheduledDepartureInstant)?.let { runCatching { Instant.parse(it) }.getOrNull() }
     val last = departureSpanEnd ?: scheduledDepartureLocal ?: return null
     return runCatching {
-        LocalDate.parse(last).plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone ?: return null)
+        val next = LocalDate.parse(last).plus(1, DateTimeUnit.DAY)
+        if (zoneId.isNullOrBlank()) return null
+        val zone = runCatching { TimeZone.of(zoneId) }.getOrNull()
+        if (zone != null) return next.atStartOfDayIn(zone)
+        // Wasm resolves airport offsets through Intl. Recheck at local midnight for DST.
+        val midnight = next.atStartOfDayIn(TimeZone.UTC)
+        val offset = airportOffsetAt(midnight, zoneId) ?: return null
+        val estimate = next.atTime(0, 0).toInstant(offset)
+        next.atTime(0, 0).toInstant(airportOffsetAt(estimate, zoneId) ?: return null)
     }.getOrNull()
 }
 
@@ -44,7 +58,7 @@ private fun AirportSnapshotEntryDto.point() = latitude?.let { lat -> longitude?.
 
 internal data class WindowModel(
     val deadline: Instant,
-    val zone: TimeZone?,
+    val zone: String?,
     val input: PreviewInput,
     val advice: WindowAdviceResult?,
 )
@@ -58,7 +72,7 @@ internal suspend fun loadWindow(
 ): WindowModel? {
     val origin = airports[flight.originIata]
     val destination = airports[flight.destinationIata]
-    val zone = runCatching { TimeZone.of(origin?.timeZoneId ?: flight.departureZone) }.getOrNull()
+    val zone = origin?.timeZoneId ?: flight.departureZone.takeIf { it.isNotBlank() }
     val journey = cache.preparedJourney(flight.id)?.takeIf {
         it.origin?.iataCode == flight.originIata && it.destination?.iataCode == flight.destinationIata
     }
@@ -134,8 +148,6 @@ internal fun WindowAdviceResult.verdictText(strings: UiStrings, kind: PreviewPat
     return strings.text("window.$suffix", route)
 }
 
-private fun Instant.clock(zone: TimeZone) = toLocalDateTime(zone).time.toString().take(5)
-
 @Composable
 internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String) -> Unit)?) {
     FlightDetailPanel(Modifier.testTag("flight-best-window"), title = strings.text("window.title")) {
@@ -148,7 +160,7 @@ internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String)
         Text(advice.verdictText(strings, model.input.pathKind), Modifier.testTag("flight-best-window-verdict"),
             style = MaterialTheme.typography.titleLarge)
         if (zone != null) {
-            Text(strings.text("window.zone", model.input.origin.iataCode, zone.id), style = MaterialTheme.typography.labelLarge)
+            Text(strings.text("window.zone", model.input.origin.iataCode, zone), style = MaterialTheme.typography.labelLarge)
         } else if (model.input.utcBounds == null) {
             Text(strings.text("window.unknown"), style = MaterialTheme.typography.bodyMedium)
         }
@@ -160,20 +172,25 @@ internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String)
             for (sight in sights.take(if (both) 2 else 3)) {
                 val place = sight.place
                 val km = (sight.pass.pass.distanceMeters / 1000).roundToInt()
-                val time = zone?.let { sight.approximatePassUtc?.clock(it) }
-                Column(Modifier.fillMaxWidth().testTag("flight-best-window-sight-${place.id}")
+                val time = zone?.let { sight.approximatePassUtc?.let { pass -> airportLocalTime(pass, it)?.time } }
+                Row(Modifier.fillMaxWidth().testTag("flight-best-window-sight-${place.id}")
                     .clickable(enabled = open != null, role = Role.Button) { open?.invoke(place.id) }
-                    .heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
-                    Text(place.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    Text(if (time == null) "$km km" else strings.text("window.pass", km, time),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(place.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(if (time == null) "$km km" else strings.text("window.pass", km, time),
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (open != null) Icon(Icons.AutoMirrored.Filled.ArrowForward, null,
+                        Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
         if (zone != null) advice.sunEvents.firstOrNull { it.windowSide != null }?.let { event ->
             val sun = if (event.rising) "rise" else "set"
             val side = if (event.windowSide == PreviewSunWindowSide.LEFT) "left" else "right"
-            Text(strings.text("window.${sun}_$side", event.approximateUtc.clock(zone)),
+            val time = airportLocalTime(event.approximateUtc, zone)?.time ?: return@let
+            Text(strings.text("window.${sun}_$side", time),
                 Modifier.testTag("flight-best-window-sun"), style = MaterialTheme.typography.bodyLarge)
         }
         Text(strings.text("window.note"), Modifier.testTag("flight-best-window-note"),
