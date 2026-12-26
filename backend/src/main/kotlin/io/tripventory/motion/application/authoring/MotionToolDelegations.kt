@@ -79,7 +79,10 @@ class MotionToolDelegations(
     /** Consume atomically before reading the bounded body, then recheck consent at admission. */
     internal fun redeem(token: String, readBody: () -> String): AuthorizedRequest? {
         val key = ConnectTokenCrypto.sha256Hex(token)
-        val ticket = synchronized(tickets) { tickets.remove(key) } ?: return null
+        val ticket = synchronized(tickets) {
+            val now = clock.instant()
+            tickets.remove(key)?.takeIf { now < it.deadline && it.grant.active(now) }
+        } ?: return null
         val body = readBody()
         if (ConnectTokenCrypto.sha256Hex(body) != ticket.bodyHash) return null
         return synchronized(tickets) {

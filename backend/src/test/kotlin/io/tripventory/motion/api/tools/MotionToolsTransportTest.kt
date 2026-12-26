@@ -282,16 +282,20 @@ class MotionToolsTransportTest {
         assertEquals(401, post(tool("CAPABILITIES"), altered).status)
         assertEquals(401, post(body, altered).status)
         val expired = grant.issue(body)
+        val expiredUnread = grant.issue(body)
         now = now.plusSeconds(60)
         assertEquals(401, post(body, expired).status)
+        assertEquals(null, tokens.redeem(expiredUnread) { error("Expired ticket must not read the body") })
         val revoked = grant.issue(body)
         grant.revoke()
         assertEquals(401, post(body, revoked).status)
         assertThrows(IllegalStateException::class.java) { grant.issue(body) }
         val brief = tokens.delegate(owner, client, resource.toString(), all, now.plusSeconds(1))
         val outstanding = brief.issue(body)
+        val inactiveUnread = brief.issue(body)
         now = now.plusSeconds(1)
         assertEquals(401, post(body, outstanding).status)
+        assertEquals(null, tokens.redeem(inactiveUnread) { error("Expired grant must not read the body") })
     }
 
     @Test
