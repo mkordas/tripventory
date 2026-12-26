@@ -131,7 +131,7 @@ internal class EditorialMotionStudioController(
 
     suspend fun localize(code: String): Boolean {
         val target = UiLanguages.supported.singleOrNull { it.code == code } ?: return false
-        if (!canEdit || customScriptMode || code == scriptLocale) return false
+        if (!canEdit || conflict || customScriptMode || code == scriptLocale) return false
         if (!runEditorialCall { token ->
                 UiStrings.ensureLoaded(target)
                 checkCurrent(token)
@@ -151,7 +151,7 @@ internal class EditorialMotionStudioController(
     val canEdit: Boolean get() = !denied && !disposed && !busy
     val hasCurrentFacts: Boolean get() = resolvedSnapshot != null && !approvedFactsHash.isNullOrBlank() && factsSubjects == selectedSubjects
     val canSave: Boolean get() = canEdit && !conflict && copyValid && hasCurrentFacts && scriptJson.isNotBlank() && hasUnsavedChanges && EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)
-    private fun invalidateFacts() {
+    private fun invalidateFacts(preserveDraft: Boolean = false) {
         pendingRequestId = null
         statusMessage = null
         resolvedSnapshot = null
@@ -161,7 +161,7 @@ internal class EditorialMotionStudioController(
         excludedFacts = emptyList()
         validation = null
         rightsConfirmed = false
-        if (!customScriptMode) regenerateScript()
+        if (!preserveDraft && !customScriptMode) regenerateScript()
     }
 
     val hasUnsavedChanges: Boolean
@@ -351,7 +351,9 @@ internal class EditorialMotionStudioController(
     }
 
     suspend fun loadFacts(): Boolean = runEditorialCall { token ->
-        if (selectedSubjects.isEmpty()) return@runEditorialCall false
+        // Reload the authoritative project (or explicitly start a new one) after
+        // a conflict; refreshing facts alone cannot reconcile the revision.
+        if (conflict || selectedSubjects.isEmpty()) return@runEditorialCall false
         val response = api.previewEditorialMotionFacts(
             MotionEditorialFactsRequestDto(subjects = selectedSubjects, locale = scriptLocale),
         )
@@ -656,8 +658,10 @@ internal class EditorialMotionStudioController(
         } else {
             if (err is ApiCallException && err.statusCode == 409) {
                 conflict = true
-                rightsConfirmed = false
-                statusMessage = null
+                // A server conflict may mean facts or rights changed, not merely
+                // an optimistic version mismatch. Preserve the authored script
+                // verbatim but invalidate every supposedly current binding.
+                invalidateFacts(preserveDraft = true)
                 errorMessage = strings.text(UiTextMotion.EDITORIAL_CONFLICT)
                 return
             }

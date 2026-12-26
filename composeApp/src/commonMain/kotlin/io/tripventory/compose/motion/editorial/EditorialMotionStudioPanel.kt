@@ -412,7 +412,7 @@ internal fun EditorialMotionStudioPanel(
 
                     Button(
                         onClick = { scope.launch { controller.loadFacts() } },
-                        enabled = !controller.busy && controller.selectedSubjects.isNotEmpty(),
+                        enabled = !controller.busy && !controller.conflict && controller.selectedSubjects.isNotEmpty(),
                         modifier = Modifier.testTag("editorial-load-facts"),
                     ) { Text(strings.text(UiTextMotion.EDITORIAL_LOAD_FACTS)) }
                 }
