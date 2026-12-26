@@ -138,6 +138,52 @@ class SharingCircleIntegrationTest {
     }
 
     @Test
+    fun `active expiry HTTP update waits for a concurrent revoke and cannot revive it`() {
+        val circle = create("Family")
+        val id = UUID.fromString(circle.id)
+        assertEquals(200, call("PUT", "/circles/${circle.id}/consents/PLACES").statusCode())
+        assertEquals(200, call("PUT", "/circles/${circle.id}/consents/FLIGHTS").statusCode())
+        val initial = circles().circles.single().consents
+        val expiry = Instant.now().plus(Duration.ofDays(7)).toString()
+        fun body(expected: List<CircleConsentDto>) =
+            mapper.writeValueAsString(io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto(expiry, expected))
+        assertEquals(204, call("PUT", "/circles/${circle.id}/consent-expiry", body(initial)).statusCode())
+        val current = circles().circles.single().consents
+        assertEquals(initial.map { it.id }, current.map { it.id })
+        assertEquals(409, call("PUT", "/circles/${circle.id}/consent-expiry", body(initial)).statusCode())
+        val held = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val revoking = pool.submit {
+                transactions.executeWithoutResult {
+                    lock.lock(user)
+                    service.revokeConsent(user, id, LiveConsentKind.PLACES)
+                    held.countDown()
+                    release.await(30, TimeUnit.SECONDS)
+                }
+            }
+            assertTrue(held.await(30, TimeUnit.SECONDS))
+            val started = CountDownLatch(1)
+            val updating = pool.submit<HttpResponse<String>> {
+                started.countDown()
+                call("PUT", "/circles/${circle.id}/consent-expiry", body(current))
+            }
+            assertTrue(started.await(30, TimeUnit.SECONDS))
+            Thread.sleep(100)
+            assertFalse(updating.isDone, "expiry update must share the revocation lock")
+            release.countDown()
+            revoking.get(30, TimeUnit.SECONDS)
+            assertEquals(409, updating.get(30, TimeUnit.SECONDS).statusCode())
+            assertEquals(current.filter { it.kind == LiveConsentKind.FLIGHTS }, circles().circles.single().consents)
+            assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id = ?", Int::class.java, id))
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
+    }
+
+    @Test
     fun `an expired consent is off and can be granted again`() {
         val circle = create("Family")
         val id = UUID.fromString(circle.id)

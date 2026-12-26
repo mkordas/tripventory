@@ -107,7 +107,14 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#live-sharing-$circleId-places")).containsText("14 d left")
         assertThat(page.locator("#live-sharing-$circleId-flights")).not().containsText("left")
         captureEvidence("settings-privacy-phone")
+        page.locator("#live-sharing-$circleId-days-7").clickCompose()
+        assertThat(page.locator("#live-sharing-$circleId-places")).containsText("7 d left")
+        assertThat(page.locator("#live-sharing-$circleId-flights")).not().containsText("left")
+        page.locator("#live-sharing-$circleId-days-7").scrollComposeIntoView(bottomInset = 12.0)
+        captureEvidence("settings-live-sharing-actions-phone", stable = true)
         page.locator("#live-sharing-revoke-all").clickCompose()
+        page.locator("#live-sharing-revoke-all-confirm").scrollComposeIntoView(bottomInset = 12.0)
+        captureEvidence("settings-live-sharing-revoke-phone", stable = true)
         page.locator("#live-sharing-revoke-all-confirm").clickCompose()
         page.waitForCondition { page.locator("#live-sharing-$circleId-places").textContent().orEmpty().contains("left").not() }
 
@@ -172,6 +179,21 @@ class SettingsWebE2ETest : WebE2ESupport() {
                 second.x + 1.0 >= first.x + first.width
         }
         captureEvidence("settings-privacy-wide")
+        if (evidenceRequested("settings-live-sharing-wide")) {
+            page.fillCompose("Circle name", "Family", testTagOverride = "live-sharing-new-name")
+            page.locator("#live-sharing-add").clickCompose()
+            val circle = page.locator("[id^='live-sharing-circle-']").first()
+            circle.waitFor()
+            val circleId = requireNotNull(circle.getAttribute("id")).removePrefix("live-sharing-circle-")
+            page.locator("#live-sharing-switch-$circleId-places").clickCompose()
+            assertThat(page.locator("#live-sharing-$circleId-places")).containsText("14 d left")
+            page.locator("#live-sharing-$circleId-days-7").clickCompose()
+            assertThat(page.locator("#live-sharing-$circleId-places")).containsText("7 d left")
+            circle.scrollComposeIntoView(bottomInset = 12.0)
+            captureEvidence("settings-live-sharing-wide", stable = true)
+            page.locator("#live-sharing-revoke-all").clickCompose()
+            page.locator("#live-sharing-revoke-all-confirm").clickCompose()
+        }
         if (evidenceRequested("settings-privacy-metrics-wide")) {
             var attemptedSends = 0
             page.route("**/api/v1/telemetry/funnels") { route ->

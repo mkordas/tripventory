@@ -909,7 +909,7 @@ private fun SettingsGroupDetail(
                     onToggle = onToggleFunnelConsent,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                LiveSharingSettingsSection(api = api)
+                LiveSharingSettingsSection(unboundApi = api, accountNamespace = accountNamespace)
                 Box(modifier = Modifier.fillMaxWidth().testTag("settings-live-sharing-slot")) {
                     liveSharingSlot()
                 }

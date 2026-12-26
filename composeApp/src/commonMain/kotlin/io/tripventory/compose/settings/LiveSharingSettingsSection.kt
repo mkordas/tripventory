@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,11 +41,15 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextLiveSharing
+import io.tripventory.compose.UiText
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.SharingCircleDto
 import io.tripventory.shared.api.SharingCirclesResponseDto
 import io.tripventory.shared.livemoments.LiveConsentKind
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.delay
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -54,7 +59,9 @@ import kotlin.time.Instant
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LiveSharingSettingsSection(api: TravelDataApi, modifier: Modifier = Modifier) {
+fun LiveSharingSettingsSection(unboundApi: TravelDataApi, accountNamespace: String, modifier: Modifier = Modifier) =
+    key(unboundApi, accountNamespace) {
+    val api = remember(unboundApi, accountNamespace) { unboundApi.forSharingAccount(accountNamespace) }
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
 
@@ -68,26 +75,42 @@ fun LiveSharingSettingsSection(api: TravelDataApi, modifier: Modifier = Modifier
     val chosenDays = remember(api) { mutableStateMapOf<String, Int>() }
 
     suspend fun reload() {
+        loading = true
         val loaded = cancellableRunCatching { api.sharingCircles() }
+        currentCoroutineContext().ensureActive()
         now = Clock.System.now()
         loaded.onSuccess { response = it; error = null }
-            .onFailure { error = strings.text(UiTextLiveSharing.LOAD_FAILED) }
+            .onFailure {
+                // A failed private read is never authorization to keep stale circle data or controls.
+                response = null
+                chosenDays.clear()
+                confirmRevokeAll = false
+                error = strings.text(UiTextLiveSharing.LOAD_FAILED)
+            }
         loading = false
     }
 
     /** Runs one change, then reloads; the busy flag keeps a second tap from racing the first. */
     fun mutate(block: suspend () -> Unit) {
-        if (busy) return
+        if (busy || loading || response == null) return
         busy = true
         scope.launch {
-            cancellableRunCatching { block() }
-                .onFailure { error = strings.text(UiTextLiveSharing.UPDATE_FAILED) }
+            val result = cancellableRunCatching { block() }
+            currentCoroutineContext().ensureActive()
             reload()
+            // A successful GET cannot turn a failed revoke or expiry update into a success.
+            if (result.isFailure) error = strings.text(UiTextLiveSharing.UPDATE_FAILED)
             busy = false
         }
     }
 
-    LaunchedEffect(api) { reload() }
+    LaunchedEffect(api) {
+        reload()
+        while (true) {
+            delay(30_000L)
+            now = Clock.System.now()
+        }
+    }
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("live-sharing-section"),
@@ -118,7 +141,10 @@ fun LiveSharingSettingsSection(api: TravelDataApi, modifier: Modifier = Modifier
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else if (response != null && circles.isEmpty()) {
+        } else if (response == null) {
+            TextButton(onClick = { scope.launch { reload() } }, enabled = !busy && !loading,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("live-sharing-retry")) { Text(strings.text(UiText.STATE_RETRY)) }
+        } else if (circles.isEmpty()) {
             Text(
                 text = strings.text(UiTextLiveSharing.EMPTY),
                 style = MaterialTheme.typography.bodyMedium,
@@ -143,14 +169,14 @@ fun LiveSharingSettingsSection(api: TravelDataApi, modifier: Modifier = Modifier
                     }
                 },
                 onDuration = { picked ->
-                    chosenDays[circle.id] = picked
-                    // Moves every consent that is on right now; kinds that are off stay off.
-                    val active = LIVE_SHARING_KINDS.filter { activeConsent(circle, it, now) != null }
-                    if (active.isNotEmpty()) {
-                        mutate {
-                            val expiry = expiryAfterDays(Clock.System.now(), picked)
-                            active.forEach { api.grantCircleConsent(circle.id, it, expiry) }
-                        }
+                    // Re-read the clock at the tap, and require the exact active version set on
+                    // the server. An expired or externally revoked grant can never be revived.
+                    val tappedAt = Clock.System.now()
+                    val active = LIVE_SHARING_KINDS.mapNotNull { activeConsent(circle, it, tappedAt) }
+                    if (active.isEmpty()) chosenDays[circle.id] = picked
+                    else mutate {
+                        api.updateActiveCircleConsentExpiry(circle.id, expiryAfterDays(tappedAt, picked), active)
+                        chosenDays[circle.id] = picked
                     }
                 },
                 onRevokeLink = { id -> mutate { api.revokeLiveLink(id) } },
@@ -174,11 +200,10 @@ fun LiveSharingSettingsSection(api: TravelDataApi, modifier: Modifier = Modifier
                 onClick = {
                     val name = newName.trim()
                     if (name.isNotEmpty()) {
-                        newName = ""
-                        mutate { api.createSharingCircle(name) }
+                        mutate { api.createSharingCircle(name); newName = "" }
                     }
                 },
-                enabled = !busy && newName.isNotBlank(),
+                enabled = !busy && !loading && response != null && newName.isNotBlank(),
                 modifier = Modifier.heightIn(min = 48.dp).testTag("live-sharing-add"),
             ) { Text(strings.text(UiTextLiveSharing.ADD_ACTION)) }
         }
