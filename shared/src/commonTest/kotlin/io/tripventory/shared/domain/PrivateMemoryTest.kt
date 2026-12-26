@@ -7,6 +7,9 @@ import io.tripventory.shared.api.PrivateMemoryContentDto
 import io.tripventory.shared.api.PrivateMemoryDto
 import io.tripventory.shared.api.SavePrivateMemoryDto
 import io.tripventory.shared.offline.PrivateMemorySession
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,4 +94,22 @@ class PrivateMemoryTest {
         assertTrue(session.offline("A").isEmpty())
         assertFalse(session.refresh("B") { b.copy(entries = listOf(sealedEntry.copy(content = note))) })
     }
+
+    @Test
+    fun cancelledRefreshCannotPublishACompletedResponse() = runTest {
+        val session = PrivateMemorySession()
+        val initial = PrivateMemoriesDto("A", listOf(sealedEntry))
+        assertTrue(session.refresh("A") { initial })
+        launch {
+            session.refresh("A") {
+                // A transport may finish synchronously after cancellation.
+                currentCoroutineContext().cancel()
+                PrivateMemoriesDto("A", listOf(entry))
+            }
+        }.join()
+        assertEquals(initial.entries, session.offline("A"))
+        assertTrue(session.refresh("A") { PrivateMemoriesDto("A", listOf(entry)) })
+        assertEquals(listOf(entry), session.offline("A"))
+    }
+
 }

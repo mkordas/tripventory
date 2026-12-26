@@ -2,6 +2,8 @@ package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.PrivateMemoriesDto
 import io.tripventory.shared.api.PrivateMemoryDto
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * One UI session, confined to its owning dispatcher. Offline reads use only server projections.
@@ -28,13 +30,18 @@ class PrivateMemorySession {
         owner = userId
         val request = Any()
         currentRequest = request
-        val result = load()
-        if (request !== currentRequest) return false
-        if (result.userId != owner || result.entries.any { it.locked != (it.content == null) }) {
-            clear()
-            return false
+        try {
+            val result = load()
+            currentCoroutineContext().ensureActive()
+            if (request !== currentRequest) return false
+            if (result.userId != owner || result.entries.any { it.locked != (it.content == null) }) {
+                clear()
+                return false
+            }
+            snapshot = result.entries.toList()
+            return true
+        } finally {
+            if (currentRequest === request) currentRequest = null
         }
-        snapshot = result.entries.toList()
-        return true
     }
 }
