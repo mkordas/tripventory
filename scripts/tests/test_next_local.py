@@ -1648,7 +1648,7 @@ class LocalBootstrapTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="tripventory bootstrap ")
         self.addCleanup(temp.cleanup)
-        self.home = Path(temp.name)
+        self.home = Path(temp.name).resolve()
         self.repo = self.home / "GitHub" / "tripventory"
         self.repo.mkdir(parents=True)
         self.git("init", "-q")
