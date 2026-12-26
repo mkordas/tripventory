@@ -39,11 +39,23 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         affected.tapCompose(bottomInset = 152.0)
         assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
         assertThat(panel.locator("#overview-country-definition-include")).isVisible()
-        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 104.0)
+        // Opening the disclosure should reveal the enlarged docked card itself,
+        // not require a separate outer-page scroll just to reach Log visit.
+        val controls = listOf("overview-country-definition-affected", "overview-country-definition-include", "overview-mark-visited")
+        page.waitForCondition {
+            val phoneFrame = panel.boundingBox() ?: return@waitForCondition false
+            val navigation = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            controls.all { tag ->
+                val control = panel.locator("#$tag").boundingBox() ?: return@all false
+                control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
+                    minOf(phoneFrame.y + phoneFrame.height, navigation.y) &&
+                    (tag != "overview-mark-visited" || control.height >= 48.0)
+            }
+        }
         fun assertDefinitionControls() {
             val phoneFrame = checkNotNull(panel.boundingBox())
             val navigation = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
-            for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include", "overview-mark-visited")) {
+            for (tag in controls) {
                 val control = checkNotNull(panel.locator("#$tag").boundingBox())
                 assertTrue(control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
                     minOf(phoneFrame.y + phoneFrame.height, navigation.y),

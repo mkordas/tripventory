@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import kotlin.math.pow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -605,12 +606,21 @@ internal fun CountryMapPicker(
                 }
                 val panelHeight = if (docked) 420.dp else (canvasHeight - 56.dp).coerceAtLeast(0.dp)
                 val reveal = remember { BringIntoViewRequester() }
-                LaunchedEffect(docked, selectedCountryId) {
+                var measuredHeight by remember { mutableStateOf(0) }
+                var revealGrowth by remember { mutableStateOf(0) }
+                LaunchedEffect(docked, selectedCountryId, revealGrowth) {
                     if (docked) reveal.bringIntoView()
                 }
                 Box(Modifier.align(corner).padding(horizontal = 8.dp)
                     .padding(top = if (docked) canvasHeight else 8.dp)
-                    .widthIn(max = 360.dp).heightIn(max = panelHeight).bringIntoViewRequester(reveal).testTag("atlas-country")) {
+                    .widthIn(max = 360.dp).heightIn(max = panelHeight).bringIntoViewRequester(reveal)
+                    .onSizeChanged { size ->
+                        // An opened definition can grow past the phone navigation edge after
+                        // the initial reveal. Reveal the enlarged card, not each list scroll
+                        // or collapse; desktop overlays do not move the surrounding page.
+                        if (docked && measuredHeight > 0 && size.height > measuredHeight) revealGrowth++
+                        measuredHeight = size.height
+                    }.testTag("atlas-country")) {
                     countryPanel()
                 }
             }
