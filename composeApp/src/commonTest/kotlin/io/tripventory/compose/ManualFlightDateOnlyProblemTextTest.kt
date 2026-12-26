@@ -29,6 +29,10 @@ class ManualFlightDateOnlyProblemTextTest {
     @Test
     fun `month and year precision labels exist in all seven locales`() {
         val keys = listOf(
+            UiTextAviation.MF_WHEN,
+            UiTextAviation.MF_WHEN_HINT,
+            UiTextAviation.MF_SAME_DAY,
+            UiTextAviation.MF_CLEAR_TIMES,
             UiTextAviation.MF_PRECISION_DAY,
             UiTextAviation.MF_PRECISION_MONTH,
             UiTextAviation.MF_PRECISION_YEAR,
