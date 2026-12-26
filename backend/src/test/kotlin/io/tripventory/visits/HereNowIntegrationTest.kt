@@ -22,16 +22,19 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.dao.DataAccessException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
+import java.sql.SQLException
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -225,6 +228,28 @@ class HereNowIntegrationTest {
         assertEquals(409, postHereNow(cdgAirportId).statusCode())
         assertEquals(409, postHereNow(closedAttractionId).statusCode())
         assertEquals(404, postHereNow(UUID.randomUUID()).statusCode())
+    }
+
+    @Test
+    fun `live collectible snapshot blocks concurrent reclassification of old transits`() {
+        sharingCircles.grantConsent(user, grantPlacesConsent(), LiveConsentKind.COLLECTIBLES, null)
+        val included = countries.progress(user, null).categoryProgress.filter { it.included }.map { it.code }.toSet()
+        // Pre-existing rows exercise the UPDATE path, independent of foreign key checks on insert.
+        countries.updateIncludedCategories(user, included, null, null, transitThresholdMinutes = 360)
+        val concurrent = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+        }
+        TransactionTemplate(transactionManager).executeWithoutResult {
+            checkNotNull(collectibles.beforeWrite(user))
+            val failure = assertThrows(DataAccessException::class.java) {
+                concurrent.executeWithoutResult {
+                    jdbc.execute("SET LOCAL lock_timeout = '250ms'")
+                    countries.updateIncludedCategories(user, included, null, null, transitThresholdMinutes = 60)
+                }
+            }
+            assertEquals("55P03", (failure.mostSpecificCause as SQLException).sqlState)
+            assertEquals(360, countries.progress(user, null).transitThresholdMinutes)
+        }
     }
 
     @Test
