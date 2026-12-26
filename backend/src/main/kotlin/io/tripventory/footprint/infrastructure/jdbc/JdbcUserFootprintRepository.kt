@@ -148,12 +148,15 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             val id = rs.getString("id")
             val start = starts?.toKx()
             if (episodes != null) {
-                val precision = VisitDatePrecision.valueOf(rs.getString("date_precision"))
-                val semantics = rs.getString("date_semantics")?.let(VisitDateSemantics::valueOf)
-                    ?: VisitEpisode.defaultSemantics(precision)
-                val through = when {
-                    precision == VisitDatePrecision.EXACT_DAY && semantics == VisitDateSemantics.POINT -> start
-                    precision == VisitDatePrecision.DATE_RANGE && semantics == VisitDateSemantics.DURATION -> ends?.toKx()
+                // A legacy or story visit can carry UNSPECIFIED or WINDOW even when
+                // its only possible date is one exact day. Wider windows prove no duration.
+                val through = when (VisitDatePrecision.valueOf(rs.getString("date_precision"))) {
+                    VisitDatePrecision.EXACT_DAY -> start
+                    VisitDatePrecision.DATE_RANGE -> {
+                        val semantics = rs.getString("date_semantics")?.let(VisitDateSemantics::valueOf)
+                            ?: VisitEpisode.defaultSemantics(VisitDatePrecision.DATE_RANGE)
+                        if (semantics == VisitDateSemantics.DURATION) ends?.toKx() else null
+                    }
                     else -> null
                 }
                 episodes[id] = MappaEpisode(start?.year, start, through)

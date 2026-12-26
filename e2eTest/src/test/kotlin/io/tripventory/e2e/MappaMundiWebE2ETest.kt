@@ -123,10 +123,8 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
 
         // Sample only frames where the map has actually moved, using the same projected
         // circle center as the canvas. A browser repaint of a stationary map is not a sample.
-        page.mouse().down()
-        page.evaluate("""() => {
+        circle.evaluate("""circle => {
             window.mappaFrames = [];
-            const circle = document.getElementById('mappa-circle-ITA');
             let previous = circle.getBoundingClientRect().x;
             function frame(t) {
                 if (!window.mappaFrames) return;
@@ -137,6 +135,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             }
             requestAnimationFrame(frame);
         }""")
+        page.mouse().down()
         page.mouse().move(x + 92, y + 52, com.microsoft.playwright.Mouse.MoveOptions().setSteps(40))
         page.mouse().up()
         frames()

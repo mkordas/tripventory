@@ -130,6 +130,19 @@ class OverviewStatsIntegrationTest {
 
     @Test
     @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi preserves exact days for legacy and story visits`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, day, day, UUID.randomUUID()))
+        for (semantics in listOf("UNSPECIFIED", "WINDOW")) {
+            assertEquals(1, jdbc.update("UPDATE visit_episode SET date_semantics = ? WHERE user_id = ?", semantics, userId))
+            val country = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+            assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(1, 1, 1, 1, 1, 2018, "EU"), country.mappa)
+        }
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
     fun `MappaMundi needs explicit stop dates and never stretches trip fallback dates into presence`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val activity = UUID.randomUUID()
