@@ -2,6 +2,7 @@ package io.tripventory.aviation
 
 import io.tripventory.aviation.application.FlightCorrectionCommand
 import io.tripventory.aviation.application.FlightCorrectionService
+import io.tripventory.aviation.application.FlightExtrasService
 import io.tripventory.aviation.application.FlightMomentInput
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
@@ -61,6 +62,7 @@ class FlightLiveStateIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var objectMapper: ObjectMapper
     @Autowired private lateinit var manualFlights: ManualFlightService
+    @Autowired private lateinit var extras: FlightExtrasService
     @Autowired private lateinit var corrections: FlightCorrectionService
     @Autowired private lateinit var sharingCircles: SharingCircleService
 
@@ -144,6 +146,23 @@ class FlightLiveStateIntegrationTest {
     private fun json(response: HttpResponse<String>): JsonNode = objectMapper.readTree(response.body())
 
     private fun stringArray(node: JsonNode): List<String> = (0 until node.size()).map { node.get(it).asString() }
+
+    @Test
+    fun `live collectible never credits a transit landing`() {
+        grantConsents(LiveConsentKind.COLLECTIBLES)
+        val now = Instant.now()
+        val flight = createTimedFlight(
+            departureInstant = now.minus(Duration.ofHours(2)),
+            arrivalInstant = now.minus(Duration.ofMinutes(15)),
+        )
+        extras.setStayOverride(user, flight, "TRANSIT")
+        val response = postLiveState(flight, "LANDED", observedAt = now)
+        assertEquals(200, response.statusCode(), response.body())
+        assertTrue(json(response)["completedFlight"].asBoolean())
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT count(*) FROM live_moment WHERE user_id = ? AND kind = 'NEW_COUNTRY'", Int::class.java, user,
+        ))
+    }
 
     @Test
     fun `LANDED completes a PLANNED segment once with USER_LIVE_LANDED rounded arrival and stores one LANDED moment`() {
@@ -300,7 +319,7 @@ class FlightLiveStateIntegrationTest {
             flightNumber = "LH1365",
         )
         // Without UPCOMING consent (default off), DEPARTED writes no fact change and suppresses NO_CONSENT.
-        grantConsents(LiveConsentKind.FLIGHTS)
+        grantConsents(LiveConsentKind.FLIGHTS, LiveConsentKind.COLLECTIBLES)
         val noConsentRes = postLiveState(flightId, "DEPARTED", observedAt = now)
         assertEquals(200, noConsentRes.statusCode(), noConsentRes.body())
         val noConsentBody = json(noConsentRes)
