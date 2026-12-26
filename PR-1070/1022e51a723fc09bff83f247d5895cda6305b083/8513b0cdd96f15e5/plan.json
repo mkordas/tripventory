@@ -1,7 +1,7 @@
 {
   "pr": 1070,
-  "head": "17503cf4e68da7a4c4c839d364bcb720fdffbb6e",
-  "revision": "17503cf4e68da7a4c4c839d364bcb720fdffbb6e",
+  "head": "1022e51a723fc09bff83f247d5895cda6305b083",
+  "revision": "1022e51a723fc09bff83f247d5895cda6305b083",
   "spec": "flight-import-hub, flight-import-pager, flight-recovery",
   "views": [
     "flight-import-hub-wide",
@@ -36,17 +36,5 @@
     "flight-ics-retry-phone": "mobile",
     "flight-stay-retry-phone": "mobile"
   },
-  "merge": {
-    "revision": "e515543e536557f14dbec9253f9da777fa1d12db",
-    "base": "35efec6902a58a3a2e2dab60a72e89defb154b62",
-    "run": 51987347921,
-    "attempt": 1,
-    "job": 160738506860,
-    "artifacts": {
-      "web-e2e-wasm-dist": 17928110357,
-      "web-e2e-backend-jar": 17928080043,
-      "web-e2e-revision": 17927229363
-    }
-  },
-  "key": "bfa596ef692e0bc3"
+  "key": "8513b0cdd96f15e5"
 }
