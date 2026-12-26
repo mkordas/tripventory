@@ -28,6 +28,10 @@ class MotionEditorialProjectController(
     private val actorProvider: MotionEditorialActorProvider,
     private val projects: MotionEditorialProjectService,
 ) {
+    @GetMapping("/access")
+    fun access(): ResponseEntity<Boolean> =
+        noStore(projects.hasAccess(actorProvider.requireActor()))
+
     @GetMapping
     fun list(): ResponseEntity<MotionEditorialProjectsResponseDto> =
         noStore(projects.list(actorProvider.requireActor()))
