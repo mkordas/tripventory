@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.flight.ManualFlightPlanner
@@ -147,7 +148,13 @@ internal fun FlightLocalTimePicker(
             FilledTonalButton(onClick = { focus.clearFocus(force = true); onChoosing(!choosing); hour = null; tens = null },
                 modifier = Modifier.heightIn(min = 48.dp).testTag(buttonTag)) {
                 Icon(TripventoryIcons.Schedule, null, Modifier.size(18.dp))
-                Text(time.take(5).ifEmpty { "--:--" }, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleLarge)
+                val displayTime = time.take(5)
+                Text(
+                    displayTime.ifEmpty { "--:--" },
+                    Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    letterSpacing = if (displayTime.isEmpty()) 2.sp else 0.sp
+                )
             }
         }
     }

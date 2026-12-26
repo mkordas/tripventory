@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.DateRange
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.WhenPicker
@@ -202,6 +204,34 @@ private fun ManualFlightForm(
                     }
                 }
                 @Composable
+                fun collapsedDepartureDateField() {
+                    val colors = MaterialTheme.colorScheme
+                    DisableSelection {
+                        Surface(
+                            onClick = {
+                                focus.clearFocus(force = true)
+                                editingDay = true
+                                choosingClock = null
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, colors.outline),
+                            modifier = Modifier.fillMaxWidth().testTag("manual-departure-date")
+                        ) {
+                            Row(
+                                Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(strings.text(UiTextAviation.MF_WHEN), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                                    Text(strings.date(depDate), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                                }
+                                Icon(Icons.Default.DateRange, contentDescription = null, tint = colors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+                @Composable
                 fun departureClock() {
                     LocalClock(FlightEnd.DEPARTURE, depTime, { depTime = it; depOffset = "" }, problems, depOffset,
                         choosingClock == FlightEnd.DEPARTURE, { choosingClock = if (it) FlightEnd.DEPARTURE else null }) { depOffset = it }
@@ -214,7 +244,14 @@ private fun ManualFlightForm(
                             arrDate = depDate
                         }, label = { Text(strings.text(UiTextAviation.MF_SAME_DAY)) }, modifier = Modifier.testTag("manual-arrival-same-day"))
                     }
-                    StepDateField(arrDate, { arrDate = it; arrOffset = "" }, strings.text(UiTextAviation.MF_ARRIVAL_DATE),
+                    StepDateField(arrDate, { next ->
+                        arrDate = next
+                        arrOffset = ""
+                        if (next.isEmpty()) {
+                            arrTime = ""
+                            if (choosingClock == FlightEnd.ARRIVAL) choosingClock = null
+                        }
+                    }, strings.text(UiTextAviation.MF_ARRIVAL_DATE),
                         "manual-arrival-date", allowFuture = true, optional = false, compact = false)
                     if (arrDate.isNotEmpty()) {
                         LocalClock(FlightEnd.ARRIVAL, arrTime, { arrTime = it; arrOffset = "" }, problems, arrOffset,
@@ -245,10 +282,7 @@ private fun ManualFlightForm(
                                 verticalAlignment = Alignment.Top) {
                                 Column(Modifier.weight(1f).testTag("manual-departure-moment"),
                                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                                        verticalAlignment = Alignment.CenterVertically) {
-                                        departureHeading()
-                                    }
+                                    collapsedDepartureDateField()
                                     departureClock()
                                 }
                                 Column(Modifier.weight(1f).testTag("manual-arrival-moment"),
@@ -258,7 +292,7 @@ private fun ManualFlightForm(
                             }
                         } else {
                             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                departureHeading()
+                                collapsedDepartureDateField()
                                 departureClock()
                                 arrivalFields()
                             }

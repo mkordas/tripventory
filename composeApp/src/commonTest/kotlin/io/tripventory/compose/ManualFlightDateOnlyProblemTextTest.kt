@@ -33,6 +33,7 @@ class ManualFlightDateOnlyProblemTextTest {
             UiTextAviation.MF_WHEN_HINT,
             UiTextAviation.MF_SAME_DAY,
             UiTextAviation.MF_CLEAR_TIMES,
+            UiTextAviation.MF_SAVE_FAILED,
             UiTextAviation.MF_PRECISION_DAY,
             UiTextAviation.MF_PRECISION_MONTH,
             UiTextAviation.MF_PRECISION_YEAR,
