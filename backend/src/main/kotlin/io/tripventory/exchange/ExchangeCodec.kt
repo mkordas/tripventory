@@ -9,6 +9,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitEpisode
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import java.io.ByteArrayOutputStream
@@ -16,6 +17,8 @@ import java.io.ByteArrayOutputStream
 internal const val LIMIT = 8 * 1024 * 1024
 internal val json = Json { ignoreUnknownKeys = true }
 internal fun JsonObject.str(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull
+internal fun JsonObject.bool(key: String): Boolean? =
+    (get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
 internal fun JsonObject.obj(key: String) = get(key) as? JsonObject ?: JsonObject(emptyMap())
 internal fun JsonObject.rows(key: String) = get(key)?.jsonArray?.map { it.jsonObject }.orEmpty()
 
@@ -30,7 +33,8 @@ internal fun date(value: String?): StoryTimeDto {
         raw.length == 7 -> YearMonth.parse(raw).run { Triple(atDay(1), atEndOfMonth(), "MONTH") }
         else -> LocalDate.parse(raw.take(10)).let { Triple(it, it, "EXACT_DAY") }
     }
-    return StoryTimeDto(precision, "WINDOW", start.toString(), end.toString())
+    val semantics = VisitEpisode.defaultSemantics(VisitDatePrecision.valueOf(precision)).name
+    return StoryTimeDto(precision, semantics, start.toString(), end.toString())
 }
 
 internal fun StoryTimeDto.label() = when (precision) {
@@ -43,12 +47,15 @@ internal fun StoryTimeDto.label() = when (precision) {
 
 private fun JsonObject.time(): StoryTimeDto {
     val t = obj("time")
+    val approx = t["approximate"]?.takeUnless { it is JsonNull }?.let {
+        requireNotNull(t.bool("approximate")) { "approximate must be a JSON boolean" }
+    }
     val value = t.str("value") ?: t.str("month")?.let {
         (t.str("year") ?: "-") + "-" + it.padStart(2, '0')
     }
     val normalized = value ?: t.str("year")?.takeIf { "startsOn" !in t }
     return if (normalized == null) json.decodeFromJsonElement<StoryTimeDto>(t)
-        else date(normalized).copy(semantics = t.str("semantics") ?: "WINDOW", approximate = t.str("approximate") == "true")
+        else date(normalized).copy(semantics = t.str("semantics") ?: if (value != null && value.startsWith("--")) "WINDOW" else date(normalized).semantics, approximate = approx ?: false)
 }
 
 internal fun journey(title: String, visits: List<StoryVisitDraftDto> = emptyList(),
@@ -152,7 +159,10 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
                 groupLabel = v.str("groupLabel"), notes = v.str("notes"), orderRank = v.str("orderRank")?.toInt(),
                 countrySideIds = v["countrySideIds"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty())
         }
-        val legs = j.rows("legs").map { l ->
+        val rawLegs = j.rows("legs")
+        val rawFlights = j.rows("flights")
+        require(rawVisits.size + rawLegs.size + rawFlights.size <= 2000)
+        val legs = rawLegs.map { l ->
             val key = requireNotNull(l.str("id") ?: l.str("clientKey"))
             val leg = json.decodeFromJsonElement<StoryLegDraftDto>(JsonObject(l + ("clientKey" to JsonPrimitive(key)) - "time"))
             leg.copy(originGeoEntityId = null, destinationGeoEntityId = null,
@@ -160,13 +170,15 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
                 destinationLabel = leg.destinationLabel ?: l.obj("destination").str("countryCode"),
                 time = if (l["time"] is JsonObject) l.time() else null)
         }
-        val flights = j.rows("flights").map { f ->
+        val flights = rawFlights.map { f ->
             val key = requireNotNull(f.str("id") ?: f.str("clientKey"))
             json.decodeFromJsonElement<StoryFlightDraftDto>(JsonObject(f + ("clientKey" to JsonPrimitive(key))))
                 .copy(originAirportId = null, destinationAirportId = null, included = true)
         }
         requireNotNull(j.str("id"))
-        val standalone = j.str("standalone") == "true"
+        val standalone = j["standalone"]?.takeUnless { it is JsonNull }?.let {
+            requireNotNull(j.bool("standalone")) { "standalone must be a JSON boolean" }
+        } ?: false
         require(!standalone || visits.size + flights.size == 1 && legs.isEmpty())
         StoryJourneyDraftDto(if (standalone) "standalone-record" else "group", requireNotNull(j.str("title")), time = j.time(),
             orderMode = j.str("orderMode") ?: "UNORDERED", notes = j.str("notes"),
@@ -194,14 +206,29 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
                     val data = zip.readNBytes(budget + 1)
                     budget -= data.size
                     require(budget >= 0)
-                    if (!entry.isDirectory) require(files.put(entry.name.substringAfterLast('/'), data) == null)
+                    if (!entry.isDirectory) {
+                        val normalized = entry.name.replace('\\', '/')
+                        val base = normalized.substringAfterLast('/')
+                        if (!normalized.startsWith("__MACOSX/") && !base.startsWith("._") && base.isNotEmpty()) {
+                            require(files.put(base, data) == null)
+                        }
+                    }
                 }
             }
+            val tableNames = setOf("journeys.csv", "visits.csv", "legs.csv", "flights.csv", "order_edges.csv")
             when {
-                "history.tvx.json" in files -> readTvx(json.parseToJsonElement(files.getValue("history.tvx.json").decodeToString()).jsonObject,lookup)
-                "visits.csv" in files -> readTables(files.mapValues { it.value.decodeToString() })
-                else -> files.filterKeys { it.substringAfterLast('.').lowercase() in setOf("kml","gpx","json","csv","ics","tcx","fit") && it != "datapackage.json" }
-                    .flatMap { (file, data) -> readExchange(file, data,lookup) }
+                "history.tvx.json" in files -> readTvx(
+                    json.parseToJsonElement(files.getValue("history.tvx.json").decodeToString(throwOnInvalidSequence = true)).jsonObject,
+                    lookup
+                )
+                "visits.csv" in files -> readTables(
+                    files.filterKeys { it in tableNames }.mapValues { it.value.decodeToString(throwOnInvalidSequence = true) }
+                )
+                else -> files.filter { (file, data) ->
+                    val fileExt = file.substringAfterLast('.').lowercase()
+                    file != "datapackage.json" && fileExt in setOf("kml","gpx","json","csv","ics","tcx","fit") &&
+                        data.isNotEmpty() && (fileExt == "fit" || data.decodeToString(throwOnInvalidSequence = true).isNotBlank())
+                }.flatMap { (file, data) -> readExchange(file, data, lookup) }
             }
         }
         "csv" -> readTables(mapOf("visits.csv" to raw))

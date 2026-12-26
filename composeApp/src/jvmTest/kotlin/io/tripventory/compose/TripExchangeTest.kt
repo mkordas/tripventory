@@ -83,14 +83,46 @@ class TripExchangeTest {
                 state.fileName = "italy.tvx.json"
                 state.preview = ExchangePreview(listOf(StoryJourneyDraftDto("j","Wakacje we Włoszech",orderMode = "PARTIAL",
                     visits = listOf("Siena","Florencja","Rzym").map {
-                        StoryVisitDraftDto(it,it,time = StoryTimeDto(rawExpression = "--08"))
+                        StoryVisitDraftDto(it,it,geoEntityId = "id-$it",time = StoryTimeDto(rawExpression = "--08"))
                     },legs = listOf(
                         StoryLegDraftDto("a","BUS","OUTBOUND",originLabel = "Polska",time = StoryTimeDto(rawExpression = "--07")),
                         StoryLegDraftDto("b","CAR","RETURN",destinationLabel = "Polska",time = StoryTimeDto(rawExpression = "--09"))
+                    ),orderEdges = listOf(
+                        StoryOrderEdgeDto("a","Siena"),
+                        StoryOrderEdgeDto("a","Florencja"),
+                        StoryOrderEdgeDto("a","Rzym"),
+                        StoryOrderEdgeDto("Siena","b"),
+                        StoryOrderEdgeDto("Florencja","b"),
+                        StoryOrderEdgeDto("Rzym","b")
                     )
                 )),"operation")
                 render("review")
                 assertTrue(node("confirm").boundsInRoot.height >= 40f)
+                val edgesText = node("order-edges").config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
+                assertTrue(edgesText.contains("Siena") && edgesText.contains("Florencja") && edgesText.contains("Rzym") && edgesText.contains("→"))
+                assertTrue(edgesText.contains("Autobus") && edgesText.contains("Samochód"))
+                assertTrue(node("confirm").config.getOrNull(SemanticsProperties.Disabled) == null)
+
+                state.preview = ExchangePreview(listOf(StoryJourneyDraftDto("j","Missing id",
+                    visits = listOf(StoryVisitDraftDto("v","Siena",geoEntityId = null,needsResolution = false))
+                )),"op-missing")
+                render("missing-id")
+                assertTrue(node("confirm").config.getOrNull(SemanticsProperties.Disabled) != null)
+
+                state.preview = ExchangePreview(listOf(StoryJourneyDraftDto("j","Ambiguous flight",
+                    flights = listOf(StoryFlightDraftDto("f",originIata = "OLD",destinationIata = "FCO",
+                        originAirportId = null,destinationAirportId = "fco-id",departureDate = "1995-08-01",
+                        timePrecision = "DATE_ONLY",originOptions = listOf(
+                            AirportOptionDto("ap1","AAA1","Old Airport 1"),
+                            AirportOptionDto("ap2","AAA2","Old Airport 2")
+                        )))
+                )),"op-flight")
+                state.passenger = true
+                render("flight-options")
+                assertTrue(node("confirm").config.getOrNull(SemanticsProperties.Disabled) != null)
+                click("flight-origin-AAA1")
+                render("flight-selected")
+                assertTrue(node("confirm").config.getOrNull(SemanticsProperties.Disabled) == null)
             } finally { scene.close() }
         }
     }

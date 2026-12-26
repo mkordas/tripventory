@@ -101,4 +101,49 @@ class ExchangeCodecTest {
         bytes.putShort(crc.toShort())
         assertEquals(45.0,readExchange("ride.fit",bytes.array()).single().visits.single().latitude)
     }
+
+    @Test fun semanticsStrictBooleansCapsAndZipHardening() {
+        assertEquals("POINT", date("2023-08-03").semantics)
+        assertEquals("WINDOW", date("--08").semantics)
+        assertFailsWith<IllegalArgumentException> {
+            read("str-standalone.json", italy.replace("\"orderMode\": \"PARTIAL\",", "\"standalone\": \"true\", \"orderMode\": \"PARTIAL\","))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            read("str-approx.json", italy.replace("\"month\": 8", "\"month\": 8, \"approximate\": \"true\""))
+        }
+        val manyLegs = (0..2000).joinToString(",") { """{"id":"l$it","travelMode":"BUS"}""" }
+        assertFailsWith<IllegalArgumentException> {
+            read("too-many-legs.json", """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"T","legs":[$manyLegs]}]}""")
+        }
+        val zipWithJunk = packBytes(mapOf(
+            "__MACOSX/._trip.csv" to byteArrayOf(0, -1, -2),
+            "empty.csv" to "   ".toByteArray(),
+            "trip.csv" to "place,date\nRome,2023-08-03".toByteArray()
+        ))
+        val zipTrip = readExchange("bundle.zip", zipWithJunk).single()
+        assertEquals("Rome", zipTrip.visits.single().rawMention)
+        assertEquals("POINT", zipTrip.visits.single().time.semantics)
+
+        val badUtf8Zip = packBytes(mapOf("history.tvx.json" to byteArrayOf(0x7B, 0xFF.toByte(), 0x7D)))
+        assertFails { readExchange("bad-utf8.zip", badUtf8Zip) }
+
+        val ics = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nLOCATION:   \r\nDTSTART:20230801\r\nEND:VEVENT\r\n" +
+            "BEGIN:VEVENT\r\nLOCATION:Siena\r\nDTSTART:20230802\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        assertEquals("Siena", readCalendar(ics).single().visits.single().rawMention)
+
+        assertFailsWith<IllegalArgumentException> { writeExchange("bogus", read("italy.json", italy)) }
+        assertEquals("A &amp; B", sanitizeXml("A\u0000\u000B\u001F & B"))
+    }
+
+    private fun packBytes(entries: Map<String, ByteArray>): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { zip ->
+            entries.forEach { (name, bytes) ->
+                zip.putNextEntry(java.util.zip.ZipEntry(name))
+                zip.write(bytes)
+                zip.closeEntry()
+            }
+        }
+        return out.toByteArray()
+    }
 }

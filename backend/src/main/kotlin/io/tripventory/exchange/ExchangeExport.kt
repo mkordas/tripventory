@@ -7,6 +7,7 @@ import kotlinx.serialization.json.*
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.ObjectMapper
 import java.util.Base64
 import java.util.UUID
 
@@ -14,7 +15,8 @@ import java.util.UUID
 class ExchangeExport(
     private val archive: JdbcPersonalArchiveRepository,
     private val journeys: JourneyService,
-    private val jdbc: JdbcTemplate
+    private val jdbc: JdbcTemplate,
+    private val objectMapper: ObjectMapper
 ) {
     @Transactional(readOnly = true)
     fun export(user: UUID, format: String): ExchangeFile {
@@ -26,13 +28,16 @@ class ExchangeExport(
                ON a.geo_entity_id IN (f.origin_airport_id,f.destination_airport_id) WHERE f.user_id = ?""",
             { rs,_ -> rs.getString(1) to rs.getString(2) },user
         ).toMap()
-        val flights = archive.loadFlights(user).filter { it.deletedAt == null && it.flightStatus == "COMPLETED" }
+        val flights = archive.loadFlights(user)
+            .filter { it.deletedAt == null && it.activityStatus != "SOFT_DELETED" && it.flightStatus == "COMPLETED" }
             .map { it.copy(originAirportIata = it.originAirportIata ?: airportCodes[it.originAirportId],
                 destinationAirportIata = it.destinationAirportIata ?: airportCodes[it.destinationAirportId]) }
             .associateBy { it.activityId }
-        val visits = archive.loadVisits(user).filter { it.deletedAt == null && it.source != "DERIVED_PROPAGATION" }
+        val visits = archive.loadVisits(user)
+            .filter { it.deletedAt == null && it.activityStatus != "SOFT_DELETED" && it.source != "DERIVED_PROPAGATION" }
             .associateBy { it.activityId }
-        val roads = archive.loadRoadTrips(user).filter { it.deletedAt == null && it.activityStatus == "COMPLETED" && it.tripStatus == "COMPLETED" }
+        val roads = archive.loadRoadTrips(user)
+            .filter { it.deletedAt == null && it.activityStatus != "SOFT_DELETED" && it.activityStatus == "COMPLETED" && it.tripStatus == "COMPLETED" }
         val timing = jdbc.query(
             "SELECT id,order_mode,date_precision,date_semantics FROM road_trip_entry WHERE user_id = ?",
             { rs,_ -> rs.getString(1) to Triple(rs.getString(2),rs.getString(3),rs.getString(4)) }, user
@@ -66,10 +71,42 @@ class ExchangeExport(
                 visits = stops,notes = r.notes, legs = listOf(StoryLegDraftDto(r.tripId,r.travelMode)),
                 orderEdges = if (ordered) stops.zipWithNext { a,b -> StoryOrderEdgeDto(a.clientKey,b.clientKey) } else emptyList())
         }
-        val otherVisits = visits.values.filter { it.activityId !in members && it.source != "ROAD_TRIP_CONFIRMATION" }.map {
+        val standaloneVisits = visits.values.filter { it.activityId !in members && it.source != "ROAD_TRIP_CONFIRMATION" }
+        val standaloneIds = standaloneVisits.map { UUID.fromString(it.visitId) }
+        val standaloneMeta = if (standaloneIds.isEmpty()) emptyMap() else jdbc.query(
+            """SELECT v.id, v.time_meta::text AS time_meta,
+                      COALESCE(
+                        (SELECT t.iso_3166_1_alpha2 FROM territorial_unit_detail t WHERE t.geo_entity_id = v.geo_entity_id),
+                        (SELECT t.iso_3166_1_alpha2 FROM geo_entity_relationship r
+                           JOIN territorial_unit_detail t ON t.geo_entity_id = r.parent_geo_entity_id
+                          WHERE r.child_geo_entity_id = v.geo_entity_id AND t.iso_3166_1_alpha2 IS NOT NULL
+                          ORDER BY r.parent_geo_entity_id LIMIT 1)
+                      ) AS country_code
+                 FROM visit_episode v
+                WHERE v.user_id = ? AND v.id = ANY(?::uuid[])""",
+            { rs, _ -> rs.getString("id") to (rs.getString("time_meta") to rs.getString("country_code")) },
+            user, standaloneIds.toTypedArray()
+        ).toMap()
+        val otherVisits = standaloneVisits.map {
+            val (rawMeta, countryCode) = standaloneMeta[it.visitId] ?: (null to null)
+            val meta = rawMeta?.let { json -> runCatching { objectMapper.readTree(json) }.getOrNull() }
+            val time = StoryTimeDto(
+                precision = it.datePrecision,
+                semantics = it.dateSemantics ?: "UNSPECIFIED",
+                startsOn = it.startsOn,
+                endsOn = it.endsOn,
+                season = meta?.path("season")?.takeIf { n -> n.isString }?.asString(),
+                hemisphere = meta?.path("hemisphere")?.takeIf { n -> n.isString }?.asString(),
+                decade = meta?.path("decade")?.takeIf { n -> n.isNumber }?.asInt(),
+                ageYears = meta?.path("ageYears")?.takeIf { n -> n.isNumber }?.asInt(),
+                openEndDirection = meta?.path("openEndDirection")?.takeIf { n -> n.isString }?.asString(),
+                rawExpression = meta?.path("rawExpression")?.takeIf { n -> n.isString }?.asString(),
+                resolutionNote = meta?.path("resolutionNote")?.takeIf { n -> n.isString }?.asString(),
+                approximate = meta?.path("approximate")?.asBoolean(false) ?: false,
+                inheritedFromJourney = meta?.path("inheritedFromJourney")?.asBoolean(false) ?: false
+            )
             StoryVisitDraftDto(it.visitId,it.entityName ?: it.geoEntityId,geoEntityId = it.geoEntityId,entityType = it.entityType,
-                notes = it.notes,countrySideIds = it.countryScopeIds,
-                time = StoryTimeDto(it.datePrecision,it.dateSemantics ?: "UNSPECIFIED",it.startsOn,it.endsOn))
+                countryCode = countryCode, notes = it.notes,countrySideIds = it.countryScopeIds, time = time)
         }
         // Keep independent records separate, without implying a shared itinerary.
         otherVisits.forEach { trips += StoryJourneyDraftDto("standalone-"+it.clientKey,it.rawMention,visits = listOf(it)) }
@@ -98,14 +135,19 @@ class ExchangeExport(
         return writeExchange(format,records,roads,refs)
     }
 
+    internal fun flightDraft(flight: ArchiveFlightDto, key: String) = flight.draft(key)
+
     private fun ArchiveFlightDto.draft(key: String) = StoryFlightDraftDto(key,originIata = originAirportIata,
         destinationIata = destinationAirportIata,flightNumber = flightNumber,timePrecision = timePrecision,
         departureDate = scheduledDepartureDate ?: departureSpanStart ?: scheduledDepartureLocal?.take(10),
         arrivalDate = scheduledArrivalDate ?: scheduledArrivalLocal?.take(10),
-        departureTime = scheduledDepartureLocal?.substringAfter('T'),arrivalTime = scheduledArrivalLocal?.substringAfter('T'))
+        departureTime = scheduledDepartureLocal?.takeIf { 'T' in it }?.substringAfter('T')?.ifBlank { null },
+        arrivalTime = scheduledArrivalLocal?.takeIf { 'T' in it }?.substringAfter('T')?.ifBlank { null })
 }
 
-private fun xml(value: String) = value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+private val invalidXmlControlChars = Regex("[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F]")
+internal fun sanitizeXml(value: String) = value.replace(invalidXmlControlChars, "").replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")
+private fun xml(value: String) = sanitizeXml(value)
 
 internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, roads: List<ArchiveRoadTripDto> = emptyList(),
                            externalIds: Map<String,ExternalIds> = emptyMap()): ExchangeFile {
@@ -178,6 +220,6 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
                 append("</gpx>")
             })
         }
-        else -> error("Unsupported format")
+        else -> throw IllegalArgumentException("Unsupported export format")
     }
 }

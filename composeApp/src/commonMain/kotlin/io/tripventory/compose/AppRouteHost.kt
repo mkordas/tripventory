@@ -197,7 +197,6 @@ internal fun AppRouteHost(
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val exchangeState = remember(accountNamespace,route) { TripExchangeState() }
-    var exchangeRevision by remember(accountNamespace) { mutableStateOf(0) }
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -816,45 +815,21 @@ internal fun AppRouteHost(
                     }
                 }
         if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
-                    item {
-                        RoadTripPanel(
-                            activeRoadTripApi, activeTravelDataApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
-                            onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
-                            prefillStops = roadTripPrefill, onPrefillHandled = { roadTripPrefill = null },
-                            placeCatalogue = placeCatalogue, airportCatalogue = airportCatalogue,
-                            airportDirectory = activeAirportDirectoryApi,
-                            toolbar = { primaryAction ->
-                                androidx.compose.runtime.key(accountNamespace) {
-                                    TripExchangeCard(activeStoryApi,exchangeState) {
-                                        exchangeRevision++
-                                        overviewVisitRevision++
-                                        readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                        controller.launchLoads(reloadsAfterFlightChange())
-                                    }
-                                    RoadTripGpxImportPanel(
-                                        api = activeRoadTripApi, travelDataApi = activeTravelDataApi, strings = strings,
-                                        onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
-                                        onLandmarksSaved = {
-                                            overviewVisitRevision++
-                                            readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                            controller.launchLoads(reloadsAfterFlightChange())
-                                        },
-                                        flightApi = activeFlightApi, airports = airportsByIata,
-                                        onOpenEntity = { navigate(AppRoute.EntityCard(it)) }, onOpenLogbook = { navigate(AppRoute.Logbook) },
-                                        accountNamespace = accountNamespace, funnelTelemetry = funnelTelemetry, primaryAction = primaryAction
-                                    )
-                                }
-                            },
-                            quickCapture = captureFocus == QuickCaptureTarget.TRIP,
-                            onQuickCaptureHandled = { captureFocus = null }
-                        ) { controller.performOfflineSync() }
-                    }
-          item {
-            androidx.compose.runtime.key(accountNamespace, exchangeRevision) {
-                io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            item {
+                PastTripsRouteContent(
+                    activeRoadTripApi, activeTravelDataApi, activeStoryApi, activeFlightApi, activeAirportDirectoryApi,
+                    locationRecorder, offlineOutbox, placeCatalogue, airportCatalogue, airportsByIata, strings,
+                    activeLanguageTag, accountNamespace, funnelTelemetry, exchangeState, roadTripToEdit, roadTripPrefill,
+                    captureFocus == QuickCaptureTarget.TRIP, { roadTripToEdit = null }, { roadTripPrefill = null },
+                    { captureFocus = null }, navigate, {
+                        overviewVisitRevision++
+                        readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                        controller.launchLoads(reloadsAfterFlightChange())
+                    }, { controller.performOfflineSync() }
+                )
             }
-          }
-                }
+            item { PastTripsSavedJourneysSection(activeStoryApi, accountNamespace, exchangeState.savedRevision) { navigate(AppRoute.JourneyDetail(it)) } }
+        }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
                         io.tripventory.compose.explore.EntityCardRouteContent(

@@ -24,6 +24,7 @@ internal fun endpoints(points: List<Pair<Double,Double>>, title: String): List<S
 internal fun readXml(bytes: ByteArray): List<StoryJourneyDraftDto> {
     val factory = DocumentBuilderFactory.newNSInstance().apply {
         setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+        setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
         setFeature("http://xml.org/sax/features/external-general-entities", false)
         setFeature("http://xml.org/sax/features/external-parameter-entities", false)
         setAttribute("http://www.oracle.com/xml/jaxp/properties/maxElementDepth", 64)
@@ -114,7 +115,7 @@ internal fun readCalendar(raw: String): List<StoryJourneyDraftDto> =
         val fields = block.substringBefore("END:VEVENT").lines().associate {
             it.substringBefore(':').substringBefore(';').uppercase() to unescape(it.substringAfter(':',""))
         }
-        val where = fields["LOCATION"] ?: return@mapIndexedNotNull null
+        val where = fields["LOCATION"]?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapIndexedNotNull null
         val day = fields["DTSTART"]?.take(8)?.let { LocalDate.parse(it, java.time.format.DateTimeFormatter.BASIC_ISO_DATE).toString() }
         val start = visit("p$i",where,day)
         val until = fields["DTEND"]?.takeIf { it.length == 8 }?.let {

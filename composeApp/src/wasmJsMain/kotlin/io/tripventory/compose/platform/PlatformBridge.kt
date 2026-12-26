@@ -67,7 +67,7 @@ private external fun browserDownload(name: String, mime: String, content: String
     if (file.size > maxBytes) { finish(() => onTooLarge(file.name || '')); return; }
     if (asBase64) {
       const reader = new FileReader();
-      reader.onload = () => finish(() => onLoaded(file.name || '', String(reader.result).split(',')[1]));
+      reader.onload = () => finish(() => onLoaded(file.name || '', (String(reader.result || '').split(',')[1] || '')));
       reader.onerror = () => finish(onCancelled);
       reader.readAsDataURL(file);
       return;

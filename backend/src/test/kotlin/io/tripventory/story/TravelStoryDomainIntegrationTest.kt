@@ -58,6 +58,10 @@ class TravelStoryDomainIntegrationTest {
     @Autowired private lateinit var candidates: io.tripventory.story.application.JdbcPlaceCandidateResolver
     @Autowired private lateinit var nearby: io.tripventory.roadtrips.infrastructure.jdbc.JdbcGpxCityCandidateRepository
     @Autowired private lateinit var exchange: io.tripventory.exchange.ExchangeExport
+    @Autowired private lateinit var airportCatalog: io.tripventory.geography.application.AirportCatalogService
+    @Autowired private lateinit var historicalAirports: io.tripventory.geography.application.HistoricalAirportResolver
+    @Autowired private lateinit var airportLineage: io.tripventory.geography.application.AirportCodeLineage
+    @Autowired private lateinit var objectMapper: tools.jackson.databind.ObjectMapper
     @Autowired private lateinit var commits: StoryCommitService
     @Autowired private lateinit var journeys: JourneyService
     @Autowired private lateinit var visits: VisitEpisodeService
@@ -137,19 +141,19 @@ class TravelStoryDomainIntegrationTest {
     fun `exchange preview is read only and resolves codes on the destination server`() {
         val controller = io.tripventory.exchange.ExchangeController(
             object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },
-            exchange,candidates,nearby,jdbc
+            exchange,candidates,nearby,jdbc,historicalAirports,airportLineage,objectMapper
         )
         val input = "Date,From,To,Flight_Number\n2021-08,WAW,FCO,LO123"
         val file = io.tripventory.shared.api.ExchangeFile("flights.csv", java.util.Base64.getEncoder().encodeToString(input.toByteArray()))
-        val preview = controller.preview(file)
-        assertEquals(preview,controller.preview(file))
+        val preview = controller.previewFile(file)
+        assertEquals(preview,controller.previewFile(file))
         val f = preview.journeys.single().flights.single()
         assertTrue(f.needsPassengerConfirmation)
         assertEquals("MONTH",f.timePrecision)
         assertEquals(wawId.toString(),f.originAirportId)
         assertEquals(fcoId.toString(),f.destinationAirportId)
         val data = requireNotNull(javaClass.getResource("/exchange/italy.tvx.json")).readBytes()
-        val italy = controller.preview(io.tripventory.shared.api.ExchangeFile("italy.json",java.util.Base64.getEncoder().encodeToString(data)))
+        val italy = controller.previewFile(io.tripventory.shared.api.ExchangeFile("italy.json",java.util.Base64.getEncoder().encodeToString(data)))
         val trip = italy.journeys.single()
         assertEquals(6,trip.orderEdges.size)
         // The national catalogue's GeoNames city supersedes our same-name test fixture.
@@ -164,6 +168,47 @@ class TravelStoryDomainIntegrationTest {
         assertEquals(canonical.toString(),siena.geoEntityId)
         assertFalse(siena.needsResolution)
         assertTrue(journeys.list(userId).isEmpty())
+
+        // Unsupported export format returns IllegalArgumentException (HTTP 400), never 500.
+        kotlin.test.assertFailsWith<IllegalArgumentException> { controller.export("bogus") }
+
+        // Oversized preview requests return HTTP 413 before JSON deserialization.
+        val oversizedHeader = object : org.springframework.mock.web.MockHttpServletRequest("POST", "/api/v1/stories/exchange/preview") {
+            override fun getContentLengthLong(): Long = io.tripventory.exchange.ExchangeController.MAX_PREVIEW_BODY_BYTES + 1L
+        }.apply {
+            setContent("{}".toByteArray())
+        }
+        assertEquals(413, controller.preview(oversizedHeader).statusCode.value())
+        val oversizedStream = object : org.springframework.mock.web.MockHttpServletRequest("POST", "/api/v1/stories/exchange/preview") {
+            override fun getContentLengthLong(): Long = -1L
+        }.apply {
+            setContent(ByteArray(io.tripventory.exchange.ExchangeController.MAX_PREVIEW_BODY_BYTES + 1) { 'a'.code.toByte() })
+        }
+        assertEquals(413, controller.preview(oversizedStream).statusCode.value())
+
+        // Historical/reused IATA ambiguity surfaces candidate airports for review instead of guessing.
+        val ambiguousLineage = object : io.tripventory.geography.application.AirportCodeLineage {
+            override fun holdings(iata: String) = if (iata == "OLD") listOf(
+                io.tripventory.geography.application.IataHolding(wawId, "OLD", "EPWA", "Old Airport A", java.time.LocalDate.of(1980, 1, 1), java.time.LocalDate.of(1999, 12, 31), "test"),
+                io.tripventory.geography.application.IataHolding(fcoId, "OLD", "LIRF", "Old Airport B", java.time.LocalDate.of(1990, 1, 1), java.time.LocalDate.of(2010, 12, 31), "test")
+            ) else emptyList()
+            override fun closure(airportId: UUID) = null
+            override fun iataOn(airportId: UUID, date: java.time.LocalDate) = null
+        }
+        val ambiguousController = io.tripventory.exchange.ExchangeController(
+            object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },
+            exchange, candidates, nearby, jdbc,
+            io.tripventory.geography.application.HistoricalAirportResolver(airportCatalog, ambiguousLineage),
+            ambiguousLineage, objectMapper
+        )
+        val ambiguousInput = "Date,From,To,Flight_Number\n1995-08,OLD,FCO,LO999"
+        val ambiguousPreview = ambiguousController.previewFile(
+            io.tripventory.shared.api.ExchangeFile("ambiguous.csv", java.util.Base64.getEncoder().encodeToString(ambiguousInput.toByteArray()))
+        )
+        val ambiguousFlight = ambiguousPreview.journeys.single().flights.single()
+        assertEquals(null, ambiguousFlight.originAirportId)
+        assertEquals(2, ambiguousFlight.originOptions.size)
+        assertEquals(fcoId.toString(), ambiguousFlight.destinationAirportId)
     }
 
     @Test
@@ -174,15 +219,36 @@ class TravelStoryDomainIntegrationTest {
                 visits = listOf(StoryVisitDraftDto("v","Siena",geoEntityId = sienaId.toString(),time = month)),
                 legs = listOf(StoryLegDraftDto("l","BUS","OUTBOUND",time = month.copy(rawExpression = "--07"))),
                 orderEdges = listOf(io.tripventory.shared.api.StoryOrderEdgeDto("l","v")))
+        ), standaloneVisits = listOf(
+            StoryVisitDraftDto("sv", "Rome", geoEntityId = romeId.toString(),
+                time = StoryTimeDto(rawExpression = "--08", semantics = "WINDOW", approximate = true))
         ))
         commits.commit(userId,request)
         assertTrue(commits.commit(userId,request).replayed)
         val file = exchange.export(userId,"tvx")
-        val trip = io.tripventory.exchange.readExchange(file.name,java.util.Base64.getDecoder().decode(file.base64)).single()
+        val exportedTrips = io.tripventory.exchange.readExchange(file.name,java.util.Base64.getDecoder().decode(file.base64))
+        val trip = exportedTrips.single { !it.clientKey.startsWith("standalone-") }
         assertEquals("--07",trip.legs.single().time?.rawExpression)
         assertEquals("--08",trip.visits.single().time.rawExpression)
         assertEquals(trip.legs.single().clientKey,trip.orderEdges.single().beforeKey)
         assertEquals(trip.visits.single().clientKey,trip.orderEdges.single().afterKey)
+        val standaloneVisit = exportedTrips.single { it.clientKey.startsWith("standalone-") }.visits.single()
+        assertEquals("--08", standaloneVisit.time.rawExpression)
+        assertTrue(standaloneVisit.time.approximate)
+        assertEquals("IT", standaloneVisit.countryCode)
+
+        val dateOnlyFlight = exchange.flightDraft(
+            io.tripventory.shared.api.ArchiveFlightDto(
+                activityId = "a1", activityStatus = "COMPLETED", flightStatus = "COMPLETED",
+                timePrecision = "DATE_ONLY", providerCode = "MANUAL", providerCandidateId = "synth-1",
+                originAirportId = wawId.toString(), originAirportIata = "WAW",
+                destinationAirportId = fcoId.toString(), destinationAirportIata = "FCO",
+                scheduledDepartureLocal = "2023-08-02", scheduledArrivalLocal = "2023-08-02",
+                createdAt = "2023-08-02T00:00:00Z"
+            ), "f1"
+        )
+        assertEquals(null, dateOnlyFlight.departureTime)
+        assertEquals(null, dateOnlyFlight.arrivalTime)
     }
 
     @Test
