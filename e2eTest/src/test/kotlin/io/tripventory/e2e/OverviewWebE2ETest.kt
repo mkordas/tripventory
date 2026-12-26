@@ -24,6 +24,82 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview previews three unvisited airports and opens a ranked airport`() = withFailureArtifact {
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-airports-wide")
+        openFourthRankedAirport()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone overview shows the three ranked airports before expanding`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        val bounds = requireNotNull(panel.boundingBox())
+        val nav = requireNotNull(page.locator("#navigation-overview").boundingBox())
+        assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y,
+            "The complete three-airport preview must be visible above navigation")
+        captureEvidence("overview-unvisited-airports-phone")
+        openFourthRankedAirport()
+    }
+
+    private fun openRankedAirports(): Locator {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val toggle = page.locator("#unvisited-toggle")
+        // Scroll the gutter until the lazy list composes the last section.
+        page.waitForCondition {
+            if (toggle.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Largest unvisited airports")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(3)
+        return panel
+    }
+
+    private fun openFourthRankedAirport() {
+        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        val fourth = page.locator("#unvisited-rank-4")
+        fourth.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#discovery-airport-card")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val historicalRoute = "**/api/v1/flights/date-only"
+        page.route(historicalRoute) { it.abort() }
+        page.navigate("$webBaseUrl/#/overview")
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-history-incomplete-wide")
+        page.unroute(historicalRoute)
+        retry.clickComposeInMainList()
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(3)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
         verifyReviewedCityCheckIn { banner ->
             banner.scrollComposeInMainList()

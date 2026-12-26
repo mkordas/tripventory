@@ -179,6 +179,7 @@ internal fun AppRouteHost(
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
+    val airportHistoryAccess = remember(accountNamespace, readCache) { AirportHistoryAccess() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
         mutableStateOf<FocusRequester?>(null)
@@ -602,6 +603,20 @@ internal fun AppRouteHost(
                                 onRetry = { overviewFindReload++ },
                                 onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
                             )
+                        }
+                    }
+                    if (!isFirstRunOverview) {
+                        item(key = "unvisited-airports") {
+                            UnvisitedAirportsPanel(airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
+                                historyAvailability = flightHistoryAvailability, currentSavedFlights = state.savedFlights, travelDataApi = activeTravelDataApi,
+                                historyAccountNamespace = accountNamespace.takeIf { googleAuthProvider != null },
+                                currentHistoryAccount = {
+                                    googleAuthProvider?.currentAccountOrNull()?.takeIf {
+                                        googleAccountState.value?.subject == it.subject
+                                    }
+                                },
+                                onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                                historyAccess = airportHistoryAccess)
                         }
                     }
                 }

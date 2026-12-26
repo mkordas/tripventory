@@ -1,0 +1,10 @@
+{
+  "checkpoints": [
+    ["overview-unvisited-airports-wide", "desktop"],
+    ["overview-unvisited-airports-phone", "mobile"],
+    ["overview-unvisited-history-incomplete-wide", "desktop"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UnvisitedAirportsPanel.kt"
+  ]
+}
