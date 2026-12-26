@@ -39,6 +39,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -229,4 +232,16 @@ internal fun StudioDrawer(
                 verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
         }
     }
+}
+
+/**
+ * A value that follows the running film but changes rarely, such as its clock, so that a new frame does not rebuild the player.
+ * Not derivedStateOf(): a browser run once ended on the last frame with the clock still a second behind. This compares the
+ * values themselves and keeps no other cache. The cause was not reproduced.
+ */
+@Composable
+internal fun <T> rememberFilmValue(vararg keys: Any?, read: () -> T): State<T> {
+    val value = remember(*keys) { mutableStateOf(read()) }
+    LaunchedEffect(value) { snapshotFlow(read).collect { value.value = it } }
+    return value
 }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -453,7 +452,7 @@ internal fun WrappedVideoPanel(
                         frame = target.coerceIn(0, last)
                     }
                     val chapters = remember(timeline) { timeline.scenes.map { it.startFrame.toFloat() / total } }
-                    val time by remember(story, total) { derivedStateOf { playbackTime(frame, total) } }
+                    val time by rememberFilmValue(story, total) { playbackTime(frame, total) }
                     @Composable
                     fun PlayerControls(modifier: Modifier = Modifier) = key(story) {
                         StudioTransport(
@@ -652,16 +651,12 @@ private fun MotionPreviewCanvas(
     val script = story.script ?: return
     val snapshot = story.renderSnapshot
     val factIndex = remember(snapshot) { snapshot.facts.associateBy { it.id } }
-    val visibleScenes by remember(story, motion) {
-        derivedStateOf {
-            motionPreviewLayers(timeline.activeAt(frame()), motion == CollectorMotion.REDUCED)
-                .filter { it.second > 0 }.map { it.first.timelineScene.scene }
-        }
+    val visibleScenes by rememberFilmValue(story, motion) {
+        motionPreviewLayers(timeline.activeAt(frame()), motion == CollectorMotion.REDUCED)
+            .filter { it.second > 0 }.map { it.first.timelineScene.scene }
     }
     val accessibleText = if (sample != null) {
-        val description by remember(sample, strings, motion) {
-            derivedStateOf { sample.description(strings, frame(), motion == CollectorMotion.REDUCED) }
-        }
+        val description by rememberFilmValue(sample, strings, motion) { sample.description(strings, frame(), motion == CollectorMotion.REDUCED) }
         description
     } else remember(story, visibleScenes, strings) {
         visibleScenes.flatMap { scene ->

@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -87,6 +86,7 @@ import io.tripventory.compose.wrapped.StudioDrawer
 import io.tripventory.compose.wrapped.StudioNote
 import io.tripventory.compose.wrapped.StudioStage
 import io.tripventory.compose.wrapped.StudioTransport
+import io.tripventory.compose.wrapped.rememberFilmValue
 import io.tripventory.compose.wrapped.WrappedChip
 import io.tripventory.compose.wrapped.WrappedFilterCard
 import io.tripventory.compose.wrapped.WrappedFilterGroup
@@ -224,8 +224,8 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     fun seek(to: Int) { opened = true; playing = false; frame = to.coerceIn(0, last) }
     fun toggle() { opened = true; if (!playing && frame >= last) frame = 0; playing = !playing }
 
-    val beat by remember { derivedStateOf { timeline.beatAt(timeline.microsAt(frame)) } }
-    val second by remember { derivedStateOf { frame / TravelFilmTimeline.FPS } }
+    val beat by rememberFilmValue(timeline) { timeline.beatAt(timeline.microsAt(frame)) }
+    val second by rememberFilmValue(timeline) { frame / TravelFilmTimeline.FPS }
     val length = travelFilmLength(timeline)
     val chapters = remember(timeline) { timeline.beats.map { it.startMicros.toFloat() / timeline.totalMicros } }
     val summary = strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length)
