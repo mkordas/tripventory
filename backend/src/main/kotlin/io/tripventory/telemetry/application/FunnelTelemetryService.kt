@@ -119,6 +119,7 @@ class FunnelTelemetryService(
         val now = clock.instant()
         val today = LocalDate.ofInstant(now, ZoneOffset.UTC)
         val status = try {
+            repository.beginMaintenance(now)
             repository.runDailyMaintenance(
                 nowUtc = now,
                 todayUtc = today,
@@ -126,8 +127,6 @@ class FunnelTelemetryService(
                 weeklyRetentionMonths = properties.weeklyRetentionMonths,
             )
         } catch (ex: Throwable) {
-            // The database itself may be unavailable. Keep this instance closed even if the marker fails.
-            runCatching { repository.recordMaintenanceFailure(now) }
             metrics.counter(METRIC_MAINTENANCE_RUN, "status", "failed").increment()
             recordMaintenanceFailureMetric()
             throw ex

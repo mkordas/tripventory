@@ -14,6 +14,7 @@ import java.sql.Timestamp
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /**
@@ -74,6 +75,16 @@ class JdbcFunnelCounterRepository(
         jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
 
         val minKeptDay = todayUtc.minusDays((dailyRetentionDays - 1).toLong())
+        // Another instance may have finished between beginMaintenance and lock acquisition.
+        // Reuse a covering purge, never start work that could roll back to an OK checkpoint.
+        val checkpoint = checkNotNull(loadMaintenanceStatus())
+        if (checkpoint.lastStatus == "OK" && checkpoint.lastPurgedBeforeDay == minKeptDay) {
+            return checkpoint
+        }
+        check(checkpoint.lastStatus == "FAILED")
+        // A delayed worker from yesterday must not consume today's barrier with an older cutoff.
+        check(checkpoint.lastAttemptedRunAt?.atZone(ZoneOffset.UTC)?.toLocalDate() == todayUtc)
+
         val currentWeekMonday = todayUtc.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val previousWeekMonday = currentWeekMonday.minusWeeks(1)
 
@@ -196,7 +207,7 @@ class JdbcFunnelCounterRepository(
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    override fun recordMaintenanceFailure(nowUtc: Instant) {
+    override fun beginMaintenance(nowUtc: Instant) {
         jdbc.query("SELECT pg_advisory_xact_lock(?)", { _, _ -> Unit }, MAINTENANCE_LOCK_KEY)
         jdbc.update(
             """

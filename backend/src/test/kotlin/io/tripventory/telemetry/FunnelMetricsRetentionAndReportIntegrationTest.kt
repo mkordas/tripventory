@@ -80,7 +80,7 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
     fun `concurrent increments are atomic and overflow-safe`() {
         val day = LocalDate.of(2026, 12, 24)
         val minAllowed = day.minusDays(34)
-        repository.runDailyMaintenance(day.atStartOfDay().toInstant(ZoneOffset.UTC), day, 35, 13)
+        serviceAt(Clock.fixed(day.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC)).runDailyMaintenance()
         val pool = Executors.newFixedThreadPool(8)
         try {
             val tasks = (1..40).map {
@@ -154,8 +154,8 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
         )
 
         // Run daily maintenance twice to prove idempotence (never adds weekly total to itself).
-        repository.runDailyMaintenance(now, today, dailyRetentionDays = 35, weeklyRetentionMonths = 13)
-        repository.runDailyMaintenance(now.plusSeconds(60), today, dailyRetentionDays = 35, weeklyRetentionMonths = 13)
+        serviceAt(Clock.fixed(now, ZoneOffset.UTC)).runDailyMaintenance()
+        serviceAt(Clock.fixed(now.plusSeconds(60), ZoneOffset.UTC)).runDailyMaintenance()
 
         assertEquals(SealedWeekStatus.FINALIZED, repository.loadSealedWeekStatus(closedWeekMonday))
         val weeklyImportStarted = jdbc.queryForObject(
@@ -257,6 +257,34 @@ class FunnelMetricsRetentionAndReportIntegrationTest {
 
     private fun serviceAt(clock: Clock) =
         FunnelTelemetryService(FunnelTelemetryProperties(enabled = true), repository, SimpleMeterRegistry(), clock)
+
+    @Test
+    fun `interrupted maintenance leaves peers closed even without failure handling`() {
+        val now = Instant.parse("2026-12-24T12:00:00Z")
+        val today = LocalDate.of(2026, 12, 24)
+        val week = LocalDate.of(2026, 12, 14)
+        val peer = serviceAt(Clock.fixed(now, ZoneOffset.UTC))
+        peer.runDailyMaintenance()
+        assertNotNull(peer.getFinalizedWeeklyReport(week))
+
+        // Simulate process death after committing the barrier. No catch block or cleanup runs.
+        repository.beginMaintenance(now)
+        assertFalse(peer.isRetentionSlaHealthy())
+        assertNull(repository.loadFinalizedWeekCounts(week, today, 13))
+        assertEquals(
+            FunnelIncrementResult.DROPPED_SEALED_OR_EXPIRED,
+            repository.incrementDaily(FunnelEvent.IMPORT_STARTED, today, today.minusDays(34)),
+        )
+
+        assertThrows(IllegalStateException::class.java) {
+            repository.runDailyMaintenance(now.minus(Duration.ofDays(1)), today.minusDays(1), 35, 13)
+        }
+        assertFalse(peer.isRetentionSlaHealthy())
+        val repaired = peer.runDailyMaintenance()
+        assertTrue(peer.isRetentionSlaHealthy())
+        // A delayed worker must not attempt a second purge over the recovered OK checkpoint.
+        assertEquals(repaired, repository.runDailyMaintenance(now.minusSeconds(1), today, 35, 13))
+    }
 
     @Test
     fun `failed startup rolls back purge but closes peers until repair and requires local success`() {

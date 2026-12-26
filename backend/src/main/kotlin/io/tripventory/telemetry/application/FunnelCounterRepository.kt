@@ -30,8 +30,8 @@ interface FunnelCounterRepository {
         weeklyRetentionMonths: Long,
     ): FunnelMaintenanceStatus
 
-    /** Persist the failed attempt independently of the rolled-back purge, preserving the last success. */
-    fun recordMaintenanceFailure(nowUtc: Instant)
+    /** Commit a closed checkpoint before purge so rollback or process death cannot restore access. */
+    fun beginMaintenance(nowUtc: Instant)
 
     /** Marks a published or pending ISO week as withheld on suspected disclosure or abuse (no replacement revision). */
     fun withholdWeekForDisclosure(weekStart: LocalDate, nowUtc: Instant)
