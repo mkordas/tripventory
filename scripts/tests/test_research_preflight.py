@@ -328,6 +328,29 @@ class ResearchPreflightTest(unittest.TestCase):
         ledger.write_text(json.dumps({"records": records}))
         return records
 
+    def test_attraction_probe_supplies_only_bounded_in_batch_names(self):
+        import tempfile
+        packet = "**PLANNED** · Med · Lanes: data/ratings/attractions-32\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "docs/research/top-1000"
+            (data / "ratings").mkdir(parents=True)
+            manifest = data / "ratings/manifest.tsv"
+            manifest.write_text("attractions-31\tcandidate:0\n" + "".join(
+                f"attractions-32\tcandidate:{i}\n" for i in range(1, 16)))
+            shortlist = data / "shortlist.tsv"
+            shortlist.write_text("".join(
+                f"{i}\tPark {i}\tUSA\tpeak\thttps://example.org/{i}\n" for i in range(16)))
+            context = probe.attraction_context(packet, root)
+            self.assertEqual(context.count("Park "), 12)
+            self.assertIn('"Park 1"', context)
+            self.assertNotIn('"Park 0"', context)
+            self.assertNotIn("https", context)
+            self.assertIsNone(probe.attraction_context("Other research", root))
+            shortlist.write_text("1\tPeak\tUSA\n2\tPeak\tUSA\n3\tPark\tUSA\n4\thttps://example.org\tUSA\n")
+            with self.assertRaises(ValueError):
+                probe.attraction_context(packet, root)
+
     def test_coordinate_samples_are_bounded_and_contain_only_public_slugs(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

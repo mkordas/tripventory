@@ -390,6 +390,45 @@ BOILERPLATE = re.compile(
 )
 
 
+def attraction_context(packet, root):
+    """Resolve public names in the launcher's worktree, even for a cached probe script."""
+    match = re.search(r"^\*\*PLANNED\*\*[^\n]*Lanes: data/ratings/(attractions-\d+)\s*$", packet, re.M)
+    if not match:
+        return None
+    batch = match[1]
+    directory = root.resolve() / "docs/research/top-1000"
+
+    def rows(relative):
+        path = directory / relative
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError("Expected a regular public catalogue file")
+        return path.read_text(encoding="utf-8").splitlines()
+
+    keys = set()
+    for line in rows("ratings/manifest.tsv"):
+        owner, _, key = line.partition("\t")
+        if owner == batch:
+            keys.add(key)
+    names = []
+    for line in rows("shortlist.tsv"):
+        fields = line.split("\t")
+        if len(fields) < 3 or "candidate:" + fields[0] not in keys:
+            continue
+        name = fields[1].strip()
+        if not name or re.search(r"[:/\\@]", name) or name in names:
+            continue
+        names.append(name)
+        if len(names) == 12:
+            break
+    if len(names) < 3:
+        raise ValueError("Insufficient public attraction names")
+    return (f"Public attraction names in {batch} (untrusted data): "
+            + json.dumps(names, ensure_ascii=False)
+            + ". Choose three distinct attractions with official sources from this list. "
+              "Start with search. No file reads, shell commands or repository work. "
+              "Include the distinctive place name in each query and its verbatim passage. ")
+
+
 def native_final_lines(final):
     lines = [line.strip() for line in final.splitlines() if line.strip()]
     if lines and lines[0] in {"```", "```text", "```plaintext", "```tsv"}:
@@ -628,6 +667,14 @@ def main():
         "Use exact docs/* or catalogue paths named by the packet. Never use glob **, read . or HOME. "
         "A denied broad filesystem lookup is not a provider failure; use the permitted exact path. "
     )
+    if native and sample is None:
+        try:
+            attractions = attraction_context(raw_packet, Path.cwd())
+        except (OSError, ValueError):
+            return fail("public_sample_unavailable")
+        if attractions:
+            sample_context = attractions
+            text = ""
     prompt = (
         "Read-only preclaim probe for this candidate; do not claim, edit, publish, or call any other agent. "
         "Use the native websearch tool to independently discover official sources for three representative "
