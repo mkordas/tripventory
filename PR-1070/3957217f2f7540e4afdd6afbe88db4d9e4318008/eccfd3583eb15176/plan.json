@@ -1,7 +1,7 @@
 {
   "pr": 1070,
-  "head": "2b530fa05a96993a6b77f9d37c37fb7faaa59570",
-  "revision": "2b530fa05a96993a6b77f9d37c37fb7faaa59570",
+  "head": "3957217f2f7540e4afdd6afbe88db4d9e4318008",
+  "revision": "3957217f2f7540e4afdd6afbe88db4d9e4318008",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -25,7 +25,13 @@
     "flight-list-phone",
     "flight-import-hub-wide",
     "flight-import-hub-phone",
-    "flight-import-route-wide"
+    "flight-import-route-wide",
+    "flight-import-review-wide",
+    "flight-import-review-phone",
+    "flight-import-result-wide",
+    "flight-import-result-phone",
+    "flight-import-passenger-wide",
+    "flight-import-passenger-phone"
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppChrome.kt",
@@ -47,6 +53,12 @@
     "flight-import-hub-wide": "desktop",
     "flight-import-hub-phone": "mobile",
     "flight-import-route-wide": "desktop",
+    "flight-import-review-wide": "desktop",
+    "flight-import-review-phone": "mobile",
+    "flight-import-result-wide": "desktop",
+    "flight-import-result-phone": "mobile",
+    "flight-import-passenger-wide": "desktop",
+    "flight-import-passenger-phone": "mobile",
     "flight-potential-wide": "desktop",
     "flight-potential-phone": "mobile",
     "flight-history-unavailable-wide": "desktop",
@@ -57,5 +69,5 @@
     "flight-list-wide": "desktop",
     "flight-list-phone": "mobile"
   },
-  "key": "55d117f64806389f"
+  "key": "eccfd3583eb15176"
 }
