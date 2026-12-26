@@ -1922,7 +1922,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.openAirportTools()
         revealBelow(page.locator("#offline-capture"), frame = false)
-        page.locator("#manual-flight-precision-time").scrollComposeInMainList(browserBottomInset = 96.0)
+        page.locator("#manual-departure-date-step-year").scrollComposeInMainList(browserBottomInset = 96.0)
+        assertThat(page.locator("#manual-flight-save")).isDisabled()
     }
 
     @Test
@@ -1934,6 +1935,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#$tag-result-$code").clickComposeInMainList()
             page.locator("#$tag-selected").waitFor()
         }
+        for (step in listOf("year-2025", "month-5", "day-12")) {
+            page.locator("#manual-departure-date-$step").clickComposeInMainList()
+        }
+        page.locator("#manual-arrival-same-day").clickComposeInMainList()
         val clock = page.locator("#manual-departure-time")
         clock.clickComposeInMainList()
         page.locator("#manual-departure-hour-8").waitFor()
@@ -1943,8 +1948,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#manual-departure-$step").clickComposeInMainList()
         }
         assertThat(clock).containsText("08:15")
+        for (step in listOf("time", "hour-9", "tens-50", "minute-55")) {
+            page.locator("#manual-arrival-$step").clickComposeInMainList()
+        }
+        assertThat(page.locator("#manual-arrival-time")).containsText("09:55")
         clock.scrollComposeInMainList()
-        assertThat(page.locator("#manual-arrival-time")).isVisible()
         captureEvidence("manual-flight-route-wide")
     }
 
@@ -1952,20 +1960,26 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     @Tag("touch")
-    fun `manual entry switches from local clocks to days and years on phone`() = withFailureArtifact {
+    fun `manual entry progressively refines a year on phone`() = withFailureArtifact {
         openManualEntry()
-        page.locator("#manual-flight-precision-day").tapComposeInMainList(browserBottomInset = 96.0)
+        fun tap(step: String) = page.locator("#manual-departure-date-$step").tapComposeInMainList(browserBottomInset = 96.0)
+        tap("year-2025")
+        assertThat(page.locator("#manual-flight-save")).isEnabled()
+        assertThat(page.locator("#manual-departure-date-step-year")).containsText("2025")
+        tap("month-5")
         assertThat(page.locator("#manual-departure-time, #manual-arrival-time")).hasCount(0)
+        tap("day-12")
+        val sameDay = page.locator("#manual-arrival-same-day")
+        sameDay.tapComposeInMainList(browserBottomInset = 96.0)
         val day = page.locator("#manual-departure-date")
-        day.scrollComposeInMainList(browserBottomInset = 96.0, minimumTargetHeight = 44.0)
-        assertThat(day).containsText("Departure day")
+        day.scrollComposeInMainList(browserBottomInset = 96.0)
+        assertThat(day).containsText("2025")
         captureEvidence("manual-flight-day-phone")
-        page.locator("#manual-flight-precision-year").tapComposeInMainList(browserBottomInset = 96.0)
-        page.locator("#manual-departure-year").waitFor()
-        assertThat(day).hasCount(0)
-        page.locator("#manual-flight-precision-time").tapComposeInMainList(browserBottomInset = 96.0)
-        page.locator("#manual-departure-time").waitFor()
-        assertThat(page.locator("#manual-flight-carrier")).hasCount(0)
+        day.tapComposeInMainList(browserBottomInset = 96.0)
+        tap("step-month")
+        tap("month-5")
+        page.locator("#manual-departure-date-month-6").waitFor()
+        assertThat(page.locator("#manual-departure-time, #manual-arrival-date")).hasCount(0)
     }
 
     @Test
