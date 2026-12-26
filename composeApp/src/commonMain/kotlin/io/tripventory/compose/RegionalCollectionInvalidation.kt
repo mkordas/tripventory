@@ -6,6 +6,7 @@ import io.tripventory.shared.api.ConfirmProposalRequestDto
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
 import io.tripventory.shared.api.FlightLiveStateRequestDto
+import io.tripventory.shared.api.HereNowRequestDto
 import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.IcsCommitRequestDto
 import io.tripventory.shared.api.SelectFlightRequest
@@ -21,6 +22,7 @@ private fun <T> OfflineReadCache.changed(result: T): T = result.also { invalidat
 internal fun TravelDataApi.invalidateRegionalAfterWrites(cache: OfflineReadCache): TravelDataApi {
     val api = this
     return object : TravelDataApi by api {
+        override suspend fun recordHereNow(request: HereNowRequestDto) = cache.changed(api.recordHereNow(request))
         override suspend fun createVisit(request: CreateVisitRequestDto) = cache.changed(api.createVisit(request))
         override suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto) =
             cache.changed(api.updateVisit(visitId, request))

@@ -12,6 +12,7 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
 import io.tripventory.shared.api.AchievementElevationSiteDto
 import io.tripventory.shared.api.AchievementObservationDto
+import io.tripventory.shared.api.HereNowRequestDto
 import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
@@ -440,6 +441,12 @@ class KtorTravelDataApiTest {
         val client = testClient(MockEngine { request ->
             if (request.method.value == "DELETE") return@MockEngine respond("", HttpStatusCode.NoContent)
             if (request.url.encodedPath.contains("/visits")) return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
+            if (request.url.encodedPath == "/api/v1/live/here-now") return@MockEngine respond(
+                """{"visit":{"id":"visit","activityId":"activity","geoEntityId":"city","placeName":"Fixture",
+                   "precision":"EXACT_DAY","source":"MANUAL_USER","rowVersion":0},"visitReused":false,
+                   "moment":{"kind":"HERE_NOW","status":"SUPPRESSED"}}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
             assertEquals("/api/v1/collections/regional/quartet", request.url.encodedPath)
             assertEquals("pl", request.headers[HttpHeaders.AcceptLanguage])
             respond(
@@ -473,6 +480,11 @@ class KtorTravelDataApiTest {
             assertNull(cache.cachedRegionalCollection("quartet", "v2"))
             val writes = api.invalidateRegionalAfterWrites(cache)
             writes.deleteVisit("test-visit")
+            assertFailsWith<ApiCallException> { writes.listVisitTimeline() }
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            cache.refreshRegionalCollection("quartet") { result }
+            val live = HereNowRequestDto("city", "2025-01-03T10:00:00Z", "UTC", "00000000-0000-4000-8000-000000000601")
+            assertEquals("visit", writes.recordHereNow(live).visit.id)
             assertFailsWith<ApiCallException> { writes.listVisitTimeline() }
             assertNull(cache.cachedRegionalCollection("quartet", "v1"))
             beforeManifest = { secondHandle.clearAll() }
