@@ -1,6 +1,8 @@
 package io.tripventory.roadtrips
 
 import io.tripventory.backend.TripventoryApplication
+import io.tripventory.dashboard.application.DashboardSummaryRepository
+import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.backend.seedPolishDemoCityNames
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
@@ -32,6 +34,9 @@ class RoadTripAirportStopIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var roadTrips: RoadTripService
+
+    @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var dashboard: DashboardSummaryRepository
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -65,11 +70,73 @@ class RoadTripAirportStopIntegrationTest {
         assertEquals("Paris", stops.getValue(paris).cityName)
         val polish = roadTrips.get(userId, trip.id, languageTag = "pl-PL")
         assertEquals(listOf(krakow, paris), polish.cityStops.map { it.geoEntityId })
+        assertTrue((polish.distanceKm ?: 0.0) in 1200.0..1400.0)
+        assertTrue(polish.cityStops.first().latitude != null)
         assertEquals("Paryż", polish.cityStops.single { it.geoEntityId == paris }.cityName)
     }
 
     @Test
-    fun `a stop that is neither a city nor an airport is still refused`() {
+    fun `an attraction retains its own id and type alongside an airport`() {
+        val attraction = geoId("SELECT id FROM geo_entity WHERE entity_type = 'ATTRACTION' AND lifecycle_status = 'ACTIVE' ORDER BY id LIMIT 1")
+        val airport = geoId("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'KRK'")
+        val trip = roadTrips.createHistorical(userId, null, null, null,
+            listOf(HistoricalCityStopInput(airport), HistoricalCityStopInput(attraction)), null, TravelMode.CAR)
+        val stops = roadTrips.get(userId, trip.id).cityStops
+        assertEquals(listOf(airport, attraction), stops.map { it.geoEntityId })
+        assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.entityType })
+    }
+
+    @Test
+    fun `direct sights count in the footprint and country progress only outside transit`() {
+        val sight = geoId("""SELECT p.id FROM geo_entity p
+            JOIN geo_entity_relationship r ON r.child_geo_entity_id = p.id
+            JOIN territorial_unit_detail u ON u.geo_entity_id = r.parent_geo_entity_id
+            WHERE p.entity_type = 'ATTRACTION' AND p.lifecycle_status = 'ACTIVE'
+              AND r.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+              AND u.iso_3166_1_alpha2 = 'IT' ORDER BY p.id LIMIT 1""")
+        val airport = geoId("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'KRK'")
+        fun save(transit: Boolean) = roadTrips.createHistorical(userId, null, LocalDate.of(2023, 5, 2), null,
+            listOf(HistoricalCityStopInput(airport), HistoricalCityStopInput(sight, transit = transit)), null, TravelMode.CAR)
+        val passing = save(true)
+        assertTrue(passing.countriesVisited.isEmpty())
+        assertTrue(passing.countryFlags.isEmpty())
+        assertFalse(visited("IT"))
+        assertTrue(footprint.presentAmong(userId, listOf(sight)).isEmpty())
+        assertEquals(0, dashboard.findVisitedPlaceCount(userId))
+        val staying = save(false)
+        assertTrue(staying.countriesVisited.isNotEmpty())
+        assertTrue(visited("IT"))
+        assertFalse(visited("PL"))
+        assertEquals(setOf(sight), footprint.presentAmong(userId, listOf(sight, airport)))
+        assertEquals(1, footprint.footprint(userId).places.getValue(sight.toString()).size)
+        assertEquals(1, dashboard.findVisitedPlaceCount(userId))
+    }
+
+    @Test
+    @Transactional
+    fun `a cross-border sight without an explicit side counts only as a place`() {
+        val sight = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test border park')", sight)
+        for (iso in listOf("PL", "DE")) {
+            val country = geoId("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = '$iso'")
+            jdbc.update(
+                """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                   VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_DEMO')""", UUID.randomUUID(), country, sight,
+            )
+        }
+        val trip = roadTrips.createHistorical(userId, null, LocalDate.of(2023, 5, 2), null,
+            listOf(HistoricalCityStopInput(sight)), null, TravelMode.CAR)
+        assertTrue(trip.countriesVisited.isEmpty())
+        assertTrue(trip.countryFlags.isEmpty())
+        assertTrue(trip.firstTimeCountries.isEmpty())
+        assertFalse(visited("PL"))
+        assertFalse(visited("DE"))
+        assertEquals(setOf(sight), footprint.presentAmong(userId, listOf(sight)))
+        assertEquals(1, dashboard.findVisitedPlaceCount(userId))
+    }
+
+    @Test
+    fun `a country is still refused as a stop`() {
         val country = geoId("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' AND canonical_name = 'Poland'")
         assertThrows(IllegalArgumentException::class.java) {
             roadTrips.createHistorical(

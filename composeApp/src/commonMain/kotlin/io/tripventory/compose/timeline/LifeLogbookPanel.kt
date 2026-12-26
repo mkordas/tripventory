@@ -1,12 +1,15 @@
 package io.tripventory.compose.timeline
 
 import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import io.tripventory.compose.LocalOfflineCopyStatus
+import io.tripventory.compose.wrapped.journeyActivities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -27,6 +30,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import io.tripventory.compose.TripArt
+import io.tripventory.compose.TripGlyph
+import io.tripventory.compose.TripChevron
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,8 +121,18 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     var attempt by remember { mutableStateOf(0) }
     var generation by remember { mutableStateOf(0) }
     var wrapExpanded by remember { mutableStateOf(false) }
-    var wrapFrom by remember { mutableStateOf("") }
-    var wrapTo by remember { mutableStateOf("") }
+    var selection by remember(state.year, wrapExpanded) { mutableStateOf<WrapSelection?>(null) }
+    val range = selection?.range
+    val revision = if (wrapExpanded) LocalOfflineCopyStatus.current?.journeyRevision else null
+    val cached = remember(readCache, wrapExpanded, revision) {
+        if (wrapExpanded) readCache?.journeyActivities().orEmpty() else emptyMap()
+    }
+    val eligible = remember(cached, state.entries) {
+        state.entries.selectableActivities(cached)
+    }
+    val included = remember(range, eligible) {
+        if (range == null) emptySet() else eligible.filterValues { range.contains(it) }.keys
+    }
 
     fun resetAppend() {
         generation++
@@ -150,27 +166,40 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OnThisDaySection(api, readCache, onOpenMemory, memory,
-            refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             DisableSelection {
-                TextButton(
+                androidx.compose.material3.FilledTonalButton(
                     onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
                     modifier = Modifier.fillMaxWidth().testTag("logbook-wrap-toggle")
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                        TripGlyph(TripArt.Wrapped)
                         Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP), modifier = Modifier.weight(1f).padding(start = 8.dp))
-                        Text(if (wrapExpanded) "⌃" else "⌄", style = MaterialTheme.typography.titleMedium)
+                        TripChevron(wrapExpanded)
                     }
                 }
             }
             if (wrapExpanded) {
-                io.tripventory.compose.StepDateRangeField(wrapFrom, wrapTo, { f, t -> wrapFrom = f; wrapTo = t }, strings.text(UiTextWorld.LOGBOOK_WRAP_UP), "logbook-wrap-range", Modifier.fillMaxWidth())
-                if (wrapFrom.isNotBlank()) {
-                    Button(onClick = { focus.clearFocus(force = true); onWrapUp(wrapFrom, wrapTo.ifBlank { wrapFrom }) }, modifier = Modifier.testTag("logbook-wrap-go")) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+                Column(Modifier.fillMaxWidth().testTag("logbook-wrap-range"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(strings.text(UiTextWorld.WRAP_HINT), style = MaterialTheme.typography.bodyMedium)
+                    if (range != null) {
+                        val dates = listOf(range.start, range.end).distinct().joinToString(" – ") { strings.date(it.toString()) }
+                        Text(dates, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(strings.text(UiText.SELECTED, included.size), style = MaterialTheme.typography.labelLarge)
+                    }
+                    Button(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            if (range != null && included.size >= 2) onWrapUp(range.start.toString(), range.end.toString())
+                        },
+                        enabled = included.size >= 2, modifier = Modifier.testTag("logbook-wrap-go")
+                    ) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
                 }
             }
+        }
+        if (!wrapExpanded) {
+            OnThisDaySection(api, readCache, onOpenMemory, memory,
+                refreshKey = attempt, showIndependentFailure = state.loaded, featured = true)
         }
         if (state.eras.isNotEmpty()) {
             Row(Modifier.horizontalScroll(rememberScrollState()).testTag("logbook-eras"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -203,7 +232,16 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
             state.entries.forEachIndexed { index, entry ->
                 key(entry.activityId) {
                     LogbookTimelineItem(first = index == 0, last = index == state.entries.lastIndex) {
-                        LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } })
+                        val span = eligible[entry.activityId]
+                        if (wrapExpanded) {
+                            LogbookRow(entry, onOpen = span?.let { day ->
+                                {
+                                    focus.clearFocus(force = true)
+                                    val previous = selection
+                                    selection = if (previous == null) WrapSelection(day) else previous.select(day)
+                                }
+                            }, selected = entry.activityId in included)
+                        } else LogbookRow(entry, logbookRoute(entry)?.takeIf { onOpenMemory != null }?.let { route -> { onOpenMemory?.invoke(route) } })
                     }
                 }
             }
@@ -242,7 +280,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 }
 
 @Composable
-private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
+internal fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?, selected: Boolean? = null) {
     val strings = LocalUiStrings.current
     val kind = strings.text(when (entry.kind) { "FLIGHT" -> UiTextWorld.LOGBOOK_KIND_FLIGHT; "TRIP" -> UiTextWorld.LOGBOOK_KIND_TRIP; else -> UiTextWorld.LOGBOOK_KIND_VISIT })
     val date = when {
@@ -280,12 +318,16 @@ private fun LogbookRow(entry: LogbookEntryDto, onOpen: (() -> Unit)?) {
                     )
                 }
             }
-            if (onOpen != null) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            if (selected != null && onOpen != null) {
+                androidx.compose.material3.Checkbox(checked = selected, onCheckedChange = null)
+            } else if (onOpen != null) Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
     val modifier = Modifier.fillMaxWidth().testTag("logbook-entry")
+        .then(if (selected != null && onOpen != null) Modifier.semantics { this.selected = selected } else Modifier)
     // One whole-row button (no nested targets); a row whose record id is unknown stays readable but is not a button.
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    val colors = CardDefaults.cardColors(containerColor = if (selected == true) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceContainer)
     if (onOpen == null) Card(modifier, colors = colors) { content() }
     else Card(onClick = onOpen, modifier = modifier, colors = colors) { content() }
 }

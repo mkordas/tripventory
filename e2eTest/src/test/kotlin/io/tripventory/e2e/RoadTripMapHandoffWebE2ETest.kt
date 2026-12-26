@@ -28,7 +28,7 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         )
         page.selectDate("road-trip-dates", "2000-07-01", openFromMainList = true)
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
-            page.fillCompose("Search a place you visited", query)
+            page.fillCompose("Find a place", query)
             page.getByRole(AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
         }
         page.getByText("Past trip saved").waitFor()
@@ -39,7 +39,7 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
             .filter(Locator.FilterOptions().setHasText("Paris → Frankfurt"))
         // The click helper already settles and scrolls a mounted row. Keep the
         // sort-header anchor only when the lazy list has not materialized it.
-        if (tripRow.count() == 0) page.locator("#road-trip-sort-added").scrollComposeInMainList()
+        if (tripRow.count() == 0) page.locator("#road-trip-sort").scrollComposeInMainList()
         tripRow.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
 

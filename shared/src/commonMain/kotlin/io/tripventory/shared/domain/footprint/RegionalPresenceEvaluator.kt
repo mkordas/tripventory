@@ -42,23 +42,58 @@ object RegionalPresenceEvaluator {
         footprint: FootprintResult,
         flights: List<FlightSegmentFact>,
         independentTerritoryEvidence: Map<String, List<Because>> = emptyMap(),
+    ): List<RegionalPresenceProgress> =
+        project(criteria, footprint, flights, independentTerritoryEvidence, bounded = false)
+
+    /**
+     * Owner reads keep at most three distinct sources per alternative, then per criterion.
+     * With constant-size buckets this is O(user facts + membership edges), even for shared targets.
+     * Only the reviewed fixed ISO targets may consume first-unit evidence.
+     */
+    fun evaluateBounded(
+        criteria: List<RegionalPresenceCriterion>,
+        footprint: FootprintResult,
+        flights: List<FlightSegmentFact>,
+        fixedIsoIds: Set<String>,
+    ): List<RegionalPresenceProgress> {
+        val independent = fixedIsoIds.associateWith { id ->
+            footprint.territorialUnits[id].orEmpty().filter { reason ->
+                // The policy appends each ancestor. A unit visit starts at the unit itself,
+                // while landings and place visits reach their first unit on the second step.
+                reason.path.lastOrNull() == id && when (reason.kind) {
+                    BecauseKind.DIRECT_VISIT -> reason.path.size == 1
+                    BecauseKind.PROPAGATED, BecauseKind.STAY_LANDING -> reason.path.size == 2
+                    else -> false
+                }
+            }
+        }
+        return project(criteria, footprint, flights, independent, bounded = true)
+    }
+
+    private fun project(
+        criteria: List<RegionalPresenceCriterion>,
+        footprint: FootprintResult,
+        flights: List<FlightSegmentFact>,
+        independentTerritoryEvidence: Map<String, List<Because>>,
+        bounded: Boolean,
     ): List<RegionalPresenceProgress> {
         require(criteria.map { it.id }.toSet().size == criteria.size) { "Duplicate regional criterion ID" }
-
         val unresolved = footprint.unresolved.mapTo(mutableSetOf()) { it.factId }
         val wanted = criteria.flatMap { it.alternatives }.toSet()
-        val byTarget = mutableMapOf<RegionalPresenceTarget, MutableList<Because>>()
+        val byTarget = mutableMapOf<RegionalPresenceTarget, MutableList<RegionalPresenceMatch>>()
 
         fun add(target: RegionalPresenceTarget, because: Because) {
-            if (target in wanted && because.sourceId !in unresolved) {
-                byTarget.getOrPut(target) { mutableListOf() }.add(because)
-            }
+            if (target !in wanted || because.sourceId in unresolved) return
+            val bucket = byTarget.getOrPut(target) { mutableListOf() }
+            val match = RegionalPresenceMatch(target, because)
+            if (bounded) bucket.keepBest(match) else bucket.add(match)
         }
 
         for (flight in flights) {
-            if (!flight.cancelled && footprint.landings[flight.id] == LandingClass.STAY) {
+            if (!flight.contextOnly && !flight.cancelled && footprint.landings[flight.id] == LandingClass.STAY) {
                 val target = RegionalPresenceTarget(flight.arrivalAirportId, GeoType.AIRPORT)
-                add(target, Because(BecauseKind.STAY_LANDING, flight.id, listOf(flight.arrivalAirportId), flight.arriveLocalDate))
+                add(target, Because(BecauseKind.STAY_LANDING, flight.id, listOf(flight.arrivalAirportId), flight.arriveLocalDate,
+                    quarterKnown = flight.precision != FlightPrecision.YEAR))
             }
         }
 
@@ -78,17 +113,41 @@ object RegionalPresenceEvaluator {
         }
 
         return criteria.map { criterion ->
-            val evidence = criterion.alternatives.flatMap { target ->
-                byTarget[target].orEmpty().map { RegionalPresenceMatch(target, it) }
-            }.distinct().sortedWith(
-                compareBy<RegionalPresenceMatch> { it.target.type.name }
-                    .thenBy { it.target.entityId }
-                    .thenBy { it.because.sourceId }
-                    .thenBy { it.because.kind.name }
-                    .thenBy { it.because.path.joinToString("/") }
-                    .thenBy { it.because.occurredOn?.toString().orEmpty() }
-            )
+            val evidence = if (bounded) {
+                val best = mutableListOf<RegionalPresenceMatch>()
+                criterion.alternatives.forEach { target -> byTarget[target]?.forEach { best.keepBest(it) } }
+                best.toList()
+            } else {
+                criterion.alternatives.flatMap { byTarget[it].orEmpty() }.distinct().sortedWith(order)
+            }
             RegionalPresenceProgress(criterion.id, evidence)
         }
     }
+
+    private val order = compareBy<RegionalPresenceMatch> { it.target.type.name }
+        .thenBy { it.target.entityId }
+        .thenBy { it.because.sourceId }
+        .thenBy { it.because.kind.name }
+        .thenBy { it.because.path.joinToString("/") }
+        .thenBy { it.because.occurredOn?.toString().orEmpty() }
+        .thenBy { it.because.sourceKind.name }
+
+    private fun MutableList<RegionalPresenceMatch>.keepBest(match: RegionalPresenceMatch) {
+        val duplicate = indexOfFirst {
+            it.because.sourceId == match.because.sourceId && it.because.sourceKind == match.because.sourceKind
+        }
+        if (duplicate >= 0) {
+            if (order.compare(this[duplicate], match) <= 0) return
+            removeAt(duplicate)
+        }
+        val position = indexOfFirst { order.compare(match, it) < 0 }
+        if (position < 0) {
+            if (size < MAX_SOURCES) add(match)
+        } else {
+            add(position, match)
+            if (size > MAX_SOURCES) removeAt(lastIndex)
+        }
+    }
+
+    private const val MAX_SOURCES = 3
 }

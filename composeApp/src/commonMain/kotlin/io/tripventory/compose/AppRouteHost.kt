@@ -217,6 +217,7 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
@@ -415,12 +416,14 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
+            val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
             val horizontalPadding = when {
+                compactTrips -> 14.dp
                 isFirstRunOverview -> 0.dp
                 chrome.focusedNarrowDetail -> 16.dp
                 else -> 20.dp
             }
-            val topPadding = (if (chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
+            val topPadding = (if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
                 if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
             val bottomPadding = 20.dp +
                 if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
@@ -428,7 +431,7 @@ internal fun AppRouteHost(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
+                verticalArrangement = Arrangement.spacedBy(if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
             ) {
                 // The first-run and normal header have different lazy content insets.
                 // Recreate the header's semantics with the actual layout instead of retaining
@@ -449,7 +452,7 @@ internal fun AppRouteHost(
                             } else {
                                 Text(strings.text(if (route == AppRoute.Flights) UiText.MY_FLIGHTS else selectedDestination.labelKey),
                                     modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                    style = if (compactTrips) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (selectedDestination == AppDestination.EXPLORE) {
@@ -808,46 +811,36 @@ internal fun AppRouteHost(
                     }
                 }
         if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
-          item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
-          }
                     item {
                         RoadTripPanel(
                             activeRoadTripApi, activeTravelDataApi, locationRecorder, offlineOutbox, languageTag = activeLanguageTag, accountNamespace = accountNamespace,
                             onOpenTrip = { navigate(AppRoute.RoadTripDetail(it)) }, editTripId = roadTripToEdit, onEditHandled = { roadTripToEdit = null },
                             prefillStops = roadTripPrefill, onPrefillHandled = { roadTripPrefill = null },
-                            placeCatalogue = placeCatalogue,
+                            placeCatalogue = placeCatalogue, airportCatalogue = airportCatalogue,
+                            airportDirectory = activeAirportDirectoryApi,
+                            toolbar = { primaryAction ->
+                                androidx.compose.runtime.key(accountNamespace) {
+                                    RoadTripGpxImportPanel(
+                                        api = activeRoadTripApi, travelDataApi = activeTravelDataApi, strings = strings,
+                                        onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
+                                        onLandmarksSaved = {
+                                            overviewVisitRevision++
+                                            readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                            controller.launchLoads(reloadsAfterFlightChange())
+                                        },
+                                        flightApi = activeFlightApi, airports = airportsByIata,
+                                        onOpenEntity = { navigate(AppRoute.EntityCard(it)) }, onOpenLogbook = { navigate(AppRoute.Logbook) },
+                                        accountNamespace = accountNamespace, funnelTelemetry = funnelTelemetry, primaryAction = primaryAction
+                                    )
+                                }
+                            },
                             quickCapture = captureFocus == QuickCaptureTarget.TRIP,
                             onQuickCaptureHandled = { captureFocus = null }
                         ) { controller.performOfflineSync() }
                     }
-                    item {
-                        androidx.compose.runtime.key(accountNamespace) {
-                            RoadTripGpxImportPanel(
-                                api = activeRoadTripApi,
-                                travelDataApi = activeTravelDataApi,
-                                strings = strings,
-                                onCreated = { navigate(AppRoute.RoadTripDetail(it)) },
-                                onLandmarksSaved = {
-                                    overviewVisitRevision++
-                                    readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                    controller.launchLoads(reloadsAfterFlightChange())
-                                },
-                                flightApi = activeFlightApi,
-                                airports = airportsByIata,
-                                onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
-                                gpsAvailable = locationRecorder != null,
-                                accountNamespace = accountNamespace,
-                                funnelTelemetry = funnelTelemetry
-                            )
-                        }
-                    }
-                    item {
-                        androidx.compose.material3.TextButton(
-                            onClick = { navigate(AppRoute.Logbook) },
-                            modifier = Modifier.testTag("open-logbook")
-                        ) { androidx.compose.material3.Text(strings.text(UiTextWorld.LOGBOOK_OPEN)) }
-                    }
+          item {
+            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+          }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
@@ -884,6 +877,7 @@ internal fun AppRouteHost(
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
                             placeCatalogue = placeCatalogue,
+                            exploreStore = exploreStore,
                             exportController = motionExportController,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
