@@ -219,6 +219,15 @@
       });
     })();
   </script>
+  <script>
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./tripventory-worker.js").catch(() => {
+          document.documentElement.dataset.offlineShell = "unavailable";
+        });
+      });
+    }
+  </script>
   <script type="application/javascript" src="composeApp.js" defer></script>
 </body>
 </html>
