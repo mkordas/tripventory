@@ -283,7 +283,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -473,7 +473,7 @@ internal fun AppRouteHost(
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                if (route == AppRoute.Flights) {
+                                if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
                                     IconButton(
                                         onClick = { showQuickCapture = true },
                                         modifier = Modifier.testTag("global-quick-capture")

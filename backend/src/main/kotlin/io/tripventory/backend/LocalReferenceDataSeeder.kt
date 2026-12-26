@@ -42,6 +42,30 @@ class LocalReferenceDataSeeder(
                     changi,
                 )
             }
+            // The rarest-finds airport E2E scenario needs a real territory-linked airport with shipped passenger data.
+            val sabaAirport = UUID.nameUUIDFromBytes("OURAIRPORTS:TNCS".toByteArray(Charsets.UTF_8))
+            if (jdbc.queryForObject("SELECT count(*) FROM airport_detail WHERE current_iata_code = 'SAB'", Int::class.java) == 0) {
+                jdbc.update(
+                    "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Juancho E. Yrausquin Airport', 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+                    sabaAirport,
+                )
+                jdbc.update(
+                    """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, source_ident, country_geo_entity_id, latitude, longitude, timezone_id, scheduled_service)
+                       VALUES (?, 'SAB', 'TNCS', 'TNCS', '10000000-0000-4000-8000-000000000007'::uuid, 17.645330, -63.220514, 'America/Kralendijk', TRUE)
+                       ON CONFLICT (geo_entity_id) DO NOTHING""".trimIndent(),
+                    sabaAirport,
+                )
+                jdbc.update(
+                    "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', 'SAB', 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:TNCS:IATA".toByteArray(Charsets.UTF_8)),
+                    sabaAirport,
+                )
+                jdbc.update(
+                    "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', 'TNCS', 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+                    UUID.nameUUIDFromBytes("OURAIRPORTS:TNCS:ICAO".toByteArray(Charsets.UTF_8)),
+                    sabaAirport,
+                )
+            }
         }
         // The sequential catalogue UUIDs include real territories (…0004 is Montserrat).
         val fixtureUsId = UUID.nameUUIDFromBytes("LOCAL_FIXTURE:COUNTRY:US".toByteArray()).toString()
