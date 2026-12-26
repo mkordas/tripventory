@@ -605,20 +605,11 @@ internal fun AppRouteHost(
                             )
                         }
                     }
-                    if (!isFirstRunOverview) {
-                        item(key = "unvisited-airports") {
-                            UnvisitedAirportsPanel(airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
-                                historyAvailability = flightHistoryAvailability, currentSavedFlights = state.savedFlights, travelDataApi = activeTravelDataApi,
-                                historyAccountNamespace = accountNamespace.takeIf { googleAuthProvider != null },
-                                currentHistoryAccount = {
-                                    googleAuthProvider?.currentAccountOrNull()?.takeIf {
-                                        googleAccountState.value?.subject == it.subject
-                                    }
-                                },
-                                onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
-                                historyAccess = airportHistoryAccess)
-                        }
-                    }
+                    if (!isFirstRunOverview) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        state.savedFlights, activeTravelDataApi, accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) }, historyAccess = airportHistoryAccess,
+                    )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {

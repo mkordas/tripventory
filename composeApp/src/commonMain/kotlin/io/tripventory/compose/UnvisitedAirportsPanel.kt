@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -25,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +72,39 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+
+/** Keep the Overview route host focused on routing; the stable lazy item owns its existing account fence. */
+internal fun LazyListScope.unvisitedAirportsItem(
+    catalogue: AirportOfflineCatalogue,
+    readCache: OfflineReadCache,
+    outbox: OfflineOutbox,
+    strings: UiStrings,
+    refreshKey: Any?,
+    historyAvailability: FlightHistoryAvailability,
+    currentSavedFlights: List<SavedFlightOption>,
+    travelDataApi: TravelDataApi,
+    accountNamespace: String,
+    googleAuthProvider: GoogleAuthProvider?,
+    googleAccountState: MutableState<GoogleAccount?>,
+    onRetryHistory: () -> Unit,
+    historyAccess: AirportHistoryAccess,
+) {
+    item(key = "unvisited-airports") {
+        UnvisitedAirportsPanel(
+            catalogue, readCache, outbox, strings, refreshKey,
+            historyAvailability = historyAvailability, currentSavedFlights = currentSavedFlights,
+            travelDataApi = travelDataApi,
+            historyAccountNamespace = accountNamespace.takeIf { googleAuthProvider != null },
+            currentHistoryAccount = {
+                googleAuthProvider?.currentAccountOrNull()?.takeIf {
+                    googleAccountState.value?.subject == it.subject
+                }
+            },
+            onRetryHistory = onRetryHistory,
+            historyAccess = historyAccess,
+        )
+    }
+}
 
 /**
  * The largest airports the user has not visited yet. Everything comes from the on-device airport copy, the offline read
