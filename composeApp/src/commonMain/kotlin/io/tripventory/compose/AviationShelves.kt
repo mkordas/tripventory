@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,12 +52,14 @@ private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActiv
 /** Personal Aircraft Fleet: one collector card per aircraft type flown, glowing in its rarity tier, with the tails flown more than once. */
 @Composable
 internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, strings: UiStrings, refreshKey: Any? = null) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
     var fleet by remember { mutableStateOf<List<FleetEntry>?>(null) }
-    LaunchedEffect(readCache, aircraftTypeApi, refreshKey) {
+    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected) {
         val flown = cachedFlights(readCache).filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .map { FlownAircraft(it.flight.aircraftTypeCode, it.actualAircraftRegistration) }
         // Without the catalogue (offline, first run) the types still show, just without a tier.
-        val types = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        val types = if (disconnected) emptyList()
+            else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         fleet = PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() })
     }
     val list = fleet ?: return

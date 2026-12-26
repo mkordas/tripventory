@@ -239,10 +239,10 @@ internal fun EntityDetailPage(
             loadFailed = true
         }
     }
-    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus) {
+    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus, disconnected) {
         experienceGuide = null
         val loaded = entity
-        if (loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
+        if (!disconnected && loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
             experienceGuide = cancellableRunCatching {
                 api.experienceGuide(entityId, strings.language.code)
             }.getOrNull()

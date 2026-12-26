@@ -177,9 +177,9 @@ fun AirportExplorerPanel(
 
     val knowledgeAirport = airportKnowledgeIata(selected, profile?.airport)
     val profileAirportId = profile?.airport?.geoEntityId
-    LaunchedEffect(knowledgeAirport, profileAirportId, language, travelDataApi, accountNamespace, selected?.geoEntityId) {
+    LaunchedEffect(knowledgeAirport, profileAirportId, language, travelDataApi, accountNamespace, selected?.geoEntityId, disconnected) {
         knowledge = null
-        if (knowledgeAirport != null && profileAirportId != null && travelDataApi != null) {
+        if (!disconnected && knowledgeAirport != null && profileAirportId != null && travelDataApi != null) {
             val result = cancellableRunCatching { travelDataApi.airportKnowledge(knowledgeAirport, language) }
             if (latestSelected?.geoEntityId == profileAirportId) {
                 knowledge = result.getOrNull()?.takeIf { it.airportId == null || it.airportId == profileAirportId }
