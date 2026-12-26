@@ -110,13 +110,17 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
 
 /** The figures as modern tiles: the five headline numbers, then everything that can be derived from the flights. */
 @Composable
-internal fun rememberOverviewTiles(stats: OverviewStatsDto?, rarestAirport: AirportSnapshotEntryDto?): List<StatTileSpec> {
+internal fun rememberOverviewTiles(
+    stats: OverviewStatsDto?,
+    rarestAirport: AirportSnapshotEntryDto?,
+    lifetime: Boolean = true,
+): List<StatTileSpec> {
     val strings = LocalUiStrings.current
     // Airline codes become full names once the bundled name list is read; until then the code stands in.
     var namesLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { bestEffort { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
-    return remember(stats, strings, namesLoaded, rarestAirport) {
-        if (stats == null) emptyList() else statTiles(stats, strings, namesLoaded, rarestAirport)
+    return remember(stats, strings, namesLoaded, rarestAirport, lifetime) {
+        if (stats == null) emptyList() else statTiles(stats, strings, namesLoaded, rarestAirport, lifetime)
     }
 }
 
@@ -211,7 +215,19 @@ internal fun RecordTileData.asStatTile(period: String?): StatTileSpec = with(Sta
     StatTileSpec(icon, label, value, caption, "record-$tag", accent)
 }
 
-private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: Boolean, rarestAirport: AirportSnapshotEntryDto?): List<StatTileSpec> = with(StatColors) {
+internal fun rarestAirportCaption(strings: UiStrings, isVaulted: Boolean, lifetime: Boolean): String? =
+    listOfNotNull(
+        if (isVaulted) strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED) else null,
+        if (lifetime) null else strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME),
+    ).joinToString(" · ").ifBlank { null }
+
+private fun statTiles(
+    stats: OverviewStatsDto,
+    strings: UiStrings,
+    namesLoaded: Boolean,
+    rarestAirport: AirportSnapshotEntryDto?,
+    lifetime: Boolean = true,
+): List<StatTileSpec> = with(StatColors) {
     val tiles = mutableListOf<StatTileSpec>()
     tiles += StatTileSpec(TripventoryIcons.Flight, strings.text(UiTextWorld.OVERVIEW_STATS_FLIGHTS), strings.integer(stats.flights.toLong()), null, "overview-stats-flights", blue)
     tiles += StatTileSpec(
@@ -264,8 +280,14 @@ private fun statTiles(stats: OverviewStatsDto, strings: UiStrings, namesLoaded: 
     stats.shortestFlight?.takeIf { it != stats.longestFlight }?.let { tiles += StatTileSpec(StatIcons.Bolt, strings.text(UiTextWorld.OVERVIEW_STAT_SHORTEST), it.route(), it.caption(strings), "overview-stat-shortest", orange) }
     rarestAirport?.let { airport ->
         val rarity = airport.displayRarity()
-        val caption = if (rarity.isVaulted) strings.text(UiTextAviation.AIRPORT_RARITY_VAULTED) else ""
-        tiles += StatTileSpec(StatIcons.EmojiEvents, strings.text(UiTextAviation.OVERVIEW_STAT_RAREST_AIRPORT), airport.iataCode, caption.ifBlank { null }, "overview-stat-rarest-airport", rarity.tier?.accent() ?: gold)
+        tiles += StatTileSpec(
+            StatIcons.EmojiEvents,
+            strings.text(UiTextAviation.OVERVIEW_STAT_RAREST_AIRPORT),
+            airport.iataCode,
+            rarestAirportCaption(strings, rarity.isVaulted, lifetime),
+            "overview-stat-rarest-airport",
+            rarity.tier?.accent() ?: gold,
+        )
     }
     stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
     stats.topRoute?.let { tiles += StatTileSpec(StatIcons.Repeat, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_ROUTE), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-route", teal) }

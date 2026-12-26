@@ -2,6 +2,12 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -11,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightRouteMapPanel
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -104,8 +112,19 @@ internal fun AirportInsights(
 ) {
     var showRoutes by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = { showRoutes = !showRoutes }) {
-            Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { showRoutes = !showRoutes }) {
+                    Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
+                }
+            }
         }
         if (showRoutes) FlightRouteMapPanel(rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey))
         ConnectionRiskCard(catalogue, readCache, strings, refreshKey)

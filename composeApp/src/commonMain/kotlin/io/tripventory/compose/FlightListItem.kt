@@ -114,7 +114,14 @@ internal fun flightHistoryTimes(flight: SavedFlightOption): FlightHeaderTimes {
     if (flight.dateOnly || times.actual) return times
     if (flight.actualDepartureLocal.isNullOrBlank() && flight.actualArrivalLocal.isNullOrBlank()) return times
     // Keep a partial observation on its recorded day without borrowing the missing endpoint.
-    return FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, null, showBasis = true)
+    // Only mark the row header "Actual" when the departure date itself is actual.
+    return FlightHeaderTimes(
+        flight.actualDepartureLocal,
+        flight.actualArrivalLocal,
+        true,
+        null,
+        showBasis = !flight.actualDepartureLocal.isNullOrBlank(),
+    )
 }
 
 /**

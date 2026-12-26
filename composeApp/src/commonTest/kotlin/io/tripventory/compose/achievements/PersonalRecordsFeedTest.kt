@@ -54,6 +54,16 @@ class PersonalRecordsFeedTest {
     }
 
     @Test
+    fun `rarest airport tile carries All time label outside lifetime view`() {
+        val en = UiStrings(UiLanguages.fromTag("en"))
+        assertNull(rarestAirportCaption(en, isVaulted = false, lifetime = true))
+        assertEquals("All time", rarestAirportCaption(en, isVaulted = false, lifetime = false))
+        val vaulted = en.text(UiTextAviation.AIRPORT_RARITY_VAULTED)
+        assertEquals(vaulted, rarestAirportCaption(en, isVaulted = true, lifetime = true))
+        assertEquals("$vaulted · All time", rarestAirportCaption(en, isVaulted = true, lifetime = false))
+    }
+
+    @Test
     fun `record focus requesters survive hydration and reordering without exposing removed actions`() {
         val cache = mutableMapOf<String, FocusRequester>()
         val initial = recordFocusRequesters(listOf("airport-north", "airport-south"), cache)

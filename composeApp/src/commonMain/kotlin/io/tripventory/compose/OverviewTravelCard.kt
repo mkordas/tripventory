@@ -318,9 +318,9 @@ internal fun OverviewTravelCard(
                 changeThrough = { selectedId = null; requestedThrough = it })
         }
         // Period-specific figures do not replace lifetime records.
-        val tiles = rememberOverviewTiles(current, rarestAirport)
-        val existing = remember(tiles, current, year, through) {
-            val lifetime = year == null && through == null
+        val lifetime = year == null && through == null
+        val tiles = rememberOverviewTiles(current, rarestAirport, lifetime = lifetime)
+        val existing = remember(tiles, current, lifetime) {
             val tied = current?.longestFlight != null && current.longestFlight == current.shortestFlight
             coveredLifetimeStats(tiles.map { it.tag }, lifetime, tied)
         }
@@ -418,7 +418,7 @@ internal fun OverviewTravelCard(
                 }
             }
             OverviewStatsWithRecords(
-                tiles, existing, lifetime = year == null && through == null,
+                tiles, existing, lifetime = lifetime,
                 airports = recordAirports, countries = progress, sights = sightsState.sights.orEmpty(),
                 readCache = readCache, accountNamespace = accountNamespace, aircraftTypeApi = aircraftTypeApi, strings = strings, refreshKey = refreshKey,
                 travelDataApi = api, roadTripApi = roadTripApi, onOpenEntity = onOpenRecord,
