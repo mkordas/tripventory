@@ -396,6 +396,12 @@ esac
                  print mkordas
                elif [[ $2 == view && "$*" == *headRefOid* ]]; then
                  local is_draft="${RESUME_DRAFT:-true}"
+                 if [[ -n ${MOVE_AFTER_SNAPSHOT:-} ]]; then
+                   if [[ -f "$EVENTS.snapshot" ]]; then
+                     local REMOTE_HEAD="$MOVE_AFTER_SNAPSHOT"
+                   fi
+                   : > "$EVENTS.snapshot"
+                 fi
                  [[ ! -f "$EVENTS.draft" ]] || is_draft=true
                  print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
                elif [[ $2 == ready ]]; then
@@ -431,9 +437,25 @@ esac
     def events(self):
         return self.log.read_text().splitlines()
 
-    def procedures(self):
+    def assert_prompt_budget(self, max_bytes):
+        # Bound actual startup text without adding a tokenizer dependency to CI.
+        # Exclude CLI options and the variable-length temporary home path.
+        prompt = Path(str(self.log) + ".prompt").read_text()
+        prompt = prompt[prompt.index("Execute only "):]
+        if "## Session directory" in prompt:
+            directory = prompt.split("## Session directory\n", 1)[1].split(" (required procedures", 1)[0]
+            self.assertTrue(directory)
+            prompt = prompt.replace(directory, "<session>")
+        self.assertIn("Single writer", prompt)
+        self.assertIn("do not request tool permission escalation", prompt)
+        self.assertIn("no model polling", prompt)
+        self.assertLessEqual(len(prompt.encode("utf-8")), max_bytes)
+
+    def procedures(self, section=None):
         worktree, = self.root.iterdir()
         prompt = Path(str(self.log) + ".prompt").read_text()
+        if section:
+            prompt = prompt.split("## " + section + "\n", 1)[1].split("\n## ", 1)[0]
         notes = [path for path in (self.coord / worktree.name).glob("procedure.*")
                  if path.name in prompt]
         self.assertTrue(notes)
@@ -512,8 +534,12 @@ esac
         self.assertIn("release gates PENDING", model)
         self.assertIn("do not request tool permission escalation", model)
         self.assertNotIn("stopping on uncertainty or unresolved decisions", model)
-        self.assertIn("preflight.sh --summary-only --ci-only", model)
-        self.assertIn("bash scripts/preflight-push.sh tv-27-example", model)
+        self.assertIn("CI-only", model)
+        self.assertNotIn("preflight-push.sh", model)
+        self.assert_prompt_budget(3400)
+        publication = self.procedures("Publish")
+        self.assertIn("preflight.sh --summary-only --ci-only", publication)
+        self.assertIn("bash scripts/preflight-push.sh tv-27-example", publication)
         self.assertIn("--ask-for-approval never", model)
         self.assertIn('default_permissions="tripventory-local"', model)
         self.assertNotIn("--add-dir", model)
@@ -561,6 +587,7 @@ esac
         self.assertEqual(0, high.returncode, high.stderr)
         self.assertIn("--model google-ai-plan/gemini-4-neon#xhigh", self.events()[-1])
         prompt = self.log.with_name(self.log.name + ".prompt").read_text()
+        self.assert_prompt_budget(5700)
         self.assertIn('Visual completion gate', prompt)
         self.assertIn('--wait-screenshots --timeout 3600 --summary-only', prompt)
         self.assertIn('Local completion gate', prompt)
@@ -649,6 +676,7 @@ esac
                 self.assertIn(f"--agent tripventory-research --model google-ai-plan/{model}#{effort}", events[-1])
                 self.assertIn(f"caps=vision,render,web,web-research models={model} route=unset", events[-1])
                 prompt = Path(str(self.log) + ".prompt").read_text()
+                self.assert_prompt_budget(7500)
                 self.assertIn("never print Set-Cookie", prompt)
                 self.assertIn("terminal exit status and summary", prompt)
                 worktree, = self.root.iterdir()
@@ -1080,6 +1108,55 @@ esac
         self.assertNotEqual(0, denied.returncode)
         self.assertIn("nie zachowuje chronionych plików", denied.stderr)
 
+    def test_local_ahead_conflict_checks_remote_again_before_preparing_merge(self):
+        self.write("shared.txt", "base\n")
+        self.git("add", "shared.txt")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "base")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        first = self.launch("/next", "med")
+        self.assertEqual(0, first.returncode, first.stderr)
+        worktree, = self.root.iterdir()
+
+        def feature(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+
+        remote = feature("rev-parse", "HEAD")
+        (worktree / "shared.txt").write_text("feature\n")
+        feature("add", "shared.txt")
+        feature("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "local")
+        local = feature("rev-parse", "HEAD")
+        protected = ".agents/skills/next/SKILL.md"
+        self.write(protected, "# canonical\n")
+        self.git("add", protected)
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "protected")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+
+        def resume(**kwargs):
+            return self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                               REMOTE_HEAD=remote, RESUME_MERGEABLE="MERGEABLE", **kwargs)
+
+        clean = resume()
+        self.assertEqual(0, clean.returncode, clean.stderr)
+        self.assertFalse(Path(feature("rev-parse", "--git-path", "MERGE_HEAD")).exists())
+        self.write("shared.txt", "main\n")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qam", "overlap")
+        main = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", main)
+        before = self.events()
+        moved = resume(MOVE_AFTER_SNAPSHOT="b" * 40)
+        self.assertNotEqual(0, moved.returncode)
+        self.assertIn("claim zmienił się przed", moved.stderr)
+        self.assertEqual(before, self.events())
+        self.assertFalse(Path(feature("rev-parse", "--git-path", "MERGE_HEAD")).exists())
+        self.assertEqual("", feature("status", "--porcelain"))
+        repaired = resume()
+        self.assertEqual(0, repaired.returncode, repaired.stderr)
+        self.assertEqual(local, feature("rev-parse", "HEAD"))
+        self.assertEqual(main, feature("rev-parse", "MERGE_HEAD"))
+        self.assertEqual("shared.txt", feature("diff", "--name-only", "--diff-filter=U"))
+        self.assertEqual("# canonical\n", (worktree / protected).read_text())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+
     def test_default_ci_only_visual_resume_synchronizes_before_exact_config_guards(self):
         self.enable_visual()
         self.write("shared.txt", "base\n")
@@ -1237,6 +1314,7 @@ esac
         self.assertEqual(0, local.returncode, local.stderr)
         self.assertIn("[verification=local]", self.events()[-1])
         self.assertNotIn("preflight.sh --summary-only --ci-only", self.events()[-1])
+        self.assertNotIn("--ci-only", self.procedures("Publish"))
 
     def test_resume_rejects_legacy_ci_only_checkout_without_starting_model(self):
         started = self.launch("/next", "med")
@@ -1322,7 +1400,11 @@ esac
         self.assertIn('model_reasoning_effort="low"', self.events()[-1])
         self.assertIn("Visual completion gate", self.events()[-1])
         self.assertNotIn("--wait-screenshots", self.events()[-1])
-        notes = self.procedures()
+        self.assert_prompt_budget(3200)
+        v0 = self.procedures("CI-only wait")
+        self.assertIn("--timeout 3600", v0)
+        self.assertNotIn("--wait-screenshots", v0)
+        notes = self.procedures("Visual completion gate")
         for rule in ("--wait-screenshots", "--require-view", "--recover-screenshots",
                      "adjacent elements", "real interaction", "premium 10/10"):
             self.assertIn(rule, notes)
@@ -1388,6 +1470,9 @@ esac
         self.assertEqual("medium", evidence["effort"])
         self.assertEqual(3, len(evidence["evidence"]))
         prompt = Path(str(self.log) + ".prompt").read_text()
+        self.assert_prompt_budget(4200)
+        self.assertIn("required vs verified records and fields", prompt)
+        self.assertIn("gaps with reasons", prompt)
         self.assertIn("research-evidence.json", prompt)
         self.assertNotIn("checked_source_text", prompt)
         self.assertIn("independent authoritative evidence", prompt)
