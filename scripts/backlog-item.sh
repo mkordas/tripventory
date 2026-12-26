@@ -587,8 +587,8 @@ def fresh_model_allowed(it, model_id):
         return False
     if model_id == "glm-5.3" and set(effective_needs(it)) & GLM_FORBIDDEN_NEEDS:
         return False
-    # Helium may gather facts for a stronger reviewer, but must not own HIGH work.
-    if it["tier"] == "high" and model_id == "gemini-helium":
+    # Keep bounded fact gathering separate from HIGH work.
+    if it["tier"] == "high" and model_id in {"gemini-helium", "gpt-6-luna"}:
         return False
     return True
 
