@@ -50,7 +50,7 @@ u:1388	2026-12-26	https://whc.unesco.org/en/list/1388/	Chengjiang preserves an e
 u:1497	2026-12-26	https://whc.unesco.org/en/list/1497/	Mistaken Point’s fossil cliffs date to the Ediacaran.
 u:81	2026-12-26	https://whc.unesco.org/en/list/81/	Chartres Cathedral exemplifies French Gothic art.
 u:168	2026-12-26	https://whc.unesco.org/en/list/168/	Speyer Cathedral is a Romanesque monument.
-u:1298	2026-12-26	https://whc.unesco.org/en/list/1298/	Stoclet House marks a turning point in Art Nouveau.
+hold:1298	2026-12-26	https://whc.unesco.org/en/list/1298/	Stoclet House marks a turning point in Art Nouveau.
 u:1321	2026-12-26	https://whc.unesco.org/en/list/1321/	The Le Corbusier series exemplifies the Modern Movement.
 u:1379	2026-12-26	https://whc.unesco.org/en/list/1379/	The Margravial Opera House in Bayreuth exemplifies Baroque theatre architecture.
 u:129	2026-12-26	https://whc.unesco.org/en/list/129/	Copán is a Maya site abandoned in the early tenth century.
@@ -79,3 +79,37 @@ hold:1263	2026-12-26	https://whc.unesco.org/en/list/1263/	Socotra has four islan
 hold:1510	2026-12-26	https://whc.unesco.org/en/list/1510/	Revillagigedo includes four remote islands and surrounding waters. Marine presence alone is insufficient.
 hold:biome	2026-12-26	https://ecoregions.appspot.com/	Ecoregions 2017 lists a shapefile licensed CC BY 4.0. No geometries downloaded.
 hold:climate	2026-12-26	https://www.gloh2o.org/koppen/	GloH2O V3 includes historic 1991–2020 Köppen–Geiger maps at 1 km. CC BY 4.0 with attribution to Beck et al. (2023).
+g:2964574 u:369	2026-12-26	https://www.ireland.com/en/help-and-advice/practical-information/ireland-faqs/	Tourism Ireland identifies the Republic of Ireland and Northern Ireland on one island and Dublin as the Republic’s capital.
+g:2964574	2026-12-26	https://www.dublincity.ie/sites/default/files/2026-05/29.11.24-revision-ccc_ap_dublin-city.pdf	Dublin City Council places the city on Ireland’s east coast around the Liffey.
+u:369	2026-12-26	https://www.nationaltrust.org.uk/visit/northern-ireland/giants-causeway	The National Trust places the Causeway in Northern Ireland and describes coastal footpaths. Only an in-property land witness qualifies.
+g:3718426 u:526	2026-12-26	https://science.nasa.gov/photojournal/hispaniola/	Haiti occupies western Hispaniola and the Dominican Republic the east. Port-au-Prince lies on the shore of Haiti’s southern peninsula.
+u:526 g:3492908	2026-12-26	https://whc.unesco.org/en/list/526/	The Colonial City at the mouth of the Ozama on Hispaniola’s south coast forms the historic core of Santo Domingo, Dominican Republic.
+u:955 u:887	2026-12-26	https://science.nasa.gov/earth/earth-observatory/fires-in-new-guinea-12334/	NASA locates Indonesia in the west of New Guinea and Papua New Guinea in the east. Use no historical administrative label as a current side.
+u:955	2026-12-26	https://whc.unesco.org/en/list/955/	Indonesia’s Lorentz National Park spans mountains to tropical marine habitat in New Guinea. Require the land portion on the island.
+u:887	2026-12-26	https://whc.unesco.org/en/list/887/	Kuk Early Agricultural Site is in the highlands of New Guinea in Papua New Guinea. The western highlands are not the Indonesian side.
+g:1645457	2026-12-26	https://timor-leste.gov.tl/?lang=en&p=91	Timor-Leste includes eastern Timor, Oecussi on the island and separate Ataúro and Jaco islands. Dili is the capital.
+g:1645457	2026-12-26	https://www.adb.org/sites/default/files/project-documents/54429/54429-001-iee-en.pdf	The assessment locates Dili city on the north coast of the island. Municipal or offshore presence is insufficient.
+hold:west-timor	2026-12-26	https://dpp.jakarta.go.id/berita/kunjungan-bapak-muhammad-khadafi-gudban-anggota-dprd-kota-kupang	The Jakarta government locates Kupang on northwestern Timor. No eligible city or attraction binding was found for this side.
+hold:west-timor	2026-12-26	https://timor-leste.gov.tl/?lang=en&p=547	Oecussi-Ambeno belongs to Timor-Leste despite its location within the Indonesian west of the island.
+hold:MAF hold:SXM	2026-12-26	https://www.saint-barth-saint-martin.gouv.fr/contenu/telechargement/1250/10623/file/3_Note%20M%C3%A9thodologique.pdf	The prefecture describes one island divided between a Dutch southern zone and a French zone.
+hold:MAF hold:SXM	2026-12-26	https://www.government.nl/documents/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands	The Netherlands identifies the French northern part as Saint-Martin and names Philipsburg as Sint Maarten’s capital.
+hold:MAF	2026-12-26	https://www.insee.fr/fr/information/7929495	INSEE identifies Marigot as the seat of Saint-Martin. Marigot Bay in Saint Lucia is unrelated.
+s:tierra-del-fuego	2026-12-26	https://chile.travel/en/itineraries/guide-for-a-trip-to-the-home-of-the-king-penguin/	Chile’s tourism service places Porvenir on Isla Grande de Tierra del Fuego.
+s:tierra-del-fuego	2026-12-26	https://chile.travel/en/attractions/porvenir/	Porvenir is the capital of Chilean Tierra del Fuego. This corroborates the Chilean side of Isla Grande.
+s:borneo g:1820906	2026-12-26	https://www.information.gov.bn/wp-content/uploads/2026/04/brunei-in-brief_FINAL-2.pdf	Brunei’s information department places the country on northwest Borneo and identifies the capital as Bandar Seri Begawan.
+u:1005	2026-12-26	https://whc.unesco.org/en/list/1005/	UNESCO describes all four Brussels houses by Victor Horta as outstanding examples of Art Nouveau. One serial property.
+hold:1298	2026-12-26	https://www.visit.brussels/en/visitors/venue-details.Stoclet-Palace.263130	Visit Brussels describes a break with Art Nouveau and a Viennese Secession attribution. Withhold a single-style assignment.
+hold:biome	2026-12-26	https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017	RESOLVE 2017 groups 846 ecoregions into 14 biomes. BIOME_NUM identifies the biome, BIOME_NAME labels it. CC BY 4.0.
+hold:climate	2026-12-26	https://www.nature.com/articles/s41597-023-02549-6	Beck et al. (2023) distinguish five major climate classes and 30 subclasses, with confidence estimates.
+u:686 u:1090 u:1285 u:1388 u:1497	2026-12-26	https://stratigraphy.org/ICSchart/ChronostratChart2026-06.pdf	ICS chart 2026/06 places Devonian, Triassic, Carboniferous, Cambrian and Ediacaran at system/period rank.
+u:785	2026-12-26	https://infrastruktur.oebb.at/en/projects-for-austria/railway-lines/southern-line-vienna-villach/existing-semmering-line	ÖBB identifies Gloggnitz and Mürzzuschlag as the ends of the historic Semmering line.
+u:944	2026-12-26	https://rb.indianrailways.gov.in/show-directorate/preview/899	Indian Railways identifies the narrow-gauge line from New Jalpaiguri to Darjeeling via Ghoom.
+u:1276	2026-12-26	https://www.rhb.ch/en/unesco-world-heritage-rhb/unesco-railway-lines/	RhB distinguishes Albula between Thusis and St. Moritz from Bernina between St. Moritz and Tirano.
+u:1585	2026-12-26	https://whc.unesco.org/document/189218	The World Heritage evaluation names Bandar-e Torkaman and Bandar-e Imam Khomeini as ports connected by the railway.
+u:1	2026-12-26	https://galapagos.gob.ec/sitios-de-visita/	The Galápagos park authority distinguishes authorized land sites from marine sites. Check the actual permitted location.
+u:1362	2026-12-26	https://whc.unesco.org/en/list/1362/	UNESCO calls for control of access and invasive species in Ogasawara.
+u:1143	2026-12-26	https://whc.unesco.org/en/list/1143/	The Vega property has a management plan informed by traditional uses. This does not establish open access to every island.
+u:1707	2026-12-26	https://whc.unesco.org/en/list/1707/	The Marquesas management arrangements distinguish the property and buffer zones. Exclude a buffer-only visit.
+hold:1263	2026-12-26	https://www.gov.uk/foreign-travel-advice/yemen	UK FCDO advises against all travel to Yemen including Socotra on the check date. No recommendation to visit.
+hold:1510	2026-12-26	https://lugares.inah.gob.mx/es/node/6143	Mexico’s INAH states that landing requires permission. Diving or boat access cannot establish a land visit.
+g:3492908	2026-12-26	https://science.nasa.gov/photojournal/santo-domingo-dominican-republic/	NASA identifies Santo Domingo as the Dominican Republic’s capital. The exact inscribed colonial core has a separate WHC reference.

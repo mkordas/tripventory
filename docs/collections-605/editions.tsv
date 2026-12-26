@@ -1,5 +1,5 @@
 key	rule	target	total	tier	bonus	en	pl	de	es	fr	it	pt
-divided_isles	sides	2	2	EPIC	300	Divided Isles	Podzielone wyspy	Geteilte Inseln	Islas divididas	Îles partagées	Isole divise	Ilhas divididas
+divided_isles	sides	5	5	LEGENDARY	750	Divided Isles	Podzielone wyspy	Geteilte Inseln	Islas divididas	Îles partagées	Isole divise	Ilhas divididas
 archipelagos	land	5	5	LEGENDARY	750	Archipelagos	Archipelagi	Inselgruppen	Archipiélagos	Archipels	Arcipelaghi	Arquipélagos
 enclave_capitals	city	3	3	RARE	125	Enclave Capitals	Stolice enklaw	Hauptstädte von Enklaven	Capitales de enclaves	Capitales d’enclaves	Capitali delle enclavi	Capitais de enclaves
 volcanic_kingdoms	island	5	5	EPIC	300	Volcanic Kingdoms	Królestwa wulkanów	Vulkanreiche	Reinos volcánicos	Royaumes volcaniques	Regni vulcanici	Reinos vulcânicos
@@ -11,6 +11,7 @@ great_rifts	place	5	5	LEGENDARY	750	The Great Rifts	Wielkie ryfty	Große Grabenb
 lake_landscapes	shore	5	5	EPIC	300	Lakes of the World	Jeziora świata	Seen der Welt	Lagos del mundo	Lacs du monde	Laghi del mondo	Lagos do mundo
 ocean_gateways	place	5	5	EPIC	300	Ocean Gateways	Bramy oceanów	Tore zu den Ozeanen	Puertas al océano	Portes océanes	Porte sugli oceani	Portas dos oceanos
 ocean_shores	coast	5	5	EPIC	300	Ocean Shores	Wybrzeża świata	Küsten der Welt	Costas del mundo	Littoraux du monde	Coste del mondo	Costas do mundo
+island_capitals	island-city	5	5	EPIC	300	Island Capitals	Wyspiarskie stolice	Inselhauptstädte	Capitales insulares	Capitales insulaires	Capitali insulari	Capitais insulares
 planet_of_ecosystems	biome	3	?	RARE	125	Planet of Ecosystems	Planeta ekosystemów	Planet der Ökosysteme	Planeta de ecosistemas	Planète des écosystèmes	Pianeta degli ecosistemi	Planeta de ecossistemas
 climate_mosaic	climate	3	?	RARE	125	Climate Mosaic	Mozaika klimatów	Klimamosaik	Mosaico de climas	Mosaïque des climats	Mosaico di climi	Mosaico de climas
 river_chronicles	river	3	4	UNCOMMON	50	River Chronicles	Kroniki rzek	Flusschroniken	Crónicas fluviales	Chroniques fluviales	Cronache fluviali	Crónicas dos rios

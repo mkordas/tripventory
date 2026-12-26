@@ -29,6 +29,11 @@ def by_key(path):
 
 EDITIONS = by_key("editions.tsv")
 ROSTERS = by_key("roster.tsv")
+SIDES = rows(HERE / "divided-isles.tsv")
+
+
+def required_sides(group):
+    return {(r["anchor"], r["scope"] + "/" + r["side"]) for r in SIDES if r["group"] == group}
 
 
 def members(key):
@@ -54,8 +59,12 @@ def units(key, witnesses):
     found = set()
     for ref, qualifier in members(key).items():
         if rule == "sides":
-            required = {(ref, "main-island/" + side) for side in qualifier.split("+")}
-            if required <= set(witnesses):
+            group = ref.removeprefix("d:")
+            required = required_sides(group)
+            if required and required <= set(witnesses):
+                found.add(group)
+        elif rule == "island-city":
+            if (ref, rule + "/" + qualifier) in witnesses:
                 found.add(ref)
         elif rule == "rail":
             if (ref, "ride/" + qualifier) in witnesses:
@@ -83,7 +92,7 @@ class EditionReview(unittest.TestCase):
                 patterns.add(line.split("`")[1])
         self.assertEqual(len(patterns), 9)
         self.assertEqual(set(EDITIONS) & set(ids), patterns)
-        self.assertEqual(len(set(EDITIONS) - patterns), 12)
+        self.assertEqual(len(set(EDITIONS) - patterns), 13)
         for key in patterns:
             self.assertEqual(ids.count(key), 1)
         for locale in "en pl de es fr it pt".split():
@@ -107,9 +116,13 @@ class EditionReview(unittest.TestCase):
         for row in evidence:
             self.assertEqual(row["checked"], "2026-12-26")
             self.assertTrue(row["url"].startswith("https://") and row["fact"].strip())
-        references = {ref for key in EDITIONS for ref in members(key)}
+        references = {ref for key in EDITIONS if key != "divided_isles" for ref in members(key)}
+        references.update(row["anchor"] for row in SIDES)
         reviewed = {ref for row in evidence for ref in row["refs"].split()}
-        self.assertEqual(reviewed - references, {"hold:1263", "hold:1510", "hold:biome", "hold:climate"})
+        self.assertEqual(reviewed - references, {
+            "hold:1263", "hold:1510", "hold:biome", "hold:climate", "hold:west-timor",
+            "hold:MAF", "hold:SXM", "hold:1298",
+        })
         self.assertEqual(references - reviewed, set())
         for ref in references:
             kind, identifier = ref.split(":")
@@ -122,8 +135,43 @@ class EditionReview(unittest.TestCase):
             for ref in roster:
                 if ref.startswith("s:") and ref[2:] in links:
                     self.assertNotIn("u:" + links[ref[2:]], roster)
-        for ref, sides in members("divided_isles").items():
-            self.assertEqual(set(sides.split("+")), sights[ref[2:]])
+        for group, slug in [("borneo", "borneo"), ("tierra_del_fuego", "tierra-del-fuego")]:
+            self.assertEqual({r["side"] for r in SIDES if r["group"] == group}, sights[slug])
+
+    def test_island_identities_and_jurisdictions(self):
+        # A WHC property classified as GBR needs independent evidence for the
+        # Northern Ireland side. No general GBR or ISO country fallback.
+        rules = json.loads((CATALOGUE / "special-territory-rules.json").read_text())["rules"]
+        self.assertTrue(any(r["territoryKey"] == "NORTHERN_IRELAND" and r["countryAlpha2"] == "GB"
+                            for r in rules))
+        iso = json.loads((CATALOGUE / "iso-territories.json").read_text())["territories"]
+        countries = {row["isoAlpha3"] for row in iso}
+        self.assertTrue({"MAF", "SXM", "TLS", "IDN"} <= countries)
+        property_countries = {r["unesco_ref"]: r["country_codes"] for r in rows(SETS / "unesco-sites.tsv")}
+        capitals = (SETS / "world-capitals.tsv").read_text(encoding="utf-8").splitlines()
+        city_countries = {line.split("\t")[2]: line.split("\t")[0] for line in capitals
+                          if line and not line.startswith("#")}
+        for r in SIDES:
+            kind, identifier = r["anchor"].split(":")
+            if kind == "u":
+                country = "GBR" if r["side"] == "NORTHERN_IRELAND" else r["side"]
+                self.assertEqual(property_countries[identifier], country)
+            elif kind == "g":
+                self.assertEqual(city_countries[identifier], r["side"])
+        self.assertEqual(set(members("divided_isles")), {"d:" + row["group"] for row in SIDES})
+        self.assertEqual(len(SIDES), 11)
+        self.assertEqual(len({(r["group"], r["side"]) for r in SIDES}), 11)
+        self.assertEqual(len({(r["anchor"], r["side"]) for r in SIDES}), 11)
+        for ref, side in members("island_capitals").items():
+            self.assertEqual(city_countries[ref[2:]], side)
+
+    def test_withheld_candidates_do_not_supply_missing_members(self):
+        preview = {r["id"]: r for r in rows(CATALOGUE / "candidate-preview.tsv")}
+        for key in ("orient-bay", "maho-beach", "casa-batllo", "casa-mila"):
+            self.assertFalse(preview[key]["canonical_identity"])
+        self.assertEqual(members("architectural_dna").get("u:1005"), "art-nouveau")
+        self.assertNotIn("u:1298", members("architectural_dna"))
+        self.assertEqual(set(members("masterworks_trail")), {"s:park-guell", "s:sagrada-familia"})
 
     def test_denominators_and_distinct_predicates(self):
         self.assertEqual(EDITIONS.keys(), ROSTERS.keys())
@@ -139,7 +187,7 @@ class EditionReview(unittest.TestCase):
                 continue
             total = len(set(roster.values())) if row["rule"] in CLASSIFIED else len(roster)
             self.assertEqual(total, int(row["total"]), key)
-            if row["rule"] in CLASSIFIED | {"river", "sides", "rail"}:
+            if row["rule"] in CLASSIFIED | {"river", "rail"}:
                 self.assertTrue(all(roster.values()))
             if row["rule"] == "river":
                 self.assertEqual(set(roster.values()), {"danube"})
@@ -152,22 +200,59 @@ class EditionReview(unittest.TestCase):
                 continue
             roster = members(key)
             self.assertFalse(units(key, [(ref, "ambiguous") for ref in roster]), key)
-            witnesses = [(ref, rule) for ref in roster]
+            witnesses = [(ref, rule + "/" + qualifier if rule == "island-city" else rule)
+                         for ref, qualifier in roster.items()]
             self.assertEqual(len(units(key, witnesses)), int(row["total"]), key)
             if row["target"] == row["total"]:
                 self.assertEqual(len(units(key, witnesses[:-1])), int(row["total"]) - 1, key)
 
-    def test_two_parents_five_explicit_sides(self):
+    def test_five_islands_require_all_eleven_sides(self):
         key = "divided_isles"
-        b, t = "s:borneo", "s:tierra-del-fuego"
-        history = [(b, "main-island/IDN"), (b, "main-island/MYS"), (b, "place"),
-                   (t, "main-island/ARG"), (t, "other-island/CHL"), (b, "airport/BRN")]
-        self.assertEqual(units(key, history), set())
-        history += [(b, "main-island/BRN"), (b, "main-island/BRN")]
-        self.assertEqual(units(key, history), {b})
-        self.assertEqual(units(key, history + [(t, "main-island/CHL")]), {b, t})
-        for rejected in ("Jakarta", "Bali", "Port Moresby", "Dublin", "LHR", "SXM transit"):
-            self.assertFalse(units(key, [(rejected, "country")]))
+        expected = {
+            "borneo": [("s:borneo", "main-island/" + side) for side in ("BRN", "IDN", "MYS")],
+            "tierra_del_fuego": [("s:tierra-del-fuego", "isla-grande/" + side) for side in ("ARG", "CHL")],
+            "ireland_island": [("g:2964574", "island-city/IRL"), ("u:369", "island-land/NORTHERN_IRELAND")],
+            "hispaniola": [("g:3718426", "island-city/HTI"), ("u:526", "island-land/DOM")],
+            "new_guinea": [("u:955", "island-land/IDN"), ("u:887", "island-land/PNG")],
+        }
+        history = [pair for group in expected.values() for pair in group]
+        self.assertEqual(units(key, history), set(expected))
+        self.assertEqual(int(EDITIONS[key]["target"]), len(expected))
+        for group, witnesses in expected.items():
+            self.assertEqual(units(key, witnesses * 2), {group})
+            for witness in witnesses:
+                corrected = [other for other in history if other != witness]
+                self.assertEqual(units(key, corrected + corrected), set(expected) - {group})
+                self.assertEqual(units(key, corrected + [witness]), set(expected))
+
+    def test_no_country_airport_or_nearby_substitution(self):
+        cases = {
+            "ireland_island": [("u:369", "island-land/GBR"), ("LHR", "airport"), ("GBR", "country")],
+            "hispaniola": [("g:3492908", "island-city/DOM"), ("u:526", "buffer/DOM")],
+            "new_guinea": [("s:bali", "island-land/IDN"), ("g:1642911", "island-city/IDN"),
+                           ("u:955", "marine/IDN"), ("s:borneo", "main-island/IDN")],
+            "tierra_del_fuego": [("s:tierra-del-fuego", "other-island/CHL")],
+            "borneo": [("s:borneo", "place"), ("s:borneo", "airport/BRN")],
+        }
+        missing = {"ireland_island": "NORTHERN_IRELAND", "hispaniola": "DOM", "new_guinea": "IDN",
+                   "tierra_del_fuego": "CHL", "borneo": "BRN"}
+        for group, invalid in cases.items():
+            remaining = {pair for pair in required_sides(group) if pair[1].split("/")[1] != missing[group]}
+            self.assertEqual(len(remaining), len(required_sides(group)) - 1)
+            for substitute in invalid:
+                self.assertFalse(units("divided_isles", [*remaining, substitute]), (group, substitute))
+        blocked = [("g:1645457", "island-city/TLS"), ("Kupang", "island-city/IDN"),
+                   ("orient-bay", "island-land/MAF"), ("maho-beach", "island-land/SXM"), ("SXM", "transit")]
+        self.assertFalse(units("divided_isles", blocked))
+
+    def test_island_capitals_overlap_without_substitution(self):
+        capitals = [("g:2964574", "island-city/IRL"), ("g:3718426", "island-city/HTI"),
+                    ("g:3492908", "island-city/DOM"), ("g:1645457", "island-city/TLS"),
+                    ("g:1820906", "island-city/BRN")]
+        self.assertEqual(len(units("island_capitals", capitals)), 5)
+        self.assertFalse(units("divided_isles", capitals))
+        self.assertEqual(units("divided_isles", capitals + [("u:526", "island-land/DOM")]), {"hispaniola"})
+        self.assertFalse(units("island_capitals", [("g:1645457", "offshore/TLS")]))
 
     def test_scope_and_overlap(self):
         self.assertFalse(units("enclave_capitals", [(code, "country") for code in ("LSO", "SMR", "VAT")]))
@@ -188,7 +273,7 @@ class EditionReview(unittest.TestCase):
         maya = [("u:129", "civilization"), ("u:411", "civilization")]
         self.assertEqual(units("age_of_civilizations", maya), {"maya"})
         self.assertFalse(units("earth_through_time", [("u:1090", "unknown")]))
-        self.assertFalse(units("architectural_dna", [("u:1298", "disputed")]))
+        self.assertFalse(units("architectural_dna", [("u:1298", "style"), ("u:1005", "disputed")]))
         danube = [("g:2761369", "river")] * 2 + [("g:3054643", "river"), ("g:2988507", "river")]
         self.assertEqual(len(units("river_chronicles", danube)), 2)
         self.assertEqual(len(units("river_chronicles", danube + [("g:792680", "river")])), 3)
