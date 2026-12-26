@@ -346,14 +346,39 @@ class EditorialMotionStudioTest {
         val editor = EditorialMotionStudioController(api, "en", en)
         assertTrue(editor.loadFacts())
         editor.updateHeadline("Keep this opening")
+        val draft = editor.scriptJson
         api.rejectCreation = true
         assertFalse(editor.saveProjectOrRevision())
         assertFalse(editor.conflict)
         assertNull(editor.activeRevision)
+        assertEquals(draft, editor.scriptJson)
+        assertFalse(editor.hasCurrentFacts)
+        assertFalse(editor.canSave)
         api.rejectCreation = false
         assertTrue(editor.loadFacts())
         assertTrue(editor.saveProjectOrRevision())
         assertEquals("Keep this opening", editor.headline)
+    }
+
+    @Test
+    fun `changed rights at approval require reopening even on the same revision`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        val saved = assertNotNull(editor.activeRevision)
+        editor.confirmRights(true)
+        api.readStatus = MotionRevisionStatus.FACTS_CHANGED
+        assertFalse(editor.approveCurrentRevision())
+        assertTrue(editor.conflict)
+        assertFalse(editor.rightsConfirmed)
+        assertFalse(editor.hasCurrentFacts)
+        assertFalse(editor.localize("pl"))
+        assertFalse(editor.loadFacts())
+        assertEquals(saved.script, editor.scriptJson)
+        assertTrue(editor.openProject(saved.projectId))
+        assertTrue(editor.showingStaleRevision)
+        assertFalse(editor.canApproveCurrentRevision)
     }
 
     @Test
@@ -368,13 +393,27 @@ class EditorialMotionStudioTest {
         editor.updateHeadline("New version")
         assertTrue(editor.saveProjectOrRevision())
         other.updateHeadline("Keep this draft")
+        assertTrue(other.validateScript())
+        val authoredDraft = other.scriptJson
+        assertTrue(other.hasCurrentFacts)
+        assertTrue(other.attributions.isNotEmpty())
         assertFalse(other.saveProjectOrRevision())
         assertTrue(other.conflict)
         assertFalse(other.canSave)
         assertFalse(other.canApproveCurrentRevision)
         assertEquals("Keep this draft", other.headline)
+        assertEquals(authoredDraft, other.scriptJson)
+        assertFalse(other.hasCurrentFacts)
+        assertNull(other.resolvedSnapshot)
+        assertNull(other.approvedFactsHash)
+        assertNull(other.validation)
+        assertTrue(other.attributions.isEmpty())
+        assertFalse(other.validateScript())
+        assertFalse(other.loadFacts())
+        assertEquals(authoredDraft, other.scriptJson)
         assertTrue(other.openProject(id))
         assertFalse(other.conflict)
+        assertTrue(other.hasCurrentFacts)
         assertEquals("New version", other.headline)
     }
 
@@ -705,6 +744,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     ): MotionEditorialProjectRevisionDto {
         requireOwner()
         val list = stored[projectId] ?: throw ApiCallException(404, "Not found")
+        if (readStatus == MotionRevisionStatus.FACTS_CHANGED) throw ApiCallException(409, "Facts changed")
         val idx = list.indexOfLast { it.revision == revision }
         if (idx < 0) throw ApiCallException(404, "Not found")
         val approved = list[idx].copy(

@@ -131,7 +131,7 @@ internal class EditorialMotionStudioController(
 
     suspend fun localize(code: String): Boolean {
         val target = UiLanguages.supported.singleOrNull { it.code == code } ?: return false
-        if (!canEdit || customScriptMode || code == scriptLocale) return false
+        if (!canEdit || conflict || customScriptMode || code == scriptLocale) return false
         if (!runEditorialCall { token ->
                 UiStrings.ensureLoaded(target)
                 checkCurrent(token)
@@ -151,7 +151,7 @@ internal class EditorialMotionStudioController(
     val canEdit: Boolean get() = !denied && !disposed && !busy
     val hasCurrentFacts: Boolean get() = resolvedSnapshot != null && !approvedFactsHash.isNullOrBlank() && factsSubjects == selectedSubjects
     val canSave: Boolean get() = canEdit && !conflict && copyValid && hasCurrentFacts && scriptJson.isNotBlank() && hasUnsavedChanges && EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)
-    private fun invalidateFacts() {
+    private fun invalidateFacts(preserveDraft: Boolean = false) {
         pendingRequestId = null
         statusMessage = null
         resolvedSnapshot = null
@@ -161,7 +161,7 @@ internal class EditorialMotionStudioController(
         excludedFacts = emptyList()
         validation = null
         rightsConfirmed = false
-        if (!customScriptMode) regenerateScript()
+        if (!preserveDraft && !customScriptMode) regenerateScript()
     }
 
     val showingStaleRevision: Boolean
@@ -358,7 +358,9 @@ internal class EditorialMotionStudioController(
     }
 
     suspend fun loadFacts(): Boolean = runEditorialCall { token ->
-        if (selectedSubjects.isEmpty()) return@runEditorialCall false
+        // Reload the authoritative project (or explicitly start a new one) after
+        // a conflict; refreshing facts alone cannot reconcile the revision.
+        if (conflict || selectedSubjects.isEmpty()) return@runEditorialCall false
         val response = api.previewEditorialMotionFacts(
             MotionEditorialFactsRequestDto(subjects = selectedSubjects, locale = scriptLocale),
         )
@@ -662,10 +664,9 @@ internal class EditorialMotionStudioController(
             errorMessage = strings.text(UiTextMotion.EDITORIAL_DENIED)
         } else {
             if (err is ApiCallException && err.statusCode == 409) {
-                rightsConfirmed = false
-                statusMessage = null
-                // The API also uses 409 for a changed facts hash and quota limits.
-                // Only latch the editor when a fresh read confirms a newer revision.
+                // A 409 may signal changed rights, a newer revision or a quota.
+                // Keep the draft but never reuse its validation or rights.
+                invalidateFacts(preserveDraft = true)
                 val current = activeRevision
                 if (current != null) {
                     val token = epoch
@@ -676,7 +677,10 @@ internal class EditorialMotionStudioController(
                         handleFailure(failure)
                         return
                     }
-                    if (latest.getOrNull()?.let { it.currentRevision != current.currentRevision } == true) {
+                    val project = latest.getOrNull()
+                    if (project == null || project.currentRevision != current.currentRevision ||
+                        project.status != MotionRevisionStatus.CURRENT ||
+                        project.approvedFactsHash != current.approvedFactsHash) {
                         conflict = true
                         errorMessage = strings.text(UiTextMotion.EDITORIAL_CONFLICT)
                         return

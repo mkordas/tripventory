@@ -415,7 +415,7 @@ internal fun EditorialMotionStudioPanel(
 
                     Button(
                         onClick = { scope.launch { controller.loadFacts() } },
-                        enabled = !controller.busy && controller.selectedSubjects.isNotEmpty(),
+                        enabled = !controller.busy && !controller.conflict && controller.selectedSubjects.isNotEmpty(),
                         modifier = Modifier.testTag("editorial-load-facts"),
                     ) { Text(strings.text(UiTextMotion.EDITORIAL_LOAD_FACTS)) }
                 }
@@ -747,7 +747,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
     val focus = LocalFocusManager.current
     val beats = controller.beats
     val facts = controller.resolvedSnapshot?.facts.orEmpty()
-    val enabled = controller.canEdit
+    val enabled = controller.canEdit && !controller.conflict
     var languages by remember(controller) { mutableStateOf(false) }
     var selected by remember(controller, controller.activeRevision, facts) { mutableStateOf<String?>(null) }
     val index = beats.indexOfFirst { it.factId == selected }.coerceAtLeast(0)
