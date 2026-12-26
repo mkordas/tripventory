@@ -30,11 +30,10 @@ internal suspend fun refreshExploreCountryProjection(
     if (!cache.currentPrivateRead(key, attempt)) return null
     val fresh = result.getOrNull()
     if (fresh != null) {
-        if (!cache.resolvePrivateRead(key, attempt, true, listOf(key))) return null
+        if (!cache.grantCountryProgress(attempt, fresh)) return null
         currentCoroutineContext().ensureActive()
         if (!cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key)) return null
         val projection = PrivateHistoryProjection(cache, cache.privateReadRevocations.value, fresh)
-        cache.save(key, CountryProgressDto.serializer(), fresh)
         return projection.takeIf { it.visible(cache, exploreCountryProjectionKeys) != null }
     }
     if (isAuthoritativeDenial(result.exceptionOrNull())) {

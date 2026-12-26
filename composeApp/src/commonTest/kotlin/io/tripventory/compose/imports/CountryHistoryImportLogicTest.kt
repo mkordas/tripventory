@@ -103,7 +103,7 @@ class CountryHistoryImportLogicTest {
         assertTrue(reopenedAccess.grant(scope, reopenedAccess.begin(scope)))
         assertTrue(reopenedAccess.denied)
         assertTrue(reopenedStorage.serverRows().isEmpty())
-        assertTrue(reopenedAccess.grant(progressScope, reopenedAccess.begin(progressScope)))
+        assertTrue(reopenedAccess.grantProgress(reopenedAccess.begin(progressScope), CountryProgressDto(0, emptyList(), emptyList())))
         assertTrue(reopenedAccess.denied, "independent grants cannot bypass the route's paired recovery")
         val route = CountryMemoryReadAccess.ROUTE
         assertTrue(reopenedAccess.grant(route, reopenedAccess.begin(route)))
@@ -194,7 +194,7 @@ class CountryHistoryImportLogicTest {
         assertTrue(cache.resolvePrivateRead(progress, cache.beginPrivateRead(progress), false, listOf(progress)))
         assertTrue(cache.save(progress, CountryProgressDto.serializer(), dto) is LocalWriteResult.Failed)
         assertNull(cache.load(progress, CountryProgressDto.serializer()))
-        assertTrue(cache.resolvePrivateRead(progress, cache.beginPrivateRead(progress), true, listOf(progress)))
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(progress), dto))
         assertFalse(access.denied)
         assertFalse(access.projectionCurrent(before), "an unrelated grant cannot resurrect the retained pair")
         assertTrue(access.projectionCurrent(cache.privateReadRevocations.value))

@@ -120,8 +120,8 @@ internal fun PersonalRecordsCard(
         fun <T> cached(key: String, serializer: KSerializer<T>): T? =
             readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) }
         suspend fun <T : Any> refresh(key: String, serializer: KSerializer<T>, fallback: T?,
-            discardOnFailure: Boolean = false, fetch: suspend () -> T?): T? {
-            val result = readRecordPrivateSource(readCache, key, serializer, fallback, discardOnFailure, initial.accountEpoch, fetch)
+            discardOnFailure: Boolean = false, grantFresh: (suspend (Long, T) -> Boolean)? = null, fetch: suspend () -> T?): T? {
+            val result = readRecordPrivateSource(readCache, key, serializer, fallback, discardOnFailure, initial.accountEpoch, grantFresh, fetch)
             result.freshRevocation?.let { freshScopes[key] = it }
             return result.value
         }
@@ -149,7 +149,8 @@ internal fun PersonalRecordsCard(
 
         val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
-            countries = refresh(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), countries) {
+            countries = refresh(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), countries,
+                grantFresh = readCache::grantCountryProgress) {
                 travelDataApi.countriesProgress()
             }
             sights = refresh(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sights) {
@@ -249,6 +250,7 @@ internal data class RecordSourceRead<T>(val value: T?, val freshRevocation: Priv
 internal suspend fun <T : Any> readRecordPrivateSource(
     cache: OfflineReadCache, key: String, serializer: KSerializer<T>, fallback: T?,
     discardOnFailure: Boolean = false, expectedAccountEpoch: Long = cache.privateReadRevocations.value.accountEpoch,
+    grantFresh: (suspend (Long, T) -> Boolean)? = null,
     fetch: suspend () -> T?,
 ): RecordSourceRead<T> {
     currentCoroutineContext().ensureActive()
@@ -259,11 +261,12 @@ internal suspend fun <T : Any> readRecordPrivateSource(
     if (!cache.currentPrivateRead(key, attempt) || cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
     val fresh = result.getOrNull()
     if (fresh != null) {
-        if (!cache.resolvePrivateRead(key, attempt, true, listOf(key))) return RecordSourceRead(null)
+        val granted = grantFresh?.invoke(attempt, fresh) ?: cache.resolvePrivateRead(key, attempt, true, listOf(key))
+        if (!granted) return RecordSourceRead(null)
         currentCoroutineContext().ensureActive()
         if (!cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key)) return RecordSourceRead(null)
         val authorized = cache.privateReadRevocations.value
-        cache.save(key, serializer, fresh)
+        if (grantFresh == null) cache.save(key, serializer, fresh)
         if (!cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key) ||
             !authorized.currentFor(cache.privateReadRevocations.value, key)) return RecordSourceRead(null)
         return RecordSourceRead(fresh, authorized)

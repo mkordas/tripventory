@@ -73,8 +73,7 @@ class ExploreCountryProjectionTest {
 
         // A separate screen owns this successful read and updates its guarded cache.
         val granted = cache.beginPrivateRead(key)
-        assertTrue(cache.resolvePrivateRead(key, granted, true, listOf(key)))
-        cache.save(key, CountryProgressDto.serializer(), progress("FR"))
+        assertTrue(cache.grantCountryProgress(granted, progress("FR")))
 
         val rehydrated = requireNotNull(cachedExploreCountryProjection(cache))
         assertEquals(progress("FR"), rehydrated.visible(cache, exploreCountryProjectionKeys))

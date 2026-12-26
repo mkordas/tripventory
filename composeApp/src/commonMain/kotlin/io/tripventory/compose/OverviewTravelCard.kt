@@ -262,15 +262,14 @@ internal fun OverviewTravelCard(
         if (!readCache.currentPrivateRead(countryScope, attempt)) return@LaunchedEffect
         val fresh = result.getOrNull()
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(countryScope, attempt, true, listOf(countryScope))) return@LaunchedEffect
+            if (!readCache.grantCountryProgress(attempt, fresh)) return@LaunchedEffect
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (!readCache.currentPrivateRead(countryScope, attempt) || readCache.privateReadDenied(countryScope)) return@LaunchedEffect
             progressRevision = readCache.privateReadRevocations.value
             progress = fresh
-            readCache.save(countryScope, CountryProgressDto.serializer(), fresh)
         } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
             progress = null
-            if (readCache.resolvePrivateRead(countryScope, attempt, false, listOf(countryScope))) readCache.remove(countryScope)
+            readCache.resolvePrivateRead(countryScope, attempt, false, listOf(countryScope))
         }
     }
 

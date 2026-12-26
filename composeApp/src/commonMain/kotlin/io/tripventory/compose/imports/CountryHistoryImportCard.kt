@@ -166,6 +166,8 @@ internal class CountryMemoryReadAccess(private val cache: OfflineReadCache) {
     }
     suspend fun grant(scope: String, attempt: Long) = current(scope, attempt) && cache.resolvePrivateRead(scope, attempt, true,
         if (scope == ROUTE) listOf(PROGRESS, PROPOSALS) else listOf(scope))
+    suspend fun grantProgress(attempt: Long, fresh: CountryProgressDto) =
+        current(PROGRESS, attempt) && cache.grantCountryProgress(attempt, fresh)
     companion object {
         const val PROGRESS = OfflineReadCache.KEY_COUNTRIES_PROGRESS
         const val PROPOSALS = OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS
@@ -355,7 +357,7 @@ internal fun CountryHistoryImportCard(
         if (recovering && remote == null) { loading = false; return }
         // On recovery both fresh responses must exist before either durable denial can be lifted.
         // On ordinary offline reads, only the successfully fetched endpoint may clear its scope.
-        if (latest != null && !historyAccess.grant(progressScope, progressAttempt)) { loading = false; return }
+        if (latest != null && !historyAccess.grantProgress(progressAttempt, latest)) { loading = false; return }
         if (!currentPair()) { loading = false; return }
         if (remote != null && !historyAccess.grant(proposalsScope, proposalsAttempt)) { loading = false; return }
         if (!currentPair()) { loading = false; return }

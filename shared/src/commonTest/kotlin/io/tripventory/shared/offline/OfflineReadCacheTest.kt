@@ -3,7 +3,15 @@ package io.tripventory.shared.offline
 import io.tripventory.shared.api.TopSightsProgressDto
 import io.tripventory.shared.api.CountryCandidateDto
 import io.tripventory.shared.api.CountryHistoryProposalDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.offline.store.LocalWriteResult
+import io.tripventory.shared.offline.store.MigratingStorage
+import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -11,7 +19,9 @@ import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
 
 private class InMemoryCacheStorage : OfflineCacheStorage {
@@ -143,6 +153,346 @@ class OfflineReadCacheTest {
         cancelledGate.complete(Unit)
         job.join()
         assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
+    }
+
+    private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
+        listOf(CountryItemDto(geoEntityId = code, name = code, mapKey = code, visited = true)))
+
+    @Test
+    fun `country denial cannot be granted until its exact replacement survives storage failure`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var rejectPayload = false
+            var rejectFlush = false
+            var failedFlushes = 0
+            fun payload(name: String) = name.contains(".$key.") || name.endsWith(".$key")
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (rejectPayload && payload(key)) error("country replacement refused")
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                if (rejectPayload && payload(key)) error("country eviction refused")
+                values.remove(key)
+            }
+            override suspend fun awaitPersistence() {
+                if (rejectFlush) {
+                    failedFlushes++
+                    error("country persistence refused")
+                }
+            }
+        }
+        val cache = OfflineReadCache(storage, "country-recovery")
+        val codec = CountryProgressDto.serializer()
+        val old = countryProgress("PL")
+        val fresh = countryProgress("FR")
+        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, old))
+        // A prior-version fallback can also survive the same failed eviction.
+        storage.values["tripventory.cache.country-recovery.$key"] = Json.encodeToString(codec, old)
+        val oldPhysical = storage.values.filterKeys(storage::payload)
+        assertTrue(oldPhysical.isNotEmpty())
+        storage.rejectPayload = true
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertEquals(oldPhysical, storage.values.filterKeys(storage::payload), "fixture really leaves denied old bytes on disk")
+        assertTrue(cache.privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+        assertTrue(cache.save(key, codec, fresh) is LocalWriteResult.Failed, "ordinary writes remain guarded")
+        val untyped = cache.beginPrivateRead(key)
+        assertFalse(cache.resolvePrivateRead(key, untyped, true, listOf(key)))
+        assertFalse(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh), "replacement write failed")
+        val refused = OfflineReadCache(storage, "country-recovery")
+        assertTrue(refused.privateReadDenied(key))
+        assertNull(refused.load(key, codec))
+
+        storage.rejectPayload = false
+        storage.rejectFlush = true
+        assertFalse(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh), "replacement flush failed")
+        assertEquals(1, storage.failedFlushes)
+        assertTrue(OfflineReadCache(storage, "country-recovery").privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+        storage.rejectFlush = false
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
+        val reopened = OfflineReadCache(storage, "country-recovery")
+        assertFalse(reopened.privateReadDenied(key))
+        assertEquals(fresh, reopened.load(key, codec))
+        assertNull(OfflineReadCache(storage, "other-account").load(key, codec))
+    }
+
+    @Test
+    fun `country recovery cannot fall back to old Settings chunks or an asynchronously undeleted legacy key`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val namespace = "country-migration"
+        val prefix = "tripventory.store.cache.$namespace.$key."
+        val legacyKey = "tripventory.cache.$namespace.$key"
+        val codec = CountryProgressDto.serializer()
+        val old = countryProgress("PL")
+        val fresh = countryProgress("FR")
+        val primaryDisk = mutableMapOf<String, String>()
+        fun primary(): OfflineCacheStorage = object : OfflineCacheStorage {
+            val memory = primaryDisk.toMutableMap()
+            override fun getStringOrNull(key: String) = memory[key]
+            override fun putString(key: String, value: String) { memory[key] = value; primaryDisk[key] = value }
+            override fun remove(key: String) {
+                memory.remove(key)
+                // Model Wasm's failed asynchronous delete: the queue drains, but reopen sees the old bytes.
+                if (key != legacyKey) primaryDisk.remove(key)
+            }
+        }
+        val legacy = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var refuseCountryDeletes = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) {
+                if (refuseCountryDeletes && (key.startsWith(prefix) || key == legacyKey)) error("Settings delete refused")
+                values.remove(key)
+            }
+        }
+        assertEquals(LocalWriteResult.Stored, OfflineReadCache(legacy, namespace).save(key, codec, old))
+        primaryDisk[legacyKey] = Json.encodeToString(codec, old)
+        legacy.values[legacyKey] = Json.encodeToString(codec, old)
+        legacy.refuseCountryDeletes = true
+        val cache = OfflineReadCache(MigratingStorage(primary(), legacy), namespace)
+        // Missing primary chunks do not borrow the older Settings generation even before recovery.
+        assertNull(cache.load(key, codec))
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
+        assertEquals(fresh, OfflineReadCache(MigratingStorage(primary(), legacy), namespace).load(key, codec))
+        // Simulate later eviction/corruption of the primary generation, with old copies still present.
+        primaryDisk.keys.filter { it.startsWith(prefix) }.forEach { primaryDisk.remove(it) }
+        assertTrue(primaryDisk[legacyKey] != null)
+        assertTrue(legacy.values.keys.any { it.startsWith(prefix) })
+        assertNull(OfflineReadCache(MigratingStorage(primary(), legacy), namespace).load(key, codec))
+        // If the platform cannot be opened, the provider's Settings fallback must not become trusted.
+        val unavailable = OfflineReadCache(PlatformUnavailableStorage(legacy), namespace)
+        assertNull(unavailable.load(key, codec))
+        assertTrue(unavailable.save(key, codec, fresh) is LocalWriteResult.Failed)
+        assertEquals(old, OfflineReadCache(legacy, namespace).load(key, codec), "standalone direct store still supports its own chunked data")
+        // Other domains keep Settings fallback rather than silently losing their offline behavior.
+        val sight = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        assertEquals(LocalWriteResult.Stored, unavailable.save(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer(), sight))
+        assertEquals(sight, unavailable.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
+    }
+
+    @Test
+    fun `platform reopening honors a country refusal recorded while only Settings was available`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val namespace = "country-return"
+        val codec = CountryProgressDto.serializer()
+        val primary = InMemoryCacheStorage()
+        val fallback = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var refuseMarkerWrites = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (refuseMarkerWrites && key.contains(OfflineReadCache.KEY_PRIVATE_READ_DENIALS)) error("Settings marker refusal")
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                if (refuseMarkerWrites && key.contains(OfflineReadCache.KEY_PRIVATE_READ_DENIALS)) error("Settings marker refusal")
+                values.remove(key)
+            }
+        }
+        val first = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        val primaryOnly = "primary-existing-denial"
+        assertTrue(first.resolvePrivateRead(primaryOnly, first.beginPrivateRead(primaryOnly), false))
+        assertTrue(first.grantCountryProgress(first.beginPrivateRead(key), countryProgress("PL")))
+        val unavailable = OfflineReadCache(PlatformUnavailableStorage(fallback), namespace)
+        val unrelated = "only-fallback-denial"
+        assertTrue(unavailable.resolvePrivateRead(unrelated, unavailable.beginPrivateRead(unrelated), false))
+        assertTrue(unavailable.resolvePrivateRead(key, unavailable.beginPrivateRead(key), false, listOf(key)))
+        // Older firmware may still have a distinct single-entry marker; the primary
+        // marker save's migration cleanup must not erase its unrelated refusal.
+        val singleOnly = "only-single-fallback-denial"
+        val singleMarker = "tripventory.cache.$namespace.${OfflineReadCache.KEY_PRIVATE_READ_DENIALS}"
+        fallback.values[singleMarker] = Json.encodeToString(SetSerializer(String.serializer()), setOf(key, singleOnly))
+        val returned = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        assertTrue(returned.privateReadDenied(key))
+        assertTrue(returned.privateReadDenied(primaryOnly))
+        assertFalse(returned.privateReadDenied(unrelated), "only the country bit is imported from fallback")
+        assertFalse(returned.privateReadDenied(singleOnly))
+        assertNull(returned.load(key, codec))
+        // Confirming new data is insufficient if the fallback refusal could not be replaced.
+        fallback.refuseMarkerWrites = true
+        assertFalse(returned.grantCountryProgress(returned.beginPrivateRead(key), countryProgress("FR")))
+        assertTrue(OfflineReadCache(MigratingStorage(primary, fallback), namespace).privateReadDenied(key))
+        fallback.refuseMarkerWrites = false
+        val fresh = countryProgress("DE")
+        assertTrue(returned.grantCountryProgress(returned.beginPrivateRead(key), fresh))
+        val reopened = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        assertFalse(reopened.privateReadDenied(key))
+        assertTrue(reopened.privateReadDenied(primaryOnly))
+        assertEquals(fresh, reopened.load(key, codec))
+        assertEquals(setOf(singleOnly), Json.decodeFromString(SetSerializer(String.serializer()),
+            checkNotNull(fallback.values[singleMarker])), "primary marker save cannot delete the independent fallback marker")
+        val fallbackReopened = OfflineReadCache(PlatformUnavailableStorage(fallback), namespace)
+        assertTrue(fallbackReopened.privateReadDenied(unrelated))
+        assertTrue(fallbackReopened.privateReadDenied(singleOnly), "single-entry-only refusal was canonicalized before cleanup")
+        assertNull(fallbackReopened.load(key, codec))
+    }
+
+    @Test
+    fun `country marker migration without a primary marker preserves both fallback formats`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val codec = CountryProgressDto.serializer()
+        val markerCodec = SetSerializer(String.serializer())
+        for (hasChunked in listOf(false, true)) {
+            val namespace = "country-marker-migrate-$hasChunked"
+            val singleMarker = "tripventory.cache.$namespace.${OfflineReadCache.KEY_PRIVATE_READ_DENIALS}"
+            val primary = InMemoryCacheStorage()
+            val fallback = InMemoryCacheStorage()
+            val chunkOnly = "chunk-only-refusal"
+            val singleOnly = "single-only-refusal"
+            if (hasChunked) {
+                val unavailable = OfflineReadCache(PlatformUnavailableStorage(fallback), namespace)
+                assertTrue(unavailable.resolvePrivateRead(chunkOnly, unavailable.beginPrivateRead(chunkOnly), false))
+            }
+            fallback.putString(singleMarker, Json.encodeToString(markerCodec, setOf(key, singleOnly)))
+            // There is no primary marker: the single-only case exercises migrateLegacy.
+            val recovered = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+            assertTrue(recovered.privateReadDenied(key))
+            assertEquals(setOf(key, singleOnly), Json.decodeFromString(markerCodec,
+                checkNotNull(fallback.getStringOrNull(singleMarker))), "primary migration must preserve its fallback witness")
+            assertNull(recovered.load(key, codec))
+            val fresh = countryProgress("DE")
+            assertTrue(recovered.grantCountryProgress(recovered.beginPrivateRead(key), fresh))
+            assertEquals(fresh, OfflineReadCache(MigratingStorage(primary, fallback), namespace).load(key, codec))
+            val fallbackReopened = OfflineReadCache(PlatformUnavailableStorage(fallback), namespace)
+            assertFalse(fallbackReopened.privateReadDenied(key))
+            assertTrue(fallbackReopened.privateReadDenied(singleOnly))
+            assertEquals(hasChunked, fallbackReopened.privateReadDenied(chunkOnly))
+            assertEquals(setOf(singleOnly), Json.decodeFromString(markerCodec,
+                checkNotNull(fallback.getStringOrNull(singleMarker))))
+            assertNull(fallbackReopened.load(key, codec))
+        }
+    }
+
+    @Test
+    fun `held country replacement confirmation times out without clearing its durable refusal`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val entered = CompletableDeferred<Unit>()
+        val held = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var block = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (block) { entered.complete(Unit); held.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "country-timeout")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        storage.block = true
+        val grant = async { cache.grantCountryProgress(cache.beginPrivateRead(key), countryProgress("FR")) }
+        entered.await()
+        advanceTimeBy(2_001L)
+        runCurrent()
+        assertFalse(grant.await())
+        assertTrue(OfflineReadCache(storage, "country-timeout").privateReadDenied(key))
+        storage.block = false
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), countryProgress("DE")))
+    }
+
+    @Test
+    fun `country replacement flush cannot clear a newer denial or resurrect an erased owner`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var nextFlush: Pair<CompletableDeferred<Unit>, CompletableDeferred<Unit>>? = null
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                val gate = nextFlush ?: return
+                nextFlush = null
+                gate.first.complete(Unit)
+                gate.second.await()
+            }
+        }
+        val cache = OfflineReadCache(storage, "country-race")
+        val codec = CountryProgressDto.serializer()
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        storage.nextFlush = entered to release
+        val older = cache.beginPrivateRead(key)
+        val oldGrant = async { cache.grantCountryProgress(older, countryProgress("PL")) }
+        entered.await()
+        assertTrue(cache.privateReadDenied(key))
+        val newer = cache.beginPrivateRead(key)
+        val denial = async { cache.resolvePrivateRead(key, newer, false, listOf(key)) }
+        val otherScope = "unrelated-private-scope"
+        val otherDenial = async { cache.resolvePrivateRead(otherScope, cache.beginPrivateRead(otherScope), false) }
+        runCurrent()
+        assertTrue(cache.privateReadDenied(otherScope))
+        release.complete(Unit)
+        assertFalse(oldGrant.await())
+        assertTrue(denial.await())
+        assertTrue(otherDenial.await())
+        assertTrue(OfflineReadCache(storage, "country-race").privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+
+        val erasedEntered = CompletableDeferred<Unit>()
+        val erasedRelease = CompletableDeferred<Unit>()
+        storage.nextFlush = erasedEntered to erasedRelease
+        val erased = async { cache.grantCountryProgress(cache.beginPrivateRead(key), countryProgress("FR")) }
+        erasedEntered.await()
+        cache.clearAll()
+        val replacement = countryProgress("DE")
+        val otherAccount = OfflineReadCache(storage, "other-account")
+        assertEquals(LocalWriteResult.Stored, otherAccount.save(key, codec, replacement))
+        erasedRelease.complete(Unit)
+        assertFalse(erased.await())
+        assertNull(cache.load(key, codec))
+        assertEquals(replacement, otherAccount.load(key, codec))
+
+        // Successful recovery also preserves an unrelated denial that started during its flush.
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val finalEntered = CompletableDeferred<Unit>()
+        val finalRelease = CompletableDeferred<Unit>()
+        storage.nextFlush = finalEntered to finalRelease
+        val finalGrant = async { cache.grantCountryProgress(cache.beginPrivateRead(key), replacement) }
+        finalEntered.await()
+        val unrelated = async { cache.resolvePrivateRead(otherScope, cache.beginPrivateRead(otherScope), false) }
+        runCurrent()
+        finalRelease.complete(Unit)
+        assertTrue(finalGrant.await())
+        assertTrue(unrelated.await())
+        val reopened = OfflineReadCache(storage, "country-race")
+        assertTrue(reopened.privateReadDenied(otherScope))
+        assertFalse(reopened.privateReadDenied(key))
+        assertEquals(replacement, reopened.load(key, codec))
+    }
+
+    @Test
+    fun `cancelling country replacement confirmation keeps its durable refusal`() = runTest {
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { entered.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "country-cancel")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        storage.hold = true
+        val job = launch { cache.grantCountryProgress(cache.beginPrivateRead(key), countryProgress("PL")) }
+        entered.await()
+        job.cancel()
+        job.join()
+        assertTrue(job.isCancelled)
+        val reopened = OfflineReadCache(storage, "country-cancel")
+        assertTrue(reopened.privateReadDenied(key))
+        assertNull(reopened.load(key, CountryProgressDto.serializer()))
     }
 
     @Test
