@@ -58,6 +58,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             context.setOffline(true)
             page.evaluate("location.hash='#/explore'")
             assertThat(page.locator("#entity-page")).hasCount(0)
+            assertThat(page.locator("#explore-sight-map")).isVisible()
             page.evaluate("location.hash='#/explore/$placeId'")
             assertThat(page.locator("#entity-page")).isVisible()
             assertThat(edit).hasCount(0)
