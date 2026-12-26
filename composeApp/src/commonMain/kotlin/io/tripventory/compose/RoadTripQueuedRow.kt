@@ -13,6 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,12 +24,33 @@ import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.QueuedPastTrip
 import io.tripventory.shared.offline.QueuedPastTrips
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 
 /** A past trip saved on this device that has not synced yet: "waiting to sync", or the reason the server refused it. */
 @Composable
-internal fun RoadTripQueuedRow(item: QueuedPastTrip, strings: UiStrings, previousName: String?, onDiscard: () -> Unit) {
+internal fun RoadTripQueuedRow(
+    item: QueuedPastTrip,
+    strings: UiStrings,
+    previousName: String?,
+    placeCatalogue: PlaceOfflineCatalogue? = null,
+    onDiscard: () -> Unit,
+) {
     val trip = item.trip
-    val name = trip.title ?: previousName ?: strings.text(if (trip.tripId == null) UiText.ADD_PAST_TRIP else UiTextWorld.ROAD_TITLE)
+    val stopLabel by produceState<String?>(null, trip.title, previousName, trip.cityStops, placeCatalogue, strings.language.code) {
+        if (trip.title != null || previousName != null || trip.cityStops.isEmpty()) {
+            value = null
+            return@produceState
+        }
+        val catalogue = placeCatalogue?.takeIf { it.isAvailable() } ?: run {
+            value = null
+            return@produceState
+        }
+        val ids = trip.cityStops.map { it.geoEntityId }.toSet()
+        val names = cancellableRunCatching { catalogue.findByIds(ids).associate { it.geoEntityId to it.name } }
+            .getOrDefault(emptyMap())
+        value = trip.cityStops.mapNotNull { names[it.geoEntityId] }.joinToString(" → ").ifBlank { null }
+    }
+    val name = trip.title ?: previousName ?: stopLabel ?: strings.text(UiTextWorld.ROAD_QUEUED_UNTITLED)
     val dates = listOfNotNull(trip.startsOn?.let { "$it${trip.startTime?.let { t -> " $t" }.orEmpty()}" }, trip.endsOn?.let { "$it${trip.endTime?.let { t -> " $t" }.orEmpty()}" })
         .joinToString(" – ").ifBlank { strings.text(UiTextWorld.ROAD_UNDATED) }
     val meta = listOf(localizedTravelMode(strings, TravelMode.fromApi(trip.travelMode)), dates, strings.text(UiTextWorld.ROAD_QUEUED_PLACES, trip.cityStops.size)).joinToString(" · ")

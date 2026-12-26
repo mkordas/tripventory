@@ -401,7 +401,10 @@ fun RoadTripPanel(
         )
     }
 
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+
     fun resetEditor() {
+        focus.clearFocus(force = true)
         editorExpanded = false
         quickModeRequired = false
         quickCityFocus = false
@@ -684,7 +687,6 @@ fun RoadTripPanel(
     SelectionContainer {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compactEditor) 12.dp else 16.dp)) {
 
-        val focus = androidx.compose.ui.platform.LocalFocusManager.current
         val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
             cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
         val canCollapse = (compactEditor || liveTrips.isNotEmpty()) && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
@@ -825,15 +827,17 @@ fun RoadTripPanel(
                             )
                             // Dates and hours are optional extras: one step date field (first day, optional last day), and the hours only once there is a dated trip.
                             Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                StepDateRangeField(
-                                    from = startsOn, to = endsOn, label = strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), tag = "road-trip-dates",
-                                    onOpen = { editorExpanded = true },
-                                    modifier = Modifier.weight(1f),
-                                    onChange = { from, to ->
-                                        startsOn = from; endsOn = to
-                                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = from, toSnapshot = to)
-                                    }
-                                )
+                                androidx.compose.runtime.key(draft) {
+                                    StepDateRangeField(
+                                        from = startsOn, to = endsOn, label = strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), tag = "road-trip-dates",
+                                        onOpen = { editorExpanded = true },
+                                        modifier = Modifier.weight(1f),
+                                        onChange = { from, to ->
+                                            startsOn = from; endsOn = to
+                                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = from, toSnapshot = to)
+                                        }
+                                    )
+                                }
                                 if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
                                     IconButton(onClick = {
                                         startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; draft.zoneId = null
@@ -1036,7 +1040,7 @@ fun RoadTripPanel(
             // The form that owns this copy shows it in the editor; the row only appears once Done closes it.
             if (item.clientMutationId != draft.queuedId) {
                 val previous = trips.firstOrNull { it.id == item.trip.tripId }
-                RoadTripQueuedRow(item, strings, previous?.let { roadTripDisplayName(it, strings) }) {
+                RoadTripQueuedRow(item, strings, previous?.let { roadTripDisplayName(it, strings) }, placeCatalogue) {
                     scope.launch { offlineOutbox.discard(item.clientMutationId); refresh() }
                 }
             }
