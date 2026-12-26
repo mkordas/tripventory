@@ -77,7 +77,12 @@ internal object CatalanQuartet {
                 require(entry.source.startsWith("https://") && entry.source.length > 8) { "Missing source for ${entry.key}" }
                 require((entry.expectedId == null) == (entry.type == GeoType.TERRITORIAL_UNIT))
                 if (entry.type != GeoType.AIRPORT) {
-                    require(entry.iata == "-" && entry.latitude == "-" && entry.longitude == "-")
+                    require(entry.iata == "-")
+                    if (entry.type == GeoType.TERRITORIAL_UNIT) {
+                        require(entry.latitude == "-" && entry.longitude == "-")
+                    } else {
+                        require(entry.latitude.toDouble() in -90.0..90.0 && entry.longitude.toDouble() in -180.0..180.0)
+                    }
                 }
                 when (entry.type) {
                     GeoType.AIRPORT -> {
@@ -121,10 +126,40 @@ internal object CatalanQuartet {
         val args: List<Any> = if (entry.type == GeoType.AIRPORT) {
             listOf(entry.key, entry.iata, entry.latitude.toDouble(), entry.longitude.toDouble())
         } else listOf(entry.key)
-        return jdbc.query(
+        val ids = jdbc.query(
             """SELECT e.id FROM ($query) candidate JOIN geo_entity e ON e.id = candidate.geo_entity_id
                WHERE e.lifecycle_status = 'ACTIVE' AND e.entity_type = ? LIMIT 2""",
             { rs, _ -> rs.getObject(1, UUID::class.java) }, *(args + entry.type.name).toTypedArray()
         )
+        // Stable identity alone does not establish current geography. GeoNames
+        // can retain an earlier containment edge when a later import moves a city.
+        // Never filter away an ambiguous candidate or its other country edges.
+        if (ids.size != 1 || entry.type !in setOf(GeoType.CITY, GeoType.ATTRACTION)) return ids
+        val expectedCountry = if (entry.slot == "andorra") "AND" else "ESP"
+        val (source, relationship) = if (entry.type == GeoType.CITY) "GEONAMES" to "CONTAINS"
+            else "TRIPVENTORY_CURATED_SIGHT" to "LOCATED_IN"
+        val parents = jdbc.query(
+            """SELECT DISTINCT p.id, t.iso_3166_1_alpha3, p.lifecycle_status
+                 FROM geo_entity_relationship r
+                 JOIN geo_entity p ON p.id = r.parent_geo_entity_id
+                 LEFT JOIN territorial_unit_detail t ON t.geo_entity_id = p.id
+                WHERE r.child_geo_entity_id = ? AND r.source_code = ? AND r.relationship_type = ?""",
+            { rs, _ -> rs.getString("iso_3166_1_alpha3")?.trim() to rs.getString("lifecycle_status") },
+            ids.single(), source, relationship,
+        )
+        if (parents.singleOrNull() != (expectedCountry to "ACTIVE")) return emptyList()
+        // The curated point is exact; GeoNames displays five decimal places.
+        // Tolerance is half a last displayed unit, not a geographical radius.
+        val epsilon = if (entry.type == GeoType.CITY) 0.000005000001 else 0.0
+        val locations = jdbc.query(
+            """SELECT CASE WHEN ST_GeometryType(geom) = 'ST_Point' AND NOT ST_IsEmpty(geom)
+                      THEN abs(ST_Y(geom) - ?) <= ? AND abs(ST_X(geom) - ?) <= ?
+                      ELSE FALSE END AS matches
+                 FROM geo_entity_geometry
+                WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY' AND source_code = ?""",
+            { rs, _ -> rs.getBoolean("matches") },
+            entry.latitude.toDouble(), epsilon, entry.longitude.toDouble(), epsilon, ids.single(), source,
+        )
+        return ids.takeIf { locations.singleOrNull() == true }.orEmpty()
     }
 }

@@ -383,9 +383,55 @@ class SightCatalogIntegrationTest {
             UUID::class.java
         )
         assertTrue(snapshot.criteria.flatMap { it.alternatives }.none { it.entityId == leu.toString() })
+        val city = UUID.fromString("4bc83f32-88af-3863-a2ce-492699703ce1")
+        val attraction = UUID.fromString("a494e8bb-5f78-b203-ff89-cfa334def8c9")
+        val andorra = requireNotNull(country)
+        for ((target, source, relationship) in listOf(
+            Triple(city, "GEONAMES", "CONTAINS"),
+            Triple(attraction, "TRIPVENTORY_CURATED_SIGHT", "LOCATED_IN"),
+        )) {
+            val extra = UUID.randomUUID()
+            jdbc.update(
+                """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+                   VALUES (?, ?, ?, ?, ?)""", extra, andorra, target, relationship, source,
+            )
+            try {
+                org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+                    CatalanQuartet.resolve(jdbc)
+                }
+            } finally {
+                jdbc.update("DELETE FROM geo_entity_relationship WHERE id = ?", extra)
+            }
+        }
+        // Country relation alone cannot establish regional membership.
+        for ((target, source, coordinates) in listOf(
+            Triple(city, "GEONAMES", 2.15899 to 41.38879),
+            Triple(attraction, "TRIPVENTORY_CURATED_SIGHT", 2.1744 to 41.4036),
+        )) {
+            assertEquals(1, jdbc.update(
+                """UPDATE geo_entity_geometry SET geom = ST_SetSRID(ST_Point(-3.7038, 40.4168),4326)
+                    WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY' AND source_code = ?""", target, source,
+            ))
+            try {
+                org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+                    CatalanQuartet.resolve(jdbc)
+                }
+            } finally {
+                jdbc.update(
+                    """UPDATE geo_entity_geometry SET geom = ST_SetSRID(ST_Point(?, ?),4326)
+                        WHERE geo_entity_id = ? AND geometry_role = 'PRIMARY' AND source_code = ?""",
+                    coordinates.first, coordinates.second, target, source,
+                )
+            }
+        }
+        assertEquals(snapshot, CatalanQuartet.resolve(jdbc))
         jdbc.update("UPDATE airport_detail SET latitude = 40 WHERE source_ident = 'LEGE'")
-        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
-            CatalanQuartet.resolve(jdbc)
+        try {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+                CatalanQuartet.resolve(jdbc)
+            }
+        } finally {
+            jdbc.update("UPDATE airport_detail SET latitude = 41.904639 WHERE source_ident = 'LEGE'")
         }
     }
 
@@ -416,9 +462,9 @@ class SightCatalogIntegrationTest {
             ZipOutputStream(Files.newOutputStream(allCountriesZip)).use { zip ->
                 zip.putNextEntry(ZipEntry("allCountries.txt"))
                 if (includeQuartet) {
-                    zip.write("3128760\tBarcelona\t\t\t41.39\t2.16\tP\tPPLA\tES\n".toByteArray())
-                    zip.write("2509954\tValencia\t\t\t39.47\t-0.38\tP\tPPLA\tES\n".toByteArray())
-                    zip.write("3041563\tAndorra la Vella\t\t\t42.51\t1.52\tP\tPPLC\tAD\n".toByteArray())
+                    zip.write("3128760\tBarcelona\t\t\t41.38879\t2.15899\tP\tPPLA\tES\n".toByteArray())
+                    zip.write("2509954\tValencia\t\t\t39.47391\t-0.37966\tP\tPPLA\tES\n".toByteArray())
+                    zip.write("3041563\tAndorra la Vella\t\t\t42.50779\t1.52109\tP\tPPLC\tAD\n".toByteArray())
                 }
                 zip.write("3175395\tItaly\tItaly\t\t42.8333\t12.8333\tA\tPCLI\tIT\t\t00\t\t\t\t60000000\t\t\tEurope/Rome\t2026-01-01\n".toByteArray())
                 zip.write("3865483\tArgentina\tArgentina\t\t-34.0\t-64.0\tA\tPCLI\tAR\t\t00\t\t\t\t45000000\t\t\tAmerica/Argentina/Buenos_Aires\t2026-01-01\n".toByteArray())
