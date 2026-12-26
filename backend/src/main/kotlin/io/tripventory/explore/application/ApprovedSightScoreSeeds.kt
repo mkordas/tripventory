@@ -129,13 +129,15 @@ internal object ApprovedSightScoreSeeds {
             }
             require(cells[8].length <= 512 && cells[9].length <= 800)
             require(cells[8].startsWith("https://") || cells[8].startsWith("catalogue:"))
+            val subjectId = if (namespace == "candidate") "sight:$key" else cells[0]
             Entry(
-                if (namespace == "candidate") "sight:$key" else cells[0],
+                subjectId,
                 previewOverride.ifEmpty { defaultPreviewId }, binding,
                 SightScore(
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
                     rationale = cells[9], source = cells[8], status = SightScoreStatus.REVIEWED,
                     methodology = PublishedScoreMethodology.forReviewReference(REVIEW_REFERENCE),
+                    publicExplanations = PublicScoreExplanations.forSubject(subjectId),
                 ),
             )
         }

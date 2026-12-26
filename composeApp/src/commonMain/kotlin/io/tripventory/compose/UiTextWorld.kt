@@ -566,6 +566,7 @@ object UiTextWorld {
     const val SIGHT_SCORE_ATMOSPHERE = "sight.score.atmosphere"
     const val SIGHT_SCORE_EXPERIENCE = "sight.score.experience"
     const val SIGHT_SCORE_METHOD = "sight.score.method"
+    const val SIGHT_SCORE_RATIONALE = "sight.score.rationale"
     const val SIGHT_SCORE_RATIONALE_EN = "sight.score.rationale.en"
     const val SIGHT_SCORE_COMPARE = "sight.score.compare"
     const val SIGHT_SCORE_COMPARE_CLEAR = "sight.score.compare.clear"

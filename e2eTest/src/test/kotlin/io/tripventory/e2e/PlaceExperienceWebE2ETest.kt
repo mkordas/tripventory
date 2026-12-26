@@ -90,6 +90,27 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(interest).hasAttribute("aria-selected", "true")
     }
 
+    private fun expandPublicExplanation(phone: Boolean) {
+        if (phone) {
+            val detail = page.url()
+            page.navigate("$webBaseUrl/#/settings/language")
+            page.locator("#settings-language-pl").clickCompose()
+            page.navigate(detail)
+        }
+        val explanation = page.locator("#score-public-explanation")
+        assertThat(explanation).hasCount(0)
+        page.locator("#sight-score-explanation").clickComposeInMainList()
+        assertThat(explanation).containsText(if (phone) "Uzasadnienie redakcji" else "Editorial rationale (English)")
+        assertThat(explanation).containsText(if (phone) "Fałdy piaskowca" else "Sandstone folds")
+        assertThat(page.locator("#score-rationale-google-badge")).hasCount(0)
+        assertThat(page.locator("#sight-score-profile")).containsText("navajonationparks.org")
+        frameEvidence(explanation, phone)
+        val box = requireNotNull(explanation.boundingBox())
+        val viewport = requireNotNull(page.viewportSize())
+        val bottom = if (phone) phoneUsableBottom() else viewport.height.toDouble()
+        assertTrue(box.y >= 0 && box.height > 0 && box.y + box.height <= bottom)
+    }
+
     private fun phoneUsableBottom(): Double {
         val nav = page.locator("#navigation-explore")
         if (nav.count() > 0) nav.boundingBox()?.let { return it.y }
@@ -468,6 +489,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(radar).isVisible()
         frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = false)
         captureEvidence("sight-score-detail-wide")
+        expandPublicExplanation(phone = false)
+        captureEvidence("score-explanation-wide", stable = true)
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#experience-solar-arc")).isVisible()
         assertThat(page.locator("#experience-daypart-pointer")).isVisible()
@@ -492,6 +515,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(radar).isVisible()
         frameGroupOrChild(page.locator("#sight-score-profile"), radar, phone = true)
         captureEvidence("sight-score-detail-phone")
+        expandPublicExplanation(phone = true)
+        captureEvidence("score-explanation-phone", stable = true)
         page.navigate("$webBaseUrl/#/explore/e2a21283-f9b7-26e7-864c-b426d39a2a7e")
         assertThat(page.locator("#experience-solar-arc")).isVisible()
         assertThat(page.locator("#experience-daypart-pointer")).isVisible()
