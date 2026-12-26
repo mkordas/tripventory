@@ -1,29 +1,31 @@
 package io.tripventory.compose.wrapped.film
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,6 +50,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -55,7 +58,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -81,6 +83,10 @@ import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.platformPrefersReducedMotion
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.atlas_flags
+import io.tripventory.compose.wrapped.StudioDrawer
+import io.tripventory.compose.wrapped.StudioNote
+import io.tripventory.compose.wrapped.StudioStage
+import io.tripventory.compose.wrapped.StudioTransport
 import io.tripventory.compose.wrapped.WrappedChip
 import io.tripventory.compose.wrapped.WrappedFilterCard
 import io.tripventory.compose.wrapped.WrappedFilterGroup
@@ -91,7 +97,6 @@ import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import org.jetbrains.compose.resources.Font
-import kotlin.math.roundToInt
 
 /** Rounded up: a film never turns out longer than announced. */
 internal fun travelFilmLength(timeline: TravelFilmTimeline): String {
@@ -108,7 +113,6 @@ private class FilmGlobe(val rings: List<GlobeRing>, val imagery: GlobeImagery?)
  * @param periods the Studio's own year chips.
  * @param saveFilmFile writes the file for the local exporter; null where this person or device has no exporter.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TravelFilmPanel(
     history: TravelFilmHistory?, year: Int?, periods: @Composable () -> Unit,
@@ -163,10 +167,9 @@ private fun HistoryNotes(history: TravelFilmHistory?) {
         strings.text(UiTextTravelFilm.UNREAD).takeIf { history == null || !history.flightsAvailable || !history.ferriesAvailable },
         history?.undated?.takeIf { it > 0 }?.let { strings.text(UiTextTravelFilm.NOTE_UNDATED, it) },
     )
-    for (note in notes) Text(note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("travel-film-history-note"))
+    for (note in notes) StudioNote(note, "travel-film-history-note", warning = true)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, periods: @Composable () -> Unit,
                    saveFilmFile: ((String, ByteArray) -> Boolean)?) {
@@ -191,6 +194,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val reduced = wrappedReducedMotionControl(reducedRequested, systemReduced)
     var frame by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
+    var opened by remember { mutableStateOf(false) }
     val pace = remember { GlobePace() }
 
     val lifecycle = rememberMotionAppLifecycle()
@@ -217,26 +221,29 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
             before = now
         }
     }
-    fun seek(to: Int) { playing = false; frame = to.coerceIn(0, last) }
-    fun toggle() { if (!playing && frame >= last) frame = 0; playing = !playing }
+    fun seek(to: Int) { opened = true; playing = false; frame = to.coerceIn(0, last) }
+    fun toggle() { opened = true; if (!playing && frame >= last) frame = 0; playing = !playing }
 
     val beat by remember { derivedStateOf { timeline.beatAt(timeline.microsAt(frame)) } }
     val second by remember { derivedStateOf { frame / TravelFilmTimeline.FPS } }
     val length = travelFilmLength(timeline)
+    val chapters = remember(timeline) { timeline.beats.map { it.startMicros.toFloat() / timeline.totalMicros } }
     val summary = strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length)
     val description = listOfNotNull("${strings.text(UiTextTravelFilm.TITLE)} ${script.film.year}", summary, beat?.let { script.describe(it, words) }).joinToString(". ")
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 760.dp
-        val room = if (windowHeight > 0.dp) (windowHeight - if (wide) 150.dp else 292.dp).coerceAtLeast(260.dp) else 540.dp
-        val width = minOf(if (wide) 400.dp else 340.dp, room * 9f / 16f, if (wide) maxWidth * 0.5f else maxWidth)
+        // The picture and its controls stay on one screen together.
+        val room = if (windowHeight > 0.dp) (windowHeight - if (wide) 360.dp else 300.dp).coerceAtLeast(if (wide) 480.dp else 300.dp) else 540.dp
+        val width = minOf(if (wide) 420.dp else 340.dp, room * 9f / 16f, if (wide) maxWidth * 0.42f else maxWidth)
 
         @Composable
         fun Preview() {
             var focused by remember { mutableStateOf(false) }
+            val corners = MaterialTheme.shapes.large
             Box(
-                Modifier.width(width).aspectRatio(9f / 16f).clip(RoundedCornerShape(16.dp)).testTag("travel-film-preview")
+                Modifier.width(width).aspectRatio(9f / 16f).clip(corners).testTag("travel-film-preview")
                     .semantics { contentDescription = description }
                     .onFocusChanged { focused = it.isFocused }
                     .onKeyEvent { event ->
@@ -252,10 +259,12 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                         true
                     }
                     .focusable()
-                    .border(2.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(16.dp)),
+                    .pointerInput(Unit) { detectTapGestures { toggle() } }
+                    .border(if (focused) 2.dp else 1.dp, if (focused) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.08f), corners),
+                contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.fillMaxSize()) {
-                    with(painter) { drawFrame(frame, if (playing) pace.detail else GlobeDetail.FINE, reduced.selected) }
+                    with(painter) { drawFrame(if (opened) frame else last, if (playing) pace.detail else GlobeDetail.FINE, reduced.selected) }
                     if (safeZone) {
                         val safe = MotionSafeArea.REELS_V1.bounds(size)
                         val dim = Color.Black.copy(alpha = 0.5f)
@@ -265,63 +274,58 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                         drawRect(dim, Offset(safe.right, safe.top), Size(size.width - safe.right, safe.height))
                     }
                 }
+                // Before the first play the finished map of the year is the poster; the button below does the same and is the spoken one.
+                if (!opened) Box(Modifier.size(76.dp).background(Color.Black.copy(alpha = 0.55f), CircleShape)
+                    .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+                }
             }
         }
 
         @Composable
-        fun Transport() {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), itemVerticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = { toggle() }, modifier = Modifier.heightIn(min = 48.dp).testTag(if (playing) "travel-film-pause" else "travel-film-play")) {
-                        Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY))
-                    }
-                    Text(strings.text(UiTextMotion.COUNTER, "${second / 60}:${(second % 60).toString().padStart(2, '0')}", length),
-                        style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("travel-film-counter"))
-                    TextButton(onClick = { frame = 0; playing = true }, modifier = Modifier.heightIn(min = 48.dp).testTag("travel-film-replay")) {
-                        Text(strings.text(UiTextMotion.REPLAY))
-                    }
-                }
-                val slider = rememberSliderState(value = 0f, trackRange = 0f..last.toFloat())
-                LaunchedEffect(slider) { snapshotFlow { frame }.collect { if (slider.value.roundToInt() != it) slider.value = it.toFloat() } }
-                Slider(state = slider, onValueChange = { seek(it.roundToInt()) }, modifier = Modifier.fillMaxWidth().testTag("travel-film-scrub").semantics {
-                    contentDescription = strings.text(UiTextMotion.SCRUB)
-                    stateDescription = beat?.let { script.describe(it, words) } ?: "0:00"
-                })
-            }
-        }
+        fun Transport() = StudioTransport(
+            tag = "travel-film", playing = playing, frame = { frame }, lastFrame = last,
+            time = strings.text(UiTextMotion.COUNTER, "${second / 60}:${(second % 60).toString().padStart(2, '0')}", length),
+            position = beat?.let { script.describe(it, words) } ?: "0:00", chapters = chapters,
+            onToggle = { toggle() }, onSeek = { seek(it) }, onReplay = { opened = true; frame = 0; playing = true },
+        )
 
         @Composable
         fun Details() {
-            Text(summary, style = MaterialTheme.typography.titleSmall, modifier = Modifier.testTag("travel-film-summary"))
+            val film = script.film
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("${strings.text(UiTextTravelFilm.TITLE)} ${film.year}", style = MaterialTheme.typography.titleLarge)
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("travel-film-summary"))
+            }
+            if (film.incompleteLegs > 0) StudioNote(strings.text(UiTextTravelFilm.NOTE_INCOMPLETE, film.incompleteLegs), "travel-film-note-incomplete", warning = true)
+            HistoryNotes(history)
             WrappedFilterCard {
                 periods()
                 WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                    WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "travel-film-safe-zone") { safeZone = !safeZone }
-                    WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reduced.selected, "travel-film-reduced", enabled = reduced.enabled) { reducedRequested = !reducedRequested }
+                    WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), null, safeZone, "travel-film-safe-zone") { safeZone = !safeZone }
+                    WrappedChip(strings.text(UiTextMotion.REDUCED), null, reduced.selected, "travel-film-reduced", enabled = reduced.enabled) { reducedRequested = !reducedRequested }
                 }
             }
-            val film = script.film
-            for ((tag, note) in listOfNotNull(
-                ("incomplete" to strings.text(UiTextTravelFilm.NOTE_INCOMPLETE, film.incompleteLegs)).takeIf { film.incompleteLegs > 0 },
-                ("order" to strings.text(UiTextTravelFilm.NOTE_ORDER)).takeIf { film.approximateOrder },
-                ("pace" to strings.text(UiTextTravelFilm.NOTE_PACE)).takeIf { script.timeline.pace < 1.0 },
-                ("routes" to strings.text(UiTextTravelFilm.NOTE_ROUTES)).takeIf { script.stats.flights > 0 },
-                ("ferry" to strings.text(UiTextTravelFilm.NOTE_FERRY)).takeIf { film.estimatedCrossings },
-                ("atlas" to strings.text(UiTextTravelFilm.ATLAS)).takeIf { globe.imagery == null },
-            )) Text(note, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("travel-film-note-$tag"))
-            HistoryNotes(history)
-            Text(strings.text(UiTextTravelFilm.PRIVACY), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("travel-film-privacy"))
             Export(script, words, saveFilmFile)
+            var about by remember { mutableStateOf(false) }
+            StudioDrawer(strings.text(UiTextTravelFilm.ABOUT), StatIcons.Info, about, "travel-film-about", { about = !about }) {
+                for ((tag, note) in listOfNotNull(
+                    ("routes" to strings.text(UiTextTravelFilm.NOTE_ROUTES)).takeIf { script.stats.flights > 0 },
+                    ("ferry" to strings.text(UiTextTravelFilm.NOTE_FERRY)).takeIf { film.estimatedCrossings },
+                    ("order" to strings.text(UiTextTravelFilm.NOTE_ORDER)).takeIf { film.approximateOrder },
+                    ("pace" to strings.text(UiTextTravelFilm.NOTE_PACE)).takeIf { script.timeline.pace < 1.0 },
+                    ("atlas" to strings.text(UiTextTravelFilm.ATLAS)).takeIf { globe.imagery == null },
+                    "privacy" to strings.text(UiTextTravelFilm.PRIVACY),
+                )) StudioNote(note, "travel-film-note-$tag")
+            }
         }
 
-        if (wide) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Preview()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { Transport(); Details() }
-        } else Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Preview()
-            Transport()
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) { Details() }
+        if (wide) Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            StudioStage(width) { Preview(); Transport() }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) { Details() }
+        } else Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            StudioStage(null) { Preview(); Transport() }
+            Details()
         }
     }
 }
@@ -330,7 +334,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
 private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: ((String, ByteArray) -> Boolean)?) {
     val strings = LocalUiStrings.current
     if (save == null) {
-        Text(strings.text(UiTextTravelFilm.EXPORT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("travel-film-no-export"))
+        StudioNote(strings.text(UiTextTravelFilm.EXPORT_UNAVAILABLE), "travel-film-no-export")
         return
     }
     var result by remember { mutableStateOf<String?>(null) }
@@ -338,22 +342,25 @@ private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: ((Str
     fun choose(next: TravelFilmOutput) { output = next; result = null }
     WrappedFilterCard {
         WrappedFilterGroup(strings.text(UiTextTravelFilm.EXPORT_QUALITY)) {
-            WrappedChip("1080p", StatIcons.Straighten, !output.ultraHd, "travel-film-1080p") { choose(output.copy(ultraHd = false)) }
-            WrappedChip("4K", StatIcons.Straighten, output.ultraHd, "travel-film-4k") { choose(output.copy(ultraHd = true)) }
-            for (fps in listOf(30, 60)) WrappedChip("$fps fps", StatIcons.Timer, output.fps == fps, "travel-film-$fps") { choose(output.copy(fps = fps)) }
-            WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), TripventoryIcons.Flight, output.motionBlur, "travel-film-blur") { choose(output.copy(motionBlur = !output.motionBlur)) }
+            WrappedChip("1080p", null, !output.ultraHd, "travel-film-1080p") { choose(output.copy(ultraHd = false)) }
+            WrappedChip("4K", null, output.ultraHd, "travel-film-4k") { choose(output.copy(ultraHd = true)) }
+            for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "travel-film-$fps") { choose(output.copy(fps = fps)) }
+            WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), null, output.motionBlur, "travel-film-blur") { choose(output.copy(motionBlur = !output.motionBlur)) }
         }
-    }
-    OutlinedButton(
-        onClick = {
-            val bytes = TravelFilmFile.encode(words.locale, script.film, output).encodeToByteArray()
-            result = if (save("tripventory-travel-film-${script.film.year}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
-        },
-        modifier = Modifier.heightIn(min = 48.dp).testTag("travel-film-save-file"),
-    ) { Text(strings.text(UiTextTravelFilm.EXPORT_FILE)) }
-    Text(strings.text(UiTextTravelFilm.EXPORT_HELP), style = MaterialTheme.typography.bodySmall)
-    result?.let {
-        Text(strings.text(it), style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.testTag("travel-film-export-result").semantics { liveRegion = LiveRegionMode.Polite })
+        Button(
+            onClick = {
+                val bytes = TravelFilmFile.encode(words.locale, script.film, output).encodeToByteArray()
+                result = if (save("tripventory-travel-film-${script.film.year}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-save-file"),
+        ) {
+            Icon(TripventoryIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(strings.text(UiTextTravelFilm.EXPORT_FILE), Modifier.padding(start = 8.dp))
+        }
+        Text(strings.text(UiTextTravelFilm.EXPORT_HELP), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        result?.let {
+            Text(strings.text(it), style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("travel-film-export-result").semantics { liveRegion = LiveRegionMode.Polite })
+        }
     }
 }

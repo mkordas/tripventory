@@ -15,6 +15,7 @@ object UiTextTravelFilm {
     const val NOTE_INCOMPLETE = "travelFilm.note.incomplete"
     const val NOTE_ORDER = "travelFilm.note.order"
     const val NOTE_UNDATED = "travelFilm.note.undated"
+    const val ABOUT = "travelFilm.about"
     const val NOTE_FERRY = "travelFilm.note.ferry"
     const val NOTE_ROUTES = "travelFilm.note.routes"
     const val NOTE_PACE = "travelFilm.note.pace"

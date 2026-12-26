@@ -2,6 +2,7 @@ package io.tripventory.compose.wrapped
 
 import io.tripventory.compose.wrapped.film.loadTravelFilms
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.AirportSnapshotDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
@@ -12,6 +13,10 @@ import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportCatalogSync
+import io.tripventory.shared.offline.airports.AirportLocalStore
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.shared.offline.airports.AirportSnapshotFetch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.test.Test
@@ -59,6 +64,22 @@ class TravelFilmLoaderTest {
         assertEquals(setOf(2021, 2025), loadWrappedInput(AchievementsDto(), cache, null).travelFilms?.films?.keys)
         assertFalse(loadWrappedInput(AchievementsDto(), cache, null).travelFilms?.flightsAvailable ?: true, "Date-only flights were never read.")
         assertNull(loadWrappedInput(AchievementsDto(), cache, null, worldmark = WorldmarkPlaces()).travelFilms)
+    }
+
+    @Test
+    fun aCatalogueThatArrivesLaterGivesTheFilmItsRoutes() = runTest {
+        val cache = OfflineReadCache(MemoryStorage())
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), timed)
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), dateOnly)
+        val store = AirportLocalStore(MemoryStorage())
+        val catalogue = AirportOfflineCatalogue(store, AirportCatalogSync({ AirportSnapshotFetch.Updated(AirportSnapshotDto("v1", airports)) }, store))
+        val opened = loadWrappedInput(AchievementsDto(), cache, catalogue).travelFilms!!
+        assertTrue(opened.films.values.all { film -> film.legs.none { it.hasPositions } })
+        catalogue.refresh()
+        val later = loadTravelFilms(cache, catalogue)
+        assertEquals(opened.films.keys, later.films.keys)
+        assertTrue(later.films.values.all { film -> film.legs.all { it.hasPositions } })
+        assertTrue(later.films.getValue(2025).legs.first().track.size > 2, "The late film also goes around Ukraine")
     }
 
     private class MemoryStorage : OfflineCacheStorage {

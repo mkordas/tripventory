@@ -4,8 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,32 +13,32 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -49,69 +47,71 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.StatIcons
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.rememberSaveBinaryFile
-import io.tripventory.compose.motion.export.WrappedMotionExportController
-import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
-import io.tripventory.compose.motion.export.WrappedMotionExportPanel
-import kotlinx.coroutines.launch
 import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.WorldMapRing
-import io.tripventory.compose.motion.map.MotionMapAudience
-import io.tripventory.compose.motion.map.MotionMapCountry
-import io.tripventory.compose.motion.map.MotionMapSpec
-import io.tripventory.compose.motion.scenes.FlagGridScene
-import io.tripventory.compose.motion.scenes.MotionFlagMeta
-import io.tripventory.compose.motion.scenes.MotionFlagMetaSource
-import io.tripventory.compose.motion.scenes.MotionMapSpecSource
-import io.tripventory.compose.StatIcons
-import io.tripventory.compose.UiText
-import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.motion.CollectorMotion
 import io.tripventory.compose.motion.MotionFrameInput
 import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionPreviewClock
-import io.tripventory.compose.motion.motionPreviewLayers
-import io.tripventory.compose.motion.rememberMotionAppLifecycle
-import io.tripventory.compose.motion.scenes.MotionRevealMeta
-import io.tripventory.compose.motion.scenes.MotionRevealMetaSource
-import io.tripventory.compose.motion.scenes.MotionNumberFormat
-import io.tripventory.shared.domain.motion.MotionScene
-import io.tripventory.shared.domain.motion.MotionFact
-import kotlinx.coroutines.flow.collect
 import io.tripventory.compose.motion.MotionSafeArea
 import io.tripventory.compose.motion.collectorFontFamily
+import io.tripventory.compose.motion.export.WrappedMotionExportController
+import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
+import io.tripventory.compose.motion.export.WrappedMotionExportPanel
+import io.tripventory.compose.motion.map.MotionMapAudience
+import io.tripventory.compose.motion.map.MotionMapCountry
+import io.tripventory.compose.motion.map.MotionMapSpec
+import io.tripventory.compose.motion.motionPreviewLayers
+import io.tripventory.compose.motion.rememberMotionAppLifecycle
+import io.tripventory.compose.motion.scenes.FlagGridScene
+import io.tripventory.compose.motion.scenes.HookScene
+import io.tripventory.compose.motion.scenes.MotionFlagMeta
+import io.tripventory.compose.motion.scenes.MotionFlagMetaSource
+import io.tripventory.compose.motion.scenes.MotionMapSpecSource
+import io.tripventory.compose.motion.scenes.MotionNumberFormat
+import io.tripventory.compose.motion.scenes.MotionRevealMeta
+import io.tripventory.compose.motion.scenes.MotionRevealMetaSource
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
 import io.tripventory.compose.motion.scenes.MotionSceneRegistry
 import io.tripventory.compose.motion.scenes.MotionSceneText
-import io.tripventory.compose.motion.scenes.HookScene
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
+import io.tripventory.compose.rememberSaveBinaryFile
+import io.tripventory.shared.domain.motion.MotionFact
+import io.tripventory.shared.domain.motion.MotionScene
 import io.tripventory.shared.domain.motion.story.StoryDuration
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.domain.wrapped.WrappedInput
-import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 internal enum class WrappedStudioTab { CARDS, VIDEO, EDITORIAL }
 
@@ -287,17 +287,17 @@ internal fun WrappedVideoPanel(
     }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("motion-studio")) {
         val sideBySide = maxWidth >= 760.dp
-        val previewWidth = if (expandedPreview) 460.dp else 400.dp
-        val widePreviewWidth = minOf(previewWidth, maxWidth * 0.53f)
+        val mobileRatio = format.widthPx.toFloat() / format.heightPx
+        val wideHeight = if (windowHeight > 0.dp) (windowHeight - 400.dp).coerceAtLeast(480.dp) else 640.dp
+        val widePreviewWidth = if (expandedPreview) minOf(520.dp, maxWidth * 0.5f) else minOf(420.dp, wideHeight * mobileRatio, maxWidth * 0.42f)
         // Keep a complete portrait frame and transport together on ordinary phone viewports.
         // On very small windows, preserve a useful minimum and allow the page to scroll.
-        val mobileRatio = format.widthPx.toFloat() / format.heightPx
         val reservedHeight = if (expandedPreview) 254.dp else 292.dp
         val mobileHeight = if (windowHeight > 0.dp) (windowHeight - reservedHeight).coerceAtLeast(160.dp) else 400.dp
         val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 306.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable
         fun ReducedControl() {
-            WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reducedControl.selected, "motion-reduced", enabled = reducedControl.enabled) {
+            WrappedChip(strings.text(UiTextMotion.REDUCED), null, reducedControl.selected, "motion-reduced", enabled = reducedControl.enabled) {
                 onPreferencesChange(preferences.copy(reduced = !reduced))
             }
         }
@@ -316,10 +316,10 @@ internal fun WrappedVideoPanel(
         @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
-                WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), StatIcons.Timer, duration == StoryDuration.SHORT_15S, "motion-length-15") {
+                WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), null, duration == StoryDuration.SHORT_15S, "motion-length-15") {
                     onPreferencesChange(preferences.copy(duration = StoryDuration.SHORT_15S))
                 }
-                WrappedChip(strings.text(UiTextMotion.LENGTH_STANDARD), StatIcons.Explore, duration == StoryDuration.STANDARD_30S, "motion-length-30") {
+                WrappedChip(strings.text(UiTextMotion.LENGTH_STANDARD), null, duration == StoryDuration.STANDARD_30S, "motion-length-30") {
                     onPreferencesChange(preferences.copy(duration = StoryDuration.STANDARD_30S))
                 }
             }
@@ -329,11 +329,11 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text("motion.geo.toggle"), StatIcons.Public, showGeography, "motion-geography") {
+                WrappedChip(strings.text("motion.geo.toggle"), null, showGeography, "motion-geography") {
                     if (!showGeography && atlasStatus != WrappedAtlasStatus.READY) atlasStatus = WrappedAtlasStatus.LOADING
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
-                WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
+                WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), null, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
                 ReducedControl()
             }
             if (showGeography && atlasStatus == WrappedAtlasStatus.FAILED) {
@@ -347,38 +347,40 @@ internal fun WrappedVideoPanel(
         }
         @Composable
         fun VideoSettings(forceExpanded: Boolean = false, secondaryActions: @Composable () -> Unit = {}) {
-            if (!forceExpanded) {
-                OutlinedButton(onClick = { settingsExpanded = !settingsExpanded },
-                    modifier = Modifier.fillMaxWidth().testTag("motion-settings-toggle").semantics {
-                        stateDescription = strings.text(if (settingsExpanded) "motion.settings.close" else "motion.settings.open")
-                    }) {
-                    Text(strings.text(if (settingsExpanded) "motion.settings.close" else "motion.settings.open"))
+            @Composable
+            fun Groups() {
+                settings()
+                LengthAndPreview()
+                secondaryActions()
+                OutlinedButton(onClick = {
+                    focusManager.clearFocus(force = true)
+                    expandedPreview = false
+                    settingsExpanded = false
+                    sampleOpen = true
+                }, modifier = Modifier.fillMaxWidth().testTag("motion-mini-open")) {
+                    Text(strings.text("motion.mini.open"))
                 }
             }
-            if (forceExpanded || settingsExpanded) {
-                WrappedFilterCard(Modifier.testTag("wrapped-controls")) {
-                    secondaryActions()
-                    settings()
-                    LengthAndPreview()
-                    OutlinedButton(onClick = {
-                        focusManager.clearFocus(force = true)
-                        expandedPreview = false
-                        settingsExpanded = false
-                        sampleOpen = true
-                    }, modifier = Modifier.fillMaxWidth().testTag("motion-mini-open")) {
-                        Text(strings.text("motion.mini.open"))
-                    }
+            // Beside the picture there is room for the settings; a phone folds them under it.
+            if (forceExpanded || sideBySide) WrappedFilterCard(Modifier.testTag("wrapped-controls")) { Groups() }
+            else {
+                val state = strings.text(if (settingsExpanded) "motion.settings.close" else "motion.settings.open")
+                StudioDrawer(strings.text("motion.settings.open"), TripventoryIcons.Tune, settingsExpanded, "motion-settings-toggle",
+                    onToggle = { settingsExpanded = !settingsExpanded }, state = state) {
+                    Column(Modifier.fillMaxWidth().testTag("wrapped-controls"), verticalArrangement = Arrangement.spacedBy(14.dp)) { Groups() }
                 }
             }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A small, stable focus target above the preview avoids scrolling a full-height canvas
             // into view. Scope shortcuts to this target, not the slider or focused action buttons.
-            if (sideBySide && timeline != null && total > 0 && unsupported == null) {
+            @Composable
+            fun KeyboardTarget(timeline: io.tripventory.shared.domain.motion.MotionTimeline) {
                 Text(
                     strings.text("motion.keysHint"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (keyboardFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     modifier = Modifier.testTag("motion-keyboard")
                         .focusRequester(focus)
                         .onFocusChanged { keyboardFocused = it.isFocused }
@@ -406,8 +408,8 @@ internal fun WrappedVideoPanel(
                         }
                         .pointerInput(focus) { detectTapGestures { focus.requestFocus() } }
                         .focusable()
-                        .border(1.dp, if (keyboardFocused) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(8.dp))
-                        .padding(4.dp),
+                        .border(1.dp, if (keyboardFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else Color.Transparent, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
                 // Entering Video puts keyboard focus at the top; changes to an already-ready
                 // story must not steal focus from its setting controls.
@@ -445,42 +447,23 @@ internal fun WrappedVideoPanel(
                 }
                 else -> {
                     val last = MotionPreviewClock.lastIndex(total)
-                    @Composable
-                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                    fun Transport() {
-                        androidx.compose.foundation.layout.FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
-                            itemVerticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = { togglePlay() },
-                                modifier = Modifier.testTag(if (playing) "motion-pause" else "motion-play"),
-                            ) { Text(strings.text(if (playing) UiTextMotion.PAUSE else UiTextMotion.PLAY)) }
-                            Text(
-                                strings.text(UiTextMotion.COUNTER, playbackTime(frame, total), playbackTime(total, total)),
-                                modifier = Modifier.testTag("motion-counter"),
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
+                    fun seekTo(target: Int) {
+                        playing = false
+                        playbackEpoch++
+                        frame = target.coerceIn(0, last)
                     }
+                    val chapters = remember(timeline) { timeline.scenes.map { it.startFrame.toFloat() / total } }
+                    val time by remember(story, total) { derivedStateOf { playbackTime(frame, total) } }
                     @Composable
-                    fun Scrub() {
-                        key(story) {
-                            val sliderState = rememberSliderState(value = frame.toFloat(), trackRange = 0f..last.toFloat())
-                            LaunchedEffect(frame) { if (sliderState.value != frame.toFloat()) sliderState.value = frame.toFloat() }
-                            Slider(
-                                state = sliderState,
-                                onValueChange = { value ->
-                                    playing = false
-                                    playbackEpoch++
-                                    frame = value.roundToInt().coerceIn(0, last)
-                                },
-                                modifier = Modifier.fillMaxWidth().testTag("motion-scrub").semantics {
-                                    contentDescription = strings.text(UiTextMotion.SCRUB)
-                                    stateDescription = playbackTime(frame, total)
-                                },
-                            )
+                    fun PlayerControls(modifier: Modifier = Modifier) = key(story) {
+                        StudioTransport(
+                            tag = "motion", playing = playing, frame = { frame }, lastFrame = last, modifier = modifier,
+                            time = strings.text(UiTextMotion.COUNTER, time, playbackTime(total, total)), position = time, chapters = chapters,
+                            onToggle = { togglePlay() }, onSeek = { seekTo(it) },
+                            onReplay = { frame = 0; playbackEpoch++; playing = true },
+                        ) {
+                            if (sample == null) StudioIconAction(if (expandedPreview) TripventoryIcons.Collapse else TripventoryIcons.Expand,
+                                strings.text(if (expandedPreview) "motion.preview.compact" else "motion.preview.expand"), "motion-expand") { expandedPreview = !expandedPreview }
                         }
                     }
                     @Composable
@@ -492,10 +475,10 @@ internal fun WrappedVideoPanel(
                             else -> null
                         }
                         historyNotice?.let {
-                            Text(strings.text(it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-history-notice"))
+                            StudioNote(strings.text(it), "motion-history-notice", warning = true)
                         }
                         wrappedGeographyNotice(story, showGeography, atlasStatus, atlasKeys)?.let { notice ->
-                            Text(strings.text(notice), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-geography-notice"))
+                            StudioNote(strings.text(notice), "motion-geography-notice")
                         }
                         if (duration == StoryDuration.STANDARD_30S && story.prefersShortRecap) {
                             Text(strings.text("motion.shortRecommended"), style = MaterialTheme.typography.bodySmall)
@@ -503,27 +486,16 @@ internal fun WrappedVideoPanel(
                                 modifier = Modifier.testTag("motion-use-short")) { Text(strings.text(UiTextMotion.LENGTH_SHORT)) }
                         }
                         if (story.fallback) {
-                            Text(strings.text(UiTextMotion.FALLBACK), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("motion-fallback"))
+                            StudioNote(strings.text(UiTextMotion.FALLBACK), "motion-fallback")
                         }
                     }
                     @Composable
                     fun SecondaryActions() {
-                        TextButton(
-                            onClick = { frame = 0; playbackEpoch++; playing = true },
-                            modifier = Modifier.testTag("motion-replay"),
-                        ) { Text(strings.text(UiTextMotion.REPLAY)) }
-                        TextButton(onClick = { expandedPreview = !expandedPreview }, modifier = Modifier.testTag("motion-expand")) {
-                            Text(strings.text(if (expandedPreview) "motion.preview.compact" else "motion.preview.expand"))
-                        }
                         TextButton(onClick = { detailsExpanded = !detailsExpanded }, modifier = Modifier.testTag("motion-details-toggle")) {
                             Text(strings.text(if (detailsExpanded) "motion.details.close" else "motion.details.open"))
                         }
                         if (exportState?.visible != true) {
-                            Text(
-                                strings.text(UiTextMotion.NO_EXPORT),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.testTag("motion-no-export"),
-                            )
+                            StudioNote(strings.text(UiTextMotion.NO_EXPORT), "motion-no-export")
                         }
                     }
                     @Composable
@@ -554,32 +526,20 @@ internal fun WrappedVideoPanel(
                         }
                     }
                     @Composable
-                    fun PlayerControls() {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally) {
-                            Transport()
-                            Scrub()
-                        }
-                    }
+                    fun Picture(width: Dp) = MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
+                        width, showDetails = detailsExpanded, sample = sample, onClick = { togglePlay() })
                     if (sideBySide) {
-                        Row(
-                            Modifier.align(Alignment.CenterHorizontally).widthIn(max = widePreviewWidth * 2f + 24.dp)
-                                .fillMaxWidth().testTag("motion-player"),
-                            horizontalArrangement = Arrangement.spacedBy(24.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                widePreviewWidth, showDetails = detailsExpanded, sample = sample)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                WrappedFilterCard { PlayerControls() }
-                                Options()
+                        Row(Modifier.fillMaxWidth().testTag("motion-player"), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                            StudioStage(widePreviewWidth) {
+                                KeyboardTarget(timeline)
+                                Picture(widePreviewWidth)
+                                PlayerControls()
                             }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) { Options() }
                         }
                     } else {
-                        Column(Modifier.fillMaxWidth().testTag("motion-player"), horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                mobilePreviewWidth, showDetails = detailsExpanded, sample = sample)
+                        StudioStage(null, Modifier.testTag("motion-player")) {
+                            Picture(mobilePreviewWidth)
                             PlayerControls()
                         }
                         Options()
@@ -685,6 +645,7 @@ private fun MotionPreviewCanvas(
     maxPreviewWidth: Dp,
     showDetails: Boolean,
     sample: MiniaturePreview?,
+    onClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
@@ -733,9 +694,11 @@ private fun MotionPreviewCanvas(
     }
     val ratio = format.widthPx.toFloat() / format.heightPx
     Column(Modifier.widthIn(max = maxPreviewWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val click by rememberUpdatedState(onClick)
         Box(Modifier.fillMaxWidth().aspectRatio(ratio).testTag("motion-preview").semantics {
             if (!showDetails) contentDescription = accessibleText
-        }) {
+        }.clip(MaterialTheme.shapes.large).pointerInput(Unit) { detectTapGestures { click() } }
+            .border(1.dp, Color.White.copy(alpha = 0.08f), MaterialTheme.shapes.large)) {
             Canvas(Modifier.fillMaxSize()) {
                 drawWrappedMotionFrame(story, frame(), registry, motion, factIndex)
                 if (safeZone) {

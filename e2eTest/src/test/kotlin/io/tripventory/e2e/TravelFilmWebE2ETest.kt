@@ -24,8 +24,8 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
 
     private fun watchFilm(phone: Boolean, capture: () -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
-        seedManualFlight("LH778", "FRA", "SIN", "2025-05-02T22:00", "2025-05-03T16:30")
-        seedManualFlight("LH779", "SIN", "FRA", "2025-05-20T23:30", "2025-05-21T06:00")
+        seedManualFlight("LH1034", "FRA", "CDG", "2025-05-02T10:00", "2025-05-02T11:15")
+        seedManualFlight("LH1035", "CDG", "FRA", "2025-05-20T12:00", "2025-05-20T13:15")
         val uploads = mutableListOf<String>()
         page.onRequest { if (it.method() != "GET" && it.url().startsWith(backendBaseUrl)) uploads += it.url() }
         page.navigate("$webBaseUrl/#/achievements")
@@ -41,6 +41,9 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         val summary = page.locator("#travel-film-summary")
         assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(60_000.0))
         assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
+        // The Studio opens before the first airport catalogue of a new browser; the routes must follow by themselves.
+        assertThat(page.locator("#travel-film-note-incomplete")).hasCount(0, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(60_000.0))
+        tap("travel-film-about")
         assertThat(page.locator("#travel-film-note-routes")).containsText("avoid closed airspace")
         assertEquals(0, page.locator("#travel-film-pause").count(), "The film must not start by itself")
         if (phone) {

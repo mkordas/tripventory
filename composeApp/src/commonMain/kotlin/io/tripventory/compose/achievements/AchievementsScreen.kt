@@ -185,6 +185,7 @@ private fun AccountAchievementsScreen(
             accountNamespace = accountNamespace,
             hostExportController = exportController,
             exploreStore = exploreStore,
+            travelFilms = io.tripventory.compose.wrapped.film.rememberTravelFilms(it.travelFilms, readCache, airportCatalogue),
         )
         return
     }

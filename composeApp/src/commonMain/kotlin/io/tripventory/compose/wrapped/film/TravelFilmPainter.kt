@@ -335,7 +335,7 @@ internal class TravelFilmPainter(
             drawLabel(label(item.node.point.name ?: continue, item.node.point, FINALE_LABEL), at + item.offset * density, labels)
         }
         centred(fitted("${words.text(UiTextTravelFilm.TITLE)} ${script.film.year}", listOf(19f, 17f, 15f), TEXT_WIDTH + 30), TOP + 2f, labels)
-        val rows = figures(script.stats)
+        val rows = travelFilmFigures(script.stats, words)
         val heights = if (rows.size == 1) listOf(420f) else listOf(400f, 447f)
         rows.forEachIndexed { r, row ->
             val alpha = appear(120_000L * r)
@@ -357,22 +357,6 @@ internal class TravelFilmPainter(
         if (notes.isNotEmpty()) centred(fitted(notes.joinToString(" "), listOf(9.5f, 8.5f), STATS_WIDTH, lines = 2, weight = FontWeight.Medium, color = MUTED), 485f, appear(240_000))
     }
 
-    /** True figures only. An unknown total is left out, a partial one says so in its caption. */
-    private fun figures(stats: TravelFilmStats): List<List<Pair<String, String>>> {
-        fun count(n: Int) = MotionNumberFormat.format(n.toLong(), words.locale)
-        fun caption(text: String, complete: Boolean) = text.let { if (complete) it else words.text(UiTextTravelFilm.STAT_PARTIAL, it) }
-        val counts = listOfNotNull(
-            (count(stats.flights) to words.count(UiTextTravelFilm.STAT_FLIGHTS, stats.flights)).takeIf { stats.flights > 0 },
-            (count(stats.ferries) to words.count(UiTextTravelFilm.STAT_FERRIES, stats.ferries)).takeIf { stats.ferries > 0 },
-            (count(stats.routePlaces) to caption(words.count(UiTextTravelFilm.STAT_PLACES, stats.routePlaces), stats.routePlacesComplete)).takeIf { stats.routePlaces > 0 },
-        )
-        val distances = listOfNotNull(
-            stats.air?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_AIR), it.complete) },
-            stats.sea?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_SEA), it.complete) },
-        )
-        return if (counts.size + distances.size <= 3) listOf(counts + distances) else listOf(counts, distances)
-    }
-
     // endregion
 
     companion object {
@@ -392,4 +376,20 @@ internal class TravelFilmPainter(
         const val MAX_FINALE_LABELS = 12
         val MUTED = Color(0xFFC6D0E2)
     }
+}
+
+/** True figures only. An unknown total is left out, a partial one says so in its caption. */
+private fun travelFilmFigures(stats: TravelFilmStats, words: TravelFilmWords): List<List<Pair<String, String>>> {
+    fun count(n: Int) = MotionNumberFormat.format(n.toLong(), words.locale)
+    fun caption(text: String, complete: Boolean) = text.let { if (complete) it else words.text(UiTextTravelFilm.STAT_PARTIAL, it) }
+    val counts = listOfNotNull(
+        (count(stats.flights) to words.count(UiTextTravelFilm.STAT_FLIGHTS, stats.flights)).takeIf { stats.flights > 0 },
+        (count(stats.ferries) to words.count(UiTextTravelFilm.STAT_FERRIES, stats.ferries)).takeIf { stats.ferries > 0 },
+        (count(stats.routePlaces) to caption(words.count(UiTextTravelFilm.STAT_PLACES, stats.routePlaces), stats.routePlacesComplete)).takeIf { stats.routePlaces > 0 },
+    )
+    val distances = listOfNotNull(
+        stats.air?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_AIR), it.complete) },
+        stats.sea?.let { travelFilmKm(it.km, it.estimated, words.locale) to caption(words.text(UiTextTravelFilm.STAT_SEA), it.complete) },
+    )
+    return if (counts.size + distances.size <= 3) listOf(counts + distances) else listOf(counts, distances)
 }

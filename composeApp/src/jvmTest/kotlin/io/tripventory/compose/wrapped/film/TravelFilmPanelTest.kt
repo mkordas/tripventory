@@ -106,12 +106,15 @@ class TravelFilmPanelTest {
         assertEquals("0:20 / 0:24", texts("travel-film-counter"))
         val spoken = until("travel-film-preview").config.getOrNull(SemanticsProperties.ContentDescription)!!.joinToString()
         assertTrue("km" in spoken && "/25" in spoken, spoken)
-        for (note in listOf("incomplete", "order", "ferry", "routes")) assertNotNull(find("travel-film-note-$note"), note)
+        assertNotNull(find("travel-film-note-incomplete"), "Missing data is never folded away.")
+        save("phone")
+        click("travel-film-about")
+        for (note in listOf("privacy", "order", "ferry", "routes")) assertNotNull(find("travel-film-note-$note"), note)
         assertNull(find("travel-film-note-pace"))
         assertNotNull(find("travel-film-history-note"))
         assertNotNull(find("travel-film-no-export"), "The missing export is said out loud.")
         assertNull(find("travel-film-save-file"))
-        save("phone")
+        save("phone-about")
     }
 
     @Test
@@ -145,7 +148,7 @@ class TravelFilmPanelTest {
     @Test
     fun largeTextFitsANarrowPhone() {
         for (locale in listOf("de", "pl")) panel(360, 4200, scale = 2f, locale = locale, save = { _, _ -> true }) {
-            until("travel-film-preview")
+            click("travel-film-about")
             frames(3)
             save("large-$locale")
             for (node in nodes()) {
