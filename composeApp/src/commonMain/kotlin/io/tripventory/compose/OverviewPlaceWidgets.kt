@@ -6,6 +6,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -16,16 +20,29 @@ import kotlinx.coroutines.flow.first
 
 private val widgets = listOf(ExploreSection.COLLECTIONS, ExploreSection.LEDGER)
 
-private fun AppRoute.overviewWidget(): ExploreSection? =
+internal fun AppRoute.overviewWidget(): ExploreSection? =
     (this as? AppRoute.Explore)?.let { ExploreSection.fromSegment(it.section) }?.takeIf { it in widgets }
 
-/** Legacy links address the final Overview items, after the optional dashboard and rarity cards. */
+/** Legacy links address the Overview widget items using the exact preceding item count, immune to trailing footers and async insertions. */
 @Composable
-internal fun OverviewAnchor(route: AppRoute, list: LazyListState) {
+internal fun OverviewAnchor(route: AppRoute, list: LazyListState, itemsBeforeWidgets: Int) {
     val target = route.overviewWidget() ?: return
-    LaunchedEffect(route, list) {
-        val count = snapshotFlow { list.layoutInfo.totalItemsCount }.first { it >= widgets.size }
-        list.scrollToItem(count - widgets.size + widgets.indexOf(target))
+    val targetKey = "overview-${target.name}"
+    var anchored by remember(route) { mutableStateOf(false) }
+    var lastBefore by remember(route) { mutableStateOf(itemsBeforeWidgets) }
+    LaunchedEffect(route, list, itemsBeforeWidgets) {
+        if (anchored && itemsBeforeWidgets == lastBefore) return@LaunchedEffect
+        if (anchored && (list.isScrollInProgress || list.layoutInfo.visibleItemsInfo.any { it.key == targetKey })) {
+            lastBefore = itemsBeforeWidgets
+            return@LaunchedEffect
+        }
+        val targetIndex = itemsBeforeWidgets + widgets.indexOf(target)
+        snapshotFlow { list.layoutInfo.totalItemsCount }.first { it > targetIndex }
+        if (!list.isScrollInProgress) {
+            list.scrollToItem(targetIndex)
+            anchored = true
+            lastBefore = itemsBeforeWidgets
+        }
     }
 }
 

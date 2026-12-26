@@ -553,7 +553,7 @@ fun App(
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
-        route == AppRoute.Overview -> overviewScroll
+        showingOverview -> overviewScroll
         route == AppRoute.RoadTrips -> journeysScroll
         route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll
         route is AppRoute.Explore && selectedDestination == AppDestination.ROAD_TRIPS -> visitsScroll

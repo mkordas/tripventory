@@ -102,7 +102,7 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
         tap("wrapped-figures-only")
         assertThat(preview).containsText("MY ATLAS")
         assertThat(preview).containsText("New places visited")
-        assertThat(preview).not().containsText("Rarest inked")
+        assertThat(preview).not().containsText("Rarest place visited")
         assertThat(preview).not().containsText("Matterhorn")
         assertThat(preview).not().containsText("Eiffel Tower")
         assertThat(page.locator("#wrapped-next")).isDisabled()

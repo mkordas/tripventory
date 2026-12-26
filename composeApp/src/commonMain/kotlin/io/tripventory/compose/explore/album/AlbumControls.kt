@@ -46,6 +46,7 @@ internal fun AlbumTab(label: String, selected: Boolean, tag: String, onClick: ()
     val focus = LocalFocusManager.current
     Box(
         Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(10.dp))
             .selectable(selected, role = Role.Tab) {
                 focus.clearFocus(force = true)
                 onClick()
@@ -89,7 +90,7 @@ internal fun AlbumControls(
     val list = mode == AlbumDisplayMode.LIST
     Column(Modifier.fillMaxWidth().testTag("stamp-album-controls")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AlbumTabs(Modifier.weight(1f, fill = false)) {
+            AlbumTabs(Modifier.weight(1f)) {
                 listOf(
                     ExploreStatusFilter.ALL to UiTextEntity.SET_FILTER_ALL,
                     ExploreStatusFilter.BEEN to UiTextEntity.SET_FILTER_COLLECTED,

@@ -197,7 +197,7 @@ internal fun TripsViewPicker(visits: Boolean, navigate: (AppRoute) -> Unit) {
                     focus.clearFocus(force = true)
                     navigate(if (history) AppRoute.Explore("visits") else AppRoute.RoadTrips)
                 },
-                label = { Text(strings.text(if (history) UiTextWorld.VISIT_HISTORY else UiText.NAV_ROAD_TRIPS)) },
+                label = { Text(strings.text(if (history) UiTextWorld.VISIT_HISTORY else UiTextWorld.TRIPS_TAB_JOURNEYS)) },
                 modifier = Modifier.testTag(if (history) "trips-visits" else "trips-journeys"),
             )
         }

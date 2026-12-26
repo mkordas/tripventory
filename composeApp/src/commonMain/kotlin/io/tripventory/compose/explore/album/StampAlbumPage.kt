@@ -48,7 +48,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -285,6 +288,7 @@ internal fun StampAlbumPage(
                 items(page.filteredItems, key = { it.place.id }) { item ->
                     StampMiniatureTile(
                         item = item,
+                        showCountryLabel = scope.kind != AlbumScopeKind.COUNTRY,
                         onClick = { focusManager.clearFocus(force = true); onOpenEntity(item.place.id) },
                     )
                 }
@@ -394,7 +398,7 @@ private fun StampAlbumHeaderCard(
             }
 
             if (page.total > 0) {
-                AlbumProgressTrack(page.fraction, page.isComplete, Modifier.testTag("stamp-album-milestones"))
+                AlbumProgressTrack(page.fraction, page.isComplete, Modifier.testTag("stamp-album-milestones"), showMilestones = true)
                 if (page.isComplete) GoldSealBadge()
                 if (milestoneLabel != null && !page.isComplete) {
                     Text(
@@ -410,22 +414,31 @@ private fun StampAlbumHeaderCard(
 }
 
 @Composable
-internal fun AlbumProgressTrack(fraction: Float, complete: Boolean, modifier: Modifier = Modifier) {
+internal fun AlbumProgressTrack(
+    fraction: Float,
+    complete: Boolean,
+    modifier: Modifier = Modifier,
+    showMilestones: Boolean = false,
+) {
     val colors = MaterialTheme.colorScheme
+    val clamped = fraction.coerceIn(0f, 1f)
     Box(
         modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(colors.surfaceContainerHighest)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f) }
             .drawWithContent {
                 drawContent()
-                AlbumMilestone.entries.forEach { step ->
-                    if (step.percent < 100) {
-                        val x = size.width * step.percent / 100f
-                        drawLine(colors.surface, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                if (showMilestones) {
+                    AlbumMilestone.entries.forEach { step ->
+                        if (step.percent < 100) {
+                            val x = size.width * step.percent / 100f
+                            drawLine(colors.surface.copy(alpha = 0.5f), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                        }
                     }
                 }
             },
     ) {
-        if (fraction > 0f) {
-            Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape)
+        if (clamped > 0f) {
+            Box(Modifier.fillMaxWidth(clamped).height(4.dp).clip(CircleShape)
                 .background(if (complete) AlbumGold else colors.primary))
         }
     }
@@ -496,6 +509,7 @@ internal fun AlbumCoverEmblem(
 @Composable
 private fun StampMiniatureTile(
     item: AlbumStampItem,
+    showCountryLabel: Boolean,
     onClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -523,13 +537,14 @@ private fun StampMiniatureTile(
         border = BorderStroke(1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 180.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .testTag("stamp-album-tile-${item.place.id}"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             PlaceArt(
                 artKey = item.place.artKey,
@@ -566,7 +581,7 @@ private fun StampMiniatureTile(
                 textAlign = TextAlign.Center,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                minLines = 1,
+                minLines = 2,
             )
             when {
                 item.postmarkDate != null -> Text(
@@ -589,12 +604,13 @@ private fun StampMiniatureTile(
                     color = TripventorySemanticColors.success,
                     maxLines = 1,
                 )
-                else -> Text(
+                showCountryLabel -> Text(
                     item.place.countryIso3.firstOrNull()?.let { TerritoryNames.nameFor(it, strings.language) }.orEmpty(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+                else -> Spacer(Modifier.height(14.dp))
             }
             if (item.isTransboundary) {
                 Surface(

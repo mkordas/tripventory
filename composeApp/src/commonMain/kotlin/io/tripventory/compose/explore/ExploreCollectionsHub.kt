@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,14 +110,23 @@ internal fun OverviewDiscovery(
     val countriesInView = remember { BringIntoViewRequester() }
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
+    var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+        mutableStateOf(focusSegment == "collections" || restoringEvidence)
+    }
+    var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+        mutableStateOf(focusSegment == "countries")
+    }
+    val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
-    LaunchedEffect(focusSegment, active) {
+    LaunchedEffect(focusSegment, active, showSets, showCountries) {
         if (!active || restoringEvidence) return@LaunchedEffect
-        delay(300) // let the sections below compose before scrolling to them
-        when (focusSegment) {
-            "countries" -> countriesInView.bringIntoView()
-            "collections" -> collectionsInView.bringIntoView()
-        }
+        val shouldScrollCountries = focusSegment == "countries" && showCountries
+        val shouldScrollCollections = focusSegment == "collections" && showSets
+        if (!shouldScrollCountries && !shouldScrollCollections) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        androidx.compose.runtime.withFrameNanos { }
+        if (shouldScrollCountries) countriesInView.bringIntoView()
+        else collectionsInView.bringIntoView()
     }
 
     var query by remember(accountNamespace) { mutableStateOf("") }
@@ -137,7 +151,7 @@ internal fun OverviewDiscovery(
         )
     }
     val unescoSights = unescoCache?.items.orEmpty()
-    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(true) }
+    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
@@ -156,8 +170,8 @@ internal fun OverviewDiscovery(
         mutableStateOf(exploreStore.experienceFitConstraints().admissionCurrency)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
-    LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
-        if (active) {
+    LaunchedEffect(exploreStore, active, detailsOpen, setsReload, countryPrefsVersion) {
+        if (active && detailsOpen) {
             personalInterests = exploreStore.experienceInterests()
             preferredCurrency = exploreStore.experienceFitConstraints().admissionCurrency
             exploreStore.loadCached()
@@ -165,8 +179,8 @@ internal fun OverviewDiscovery(
         }
     }
 
-    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, detailsOpen, setsReload) {
+        if (!active || !detailsOpen) return@LaunchedEffect
         setsSettled = false
         setsError = null
         val loadedAirports = runCatching { airportCatalogue.all() }.getOrDefault(emptyList())
@@ -191,8 +205,8 @@ internal fun OverviewDiscovery(
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
-    LaunchedEffect(api, accountNamespace, unescoLanguage, active, setsReload) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(api, accountNamespace, unescoLanguage, active, detailsOpen, setsReload) {
+        if (!active || !detailsOpen) return@LaunchedEffect
         unescoLoading = true
         unescoFresh = false
         unescoError = null
@@ -208,8 +222,8 @@ internal fun OverviewDiscovery(
         unescoLoading = false
     }
 
-    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {
+        if (!active || !showSets) return@LaunchedEffect
         val trimmed = query.trim()
         remotePlaces = emptyList()
         if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH || selectedUnescoKinds.isNotEmpty()) {
@@ -307,12 +321,6 @@ internal fun OverviewDiscovery(
         AirportWorldSets.progress(airports, visitedAirportIds).filter { it.total > 0 }
     }
 
-    var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
-        mutableStateOf(focusSegment == "collections" || restoringEvidence)
-    }
-    var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
-        mutableStateOf(focusSegment == "countries")
-    }
     fun handleResultClick(item: OmniSearchResult) {
         if (onSearchEntity != null && item.id.length == 36 && item.id.count { it == '-' } == 4) {
             focusManager.clearFocus(force = true)
@@ -340,14 +348,14 @@ internal fun OverviewDiscovery(
     // Collection scores must also hydrate after direct navigation to a cold catalogue.
     // The existing serialized on-demand loader reuses an available snapshot and
     // publishes only verified replacements, without depending on the Map tab.
-    LaunchedEffect(accountNamespace, placeCatalogue, active) {
-        if (active && placeCatalogue != null) {
+    LaunchedEffect(accountNamespace, placeCatalogue, active, detailsOpen) {
+        if (active && detailsOpen && placeCatalogue != null) {
             withTimeoutOrNull(8_000L) { placeCatalogue.ensureAvailable() }
         }
     }
     val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
-    LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
-        if (active) cancellableRunCatching {
+    LaunchedEffect(accountNamespace, placeCatalogue, active, detailsOpen, scoreSnapshotUpdates) {
+        if (active && detailsOpen) cancellableRunCatching {
             collectionSightScores(placeCatalogue?.all().orEmpty())
         }.onSuccess { collectionScores = it }
     }
@@ -456,13 +464,12 @@ internal fun OverviewDiscovery(
         )
         if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
 
-        androidx.compose.material3.OutlinedButton(
+        OverviewDisclosureButton(
+            label = strings.text(UiTextWorld.OVERVIEW_PLACES_AND_SETS),
+            expanded = showSets,
+            tag = "overview-sets",
             onClick = { focusManager.clearFocus(force = true); showSets = !showSets },
-            modifier = Modifier.fillMaxWidth().testTag("overview-sets"),
-        ) {
-            Text(strings.text(UiTextWorld.OVERVIEW_PLACES_AND_SETS))
-            Text(if (showSets) "  −" else "  +")
-        }
+        )
         if (showSets) {
             if (active) {
                 OmniSearchBar(
@@ -665,13 +672,12 @@ internal fun OverviewDiscovery(
             )
 
         }
-        androidx.compose.material3.OutlinedButton(
+        OverviewDisclosureButton(
+            label = strings.text(UiTextWorld.OVERVIEW_COUNTRY_LOG_DISCLOSURE),
+            expanded = showCountries,
+            tag = "overview-countries",
             onClick = { focusManager.clearFocus(force = true); showCountries = !showCountries },
-            modifier = Modifier.fillMaxWidth().testTag("overview-countries"),
-        ) {
-            Text(strings.text(UiTextWorld.COUNTRY_LOG))
-            Text(if (showCountries) "  −" else "  +")
-        }
+        )
         if (showCountries) {
             ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
             var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
@@ -698,6 +704,31 @@ internal fun OverviewDiscovery(
                 active = active,
                 airportContactKeys = airportMarkedKeys,
             ) { refreshOfflineQueue() }
+        }
+    }
+}
+
+@Composable
+private fun OverviewDisclosureButton(
+    label: String,
+    expanded: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Icon(
+                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+            )
         }
     }
 }

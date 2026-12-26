@@ -431,59 +431,48 @@ internal fun AppRouteHost(
                 if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
             val bottomPadding = 20.dp +
                 if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
-            OverviewAnchor(route, mainListState)
-            val albumRoute = route as? AppRoute.StampAlbum
-            val openPlace: (String) -> Unit = { id ->
-                navigate(AppRoute.EntityCard(id, overviewRoot = id.takeIf { selectedDestination == AppDestination.OVERVIEW }, album = albumRoute))
-            }
-            val placeContent: @Composable (ExploreSection) -> Unit = { section ->
-                androidx.compose.runtime.key(accountNamespace, section) { io.tripventory.compose.explore.PlaceContent(
-                    api = activeTravelDataApi,
-                    ledgerFlights = if (!briefingAccessAllowed) null else remember(
-                        accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
-                    ) {
-                        io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
-                    },
-                    airportCatalogue = airportCatalogue,
-                    airportCatalogueRefreshPending = airportCatalogueRefreshPending,
-                    readCache = readCache,
-                    offlineOutbox = offlineOutbox,
-                    accountNamespace = accountNamespace,
-                    countryPrefsVersion = countryPrefsVersion,
-                    onOpenRoadTrips = { navigateTo(AppDestination.ROAD_TRIPS) },
-                    onOpenFlights = { navigateTo(AppDestination.FLIGHTS) },
-                    onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                    section = section,
-                    visitDraft = visitDraft,
-                    visitSaveScope = visitSaveScope,
-                    albumNavigationMemory = albumNavigationMemory,
-                    focusSegment = (route as? AppRoute.Explore)?.section,
-                    areaLink = (route as? AppRoute.Explore)?.areaLink,
-                    onNavigate = { navigateFeature(AppRoute.Explore(it.routeSegment)) },
-                    onOpenEntity = openPlace,
-                    exploreStore = exploreStore,
-                    onCheckInPlace = { id ->
-                        openPlace(id)
-                        captureCheckInEntity = id
-                    },
-                    onSearchEntity = { id ->
-                        val checkIn = captureCheckInSearch
-                        openPlace(id)
-                        if (checkIn) captureCheckInEntity = id
-                    },
-                    quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
-                    onQuickCaptureHandled = { captureFocus = null },
-                    searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-                    placeCatalogue = placeCatalogue,
-                    onQuickCapture = if (isExploreMapPhone) ({ showQuickCapture = true }) else null,
-                    onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
-                    albumKind = albumRoute?.kind,
-                    albumCode = albumRoute?.code,
-                    onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
-                    onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
-                    evidenceReturnMemory = evidenceReturnMemory,
-                    onOpenEvidenceTarget = openEvidenceTarget,
-                ) { controller.refreshPendingMutations() } }
+            val placeContent = rememberPlaceContentRenderer(
+                api = activeTravelDataApi,
+                route = route,
+                selectedDestination = selectedDestination,
+                briefingAccessAllowed = briefingAccessAllowed,
+                savedFlights = state.savedFlights,
+                pendingMutations = pendingMutations,
+                flightHistoryAvailability = flightHistoryAvailability,
+                airportCatalogue = airportCatalogue,
+                airportCatalogueRefreshPending = airportCatalogueRefreshPending,
+                readCache = readCache,
+                offlineOutbox = offlineOutbox,
+                accountNamespace = accountNamespace,
+                countryPrefsVersion = countryPrefsVersion,
+                visitDraft = visitDraft,
+                visitSaveScope = visitSaveScope,
+                albumNavigationMemory = albumNavigationMemory,
+                exploreStore = exploreStore,
+                placeCatalogue = placeCatalogue,
+                captureFocus = captureFocus,
+                onQuickCaptureHandled = { captureFocus = null },
+                captureCheckInSearch = captureCheckInSearch,
+                onCheckInEntity = { id -> captureCheckInEntity = id },
+                searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
+                isExploreMapPhone = isExploreMapPhone,
+                onQuickCapture = { showQuickCapture = true },
+                navigate = navigate,
+                navigateTo = navigateTo,
+                navigateFeature = navigateFeature,
+                evidenceReturnMemory = evidenceReturnMemory,
+                onOpenEvidenceTarget = openEvidenceTarget,
+                refreshOfflineQueue = { controller.refreshPendingMutations() },
+            )
+            val showFirstAtlasFirst = selectedDestination == AppDestination.OVERVIEW &&
+                route != AppRoute.Trash && route !is AppRoute.TravelStory &&
+                io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+            val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
+                (if (dashboardOverviewPanelVisible(dashboardState)) 1 else 0) +
+                (if (!isFirstRunOverview) 1 else 0) +
+                (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0)
+            if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+                OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
@@ -589,7 +578,6 @@ internal fun AppRouteHost(
                     }
                 }
       if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
-          val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (dashboardOverviewPanelVisible(dashboardState)) item {
               DashboardOverviewPanel(
@@ -659,7 +647,9 @@ internal fun AppRouteHost(
                             )
                         }
                     }
-                    overviewPlaceWidgets(route, viewportHeight, placeContent)
+                    if (!isFirstRunOverview || route.overviewWidget() != null) {
+                        overviewPlaceWidgets(route, viewportHeight, placeContent)
+                    }
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
@@ -956,7 +946,7 @@ internal fun AppRouteHost(
                 if (route is AppRoute.Explore && selectedDestination == AppDestination.EXPLORE) {
                     item { placeContent(ExploreSection.MAP) }
                 }
-                if (albumRoute != null) item { placeContent(ExploreSection.ALBUM) }
+                if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 if (route is AppRoute.CountryProfile) {
                     val cpRoute = route as AppRoute.CountryProfile
                     item {
@@ -971,7 +961,10 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) {
+                val showsGeoNamesData = (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
+                    selectedDestination == AppDestination.ALBUM ||
+                    (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory && !isFirstRunOverview)
+                if (showsGeoNamesData) {
                     item {
                         Spacer(Modifier.height(8.dp))
                         TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {

@@ -255,19 +255,16 @@ internal fun StampAlbumScreen(
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = strings.text(UiTextWorld.EXPLORE_ALBUM_TITLE),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                        text = strings.text(UiTextWorld.EXPLORE_ALBUM_SUBTITLE),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
                     )
                     AlbumEditionInfo(catalogue.version, "stamp-album-hub-edition")
                 }
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_ALBUM_SUBTITLE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Text(
                     text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(globalTotals.been.toLong()), strings.integer(globalTotals.total.toLong()))} · ${albumProgressLabel(globalTotals.been, globalTotals.total)}",
                     style = MaterialTheme.typography.titleMedium,
