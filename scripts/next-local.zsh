@@ -1251,6 +1251,16 @@ conditional_procedure() {
 
 prompt="Execute only $ticket ($tier). Launcher verified the PR and already claimed on $branch; never select or claim again."
 prompt_section 'Start' 'Read AGENTS.md and relevant .agents/skills/next/SKILL.md steps once, skipping duplicate waits. Check scope, dependencies and acceptance. Complete authorized independent work first. Ask securely only for the smallest concrete missing owner decision or evidence when needed. Blocked acceptance and release gates PENDING. Do not waive gates: never invent evidence or ask for credentials.'
+if is_research_route && [[ -f "$selection/packet.md" ]] &&
+    grep -Eq '^[[:space:]]*- \*\*Run:\*\*[[:space:]]*place-rating[[:space:]]*(·|$)' "$selection/packet.md"; then
+  prompt_section 'Place rating' 'What can a well-prepared traveller actually experience here, and what makes it better or worse than a close alternative? Follow docs/research/top-1000/RATING_GUIDE.md and its same-subject anchors. Resolve inherited ticket rules (e.g. TV-1101 for attraction batches) using your own manifest and output path.
+
+Define the visit before looking at totals. Confirm identity, aliases, ordinary access and the exact highlight. Check the facts that could change the judgement. A tour duration does not establish time at the highlight. Follow gaps with targeted searches, including local-language sources where useful. Let evidence needs drive effort within quota. A search miss alone does not justify UNKNOWN.
+
+Score each dimension before the total. For attractions separate WOW, worldwide uniqueness and significance from Vibe and Visit. Count each constraint once. Noise changes Vibe, while limited time at the highlight affects Visit. For airports use the passenger rubric including Discover and Comfort. Compare like visits across batches. For RATED rows record anchor IDs in compared_with and cite checked HTTPS sources for the facts behind the scores. If anchors are distant, name a closer peer and explain the decisive difference in the note. Would the order hold with famous names hidden? Allow ties and any supported distribution.
+
+Account for every assigned row. Preserve fixed anchors and confirmed SEEDED aliases. Narrow unsupported claims. If the visit still cannot be rated, use UNKNOWN with the specific gap and continue. Write specific notes that explain what the visitor gets and why the comparison matters. Check outliers, close peers and repeated justifications against sources. Complete required validation and independent sampling. A green validator only checks structure.'
+fi
 if ! is_google_model "$local_model"; then
   prompt_section 'Session directory' "${(q)selection} (required procedures here; unreadable means blocked)"
 fi

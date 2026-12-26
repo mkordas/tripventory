@@ -477,6 +477,13 @@ internal fun AppRouteHost(
                                         if (expandedLayout) Text(title, modifier = Modifier.padding(horizontal = 6.dp))
                                         Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
                                     }
+                                } else if (route == AppRoute.Achievements && !inWrappedStudio) {
+                                    IconButton(
+                                        onClick = { showQuickCapture = true },
+                                        modifier = Modifier.testTag("global-quick-capture"),
+                                    ) {
+                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                    }
                                 }
                                 if (!expandedLayout) {
                                     IconButton(
