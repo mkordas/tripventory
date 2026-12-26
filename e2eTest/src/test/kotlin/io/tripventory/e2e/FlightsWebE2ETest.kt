@@ -2042,7 +2042,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if(request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")
                 && request.postData()?.contains("LO9999") == true) writes++
         }
-        save.tapComposeInMainList(browserBottomInset = 96.0)
+        // The flight number remains focused; wait for stable form geometry and use exactly one touch.
+        // Observe the injected durable-write refusal separately from its rendered feedback.
+        save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        page.waitForCondition({ (page.evaluate("() => window.__manualRetry.attempts.length") as Number).toInt() > 0 },
+            Page.WaitForConditionOptions().setTimeout(5_000.0))
         val failed = page.locator("#manual-flight-save-failed")
         failed.scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(failed).containsText("Could not confirm")
@@ -2065,7 +2069,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ r ->
             r.request().method() == "POST" && r.url().endsWith("/api/v1/sync/mutations")
                 && r.request().postData()?.contains(id) == true
-        }) { save.tapComposeInMainList(browserBottomInset = 96.0) }
+        }) { save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L) }
         assertTrue(response.ok())
         assertEquals(id, JsonParser.parseString(response.request().postData()).asJsonObject.get("clientMutationId").asString)
         assertThat(page.locator("#offline-capture-notice")).containsText("Saved on this device")

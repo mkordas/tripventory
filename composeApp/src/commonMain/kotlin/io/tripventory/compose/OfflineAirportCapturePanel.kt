@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -300,33 +301,36 @@ private fun ManualFlightForm(
             Text(strings.text(UiTextAviation.MF_SAVE_FAILED), color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-save-failed"))
         }
-        Button(
-            onClick = {
-                if (!saving && plan is ManualFlightPlan.Ready) {
-                    focus.clearFocus(force = true)
-                    val attempt = submission.attempt(plan.flight)
-                    val submittedDraft = draft
-                    saving = true
-                    saveFailed = false
-                    scope.launch {
-                        try {
-                            val durable = onSave(attempt.flight, attempt.id)
-                            saveFailed = !durable
-                            if (submission.complete(attempt, durable, draftFromCurrentInputs() == submittedDraft && !editingDay && choosingClock == null)) {
-                                number = ""; carrier = ""; origin = null; destination = null
-                                departure = WhenPick(); editingDay = false; arrDate = ""
-                                clearTimes()
-                                showProblems = false
+        // A single real tap on Save must activate it, not select its label in the app-wide SelectionContainer.
+        DisableSelection {
+            Button(
+                onClick = {
+                    if (!saving && plan is ManualFlightPlan.Ready) {
+                        focus.clearFocus(force = true)
+                        val attempt = submission.attempt(plan.flight)
+                        val submittedDraft = draft
+                        saving = true
+                        saveFailed = false
+                        scope.launch {
+                            try {
+                                val durable = onSave(attempt.flight, attempt.id)
+                                saveFailed = !durable
+                                if (submission.complete(attempt, durable, draftFromCurrentInputs() == submittedDraft && !editingDay && choosingClock == null)) {
+                                    number = ""; carrier = ""; origin = null; destination = null
+                                    departure = WhenPick(); editingDay = false; arrDate = ""
+                                    clearTimes()
+                                    showProblems = false
+                                }
+                            } finally {
+                                saving = false
                             }
-                        } finally {
-                            saving = false
                         }
-                    }
-                } else if (!saving) showProblems = true
-            },
-            enabled = !saving && draft != null && choosingClock == null && !editingDay,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("manual-flight-save")
-        ) { Text(strings.text(if (saving) UiText.SAVING else UiTextAviation.MF_SAVE)) }
+                    } else if (!saving) showProblems = true
+                },
+                enabled = !saving && draft != null && choosingClock == null && !editingDay,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("manual-flight-save")
+            ) { Text(strings.text(if (saving) UiText.SAVING else UiTextAviation.MF_SAVE)) }
+        }
     }
 }
 
