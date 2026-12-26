@@ -1,7 +1,7 @@
 {
   "pr": 1042,
-  "head": "8fa839bc2efeec8b825633b0a9f09d825dc638c4",
-  "revision": "8fa839bc2efeec8b825633b0a9f09d825dc638c4",
+  "head": "412d840b2581864c310a98d4d49cb9a7f7634728",
+  "revision": "412d840b2581864c310a98d4d49cb9a7f7634728",
   "spec": "wrapped-studio-miniatures-phone, wrapped-studio-miniatures-wide, wrapped-studio-ink-phone, wrapped-studio-ink-wide, wrapped-studio-timelapse-phone, wrapped-studio-timelapse-wide",
   "views": [
     "wrapped-studio-miniatures-phone",
@@ -20,5 +20,5 @@
     "wrapped-studio-timelapse-phone": "mobile",
     "wrapped-studio-timelapse-wide": "desktop"
   },
-  "key": "687c33e1dc4d4c50"
+  "key": "a62b079de4e3944d"
 }
