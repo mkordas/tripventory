@@ -1,0 +1,24 @@
+{
+  "pr": 1042,
+  "head": "8fa839bc2efeec8b825633b0a9f09d825dc638c4",
+  "revision": "8fa839bc2efeec8b825633b0a9f09d825dc638c4",
+  "spec": "wrapped-studio-miniatures-phone, wrapped-studio-miniatures-wide, wrapped-studio-ink-phone, wrapped-studio-ink-wide, wrapped-studio-timelapse-phone, wrapped-studio-timelapse-wide",
+  "views": [
+    "wrapped-studio-miniatures-phone",
+    "wrapped-studio-miniatures-wide",
+    "wrapped-studio-ink-phone",
+    "wrapped-studio-ink-wide",
+    "wrapped-studio-timelapse-phone",
+    "wrapped-studio-timelapse-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "wrapped-studio-miniatures-phone": "mobile",
+    "wrapped-studio-miniatures-wide": "desktop",
+    "wrapped-studio-ink-phone": "mobile",
+    "wrapped-studio-ink-wide": "desktop",
+    "wrapped-studio-timelapse-phone": "mobile",
+    "wrapped-studio-timelapse-wide": "desktop"
+  },
+  "key": "687c33e1dc4d4c50"
+}
