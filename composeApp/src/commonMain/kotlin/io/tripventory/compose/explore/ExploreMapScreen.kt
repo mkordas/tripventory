@@ -253,6 +253,7 @@ internal fun ExploreMapScreen(
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
     var shareDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var nextTripDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
     var lastAppliedAreaLink by remember(accountNamespace) { mutableStateOf<ExploreAreaLink?>(null) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
@@ -328,7 +329,7 @@ internal fun ExploreMapScreen(
                         state = queryState,
                         label = mapSearchLabel,
                         testTag = "explore-omni-search",
-                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -465,7 +466,7 @@ internal fun ExploreMapScreen(
             airportLayerVisible = uiState.airportLayerVisible,
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
-        io.tripventory.compose.explore.lens.NextTripChip()
+        io.tripventory.compose.explore.lens.NextTripChip(onDialogVisibilityChanged = { nextTripDialogOpen = it })
         FilterChip(
             selected = uiState.dreamMapActive,
             onClick = toggleDreamMap,
@@ -694,7 +695,7 @@ internal fun ExploreMapScreen(
                         if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
-                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
+                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
                                 onMinimum = viewModel::setMinimumScore,
                                 onTop = viewModel::setTopScoreCount,
                                 onShortcut = viewModel::applyScoreShortcut,

@@ -93,7 +93,10 @@ internal fun RoadTripLensLink(trip: RoadTripDto, detail: RoadTripDto?) {
 }
 
 @Composable
-internal fun NextTripChip(flightId: String? = null) {
+internal fun NextTripChip(
+    flightId: String? = null,
+    onDialogVisibilityChanged: (Boolean) -> Unit = {},
+) {
     val sources = LocalTripSources.current ?: return
     val trips = sources.planned
     if (trips.isEmpty()) return
@@ -102,7 +105,15 @@ internal fun NextTripChip(flightId: String? = null) {
     var open by remember(sources.account, flightId) { mutableStateOf(false) }
     var selected by remember(sources.account, flightId) { mutableStateOf(flightId) }
     val flight = trips.find { it.id == selected } ?: trips.first()
-    val show = { focus.clearFocus(force = true); open = true }
+    val latestVisibility by rememberUpdatedState(onDialogVisibilityChanged)
+    DisposableEffect(sources.account, flightId) {
+        onDispose { if (open) latestVisibility(false) }
+    }
+    val show = {
+        focus.clearFocus(force = true)
+        open = true
+        latestVisibility(true)
+    }
     if (flightId == null) {
         FilterChip(open, show, { Text(strings.text(UiTextWorld.TRIP_NEXT)) },
             modifier = Modifier.heightIn(min = 48.dp).testTag("next-trip-chip"))
@@ -135,7 +146,11 @@ internal fun NextTripChip(flightId: String? = null) {
         item.flightNumber, item.routeLabel, item.scheduledDepartureLocal?.take(10)?.let { strings.date(it) },
     ).joinToString(" · ")
     var choosing by remember { mutableStateOf(false) }
-    TripDialog(sources, label(flight), search.takeIf { completedRetry == airportRetry }, { open = false; choosing = false }, { airportRetry++ }) {
+    TripDialog(sources, label(flight), search.takeIf { completedRetry == airportRetry }, {
+        open = false
+        choosing = false
+        latestVisibility(false)
+    }, { airportRetry++ }) {
         if (flightId == null && trips.size > 1) {
             TextButton({ choosing = !choosing }, Modifier.testTag("next-trip-change")) {
                 Text(strings.text(UiTextWorld.TRIP_CHANGE))
