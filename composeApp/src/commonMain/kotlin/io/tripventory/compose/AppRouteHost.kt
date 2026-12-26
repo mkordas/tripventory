@@ -413,6 +413,9 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
+            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
+                flightConnections(historyFlights, airportsByIata)
+            } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
@@ -780,7 +783,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings,
+                        flightHistory, strings, connections, readCache,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
@@ -918,7 +921,13 @@ internal fun AppRouteHost(
                     } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                            ) {
+                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                            },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,

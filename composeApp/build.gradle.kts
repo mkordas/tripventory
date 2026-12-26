@@ -24,6 +24,33 @@ if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
+// Web painterResource normally fetches each vector on first display, possibly after going offline.
+val generateOfflineTrophies = tasks.register("generateOfflineTrophies") {
+    val trophyDrawables = fileTree("src/commonMain/composeResources/drawable") { include("trophy_*.xml") }
+    val trophySource = layout.buildDirectory.dir("generated/offlineTrophies")
+    inputs.files(trophyDrawables).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(trophySource)
+    doLast {
+        val files = trophyDrawables.files.sortedBy { it.name }
+        check(files.isNotEmpty() && files.sumOf { it.length() } <= 1_000_000L) {
+            "Web trophy art must be present and fit within 1 MB"
+        }
+        val output = trophySource.get().file("OfflineTrophies.kt").asFile
+        output.parentFile.mkdirs()
+        output.bufferedWriter().use { writer ->
+            writer.appendLine("package io.tripventory.compose.resources")
+            writer.appendLine("import org.jetbrains.compose.resources.DrawableResource")
+            writer.appendLine("internal val offlineTrophies = mapOf<DrawableResource, String>(")
+            for (file in files) {
+                val xml = file.readText().replace("\\", "\\\\").replace("\"", "\\\"")
+                    .replace("$", "\\$").replace("\n", "\\n").replace("\r", "\\r")
+                writer.appendLine("    Res.drawable.${file.nameWithoutExtension} to \"$xml\",")
+            }
+            writer.appendLine(")")
+        }
+    }
+}
+
 kotlin {
     jvmToolchain(21)
 
@@ -113,8 +140,7 @@ kotlin {
             }
         }
         if (!iosSimOnly && !jvmOnly) {
-            wasmJsMain.dependencies {
-            }
+            wasmJsMain.get().kotlin.srcDir(generateOfflineTrophies)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

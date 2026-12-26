@@ -3,6 +3,7 @@ package io.tripventory.archive.application
 import io.tripventory.archive.infrastructure.jdbc.JdbcPersonalArchiveRepository
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.explore.infrastructure.jdbc.JdbcExploreRepository
+import io.tripventory.memories.infrastructure.jdbc.JdbcPrivateMemoryRepository
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.ArchiveAccountSummaryDto
 import io.tripventory.shared.api.ArchiveCountsDto
@@ -31,6 +32,7 @@ class PersonalArchiveService(
     private val repository: JdbcPersonalArchiveRepository,
     private val timelineLock: UserTimelineLock,
     private val explore: JdbcExploreRepository,
+    private val memories: JdbcPrivateMemoryRepository,
     private val clock: Clock = Clock.systemUTC(),
     private val journeys: ObjectProvider<JourneyService>? = null
 ) {
@@ -53,6 +55,8 @@ class PersonalArchiveService(
         val travelContext = repository.loadTravelContext(userId)
         val motionProjects = repository.loadMotionProjects(userId)
 
+        val exportedAt = clock.instant()
+        val privateMemories = memories.read(userId, exportedAt)
         val counts = ArchiveCountsDto(
             flights = flights.size,
             trips = trips.size,
@@ -66,12 +70,13 @@ class PersonalArchiveService(
             importBatches = importBatches.size,
             attractionAchievements = attractionAchievements.size,
             wantEpisodes = wantEpisodes.size,
-            motionProjects = motionProjects.size
+            motionProjects = motionProjects.size,
+            privateMemories = privateMemories.size
         )
 
         return PersonalArchiveDto(
             schemaVersion = PersonalArchiveDto.CURRENT_SCHEMA_VERSION,
-            exportedAt = clock.instant().toString(),
+            exportedAt = exportedAt.toString(),
             account = ArchiveAccountSummaryDto(
                 userId = userId.toString(),
                 createdAt = createdAt?.toString(),
@@ -85,6 +90,7 @@ class PersonalArchiveService(
             journeys = savedJourneys,
             travelContext = travelContext,
             motionProjects = motionProjects,
+            privateMemories = privateMemories,
             collections = collections,
             overrides = ArchiveOverridesDto(
                 flightStayOverrides = flightStayOverrides,

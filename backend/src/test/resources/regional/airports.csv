@@ -1,0 +1,12 @@
+ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,iata_code,gps_code,scheduled_service
+LEBL,large_airport,El Prat,41.297100,2.078460,ES,,BCN,LEBL,yes
+LEGE,large_airport,Girona,41.904639,2.761774,ES,,GRO,LEGE,yes
+LERS,large_airport,Reus,41.147509,1.168354,ES,,REU,LERS,yes
+LEDA,medium_airport,Alguaire,41.728185,0.535023,ES,,ILD,LEDA,yes
+LEVC,large_airport,Valencia,39.489162,-0.480961,ES,,VLC,LEVC,yes
+LEAL,large_airport,Elche,38.282200,-0.558156,ES,,ALC,LEAL,yes
+LECH,medium_airport,Castellón,40.213889,0.073333,ES,,CDT,LECH,yes
+LEPA,large_airport,Palma,39.551701,2.738810,ES,,PMI,LEPA,yes
+LEIB,large_airport,Ibiza,38.872898,1.373120,ES,,IBZ,LEIB,yes
+LEMH,large_airport,Menorca,39.862598,4.218650,ES,,MAH,LEMH,yes
+LESU,medium_airport,Andorra La Seu,42.338600,1.409170,ES,,LEU,LESU,yes

@@ -1,5 +1,6 @@
 package io.tripventory.countries.application
 
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.geography.api.LanguagePreferences
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -89,7 +90,10 @@ fun interface VisitedCountryCounter {
 }
 
 @Service
-class CountryCatalogService(private val repository: CountryCatalogRepository) : VisitedCountryCounter {
+class CountryCatalogService(
+    private val repository: CountryCatalogRepository,
+    private val timelineLock: UserTimelineLock,
+) : VisitedCountryCounter {
     private fun loadCountingOptions(userId: UUID): CountryCountingOptions = repository.findCountingOptions(userId) ?: CountryCountingOptions()
 
     /**
@@ -273,6 +277,9 @@ class CountryCatalogService(private val repository: CountryCatalogRepository) : 
         require(transitThresholdMinutes == null || transitThresholdMinutes in 30..1440) {
             "The transit limit must be between 30 minutes and 24 hours"
         }
+        // A live write must compare both snapshots under the same counting rules.
+        // Changing the transit threshold alone can reclassify historical landings.
+        timelineLock.lockIfExists(userId)
         val knownCodes = repository.findCategoryCodes()
         val unknown = includedCategoryCodes - knownCodes
         require(unknown.isEmpty()) { "Unknown country categories: ${unknown.sorted().joinToString()}" }
