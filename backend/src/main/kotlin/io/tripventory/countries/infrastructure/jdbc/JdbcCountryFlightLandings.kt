@@ -56,6 +56,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         includeOverview: Boolean = false,
         includeContacts: Boolean = false,
         selectedFlightId: UUID? = null,
+        includeMeasuredStays: Boolean = includeOverview,
     ): CountryFlightOverview {
         require(selectedFlightId == null || (!includeOverview && !includeContacts))
         val arrivalOrder = if (includeOverview) "" else
@@ -133,6 +134,21 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val airportKeys = HashMap<UUID, String>()
         val facts = flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode, airportKeys = airportKeys) }
         val classifier = LandingClassifier(facts, thresholdMinutes)
+        // Only a completed onward leg can close a measured stay. Planned context can classify a
+        // landing but cannot prove a duration. Keep the actual local date across DST boundaries.
+        val departures by lazy(LazyThreadSafetyMode.NONE) {
+            buildMap {
+                for (index in projectedIndices) {
+                    val flight = flights[index]
+                    if (flight.status != "COMPLETED" && flight.status != "DIVERTED") continue
+                    val departure = flight.departure
+                    if (departure.at == null) continue
+                    // Use the canonical classifier ID already allocated once per flight.
+                    put(facts[index].id, departure.date)
+                }
+            }
+        }
+        val knownStayEnds = mutableMapOf<UUID, LocalDate>()
         val landings = projectedIndices.mapNotNull { index ->
             val flight = flights[index]
             if (flight.status != "COMPLETED" && flight.status != "DIVERTED") return@mapNotNull null
@@ -144,6 +160,13 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             val decision = classifier.decide(facts[index])
             val counted = decision.landingClass == LandingClass.STAY
             val stay = decision.stayMillis?.let { Duration.ofMillis(it) }
+            if (includeMeasuredStays && counted && stay != null) {
+                // A planned onward can classify a stay, but never borrow the duration
+                // of a different completed flight with the same airport and timestamp.
+                decision.onwardFlightId?.let { departures[it] }?.let {
+                    knownStayEnds[arrival.id] = it
+                }
+            }
             FlightLanding(
                 flightId = arrival.id,
                 flightNumber = flight.flightNumber,
@@ -184,7 +207,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             )
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
-        return CountryFlightOverview(landings, overviewFlights, footprintAirportIds, contacts)
+        return CountryFlightOverview(landings, overviewFlights, footprintAirportIds, contacts, knownStayEnds)
     }
 
     /**

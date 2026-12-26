@@ -45,7 +45,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 }
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
-    AppRoute.Overview -> AppDestination.OVERVIEW
+    AppRoute.Overview, AppRoute.MappaMundi -> AppDestination.OVERVIEW
     AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard, is AppRoute.CountryProfile -> AppDestination.EXPLORE
@@ -83,7 +83,7 @@ internal fun resolveAppChromeLayout(
     val isSettings = route is AppRoute.Settings
     val isLogbook = route == AppRoute.Logbook
     val inFlightJourney = route is AppRoute.FlightJourney
-    val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
+    val isStoryTaskRoute = route == AppRoute.MappaMundi || route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
     val selectedDestination = route.destination()
     val isExploreMapPhone = !expandedLayout &&
         selectedDestination == AppDestination.EXPLORE &&

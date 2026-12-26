@@ -129,6 +129,100 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi preserves exact days for legacy and story visits`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, day, day, UUID.randomUUID()))
+        for (semantics in listOf("UNSPECIFIED", "WINDOW")) {
+            assertEquals(1, jdbc.update("UPDATE visit_episode SET date_semantics = ? WHERE user_id = ?", semantics, userId))
+            val country = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+            assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(1, 1, 1, 1, 1, 2018, "EU"), country.mappa)
+        }
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi needs explicit stop dates and never stretches trip fallback dates into presence`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val activity = UUID.randomUUID()
+        val trip = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'CAR_TRIP', 'COMPLETED')", activity, userId)
+        jdbc.update(
+            """INSERT INTO road_trip_entry(id, user_id, activity_id, title, capture_mode, status, starts_on, ends_on)
+               VALUES (?, ?, ?, 'Synthetic route', 'HISTORICAL_CITIES', 'COMPLETED', DATE '2019-12-31', DATE '2020-06-05')""",
+            trip, userId, activity
+        )
+        jdbc.update(
+            """INSERT INTO road_trip_city_stop(id, road_trip_id, user_id, ordinal, city_geo_entity_id, arrival_on, departure_on)
+               VALUES (?, ?, ?, 0, ?, NULL, NULL), (?, ?, ?, 1, ?, DATE '2020-06-01', DATE '2020-06-03')""",
+            UUID.randomUUID(), trip, userId, city, UUID.randomUUID(), trip, userId, city
+        )
+        val entry = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(2, 1, 1, 3, 1, 2020, "EU"), entry.mappa)
+        assertEquals(2, entry.visits)
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.any { it.isoAlpha2 == COUNTRY_ISO })
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `MappaMundi counts a recollection window as a visit but only a duration proves days`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.DATE_RANGE, day, day.plusDays(2), UUID.randomUUID(),
+            dateSemantics = io.tripventory.visits.domain.VisitDateSemantics.WINDOW))
+        fun totals() = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }.mappa
+        val window = io.tripventory.shared.mappamundi.MappaMundiTotals(1, 1, 0, 0, 1, 2018, "EU")
+        assertEquals(window, totals())
+        assertEquals(1, jdbc.update("UPDATE visit_episode SET date_semantics = 'DURATION' WHERE user_id = ?", userId))
+        assertEquals(window.copy(knownLengths = 1, days = 3), totals())
+    }
+
+    @Test
+    fun `MappaMundi keeps unknowns separate and counts distinct discoveries from the existing footprint`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.DATE_RANGE, day, day.plusDays(2), UUID.randomUUID()))
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.UNKNOWN, stayGroupId = UUID.randomUUID()))
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        val country = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(3, 2, 2, 6, 2, 2018, "EU"), country.mappa)
+        assertTrue(stats.stats(userId, "UTC", 2018, "en").countries.all { it.mappa == null })
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `planned onward with the same clock as another completed flight cannot prove measured days`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        fly("FRA", "CDG", "2020-05-04T08:00", "2020-05-04T10:30", "LH1041")
+        val inbound = jdbc.queryForObject("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number = 'LH1363'", UUID::class.java, userId)!!
+        val outbound = jdbc.query("SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number IN ('LH1364', 'LH1041') ORDER BY activity_id::text",
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId)
+        val (planned, completed) = outbound
+        // Explicit synthetic legacy tie, never a relaxation of the public flight validator.
+        jdbc.update("""UPDATE flight_activity planned SET flight_status = 'PLANNED',
+            scheduled_departure_at = COALESCE(completed.actual_departure_at, completed.scheduled_departure_at),
+            scheduled_departure_local = COALESCE(completed.actual_departure_local, completed.scheduled_departure_local),
+            scheduled_arrival_at = COALESCE(completed.actual_arrival_at, completed.scheduled_arrival_at),
+            scheduled_arrival_local = COALESCE(completed.actual_arrival_local, completed.scheduled_arrival_local),
+            actual_departure_at = NULL, actual_departure_local = NULL,
+            actual_departure_zone = NULL, actual_departure_offset = NULL,
+            actual_arrival_at = NULL, actual_arrival_local = NULL,
+            actual_arrival_zone = NULL, actual_arrival_offset = NULL
+            FROM flight_activity completed WHERE planned.activity_id = ? AND completed.activity_id = ?""".trimIndent(),
+            planned, completed)
+        val plannedDecision = countryCatalog.overviewFlights(userId).second
+        assertTrue(plannedDecision.landings.single { it.flightId == inbound }.counted)
+        assertTrue(inbound !in plannedDecision.knownStayEnds, "A planned first onward does not prove a stay duration")
+        jdbc.update("UPDATE flight_activity SET flight_status = 'CANCELLED' WHERE activity_id = ?", planned)
+        val measured = countryCatalog.overviewFlights(userId).second
+        assertTrue(inbound in measured.knownStayEnds, "Removing planned tie restores completed-flight duration evidence")
+        assertTrue(countryCatalog.overviewFlights(userId, includeMeasuredStays = false).second.knownStayEnds.isEmpty())
+    }
+
+    @Test
     fun `a dated city visit counts its country in that year and is explained as a visit, not a flight`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!

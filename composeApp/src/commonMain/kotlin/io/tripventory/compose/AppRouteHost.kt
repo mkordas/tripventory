@@ -83,6 +83,8 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelTelemetryController
+import io.tripventory.compose.mappamundi.MappaMundiScreen
+import io.tripventory.compose.mappamundi.MappaSource
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -175,6 +177,7 @@ internal fun AppRouteHost(
     var roadTripToEdit by roadTripToEditState
     var route by routeState
     val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
+    val mappa = remember(accountNamespace, activeLanguageTag, overviewRefreshKey, countryPrefsVersion) { MappaSource() }
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
@@ -530,7 +533,10 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-      if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+      if (route == AppRoute.MappaMundi) item {
+          MappaMundiScreen(mappa, activeTravelDataApi, readCache) { navigate(AppRoute.Overview) }
+      }
+      if (route == AppRoute.Overview) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             if (dashboardOverviewPanelVisible(dashboardState)) item {
@@ -568,6 +574,7 @@ internal fun AppRouteHost(
           if (!isFirstRunOverview) item {
               OverviewTravelCard(
                   historyFlights = historyFlights,
+                  onMappa = { mappa.open(it, navigate) },
                   onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
                   api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                   accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,

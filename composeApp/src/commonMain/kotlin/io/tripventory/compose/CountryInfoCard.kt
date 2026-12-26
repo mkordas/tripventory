@@ -97,7 +97,8 @@ internal fun CountryInfoCard(
     /** How many times the country was visited in the period; shown as a ×2, ×3... badge from two on. */
     visits: Int = 1,
     /** The name of the country a dependent territory belongs to, when the catalogue knows it. */
-    dependentOf: String? = null
+    dependentOf: String? = null,
+    measureLine: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -106,9 +107,10 @@ internal fun CountryInfoCard(
     val shape = RoundedCornerShape(22.dp)
     val tier = rarity?.tier
     val highlighted = tier != null && tier != RarityTier.COMMON
+    val reduced = io.tripventory.compose.common.rememberReducedMotion() || platformPrefersReducedMotion()
     val glow = tier.glow()
     // The glow breathes: the rarer the country, the faster and deeper. The value is read while drawing, so the card is not recomposed.
-    val breath = if (highlighted) androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
+    val breath = if (highlighted && !reduced) androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween(glow.breathMillis, easing = androidx.compose.animation.core.FastOutSlowInEasing),
@@ -154,6 +156,10 @@ internal fun CountryInfoCard(
                 }
                 TextButton(onClick = { focus.clearFocus(force = true); onClose() }, modifier = Modifier.size(48.dp).semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_COUNTRY_CLOSE) }.testTag("overview-country-close")) { Text("✕") }
             }
+            if (measureLine != null) Text(
+                measureLine, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("mappa-country-measure")
+            )
             TravelSafety.of(country.safetyLevel)?.let { TravelSafetyBadge(it) }
             if (notVisitedInYear != null) {
                 Text(

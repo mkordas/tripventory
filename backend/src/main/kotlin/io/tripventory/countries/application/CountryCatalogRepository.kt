@@ -12,7 +12,7 @@ interface CountryCatalogRepository {
     fun findFlightLandings(userId: UUID, thresholdMinutes: Int, includeIata: Boolean = true): List<FlightLanding>
     fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
-    fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
+    fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean = true): CountryFlightOverview
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */
@@ -60,6 +60,7 @@ data class CountryFlightOverview(
     val flights: List<OverviewFlightRead>,
     val footprintAirportIds: Set<String>,
     val contacts: List<AirportContactRead> = emptyList(),
+    val knownStayEnds: Map<UUID, LocalDate> = emptyMap(),
 )
 
 data class FlightAirportRead(
