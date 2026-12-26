@@ -44,12 +44,12 @@ private const val COUNTRY_CATALOGUE_FILTER =
 
 // Count at the constituent first; the country hierarchy can then also credit its parent.
 private const val FLIGHT_STAY_SQL = """
-    SELECT geo_entity_id, visited_on::date AS visited_on, 'AIRPORT'::varchar AS origin_entity_type, flight_id
+    SELECT geo_entity_id, CASE WHEN length(visited_on) = 10 THEN visited_on::date END AS visited_on, 'AIRPORT'::varchar AS origin_entity_type, flight_id
       FROM unnest(?::uuid[], ?::text[], ?::uuid[]) AS landing(geo_entity_id, visited_on, flight_id)
 """
 
 // The lateral boundary keeps the recursive step on the child index even with a large global catalogue.
-private const val VISITED_PARENT_LOOKUP = """
+internal const val VISITED_PARENT_LOOKUP = """
     JOIN LATERAL (
          SELECT relation.parent_geo_entity_id
            FROM geo_entity_relationship relation
@@ -135,6 +135,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
+                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
+                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
                        SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
                               place.entity_type::varchar AS origin_entity_type
@@ -267,6 +270,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
+                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
+                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
                        SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
                               COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
@@ -404,6 +410,9 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
+                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
+                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
+                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
                        SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
                               COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,

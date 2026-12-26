@@ -181,6 +181,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 flightId = flight.arrival.id,
                 flightNumber = flight.flightNumber.takeIf(String::isNotBlank),
                 diverted = flight.status == "DIVERTED",
+                arrivalDate = flight.arrival.date,
             )
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()

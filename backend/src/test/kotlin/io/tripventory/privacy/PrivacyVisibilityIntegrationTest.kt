@@ -210,7 +210,7 @@ class PrivacyVisibilityIntegrationTest {
     }
 
     @Test
-    fun `studio uses the scheduled origin day at New Year without changing Settings snapshots`() {
+    fun `studio and Settings both use the effective origin day at New Year`() {
         val root = "http://localhost:$port"
         fun post(path: String, data: String): HttpResponse<String> = http.send(
             HttpRequest.newBuilder(URI.create("$root$path"))
@@ -240,9 +240,9 @@ class PrivacyVisibilityIntegrationTest {
             assertEquals(200, read.statusCode())
             return objectMapper.readValue(read.body(), PublicRedactedSnapshotDto::class.java)
         }
-        // Settings retains UTC/effective-departure semantics and its explicit opt-in behavior.
-        assertEquals(1, snapshot("", 2024).wrappedSummary?.flights)
-        assertEquals(0, snapshot("", 2025).wrappedSummary?.flights)
+        // Both opt-in snapshot paths use the same origin-local calendar as Overview.
+        assertEquals(0, snapshot("", 2024).wrappedSummary?.flights)
+        assertEquals(1, snapshot("", 2025).wrappedSummary?.flights)
         val studio = snapshot("/wrapped-studio", 2025)
         assertEquals(2025, studio.periodYear)
         assertEquals(1, studio.wrappedSummary?.flights)

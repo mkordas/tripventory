@@ -44,6 +44,9 @@ import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.OverviewStatsDto
+import io.tripventory.shared.api.TravelAnalyticsDto
+import io.tripventory.shared.api.TravelAnalyticsItemsDto
+import io.tripventory.shared.api.TravelAnalyticsQuery
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import io.tripventory.shared.api.CollectionMemberDto
@@ -123,6 +126,12 @@ interface TravelDataApi {
         settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
+    suspend fun travelAnalytics(query: TravelAnalyticsQuery = TravelAnalyticsQuery()): TravelAnalyticsDto? = null
+    suspend fun travelAnalyticsItems(
+        kind: String, query: TravelAnalyticsQuery = TravelAnalyticsQuery(), status: String = "ALL",
+        cursor: String? = null, limit: Int = 30,
+    ): TravelAnalyticsItemsDto? = null
+
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
@@ -329,6 +338,26 @@ class KtorTravelDataApi(
 
     override suspend fun rarestFinds(): RarestFindsDto = call { token ->
         http.get("$baseUrl/api/v1/dashboard/rarest-finds") { auth(token) }.body()
+    }
+
+    override suspend fun travelAnalytics(query: TravelAnalyticsQuery): TravelAnalyticsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics") {
+            auth(token)
+            analyticsParameters(query)
+        }.body<TravelAnalyticsDto>()
+    }
+
+    override suspend fun travelAnalyticsItems(
+        kind: String, query: TravelAnalyticsQuery, status: String, cursor: String?, limit: Int,
+    ): TravelAnalyticsItemsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
+            auth(token)
+            analyticsParameters(query)
+            parameter("kind", kind)
+            parameter("status", status)
+            cursor?.let { parameter("cursor", it) }
+            parameter("limit", limit)
+        }.body<TravelAnalyticsItemsDto>()
     }
 
     override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?): OverviewStatsDto? = call { token ->

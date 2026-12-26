@@ -34,16 +34,17 @@ class OverviewHighlightsTest {
     private fun summarize(flights: List<FlownFlight>, zone: ZoneId = utc) = OverviewHighlights.summarize(flights.asSequence(), zone)
 
     @Test
-    fun studioUsesScheduledDayEvenWhenAnActualDelayMovesDepartureToNextYear() {
+    fun bothCalendarsUseActualLocalDayAcrossNewYear() {
         val delayed = flight("2025-01-01T04:30:00Z", "KRK", "FRA", 800.0, scheduledDay = LocalDate.of(2024, 12, 31))
         val legacy = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 })
         val studio = OverviewHighlights.summarize(sequenceOf(delayed), utc, inPeriod = { it == 2024 }, useScheduledLocalDate = true)
         assertEquals(0, legacy.flights)
-        assertEquals(1, studio.flights)
-        assertEquals(1, studio.monthly[11].flights)
-        assertEquals(60L, studio.minutesInAir)
-        assertEquals("2024-12-31", studio.longestFlight?.date)
-        assertEquals("2024-12-31", studio.shortestFlight?.date)
+        assertEquals(legacy, studio)
+        val actual = summarize(listOf(delayed))
+        assertEquals(1, actual.monthly[0].flights)
+        assertEquals(60L, actual.minutesInAir)
+        assertEquals("2025-01-01", actual.longestFlight?.date)
+        assertEquals("2025-01-01", actual.shortestFlight?.date)
     }
 
     @Test
@@ -57,12 +58,12 @@ class OverviewHighlightsTest {
     }
 
     @Test
-    fun monthFollowsTheCallersTimeZone() {
+    fun monthIgnoresTheCallersTimeZone() {
         val late = flight("2025-01-31T23:30:00Z", "WAW", "LHR", 1450.0)
         assertEquals(1, summarize(listOf(late)).monthly[0].flights)
         val warsaw = summarize(listOf(late), ZoneId.of("Europe/Warsaw"))
-        assertEquals(1, warsaw.monthly[1].flights)
-        assertEquals("2025-02-01", warsaw.longestFlight?.date)
+        assertEquals(1, warsaw.monthly[0].flights)
+        assertEquals("2025-01-31", warsaw.longestFlight?.date)
     }
 
     @Test
@@ -84,7 +85,7 @@ class OverviewHighlightsTest {
         val warsaw = ZoneId.of("Europe/Warsaw")
 
         for (order in listOf(listOf(earlyScheduled, earlyInstant), listOf(earlyInstant, earlyScheduled))) {
-            for ((studio, origin) in listOf(false to "KRK", true to "WAW")) {
+            for ((studio, origin) in listOf(false to "KRK", true to "KRK")) {
                 val summary = OverviewHighlights.summarize(order.asSequence(), warsaw, useScheduledLocalDate = studio)
                 for (highlight in listOf(summary.longestFlight, summary.shortestFlight)) {
                     assertEquals(origin, highlight?.originIata)

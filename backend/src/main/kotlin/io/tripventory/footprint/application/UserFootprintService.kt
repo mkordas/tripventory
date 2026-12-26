@@ -29,6 +29,8 @@ data class NonFlightFootprintFacts(
 )
 
 interface UserFootprintRepository {
+    fun analyticsConfirmations(userId: UUID): List<AchievementVisitFact> = loadFacts(userId).achievements
+
     fun loadFacts(userId: UUID): UserFootprintFacts
 
     /** Same eligible facts, requiring a known physical endpoint for regional landing evidence. */
@@ -129,6 +131,14 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     fun projection(userId: UUID): FootprintProjection {
         val facts = repository.loadFacts(userId)
         return projection(userId, facts)
+    }
+
+    fun analyticsProjection(userId: UUID, allowManual: Boolean): FootprintProjection {
+        val inputs = repository.loadNonFlightFacts(userId, emptySet())
+        return projection(userId, UserFootprintFacts(
+            emptyList(), inputs.stops, inputs.visits.filter { allowManual || !it.manualCountry },
+            FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES, repository.analyticsConfirmations(userId)
+        ))
     }
 
     fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))

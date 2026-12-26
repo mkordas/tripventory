@@ -53,6 +53,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts =
         NonFlightFootprintFacts(stops(userId), visits(userId), airportIds ?: flightAirportIds(userId))
 
+    override fun analyticsConfirmations(userId: UUID) = achievements(userId)
+
     private fun flightAirportIds(userId: UUID): Set<String> {
         val airports = jdbc.query(
             """SELECT DISTINCT f.origin_airport_id, CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
@@ -107,6 +109,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun stops(userId: UUID, targets: Array<UUID>? = null, regional: Boolean = false): List<TripStopFact> = jdbc.query(
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
+                    s.arrival_on AS stop_start, s.departure_on AS stop_end, t.starts_on AS trip_start, t.ends_on AS trip_end,
                     t.travel_mode, prev.id AS previous_stop_id
              FROM road_trip_city_stop s
              JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
@@ -120,12 +123,18 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                    OR (c.entity_type = 'ATTRACTION' AND s.city_geo_entity_id = ANY(?::uuid[])))""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
             travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets, targets
+            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id"),
+            startsOn = (rs.getDate("stop_start") ?: rs.getDate("stop_end") ?: rs.getDate("trip_start"))?.toLocalDate()?.toKx(),
+            endsOn = (rs.getDate("stop_end") ?: rs.getDate("stop_start") ?: rs.getDate("trip_end"))?.toLocalDate()?.toKx(),
+            ownDates = rs.getDate("stop_start") != null || rs.getDate("stop_end") != null) }, userId, targets, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID, subjects: Array<UUID>? = null, regional: Boolean = false): List<DirectVisitFact> = jdbc.query(
         """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision,
+                  v.source IN ('MANUAL_USER','TRAVEL_STORY') AND EXISTS (
+                      SELECT 1 FROM geo_entity g WHERE g.id = v.geo_entity_id AND g.entity_type = 'TERRITORIAL_UNIT'
+                  ) AS manual_country,
                   ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
                          WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
              FROM visit_episode v
@@ -144,7 +153,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             }
             DirectVisitFact(
                 rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
-                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown
+                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown,
+                endsOn = ends?.toKx(), precision = rs.getString("date_precision"), manualCountry = rs.getBoolean("manual_country")
             )
         }, userId, regional, subjects, subjects
     )

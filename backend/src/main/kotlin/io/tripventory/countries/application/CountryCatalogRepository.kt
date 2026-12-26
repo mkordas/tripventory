@@ -85,6 +85,7 @@ data class OverviewFlightRead(
     val flightId: UUID? = null,
     val flightNumber: String? = null,
     val diverted: Boolean = false,
+    val arrivalDate: LocalDate = departureDate,
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)

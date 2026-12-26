@@ -13,7 +13,7 @@ import io.tripventory.shared.domain.StatisticsCoverageState
 internal data class FlownFlight(
     val departure: Instant?, val arrival: Instant?, val departureDate: LocalDate,
     val origin: FlightAirportRead?, val destination: FlightAirportRead?, val km: Double?, val carrier: String?,
-    val scheduledDepartureDate: LocalDate
+    val scheduledDepartureDate: LocalDate, val precision: String = "EXACT_INSTANT"
 )
 
 data class OverviewMonth(val month: Int, val flights: Int, val distanceKm: Double)
@@ -87,8 +87,10 @@ internal object OverviewHighlights {
                 knownAirTimes++
             } else missingAirTimes++
             val month = departure.monthValue - 1
-            monthlyCounts[month]++
-            monthlyDistances[month] += flight.km ?: 0.0
+            if (flight.precision != "YEAR") {
+                monthlyCounts[month]++
+                monthlyDistances[month] += flight.km ?: 0.0
+            }
             flight.origin?.let { airportIds.add(it.id) }
             flight.destination?.let { airportIds.add(it.id) }
 
@@ -140,12 +142,12 @@ internal object OverviewHighlights {
             ?.let { OverviewTop(it.key, it.value) }
 
     private fun FlownFlight.calendarDay(zone: ZoneId, useScheduledLocalDate: Boolean): LocalDate =
-        if (useScheduledLocalDate) scheduledDepartureDate else departure?.atZone(zone)?.toLocalDate() ?: departureDate
+        departureDate
 
     private fun FlownFlight.highlight(day: LocalDate) = km?.let { knownKm ->
         OverviewFlightHighlight(
             origin?.iata.orEmpty(), destination?.iata.orEmpty(), knownKm,
-            day.toString(),
+            day.toString().takeUnless { precision == "MONTH" || precision == "YEAR" },
         )
     }
 }
