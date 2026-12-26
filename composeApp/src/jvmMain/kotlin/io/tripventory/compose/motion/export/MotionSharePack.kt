@@ -93,7 +93,9 @@ internal class MotionShareFrames(
                 if (fact.value == MotionFactValue.Present) label
                 else "$label: ${MotionNumberFormat.display(fact, script.locale, 1000)}"
             }.ifEmpty {
-                listOf(localized(requireNotNull(scene.headlineKeyOrNull)))
+                val title = localized(requireNotNull(scene.headlineKeyOrNull))
+                val year = script.context.year?.takeIf { scene is MotionScene.Hook }
+                listOf(if (year == null) title else "$year · $title")
             }
             fun boundary(index: Int) = start + (end - start) * index / lines.size
             lines.mapIndexed { i, text ->
@@ -102,7 +104,8 @@ internal class MotionShareFrames(
         }
         val source = MotionCaptionTrack(script.fps, timeline.totalFrames, cues)
         require(MotionCaptionValidator.validate(source).isEmpty())
-        captions = requireNotNull(MotionCaptionTiming.rescale(source, profile.fps))
+        val scaled = requireNotNull(MotionCaptionTiming.rescale(source, profile.fps))
+        captions = if (motion == CollectorMotion.REDUCED) alignReducedCuts(scaled) else scaled
         require(captions.totalFrames == request.outputFrames && MotionCaptionValidator.validate(captions).isEmpty())
 
         val safe = MotionSafeArea.REELS_V1.bounds(size)
@@ -120,21 +123,38 @@ internal class MotionShareFrames(
         }
     }
 
+    private fun layers(frame: Int): List<Pair<ActiveScene, Int>> {
+        val active = MotionLegacyResampler.at(timeline, base, frame).map {
+            ActiveScene(it.timelineScene, it.localSourceFrame, it.progressPermille, it.opacityPermille)
+        }
+        return motionPreviewLayers(active, motion == CollectorMotion.REDUCED)
+    }
+
+    // Reduced motion holds the outgoing scene until the renderer actually selects the incoming one.
+    // The first visible output frame can lie between source samples, so observe it after exact rescaling.
+    private fun alignReducedCuts(track: MotionCaptionTrack): MotionCaptionTrack {
+        val cuts = timeline.scenes.filter { it.overlapFrames > 0 }.associate { placed ->
+            val start = requireNotNull(base.exactOutputFrames(placed.startFrame))
+            val end = requireNotNull(base.exactOutputFrames(placed.startFrame + placed.overlapFrames))
+            start to (start..end).first { layers(it).single().first.timelineScene.index == placed.index }
+        }
+        return track.copy(cues = track.cues.map {
+            it.copy(startFrame = cuts[it.startFrame] ?: it.startFrame, endFrame = cuts[it.endFrame] ?: it.endFrame)
+        })
+    }
+
     /** Caller reuses one frame buffer. Capture PNG from that very buffer before handing it to the encoder. */
     fun render(frame: Int, buffer: ImageBitmap): MotionSharePack? {
         require(frame in 0 until captions.totalFrames && buffer.width == profile.width && buffer.height == profile.height)
         val cue = captions.cues.single { frame in it.startFrame until it.endFrame }
         val layout = layouts.getValue(cue.id).layout
-        val active = MotionLegacyResampler.at(timeline, base, frame).map {
-            ActiveScene(it.timelineScene, it.localSourceFrame, it.progressPermille, it.opacityPermille)
-        }
         CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(buffer), size) {
             drawRect(MotionSceneStyle.palette.top)
             // Centered scene bounds end at 78%. Reflow the canvas so even crossfades end above the band.
             val safe = MotionSafeArea.REELS_V1.bounds(size)
             val bandTop = safe.bottom - size.height * CAPTION_HEIGHT
             inset(0f, 0f, 0f, size.height * (1f - (bandTop - 16f) / safe.bottom)) {
-                motionPreviewLayers(active, motion == CollectorMotion.REDUCED).forEach { (scene, opacity) ->
+                layers(frame).forEach { (scene, opacity) ->
                     val input = MotionFrameInput.of(scene.copy(opacityPermille = 1000), script.format,
                         script.locale, script.seed, snapshot, motion, facts)
                     if (opacity == 1000) registry.draw(this, input)

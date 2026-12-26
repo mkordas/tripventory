@@ -37,13 +37,14 @@ class MotionSharePackTest {
         approved: MotionFactSnapshot = snapshot,
         format: MotionFormat = MotionFormat.PORTRAIT_4_5,
         ref: String = distance.id,
+        year: Int? = null,
     ): MotionLocalExportRequest {
         val script = MotionScript(
-            1, approved.purpose, format, approved.locale, seed = 1, context = StoryContext(StoryContextKind.LIFETIME),
+            1, approved.purpose, format, approved.locale, seed = 1, context = if (year == null) StoryContext(StoryContextKind.LIFETIME) else StoryContext(StoryContextKind.YEAR, year),
             privacy = approved.privacy, scenes = listOf(
-                MotionScene.Hook("hook", 90, headlineKey = "motion.story.hook.lifetime"),
+                MotionScene.Hook("hook", 90, headlineKey = if (year == null) "motion.story.hook.lifetime" else "motion.story.hook.year"),
                 MotionScene.Stat("beat1", 150, MotionTransition.FADE, 15,
-                    headlineKey = "motion.story.lifetime.recordedFlightGreatCircle", factRefs = listOf(ref)),
+                    headlineKey = requireNotNull(distance.labelKey), factRefs = listOf(ref)),
                 MotionScene.EndCard("end", 75, headlineKey = "motion.story.end"),
             ),
         )
@@ -103,6 +104,24 @@ class MotionSharePackTest {
             val pack = assertNotNull(source.render(200, ImageBitmap(job.profile.width, job.profile.height)))
             assertNull(pack.srt)
             assertTrue(UiStrings(language).text(requireNotNull(distance.labelKey)) in pack.post)
+        }
+    }
+
+    @Test fun reducedCutFollowsVisibleSceneAndAnnualHookKeepsItsYear() {
+        for (year in listOf(2023, 2024)) {
+            val annual = snapshot.copy(facts = listOf(distance.copy(scope = MotionFactScope(MotionFactScopeKind.YEAR, year))))
+            val job = request(annual, year = year)
+            val source = frames(job, annual, motion = CollectorMotion.REDUCED)
+            val buffer = ImageBitmap(job.profile.width, job.profile.height)
+            val pack = assertNotNull(source.render(157, buffer))
+            assertTrue(pack.post.startsWith("$year · Your year in motion"))
+            val srt = assertNotNull(pack.srt)
+            assertTrue("00:00:00,000 --> 00:00:02,750\n$year · Your year in motion" in srt)
+            assertTrue("00:00:02,750 --> 00:00:07,500" in srt)
+            source.render(164, buffer)
+            assertContentEquals(pack.coverPng, encodePng(buffer))
+            source.render(165, buffer)
+            assertFalse(pack.coverPng.contentEquals(encodePng(buffer)))
         }
     }
 
