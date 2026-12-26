@@ -186,7 +186,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-result-3")).containsText("Already in your history or suggestions: France")
         assertThat(page.locator("#country-history-result-4")).containsText("Outside your country settings: Svalbard")
 
-        page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input")
+        // The results extend the import pane; frame the text field inside its real scroll viewport.
+        page.fillCompose("Country memories", "Japan", testTagOverride = "country-history-input", inMainList = true)
         page.locator("#country-history-when-today").clickComposeInMainList()
         page.locator("#country-history-when-done").clickComposeInMainList()
         assertThat(page.locator("#country-history-when-done")).hasCount(0)
