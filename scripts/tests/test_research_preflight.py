@@ -229,6 +229,110 @@ class NativeExaEvidenceTest(unittest.TestCase):
         self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
                                                         sample=["alpha", "beta", "gamma"]))
 
+    def test_native_attraction_proof_binds_stable_ids_queries_facts_and_cache(self):
+        from copy import deepcopy
+        sample = {"candidate:yosemite-falls": ("Yosemite Falls", "", ()),
+                  "candidate:detti-foss": ("Dettifoss", "", ()),
+                  "candidate:svartifoss": ("Svartifoss", "", ())}
+        events = list(map(json.loads, native_trace().splitlines()))
+        lines = []
+        for i, (subject, (name, _, _)) in enumerate(sample.items()):
+            search, fetch = events[2*i]["item"], events[2*i+1]["item"]
+            search["arguments"]["query"] = name + " official"
+            url = fetch["arguments"]["urls"][0]
+            fact = name + " has a marked walking path beside the waterfall"
+            fetch["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+            lines.append(f"EVIDENCE\t{subject}\t{url}\t{fact}")
+        events[-2]["item"]["text"] = "\n".join(lines)
+        raw = lambda values: "\n".join(map(json.dumps, values))
+        evidence = probe.native_exa_evidence(raw(events), sample=sample)
+        self.assertEqual(list(sample), [item["place_slug"] for item in evidence])
+        self.assertTrue(probe.valid_cached_evidence(evidence, distinct_hosts=True, sample=sample))
+        legacy = [{k: v for k, v in item.items() if k != "place_slug"} for item in evidence]
+        self.assertFalse(probe.valid_cached_evidence(legacy, distinct_hosts=True, sample=sample))
+        for mode in ("unknown-id", "duplicate-id", "partial-query", "unrelated-fact",
+                     "boilerplate", "legacy-shape", "combined-query", "too-little-fact", "scattered-query", "scattered-fact"):
+            with self.subTest(mode=mode):
+                modified = deepcopy(events)
+                answer = modified[-2]["item"]["text"].splitlines()
+                if mode == "unknown-id":
+                    answer[0] = answer[0].replace("candidate:yosemite-falls", "candidate:unrelated")
+                elif mode == "duplicate-id":
+                    answer[1] = answer[1].replace("candidate:detti-foss", "candidate:yosemite-falls")
+                elif mode == "partial-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite official"
+                elif mode == "scattered-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite National Park small falls official"
+                elif mode == "combined-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite Falls Dettifoss official"
+                elif mode == "legacy-shape":
+                    answer = ["EVIDENCE\t" + line.split("\t", 2)[2] for line in answer]
+                else:
+                    fact = {"unrelated-fact": "A nearby village has a marked walking path",
+                            "boilerplate": "Yosemite Falls privacy policy and visitor terms",
+                            "too-little-fact": "Yosemite Falls official visitor information",
+                            "scattered-fact": "Yosemite National Park has small falls beside a walking path"}[mode]
+                    fetch = modified[1]["item"]
+                    url = fetch["arguments"]["urls"][0]
+                    fetch["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+                    answer[0] = answer[0].rsplit("\t", 1)[0] + "\t" + fact
+                modified[-2]["item"]["text"] = "\n".join(answer)
+                self.assertEqual([], probe.native_exa_evidence(raw(modified), sample=sample))
+        for bad in ("A different waterfall has a marked walking path",
+                    "Yosemite National Park has small falls beside a walking path",
+                    "Yosemite Falls uses cookies on this website"):
+            modified = deepcopy(evidence)
+            modified[0]["checked_source_text"] = bad
+            self.assertFalse(probe.valid_cached_evidence(modified, distinct_hosts=True, sample=sample))
+        self.assertFalse(probe.valid_cached_evidence(
+            evidence, distinct_hosts=True,
+            sample={**sample, "candidate:yosemite-falls": ("Niagara Falls", "", ())}))
+
+        # Re-run the actual native trace with an ambiguous cross-country name.
+        qualified = {**sample, "candidate:yosemite-falls":
+                     ("Blue Falls", "United States", ("Canada",))}
+        modified = deepcopy(events)
+        modified[0]["item"]["arguments"]["query"] = "Blue Falls, United States official site"
+        url = modified[1]["item"]["arguments"]["urls"][0]
+        fact = "Blue Falls, United States, has a marked walking path"
+        modified[1]["item"]["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+        answer = modified[-2]["item"]["text"].splitlines()
+        answer[0] = answer[0].rsplit("\t", 1)[0] + "\t" + fact
+        modified[-2]["item"]["text"] = "\n".join(answer)
+        qualified_evidence = probe.native_exa_evidence(raw(modified), sample=qualified)
+        self.assertEqual(3, len(qualified_evidence))
+        for spoof in ("Blue Falls in Canada has a path across from the United States",
+                      "Blue Falls has a marked path. Another site is in the United States."):
+            wrong = deepcopy(modified)
+            wrong[1]["item"]["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{spoof}"
+            altered_answer = answer[:]
+            altered_answer[0] = altered_answer[0].rsplit("\t", 1)[0] + "\t" + spoof
+            wrong[-2]["item"]["text"] = "\n".join(altered_answer)
+            self.assertEqual([], probe.native_exa_evidence(raw(wrong), sample=qualified))
+            old = deepcopy(qualified_evidence)
+            old[0]["checked_source_text"] = spoof
+            self.assertFalse(probe.valid_cached_evidence(old, distinct_hosts=True, sample=qualified))
+
+    def test_ordered_full_name_and_ambiguous_country_require_real_identity(self):
+        sample = {"candidate:royal-botanical-garden": ("Royal Botanical Garden", "", ()),
+                  "candidate:blue-falls": ("Blue Falls", "United States", ("Canada",)),
+                  "candidate:detti-foss": ("Dettifoss", "", ())}
+        self.assertFalse(probe.subject_query_ok(sample, "candidate:royal-botanical-garden",
+            "Royal Palace and Botanical Garden official"))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:royal-botanical-garden",
+            "The Royal Palace stands beside a Botanical Garden with exotic trees"))
+        self.assertTrue(probe.subject_fact_ok(sample, "candidate:royal-botanical-garden",
+            "The Royal Botanical Garden contains exotic trees"))
+        self.assertTrue(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls, United States, has a marked walking path."))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls has a marked path. Another site is in the United States."))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls in Canada has a marked path across from the United States"))
+        # Preserve the pre-existing coordinate proof token-subset semantics.
+        self.assertTrue(probe.subject_query_ok(["royal-garden"], "royal-garden",
+            "Royal Palace and Botanical Garden official"))
+
     def test_cache_lock_is_bounded_and_can_resume_after_release(self):
         import tempfile
         import time
@@ -341,15 +445,68 @@ class ResearchPreflightTest(unittest.TestCase):
             shortlist = data / "shortlist.tsv"
             shortlist.write_text("".join(
                 f"{i}\tPark {i}\tUSA\tpeak\thttps://example.org/{i}\n" for i in range(106)))
-            context = probe.attraction_context(packet, root)
-            self.assertEqual(context.count("Park "), 100)
-            self.assertIn('"Park 100"', context)
-            self.assertNotIn('"Park 0"', context)
+            sample = probe.attraction_context(packet, root)
+            context = probe.attraction_prompt(sample)
+            self.assertEqual(len(sample), 100)
+            self.assertEqual(("Park 100", "", ()), sample["candidate:100"])
+            self.assertNotIn("candidate:0", sample)
+            self.assertNotIn("candidate:101", sample)
             self.assertNotIn("https", context)
+            self.assertIn('"candidate:100": ["Park 100"]', context)
             self.assertIsNone(probe.attraction_context("Other research", root))
             shortlist.write_text("1\tPeak\tUSA\n2\tPeak\tUSA\n3\tPark\tUSA\n4\thttps://example.org\tUSA\n")
             with self.assertRaises(ValueError):
                 probe.attraction_context(packet, root)
+
+    def test_attraction_subject_country_qualification_and_duplicate_policy(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "docs/research/top-1000"
+            (data / "ratings").mkdir(parents=True)
+            keys = ("north-falls", "south-falls", "other-falls", "garden", "bridge", "coast")
+            (data / "ratings/manifest.tsv").write_text("".join(
+                f"attractions-32\tcandidate:{key}\n" for key in keys))
+            (data / "shortlist.tsv").write_text(
+                "north-falls\tBlue Falls\tUSA\n"
+                "south-falls\tBlue Falls\tCAN\n"
+                "other-falls\tBlue Falls\tCAN\n"
+                "garden\tRoyal Garden\tUSA\nbridge\tStone Bridge\tCAN\n"
+                "coast\tCoastal Cove\tCAN\n")
+            country = root / "composeApp/src/commonMain/composeResources/files/country/choices.tsv"
+            country.parent.mkdir(parents=True)
+            country.write_text("USA\tUS\tUSD\tzone\t1\t1\tA\tUnited States\n"
+                               "CAN\tCA\tCAD\tzone\t1\t1\tA\tCanada\n")
+            sample = probe.attraction_sample("attractions-32", root)
+            self.assertEqual(("Blue Falls", "United States", ("Canada",)), sample["candidate:north-falls"])
+            self.assertNotIn("candidate:south-falls", sample)
+            self.assertNotIn("candidate:other-falls", sample)
+            self.assertEqual(("Royal Garden", "", ()), sample["candidate:garden"])
+            self.assertFalse(probe.subject_fact_ok(sample, "candidate:north-falls",
+                "Blue Falls has a paved viewing path in Canada"))
+            self.assertTrue(probe.subject_fact_ok(sample, "candidate:north-falls",
+                "Blue Falls has a paved viewing path in the United States"))
+            for spoof in (
+                "Blue Falls in Canada has a paved path. The United States has other parks.",
+                "Blue Falls has a paved path; other sites are in the United States.",
+                "Blue Falls in Canada has a path while the United States has other falls.",
+                "Blue Falls in the United States has a path, unlike Canada.",
+            ):
+                self.assertFalse(probe.subject_fact_ok(sample, "candidate:north-falls", spoof))
+                self.assertFalse(probe.subject_query_ok(sample, "candidate:north-falls", spoof))
+            self.assertTrue(probe.subject_query_ok(sample, "candidate:north-falls",
+                "Blue Falls, United States official site"))
+            self.assertEqual(sample, probe.attraction_context(
+                "**PLANNED** · Med · Lanes: research/a, data/ratings/attractions-32 · P1", root))
+            with self.assertRaises(ValueError):
+                probe.attraction_batch(["data/ratings/attractions-32", "data/ratings/attractions-33"])
+            # A transboundary homonym overlaps both single-country candidates.
+            with (data / "ratings/manifest.tsv").open("a") as out:
+                out.write("attractions-32\tcandidate:border-falls\n")
+            with (data / "shortlist.tsv").open("a") as out:
+                out.write("border-falls\tBlue Falls\tUSA|CAN\n")
+            ambiguous = probe.attraction_sample("attractions-32", root)
+            self.assertEqual({"candidate:garden", "candidate:bridge", "candidate:coast"}, set(ambiguous))
 
     def test_coordinate_samples_are_bounded_and_contain_only_public_slugs(self):
         import tempfile

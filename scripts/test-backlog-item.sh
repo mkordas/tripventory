@@ -1220,6 +1220,54 @@ PYTHON
     if dispatch --claim-metadata TV-816 --direct >/dev/null 2>&1; then echo 'native claim accepted another ticket proof'; exit 1; fi
     chmod 644 "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"
     if dispatch --claim-metadata TV-820 --direct >/dev/null 2>&1; then echo 'native proof not owner-only'; exit 1; fi
+    # Attraction claims must revalidate the same stable IDs and named passages,
+    # even if a legacy unscoped positive proof has otherwise valid metadata.
+    cat >>"$BACKLOG_FILE" <<'EOT'
+### TV-823 - Scoped rating fixture
+**PLANNED** · Med · S · P0 · Depends: none · Lanes: data/ratings/attractions-23
+- **Run:** place-rating · Why: editorial scoring.
+EOT
+    python3 - "$root" <<'PYTHON'
+import datetime, json, os, runpy, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+probe = runpy.run_path(str(root / "scripts/research-preflight.py"))
+sample = probe["attraction_sample"]("attractions-23", root)
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+payload = {"runtime": "codex-exa-oauth", "ticket": "TV-823", "model": "gpt-6.3-astra",
+    "effort": "medium", "revision": os.environ["TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION"],
+    "evidence": [{"url": f"https://authority{i}.example.org/",
+        "checked_source_text": f"{name} {country} has a marked walking path beside its viewpoint",
+        "checked_date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+        "place_slug": key} for i, (key, (name, country, _)) in enumerate(list(sample.items())[:3])]}
+p.write_text(json.dumps(payload))
+p.chmod(0o600)
+PYTHON
+    dispatch --claim-metadata TV-823 --direct >/dev/null
+    for bad in unscoped wrong-subject wrong-passage scattered-name repeated-subject; do
+      cp "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE" "$tmp/native-exa-good.json"
+      python3 - "$bad" <<'PYTHON'
+import json, os, sys
+from pathlib import Path
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+v = json.loads(p.read_text())
+kind = sys.argv[1]
+if kind == "unscoped":
+    for row in v["evidence"]: del row["place_slug"]
+elif kind == "wrong-subject": v["evidence"][0]["place_slug"] = "candidate:outside-batch"
+elif kind == "wrong-passage": v["evidence"][0]["checked_source_text"] = "A different landmark has a wonderful viewpoint"
+elif kind == "scattered-name":
+    # The first real batch item has a multi-word public name. Insert unrelated
+    # words between every token: all original tokens remain, but not the name.
+    fact = v["evidence"][0]["checked_source_text"]
+    name, rest = fact.split(" has a marked walking path", 1)
+    v["evidence"][0]["checked_source_text"] = " unrelated ".join(name.split()) + " has a marked walking path" + rest
+elif kind == "repeated-subject": v["evidence"][0]["place_slug"] = v["evidence"][1]["place_slug"]
+p.write_text(json.dumps(v))
+PYTHON
+      if dispatch --claim-metadata TV-823 --direct >/dev/null 2>&1; then echo "native attraction claim accepted malformed proof ($bad)"; exit 1; fi
+      mv "$tmp/native-exa-good.json" "$TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"
+    done
   )
 
 

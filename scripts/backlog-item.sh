@@ -919,6 +919,9 @@ def native_exa_proof_ok(it, model, effort):
                       and isinstance(e.get("place_slug"), str)
                       and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["place_slug"])
                       and bounds[0] <= e["place_slug"][0] <= bounds[1]}
+        else:
+            batch = verifier["attraction_batch"](it["lanes"])
+            sample = verifier["attraction_sample"](batch, root)
         return verifier["valid_cached_evidence"](evidence, distinct_hosts=airport_work,
               sample=sample, max_age_days=None)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
