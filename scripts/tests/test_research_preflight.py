@@ -133,6 +133,36 @@ class NativeExaEvidenceTest(unittest.TestCase):
                 self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
                                                                 sample=["alpha", "beta", "gamma"]))
 
+    def test_literal_fetch_fallback_requires_real_ordered_distinct_sources(self):
+        events = list(map(json.loads, native_trace().splitlines()))
+        events = [event for event in events if event.get("item", {}).get("type") != "agent_message"]
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_fetch_exa":
+                content = item["result"]["content"][0]
+                content["text"] += "\nThe visitor entrance is located beside the main public square."
+        raw = "\n".join(map(json.dumps, events))
+        evidence = probe.native_exa_evidence(raw)
+        self.assertEqual(3, len(evidence))
+        self.assertTrue(all(x["checked_source_text"].startswith("The visitor entrance") for x in evidence))
+        self.assertEqual([], probe.native_exa_evidence(raw, sample=["alpha", "beta", "gamma"]))
+        for attack in ("missing_turn", "wrong_order", "fake_url", "duplicate_host", "extra_call"):
+            changed = list(map(json.loads, raw.splitlines()))
+            if attack == "missing_turn":
+                changed.pop()
+            elif attack == "wrong_order":
+                changed[0], changed[1] = changed[1], changed[0]
+            elif attack == "fake_url":
+                changed[1]["item"]["arguments"]["urls"] = ["https://unrelated.example.org/"]
+            elif attack == "duplicate_host":
+                changed = json.loads(json.dumps(changed).replace("authority1.example.org", "authority0.example.org"))
+            else:
+                extra = json.loads(json.dumps(changed[0]))
+                extra["item"]["id"] = "extra-search"
+                changed.insert(-1, extra)
+            with self.subTest(attack=attack):
+                self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, changed))))
+
     def test_positive_cache_revalidates_schema_source_dates_and_subject(self):
         from copy import deepcopy
         import datetime
@@ -308,6 +338,11 @@ class ResearchPreflightTest(unittest.TestCase):
         self.assertEqual("provider_transport", probe.probe_failure("", "ECONNRESET", 1))
         self.assertEqual("provider_transport", probe.probe_failure(
             json.dumps({"type": "error", "error": {"message": "Timed out waiting for response data"}}), "", 1))
+        for detail, expected in (("deadline exceeded", "tool_timeout"), ("permission denied", "tool_permission"),
+                                 ("source unavailable", "source_access")):
+            event = {"type": "item.completed", "item": {"type": "mcp_tool_call", "server": probe.NATIVE_EXA_SERVER,
+                     "tool": "web_fetch_exa", "status": "failed", "error": detail}}
+            self.assertEqual(expected, probe.probe_failure(json.dumps(event), "", 0, native=True))
         self.assertEqual("insufficient_evidence", probe.probe_failure("", "", 0))
         self.assertEqual("provider_error", probe.probe_failure("", "secret raw text", 1))
         self.assertEqual("native_cli_configuration", probe.probe_failure(
@@ -333,6 +368,7 @@ class ResearchPreflightTest(unittest.TestCase):
                 "p=Path(sys.argv[1]); n=int(p.read_text()) if p.exists() else 0\n"
                 "p.write_text(str(n+1))\n"
                 "if n == 0: print('ECONNRESET', file=sys.stderr); sys.exit(1)\n"
+                "if os.environ.get('FAIL_PROBE'): print('{}'); sys.exit(0)\n"
                 "print(" + repr(trace()) + ")\n"
             )
             env = dict(isolated_tripventory_env(), TRIPVENTORY_RESEARCH_CACHE_DIR=str(root / "cache"),
@@ -347,6 +383,8 @@ class ResearchPreflightTest(unittest.TestCase):
             self.assertEqual("2", count.read_text())
             self.assertIn("cache", run("second").stderr)
             self.assertEqual("2", count.read_text())
+            run("resume-positive", TRIPVENTORY_RESEARCH_RETRY_NEGATIVE="1")
+            self.assertEqual("2", count.read_text())
             run("other-effort", "gemini-helium#high")
             self.assertEqual("3", count.read_text())
             run("other-revision", TRIPVENTORY_RESEARCH_CACHE_REVISION="b" * 40)
@@ -354,6 +392,18 @@ class ResearchPreflightTest(unittest.TestCase):
             packet.write_text("### TV-28 - Other research")
             run("other-packet")
             self.assertEqual("5", count.read_text())
+            negative_env = dict(env, TRIPVENTORY_RESEARCH_CACHE_REVISION="c" * 40, FAIL_PROBE="1")
+            def failed(name):
+                return subprocess.run([sys.executable, probe.__file__, str(packet),
+                    str(root / name), sys.executable, str(fake), str(count), "--model", "gemini-helium#medium"],
+                    env=negative_env, capture_output=True, text=True)
+            self.assertEqual(1, failed("negative").returncode)
+            self.assertEqual("6", count.read_text())
+            self.assertIn("cache", failed("negative-cached").stderr)
+            self.assertEqual("6", count.read_text())
+            run("retry-negative", TRIPVENTORY_RESEARCH_CACHE_REVISION="c" * 40,
+                TRIPVENTORY_RESEARCH_RETRY_NEGATIVE="1")
+            self.assertEqual("7", count.read_text())
 
     def test_exact_discovery_open_and_source_text(self):
         self.assertEqual(3, len(probe.evidence_from_events(trace())))

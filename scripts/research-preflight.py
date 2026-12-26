@@ -335,7 +335,38 @@ def native_exa_evidence(raw, *, distinct_hosts=True, sample=None):
             "status": "completed", "input": inputs, "output": output}}})
     if not turn_completed:
         return []
-    return evidence_from_events("\n".join(map(json.dumps, events)),
+    evidence = evidence_from_events("\n".join(map(json.dumps, events)),
+                                    distinct_hosts=distinct_hosts, sample=sample)
+    if evidence or sample is not None or calls != {"web_search_exa": 3, "web_fetch_exa": 3}:
+        return evidence
+    # Use literal sentences from validated fetches when the model formats its
+    # quotations incorrectly. The same source and ordering checks still apply.
+    extracted = []
+    for event in events:
+        part = event.get("part", {})
+        state = part.get("state", {})
+        if part.get("tool") != "webfetch":
+            continue
+        url = state.get("input", {}).get("url")
+        body = state.get("output")
+        if not isinstance(url, str) or not isinstance(body, str):
+            continue
+        for line in body.splitlines():
+            line = line.strip()
+            if not line or not line[0].isalpha():
+                continue
+            found = False
+            for sentence in re.split(r"(?<=[.!?])\s+", line):
+                if (35 <= len(sentence) <= 160 and sentence[-1] in ".!?"
+                        and len(sentence.split()) >= 7 and sentence[0].isalpha()
+                        and not any(mark in sentence for mark in ("http", "[", "]", "<", ">", "\t"))):
+                    extracted.append({"type": "text", "part": {
+                        "text": "EVIDENCE\t" + url + "\t" + sentence}})
+                    found = True
+                    break
+            if found:
+                break
+    return evidence_from_events("\n".join(map(json.dumps, events + extracted)),
                                 distinct_hosts=distinct_hosts, sample=sample)
 
 
@@ -407,6 +438,29 @@ def probe_failure(output, diagnostics, returncode, *, native=False):
                     signals.add("permission")
                 elif part.get("tool") in ("websearch", "webfetch"):
                     signals.add("source")
+    if native:
+        for line in output.splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(event, dict) or event.get("type") != "item.completed":
+                continue
+            item = event.get("item")
+            if not isinstance(item, dict) or item.get("type") != "mcp_tool_call":
+                continue
+            result = item.get("result")
+            failed = (item.get("status") == "failed" or item.get("error") is not None
+                      or (isinstance(result, dict) and (result.get("isError") or result.get("is_error"))))
+            if not failed or item.get("server") != NATIVE_EXA_SERVER:
+                continue
+            detail = str(item.get("error") or result or "").casefold()
+            if any(token in detail for token in ("timed out", "timeout", "deadline exceeded")):
+                return "tool_timeout"
+            if "permission" in detail or "denied" in detail:
+                signals.add("permission")
+            elif item.get("tool") in ("web_search_exa", "web_fetch_exa"):
+                signals.add("source")
     # Inspect diagnostics only for fixed error categories, never echo them.
     diagnostic = diagnostics.casefold()
     if "rate_limit" in signals or any(token in diagnostic for token in ("rate limit", "rate_limit", "too many requests", "429")):
@@ -432,7 +486,8 @@ def probe_failure(output, diagnostics, returncode, *, native=False):
 def fail(reason):
     messages = {
         "provider_transport": "przerwane połączenie z dostawcą modelu",
-        "provider_timeout": "przekroczony limit czasu próby dostawcy",
+        "provider_timeout": "przekroczony limit 600 s całej próby",
+        "tool_timeout": "przekroczony limit czasu wywołania Exa",
         "provider_error": "błąd uruchomienia lub odpowiedzi modelu",
         "native_cli_configuration": "niezgodna konfiguracja Codex CLI/MCP przed potwierdzeniem researchu",
         "native_startup_no_trace": "Codex CLI zakończył się bez śladu JSONL; research nie został potwierdzony",
@@ -540,7 +595,7 @@ def main():
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                   start_new_session=True) as process:
                 try:
-                    output, diagnostics = process.communicate(timeout=240)
+                    output, diagnostics = process.communicate(timeout=600)
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.communicate()
@@ -548,6 +603,25 @@ def main():
                 parser = native_exa_evidence if native else evidence_from_events
                 evidence = parser(output, distinct_hosts=airport_work, sample=sample)
                 if process.returncode or not evidence:
+                    if native and not evidence:
+                        counts = {"web_search_exa": 0, "web_fetch_exa": 0}
+                        complete = False
+                        for line in output.splitlines():
+                            try:
+                                event = json.loads(line)
+                            except ValueError:
+                                continue
+                            if not isinstance(event, dict):
+                                continue
+                            complete |= event.get("type") == "turn.completed"
+                            item = event.get("item")
+                            if (event.get("type") == "item.completed" and isinstance(item, dict)
+                                    and item.get("type") == "mcp_tool_call"
+                                    and item.get("server") == NATIVE_EXA_SERVER
+                                    and item.get("status") == "completed" and item.get("tool") in counts):
+                                counts[item["tool"]] += 1
+                        print("Research preflight: completed Exa searches=%d fetches=%d turn_complete=%s"
+                              % (counts["web_search_exa"], counts["web_fetch_exa"], complete), file=sys.stderr)
                     return None, probe_failure(output, diagnostics, process.returncode, native=native)
                 return evidence, None
         except (OSError, UnicodeError):
@@ -602,9 +676,9 @@ def main():
                 age = time.time() - entry["time"]
                 reason = entry["reason"]
                 evidence = entry["evidence"]
-                if 0 <= age < (120 if reason else 600) and (
+                if not (reason and os.environ.get("TRIPVENTORY_RESEARCH_RETRY_NEGATIVE") == "1") and 0 <= age < (120 if reason else 600) and (
                         reason in {"provider_transport", "provider_timeout", "provider_error",
-                                   "tool_permission", "source_access", "insufficient_evidence"}
+                                   "tool_permission", "tool_timeout", "source_access", "insufficient_evidence"}
                         or (reason is None and valid_cached_evidence(evidence, distinct_hosts=airport_work, sample=sample))):
                     print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
                     return publish(evidence, reason)

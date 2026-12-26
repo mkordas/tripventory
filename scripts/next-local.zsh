@@ -175,6 +175,8 @@ check_native_exa() {
   other_servers="$(native_exa_registry)" || return 1
   native_exa_args=(-c "mcp_servers.tripventory_exa.url=\"$native_exa_url\"" -c 'mcp_servers.tripventory_exa.enabled=true'
                    -c 'mcp_servers.tripventory_exa.enabled_tools=["web_search_exa","web_fetch_exa"]'
+                   -c 'mcp_servers.tripventory_exa.startup_timeout_sec=60'
+                   -c 'mcp_servers.tripventory_exa.tool_timeout_sec=180'
                    -c 'mcp_servers.tripventory_exa.required=true')
   for name in "${(@f)other_servers}"; do
     # Names have already passed the strict ASCII identifier allowlist.
@@ -256,6 +258,22 @@ if [[ -n "$tier" && "$(model_for "$tier")" == glm-5.3 ]]; then
   fi
   export TRIPVENTORY_CAPS="${(j:,:)usable_caps}"
 fi
+# Advisory scan only. The per-ticket lock is still authoritative before claim.
+busy_owner_tickets() {
+  local file id fd
+  local -a busy=()
+  for file in "$coord"/owner-TV-*.lock(N.); do
+    [[ -O "$file" && ! -L "$file" ]] || continue
+    id="${file:t}"; id="${id#owner-}"; id="${id%.lock}"
+    [[ "$id" =~ '^TV-[0-9]+$' ]] || continue
+    if zsystem flock -t 0 -f fd "$file" 2>/dev/null; then
+      zsystem flock -u "$fd"
+    else
+      busy+=("$id")
+    fi
+  done
+  print -r -- "${(j:,:)busy}"
+}
 if valid_tier "$tier"; then
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   if [[ "$cmd" == next && "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra ]]; then
@@ -773,7 +791,8 @@ if [[ "$cmd" != /resume ]]; then
       die 'brak przypiętego runnera; uruchom ponownie Tripventory.'
     after="$(repo_local_git rev-parse --verify "${revision}:scripts/next-local.zsh")" ||
       die 'brak runnera w zaktualizowanym origin/main.'
-    if [[ "$before" != "$after" ]]; then
+    if [[ "$before" != "$after" ]] || ! repo_local_git diff --quiet "$bootstrap_sha" "$revision" -- \
+      scripts/backlog-item.sh scripts/next-packet.py scripts/next-workflow.sh scripts/research-preflight.py; then
       # Re-enter only the verified fast-forward main runner, before a claim,
       # with the original capability declaration. Never restart model work.
       [[ "$bootstrap_restarted" == 0 && -z "$locked_ticket" && "$research_deferred" == 0 ]] ||
@@ -833,7 +852,11 @@ if [[ "$cmd" != /resume ]]; then
   selection="$coord/${worktree:t}"
   mkdir -- "$selection"
   rc=0
-  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" TRIPVENTORY_SKIP_LOCAL_TICKET="$locked_ticket" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
+  busy_tickets="$(busy_owner_tickets)"
+  if [[ -n "$busy_tickets" ]]; then
+    print -ru2 -- "Pomijam lokalnie zajęte tickety: $busy_tickets"
+  fi
+  (cd "$worktree" && TRIPVENTORY_DEFER_RESEARCH="$research_deferred" TRIPVENTORY_SKIP_LOCAL_TICKET="$locked_ticket" TRIPVENTORY_SKIP_LOCAL_TICKETS="$busy_tickets" bash scripts/next-workflow.sh plan "$tier") > "$selection/packet.md" || rc=$?
   IFS= read -r heading < "$selection/packet.md" || heading=""
   if (( rc != 0 )) || ! [[ "$heading" =~ '^### (TV-[0-9]+) - ' ]]; then
     # Nothing has been claimed or modified here. Git still refuses removal if dirty.
@@ -1140,6 +1163,8 @@ if [[ -z "$branch" ]]; then
     rm -f -- "$selection/research-evidence.json"
     print -r -- "$local_model: sprawdzam rzeczywiste wyszukiwanie i źródła przed rezerwacją…"
     run_research_probe() {
+      local -x TRIPVENTORY_RESEARCH_RETRY_NEGATIVE=0
+      if [[ "$cmd" == /resume ]]; then TRIPVENTORY_RESEARCH_RETRY_NEGATIVE=1; fi
       local -x TRIPVENTORY_RESEARCH_CACHE_DIR="$coord/research-cache" TRIPVENTORY_RESEARCH_CACHE_REVISION="$config_revision"
       if is_google_model "$local_model"; then
         TRIPVENTORY_RESEARCH_TRACE_FORMAT=opencode-exa TRIPVENTORY_RESEARCH_PROBE_EFFORT='' \
@@ -1151,14 +1176,15 @@ if [[ -z "$branch" ]]; then
         # Homebrew symlink is denied by the minimal sandbox even though the
         # canonical installed executable works. Scope PATH to this probe only.
         local native_cli="${cli:A}"
-        [[ -f "$native_cli" && -x "$native_cli" && ! -L "$native_cli" ]] || return 1
+        [[ -f "$native_cli" && -x "$native_cli" && ! -L "$native_cli" ]] || { print -ru2 -- "Research preflight: nieprawidłowy plik Codex CLI."; return 1; }
         local native_probe_path="${native_cli:h}:$PATH"
         # Codex loads the repository instructions before the first JSONL event.
         # Admit only the exact trusted public AGENTS.md, not the repo root or Git.
         local native_agents="$worktree/AGENTS.md" native_agents_blob
-        native_agents_blob="$(repo_local_git rev-parse --verify "${config_revision}:AGENTS.md")" || return 1
+        native_agents_blob="$(repo_local_git rev-parse --verify "${config_revision}:AGENTS.md")" ||
+          { print -ru2 -- "Research preflight: brak AGENTS.md w przypiętej rewizji."; return 1; }
         [[ -f "$native_agents" && ! -L "$native_agents" && "${native_agents:A}" == "$native_agents" &&
-           "$(git hash-object --no-filters "$native_agents")" == "$native_agents_blob" ]] || return 1
+           "$(git hash-object --no-filters "$native_agents")" == "$native_agents_blob" ]] || { print -ru2 -- "Research preflight: AGENTS.md nie zgadza się z przypiętą rewizją."; return 1; }
         # The preclaim model may read only the named public repository paths.
         # No shell network, own home, credential or Git metadata access.
         native_public_paths=("$native_agents")
