@@ -1,6 +1,7 @@
 package io.tripventory.backend.abuse
 
 import io.tripventory.common.ApiExceptionHandler
+import io.tripventory.privacy.domain.SnapshotTokenCodec
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -23,6 +24,7 @@ class AbuseLimitFilter(
         val path = request.servletPath
         val method = request.method
         return when {
+            path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
@@ -39,6 +41,13 @@ class AbuseLimitFilter(
         response: HttpServletResponse,
         filterChain: FilterChain,
     ) {
+        val live = request.servletPath == LIVE_PATH
+        if (live) {
+            response.setHeader("Cache-Control", "no-store")
+            response.setHeader("X-Robots-Tag", "noindex")
+            response.setHeader("Referrer-Policy", "no-referrer")
+            response.setHeader("Content-Security-Policy", "default-src 'self'")
+        }
         val identity = ClientAddressNormalizer.resolveClientIdentity(
             remoteAddr = request.remoteAddr,
             forwardedHeaders = request.getHeaders("X-Forwarded-For"),
@@ -55,11 +64,34 @@ class AbuseLimitFilter(
             writeTooManyRequests(response, request, retryAfter)
             return
         }
+        if (live) {
+            // A link is a high-entropy secret. Isolate its bucket even without the optional IP HMAC key.
+            val token = request.getHeader(LIVE_HEADER).orEmpty()
+            val linkKey = SnapshotTokenCodec.sha256Hex("live_link:$token")
+            limiter.tryConsume(AbuseLimitScope.LIVE_LINK, linkKey, limits)?.let {
+                writeTooManyRequests(response, request, it)
+                return
+            }
+            // Also enforce the wrong-channel rejection on local runs without a JWT decoder.
+            if (request.getHeaders("Authorization").asSequence().any {
+                    it.startsWith("Bearer ", ignoreCase = true) &&
+                        it.substringAfter(' ').trimStart().startsWith(SnapshotTokenCodec.TOKEN_PREFIX)
+                }) {
+                response.status = HttpServletResponse.SC_UNAUTHORIZED
+                return
+            }
+        }
         filterChain.doFilter(request, response)
+    }
+
+    companion object {
+        const val LIVE_PATH = "/api/v1/public/live"
+        const val LIVE_HEADER = "Tripventory-Live-Link"
     }
 
     private fun resolveScopeAndLimits(path: String): Pair<AbuseLimitScope, AbuseLimitProperties.IpBucketLimits> =
         when {
+            path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
             path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" ->
                 AbuseLimitScope.CONNECT_ENDPOINTS to properties.connectEndpoints

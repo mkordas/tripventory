@@ -3,6 +3,8 @@ package io.tripventory.backend.abuse
 /** Rate-limit bucket namespaces; each scope maintains isolated identity hashes and cardinality caps. */
 enum class AbuseLimitScope(val storageKey: String) {
     AUTH_SESSIONS("auth_sessions"),
+    LIVE_IP("live_ip"),
+    LIVE_LINK("live_link"),
     PUBLIC_SNAPSHOTS("public_snapshots"),
     CONNECT_ENDPOINTS("connect_endpoints"),
 }

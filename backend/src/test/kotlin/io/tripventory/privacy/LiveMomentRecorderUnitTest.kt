@@ -61,6 +61,7 @@ class LiveMomentRecorderUnitTest {
             consents[consentId] = open.copy(expiresAt = expiresAt)
             return true
         }
+        override fun revokeAllLinks(userId: UUID, revokedAt: Instant) = Unit
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
             val matching = consents.values.filter {
