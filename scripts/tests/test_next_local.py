@@ -331,7 +331,8 @@ fi
 if [[ ${CHECK_GIT_CONFIG:-} == 1 ]]; then
   printf 'git config %s:%s:%s:%s\n' "$(git config --get tripventory.fixture)" "$(git config --get maintenance.auto)" "$(git config --get gc.auto)" "$(git config --get gc.packRefs)" >> "$EVENTS"
 fi
-printf 'model %s [verification=%s]\n' "$*" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
+printf '%s' "$*" > "$EVENTS.prompt"
+printf 'model %s [verification=%s]\n' "$(printf '%s' "$*" | tr '\n' ' ')" "$TRIPVENTORY_VERIFY_MODE" >> "$EVENTS"
 """)
         cli.chmod(0o755)
         opencode = self.home / "mock-opencode"
@@ -429,6 +430,14 @@ esac
 
     def events(self):
         return self.log.read_text().splitlines()
+
+    def procedures(self):
+        worktree, = self.root.iterdir()
+        prompt = Path(str(self.log) + ".prompt").read_text()
+        notes = [path for path in (self.coord / worktree.name).glob("procedure.*")
+                 if path.name in prompt]
+        self.assertTrue(notes)
+        return "\n".join(path.read_text() for path in notes)
 
     def commit_workflow_fixture(self, message):
         self.git("add", "scripts")
@@ -563,7 +572,10 @@ esac
         self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
         self.assertIn(' exec Execute only TV-27', self.events()[-1])
         self.assertIn('Local completion gate', self.events()[-1])
-        self.assertIn('--timeout 3600 --summary-only', self.events()[-1])
+        self.assertIn('CI-only wait', self.events()[-1])
+        notes = self.procedures()
+        self.assertIn('--timeout 3600 --summary-only', notes)
+        self.assertNotIn('--wait-screenshots', notes)
         self.assertIn('do not use --once', self.events()[-1])
         self.assertNotIn('--wait-screenshots', self.events()[-1])
         self.assertIn('never download screenshots', self.events()[-1])
@@ -1309,6 +1321,12 @@ esac
         self.assertIn("--model gpt-6.3-astra", self.events()[-1])
         self.assertIn('model_reasoning_effort="low"', self.events()[-1])
         self.assertIn("Visual completion gate", self.events()[-1])
+        self.assertNotIn("--wait-screenshots", self.events()[-1])
+        notes = self.procedures()
+        for rule in ("--wait-screenshots", "--require-view", "--recover-screenshots",
+                     "adjacent elements", "real interaction", "premium 10/10"):
+            self.assertIn(rule, notes)
+        self.assertNotIn("research-evidence.json", self.events()[-1])
         self.assertIn("Do not perform independent source discovery", self.events()[-1])
         self.assertIn('web_search="disabled"', self.events()[-1])
         self.assertNotIn("--profile go", self.events()[-1])
@@ -1369,6 +1387,12 @@ esac
         self.assertEqual("gpt-6.3-astra", evidence["model"])
         self.assertEqual("medium", evidence["effort"])
         self.assertEqual(3, len(evidence["evidence"]))
+        prompt = Path(str(self.log) + ".prompt").read_text()
+        self.assertIn("research-evidence.json", prompt)
+        self.assertNotIn("checked_source_text", prompt)
+        self.assertIn("independent authoritative evidence", prompt)
+        self.assertIn("confirmed dirty branch", prompt)
+        self.assertIn("Fix actionable failed gates", prompt)
         resumed = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
                               NATIVE_EXA_ONLINE="1", TRIPVENTORY_VERIFY_MODE="local")
         self.assertEqual(0, resumed.returncode, resumed.stderr)
