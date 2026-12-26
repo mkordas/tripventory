@@ -93,3 +93,24 @@ class PublicTests(unittest.TestCase):
                         tv.client()
                     change.assert_not_called()
                     execute.assert_not_called()
+
+    def test_organization_visibility_revokes_stale_public_opt_in_across_restarts(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)/'machine'
+            folder.mkdir()
+            tv.atomic(folder/'unshared.json', False)
+            ports = '[{"sourcePort":8082,"visibility":"%s"}]'
+            def verified_copy(name, action, packet):
+                packet['verified_shared'] = True
+            with patch.object(tv, 'LOCAL', Path(d)), \
+                 patch.object(tv.sys, 'argv', ['tripventory', 'rollback']), \
+                 patch.object(tv, 'choose', return_value=('machine', {'state':'Available'})), \
+                 patch.object(tv, 'gh', side_effect=[ports % 'org', ports % 'private', ports % 'private']), \
+                 patch.object(tv, 'visibility') as change, patch.object(tv, 'credentials'), \
+                 patch.object(tv, 'wake'), patch.object(tv, 'upload'), patch.object(tv, 'arm'), \
+                 patch.object(tv, 'execute_remote', side_effect=verified_copy), patch.object(tv, 'publish') as publish:
+                tv.client()
+                tv.client()
+                change.assert_called_once_with('machine', 'private')
+                self.assertIs(tv.read(folder/'unshared.json'), True)
+                publish.assert_not_called()

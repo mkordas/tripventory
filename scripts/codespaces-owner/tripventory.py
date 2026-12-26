@@ -922,6 +922,11 @@ def check_ports(name, *, close_demo=False):
     # Organization access also exposes a copy outside the owner account. Revoke
     # access before validating other ports so a separate problem cannot block unshare.
     if close_demo and previous not in (None, 'private'):
+        if previous != 'public':
+            # A narrower remote audience supersedes a stale opt-in on this Mac.
+            # Persist it before changing the port so even a failed deploy cannot
+            # turn organization-only access into anonymous access on a later start.
+            atomic(LOCAL/name/'unshared.json', True)
         visibility(name,'private')
         p=port_visibility(name)
         require(p.get(8082) in (None, 'private'),'Nie potwierdzono prywatności 8082.')
