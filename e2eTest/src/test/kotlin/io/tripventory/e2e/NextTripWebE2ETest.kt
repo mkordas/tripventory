@@ -1,0 +1,64 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+class NextTripWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `planned destinations keep their dates and selection on desktop`() = withFailureArtifact { exercise(false) }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `planned destinations open from phone filters and flight detail`() = withFailureArtifact { exercise(true) }
+
+    private fun exercise(phone: Boolean) {
+        val later = JsonParser.parseString(
+            seedManualFlight("LO3004", "KRK", "CDG", "2020-05-04T08:00", "2020-05-04T10:00", status = "PLANNED")
+        ).asJsonObject.get("id").asString
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
+        page.navigate("$webBaseUrl/#/explore")
+        if (phone) page.locator("#explore-filter-toggle").clickComposeInMainList()
+        val chip = page.locator("#next-trip-chip")
+        val inset = if (phone) 112.0 else 0.0
+        fun frame(target: Locator) {
+            val rect = checkNotNull(target.boundingBox())
+            check(rect.y >= 0 && rect.y + rect.height <= checkNotNull(page.viewportSize()).height - inset)
+        }
+        chip.scrollComposeInMainList(browserBottomInset = inset)
+        frame(chip)
+        if (phone) captureEvidence("next-trip-chip-phone") else captureEvidence("next-trip-chip-wide")
+        chip.clickComposeInMainList(browserBottomInset = inset)
+        val title = page.locator("#next-trip-title")
+        val close = page.locator("#next-trip-close")
+        assertThat(title).containsText("FRA")
+        page.locator("#next-trip-change").clickCompose()
+        page.locator("#next-trip-option-$later").clickCompose()
+        assertThat(title).containsText("CDG")
+        val selected = title.textContent()
+        val area = page.locator("#next-trip-area")
+        assertThat(area).containsText("arrival airport")
+        val row = page.locator("[id^='next-trip-place-']").first()
+        row.waitFor()
+        frame(area)
+        if (phone) captureEvidence("next-trip-results-phone") else captureEvidence("next-trip-results-wide")
+        close.clickCompose()
+        assertThat(title).hasCount(0)
+        chip.clickComposeInMainList(browserBottomInset = inset)
+        assertThat(title).hasText(selected)
+        close.clickCompose()
+        page.navigate("$webBaseUrl/#/flights/$later")
+        val link = page.locator("#next-trip-flight")
+        link.scrollComposeInMainList(browserBottomInset = inset)
+        frame(link)
+        if (phone) captureEvidence("next-trip-flight-phone") else captureEvidence("next-trip-flight-wide")
+        link.clickComposeInMainList(browserBottomInset = inset)
+        assertThat(title).hasText(selected)
+        close.clickCompose()
+        assertThat(link).isVisible()
+    }
+}

@@ -465,6 +465,7 @@ internal fun ExploreMapScreen(
             airportLayerVisible = uiState.airportLayerVisible,
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
+        io.tripventory.compose.explore.lens.NextTripChip()
         FilterChip(
             selected = uiState.dreamMapActive,
             onClick = toggleDreamMap,
@@ -524,7 +525,8 @@ internal fun ExploreMapScreen(
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
-            val wideToolbar = if (onOpenCandidatePreview == null) 1100.dp else 1260.dp
+            val wideToolbar = (if (onOpenCandidatePreview == null) 1100.dp else 1260.dp) +
+                if (io.tripventory.compose.explore.lens.LocalTripSources.current?.planned?.isNotEmpty() == true) 180.dp else 0.dp
             val phoneChrome = maxWidth < 840.dp
             // A narrow toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
