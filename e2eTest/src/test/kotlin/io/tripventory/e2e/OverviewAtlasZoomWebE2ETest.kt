@@ -9,6 +9,7 @@ import kotlin.math.abs
 
 class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     @Tag("touch")
     fun `tapping the Falklands again opens a usable country profile link on a phone`() = withFailureArtifact {
