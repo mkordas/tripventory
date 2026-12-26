@@ -44,7 +44,7 @@ class OsmBasemapTest {
         onDenied: () -> Unit = {},
     ) = OsmTileController<String>(
         provider = provider, fetcher = fetcher, decode = { it.joinToString() },
-        sizeOf = { 100L }, scope = this, clockMs = clock, budgetBytes = budget, onDenied = onDenied,
+        sizeOf = { 100L }, scope = this, clockMs = clock, budget = ImageBudget(budget), decodedBytes = 100L, onDenied = onDenied,
     )
 
     @Test
@@ -84,25 +84,28 @@ class OsmBasemapTest {
 
     @Test
     fun cacheEvictsToByteBudgetButKeepsDisplayedTiles() {
-        val lru = OsmTileLru<String>(budgetBytes = 250, maxAgeMs = 1_000, clockMs = { 0L }, sizeOf = { 100L })
+        var pinned = emptySet<TileKey>()
+        val lru = ImageLru<TileKey, String>(ImageBudget(250), 1_000, { 0L }, { it in pinned }) {}
         val a = TileKey(1, 0, 0); val b = TileKey(1, 1, 0); val c = TileKey(1, 0, 1); val d = TileKey(1, 1, 1)
-        lru.put(a, "a", setOf(a)); lru.put(b, "b", emptySet()); lru.put(c, "c", setOf(a))
+        pinned = setOf(a)
+        lru.decode(a, 100) { "a" }; lru.decode(b, 100) { "b" }; lru.decode(c, 100) { "c" }
         assertEquals(2, lru.size)
         assertNotNull(lru[a]); assertNull(lru[b])
-        lru.put(d, "d", setOf(a, c, d))
+        pinned = setOf(a, c, d)
+        lru.decode(d, 100) { "d" }
         assertEquals(200L, lru.totalBytes) // hard limit: never above budget, oldest displayed tile goes last
         assertNull(lru[c]); assertNotNull(lru[a]); assertNotNull(lru[d])
-        val tiny = OsmTileLru<String>(budgetBytes = 50, maxAgeMs = 1_000, clockMs = { 0L }, sizeOf = { 100L })
-        tiny.put(a, "huge", setOf(a))
+        val tiny = ImageLru<TileKey, String>(ImageBudget(50), 1_000, { 0L }, { false }) {}
+        assertFalse(tiny.decode(a, 100) { error("must not decode") })
         assertEquals(0L, tiny.totalBytes)
     }
 
     @Test
     fun cacheDropsTilesOlderThanThirtyDays() {
         var now = 0L
-        val lru = OsmTileLru<String>(1_000, OSM_TILE_MAX_AGE_MS, { now }, { 10L })
+        val lru = ImageLru<TileKey, String>(ImageBudget(1_000), OSM_TILE_MAX_AGE_MS, { now }, { false }) {}
         val k = TileKey(2, 1, 1)
-        lru.put(k, "x", emptySet())
+        lru.decode(k, 10) { "x" }
         now = OSM_TILE_MAX_AGE_MS
         assertNotNull(lru[k])
         now = OSM_TILE_MAX_AGE_MS + 1
