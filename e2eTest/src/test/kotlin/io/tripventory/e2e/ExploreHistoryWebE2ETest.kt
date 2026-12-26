@@ -29,6 +29,11 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
                     entry.setAttribute(i === 0 ? 'aria-checked' : 'aria-pressed', 'true');
                     entry.textContent = 'sensitive-text';
                 }
+                const fixture = document.createElement('template');
+                fixture.innerHTML = '<div id="personal-records-data-settled"></div>' +
+                    '<button id="record-observed-lowest-focused">sensitive-record</button>' +
+                    '<button id="record-private-account-focused">sensitive-record</button>';
+                nested.appendChild(fixture.content);
                 nested.querySelector('#explore-facet-search').focus();
             </script>
             """.trimIndent(),
@@ -37,6 +42,8 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
         assertTrue(result.contains("""{"tag":"input","id":"explore-facet-search","role":"searchbox"}"""))
         assertTrue(result.contains(""""id":"wrapped-tab-cards""""))
         assertEquals(11, Regex(""""id":"explore-filter-country"""").findAll(result).count())
+        assertTrue(result.contains(""""recordFocus":[{"tag":"button","id":"record-observed-lowest-focused","role":null}]"""))
+        assertTrue(result.contains(""""recordState":["personal-records-data-settled"]"""))
         assertTrue("sensitive-" !in result && "private-" !in result, "Diagnostics must not include private DOM content")
 
         page.evaluate(
