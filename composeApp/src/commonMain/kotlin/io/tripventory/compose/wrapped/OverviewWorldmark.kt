@@ -65,7 +65,8 @@ internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold
         )
-        worldmark()
+        // Keep the same line breaks when the compact emblem becomes available.
+        Box(Modifier.widthIn(min = emblemSize), contentAlignment = Alignment.CenterEnd) { worldmark() }
     }
 }
 
