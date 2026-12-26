@@ -4,6 +4,7 @@ import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.builtins.ListSerializer
 
 /** Warm the account cache even if Trips hasn't been opened. A later screen save wins. */
@@ -25,7 +26,7 @@ internal suspend fun retryOfflineTrips(
     refreshPending: suspend () -> Unit,
     sync: suspend () -> Unit,
 ) {
-    outbox.tripRevisions.collect { revision ->
+    outbox.tripRevisions.collectLatest { revision ->
         if (revision > 0) refreshPending()
         var wait = if (revision == 0L) 5_000L else 0L
         while (outbox.hasReadyTrip()) {

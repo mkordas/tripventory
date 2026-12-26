@@ -195,11 +195,14 @@ class RoadTripService(
             // The original PUT may have committed just before losing its response.
             // Acknowledge identical content without changing an already newer version.
             val current = get(userId, tripId, languageTag = languageTag)
+            val reconciled = runCatching {
+                RoadTripVisitTargetPolicy.preserveOccurrences(cityStops, current.cityStops)
+            }.getOrNull() ?: cityStops
             if (current.title == resolvedTitle && current.customTitle == isCustomTitle(title) &&
                 current.startsOn == startsOn && current.endsOn == endsOn && current.notes == notes &&
                 current.travelMode == travelMode.name && current.startTime == schedule?.startTime &&
                 current.endTime == schedule?.endTime && current.timeZoneId == schedule?.zone?.id &&
-                current.cityStops.size == cityStops.size && current.cityStops.zip(cityStops).all { (saved, input) ->
+                current.cityStops.size == cityStops.size && current.cityStops.zip(reconciled).all { (saved, input) ->
                     (input.stopId == null || input.stopId == saved.id) && input.geoEntityId == saved.geoEntityId &&
                         input.arrivalOn == saved.arrivalOn && input.departureOn == saved.departureOn &&
                         input.note == saved.note && input.transit == saved.transit &&

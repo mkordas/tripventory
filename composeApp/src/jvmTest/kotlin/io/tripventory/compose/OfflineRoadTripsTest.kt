@@ -104,4 +104,44 @@ class OfflineRoadTripsTest {
         assertIs<MutationSendResult.RetryableFailure>(send(HttpStatusCode.TooManyRequests))
         assertIs<MutationSendResult.Conflict>(send(HttpStatusCode.Conflict))
     }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `new trip revision wakes backoff sleep immediately`() = runTest {
+        val outbox = OfflineOutbox(namespace = "road-backoff-wake-test")
+        val first = OfflineTripDraft(outbox)
+        val second = OfflineTripDraft(outbox)
+        var refreshes = 0
+        var attempts = 0
+        val engine = OfflineSyncEngine(outbox) {
+            attempts++
+            if (attempts == 1) MutationSendResult.RetryableFailure("offline") else MutationSendResult.Applied
+        }
+        try {
+            backgroundScope.launch {
+                retryOfflineTrips(outbox, { refreshes++ }) {
+                    engine.syncOnce()
+                }
+            }
+            kotlinx.coroutines.test.runCurrent()
+            first.save(TripHistoricalUpsertPayload(title = "First"), 1)
+            first.close()
+            kotlinx.coroutines.test.runCurrent()
+            assertEquals(1, refreshes)
+            assertEquals(1, attempts)
+            kotlinx.coroutines.test.advanceTimeBy(1_000L)
+            kotlinx.coroutines.test.runCurrent()
+            assertEquals(1, attempts)
+            second.save(TripHistoricalUpsertPayload(title = "Second"), 2)
+            second.close()
+            kotlinx.coroutines.test.runCurrent()
+            assertEquals(2, refreshes)
+            assertEquals(3, attempts)
+            assertTrue(outbox.pending().isEmpty())
+        } finally {
+            first.close()
+            second.close()
+            outbox.clear()
+        }
+    }
 }
