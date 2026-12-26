@@ -1,5 +1,7 @@
 package io.tripventory.shared.api
 
+import io.tripventory.shared.resources.AttributedCatalogueText
+import io.tripventory.shared.resources.TranslationMethod
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -8,6 +10,27 @@ import kotlin.test.assertNull
 
 class SightScoreTest {
     private val score = SightScore(1000, 900, 800, 700, 600, "Editorial fixture", "catalogue:test")
+
+    @Test
+    fun offlineExplanationUsesDisplayLanguageAndKeepsSourceOnFallback() {
+        val reviewed = score.copy(status = SightScoreStatus.REVIEWED)
+        assertNull(reviewed.explanationFor("en"))
+        assertEquals(score.rationale, score.explanationFor("pl")?.text)
+        val copy = mapOf(
+            "en" to AttributedCatalogueText("Public", "en"),
+            "pl" to AttributedCatalogueText("Opis", "pl", method = TranslationMethod.HUMAN),
+            "de" to AttributedCatalogueText("Text", "de", method = TranslationMethod.GOOGLE),
+        )
+        val published = PublishedSightScore(reviewed.copy(publicExplanations = copy), 1, 1, 1, "2026-12-26")
+        val snapshot = ExploreMetadata(1, publishedScore = published)
+        val cached = Json.decodeFromString(ExploreMetadata.serializer(), snapshot.encoded())
+        assertEquals(snapshot, cached)
+        val restored = requireNotNull(cached.publishedScore).score
+        assertEquals(copy["pl"], restored.explanationFor("pl-PL"))
+        assertEquals(copy["de"], restored.explanationFor("de_AT"))
+        assertEquals(copy["en"], restored.explanationFor("fr"))
+        assertEquals(reviewed, restored.copy(publicExplanations = emptyMap()))
+    }
 
     @Test
     fun supportedMethodologyLabels() {
