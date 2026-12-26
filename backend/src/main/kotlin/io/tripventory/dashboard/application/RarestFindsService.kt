@@ -53,7 +53,8 @@ class RarestFindsService(
                 airport.geoEntityId.toString(), RarestFindKind.AIRPORT, airport.name, tier,
                 vaulted = rarity.isVaulted, annualVolume = airport.annualPassengers,
                 volumeYear = airport.passengersYear, airportCode = airport.iataCode ?: airport.icaoCode,
-                airportExplanation = rarity.explanationCode.name
+                airportExplanation = rarity.explanationCode.name,
+                airportCountryName = airport.countryName
             )
         }
         val sightFinds = sights.collectedCandidates(ids, LanguagePreferences.fromAcceptLanguage(acceptLanguage))
