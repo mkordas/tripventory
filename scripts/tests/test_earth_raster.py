@@ -72,6 +72,17 @@ class EarthRaster(unittest.TestCase):
             hashes.append(run)
         self.assertEqual(*hashes)
 
+    def test_app_decoder_fixture_matches_producer_schema(self):
+        fixture = SCRIPT.parents[2] / "shared/src/jvmTest/resources/earth/prepared-region-manifest.json"
+        golden = json.loads(fixture.read_bytes())
+        fresh = self.convert()
+        # Encoded PNG bytes can vary by zlib version. The producer's existing
+        # hash test still verifies the actual fresh bytes; compare the entire
+        # cross-language contract including object order, not compressed sizes.
+        for value in (golden, fresh):
+            value["objects"] = [dict(relativePath=obj["relativePath"]) for obj in value["objects"]]
+        self.assertEqual(golden, fresh)
+
     def test_seam_alpha_clip_and_mercator(self):
         self.convert()
         left = pixels(self.root / "pack/1/0/0.png")
@@ -90,7 +101,9 @@ class EarthRaster(unittest.TestCase):
         (self.root / "sheet.bip").write_bytes(b"".join(self.colors))
         self.convert(mask=True)
         data = pixels(self.root / "pack/0/0/0.png")
-        self.assertEqual(data[128*1024-4:128*1024+4], CLEAR*2)
+        self.assertEqual(data[127*1024+508:127*1024+516], CLEAR*2)
+        self.assertEqual(data[127*1024+43*4:127*1024+44*4], self.colors[0])
+        self.assertEqual(data[127*1024+192*4:127*1024+193*4], self.colors[3])
         self.assertEqual(data[128*1024+508:128*1024+516], CLEAR+self.colors[6])
 
     def test_projected_sheet(self):
