@@ -1952,7 +1952,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#manual-arrival-$step").clickComposeInMainList()
         }
         assertThat(page.locator("#manual-arrival-time")).containsText("09:55")
-        clock.scrollComposeInMainList()
+        page.locator("#manual-flight-card").scrollComposeInMainList(minimumStableMillis = 350L)
+        val depMoment = requireNotNull(page.locator("#manual-departure-moment").boundingBox())
+        val arrMoment = requireNotNull(page.locator("#manual-arrival-moment").boundingBox())
+        val depClock = requireNotNull(clock.boundingBox())
+        val arrClock = requireNotNull(page.locator("#manual-arrival-time").boundingBox())
+        assertTrue(depMoment.x + depMoment.width < arrMoment.x &&
+            kotlin.math.abs(depMoment.y - arrMoment.y) <= 1.0,
+            "Desktop dates and clocks must form two side-by-side endpoint groups")
+        assertTrue(depClock.x >= depMoment.x && depClock.x + depClock.width <= depMoment.x + depMoment.width &&
+            arrClock.x >= arrMoment.x && arrClock.x + arrClock.width <= arrMoment.x + arrMoment.width,
+            "Both clocks remain in their corresponding endpoint column")
+        assertTrue(kotlin.math.abs(depClock.y - arrClock.y) <= 1.0, "Closed endpoint clocks align")
+        val save = requireNotNull(page.locator("#manual-flight-save").boundingBox())
+        val viewport = requireNotNull(page.viewportSize())
+        assertTrue(save.y >= 0 && save.y + save.height <= viewport.height,
+            "The complete desktop form including the save action must fit")
         captureEvidence("manual-flight-route-wide")
     }
 
@@ -1962,6 +1977,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("touch")
     fun `manual entry progressively refines a year on phone`() = withFailureArtifact {
         openManualEntry()
+        for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {
+            page.fillCompose(tag, code, testTagOverride = tag, inMainList = true)
+            page.locator("#$tag-result-$code").tapComposeInMainList(browserBottomInset = 96.0)
+            page.locator("#$tag-selected").waitFor()
+        }
         fun tap(step: String) = page.locator("#manual-departure-date-$step").tapComposeInMainList(browserBottomInset = 96.0)
         tap("year-2025")
         assertThat(page.locator("#manual-flight-save")).isEnabled()
@@ -1980,6 +2000,88 @@ class FlightsWebE2ETest : WebE2ESupport() {
         tap("month-5")
         page.locator("#manual-departure-date-month-6").waitFor()
         assertThat(page.locator("#manual-departure-time, #manual-arrival-date")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `manual entry preserves its draft after storage failure and retries once`() = withFailureArtifact {
+        resetDemoTravelData()
+        page.addInitScript("""
+            window.__manualRetry={reject:true,attempts:[]};
+            const original=Storage.prototype.setItem;
+            Storage.prototype.setItem=function(key,value){
+                const s=window.__manualRetry;
+                let row=null;
+                if(String(key).startsWith('tripventory.offline.outbox.v1.')){
+                    try {row=JSON.parse(String(value)).find(m=>m.mutationType==='FLIGHT_MANUAL_CREATE'
+                        && JSON.parse(m.payloadJson).manualFlight.flightNumber==='LO9999');} catch(e){}
+                }
+                if(row){
+                    if(s.attempts.length<8)s.attempts.push({id:row.clientMutationId,payload:row.payloadJson});
+                    if(s.reject)throw new DOMException('Synthetic quota failure','QuotaExceededError');
+                }
+                return original.apply(this,arguments);
+            };
+        """.trimIndent())
+        openManualEntry()
+        for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {
+            page.fillCompose(tag, code, testTagOverride = tag, inMainList = true)
+            page.locator("#$tag-result-$code").tapComposeInMainList(browserBottomInset = 96.0)
+            page.locator("#$tag-selected").waitFor()
+        }
+        page.locator("#manual-departure-date-year-2025").tapComposeInMainList(browserBottomInset = 96.0)
+        page.fillCompose("manual-flight-number", "LO9999", testTagOverride = "manual-flight-number", inMainList = true)
+        val save = page.locator("#manual-flight-save")
+        var writes = 0
+        page.onRequest { request ->
+            if(request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")
+                && request.postData()?.contains("LO9999") == true) writes++
+        }
+        save.tapComposeInMainList(browserBottomInset = 96.0)
+        val failed = page.locator("#manual-flight-save-failed")
+        failed.scrollComposeInMainList(browserBottomInset = 96.0)
+        assertThat(failed).containsText("Could not confirm")
+        assertEquals(0, writes)
+        val attempt = page.evaluate("() => window.__manualRetry.attempts[0]") as Map<*, *>
+        val id = attempt["id"] as String
+        save.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        val viewport = requireNotNull(page.viewportSize())
+        val main = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        for (box in listOf(requireNotNull(failed.boundingBox()), requireNotNull(save.boundingBox()))) {
+            assertTrue(box.y >= maxOf(0.0, main.y) &&
+                box.y + box.height <= minOf(main.y + main.height, viewport.height - 96.0),
+                "Failure explanation and retry action must both fit above navigation")
+        }
+        captureEvidence("manual-flight-save-failed-phone")
+        assertThat(page.locator("#manual-origin-selected")).containsText("KRK")
+        assertThat(page.locator("#manual-destination-selected")).containsText("FRA")
+        assertThat(page.locator("#manual-departure-date-step-year")).containsText("2025")
+        page.evaluate("window.__manualRetry.reject=false")
+        val response = page.waitForResponse({ r ->
+            r.request().method() == "POST" && r.url().endsWith("/api/v1/sync/mutations")
+                && r.request().postData()?.contains(id) == true
+        }) { save.tapComposeInMainList(browserBottomInset = 96.0) }
+        assertTrue(response.ok())
+        assertEquals(id, JsonParser.parseString(response.request().postData()).asJsonObject.get("clientMutationId").asString)
+        assertThat(page.locator("#offline-capture-notice")).containsText("Saved on this device")
+        assertThat(page.locator("#manual-origin-selected,#manual-destination-selected")).hasCount(0)
+        assertEquals(1, writes)
+        val attempts = page.evaluate("() => window.__manualRetry.attempts") as List<*>
+        assertTrue(attempts.size >= 2 && attempts.all { it == attempt })
+        val actual = httpClient.send(backendRequest("/api/v1/flights/date-only").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, actual.statusCode())
+        val matching = JsonParser.parseString(actual.body()).asJsonArray.filter {
+            it.asJsonObject.get("flightNumber")?.takeUnless { value -> value.isJsonNull }?.asString == "LO9999"
+        }
+        assertEquals(1, matching.size)
+        val saved = matching.single().asJsonObject
+        assertEquals("KRK", saved.get("originIata").asString)
+        assertEquals("FRA", saved.get("destinationIata").asString)
+        assertEquals("YEAR", saved.get("timePrecision").asString)
+        assertEquals("2025-01-01", saved.get("departureSpanStart").asString)
+        assertEquals("2025-12-31", saved.get("departureSpanEnd").asString)
     }
 
     @Test

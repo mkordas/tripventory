@@ -198,6 +198,7 @@ object UiTextAviation {
     const val MF_ARRIVAL_TIME = "manual_flight.arrival_time"
     const val MF_OFFSET = "manual_flight.offset"
     const val MF_SAVE = "manual_flight.save"
+    const val MF_SAVE_FAILED = "manual_flight.save_failed"
     const val MF_SAVED_QUEUED = "manual_flight.saved_queued"
     const val MF_STATUS_COMPLETED = "manual_flight.status_completed"
     const val MF_STATUS_PLANNED = "manual_flight.status_planned"

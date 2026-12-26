@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import io.tripventory.shared.flight.ManualFlightPlanner
 import io.tripventory.shared.flight.ManualFlightProblem
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /**
@@ -59,7 +61,8 @@ import kotlin.time.Clock
 internal fun OfflineAirportCapturePanel(
     catalogue: AirportOfflineCatalogue,
     notice: String?,
-    onSaveFlight: (ManualFlightDto) -> Unit,
+    newFlightMutationId: () -> String,
+    onSaveFlight: suspend (ManualFlightDto, String) -> Boolean,
     onSaveAirportVisit: (AirportSnapshotEntryDto, String) -> Unit,
     api: FlightApi? = null
 ) {
@@ -75,6 +78,7 @@ internal fun OfflineAirportCapturePanel(
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().testTag("offline-capture"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(
+            modifier = Modifier.testTag("manual-flight-card"),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerLow)
         ) {
@@ -88,7 +92,7 @@ internal fun OfflineAirportCapturePanel(
                 Text(strings.text(UiTextAviation.MF_INTRO), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("offline-capture-notice")) }
                 if (available == true) {
-                    ManualFlightForm(catalogue, onSaveFlight, api)
+                    ManualFlightForm(catalogue, newFlightMutationId, onSaveFlight, api)
                 } else {
                     Text(strings.text(UiTextAviation.MF_NO_CATALOGUE), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
@@ -102,9 +106,26 @@ internal fun OfflineAirportCapturePanel(
     }
 }
 
+internal class ManualFlightSubmission(private val newId: () -> String) {
+    data class Attempt(val flight: ManualFlightDto, val id: String)
+    private var retry: Attempt? = null
+    fun attempt(flight: ManualFlightDto): Attempt =
+        retry?.takeIf { it.flight.copy(status = flight.status) == flight } ?: Attempt(flight, newId()).also { retry = it }
+
+    // Retain a failed attempt for safe retry. Never clear a different draft edited while saving.
+    fun complete(attempt: Attempt, durable: Boolean, unchanged: Boolean): Boolean {
+        if (retry != attempt || !durable) return false
+        retry = null
+        return unchanged
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (ManualFlightDto) -> Unit, api: FlightApi?) {
+private fun ManualFlightForm(
+    catalogue: AirportOfflineCatalogue, newMutationId: () -> String,
+    onSave: suspend (ManualFlightDto, String) -> Boolean, api: FlightApi?
+) {
     val strings = LocalUiStrings.current
     var number by remember { mutableStateOf("") }
     var origin by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
@@ -120,6 +141,10 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
     var carrier by remember { mutableStateOf("") }
     var choosingClock by remember { mutableStateOf<FlightEnd?>(null) }
     var showProblems by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val submission = remember { ManualFlightSubmission(newMutationId) }
 
     fun local(date: String, time: String) = if (date.isBlank() || time.isBlank()) "" else "${date}T$time"
     val focus = LocalFocusManager.current
@@ -128,24 +153,29 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
         choosingClock = null
         depTime = ""; arrTime = ""; depOffset = ""; arrOffset = ""
     }
-    val draft = when {
-        departure.year == null -> null
-        departure.month == null -> ManualFlightDraft(number, origin, destination, departure.year.toString(), "",
-            timePrecision = FlightTimePrecision.YEAR, carrierCode = carrier.ifBlank { null })
-        departure.day == null -> ManualFlightDraft(number, origin, destination,
-            "${departure.year}-${departure.month.toString().padStart(2, '0')}", "",
-            timePrecision = FlightTimePrecision.MONTH, carrierCode = carrier.ifBlank { null })
-        !hasTimes -> ManualFlightDraft(number, origin, destination, depDate, arrDate,
-            timePrecision = FlightTimePrecision.DATE_ONLY, carrierCode = carrier.ifBlank { null })
-        else -> ManualFlightDraft(number, origin, destination, local(depDate, depTime), local(arrDate, arrTime),
-            depOffset.ifBlank { null }, arrOffset.ifBlank { null })
+    fun draftFromCurrentInputs(): ManualFlightDraft? {
+        val date = departure.start?.toString().orEmpty()
+        val withTimes = depTime.isNotBlank() || arrTime.isNotBlank()
+        return when {
+            departure.year == null -> null
+            departure.month == null -> ManualFlightDraft(number, origin, destination, departure.year.toString(), "",
+                timePrecision = FlightTimePrecision.YEAR, carrierCode = carrier.ifBlank { null })
+            departure.day == null -> ManualFlightDraft(number, origin, destination,
+                "${departure.year}-${departure.month.toString().padStart(2, '0')}", "",
+                timePrecision = FlightTimePrecision.MONTH, carrierCode = carrier.ifBlank { null })
+            !withTimes -> ManualFlightDraft(number, origin, destination, date, arrDate,
+                timePrecision = FlightTimePrecision.DATE_ONLY, carrierCode = carrier.ifBlank { null })
+            else -> ManualFlightDraft(number, origin, destination, local(date, depTime), local(arrDate, arrTime),
+                depOffset.ifBlank { null }, arrOffset.ifBlank { null })
+        }
     }
+    val draft = draftFromCurrentInputs()
     val plan = draft?.let { ManualFlightPlanner.plan(it, Clock.System.now()) }
     val problems = (plan as? ManualFlightPlan.Invalid)?.problems.orEmpty()
 
     Column(Modifier.fillMaxWidth().testTag("manual-flight-form"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val wide = maxWidth >= 680.dp
+            val wide = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val panel = if (wide) Modifier.weight(1f) else Modifier.fillMaxWidth()
                 FlightEndpoint(true, origin, { origin = it; depOffset = "" }, catalogue, panel)
@@ -154,20 +184,44 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
         }
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.DateRange, null, tint = MaterialTheme.colorScheme.primary)
-                    Text(strings.text(UiTextAviation.MF_WHEN), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    if (depDate.isNotEmpty()) {
-                        TextButton(onClick = {
-                            focus.clearFocus(force = true)
-                            editingDay = !editingDay
-                            choosingClock = null
-                        }, modifier = Modifier.testTag("manual-departure-date")) {
-                            Text(if (editingDay) strings.text(UiText.COMMON_OK) else strings.date(depDate) + " ▾")
+                @Composable
+                fun departureHeading() {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Default.DateRange, null, tint = MaterialTheme.colorScheme.primary)
+                        Text(strings.text(UiTextAviation.MF_WHEN), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        if (depDate.isNotEmpty()) {
+                            TextButton(onClick = {
+                                focus.clearFocus(force = true)
+                                editingDay = !editingDay
+                                choosingClock = null
+                            }, modifier = Modifier.testTag("manual-departure-date")) {
+                                Text(if (editingDay) strings.text(UiText.COMMON_OK) else strings.date(depDate) + " ▾")
+                            }
                         }
                     }
                 }
+                @Composable
+                fun departureClock() {
+                    LocalClock(FlightEnd.DEPARTURE, depTime, { depTime = it; depOffset = "" }, problems, depOffset,
+                        choosingClock == FlightEnd.DEPARTURE, { choosingClock = if (it) FlightEnd.DEPARTURE else null }) { depOffset = it }
+                }
+                @Composable
+                fun arrivalFields() {
+                    if (arrDate.isEmpty()) {
+                        FilterChip(selected = false, onClick = {
+                            focus.clearFocus(force = true)
+                            arrDate = depDate
+                        }, label = { Text(strings.text(UiTextAviation.MF_SAME_DAY)) }, modifier = Modifier.testTag("manual-arrival-same-day"))
+                    }
+                    StepDateField(arrDate, { arrDate = it; arrOffset = "" }, strings.text(UiTextAviation.MF_ARRIVAL_DATE),
+                        "manual-arrival-date", allowFuture = true, optional = false, compact = false)
+                    if (arrDate.isNotEmpty()) {
+                        LocalClock(FlightEnd.ARRIVAL, arrTime, { arrTime = it; arrOffset = "" }, problems, arrOffset,
+                            choosingClock == FlightEnd.ARRIVAL, { choosingClock = if (it) FlightEnd.ARRIVAL else null }) { arrOffset = it }
+                    }
+                }
                 if (depDate.isEmpty() || editingDay) {
+                    departureHeading()
                     Text(strings.text(UiTextAviation.MF_WHEN_HINT), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     WhenPicker(departure, { next ->
@@ -180,21 +234,34 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
                         showProblems = false
                     }, latestSelectable(rememberToday(), allowFuture = true), "manual-departure-date",
                         showToday = false, showEnd = false)
-                }
-                if (depDate.isNotEmpty() && !editingDay) {
-                    LocalClock(FlightEnd.DEPARTURE, depTime, { depTime = it; depOffset = "" }, problems, depOffset,
-                        choosingClock == FlightEnd.DEPARTURE, { choosingClock = if (it) FlightEnd.DEPARTURE else null }) { depOffset = it }
-                    if (arrDate.isEmpty()) {
-                        FilterChip(selected = false, onClick = {
-                            focus.clearFocus(force = true)
-                            arrDate = depDate
-                        }, label = { Text(strings.text(UiTextAviation.MF_SAME_DAY)) }, modifier = Modifier.testTag("manual-arrival-same-day"))
-                    }
-                    StepDateField(arrDate, { arrDate = it; arrOffset = "" }, strings.text(UiTextAviation.MF_ARRIVAL_DATE),
-                        "manual-arrival-date", allowFuture = true, optional = false, compact = false)
-                    if (arrDate.isNotEmpty()) {
-                        LocalClock(FlightEnd.ARRIVAL, arrTime, { arrTime = it; arrOffset = "" }, problems, arrOffset,
-                            choosingClock == FlightEnd.ARRIVAL, { choosingClock = if (it) FlightEnd.ARRIVAL else null }) { arrOffset = it }
+                } else {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        // Match the two airport cards above. At larger font scales the
+                        // single-column layout is still available without clipping.
+                        val wide = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        if (wide) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1f).testTag("manual-departure-moment"),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        departureHeading()
+                                    }
+                                    departureClock()
+                                }
+                                Column(Modifier.weight(1f).testTag("manual-arrival-moment"),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    arrivalFields()
+                                }
+                            }
+                        } else {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                departureHeading()
+                                departureClock()
+                                arrivalFields()
+                            }
+                        }
                     }
                     if (hasTimes) {
                         TextButton(onClick = {
@@ -229,20 +296,37 @@ private fun ManualFlightForm(catalogue: AirportOfflineCatalogue, onSave: (Manual
                 )
             }
         }
+        if (saveFailed) {
+            Text(strings.text(UiTextAviation.MF_SAVE_FAILED), color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("manual-flight-save-failed"))
+        }
         Button(
             onClick = {
-                if (plan is ManualFlightPlan.Ready) {
+                if (!saving && plan is ManualFlightPlan.Ready) {
                     focus.clearFocus(force = true)
-                    onSave(plan.flight)
-                    number = ""; carrier = ""; origin = null; destination = null
-                    departure = WhenPick(); editingDay = false; arrDate = ""
-                    clearTimes()
-                    showProblems = false
-                } else showProblems = true
+                    val attempt = submission.attempt(plan.flight)
+                    val submittedDraft = draft
+                    saving = true
+                    saveFailed = false
+                    scope.launch {
+                        try {
+                            val durable = onSave(attempt.flight, attempt.id)
+                            saveFailed = !durable
+                            if (submission.complete(attempt, durable, draftFromCurrentInputs() == submittedDraft && !editingDay && choosingClock == null)) {
+                                number = ""; carrier = ""; origin = null; destination = null
+                                departure = WhenPick(); editingDay = false; arrDate = ""
+                                clearTimes()
+                                showProblems = false
+                            }
+                        } finally {
+                            saving = false
+                        }
+                    }
+                } else if (!saving) showProblems = true
             },
-            enabled = draft != null && choosingClock == null && !editingDay,
+            enabled = !saving && draft != null && choosingClock == null && !editingDay,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("manual-flight-save")
-        ) { Text(strings.text(UiTextAviation.MF_SAVE)) }
+        ) { Text(strings.text(if (saving) UiText.SAVING else UiTextAviation.MF_SAVE)) }
     }
 }
 
