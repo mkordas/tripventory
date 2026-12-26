@@ -12,6 +12,9 @@ expect fun platformCopyText(text: String): Boolean
 /** Use selectable text on pointer-driven Web and keep hold-to-copy on touch devices. */
 internal expect fun platformSupportsMouseTextSelection(): Boolean
 
+/** Primary zoom instruction for this client. Both gestures remain available on hybrid devices. */
+internal expect fun platformUsesWheelZoom(): Boolean
+
 /**
  * Returns the action that hands [content] to the user as a file: a browser download on the web, the system share sheet on
  * Android and iOS (so it can go to a calendar app, mail or Files). False when nothing could take it.
@@ -27,12 +30,14 @@ data class PickedTextFile(val name: String, val content: String, val tooLarge: B
  * UIDocumentPicker on iOS) and passes the chosen UTF-8 text file to [onPicked], or null on cancel/error.
  *
  * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
+ * [maxChars] optionally limits UTF-16 units before decoding UTF-8 input.
  * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long = Long.MAX_VALUE,
+    maxChars: Int? = null,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
 

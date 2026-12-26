@@ -36,6 +36,9 @@ fun localizedDatePrecision(strings: UiStrings, precision: String): String = stri
 })
 
 fun localizedCsvStatus(strings: UiStrings, status: String): String = strings.text(when (status.uppercase()) {
+    "DUPLICATE" -> UiTextAviation.CSV_STATUS_DUPLICATE
+    "INVALID" -> UiTextAviation.CSV_STATUS_INVALID
+    "SKIPPED" -> UiTextAviation.CSV_STATUS_SKIPPED
     "REQUIRES_REVIEW" -> UiTextAviation.CSV_STATUS_REVIEW
     "READY" -> UiTextAviation.CSV_STATUS_READY
     "COMMITTED" -> UiTextAviation.CSV_STATUS_COMMITTED
@@ -49,6 +52,7 @@ fun localizedVisitSource(strings: UiStrings, source: String): String = strings.t
 })
 
 fun localizedEntityType(strings: UiStrings, entityType: String): String = strings.text(when (entityType.uppercase()) {
+    "AIRPORT" -> UiTextEntity.TYPE_AIRPORT
     "CITY", "PPL", "PPLA", "PPLC", "PPLG" -> UiTextWorld.ENTITY_CITY
     "ATTRACTION", "UNESCO_SITE", "POI", "POINT_OF_INTEREST" -> UiTextWorld.ENTITY_ATTRACTION
     "COUNTRY", "SOVEREIGN_STATE", "DEPENDENT_TERRITORY" -> UiTextWorld.ENTITY_COUNTRY

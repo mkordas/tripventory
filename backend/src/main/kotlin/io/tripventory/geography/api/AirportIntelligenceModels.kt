@@ -35,7 +35,29 @@ data class AirportProfileResponse(
     val weather: AirportWeatherResponse?,
     val flightBoard: AirportFlightBoardResponse?,
     val passengerStatistics: AirportPassengerStatisticsResponse? = null,
-    val enplanements: AirportEnplanementsResponse? = null
+    val enplanements: AirportEnplanementsResponse? = null,
+    val runways: List<AirportRunwayResponse>? = null
+)
+
+data class AirportRunwayResponse(
+    val runwayId: String,
+    val sourceEdition: String,
+    val lengthMeters: Double?,
+    val widthMeters: Double?,
+    val surface: String?,
+    val lighted: Boolean?,
+    val closed: Boolean?,
+    val le: AirportRunwayEndResponse,
+    val he: AirportRunwayEndResponse
+)
+
+data class AirportRunwayEndResponse(
+    val designator: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val elevationMeters: Double?,
+    val trueHeadingDegrees: Double?,
+    val displacedThresholdMeters: Double?
 )
 
 data class AirportEnplanementsResponse(val boardings: Long, val year: Int, val sourceUrl: String? = null)

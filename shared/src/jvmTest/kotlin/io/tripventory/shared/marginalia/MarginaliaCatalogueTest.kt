@@ -9,6 +9,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import io.tripventory.shared.api.MarginFactDto
+import kotlinx.serialization.encodeToString
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,13 +24,16 @@ class MarginaliaCatalogueTest {
     private val today = LocalDate(2026, 12, 12)
     private val fx = JourneyFactsFixture
 
-    private val manifestFacts = Json.parseToJsonElement(File(catalogueDir, "marginalia.json").readText())
-        .jsonObject.getValue("facts").jsonArray.map { it.jsonObject }.filter { it.getValue("ticket").jsonPrimitive.content == "TV-383" }
+    private val allFacts = Json.parseToJsonElement(File(catalogueDir, "marginalia.json").readText())
+        .jsonObject.getValue("facts").jsonArray.map { it.jsonObject }
+    private val manifestFacts = allFacts.filter { it.getValue("ticket").jsonPrimitive.content == "TV-383" }
 
     private fun templates(locale: String) = Utf8Properties.parseStrict(File(catalogueDir, "marginalia-i18n/$locale.properties").readText())
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
+        assertEquals(60, allFacts.size)
+        assertEquals(60, allFacts.map { it.getValue("id").jsonPrimitive.content }.distinct().size)
         assertEquals(47, fromManifest.size)
         assertEquals(fromManifest, MarginaliaEngine.SPEC)
     }
@@ -140,6 +145,22 @@ class MarginaliaCatalogueTest {
             facts.forEach { fact ->
                 val rendered = assertNotNull(MarginaliaFormatter.render(fact, t, locale), "${fact.templateKey} in $locale")
                 assertTrue('{' !in rendered && '}' !in rendered)
+            }
+        }
+    }
+
+    @Test fun summaryRoundTripPreservesAllUnlockedFactsInEditorialOrderAndBothUnits() {
+        val (journeys, values) = everything()
+        val expected = MarginaliaEngine.facts(journeys, values)
+        val wire = Json.encodeToString(expected.map { MarginFactDto.from(it) })
+        val decoded = Json.decodeFromString<List<MarginFactDto>>(wire).map { it.toFact() }
+        assertEquals(expected.map { it.copy(ratio = 1.0) }, decoded)
+        assertTrue(decoded.all { it.evidence.size in 1..3 })
+        for (locale in MarginaliaFormatter.LOCALES) {
+            val strings = templates(locale)
+            for (unit in DistanceUnit.entries) {
+                fun render(fact: MarginFact) = MarginaliaFormatter.render(fact, strings, locale, unit)
+                assertEquals(expected.map(::render), decoded.map(::render))
             }
         }
     }

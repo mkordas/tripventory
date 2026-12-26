@@ -116,3 +116,7 @@ internal class SetBrowseMemory {
 /** Returning to a large list restores a bounded prefix, never an unbounded fetch. */
 internal fun restoreSetLimit(selection: SetBrowseSelection?): Int =
     (selection?.loadedCount ?: SET_TILE_PREVIEW).coerceIn(SET_TILE_PREVIEW, 100)
+
+/** The evidence endpoint accepts at most 50 IDs, even when restoring several pages. */
+internal fun evidenceBatches(members: List<SetMemberDto>, loaded: Set<String>): List<List<String>> =
+    members.filter { it.visited && it.geoEntityId !in loaded }.map { it.geoEntityId }.distinct().chunked(50)

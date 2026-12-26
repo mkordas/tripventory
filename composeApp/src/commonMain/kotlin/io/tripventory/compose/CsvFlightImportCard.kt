@@ -60,8 +60,13 @@ import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
+import io.tripventory.compose.imports.ImportFlightLink
+import io.tripventory.compose.imports.ImportPageControls
+import io.tripventory.compose.imports.ImportSourceKind
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.isCurrentImportBatch
+import io.tripventory.compose.imports.rememberImportPage
+import io.tripventory.compose.imports.withOriginal
 import io.tripventory.compose.telemetry.FlightImportFunnelSession
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import kotlinx.coroutines.launch
@@ -89,6 +94,7 @@ internal fun CsvFlightImportCard(
     funnelTelemetry: FunnelTelemetryController? = null,
 ) {
     val strings = LocalUiStrings.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
     val funnelSession = remember(accountNamespace, funnelTelemetry) { FlightImportFunnelSession(funnelTelemetry) }
@@ -107,16 +113,6 @@ internal fun CsvFlightImportCard(
     val focusedRowPosition = remember { BringIntoViewRequester() }
     var pageScrollRequests by remember { mutableStateOf(0) }
     var rowScrollRequests by remember { mutableStateOf(0) }
-    LaunchedEffect(pageScrollRequests) {
-        if (pageScrollRequests == 0) return@LaunchedEffect
-        withFrameNanos { }
-        listTop.bringIntoView()
-    }
-    LaunchedEffect(rowScrollRequests) {
-        if (rowScrollRequests == 0) return@LaunchedEffect
-        withFrameNanos { }
-        focusedRowPosition.bringIntoView()
-    }
     var selectedRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
     var focusedRow by remember(accountNamespace) { mutableStateOf<Int?>(null) }
     var expandedRawRows by remember(accountNamespace) { mutableStateOf<Set<Int>>(emptySet()) }
@@ -147,7 +143,17 @@ internal fun CsvFlightImportCard(
         importError = null
     }
 
+    var revision by remember { mutableStateOf(0) }
+    var reloadBatch by remember { mutableStateOf<String?>(null) }
+
     fun applyPreviewUpdate(updated: CsvImportPreviewDto, statusMessage: String? = null) {
+        revision++
+        reloadBatch = null
+        if (preview?.batchId != updated.batchId) {
+            expandedRawRows = emptySet()
+            worldReveal = null
+        }
+        if (updated.status == "COMMITTED" || filterCsvRows(updated.rows, filter).isEmpty()) filter = CsvRowFilter.ALL
         preview = updated
         readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), updated.batchId)
         val validSelectable = updated.rows.filter { isReviewableRow(it, updated.status) }.map { it.rowNumber }.toSet()
@@ -157,22 +163,38 @@ internal fun CsvFlightImportCard(
         if (statusMessage != null) message = statusMessage
     }
 
+    fun reload(batchId: String) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            val result = cancellableRunCatching { api.getFlightCsvPreview(batchId) }
+            busy = false
+            // A paste made while restoring takes precedence over the old batch, even on failure.
+            if (preview == null && csvText.isNotBlank()) return@launch
+            result
+                .onSuccess {
+                    applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH))
+                    if (it.rows.any { row -> row.state == "COMMITTED" }) onFlightChanged?.invoke()
+                }
+                .onFailure {
+                    reloadBatch = batchId
+                    importError = userFacingError(it, strings.text(UiTextWorld.PREVIEW_FAILED))
+                }
+        }
+    }
+
     LaunchedEffect(api, accountNamespace) {
         if (preview != null || pendingImport != null) return@LaunchedEffect
-        val savedBatchId = readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
-            ?.takeIf(String::isNotBlank) ?: return@LaunchedEffect
-        busy = true
-        try {
-            cancellableRunCatching { api.getFlightCsvPreview(savedBatchId) }
-                .onSuccess { applyPreviewUpdate(it, strings.text(UiTextAviation.CSV_RESUMED_BATCH)) }
-                .onFailure { readCache.save(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer(), "") }
-        } finally {
-            busy = false
-        }
+        readCache.load(OfflineReadCache.KEY_CSV_IMPORT_BATCH_ID, String.serializer())
+            ?.takeIf(String::isNotBlank)?.let(::reload)
     }
 
     fun submitCsvPreview(text: String = csvText, fromRoute: Boolean = false, retry: Boolean = false) {
         if (busy || (!fromRoute && text != csvText)) return
+        reloadBatch = null
+        preview = null
+        worldReveal = null
+        focus.clearFocus(force = true)
         funnelSession.start(retry)
         busy = true
         message = null
@@ -268,7 +290,8 @@ internal fun CsvFlightImportCard(
                     onFlightChanged?.invoke()
                     refreshQualityCount()
                     if (committed.rows.any { it.state == "COMMITTED" }) {
-                        runCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
+                        cancellableRunCatching { api.importReveal(committed.batchId) }.getOrNull()?.let { reveal ->
+                            if (committed.rows.none { it.state == "COMMITTED" && isDateOnlyCsvRow(it) }) return@let
                             worldReveal = reveal
                             showWorldReveal = true
                         }
@@ -316,35 +339,14 @@ internal fun CsvFlightImportCard(
 
     Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(strings.text(UiTextImportCleanup.IMPORT_CSV_FORMATS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = csvText,
-                onValueChange = { text ->
-                    csvText = text
-                    val failedPreview = retryAction as? CsvRetryAction.Preview
-                    if (failedPreview != null && !failedPreview.fromRoute && failedPreview.text != text) {
-                        retryAction = null
-                        importError = null
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
-                label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
-                placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
-                minLines = 4,
-                maxLines = 8
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = { submitCsvPreview() },
-                    enabled = !busy && csvText.isNotBlank(),
-                    modifier = Modifier.weight(1f).testTag("flight-csv-preview")
-                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextWorld.PREVIEW_CSV)) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextAviation.IMPORT_FLIGHTS), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 if (preview != null) {
                     OutlinedButton(
                         onClick = {
+                            focus.clearFocus(force = true)
                             funnelSession.dismiss()
+                            reloadBatch = null
                             preview = null
                             csvText = ""
                             selectedRows = emptySet()
@@ -363,6 +365,31 @@ internal fun CsvFlightImportCard(
                     ) { Text(strings.text(UiTextAviation.CSV_NEW_IMPORT)) }
                 }
             }
+            if (preview?.rows.isNullOrEmpty()) {
+                Text(strings.text(UiTextImportCleanup.IMPORT_CSV_FORMATS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.text(UiTextAviation.CSV_REQUIRED), style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(
+                    value = csvText,
+                    onValueChange = { text ->
+                        csvText = text
+                        val failedPreview = retryAction as? CsvRetryAction.Preview
+                        if (failedPreview != null && !failedPreview.fromRoute && failedPreview.text != text) {
+                            retryAction = null
+                            importError = null
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("flight-csv-input"),
+                    label = { Text(strings.text(UiTextAviation.CSV_CONTENT)) },
+                    placeholder = { Text("flight_number,origin_iata,destination_iata,...") },
+                    minLines = 4,
+                    maxLines = 8
+                )
+                Button(
+                    onClick = { submitCsvPreview() },
+                    enabled = !busy && csvText.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth().testTag("flight-csv-preview")
+                ) { Text(if (busy) strings.text(UiText.WORKING) else strings.text(UiTextWorld.PREVIEW_CSV)) }
+            }
 
             val csvPreviewRetry = (retryAction as? CsvRetryAction.Preview)?.takeUnless { it.fromRoute }
             if (csvPreviewRetry != null) {
@@ -375,7 +402,7 @@ internal fun CsvFlightImportCard(
                 }
             }
 
-            io.tripventory.compose.imports.RouteChainPasteSection(
+            if (preview?.rows.isNullOrEmpty()) io.tripventory.compose.imports.RouteChainPasteSection(
                 accountNamespace = accountNamespace,
                 enabled = !busy,
                 onReview = { csv -> submitCsvPreview(csv, fromRoute = true) }
@@ -422,6 +449,13 @@ internal fun CsvFlightImportCard(
                 }
             }
 
+            val refreshId = reloadBatch ?: preview?.batchId?.takeIf { retryAction is CsvRetryAction.Commit }
+            if (refreshId != null) {
+                TextButton(onClick = { reload(refreshId) }, enabled = !busy, modifier = Modifier.testTag("flight-csv-reload")) {
+                    Text(strings.text(UiTextVisitEdit.RELOAD))
+                }
+            }
+
             preview?.let { current ->
                 LaunchedEffect(current.batchId, current.rows, busy) {
                     if (!busy) funnelSession.previewRendered(current)
@@ -429,12 +463,34 @@ internal fun CsvFlightImportCard(
                 val summary = remember(current) { summarizeCsvPreview(current) }
                 val filteredRows = remember(current.rows, filter) { filterCsvRows(current.rows, filter) }
                 val pageWindow = remember(filteredRows, page) { csvPageWindow(filteredRows, page) }
-                val visibleRows = pageWindow.rows
+                val details = rememberImportPage(api, ImportSourceKind.CSV, current, pageWindow, filter, revision)
+                if (details == null) {
+                    Text(strings.text(UiText.WORKING))
+                    return@let
+                }
+                if (details.isEmpty() && pageWindow.rows.isNotEmpty()) {
+                    Text(strings.text(UiTextWorld.PREVIEW_FAILED), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { reload(current.batchId) }, enabled = !busy) {
+                        Text(strings.text(UiTextVisitEdit.RELOAD))
+                    }
+                    return@let
+                }
+                LaunchedEffect(pageScrollRequests) {
+                    if (pageScrollRequests == 0) return@LaunchedEffect
+                    withFrameNanos { }
+                    listTop.bringIntoView()
+                }
+                LaunchedEffect(rowScrollRequests) {
+                    if (rowScrollRequests == 0) return@LaunchedEffect
+                    withFrameNanos { }
+                    focusedRowPosition.bringIntoView()
+                }
+                val visibleRows = pageWindow.rows.map { details.getValue(it.rowNumber).withOriginal(it) }
 
                 Text(
-                    strings.text(UiText.BATCH, current.batchId.take(8), localizedCsvStatus(strings, current.status)) +
-                        " · " + strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
-                    fontWeight = FontWeight.SemiBold
+                    strings.text(UiTextImportCleanup.IMPORT_SCHEMA_LABEL, io.tripventory.compose.imports.displaySourceSchema(current.sourceSchema)),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 io.tripventory.compose.imports.ImportOutcomeSummary(io.tripventory.compose.imports.importOutcomeOf(current.rows))
                 if (summary.dateOnly > 0) {
@@ -721,6 +777,7 @@ internal fun CsvFlightImportCard(
                                 }
 
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    ImportFlightLink(details[row.rowNumber], onOpenFlight)
                                     if (reviewable) {
                                         if (row.state != "READY") {
                                             TextButton(
@@ -767,31 +824,14 @@ internal fun CsvFlightImportCard(
                     }
                 }
 
-                if (pageWindow.pageCount > 1) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { page = pageWindow.page - 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
-                            enabled = pageWindow.page > 0,
-                            modifier = Modifier.testTag("flight-csv-page-previous")
-                        ) { Text(strings.text(UiTextCsvLayouts.PAGE_PREVIOUS)) }
-                        Text(
-                            strings.text(UiTextCsvLayouts.PAGE_RANGE, pageWindow.firstRow, pageWindow.lastRow, pageWindow.total),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.weight(1f).testTag("flight-csv-page-range")
-                        )
-                        OutlinedButton(
-                            onClick = { page = pageWindow.page + 1; focusedRow = null; selectedRows = emptySet(); pageScrollRequests++ },
-                            enabled = pageWindow.page < pageWindow.pageCount - 1,
-                            modifier = Modifier.testTag("flight-csv-page-next")
-                        ) { Text(strings.text(UiTextCsvLayouts.PAGE_NEXT)) }
-                    }
+                ImportPageControls(pageWindow, "csv") {
+                    page = it
+                    focusedRow = null
+                    selectedRows = emptySet()
+                    pageScrollRequests++
                 }
 
-                Button(
+                if (current.status != "COMMITTED") Button(
                     onClick = { submitCommit(current.batchId) },
                     enabled = canCommitCurrentImport(current, busy, current.batchId),
                     modifier = Modifier.fillMaxWidth().testTag("flight-csv-commit")

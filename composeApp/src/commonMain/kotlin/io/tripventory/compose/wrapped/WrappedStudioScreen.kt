@@ -80,6 +80,7 @@ import io.tripventory.compose.platformCopyTextConfirmed
 import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
+import io.tripventory.compose.motion.editorial.EditorialMotionStudioPanel
 import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
@@ -97,6 +98,8 @@ import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -110,6 +113,7 @@ internal fun WrappedStudioScreen(
     accountNamespace: String = "local",
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
+    exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -120,9 +124,10 @@ internal fun WrappedStudioScreen(
     var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
     var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
     val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
-    val period = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
+    val selectedPeriod = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
     var redaction by remember { mutableStateOf(WrappedRedaction()) }
+    val period = if (redaction.hideDates || redaction.numbersOnly) "private" else selectedPeriod
     var index by remember { mutableStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     // Optional title of the Worldmark templates: lives in this session only, is never saved, and "Figures only" removes it.
@@ -130,7 +135,7 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
-    var studioTab by remember { mutableStateOf(WrappedStudioTab.CARDS) }
+    var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -149,17 +154,28 @@ internal fun WrappedStudioScreen(
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
-    val years = remember(input) {
+    val atlas = rememberWrappedAtlas(placeCatalogue, exploreStore, accountNamespace, strings.language.code)
+    val atlasYears = if (studioTab == WrappedStudioTab.CARDS) atlas.input?.years.orEmpty() else emptyList()
+    val years = remember(input, atlasYears) {
         (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
             input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                 runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + input.videoFlightCountsByYear?.keys.orEmpty())
+            } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears)
             .filter { it in 1900..2100 }.distinct().sortedDescending()
     }
-    val rawSlides = remember(input, year, range, rangeMode, studioTab) {
+    // The local studio can have fewer activities than the server's logbook.
+    val enoughForJourney = remember(input, range) {
+        range != null && input.flights.count { range.contains(it.span) } +
+            input.trips.count { range.contains(it.span) } + input.places.count { range.contains(it.span) } >= 2
+    }
+    val baseSlides = remember(input, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
-        if (studioTab == WrappedStudioTab.VIDEO || (rangeMode && range == null)) emptyList()
+        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) emptyList()
         else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
+    }
+    val rawSlides = remember(baseSlides, atlas.input, year, range, rangeMode, enoughForJourney, studioTab) {
+        if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) baseSlides
+        else baseSlides + atlas.input?.slides(year, range).orEmpty()
     }
     val indexedSlides = remember(rawSlides, redaction) { redactedEntries(rawSlides, redaction) }
     val slides = indexedSlides.map { it.second }
@@ -186,6 +202,8 @@ internal fun WrappedStudioScreen(
         val source = indexedSlides.getOrNull(current)?.first
         val newEntries = redactedEntries(rawSlides, next)
         index = newEntries.indexOfFirst { it.first == source }.takeIf { it >= 0 }
+            ?: newEntries.indexOfFirst { it.second.kind == WrappedSlideKind.EXPLORE }
+                .takeIf { it >= 0 && slides.getOrNull(current)?.kind == WrappedSlideKind.STAMP_SHEET }
             ?: newEntries.indexOfFirst { source != null && it.first > source }.takeIf { it >= 0 }
             ?: (newEntries.size - 1).coerceAtLeast(0)
         redaction = next
@@ -227,83 +245,151 @@ internal fun WrappedStudioScreen(
         } else Groups()
     }
 
-    Column(
-        // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
-        Modifier.fillMaxWidth().testTag("wrapped-studio")
-            .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
-                    (sharingMenuExpanded || shareLinkPanelVisible)
-                ) {
-                    sharingMenuExpanded = false
-                    shareLinkPanelVisible = false
-                    true
-                } else false
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val isDesktopWidth = maxWidth >= 760.dp
+        var editorialAccess by remember(api, accountNamespace, isDesktopWidth) { mutableStateOf(false) }
+        var editorialRevoked by remember(api, accountNamespace) { mutableStateOf(false) }
+        LaunchedEffect(api, accountNamespace, isDesktopWidth) {
+            editorialAccess = if (isDesktopWidth) {
+                cancellableRunCatching { api.editorialMotionAccess() }.getOrNull() == true
+            } else {
+                false
             }
-            .onKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                if (typing) return@onKeyEvent false
-                if (studioTab == WrappedStudioTab.VIDEO) return@onKeyEvent false
-                if (slides.isEmpty()) return@onKeyEvent false
-                when (event.key) {
-                    Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
-                    Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
-                    Key.MoveHome -> { go(0); true }
-                    Key.MoveEnd -> { go(slides.size - 1); true }
-                    else -> false
-                }
-            }
-            .focusRequester(focus).focusable(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
+            if (editorialAccess) editorialRevoked = false
         }
-        if (studioTab == WrappedStudioTab.CARDS) {
-            Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
-        }
-        WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
-            WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
-                focusManager.clearFocus(force = true)
-                typing = false
+        LaunchedEffect(editorialAccess, isDesktopWidth) {
+            if ((!editorialAccess || !isDesktopWidth) && studioTab == WrappedStudioTab.EDITORIAL) {
                 studioTab = WrappedStudioTab.CARDS
             }
-            WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
-                focusManager.clearFocus(force = true)
-                typing = false
-                studioTab = WrappedStudioTab.VIDEO
-            }
         }
 
-        if (studioTab == WrappedStudioTab.CARDS) {
-            PeriodAndFormat()
-            val selectedYear = year
-            if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
-                WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+        Column(
+            // The key handler sits before (outside) focusable(), so it also sees keys while the Column itself holds the focus.
+            Modifier.fillMaxWidth().testTag("wrapped-studio")
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                        (sharingMenuExpanded || shareLinkPanelVisible)
+                    ) {
+                        sharingMenuExpanded = false
+                        shareLinkPanelVisible = false
+                        true
+                    } else false
+                }
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    if (typing) return@onKeyEvent false
+                    if (studioTab != WrappedStudioTab.CARDS) return@onKeyEvent false
+                    if (slides.isEmpty()) return@onKeyEvent false
+                    when (event.key) {
+                        Key.DirectionRight, Key.PageDown -> { go(current + 1); true }
+                        Key.DirectionLeft, Key.PageUp -> { go(current - 1); true }
+                        Key.MoveHome -> { go(0); true }
+                        Key.MoveEnd -> { go(slides.size - 1); true }
+                        else -> false
+                    }
+                }
+                .focusRequester(focus).focusable(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
             }
-        }
+            if (studioTab == WrappedStudioTab.CARDS) {
+                Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
+            }
+            WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
+                WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
+                    focusManager.clearFocus(force = true)
+                    typing = false
+                    studioTab = WrappedStudioTab.CARDS
+                }
+                WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
+                    focusManager.clearFocus(force = true)
+                    typing = false
+                    studioTab = WrappedStudioTab.VIDEO
+                }
+                if (editorialAccess && isDesktopWidth) {
+                    WrappedChip(strings.text(UiTextMotion.TAB_EDITORIAL), StatIcons.Shield, studioTab == WrappedStudioTab.EDITORIAL, "wrapped-tab-editorial") {
+                        focusManager.clearFocus(force = true)
+                        typing = false
+                        studioTab = WrappedStudioTab.EDITORIAL
+                    }
+                }
+            }
 
-        if (studioTab == WrappedStudioTab.VIDEO) {
-            WrappedVideoPanel(
-                input = input, year = year, format = format, rangeMode = rangeMode,
-                explorerRankEnabled = false,
-                preferences = videoPreferences,
-                onPreferencesChange = { videoPreferences = it },
-                settings = { PeriodAndFormat() },
-                accountNamespace = accountNamespace,
-                exportEnvironment = exportEnvironment,
-                hostExportController = hostExportController,
-                saveExportFile = saveFile,
-            )
-        } else if (slides.isEmpty()) {
+            if (editorialRevoked) {
+                Text(
+                    strings.text(UiTextMotion.EDITORIAL_DENIED),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("editorial-denied").semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            if (studioTab == WrappedStudioTab.CARDS) {
+                PeriodAndFormat()
+                atlas.notice?.let { notice ->
+                    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+                        Text(strings.text(notice), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        atlas.retry?.let { retry ->
+                            TextButton(
+                                onClick = { focusManager.clearFocus(force = true); retry() },
+                                modifier = Modifier.testTag("wrapped-atlas-retry"),
+                            ) {
+                                Text(strings.text(io.tripventory.compose.UiText.STATE_RETRY))
+                            }
+                        }
+                    }
+                }
+                val selectedYear = year
+                if (selectedYear != null && !redaction.hideDates && !redaction.numbersOnly && placeCatalogue != null) {
+                    WrappedEditorialScorePanel(input.places, selectedYear, placeCatalogue)
+                }
+            }
+
+            if (studioTab == WrappedStudioTab.EDITORIAL && editorialAccess && isDesktopWidth) {
+                androidx.compose.runtime.key(api, accountNamespace, strings.language.code) { EditorialMotionStudioPanel(
+                    api = api,
+                    accountNamespace = accountNamespace,
+                    onAccessDenied = { editorialRevoked = true; editorialAccess = false; studioTab = WrappedStudioTab.CARDS },
+                ) }
+            } else if (studioTab == WrappedStudioTab.VIDEO) {
+                WrappedVideoPanel(
+                    input = input, year = year, format = format, rangeMode = rangeMode,
+                    explorerRankEnabled = false,
+                    preferences = videoPreferences,
+                    onPreferencesChange = { videoPreferences = it },
+                    settings = { PeriodAndFormat() },
+                    accountNamespace = accountNamespace,
+                    exportEnvironment = exportEnvironment,
+                    hostExportController = hostExportController,
+                    saveExportFile = saveFile,
+                )
+            } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
         } else {
             val slide = slides[current]
-            val model = remember(slide, strings, shownName, coverDomains) { slide.toRenderModel(strings, shownName, coverDomains) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val artStore = io.tripventory.compose.art.LocalPlaceArtStore.current
+            val baseModel = remember(slide, strings, shownName, coverDomains) { slide.toRenderModel(strings, shownName, coverDomains) }
+            var resolved by remember(baseModel, artStore) { mutableStateOf(baseModel.takeIf { it.stamps.isEmpty() }) }
+            LaunchedEffect(baseModel, artStore) {
+                if (resolved == null) resolved = baseModel.resolveArt(artStore)
+            }
+            val model = resolved ?: baseModel
+            val archiveScope = androidx.compose.runtime.key(slides, format, redaction, shownName, coverDomains, strings) {
+                rememberCoroutineScope()
+            }
+            FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { go(current - 1) }, enabled = current > 0, modifier = Modifier.testTag("wrapped-prev")) { Text(strings.text(UiTextWrapped.PREV)) }
                 Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
                 OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
+                val atlasIndex = slides.indexOfFirst { it.kind == WrappedSlideKind.EXPLORE }
+                if (atlasIndex >= 0) {
+                    TextButton(onClick = { go(atlasIndex) }, enabled = current != atlasIndex,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("wrapped-atlas")) {
+                        Text(strings.text(WrappedSlideKind.EXPLORE.titleKey()))
+                    }
+                }
             }
             if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
                 OutlinedTextField(
@@ -321,9 +407,12 @@ internal fun WrappedStudioScreen(
                 message = if (ok) strings.text(UiTextWrapped.SAVED, name) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
             // Every slide of the current deck, rendered from the same redacted slides, in one ZIP (web) or one share sheet (Android, iOS).
-            fun saveAll() {
+            var savingArchive by remember(archiveScope) { mutableStateOf(false) }
+            suspend fun saveAll() {
                 val files = slides.mapIndexedNotNull { i, s ->
-                    val png = encodePng(renderWrappedBitmap(s.toRenderModel(strings, shownName, coverDomains), format, measurer, fonts)) ?: return@mapIndexedNotNull null
+                    val card = s.toRenderModel(strings, shownName, coverDomains).resolveArt(artStore)
+                    currentCoroutineContext().ensureActive()
+                    val png = encodePng(renderWrappedBitmap(card, format, measurer, fonts)) ?: return@mapIndexedNotNull null
                     val n = (i + 1).toString().padStart(2, '0')
                     BinaryFile("tripventory-wrapped-$n-${s.kind.name.lowercase().replace('_', '-')}-$period-${format.widthPx}x${format.heightPx}.png", png)
                 }
@@ -404,7 +493,7 @@ internal fun WrappedStudioScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(onClick = { save(true) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
+                        Button(onClick = { save(true) }, enabled = resolved != null, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("wrapped-share")) { Text(strings.text(UiTextWrapped.SHARE)) }
                         FilledTonalIconButton(
                             onClick = {
                                 shareLinkPanelVisible = false
@@ -430,10 +519,19 @@ internal fun WrappedStudioScreen(
                             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 OutlinedButton(
                                     onClick = { focus.requestFocus(); sharingMenuExpanded = false; save(false) },
+                                    enabled = resolved != null,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE)) }
                                 OutlinedButton(
-                                    onClick = { focus.requestFocus(); sharingMenuExpanded = false; saveAll() },
+                                    enabled = !savingArchive,
+                                    onClick = {
+                                        focus.requestFocus()
+                                        sharingMenuExpanded = false
+                                        archiveScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                            savingArchive = true
+                                            try { saveAll() } finally { savingArchive = false }
+                                        }
+                                    },
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("wrapped-save-all"),
                                 ) { Text(strings.text(UiTextWrapped.SAVE_ALL)) }
                                 if (webBaseUrl != null && !rangeMode) {
@@ -597,6 +695,7 @@ internal fun WrappedStudioScreen(
                     }
                 }
             }
+        }
         }
     }
 }

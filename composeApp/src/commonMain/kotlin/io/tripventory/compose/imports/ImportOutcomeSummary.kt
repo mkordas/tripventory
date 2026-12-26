@@ -26,6 +26,7 @@ fun ImportOutcomeSummary(outcome: ImportOutcome, modifier: Modifier = Modifier) 
     val labels = buildList {
         add(UiTextImportCleanup.IMPORT_OUTCOME_TOTAL to outcome.total)
         add(UiTextImportCleanup.IMPORT_OUTCOME_COMPLETED to outcome.completedDateOnly)
+        add(UiTextImportCleanup.IMPORT_OUTCOME_CONFIRMED to outcome.completedTimed)
         add(UiTextImportCleanup.IMPORT_OUTCOME_READY to outcome.readyToCommit)
         add(UiTextImportCleanup.IMPORT_OUTCOME_AWAITING to outcome.awaitingConfirmation)
         add(UiTextImportCleanup.IMPORT_OUTCOME_REVIEW to outcome.needsReview)

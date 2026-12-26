@@ -1,5 +1,6 @@
 package io.tripventory.compose.imports
 
+import io.tripventory.compose.exceedsTextLimit
 import io.tripventory.shared.api.CsvImportRowDto
 import io.tripventory.shared.api.CsvImportTimePrecision
 import kotlin.test.Test
@@ -31,6 +32,16 @@ class ImportFileRoutingTest {
     }
 
     @Test
+    fun encodedFileLimitMatchesUtf16BeforeDecoding() {
+        for (text in listOf("ASCII", "Łódź", "飛行機", "🛫", "\uFEFFa\r\n")) {
+            val bytes = text.encodeToByteArray()
+            assertFalse(bytes.exceedsTextLimit(text.length))
+            assertTrue(bytes.exceedsTextLimit(text.length - 1))
+        }
+        assertTrue(ByteArray(MAX_IMPORT_TEXT_CHARS + 1) { 65 }.exceedsTextLimit(MAX_IMPORT_TEXT_CHARS))
+    }
+
+    @Test
     fun acceptsTextAtTheLimitAndRejectsAboveIt() {
         assertFalse(isOversizedImport("a".repeat(MAX_IMPORT_TEXT_CHARS)))
         assertTrue(isOversizedImport("a".repeat(MAX_IMPORT_TEXT_CHARS + 1)))
@@ -42,6 +53,18 @@ class ImportFileRoutingTest {
         assertEquals(1, outcome.completedDateOnly)
         assertEquals(1, outcome.readyToCommit)
         assertEquals(0, outcome.awaitingConfirmation)
+    }
+
+    @Test
+    fun restoredTimedFlightsUseCurrentStatus() {
+        val outcome = importOutcomeOf(listOf(
+            row("COMMITTED").copy(flightStatus = "COMPLETED"),
+            row("COMMITTED", n = 2).copy(flightStatus = "UNCONFIRMED"),
+            row("COMMITTED", n = 3).copy(flightStatus = "CANCELLED"),
+        ))
+        assertEquals(1, outcome.completedTimed)
+        assertEquals(1, outcome.awaitingConfirmation)
+        assertEquals(1, outcome.unresolved)
     }
 
     @Test

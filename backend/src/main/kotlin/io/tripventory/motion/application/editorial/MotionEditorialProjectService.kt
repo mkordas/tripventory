@@ -119,6 +119,8 @@ class MotionEditorialProjectService(
         )
     }
 
+    fun hasAccess(actor: MotionAuthoringActor): Boolean = ownerAuthorizer.isProductOwner(actor)
+
     fun list(actor: MotionAuthoringActor): MotionEditorialProjectsResponseDto {
         requireOwner(actor, "list")
         return MotionEditorialProjectsResponseDto(

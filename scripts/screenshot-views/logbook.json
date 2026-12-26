@@ -11,6 +11,22 @@
     [
       "logbook-error-phone-dark",
       "mobile"
+    ],
+    [
+      "logbook-selection-phone",
+      "mobile"
+    ],
+    [
+      "logbook-selection-wide",
+      "desktop"
+    ],
+    [
+      "logbook-selection-pl-phone",
+      "mobile"
+    ],
+    [
+      "logbook-journey-phone",
+      "mobile"
     ]
   ],
   "paths": [

@@ -14,7 +14,13 @@ import io.tripventory.shared.api.CountryReasonsDto
 
 /** "Counted because of flight LX1328 (KRK → ZRH)": every flight, road trip and visit behind a visited country, the first few shown. */
 @Composable
-internal fun CountryReasonLines(reasons: CountryReasonsDto?, strings: UiStrings, onOpenFlight: ((String) -> Unit)?) {
+internal fun CountryReasonLines(
+    reasons: CountryReasonsDto?,
+    strings: UiStrings,
+    onOpenFlight: ((String) -> Unit)?,
+    onOpenTrip: ((String) -> Unit)? = null,
+    onOpenVisit: ((String) -> Unit)? = null,
+) {
     if (reasons == null) return
     Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.testTag("country-reasons")) {
         if (reasons.otherSources) {
@@ -29,10 +35,20 @@ internal fun CountryReasonLines(reasons: CountryReasonsDto?, strings: UiStrings,
             } else Text(label, style = MaterialTheme.typography.bodySmall)
         }
         reasons.trips.take(2).forEach { trip ->
-            Text(strings.text(UiTextWorld.COUNTRIES_REASON_TRIP, trip.title), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-trip-${trip.tripId}"))
+            val label = strings.text(UiTextWorld.COUNTRIES_REASON_TRIP, trip.title)
+            if (onOpenTrip != null) {
+                TextButton(onClick = { onOpenTrip(trip.tripId) }, modifier = Modifier.testTag("country-reason-trip-${trip.tripId}")) {
+                    Text(label, style = MaterialTheme.typography.bodySmall)
+                }
+            } else Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-trip-${trip.tripId}"))
         }
         reasons.visits.take(2).forEach { visit ->
-            Text(strings.text(UiTextWorld.COUNTRIES_REASON_VISIT, visit.placeName), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-visit-${visit.visitId}"))
+            val label = strings.text(UiTextWorld.COUNTRIES_REASON_VISIT, visit.placeName)
+            if (onOpenVisit != null) {
+                TextButton(onClick = { onOpenVisit(visit.visitId) }, modifier = Modifier.testTag("country-reason-visit-${visit.visitId}")) {
+                    Text(label, style = MaterialTheme.typography.bodySmall)
+                }
+            } else Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("country-reason-visit-${visit.visitId}"))
         }
         if (reasons.flights.size > 3) Text(strings.text(UiTextWorld.COUNTRIES_REASON_MORE, reasons.flights.size - 3), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

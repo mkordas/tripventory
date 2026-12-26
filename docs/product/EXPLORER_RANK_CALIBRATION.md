@@ -34,6 +34,8 @@ CHECK_NO_RETRY=1 scripts/check.sh shared '*ExplorerRank*'
 
 Current revision: offline verification passed for all 42 scenarios. PostGIS and shared checks must be rerun on this revision.
 
+**Catalogue maintenance note (2026-12-25):** The dossier tables below preserve the original proposal snapshot. The regenerated machine-readable artifact is the current evidence: ISO-249 entity TP 53,675, UN-193 entity TP 31,840, absolute non-flight ceiling 75,275 TP, broad collector 79,635 TP. The 70-country synthetic case adds four documented regular airports to preserve the Stage IX boundary witness. No thresholds, production rules or feature flags changed.
+
 ---
 
 ## 1. Real seeded catalogue census

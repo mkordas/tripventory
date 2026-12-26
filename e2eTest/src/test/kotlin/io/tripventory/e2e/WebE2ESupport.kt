@@ -642,7 +642,7 @@ abstract class WebE2ESupport {
             "Origin airport" -> "origin-airport-field"
             "Destination airport" -> "destination-airport-field"
             "Trip name (optional)" -> "road-trip-title"
-            "Search a place you visited" -> "road-trip-city-search"
+            "Find a place" -> "road-trip-city-search"
             "Search country or territory" -> "country-search"
             "CSV content" -> "flight-csv-input"
             "Search a city, attraction or place", "Where have you been?" -> "visit-place-search"
@@ -791,7 +791,10 @@ abstract class WebE2ESupport {
                 'motion-play', 'motion-pause', 'motion-replay', 'motion-geography',
                 'motion-settings-toggle', 'motion-keyboard', 'flight-airport-tools-focused',
                 'record-airport-north-focused', 'record-airport-south-focused',
-                'record-observed-highest-focused', 'record-observed-lowest-focused'
+                'record-observed-highest-focused', 'record-observed-lowest-focused',
+                'record-place-north-focused', 'record-place-south-focused',
+                'record-place-highest-focused', 'origin-airport-field', 'destination-airport-field',
+                'personal-records-data-settled', 'personal-records-data-loading'
             ]);
             const knownFamilies = [
                 'explore-filter-status', 'explore-filter-category', 'explore-filter-rarity',
@@ -814,20 +817,28 @@ abstract class WebE2ESupport {
             }
             const findMarked = '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]';
             const selected = [];
+            const recordFocus = [];
+            const recordState = [];
             const walker = root => document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
             const stack = [walker(document)];
             let visited = 0;
-            while (stack.length && selected.length < 12 && visited < 2048) {
+            while (stack.length && visited < 2048) {
                 const node = stack[stack.length - 1].nextNode();
                 if (!node) { stack.pop(); continue; }
                 visited++;
-                if (node.matches(findMarked)) {
+                if (knownIds.has(node.id) && node.id.endsWith('-focused') && recordFocus.length < 12) {
+                    recordFocus.push(describe(node));
+                }
+                if (node.id === 'personal-records-data-settled' || node.id === 'personal-records-data-loading') {
+                    if (recordState.length < 2) recordState.push(node.id);
+                }
+                if (selected.length < 12 && node.matches(findMarked)) {
                     const control = describe(node);
                     if (control.id !== null) selected.push(control);
                 }
                 if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
             }
-            return JSON.stringify({ focus: describe(focus), selected });
+            return JSON.stringify({ focus: describe(focus), selected, recordFocus, recordState });
         }
         """.trimIndent(),
     ) as String
@@ -843,14 +854,26 @@ abstract class WebE2ESupport {
         Files.createDirectories(directory)
         val target = directory.resolve("$view.png")
         check(!Files.exists(target)) { "Duplicate screenshot checkpoint: $view" }
+        val expectedViewport = requestedScreenshotViewports?.let {
+            checkNotNull(it[view]) { "Missing trusted viewport for $view" }
+        }
+        fun validateViewport() {
+            if (expectedViewport != null) {
+                val actual = page.viewportSize()
+                val scale = (page.evaluate("() => window.devicePixelRatio") as? Number)?.toDouble()
+                expectedViewport.requireMatches(view, actual?.width, actual?.height, scale)
+            }
+        }
         // Compose draws asynchronously. Flush the frame queue before taking the requested image.
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        validateViewport()
         if (stable) {
             // Compose draws animation on the canvas, not through CSS. Wait for identical
             // rendered frames rather than trusting DOM visibility or disabling CSS animations.
             var previous: ByteArray? = null
             var matches = 0
             page.waitForCondition {
+                validateViewport()
                 val frame = page.screenshot()
                 matches = if (previous?.contentEquals(frame) == true) matches + 1 else 0
                 previous = frame

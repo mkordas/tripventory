@@ -73,4 +73,15 @@ class TouristArrivalsTest {
         assertEquals(2_294_495L * 90 / 100, TouristArrivals.of("TZ", null))
         assertEquals(1_642_215L * 40 / 100, TouristArrivals.of("UG", null))
     }
+
+    @Test
+    fun correctedEuropeanOvernightEstimatesDoNotOutrankRemoteIslandDestinations() {
+        assertEquals(286_226L * 35 / 100, TouristArrivals.of("MD", null))
+        assertEquals(116_466L * 65 / 100, TouristArrivals.of("LI", null))
+        assertEquals(123_087L * 65 / 100, TouristArrivals.of("SM", null))
+        assertEquals(463_092L * 15 / 100, TouristArrivals.of(null, "KOSOVO"))
+        val palau = assertNotNull(TouristArrivals.of("PW", null))
+        listOf("MD", "LI", "SM").forEach { assertTrue(assertNotNull(TouristArrivals.of(it, null)) > palau, it) }
+        assertTrue(assertNotNull(TouristArrivals.of(null, "KOSOVO")) > palau)
+    }
 }

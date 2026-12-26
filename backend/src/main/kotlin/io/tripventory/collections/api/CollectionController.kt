@@ -1,6 +1,7 @@
 package io.tripventory.collections.api
 
 import io.tripventory.collections.application.CollectionService
+import io.tripventory.collections.application.MemberEvidenceService
 import io.tripventory.identity.CurrentUserProvider
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
@@ -21,7 +22,11 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/collections")
-class CollectionController(private val collections: CollectionService, private val currentUser: CurrentUserProvider) {
+class CollectionController(
+    private val collections: CollectionService,
+    private val evidence: MemberEvidenceService,
+    private val currentUser: CurrentUserProvider,
+) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun create(@Valid @RequestBody request: CreateCollectionRequest) =
@@ -57,6 +62,33 @@ class CollectionController(private val collections: CollectionService, private v
     fun lastMembers(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?) =
         collections.lastMembers(currentUser.requireUserId(), acceptLanguage ?: "en")
 
+    /** Owner-scoped batch evidence for visible collected members (TV-334); no per-member calls. */
+    @PostMapping("/evidence")
+    fun memberEvidence(
+        @Valid @RequestBody request: MemberEvidenceRequest,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = evidence.explainMembers(
+        userId = currentUser.requireUserId(),
+        geoEntityIds = request.geoEntityIds,
+        includeOtherSources = request.includeOtherSources,
+        languageTag = acceptLanguage ?: "en",
+    )
+
+    /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
+    @GetMapping("/{collectionId}/receipt")
+    fun receipt(
+        @PathVariable collectionId: UUID,
+        @RequestParam(required = false) cursor: String?,
+        @RequestParam(required = false) limit: Int?,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ) = evidence.collectionReceipt(
+        userId = currentUser.requireUserId(),
+        collectionId = collectionId,
+        cursor = cursor,
+        limit = limit,
+        languageTag = acceptLanguage ?: "en",
+    )
+
     @PutMapping("/{collectionId}/members/{geoEntityId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun add(@PathVariable collectionId: UUID, @PathVariable geoEntityId: UUID) =
@@ -75,4 +107,9 @@ data class CreateCollectionRequest(
 
 data class CollectionProgressRequest(
     @field:Size(max = 100) val collectionIds: List<UUID>? = null
+)
+
+data class MemberEvidenceRequest(
+    @field:Size(min = 1, max = 50) val geoEntityIds: List<UUID>,
+    val includeOtherSources: Boolean = false,
 )

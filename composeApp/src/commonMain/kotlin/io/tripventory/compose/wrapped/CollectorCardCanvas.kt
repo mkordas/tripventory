@@ -10,7 +10,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.art.PlaceArtStore
+import io.tripventory.compose.explore.emblem
+import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.compose.motion.CollectorMark
 import io.tripventory.compose.motion.CollectorPalette
+import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.compose.motion.drawCollectorCard
 import io.tripventory.shared.domain.wrapped.AtlasRing
 import io.tripventory.shared.domain.wrapped.AtlasRingDomain
@@ -20,6 +25,11 @@ import io.tripventory.shared.domain.wrapped.WrappedLine
 import io.tripventory.shared.domain.wrapped.WrappedSlide
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.domain.wrapped.WrappedValue
+
+internal data class StampCaption(val name: String, val mark: CollectorMark.Place, val drawing: PlaceArtDrawing? = null)
+
+internal suspend fun WrappedRenderModel.resolveArt(store: PlaceArtStore): WrappedRenderModel =
+    if (stamps.isEmpty()) this else copy(stamps = stamps.map { it.copy(drawing = store.get(it.mark.artKey)) })
 
 internal data class RankRow(val rank: Int, val name: String?, val detail: String?, val count: String, val fraction: Float)
 
@@ -48,7 +58,9 @@ internal data class WrappedRenderModel(
     val brand: String,
     /** Worldmark rings of the Worldmark and Atlas Cover templates, with the legend printed under the emblem. */
     val rings: List<AtlasRing> = emptyList(),
-    val legend: String? = null
+    val legend: String? = null,
+    val atlasFacts: Boolean = false,
+    val stamps: List<StampCaption> = emptyList(),
 )
 
 /** Longest display name printed on a Worldmark template. */
@@ -111,6 +123,23 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
         } else value.format(strings)
     }
     return when (kind) {
+        WrappedSlideKind.EXPLORE, WrappedSlideKind.STAMP_SHEET -> {
+            val sheet = kind == WrappedSlideKind.STAMP_SHEET
+            val hero = lines.firstOrNull()
+            val page = (hero?.value as? WrappedValue.Progress)?.takeIf { it.total > 1 }?.format(strings)
+            WrappedRenderModel(
+                kicker = listOfNotNull(strings.text(kind.titleKey()), page).joinToString(" · "),
+                title = null, titleDetail = null, badge = subjectText, brand = brand, palette = palette,
+                heroValue = if (sheet) null else hero?.value?.format(strings),
+                heroLabel = if (sheet) null else hero?.displayLabel(strings),
+                tiles = lines.drop(1).map { it.tile(strings) }, atlasFacts = !sheet,
+                stamps = stamps.map { stamp ->
+                    val category = CollectibleCategory.fromPlaceCode(stamp.categoryCode)
+                        ?: stamp.unescoKind?.emblem() ?: CollectibleCategory.LANDMARK
+                    StampCaption(stamp.name, CollectorMark.Place(stamp.artKey, category = category, rarity = stamp.rarity))
+                },
+            )
+        }
         WrappedSlideKind.COLLECTOR_CARD -> WrappedRenderModel(
             kicker = domain?.let { strings.text(it.labelKey()) } ?: strings.text(kind.titleKey()),
             title = subjectText ?: strings.text(kind.titleKey()), titleDetail = subject?.detail,

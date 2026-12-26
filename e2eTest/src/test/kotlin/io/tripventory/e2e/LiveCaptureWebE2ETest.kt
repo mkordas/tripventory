@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -53,6 +54,142 @@ class LiveCaptureWebE2ETest : WebE2ESupport() {
         }?.asJsonObject
         return requireNotNull(colosseum) { "Colosseum attraction must exist in test catalogue: ${search.body()}" }
             .get("geoEntityId").asString
+    }
+
+    private fun findAttractionId(name: String): String {
+        val response = backendCall("GET", "/api/v1/places?query=$name&type=ATTRACTION")
+        assertEquals(200, response.statusCode())
+        return JsonParser.parseString(response.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("name").asString == name }
+            .get("geoEntityId").asString
+    }
+
+    /** Keep the actual sharing response in flight while the existing hero is actionable. */
+    private fun assertSharingHydrationKeepsHeroActions(
+        place: String,
+        hasConsent: Boolean,
+        failSharing: Boolean = false,
+        clickRarity: Boolean = false,
+    ) {
+        val placeId = findAttractionId(place)
+        val sharingRoute = "**/api/v1/sharing/circles"
+        var held: Route? = null
+        var holdFirst = true
+        page.route(sharingRoute) { route ->
+            if (holdFirst && route.request().method() == "GET") {
+                holdFirst = false
+                held = route
+            } else route.resume()
+        }
+        try {
+            page.navigate("$webBaseUrl/#/explore/$placeId")
+            page.waitForCondition { held != null }
+            page.locator("#entity-name").waitFor()
+            page.locator("#entity-map-country-context").waitFor()
+            page.locator("#explore-want-$placeId").waitFor()
+            if (place == "Matterhorn") page.locator("#entity-place-art-ready-ghost").waitFor()
+            val rarity = page.locator("#entity-rarity-details")
+            val visit = page.locator("#entity-mark-visited")
+            assertThat(rarity).isEnabled()
+            assertThat(visit).isEnabled()
+            assertThat(page.locator("#entity-setup-live-sharing")).hasCount(0)
+            assertThat(page.locator("#entity-here-now")).hasCount(0)
+            // Establish the two real targets against a fixed geometry anchor while the sharing
+            // response is still held; independent art/store hydration cannot contaminate this comparison.
+            fun sameBounds(a: com.microsoft.playwright.options.BoundingBox, b: com.microsoft.playwright.options.BoundingBox): Boolean =
+                kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                    kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+            var anchorRarity = checkNotNull(rarity.boundingBox())
+            var anchorVisit = checkNotNull(visit.boundingBox())
+            var stableSince = System.nanoTime()
+            page.waitForCondition {
+                val r = rarity.boundingBox() ?: return@waitForCondition false
+                val v = visit.boundingBox() ?: return@waitForCondition false
+                if (!sameBounds(anchorRarity, r) || !sameBounds(anchorVisit, v)) {
+                    anchorRarity = r
+                    anchorVisit = v
+                    stableSince = System.nanoTime()
+                }
+                System.nanoTime() - stableSince >= 350_000_000L
+            }
+            val beforeRarity = checkNotNull(rarity.boundingBox())
+            val beforeVisit = checkNotNull(visit.boundingBox())
+            val pending = checkNotNull(held)
+            val consoleBaseline = consoleErrors.groupingBy { it }.eachCount()
+            val expectedConsoleErrors = mutableListOf<String>()
+            if (failSharing) page.onConsoleMessage { message ->
+                val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
+                if (message.type() == "error" && source == pending.request().url() &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 503 ")) {
+                    expectedConsoleErrors += message.text()
+                }
+            }
+            held = null
+            val response = page.waitForResponse({ it.url() == pending.request().url() && it.request().method() == "GET" }) {
+                if (failSharing) pending.fulfill(Route.FulfillOptions().setStatus(503).setBody("Unavailable"))
+                else pending.resume()
+            }
+            assertEquals(if (failSharing) 503 else 200, response.status())
+            if (failSharing) {
+                val injected = "503 GET ${response.url()}"
+                page.waitForCondition {
+                    serverErrorResponses.count { it == injected } == 1 && expectedConsoleErrors.size == 1 &&
+                        expectedConsoleErrors.single().let { message ->
+                            consoleErrors.count { it == message } > consoleBaseline.getOrDefault(message, 0)
+                        }
+                }
+                assertTrue(serverErrorResponses.remove(injected))
+                val consoleIndex = consoleErrors.indexOfLast { it == expectedConsoleErrors.single() }
+                check(consoleIndex >= 0)
+                consoleErrors.removeAt(consoleIndex)
+            }
+            if (hasConsent) {
+                assertThat(page.locator("#entity-here-now-circles")).containsText("Family")
+                assertThat(page.locator("#entity-here-now")).isEnabled()
+                assertThat(page.locator("#entity-setup-live-sharing")).hasCount(0)
+            } else {
+                assertThat(page.locator("#entity-setup-live-sharing")).isEnabled()
+                assertThat(page.locator("#entity-here-now")).hasCount(0)
+            }
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            fun unchanged(before: com.microsoft.playwright.options.BoundingBox, control: Locator) {
+                val after = checkNotNull(control.boundingBox())
+                assertEquals(before.x, after.x, 1.0, "Sharing hydration must not move existing action horizontally")
+                assertEquals(before.y, after.y, 1.0, "Sharing hydration must not move existing action vertically")
+                assertEquals(before.width, after.width, 1.0)
+                assertEquals(before.height, after.height, 1.0)
+            }
+            unchanged(beforeRarity, rarity)
+            unchanged(beforeVisit, visit)
+            // Use the physical coordinate captured BEFORE the server response, just as a traveller
+            // pressing an already-visible control while live consent loads. No DOM click or retry.
+            val prior = if (clickRarity) beforeRarity else beforeVisit
+            page.mouse().click(prior.x + prior.width / 2.0, prior.y + prior.height / 2.0)
+            page.locator(if (clickRarity) "#entity-because" else "#checkin-sheet").waitFor()
+        } finally {
+            held?.resume()
+            page.unroute(sharingRoute)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop setup sharing hydration keeps the existing Log visit target stationary`() = withFailureArtifact {
+        assertSharingHydrationKeepsHeroActions("Stonehenge", hasConsent = false)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop consented sharing hydration keeps the existing rarity action stationary`() = withFailureArtifact {
+        createCircleWithConsents("Family", "PLACES")
+        assertSharingHydrationKeepsHeroActions("Matterhorn", hasConsent = true, clickRarity = true)
+        captureEvidence("place-detail-here-now-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop failed sharing read leaves the existing visit action usable`() = withFailureArtifact {
+        assertSharingHydrationKeepsHeroActions("Stonehenge", hasConsent = false, failSharing = true)
     }
 
     private fun seedLiveWindowPlannedFlight(): String {

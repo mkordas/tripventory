@@ -20,6 +20,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         var eventRequests = 0
         var syncRequests = 0
         var airportSnapshots = 0
+        val airportSnapshotStatuses = mutableListOf<Int>()
         var placeSnapshots = 0
         val oldNamespace = "preview-p234-" + "c".repeat(40) + "-" + "d".repeat(32)
         // The two old outboxes live on the same origin; the new session must never send either.
@@ -65,6 +66,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                     }
                     val response = route.fetch(options)
                     if (path == "/api/v1/places/snapshot") placeSnapshots++
+                    if (path == "/api/v1/airports/snapshot") airportSnapshotStatuses += response.status()
                     if (path == "/api/v1/airports/snapshot" && response.ok()) {
                         airportSnapshots++
                         // Keep the real fixture identity; synthetic traffic makes one collection deterministic.
@@ -111,7 +113,12 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         captureEvidence("preview-controls-phone-dark")
         // A fresh preview must load Airport Sets from Overview without first visiting Flights.
         page.clock().fastForward(9_000L)
-        page.waitForCondition { airportSnapshots == 1 }
+        try {
+            page.waitForCondition { airportSnapshots >= 1 }
+        } catch (failure: com.microsoft.playwright.TimeoutError) {
+            throw AssertionError("Expected an airport snapshot after fresh Overview demand; HTTP statuses=$airportSnapshotStatuses, successes=$airportSnapshots, placeSnapshots=$placeSnapshots", failure)
+        }
+        assertEquals(1, airportSnapshots, "Airport snapshot must run exactly once; HTTP statuses=$airportSnapshotStatuses")
         val airportSets = page.locator("#overview-band-world-sets")
         val megaHubs = airportSets.locator("#overview-world-set-mega_hubs")
         megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))

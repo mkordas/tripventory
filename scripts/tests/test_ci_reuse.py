@@ -42,6 +42,23 @@ class ReuseTest(unittest.TestCase):
         found = find([run(1)], {1: jobs(lanes(jvm="success", web="success", ios="skipped"))})
         self.assertEqual({"jvm": f"run=1 merge={MERGE}", "web": f"run=1 merge={MERGE}"}, found)
 
+    def test_webkit_recovery_is_a_required_part_of_web_reuse(self):
+        full = lanes(web="success")
+        name = "Web E2E (webkit / recovery)"
+        self.assertIn(name, full)
+        for outcome in ("failure", "cancelled", "skipped", None):
+            partial = dict(full, **{name: outcome})
+            self.assertEqual({}, find([run(1)], {1: jobs(partial)}), outcome)
+        missing = dict(full)
+        del missing[name]
+        self.assertEqual({}, find([run(1)], {1: jobs(missing)}))
+        self.assertEqual({"web": f"run=1 merge={MERGE}"}, find([run(1)], {1: jobs(full)}))
+        newer_failed = dict(full, **{name: "failure"})
+        self.assertEqual({}, find([run(1), run(2)], {1: jobs(full), 2: jobs(newer_failed)}))
+        skipped_step = jobs(full)
+        next(job for job in skipped_step["jobs"] if job["name"] == name)["steps"][0]["conclusion"] = "skipped"
+        self.assertEqual({}, find([run(1)], {1: skipped_step}))
+
     def test_one_missing_or_cancelled_job_keeps_the_lane_running(self):
         partial = lanes(web="success")
         partial[list(ci_reuse.LANES["web"])[0]] = "cancelled"

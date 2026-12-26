@@ -1,5 +1,6 @@
 package io.tripventory.roadtrips.infrastructure.jdbc
 
+import io.tripventory.common.tripStopCountryOrigin
 import io.tripventory.roadtrips.application.ActiveRecording
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripCityStop
@@ -25,6 +26,16 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+
+// Use the same point for route maps and distance estimates. Airports can lack a PRIMARY geometry.
+private fun stopPointSql(stopAlias: String) = """
+    SELECT COALESCE(
+        (SELECT ST_PointOnSurface(g.geom) FROM geo_entity_geometry g
+          WHERE g.geo_entity_id = $stopAlias.city_geo_entity_id AND g.geometry_role = 'PRIMARY' LIMIT 1),
+        (SELECT ST_SetSRID(ST_MakePoint(d.longitude, d.latitude), 4326) FROM airport_detail d
+          WHERE d.geo_entity_id = $stopAlias.city_geo_entity_id)
+    ) AS geom
+""".trimIndent()
 
 /** Restricts a `road_trip_entry` read to trips whose `activity` is not soft-deleted (TV-202); child rows are kept for restore. */
 private const val TRIP_ACTIVITY_IS_ACTIVE = "EXISTS (SELECT 1 FROM activity a WHERE a.id = road_trip_entry.activity_id AND a.user_id = road_trip_entry.user_id AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED')"
@@ -228,7 +239,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
     ).firstOrNull()
 
     override fun findCityStops(userId: UUID, tripId: UUID, languageExactTag: String, languageBaseTag: String): List<RoadTripCityStop> = jdbc.query(
-        """SELECT s.id, s.ordinal, s.city_geo_entity_id,
+        """SELECT s.id, s.ordinal, s.city_geo_entity_id, e.entity_type,
                       COALESCE(city_label.name, e.canonical_name) AS city_name,
                       s.arrival_on, s.departure_on, s.note, s.is_transit, s.visit_geo_entity_id,
                       COALESCE((SELECT array_agg(DISTINCT country_labels.name ORDER BY country_labels.name)
@@ -244,8 +255,8 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                                   n.is_preferred_name DESC, n.name_type, n.name
                                          LIMIT 1
                                       ) country_label ON TRUE
-                                     WHERE rel.child_geo_entity_id = e.id
-                                       AND e.entity_type = 'CITY'  -- airport stops carry no country (TV-289)
+                                     WHERE rel.child_geo_entity_id = origin.place_id
+                                       AND e.entity_type IN ('CITY','ATTRACTION')  -- airport stops carry no country (TV-289)
                                        AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                        AND country.entity_type = 'TERRITORIAL_UNIT'
                                        AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
@@ -254,15 +265,16 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
                                   FROM geo_entity_relationship rel
                                   JOIN geo_entity country ON country.id = rel.parent_geo_entity_id
                                   JOIN territorial_unit_detail unit_detail ON unit_detail.geo_entity_id = country.id
-                                 WHERE rel.child_geo_entity_id = e.id
-                                   AND e.entity_type = 'CITY'  -- airport stops carry no country (TV-289)
+                                 WHERE rel.child_geo_entity_id = origin.place_id
+                                   AND e.entity_type IN ('CITY','ATTRACTION')  -- airport stops carry no country (TV-289)
                                    AND rel.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
                                    AND country.entity_type = 'TERRITORIAL_UNIT'
                                    AND unit_detail.unit_kind IN ('SOVEREIGN_STATE','DEPENDENT_TERRITORY','DE_FACTO_ENTITY')
                                    AND COALESCE(unit_detail.iso_3166_1_alpha2, NULLIF(unit_detail.flag_asset_key, '')) IS NOT NULL), ARRAY[]::text[]) AS country_codes,
-                      (SELECT ST_Y(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS latitude,
-                      (SELECT ST_X(ST_PointOnSurface(g.geom)) FROM geo_entity_geometry g WHERE g.geo_entity_id = e.id AND g.geometry_role = 'PRIMARY' LIMIT 1) AS longitude
+                      ST_Y(point.geom) AS latitude, ST_X(point.geom) AS longitude
                  FROM road_trip_city_stop s JOIN geo_entity e ON e.id = s.city_geo_entity_id
+                 CROSS JOIN LATERAL (${stopPointSql("s")}) point
+                 CROSS JOIN LATERAL (SELECT ${tripStopCountryOrigin("e")} AS place_id) origin
                  LEFT JOIN LATERAL (
                     SELECT n.name FROM geo_entity_name n
                      WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
@@ -278,7 +290,7 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
             rs.getBoolean("is_transit"),
             rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
             (rs.getArray("country_codes")?.array as? Array<*>)?.filterIsInstance<String>().orEmpty(),
-            rs.getObject("visit_geo_entity_id", UUID::class.java)
+            rs.getObject("visit_geo_entity_id", UUID::class.java), rs.getString("entity_type")
         ) },
         languageExactTag, languageBaseTag, languageExactTag, languageBaseTag,
         languageExactTag, languageBaseTag, languageExactTag, languageBaseTag,
@@ -314,14 +326,14 @@ class JdbcRoadTripRepository(private val jdbc: JdbcTemplate) : RoadTripRepositor
 
     override fun findStraightLineKm(userId: UUID, tripId: UUID, ordinal: Int): Double? = jdbc.query(
         """SELECT 2.0 * 6371.0088 * asin(sqrt(least(1.0,
-                   power(sin(radians(ST_Y(ST_PointOnSurface(b.geom)) - ST_Y(ST_PointOnSurface(a.geom))) / 2.0), 2) +
-                   cos(radians(ST_Y(ST_PointOnSurface(a.geom)))) * cos(radians(ST_Y(ST_PointOnSurface(b.geom)))) *
-                   power(sin(radians(ST_X(ST_PointOnSurface(b.geom)) - ST_X(ST_PointOnSurface(a.geom))) / 2.0), 2))))
+                   power(sin(radians(ST_Y(b.geom) - ST_Y(a.geom)) / 2.0), 2) +
+                   cos(radians(ST_Y(a.geom))) * cos(radians(ST_Y(b.geom))) *
+                   power(sin(radians(ST_X(b.geom) - ST_X(a.geom)) / 2.0), 2))))
              FROM road_trip_city_stop current
-             JOIN geo_entity_geometry b ON b.geo_entity_id = current.city_geo_entity_id AND b.geometry_role = 'PRIMARY'
+             CROSS JOIN LATERAL (${stopPointSql("current")}) b
              JOIN road_trip_city_stop previous ON previous.road_trip_id = current.road_trip_id AND previous.ordinal = current.ordinal - 1
-             JOIN geo_entity_geometry a ON a.geo_entity_id = previous.city_geo_entity_id AND a.geometry_role = 'PRIMARY'
-            WHERE current.road_trip_id = ? AND current.user_id = ? AND current.ordinal = ?
+             CROSS JOIN LATERAL (${stopPointSql("previous")}) a
+            WHERE current.road_trip_id = ? AND current.user_id = ? AND current.ordinal = ? AND a.geom IS NOT NULL AND b.geom IS NOT NULL
             LIMIT 1""".trimIndent(),
         { rs, _ -> rs.getDouble(1) }, tripId, userId, ordinal
     ).firstOrNull()

@@ -18,7 +18,7 @@ enum class WrappedSlideKind {
     SIGHTS_PROGRESS, TOP_SIGHTS_SEEN, SIGHT_EXTREMES,
     ROAD_TRIPS_OVERVIEW, LONGEST_TRIPS, TRAVEL_MODES, ROAD_COUNTRIES, ROAD_FIRSTS, ROAD_PACE,
     JOURNEYS_TOTAL, ALL_IN_ONE, TRAVEL_STREAK, TROPHY_CABINET, CLOSEST_SETS, EXPLORER_SCORE,
-    COMPASS, FARTHEST_APART, AIRPORTS_BY_COUNTRY, ROUND_TRIPS, REPEAT_AIRCRAFT
+    COMPASS, FARTHEST_APART, AIRPORTS_BY_COUNTRY, ROUND_TRIPS, REPEAT_AIRCRAFT, EXPLORE, STAMP_SHEET
 }
 
 /** What a collectible or milestone is about, in words a stranger understands (Airport, Country, ...). */
@@ -96,7 +96,9 @@ data class WrappedSlide(
     /** The Worldmark rings of the WORLDMARK and ATLAS_COVER templates; figures only, never names or dates. */
     val rings: List<AtlasRing> = emptyList(),
     /** A detail card calculated from the timed subset rather than all recorded flights. */
-    val timedFlightSubset: Boolean = false
+    val timedFlightSubset: Boolean = false,
+    /** Identifying illustrations have the same privacy class as their captions. */
+    val stamps: List<WrappedStamp> = emptyList(),
 )
 
 /** Redaction switches (all off by default): *Hide dates*, *Hide flight numbers* and *Numbers only* (no names, dates or flight numbers). */
@@ -121,7 +123,8 @@ data class WrappedRedaction(
 
     fun apply(slide: WrappedSlide): WrappedSlide =
         slide.copy(
-            lines = slide.lines.mapNotNull(::redact),
+            lines = if (numbersOnly && slide.kind == WrappedSlideKind.STAMP_SHEET) emptyList() else slide.lines.mapNotNull(::redact),
+            stamps = if (allows(WrappedLineKind.NAME)) slide.stamps else emptyList(),
             subject = slide.subject?.takeIf { allows(it.kind) },
             ranking = if (allows(WrappedLineKind.NAME)) slide.ranking else slide.ranking.map { it.copy(name = null, nameKey = null, detail = null) },
             chart = if (allows(WrappedLineKind.DATE)) slide.chart else slide.chart.map { if (it.label is WrappedValue.Year || it.label is WrappedValue.Month) it.copy(label = null) else it }
@@ -209,7 +212,9 @@ data class WrappedInput(
      * Null means either source is unavailable; an empty map is a known empty history. */
     val videoFlightCountsByYear: Map<Int, Long>? = null,
     /** Same deduplicated segments as videoFlightCountsByYear; null/missing year means unknown distance. */
-    val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap()
+    val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap(),
+    /** The offline fleet checklist. Empty on read failure, null for inputs without a checklist. */
+    val aircraftCatalogue: Set<String>? = null
 )
 
 /**

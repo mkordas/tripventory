@@ -108,16 +108,7 @@ class AeroDataBoxFlightSearchProvider(
     override fun searchByNumber(flightNumber: String, date: java.time.LocalDate): List<FlightCandidate> {
         val started = System.nanoTime()
         return try {
-            val response = client.get(AeroDataBoxClient.Operation.NUMBER, validate = {
-                it == null || it.isArray || it.path("items").isArray
-            }) { builder ->
-                builder.path("/flights/number/{number}/{date}")
-                    .queryParam("dateLocalRole", "Departure")
-                    .queryParam("withAircraftImage", false)
-                    .queryParam("withLocation", false)
-                    .build(flightNumber, date.toString())
-            }
-            val items = response?.takeIf(JsonNode::isArray) ?: response?.path("items")?.takeIf(JsonNode::isArray)
+            val items = client.numberItems(flightNumber, date)
             val mapped = items?.mapNotNull { item ->
                 val originCode = text(item.path("departure").path("airport"), "iata") ?: return@mapNotNull null
                 val destinationCode = text(item.path("arrival").path("airport"), "iata") ?: return@mapNotNull null

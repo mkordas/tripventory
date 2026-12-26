@@ -83,11 +83,14 @@ EMERGENCY_EVIDENCE = {
     "ISR": ("", "100", "101", "102", "https://www.gov.il/en/pages/emergency_inforamation"),
 }
 EMERGENCY_EVIDENCE = {**EXTRA_EMERGENCY_EVIDENCE, **EMERGENCY_EVIDENCE}
+REPLAYED_EMERGENCY = frozenset(['ABW', 'BHS', 'BLR', 'COK', 'FLK', 'GRL', 'KIR', 'NIU', 'PCN', 'TUV', 'TWN', 'ZAF'])
 
 def authoritative_emergency(key: str) -> tuple[str, ...]:
     value = EMERGENCY_EVIDENCE.get(key)
     if value:
-        return (*value, "2026-12-24", "2027-12-24", "VERIFIED")
+        reviewed = "2026-12-25" if key in REPLAYED_EMERGENCY else "2026-12-24"
+        due = "2027-12-25" if key in REPLAYED_EMERGENCY else "2027-12-24"
+        return (*value, reviewed, due, "VERIFIED")
     state = "NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN"
     return ("", "", "", "", "", "", "", state)
 
@@ -321,12 +324,13 @@ WATER_EVIDENCE["VUT"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
 WATER_EVIDENCE["PYF"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
                           "https://www.smartraveller.gov.au/destinations/pacific/french-polynesia")
 WATER_EVIDENCE = {**EXTRA_WATER_EVIDENCE, **WATER_EVIDENCE}
+REPLAYED_WATER = frozenset(['ABW', 'ARE', 'LUX', 'SJM', 'SVALBARD', 'TUV', 'VIR'])
 
 
 def authoritative_water(key: str) -> tuple[str, str, str, str]:
     if key in WATER_EVIDENCE:
         verdict, scope, url = WATER_EVIDENCE[key]
-        return verdict, scope, url, "2027-01-23"
+        return verdict, scope, url, "2027-01-24" if key in REPLAYED_WATER else "2027-01-23"
     return ("NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN", "", "", "")
 
 

@@ -1421,7 +1421,7 @@ def compute_census(cat_data: dict, oa_data: dict | None) -> dict:
             "trophyTp": non_flight_trophy_ceiling,
             "totalTp": non_flight_total_ceiling,
             "maxAchievableStage": stage_for_tp(non_flight_total_ceiling)["stage"],
-            "note": "Proves 100,000 TP was mathematically impossible without flights (non-flight absolute ceiling is 76,025 TP including all uninhabited reserves and all 1,273 UNESCO sites).",
+            "note": f"Non-flight absolute ceiling from current bundled catalogue: {non_flight_total_ceiling:,} TP (including uninhabited reserves).",
         },
     }
 
@@ -1497,11 +1497,13 @@ def extra_profiles(cat, airports, base):
                      key=lambda k: (TIER_ORDINAL[active[k]["tier"]], k))
     fleet = "A320 B738 A321 A319 A20N B38M B788 B772 A21N B763 B77W A359 A333 E190 DH8D B789".split()
     # Country breadth, airport count, type count, curated visits and UNESCO evidence.
+    # The 70-country case includes four additional real regular-airport visits
+    # to retain a Stage IX boundary witness after the 2025 country data correction.
     for key, n, hubs, types, icons, refs in [
         ("beginner_5", 5, 3, 1, 2, 1), ("family_8", 8, 6, 3, 4, 4), ("holiday_15", 15, 10, 4, 8, 8),
         ("city_breaks_20", 20, 20, 5, 15, 15),
         ("weekends_30", 30, 25, 6, 22, 24), ("europe_45", 45, 28, 8, 42, 55),
-        ("backpacker_70", 70, 24, 6, 60, 75), ("advanced_100", 100, 80, 12, 85, 100),
+        ("backpacker_70", 70, 28, 6, 60, 75), ("advanced_100", 100, 80, 12, 85, 100),
         ("independent_133", 133, 115, 16, 110, 150), ("collector_160", 160, 140, 16, 130, 195),
         ("collector_170", 170, 140, 16, 130, 195),
         ("un_193", 193, 155, 16, 165, 230), ("crew_60", 60, 170, 8, 5, 5),

@@ -526,21 +526,21 @@
         "COMMON": 52,
         "UNCOMMON": 45,
         "RARE": 48,
-        "EPIC": 46,
-        "LEGENDARY": 25,
+        "EPIC": 49,
+        "LEGENDARY": 22,
         "MYTHIC": 33
       },
-      "iso249TotalEntityTp": 54425,
+      "iso249TotalEntityTp": 53675,
       "un193Count": 193,
       "un193ByTier": {
         "COMMON": 48,
         "UNCOMMON": 42,
         "RARE": 36,
-        "EPIC": 30,
-        "LEGENDARY": 21,
+        "EPIC": 33,
+        "LEGENDARY": 18,
         "MYTHIC": 16
       },
-      "un193TotalEntityTp": 32590
+      "un193TotalEntityTp": 31840
     },
     "aircraft": {
       "totalScored": 176,
@@ -613,36 +613,36 @@
       }
     },
     "nonFlightCeiling": {
-      "countryEntityTp": 54425,
+      "countryEntityTp": 53675,
       "trophyTp": 21600,
-      "totalTp": 76025,
+      "totalTp": 75275,
       "maxAchievableStage": 20,
-      "note": "Proves 100,000 TP was mathematically impossible without flights (non-flight absolute ceiling is 76,025 TP including all uninhabited reserves and all 1,273 UNESCO sites)."
+      "note": "Non-flight absolute ceiling from current bundled catalogue: 75,275 TP (including uninhabited reserves)."
     },
     "airports": {
-      "passengerTsvRows": 4356,
+      "passengerTsvRows": 4211,
       "filteredOurAirportsRows": 6162,
       "activeIataAirports": 5336,
       "explanations": {
         "EXTREMITY_PROMOTED": 60,
-        "HUB_CAPPED": 469,
+        "HUB_CAPPED": 468,
         "HUB_CAPPED_EXTREMITY_PROMOTED": 54,
         "NOT_COMMERCIAL": 1328,
-        "NO_PASSENGER_FIGURE": 1016,
-        "PASSENGER_BASE": 2408,
+        "NO_PASSENGER_FIGURE": 1018,
+        "PASSENGER_BASE": 2407,
         "ZERO_PASSENGERS": 1
       },
       "activeEligibleByTier": {
         "COMMON": 368,
         "UNCOMMON": 527,
-        "RARE": 1064,
+        "RARE": 1063,
         "EPIC": 406,
         "LEGENDARY": 273,
-        "MYTHIC": 353
+        "MYTHIC": 352
       },
-      "activeEligibleTotal": 2991,
-      "activeEligibleRarePlus": 2096,
-      "activeEligibleTotalEntityTp": 603795,
+      "activeEligibleTotal": 2989,
+      "activeEligibleRarePlus": 2094,
+      "activeEligibleTotalEntityTp": 602735,
       "vaultManifestEntries": 10,
       "vaultClosedMatchesInOurAirports": [
         "IL-0021",
@@ -661,18 +661,18 @@
     "3": 1,
     "4": 1,
     "5": 1,
-    "6": 1,
-    "7": 2,
-    "8": 1,
-    "9": 2,
+    "6": 2,
+    "7": 1,
+    "8": 2,
+    "9": 1,
     "10": 5,
     "11": 1,
     "12": 1,
     "13": 2,
-    "14": 1,
+    "14": 2,
     "15": 2,
     "16": 1,
-    "17": 2,
+    "17": 1,
     "18": 4,
     "19": 1,
     "20": 1
@@ -1224,24 +1224,24 @@
         ]
       },
       "expected": {
-        "entityTp": 1265,
+        "entityTp": 765,
         "entityTpByDomain": {
-          "countries": 1265,
+          "countries": 765,
           "airports": 0,
           "aircraft": 0,
           "sights": 0
         },
         "trophyTp": 325,
-        "totalTp": 1590,
+        "totalTp": 1090,
         "rank": {
-          "stage": 7,
-          "code": "VOYAGER",
+          "stage": 6,
+          "code": "PATHFINDER",
           "chapter": "Exploration",
-          "minTp": 1500,
-          "nextCode": "TRAILBLAZER",
-          "nextMinTp": 2150,
-          "tpToNext": 560,
-          "progressPercent": 13.8
+          "minTp": 1040,
+          "nextCode": "VOYAGER",
+          "nextMinTp": 1500,
+          "tpToNext": 410,
+          "progressPercent": 10.9
         },
         "unlockedFamilies": {
           "un193": {
@@ -1290,8 +1290,7 @@
           "COMMON": 18,
           "UNCOMMON": 3,
           "RARE": 1,
-          "EPIC": 1,
-          "LEGENDARY": 2
+          "EPIC": 3
         },
         "airportTierCounts": {},
         "aircraftTierCounts": {}
@@ -1587,15 +1586,15 @@
         ]
       },
       "expected": {
-        "entityTp": 1740,
+        "entityTp": 1240,
         "entityTpByDomain": {
-          "countries": 1510,
+          "countries": 1010,
           "airports": 150,
           "aircraft": 80,
           "sights": 0
         },
         "trophyTp": 1050,
-        "totalTp": 2790,
+        "totalTp": 2290,
         "rank": {
           "stage": 8,
           "code": "TRAILBLAZER",
@@ -1603,8 +1602,8 @@
           "minTp": 2150,
           "nextCode": "NAVIGATOR",
           "nextMinTp": 3050,
-          "tpToNext": 260,
-          "progressPercent": 71.1
+          "tpToNext": 760,
+          "progressPercent": 15.6
         },
         "unlockedFamilies": {
           "un193": {
@@ -1658,8 +1657,7 @@
           "COMMON": 30,
           "UNCOMMON": 8,
           "RARE": 1,
-          "EPIC": 1,
-          "LEGENDARY": 2
+          "EPIC": 3
         },
         "airportTierCounts": {
           "COMMON": 15
@@ -2480,15 +2478,15 @@
         ]
       },
       "expected": {
-        "entityTp": 3165,
+        "entityTp": 2415,
         "entityTpByDomain": {
-          "countries": 3165,
+          "countries": 2415,
           "airports": 0,
           "aircraft": 0,
           "sights": 0
         },
         "trophyTp": 2500,
-        "totalTp": 5665,
+        "totalTp": 4915,
         "rank": {
           "stage": 10,
           "code": "SEASONED_TRAVELLER",
@@ -2496,8 +2494,8 @@
           "minTp": 4300,
           "nextCode": "GLOBETROTTER",
           "nextMinTp": 6000,
-          "tpToNext": 335,
-          "progressPercent": 80.3
+          "tpToNext": 1085,
+          "progressPercent": 36.2
         },
         "unlockedFamilies": {
           "un193": {
@@ -2556,8 +2554,7 @@
           "COMMON": 42,
           "UNCOMMON": 27,
           "RARE": 12,
-          "EPIC": 1,
-          "LEGENDARY": 3
+          "EPIC": 4
         },
         "airportTierCounts": {},
         "aircraftTierCounts": {}
@@ -3092,15 +3089,15 @@
         ]
       },
       "expected": {
-        "entityTp": 12555,
+        "entityTp": 12055,
         "entityTpByDomain": {
-          "countries": 2685,
+          "countries": 2185,
           "airports": 2850,
           "aircraft": 7020,
           "sights": 0
         },
         "trophyTp": 2200,
-        "totalTp": 14755,
+        "totalTp": 14255,
         "rank": {
           "stage": 13,
           "code": "WORLD_COLLECTOR",
@@ -3108,8 +3105,8 @@
           "minTp": 11300,
           "nextCode": "GRAND_EXPLORER",
           "nextMinTp": 15100,
-          "tpToNext": 345,
-          "progressPercent": 90.9
+          "tpToNext": 845,
+          "progressPercent": 77.8
         },
         "unlockedFamilies": {
           "un193": {
@@ -3168,8 +3165,7 @@
           "COMMON": 24,
           "UNCOMMON": 9,
           "RARE": 2,
-          "EPIC": 2,
-          "LEGENDARY": 2,
+          "EPIC": 4,
           "MYTHIC": 1
         },
         "airportTierCounts": {
@@ -4260,15 +4256,15 @@
         ]
       },
       "expected": {
-        "entityTp": 37750,
+        "entityTp": 37000,
         "entityTpByDomain": {
-          "countries": 16880,
+          "countries": 16130,
           "airports": 18075,
           "aircraft": 2795,
           "sights": 0
         },
         "trophyTp": 5300,
-        "totalTp": 43050,
+        "totalTp": 42300,
         "rank": {
           "stage": 18,
           "code": "MYTHIC_EXPLORER",
@@ -4276,8 +4272,8 @@
           "minTp": 40000,
           "nextCode": "ETERNAL_VOYAGER",
           "nextMinTp": 49500,
-          "tpToNext": 6450,
-          "progressPercent": 32.1
+          "tpToNext": 7200,
+          "progressPercent": 24.2
         },
         "unlockedFamilies": {
           "un193": {
@@ -4341,8 +4337,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 46,
-          "EPIC": 30,
-          "LEGENDARY": 20
+          "EPIC": 33,
+          "LEGENDARY": 17
         },
         "airportTierCounts": {
           "COMMON": 35,
@@ -5625,15 +5621,15 @@
         ]
       },
       "expected": {
-        "entityTp": 66285,
+        "entityTp": 65535,
         "entityTpByDomain": {
-          "countries": 24840,
+          "countries": 24090,
           "airports": 34950,
           "aircraft": 6495,
           "sights": 0
         },
         "trophyTp": 14100,
-        "totalTp": 80385,
+        "totalTp": 79635,
         "rank": {
           "stage": 20,
           "code": "LIVING_ATLAS",
@@ -5716,8 +5712,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 47,
-          "EPIC": 40,
-          "LEGENDARY": 21,
+          "EPIC": 43,
+          "LEGENDARY": 18,
           "MYTHIC": 6
         },
         "airportTierCounts": {
@@ -7491,24 +7487,24 @@
         ]
       },
       "expected": {
-        "entityTp": 2830,
+        "entityTp": 2080,
         "entityTpByDomain": {
-          "countries": 2325,
+          "countries": 1575,
           "airports": 280,
           "aircraft": 225,
           "sights": 0
         },
         "trophyTp": 525,
-        "totalTp": 3355,
+        "totalTp": 2605,
         "rank": {
-          "stage": 9,
-          "code": "NAVIGATOR",
-          "chapter": "The Wider World",
-          "minTp": 3050,
-          "nextCode": "SEASONED_TRAVELLER",
-          "nextMinTp": 4300,
-          "tpToNext": 945,
-          "progressPercent": 24.4
+          "stage": 8,
+          "code": "TRAILBLAZER",
+          "chapter": "Exploration",
+          "minTp": 2150,
+          "nextCode": "NAVIGATOR",
+          "nextMinTp": 3050,
+          "tpToNext": 445,
+          "progressPercent": 50.6
         },
         "unlockedFamilies": {
           "un193": {
@@ -7562,8 +7558,7 @@
           "COMMON": 21,
           "UNCOMMON": 15,
           "RARE": 4,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
           "COMMON": 28
@@ -7676,7 +7671,11 @@
           "CRL",
           "CWB",
           "DEL",
-          "DEN"
+          "DEN",
+          "DFW",
+          "DUS",
+          "DXB",
+          "EZE"
         ],
         "closedVaultedAirports": [],
         "aircraft": [
@@ -7828,15 +7827,15 @@
         ]
       },
       "expected": {
-        "entityTp": 3010,
+        "entityTp": 2300,
         "entityTpByDomain": {
-          "countries": 2665,
-          "airports": 240,
+          "countries": 1915,
+          "airports": 280,
           "aircraft": 105,
           "sights": 0
         },
         "trophyTp": 750,
-        "totalTp": 3760,
+        "totalTp": 3050,
         "rank": {
           "stage": 9,
           "code": "NAVIGATOR",
@@ -7844,8 +7843,8 @@
           "minTp": 3050,
           "nextCode": "SEASONED_TRAVELLER",
           "nextMinTp": 4300,
-          "tpToNext": 540,
-          "progressPercent": 56.8
+          "tpToNext": 1250,
+          "progressPercent": 0.0
         },
         "unlockedFamilies": {
           "un193": {
@@ -7878,7 +7877,7 @@
         "counts": {
           "countriesIso249": 70,
           "countriesUn193": 70,
-          "airportsActive": 24,
+          "airportsActive": 28,
           "airportsClosedVaultedUncredited": 0,
           "airportsRarePlus": 0,
           "aircraftTypes": 6,
@@ -7894,11 +7893,10 @@
           "COMMON": 40,
           "UNCOMMON": 21,
           "RARE": 4,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
-          "COMMON": 24
+          "COMMON": 28
         },
         "aircraftTierCounts": {
           "COMMON": 3,
@@ -8301,15 +8299,15 @@
         ]
       },
       "expected": {
-        "entityTp": 4475,
+        "entityTp": 3725,
         "entityTpByDomain": {
-          "countries": 3365,
+          "countries": 2615,
           "airports": 800,
           "aircraft": 310,
           "sights": 0
         },
         "trophyTp": 1500,
-        "totalTp": 5975,
+        "totalTp": 5225,
         "rank": {
           "stage": 10,
           "code": "SEASONED_TRAVELLER",
@@ -8317,8 +8315,8 @@
           "minTp": 4300,
           "nextCode": "GLOBETROTTER",
           "nextMinTp": 6000,
-          "tpToNext": 25,
-          "progressPercent": 98.5
+          "tpToNext": 775,
+          "progressPercent": 54.4
         },
         "unlockedFamilies": {
           "un193": {
@@ -8377,8 +8375,7 @@
           "COMMON": 48,
           "UNCOMMON": 41,
           "RARE": 6,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
           "COMMON": 80
@@ -8932,15 +8929,15 @@
         ]
       },
       "expected": {
-        "entityTp": 7520,
+        "entityTp": 6770,
         "entityTpByDomain": {
-          "countries": 5615,
+          "countries": 4865,
           "airports": 1495,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 2400,
-        "totalTp": 9920,
+        "totalTp": 9170,
         "rank": {
           "stage": 12,
           "code": "HORIZON_CHASER",
@@ -8948,8 +8945,8 @@
           "minTp": 8300,
           "nextCode": "WORLD_COLLECTOR",
           "nextMinTp": 11300,
-          "tpToNext": 1380,
-          "progressPercent": 54.0
+          "tpToNext": 2130,
+          "progressPercent": 29.0
         },
         "unlockedFamilies": {
           "un193": {
@@ -9008,8 +9005,7 @@
           "COMMON": 48,
           "UNCOMMON": 41,
           "RARE": 36,
-          "EPIC": 5,
-          "LEGENDARY": 3
+          "EPIC": 8
         },
         "airportTierCounts": {
           "COMMON": 92,
@@ -9681,15 +9677,15 @@
         ]
       },
       "expected": {
-        "entityTp": 12695,
+        "entityTp": 11945,
         "entityTpByDomain": {
-          "countries": 10165,
+          "countries": 9415,
           "airports": 2120,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 3275,
-        "totalTp": 15970,
+        "totalTp": 15220,
         "rank": {
           "stage": 14,
           "code": "GRAND_EXPLORER",
@@ -9697,8 +9693,8 @@
           "minTp": 15100,
           "nextCode": "LEGENDARY_EXPLORER",
           "nextMinTp": 19800,
-          "tpToNext": 3830,
-          "progressPercent": 18.5
+          "tpToNext": 4580,
+          "progressPercent": 2.6
         },
         "unlockedFamilies": {
           "un193": {
@@ -9757,8 +9753,8 @@
           "COMMON": 48,
           "UNCOMMON": 41,
           "RARE": 36,
-          "EPIC": 30,
-          "LEGENDARY": 5
+          "EPIC": 33,
+          "LEGENDARY": 2
         },
         "airportTierCounts": {
           "COMMON": 92,
@@ -10440,24 +10436,24 @@
         ]
       },
       "expected": {
-        "entityTp": 16695,
+        "entityTp": 15945,
         "entityTpByDomain": {
-          "countries": 14165,
+          "countries": 13415,
           "airports": 2120,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 3275,
-        "totalTp": 19970,
+        "totalTp": 19220,
         "rank": {
-          "stage": 15,
-          "code": "LEGENDARY_EXPLORER",
+          "stage": 14,
+          "code": "GRAND_EXPLORER",
           "chapter": "Legends",
-          "minTp": 19800,
-          "nextCode": "TRAVEL_LEGEND",
-          "nextMinTp": 25500,
-          "tpToNext": 5530,
-          "progressPercent": 3.0
+          "minTp": 15100,
+          "nextCode": "LEGENDARY_EXPLORER",
+          "nextMinTp": 19800,
+          "tpToNext": 580,
+          "progressPercent": 87.7
         },
         "unlockedFamilies": {
           "un193": {
@@ -10516,8 +10512,8 @@
           "COMMON": 48,
           "UNCOMMON": 41,
           "RARE": 36,
-          "EPIC": 30,
-          "LEGENDARY": 15
+          "EPIC": 33,
+          "LEGENDARY": 12
         },
         "airportTierCounts": {
           "COMMON": 92,
@@ -11307,15 +11303,15 @@
         ]
       },
       "expected": {
-        "entityTp": 35495,
+        "entityTp": 34745,
         "entityTpByDomain": {
-          "countries": 32590,
+          "countries": 31840,
           "airports": 2495,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 5875,
-        "totalTp": 41370,
+        "totalTp": 40620,
         "rank": {
           "stage": 18,
           "code": "MYTHIC_EXPLORER",
@@ -11323,8 +11319,8 @@
           "minTp": 40000,
           "nextCode": "ETERNAL_VOYAGER",
           "nextMinTp": 49500,
-          "tpToNext": 8130,
-          "progressPercent": 14.4
+          "tpToNext": 8880,
+          "progressPercent": 6.5
         },
         "unlockedFamilies": {
           "un193": {
@@ -11388,8 +11384,8 @@
           "COMMON": 48,
           "UNCOMMON": 42,
           "RARE": 36,
-          "EPIC": 30,
-          "LEGENDARY": 21,
+          "EPIC": 33,
+          "LEGENDARY": 18,
           "MYTHIC": 16
         },
         "airportTierCounts": {
@@ -11669,15 +11665,15 @@
         ]
       },
       "expected": {
-        "entityTp": 6470,
+        "entityTp": 5720,
         "entityTpByDomain": {
-          "countries": 2470,
+          "countries": 1720,
           "airports": 3775,
           "aircraft": 225,
           "sights": 0
         },
         "trophyTp": 575,
-        "totalTp": 7045,
+        "totalTp": 6295,
         "rank": {
           "stage": 11,
           "code": "GLOBETROTTER",
@@ -11685,8 +11681,8 @@
           "minTp": 6000,
           "nextCode": "HORIZON_CHASER",
           "nextMinTp": 8300,
-          "tpToNext": 1255,
-          "progressPercent": 45.4
+          "tpToNext": 2005,
+          "progressPercent": 12.8
         },
         "unlockedFamilies": {
           "un193": {
@@ -11745,8 +11741,7 @@
           "COMMON": 34,
           "UNCOMMON": 18,
           "RARE": 3,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
           "COMMON": 76,
@@ -12183,15 +12178,15 @@
         ]
       },
       "expected": {
-        "entityTp": 3705,
+        "entityTp": 2955,
         "entityTpByDomain": {
-          "countries": 2795,
+          "countries": 2045,
           "airports": 650,
           "aircraft": 260,
           "sights": 0
         },
         "trophyTp": 2225,
-        "totalTp": 5930,
+        "totalTp": 5180,
         "rank": {
           "stage": 10,
           "code": "SEASONED_TRAVELLER",
@@ -12199,8 +12194,8 @@
           "minTp": 4300,
           "nextCode": "GLOBETROTTER",
           "nextMinTp": 6000,
-          "tpToNext": 70,
-          "progressPercent": 95.9
+          "tpToNext": 820,
+          "progressPercent": 51.8
         },
         "unlockedFamilies": {
           "un193": {
@@ -12259,8 +12254,7 @@
           "COMMON": 48,
           "UNCOMMON": 23,
           "RARE": 4,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
           "COMMON": 65
@@ -12874,15 +12868,15 @@
         ]
       },
       "expected": {
-        "entityTp": 2765,
+        "entityTp": 2015,
         "entityTpByDomain": {
-          "countries": 2535,
+          "countries": 1785,
           "airports": 150,
           "aircraft": 80,
           "sights": 0
         },
         "trophyTp": 3150,
-        "totalTp": 5915,
+        "totalTp": 5165,
         "rank": {
           "stage": 10,
           "code": "SEASONED_TRAVELLER",
@@ -12890,8 +12884,8 @@
           "minTp": 4300,
           "nextCode": "GLOBETROTTER",
           "nextMinTp": 6000,
-          "tpToNext": 85,
-          "progressPercent": 95.0
+          "tpToNext": 835,
+          "progressPercent": 50.9
         },
         "unlockedFamilies": {
           "un193": {
@@ -12955,8 +12949,7 @@
           "COMMON": 38,
           "UNCOMMON": 19,
           "RARE": 3,
-          "EPIC": 2,
-          "LEGENDARY": 3
+          "EPIC": 5
         },
         "airportTierCounts": {
           "COMMON": 15
@@ -14100,15 +14093,15 @@
         ]
       },
       "expected": {
-        "entityTp": 30200,
+        "entityTp": 29450,
         "entityTpByDomain": {
-          "countries": 24840,
+          "countries": 24090,
           "airports": 4950,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 8875,
-        "totalTp": 39075,
+        "totalTp": 38325,
         "rank": {
           "stage": 17,
           "code": "LIVING_LEGEND",
@@ -14116,8 +14109,8 @@
           "minTp": 32000,
           "nextCode": "MYTHIC_EXPLORER",
           "nextMinTp": 40000,
-          "tpToNext": 925,
-          "progressPercent": 88.4
+          "tpToNext": 1675,
+          "progressPercent": 79.1
         },
         "unlockedFamilies": {
           "un193": {
@@ -14191,8 +14184,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 47,
-          "EPIC": 40,
-          "LEGENDARY": 21,
+          "EPIC": 43,
+          "LEGENDARY": 18,
           "MYTHIC": 6
         },
         "airportTierCounts": {
@@ -15177,24 +15170,24 @@
         ]
       },
       "expected": {
-        "entityTp": 24840,
+        "entityTp": 24090,
         "entityTpByDomain": {
-          "countries": 24840,
+          "countries": 24090,
           "airports": 0,
           "aircraft": 0,
           "sights": 0
         },
         "trophyTp": 7600,
-        "totalTp": 32440,
+        "totalTp": 31690,
         "rank": {
-          "stage": 17,
-          "code": "LIVING_LEGEND",
+          "stage": 16,
+          "code": "TRAVEL_LEGEND",
           "chapter": "Legends",
-          "minTp": 32000,
-          "nextCode": "MYTHIC_EXPLORER",
-          "nextMinTp": 40000,
-          "tpToNext": 7560,
-          "progressPercent": 5.5
+          "minTp": 25500,
+          "nextCode": "LIVING_LEGEND",
+          "nextMinTp": 32000,
+          "tpToNext": 310,
+          "progressPercent": 95.2
         },
         "unlockedFamilies": {
           "un193": {
@@ -15258,8 +15251,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 47,
-          "EPIC": 40,
-          "LEGENDARY": 21,
+          "EPIC": 43,
+          "LEGENDARY": 18,
           "MYTHIC": 6
         },
         "airportTierCounts": {},
@@ -15917,24 +15910,24 @@
         ]
       },
       "expected": {
-        "entityTp": 21465,
+        "entityTp": 20715,
         "entityTpByDomain": {
-          "countries": 16880,
+          "countries": 16130,
           "airports": 4175,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 4075,
-        "totalTp": 25540,
+        "totalTp": 24790,
         "rank": {
-          "stage": 16,
-          "code": "TRAVEL_LEGEND",
+          "stage": 15,
+          "code": "LEGENDARY_EXPLORER",
           "chapter": "Legends",
-          "minTp": 25500,
-          "nextCode": "LIVING_LEGEND",
-          "nextMinTp": 32000,
-          "tpToNext": 6460,
-          "progressPercent": 0.6
+          "minTp": 19800,
+          "nextCode": "TRAVEL_LEGEND",
+          "nextMinTp": 25500,
+          "tpToNext": 710,
+          "progressPercent": 87.5
         },
         "unlockedFamilies": {
           "un193": {
@@ -15998,8 +15991,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 46,
-          "EPIC": 30,
-          "LEGENDARY": 20
+          "EPIC": 33,
+          "LEGENDARY": 17
         },
         "airportTierCounts": {
           "COMMON": 35,
@@ -17544,15 +17537,15 @@
         ]
       },
       "expected": {
-        "entityTp": 42810,
+        "entityTp": 42060,
         "entityTpByDomain": {
-          "countries": 24840,
+          "countries": 24090,
           "airports": 17970,
           "aircraft": 0,
           "sights": 0
         },
         "trophyTp": 8850,
-        "totalTp": 51660,
+        "totalTp": 50910,
         "rank": {
           "stage": 19,
           "code": "ETERNAL_VOYAGER",
@@ -17560,8 +17553,8 @@
           "minTp": 49500,
           "nextCode": "LIVING_ATLAS",
           "nextMinTp": 60000,
-          "tpToNext": 8340,
-          "progressPercent": 20.6
+          "tpToNext": 9090,
+          "progressPercent": 13.4
         },
         "unlockedFamilies": {
           "un193": {
@@ -17630,8 +17623,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 47,
-          "EPIC": 40,
-          "LEGENDARY": 21,
+          "EPIC": 43,
+          "LEGENDARY": 18,
           "MYTHIC": 6
         },
         "airportTierCounts": {
@@ -18817,15 +18810,15 @@
         ]
       },
       "expected": {
-        "entityTp": 36200,
+        "entityTp": 35450,
         "entityTpByDomain": {
-          "countries": 24840,
+          "countries": 24090,
           "airports": 10950,
           "aircraft": 410,
           "sights": 0
         },
         "trophyTp": 8875,
-        "totalTp": 45075,
+        "totalTp": 44325,
         "rank": {
           "stage": 18,
           "code": "MYTHIC_EXPLORER",
@@ -18833,8 +18826,8 @@
           "minTp": 40000,
           "nextCode": "ETERNAL_VOYAGER",
           "nextMinTp": 49500,
-          "tpToNext": 4425,
-          "progressPercent": 53.4
+          "tpToNext": 5175,
+          "progressPercent": 45.5
         },
         "unlockedFamilies": {
           "un193": {
@@ -18908,8 +18901,8 @@
           "COMMON": 52,
           "UNCOMMON": 44,
           "RARE": 47,
-          "EPIC": 40,
-          "LEGENDARY": 21,
+          "EPIC": 43,
+          "LEGENDARY": 18,
           "MYTHIC": 6
         },
         "airportTierCounts": {
@@ -18963,16 +18956,16 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 795,
-          "oldStage": 7,
-          "newStage": 5,
+          "baseTp": 1090,
+          "newTp": 545,
+          "oldStage": 6,
+          "newStage": 4,
           "deltaStages": -2
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 1395,
+          "baseTp": 2290,
+          "newTp": 1145,
           "oldStage": 8,
           "newStage": 6,
           "deltaStages": -2
@@ -18987,8 +18980,8 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 2833,
+          "baseTp": 4915,
+          "newTp": 2458,
           "oldStage": 10,
           "newStage": 8,
           "deltaStages": -2
@@ -19003,8 +18996,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 7378,
+          "baseTp": 14255,
+          "newTp": 7128,
           "oldStage": 13,
           "newStage": 11,
           "deltaStages": -2
@@ -19019,19 +19012,19 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 21525,
+          "baseTp": 42300,
+          "newTp": 21150,
           "oldStage": 18,
           "newStage": 15,
           "deltaStages": -3
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 40193,
+          "baseTp": 79635,
+          "newTp": 39818,
           "oldStage": 20,
-          "newStage": 18,
-          "deltaStages": -2
+          "newStage": 17,
+          "deltaStages": -3
         },
         {
           "id": "empty_log",
@@ -19131,107 +19124,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 1678,
-          "oldStage": 9,
-          "newStage": 7,
+          "baseTp": 2605,
+          "newTp": 1303,
+          "oldStage": 8,
+          "newStage": 6,
           "deltaStages": -2
         },
         {
           "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 1880,
+          "baseTp": 3050,
+          "newTp": 1525,
           "oldStage": 9,
           "newStage": 7,
           "deltaStages": -2
         },
         {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 2988,
+          "baseTp": 5225,
+          "newTp": 2613,
           "oldStage": 10,
           "newStage": 8,
           "deltaStages": -2
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 4960,
+          "baseTp": 9170,
+          "newTp": 4585,
           "oldStage": 12,
           "newStage": 10,
           "deltaStages": -2
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 7985,
+          "baseTp": 15220,
+          "newTp": 7610,
           "oldStage": 14,
           "newStage": 11,
           "deltaStages": -3
         },
         {
           "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 9985,
-          "oldStage": 15,
+          "baseTp": 19220,
+          "newTp": 9610,
+          "oldStage": 14,
           "newStage": 12,
-          "deltaStages": -3
+          "deltaStages": -2
         },
         {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 20685,
+          "baseTp": 40620,
+          "newTp": 20310,
           "oldStage": 18,
           "newStage": 15,
           "deltaStages": -3
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 3523,
+          "baseTp": 6295,
+          "newTp": 3148,
           "oldStage": 11,
           "newStage": 9,
           "deltaStages": -2
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 2965,
+          "baseTp": 5180,
+          "newTp": 2590,
           "oldStage": 10,
           "newStage": 8,
           "deltaStages": -2
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 2958,
+          "baseTp": 5165,
+          "newTp": 2583,
           "oldStage": 10,
           "newStage": 8,
           "deltaStages": -2
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 19538,
+          "baseTp": 38325,
+          "newTp": 19163,
           "oldStage": 17,
           "newStage": 14,
           "deltaStages": -3
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 16220,
-          "oldStage": 17,
+          "baseTp": 31690,
+          "newTp": 15845,
+          "oldStage": 16,
           "newStage": 14,
-          "deltaStages": -3
+          "deltaStages": -2
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 12770,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 12395,
+          "oldStage": 15,
           "newStage": 13,
-          "deltaStages": -3
+          "deltaStages": -2
         },
         {
           "id": "broad_without_countries",
@@ -19243,16 +19236,16 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 25830,
+          "baseTp": 50910,
+          "newTp": 25455,
           "oldStage": 19,
-          "newStage": 16,
-          "deltaStages": -3
+          "newStage": 15,
+          "deltaStages": -4
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 22538,
+          "baseTp": 44325,
+          "newTp": 22163,
           "oldStage": 18,
           "newStage": 15,
           "deltaStages": -3
@@ -19293,16 +19286,16 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 1193,
-          "oldStage": 7,
-          "newStage": 6,
+          "baseTp": 1090,
+          "newTp": 818,
+          "oldStage": 6,
+          "newStage": 5,
           "deltaStages": -1
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 2093,
+          "baseTp": 2290,
+          "newTp": 1718,
           "oldStage": 8,
           "newStage": 7,
           "deltaStages": -1
@@ -19317,8 +19310,8 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 4249,
+          "baseTp": 4915,
+          "newTp": 3686,
           "oldStage": 10,
           "newStage": 9,
           "deltaStages": -1
@@ -19333,8 +19326,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 11066,
+          "baseTp": 14255,
+          "newTp": 10691,
           "oldStage": 13,
           "newStage": 12,
           "deltaStages": -1
@@ -19349,19 +19342,19 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 32288,
+          "baseTp": 42300,
+          "newTp": 31725,
           "oldStage": 18,
-          "newStage": 17,
-          "deltaStages": -1
+          "newStage": 16,
+          "deltaStages": -2
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 60289,
+          "baseTp": 79635,
+          "newTp": 59726,
           "oldStage": 20,
-          "newStage": 20,
-          "deltaStages": 0
+          "newStage": 19,
+          "deltaStages": -1
         },
         {
           "id": "empty_log",
@@ -19461,107 +19454,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 2516,
-          "oldStage": 9,
-          "newStage": 8,
+          "baseTp": 2605,
+          "newTp": 1954,
+          "oldStage": 8,
+          "newStage": 7,
           "deltaStages": -1
         },
         {
           "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 2820,
+          "baseTp": 3050,
+          "newTp": 2288,
           "oldStage": 9,
           "newStage": 8,
           "deltaStages": -1
         },
         {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 4481,
+          "baseTp": 5225,
+          "newTp": 3919,
           "oldStage": 10,
-          "newStage": 10,
-          "deltaStages": 0
+          "newStage": 9,
+          "deltaStages": -1
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 7440,
+          "baseTp": 9170,
+          "newTp": 6878,
           "oldStage": 12,
           "newStage": 11,
           "deltaStages": -1
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 11978,
+          "baseTp": 15220,
+          "newTp": 11415,
           "oldStage": 14,
           "newStage": 13,
           "deltaStages": -1
         },
         {
           "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 14978,
-          "oldStage": 15,
+          "baseTp": 19220,
+          "newTp": 14415,
+          "oldStage": 14,
           "newStage": 13,
-          "deltaStages": -2
+          "deltaStages": -1
         },
         {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 31028,
+          "baseTp": 40620,
+          "newTp": 30465,
           "oldStage": 18,
           "newStage": 16,
           "deltaStages": -2
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 5284,
+          "baseTp": 6295,
+          "newTp": 4721,
           "oldStage": 11,
           "newStage": 10,
           "deltaStages": -1
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 4448,
+          "baseTp": 5180,
+          "newTp": 3885,
           "oldStage": 10,
-          "newStage": 10,
-          "deltaStages": 0
+          "newStage": 9,
+          "deltaStages": -1
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 4436,
+          "baseTp": 5165,
+          "newTp": 3874,
           "oldStage": 10,
-          "newStage": 10,
-          "deltaStages": 0
+          "newStage": 9,
+          "deltaStages": -1
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 29306,
+          "baseTp": 38325,
+          "newTp": 28744,
           "oldStage": 17,
           "newStage": 16,
           "deltaStages": -1
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 24330,
-          "oldStage": 17,
+          "baseTp": 31690,
+          "newTp": 23768,
+          "oldStage": 16,
           "newStage": 15,
-          "deltaStages": -2
+          "deltaStages": -1
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 19155,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 18593,
+          "oldStage": 15,
           "newStage": 14,
-          "deltaStages": -2
+          "deltaStages": -1
         },
         {
           "id": "broad_without_countries",
@@ -19573,16 +19566,16 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 38745,
+          "baseTp": 50910,
+          "newTp": 38183,
           "oldStage": 19,
           "newStage": 17,
           "deltaStages": -2
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 33806,
+          "baseTp": 44325,
+          "newTp": 33244,
           "oldStage": 18,
           "newStage": 17,
           "deltaStages": -1
@@ -19623,19 +19616,19 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 1431,
-          "oldStage": 7,
-          "newStage": 6,
+          "baseTp": 1090,
+          "newTp": 981,
+          "oldStage": 6,
+          "newStage": 5,
           "deltaStages": -1
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 2511,
+          "baseTp": 2290,
+          "newTp": 2061,
           "oldStage": 8,
-          "newStage": 8,
-          "deltaStages": 0
+          "newStage": 7,
+          "deltaStages": -1
         },
         {
           "id": "multi_continent_generalist",
@@ -19647,8 +19640,8 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 5099,
+          "baseTp": 4915,
+          "newTp": 4424,
           "oldStage": 10,
           "newStage": 10,
           "deltaStages": 0
@@ -19663,8 +19656,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 13280,
+          "baseTp": 14255,
+          "newTp": 12830,
           "oldStage": 13,
           "newStage": 13,
           "deltaStages": 0
@@ -19679,16 +19672,16 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 38745,
+          "baseTp": 42300,
+          "newTp": 38070,
           "oldStage": 18,
           "newStage": 17,
           "deltaStages": -1
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 72347,
+          "baseTp": 79635,
+          "newTp": 71672,
           "oldStage": 20,
           "newStage": 20,
           "deltaStages": 0
@@ -19791,107 +19784,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 3020,
+          "baseTp": 2605,
+          "newTp": 2345,
+          "oldStage": 8,
+          "newStage": 8,
+          "deltaStages": 0
+        },
+        {
+          "id": "backpacker_70",
+          "baseTp": 3050,
+          "newTp": 2745,
           "oldStage": 9,
           "newStage": 8,
           "deltaStages": -1
         },
         {
-          "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 3384,
-          "oldStage": 9,
-          "newStage": 9,
-          "deltaStages": 0
-        },
-        {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 5378,
+          "baseTp": 5225,
+          "newTp": 4703,
           "oldStage": 10,
           "newStage": 10,
           "deltaStages": 0
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 8928,
+          "baseTp": 9170,
+          "newTp": 8253,
           "oldStage": 12,
-          "newStage": 12,
-          "deltaStages": 0
+          "newStage": 11,
+          "deltaStages": -1
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 14373,
+          "baseTp": 15220,
+          "newTp": 13698,
           "oldStage": 14,
           "newStage": 13,
           "deltaStages": -1
         },
         {
           "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 17973,
-          "oldStage": 15,
+          "baseTp": 19220,
+          "newTp": 17298,
+          "oldStage": 14,
           "newStage": 14,
-          "deltaStages": -1
+          "deltaStages": 0
         },
         {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 37233,
+          "baseTp": 40620,
+          "newTp": 36558,
           "oldStage": 18,
           "newStage": 17,
           "deltaStages": -1
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 6341,
+          "baseTp": 6295,
+          "newTp": 5666,
           "oldStage": 11,
-          "newStage": 11,
-          "deltaStages": 0
+          "newStage": 10,
+          "deltaStages": -1
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 5337,
+          "baseTp": 5180,
+          "newTp": 4662,
           "oldStage": 10,
           "newStage": 10,
           "deltaStages": 0
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 5324,
+          "baseTp": 5165,
+          "newTp": 4649,
           "oldStage": 10,
           "newStage": 10,
           "deltaStages": 0
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 35168,
+          "baseTp": 38325,
+          "newTp": 34493,
           "oldStage": 17,
           "newStage": 17,
           "deltaStages": 0
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 29196,
-          "oldStage": 17,
+          "baseTp": 31690,
+          "newTp": 28521,
+          "oldStage": 16,
           "newStage": 16,
-          "deltaStages": -1
+          "deltaStages": 0
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 22986,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 22311,
+          "oldStage": 15,
           "newStage": 15,
-          "deltaStages": -1
+          "deltaStages": 0
         },
         {
           "id": "broad_without_countries",
@@ -19903,19 +19896,19 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 46494,
+          "baseTp": 50910,
+          "newTp": 45819,
           "oldStage": 19,
           "newStage": 18,
           "deltaStages": -1
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 40568,
+          "baseTp": 44325,
+          "newTp": 39893,
           "oldStage": 18,
-          "newStage": 18,
-          "deltaStages": 0
+          "newStage": 17,
+          "deltaStages": -1
         }
       ],
       "+10%": [
@@ -19953,19 +19946,19 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 1749,
-          "oldStage": 7,
-          "newStage": 7,
+          "baseTp": 1090,
+          "newTp": 1199,
+          "oldStage": 6,
+          "newStage": 6,
           "deltaStages": 0
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 3069,
+          "baseTp": 2290,
+          "newTp": 2519,
           "oldStage": 8,
-          "newStage": 9,
-          "deltaStages": 1
+          "newStage": 8,
+          "deltaStages": 0
         },
         {
           "id": "multi_continent_generalist",
@@ -19977,11 +19970,11 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 6232,
+          "baseTp": 4915,
+          "newTp": 5407,
           "oldStage": 10,
-          "newStage": 11,
-          "deltaStages": 1
+          "newStage": 10,
+          "deltaStages": 0
         },
         {
           "id": "island_territory_collector",
@@ -19993,8 +19986,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 16231,
+          "baseTp": 14255,
+          "newTp": 15681,
           "oldStage": 13,
           "newStage": 14,
           "deltaStages": 1
@@ -20009,16 +20002,16 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 47355,
+          "baseTp": 42300,
+          "newTp": 46530,
           "oldStage": 18,
           "newStage": 18,
           "deltaStages": 0
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 88424,
+          "baseTp": 79635,
+          "newTp": 87599,
           "oldStage": 20,
           "newStage": 20,
           "deltaStages": 0
@@ -20121,107 +20114,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 3691,
-          "oldStage": 9,
-          "newStage": 9,
+          "baseTp": 2605,
+          "newTp": 2866,
+          "oldStage": 8,
+          "newStage": 8,
           "deltaStages": 0
         },
         {
           "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 4136,
+          "baseTp": 3050,
+          "newTp": 3355,
           "oldStage": 9,
           "newStage": 9,
           "deltaStages": 0
         },
         {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 6573,
+          "baseTp": 5225,
+          "newTp": 5748,
           "oldStage": 10,
-          "newStage": 11,
-          "deltaStages": 1
+          "newStage": 10,
+          "deltaStages": 0
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 10912,
+          "baseTp": 9170,
+          "newTp": 10087,
           "oldStage": 12,
           "newStage": 12,
           "deltaStages": 0
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 17567,
+          "baseTp": 15220,
+          "newTp": 16742,
           "oldStage": 14,
           "newStage": 14,
           "deltaStages": 0
         },
         {
           "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 21967,
-          "oldStage": 15,
+          "baseTp": 19220,
+          "newTp": 21142,
+          "oldStage": 14,
           "newStage": 15,
-          "deltaStages": 0
+          "deltaStages": 1
         },
         {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 45507,
+          "baseTp": 40620,
+          "newTp": 44682,
           "oldStage": 18,
           "newStage": 18,
           "deltaStages": 0
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 7750,
+          "baseTp": 6295,
+          "newTp": 6925,
           "oldStage": 11,
           "newStage": 11,
           "deltaStages": 0
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 6523,
+          "baseTp": 5180,
+          "newTp": 5698,
           "oldStage": 10,
-          "newStage": 11,
-          "deltaStages": 1
+          "newStage": 10,
+          "deltaStages": 0
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 6507,
+          "baseTp": 5165,
+          "newTp": 5682,
           "oldStage": 10,
-          "newStage": 11,
-          "deltaStages": 1
+          "newStage": 10,
+          "deltaStages": 0
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 42983,
+          "baseTp": 38325,
+          "newTp": 42158,
           "oldStage": 17,
           "newStage": 18,
           "deltaStages": 1
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 35684,
-          "oldStage": 17,
+          "baseTp": 31690,
+          "newTp": 34859,
+          "oldStage": 16,
           "newStage": 17,
-          "deltaStages": 0
+          "deltaStages": 1
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 28094,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 27269,
+          "oldStage": 15,
           "newStage": 16,
-          "deltaStages": 0
+          "deltaStages": 1
         },
         {
           "id": "broad_without_countries",
@@ -20233,19 +20226,19 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 56826,
+          "baseTp": 50910,
+          "newTp": 56001,
           "oldStage": 19,
           "newStage": 19,
           "deltaStages": 0
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 49583,
+          "baseTp": 44325,
+          "newTp": 48758,
           "oldStage": 18,
-          "newStage": 19,
-          "deltaStages": 1
+          "newStage": 18,
+          "deltaStages": 0
         }
       ],
       "+25%": [
@@ -20283,19 +20276,19 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 1988,
-          "oldStage": 7,
-          "newStage": 7,
+          "baseTp": 1090,
+          "newTp": 1363,
+          "oldStage": 6,
+          "newStage": 6,
           "deltaStages": 0
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 3488,
+          "baseTp": 2290,
+          "newTp": 2863,
           "oldStage": 8,
-          "newStage": 9,
-          "deltaStages": 1
+          "newStage": 8,
+          "deltaStages": 0
         },
         {
           "id": "multi_continent_generalist",
@@ -20307,8 +20300,8 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 7081,
+          "baseTp": 4915,
+          "newTp": 6144,
           "oldStage": 10,
           "newStage": 11,
           "deltaStages": 1
@@ -20323,8 +20316,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 18444,
+          "baseTp": 14255,
+          "newTp": 17819,
           "oldStage": 13,
           "newStage": 14,
           "deltaStages": 1
@@ -20339,16 +20332,16 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 53813,
+          "baseTp": 42300,
+          "newTp": 52875,
           "oldStage": 18,
           "newStage": 19,
           "deltaStages": 1
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 100481,
+          "baseTp": 79635,
+          "newTp": 99544,
           "oldStage": 20,
           "newStage": 20,
           "deltaStages": 0
@@ -20451,107 +20444,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 4194,
+          "baseTp": 2605,
+          "newTp": 3256,
+          "oldStage": 8,
+          "newStage": 9,
+          "deltaStages": 1
+        },
+        {
+          "id": "backpacker_70",
+          "baseTp": 3050,
+          "newTp": 3813,
           "oldStage": 9,
           "newStage": 9,
           "deltaStages": 0
         },
         {
-          "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 4700,
-          "oldStage": 9,
-          "newStage": 10,
-          "deltaStages": 1
-        },
-        {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 7469,
+          "baseTp": 5225,
+          "newTp": 6531,
           "oldStage": 10,
           "newStage": 11,
           "deltaStages": 1
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 12400,
+          "baseTp": 9170,
+          "newTp": 11463,
           "oldStage": 12,
           "newStage": 13,
           "deltaStages": 1
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 19963,
+          "baseTp": 15220,
+          "newTp": 19025,
+          "oldStage": 14,
+          "newStage": 14,
+          "deltaStages": 0
+        },
+        {
+          "id": "collector_170",
+          "baseTp": 19220,
+          "newTp": 24025,
           "oldStage": 14,
           "newStage": 15,
           "deltaStages": 1
         },
         {
-          "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 24963,
-          "oldStage": 15,
-          "newStage": 15,
-          "deltaStages": 0
-        },
-        {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 51713,
+          "baseTp": 40620,
+          "newTp": 50775,
           "oldStage": 18,
           "newStage": 19,
           "deltaStages": 1
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 8806,
+          "baseTp": 6295,
+          "newTp": 7869,
           "oldStage": 11,
-          "newStage": 12,
-          "deltaStages": 1
+          "newStage": 11,
+          "deltaStages": 0
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 7413,
+          "baseTp": 5180,
+          "newTp": 6475,
           "oldStage": 10,
           "newStage": 11,
           "deltaStages": 1
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 7394,
+          "baseTp": 5165,
+          "newTp": 6456,
           "oldStage": 10,
           "newStage": 11,
           "deltaStages": 1
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 48844,
+          "baseTp": 38325,
+          "newTp": 47906,
           "oldStage": 17,
           "newStage": 18,
           "deltaStages": 1
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 40550,
-          "oldStage": 17,
-          "newStage": 18,
+          "baseTp": 31690,
+          "newTp": 39613,
+          "oldStage": 16,
+          "newStage": 17,
           "deltaStages": 1
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 31925,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 30988,
+          "oldStage": 15,
           "newStage": 16,
-          "deltaStages": 0
+          "deltaStages": 1
         },
         {
           "id": "broad_without_countries",
@@ -20563,16 +20556,16 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 64575,
+          "baseTp": 50910,
+          "newTp": 63638,
           "oldStage": 19,
           "newStage": 20,
           "deltaStages": 1
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 56344,
+          "baseTp": 44325,
+          "newTp": 55406,
           "oldStage": 18,
           "newStage": 19,
           "deltaStages": 1
@@ -20613,16 +20606,16 @@
         },
         {
           "id": "non_flying_rail_road_explorer",
-          "baseTp": 1590,
-          "newTp": 2385,
-          "oldStage": 7,
-          "newStage": 8,
+          "baseTp": 1090,
+          "newTp": 1635,
+          "oldStage": 6,
+          "newStage": 7,
           "deltaStages": 1
         },
         {
           "id": "unesco_city_specialist",
-          "baseTp": 2790,
-          "newTp": 4185,
+          "baseTp": 2290,
+          "newTp": 3435,
           "oldStage": 8,
           "newStage": 9,
           "deltaStages": 1
@@ -20637,11 +20630,11 @@
         },
         {
           "id": "non_flight_overland_veteran",
-          "baseTp": 5665,
-          "newTp": 8498,
+          "baseTp": 4915,
+          "newTp": 7373,
           "oldStage": 10,
-          "newStage": 12,
-          "deltaStages": 2
+          "newStage": 11,
+          "deltaStages": 1
         },
         {
           "id": "island_territory_collector",
@@ -20653,8 +20646,8 @@
         },
         {
           "id": "historical_vaulted_specialist",
-          "baseTp": 14755,
-          "newTp": 22133,
+          "baseTp": 14255,
+          "newTp": 21383,
           "oldStage": 13,
           "newStage": 15,
           "deltaStages": 2
@@ -20669,16 +20662,16 @@
         },
         {
           "id": "experienced_near_un_completion",
-          "baseTp": 43050,
-          "newTp": 64575,
+          "baseTp": 42300,
+          "newTp": 63450,
           "oldStage": 18,
           "newStage": 20,
           "deltaStages": 2
         },
         {
           "id": "long_term_broad_collector",
-          "baseTp": 80385,
-          "newTp": 120578,
+          "baseTp": 79635,
+          "newTp": 119453,
           "oldStage": 20,
           "newStage": 20,
           "deltaStages": 0
@@ -20781,107 +20774,107 @@
         },
         {
           "id": "europe_45",
-          "baseTp": 3355,
-          "newTp": 5033,
-          "oldStage": 9,
-          "newStage": 10,
+          "baseTp": 2605,
+          "newTp": 3908,
+          "oldStage": 8,
+          "newStage": 9,
           "deltaStages": 1
         },
         {
           "id": "backpacker_70",
-          "baseTp": 3760,
-          "newTp": 5640,
+          "baseTp": 3050,
+          "newTp": 4575,
           "oldStage": 9,
           "newStage": 10,
           "deltaStages": 1
         },
         {
           "id": "advanced_100",
-          "baseTp": 5975,
-          "newTp": 8963,
+          "baseTp": 5225,
+          "newTp": 7838,
           "oldStage": 10,
-          "newStage": 12,
-          "deltaStages": 2
+          "newStage": 11,
+          "deltaStages": 1
         },
         {
           "id": "independent_133",
-          "baseTp": 9920,
-          "newTp": 14880,
+          "baseTp": 9170,
+          "newTp": 13755,
           "oldStage": 12,
           "newStage": 13,
           "deltaStages": 1
         },
         {
           "id": "collector_160",
-          "baseTp": 15970,
-          "newTp": 23955,
+          "baseTp": 15220,
+          "newTp": 22830,
           "oldStage": 14,
           "newStage": 15,
           "deltaStages": 1
         },
         {
           "id": "collector_170",
-          "baseTp": 19970,
-          "newTp": 29955,
-          "oldStage": 15,
+          "baseTp": 19220,
+          "newTp": 28830,
+          "oldStage": 14,
           "newStage": 16,
-          "deltaStages": 1
+          "deltaStages": 2
         },
         {
           "id": "un_193",
-          "baseTp": 41370,
-          "newTp": 62055,
+          "baseTp": 40620,
+          "newTp": 60930,
           "oldStage": 18,
           "newStage": 20,
           "deltaStages": 2
         },
         {
           "id": "crew_60",
-          "baseTp": 7045,
-          "newTp": 10568,
+          "baseTp": 6295,
+          "newTp": 9443,
           "oldStage": 11,
           "newStage": 12,
           "deltaStages": 1
         },
         {
           "id": "photographer_80",
-          "baseTp": 5930,
-          "newTp": 8895,
+          "baseTp": 5180,
+          "newTp": 7770,
           "oldStage": 10,
-          "newStage": 12,
-          "deltaStages": 2
+          "newStage": 11,
+          "deltaStages": 1
         },
         {
           "id": "heritage_65",
-          "baseTp": 5915,
-          "newTp": 8873,
+          "baseTp": 5165,
+          "newTp": 7748,
           "oldStage": 10,
-          "newStage": 12,
-          "deltaStages": 2
+          "newStage": 11,
+          "deltaStages": 1
         },
         {
           "id": "broad_regular_only",
-          "baseTp": 39075,
-          "newTp": 58613,
+          "baseTp": 38325,
+          "newTp": 57488,
           "oldStage": 17,
           "newStage": 19,
           "deltaStages": 2
         },
         {
           "id": "broad_no_aviation",
-          "baseTp": 32440,
-          "newTp": 48660,
-          "oldStage": 17,
+          "baseTp": 31690,
+          "newTp": 47535,
+          "oldStage": 16,
           "newStage": 18,
-          "deltaStages": 1
+          "deltaStages": 2
         },
         {
           "id": "near_regular_only",
-          "baseTp": 25540,
-          "newTp": 38310,
-          "oldStage": 16,
+          "baseTp": 24790,
+          "newTp": 37185,
+          "oldStage": 15,
           "newStage": 17,
-          "deltaStages": 1
+          "deltaStages": 2
         },
         {
           "id": "broad_without_countries",
@@ -20893,16 +20886,16 @@
         },
         {
           "id": "broad_no_mythic_or_fleet",
-          "baseTp": 51660,
-          "newTp": 77490,
+          "baseTp": 50910,
+          "newTp": 76365,
           "oldStage": 19,
           "newStage": 20,
           "deltaStages": 1
         },
         {
           "id": "broad_without_rare_hubs",
-          "baseTp": 45075,
-          "newTp": 67613,
+          "baseTp": 44325,
+          "newTp": 66488,
           "oldStage": 18,
           "newStage": 20,
           "deltaStages": 2
@@ -20912,27 +20905,27 @@
     "whatIfScenarios": [
       {
         "scenario": "10 unresolved families partial (typical veteran: +4,000 TP)",
-        "witnessTp": 84385,
+        "witnessTp": 83635,
         "stage": 20
       },
       {
         "scenario": "10 unresolved families full formal (+32,500 TP upper bound)",
-        "witnessTp": 112885,
+        "witnessTp": 112135,
         "stage": 20
       },
       {
         "scenario": "OD-26–28 / OD-43–45 hypothetical future sight entity TP (500 UNESCO × 60 avg = +30,000 TP)",
-        "witnessTp": 110385,
+        "witnessTp": 109635,
         "stage": 20
       },
       {
         "scenario": "Catalogue correction removing 3 Mythic airports (−3,000 TP)",
-        "witnessTp": 77385,
+        "witnessTp": 76635,
         "stage": 20
       },
       {
         "scenario": "User deletion removing 8 Epic airports & 1 Legendary country (−1,600 TP)",
-        "witnessTp": 78785,
+        "witnessTp": 78035,
         "stage": 20
       }
     ],
@@ -21254,40 +21247,40 @@
       },
       "variants": {
         "current": {
-          "tp": 1590,
-          "stage": 7
+          "tp": 1090,
+          "stage": 6
         },
         "noCountries": {
           "tp": 225,
           "stage": 2
         },
         "noSights": {
-          "tp": 1365,
-          "stage": 6
+          "tp": 865,
+          "stage": 5
         },
         "noAirports": {
-          "tp": 1590,
-          "stage": 7
+          "tp": 1090,
+          "stage": 6
         },
         "noAircraft": {
-          "tp": 1590,
-          "stage": 7
+          "tp": 1090,
+          "stage": 6
         },
         "noAviation": {
-          "tp": 1590,
-          "stage": 7
+          "tp": 1090,
+          "stage": 6
         },
         "aviationTaper": {
-          "tp": 1590,
-          "stage": 7
+          "tp": 1090,
+          "stage": 6
         },
         "sightsOnlyChange": {
-          "tp": 3540,
-          "stage": 9
+          "tp": 3040,
+          "stage": 8
         },
         "balanced": {
-          "tp": 4590,
-          "stage": 10
+          "tp": 4090,
+          "stage": 9
         }
       }
     },
@@ -21303,7 +21296,7 @@
       },
       "variants": {
         "current": {
-          "tp": 2790,
+          "tp": 2290,
           "stage": 8
         },
         "noCountries": {
@@ -21311,31 +21304,31 @@
           "stage": 6
         },
         "noSights": {
-          "tp": 1890,
-          "stage": 7
+          "tp": 1390,
+          "stage": 6
         },
         "noAirports": {
-          "tp": 2640,
-          "stage": 8
+          "tp": 2140,
+          "stage": 7
         },
         "noAircraft": {
-          "tp": 2710,
+          "tp": 2210,
           "stage": 8
         },
         "noAviation": {
-          "tp": 2560,
-          "stage": 8
+          "tp": 2060,
+          "stage": 7
         },
         "aviationTaper": {
-          "tp": 2790,
+          "tp": 2290,
           "stage": 8
         },
         "sightsOnlyChange": {
-          "tp": 8400,
-          "stage": 12
+          "tp": 7900,
+          "stage": 11
         },
         "balanced": {
-          "tp": 10300,
+          "tp": 9800,
           "stage": 12
         }
       }
@@ -21401,7 +21394,7 @@
       },
       "variants": {
         "current": {
-          "tp": 5665,
+          "tp": 4915,
           "stage": 10
         },
         "noCountries": {
@@ -21409,31 +21402,31 @@
           "stage": 7
         },
         "noSights": {
-          "tp": 3565,
-          "stage": 9
+          "tp": 2815,
+          "stage": 8
         },
         "noAirports": {
-          "tp": 5665,
+          "tp": 4915,
           "stage": 10
         },
         "noAircraft": {
-          "tp": 5665,
+          "tp": 4915,
           "stage": 10
         },
         "noAviation": {
-          "tp": 5665,
+          "tp": 4915,
           "stage": 10
         },
         "aviationTaper": {
-          "tp": 5665,
+          "tp": 4915,
           "stage": 10
         },
         "sightsOnlyChange": {
-          "tp": 14755,
+          "tp": 14005,
           "stage": 13
         },
         "balanced": {
-          "tp": 18805,
+          "tp": 18055,
           "stage": 14
         }
       }
@@ -21499,7 +21492,7 @@
       },
       "variants": {
         "current": {
-          "tp": 14755,
+          "tp": 14255,
           "stage": 13
         },
         "noCountries": {
@@ -21507,32 +21500,32 @@
           "stage": 13
         },
         "noSights": {
-          "tp": 14155,
+          "tp": 13655,
           "stage": 13
         },
         "noAirports": {
-          "tp": 11705,
-          "stage": 13
+          "tp": 11205,
+          "stage": 12
         },
         "noAircraft": {
-          "tp": 6485,
-          "stage": 11
+          "tp": 5985,
+          "stage": 10
         },
         "noAviation": {
-          "tp": 3435,
-          "stage": 9
+          "tp": 2935,
+          "stage": 8
         },
         "aviationTaper": {
-          "tp": 7015,
+          "tp": 6515,
           "stage": 11
         },
         "sightsOnlyChange": {
-          "tp": 17695,
+          "tp": 17195,
           "stage": 14
         },
         "balanced": {
-          "tp": 11755,
-          "stage": 13
+          "tp": 11255,
+          "stage": 12
         }
       }
     },
@@ -21597,7 +21590,7 @@
       },
       "variants": {
         "current": {
-          "tp": 43050,
+          "tp": 42300,
           "stage": 18
         },
         "noCountries": {
@@ -21605,31 +21598,31 @@
           "stage": 15
         },
         "noSights": {
-          "tp": 41250,
+          "tp": 40500,
           "stage": 18
         },
         "noAirports": {
-          "tp": 23725,
+          "tp": 22975,
           "stage": 15
         },
         "noAircraft": {
-          "tp": 39755,
+          "tp": 39005,
           "stage": 17
         },
         "noAviation": {
-          "tp": 20430,
-          "stage": 15
+          "tp": 19680,
+          "stage": 14
         },
         "aviationTaper": {
-          "tp": 26835,
+          "tp": 26085,
           "stage": 16
         },
         "sightsOnlyChange": {
-          "tp": 51420,
+          "tp": 50670,
           "stage": 19
         },
         "balanced": {
-          "tp": 44605,
+          "tp": 43855,
           "stage": 18
         }
       }
@@ -21646,7 +21639,7 @@
       },
       "variants": {
         "current": {
-          "tp": 80385,
+          "tp": 79635,
           "stage": 20
         },
         "noCountries": {
@@ -21654,31 +21647,31 @@
           "stage": 19
         },
         "noSights": {
-          "tp": 75285,
+          "tp": 74535,
           "stage": 20
         },
         "noAirports": {
-          "tp": 42185,
+          "tp": 41435,
           "stage": 18
         },
         "noAircraft": {
-          "tp": 70640,
+          "tp": 69890,
           "stage": 20
         },
         "noAviation": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "aviationTaper": {
-          "tp": 45176,
+          "tp": 44426,
           "stage": 18
         },
         "sightsOnlyChange": {
-          "tp": 100335,
+          "tp": 99585,
           "stage": 20
         },
         "balanced": {
-          "tp": 75426,
+          "tp": 74676,
           "stage": 20
         }
       }
@@ -22332,39 +22325,39 @@
       },
       "variants": {
         "current": {
-          "tp": 3355,
-          "stage": 9
+          "tp": 2605,
+          "stage": 8
         },
         "noCountries": {
           "tp": 880,
           "stage": 5
         },
         "noSights": {
-          "tp": 3005,
+          "tp": 2255,
           "stage": 8
         },
         "noAirports": {
-          "tp": 3075,
-          "stage": 9
-        },
-        "noAircraft": {
-          "tp": 3105,
-          "stage": 9
-        },
-        "noAviation": {
-          "tp": 2825,
+          "tp": 2325,
           "stage": 8
         },
+        "noAircraft": {
+          "tp": 2355,
+          "stage": 8
+        },
+        "noAviation": {
+          "tp": 2075,
+          "stage": 7
+        },
         "aviationTaper": {
-          "tp": 3355,
-          "stage": 9
+          "tp": 2605,
+          "stage": 8
         },
         "sightsOnlyChange": {
-          "tp": 5995,
+          "tp": 5245,
           "stage": 10
         },
         "balanced": {
-          "tp": 8045,
+          "tp": 7295,
           "stage": 11
         }
       }
@@ -22372,7 +22365,7 @@
     {
       "id": "backpacker_70",
       "uniquePlaces": 123,
-      "aviationTp": 345,
+      "aviationTp": 385,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
         "tpOnly": false,
@@ -22381,39 +22374,39 @@
       },
       "variants": {
         "current": {
-          "tp": 3760,
+          "tp": 3050,
           "stage": 9
         },
         "noCountries": {
-          "tp": 820,
+          "tp": 860,
           "stage": 5
         },
         "noSights": {
-          "tp": 3285,
-          "stage": 9
+          "tp": 2575,
+          "stage": 8
         },
         "noAirports": {
-          "tp": 3520,
-          "stage": 9
+          "tp": 2770,
+          "stage": 8
         },
         "noAircraft": {
-          "tp": 3655,
-          "stage": 9
+          "tp": 2945,
+          "stage": 8
         },
         "noAviation": {
-          "tp": 3415,
-          "stage": 9
+          "tp": 2665,
+          "stage": 8
         },
         "aviationTaper": {
-          "tp": 3760,
+          "tp": 3050,
           "stage": 9
         },
         "sightsOnlyChange": {
-          "tp": 7450,
+          "tp": 6740,
           "stage": 11
         },
         "balanced": {
-          "tp": 10750,
+          "tp": 10040,
           "stage": 12
         }
       }
@@ -22430,7 +22423,7 @@
       },
       "variants": {
         "current": {
-          "tp": 5975,
+          "tp": 5225,
           "stage": 10
         },
         "noCountries": {
@@ -22438,32 +22431,32 @@
           "stage": 7
         },
         "noSights": {
-          "tp": 5200,
+          "tp": 4450,
           "stage": 10
         },
         "noAirports": {
-          "tp": 5175,
+          "tp": 4425,
           "stage": 10
         },
         "noAircraft": {
-          "tp": 5640,
+          "tp": 4890,
           "stage": 10
         },
         "noAviation": {
-          "tp": 4840,
-          "stage": 10
+          "tp": 4090,
+          "stage": 9
         },
         "aviationTaper": {
-          "tp": 5873,
+          "tp": 5123,
           "stage": 10
         },
         "sightsOnlyChange": {
-          "tp": 11105,
+          "tp": 10355,
           "stage": 12
         },
         "balanced": {
-          "tp": 15803,
-          "stage": 14
+          "tp": 15053,
+          "stage": 13
         }
       }
     },
@@ -22479,7 +22472,7 @@
       },
       "variants": {
         "current": {
-          "tp": 9920,
+          "tp": 9170,
           "stage": 12
         },
         "noCountries": {
@@ -22487,31 +22480,31 @@
           "stage": 9
         },
         "noSights": {
-          "tp": 8545,
-          "stage": 12
+          "tp": 7795,
+          "stage": 11
         },
         "noAirports": {
-          "tp": 8425,
-          "stage": 12
+          "tp": 7675,
+          "stage": 11
         },
         "noAircraft": {
-          "tp": 9485,
+          "tp": 8735,
           "stage": 12
         },
         "noAviation": {
-          "tp": 7990,
+          "tp": 7240,
           "stage": 11
         },
         "aviationTaper": {
-          "tp": 9222,
+          "tp": 8472,
           "stage": 12
         },
         "sightsOnlyChange": {
-          "tp": 17150,
+          "tp": 16400,
           "stage": 14
         },
         "balanced": {
-          "tp": 22902,
+          "tp": 22152,
           "stage": 15
         }
       }
@@ -22528,7 +22521,7 @@
       },
       "variants": {
         "current": {
-          "tp": 15970,
+          "tp": 15220,
           "stage": 14
         },
         "noCountries": {
@@ -22536,31 +22529,31 @@
           "stage": 9
         },
         "noSights": {
-          "tp": 14470,
+          "tp": 13720,
           "stage": 13
         },
         "noAirports": {
-          "tp": 13850,
+          "tp": 13100,
           "stage": 13
         },
         "noAircraft": {
-          "tp": 15535,
-          "stage": 14
+          "tp": 14785,
+          "stage": 13
         },
         "noAviation": {
-          "tp": 13415,
+          "tp": 12665,
           "stage": 13
         },
         "aviationTaper": {
-          "tp": 14803,
+          "tp": 14053,
           "stage": 13
         },
         "sightsOnlyChange": {
-          "tp": 24880,
+          "tp": 24130,
           "stage": 15
         },
         "balanced": {
-          "tp": 31513,
+          "tp": 30763,
           "stage": 16
         }
       }
@@ -22577,39 +22570,39 @@
       },
       "variants": {
         "current": {
-          "tp": 19970,
-          "stage": 15
+          "tp": 19220,
+          "stage": 14
         },
         "noCountries": {
           "tp": 4055,
           "stage": 9
         },
         "noSights": {
-          "tp": 18470,
+          "tp": 17720,
           "stage": 14
         },
         "noAirports": {
-          "tp": 17850,
+          "tp": 17100,
           "stage": 14
         },
         "noAircraft": {
-          "tp": 19535,
+          "tp": 18785,
           "stage": 14
         },
         "noAviation": {
-          "tp": 17415,
+          "tp": 16665,
           "stage": 14
         },
         "aviationTaper": {
-          "tp": 18803,
+          "tp": 18053,
           "stage": 14
         },
         "sightsOnlyChange": {
-          "tp": 28880,
+          "tp": 28130,
           "stage": 16
         },
         "balanced": {
-          "tp": 36013,
+          "tp": 35263,
           "stage": 17
         }
       }
@@ -22620,13 +22613,13 @@
       "aviationTp": 2930,
       "confirmedContinentLowerBound": 6,
       "demonstratedFinalePaths": {
-        "tpOnly": true,
-        "breadth": true,
-        "multiplePaths": true
+        "tpOnly": false,
+        "breadth": false,
+        "multiplePaths": false
       },
       "variants": {
         "current": {
-          "tp": 41370,
+          "tp": 40620,
           "stage": 18
         },
         "noCountries": {
@@ -22634,32 +22627,32 @@
           "stage": 10
         },
         "noSights": {
-          "tp": 39270,
+          "tp": 38520,
           "stage": 17
         },
         "noAirports": {
-          "tp": 38875,
+          "tp": 38125,
           "stage": 17
         },
         "noAircraft": {
-          "tp": 40935,
+          "tp": 40185,
           "stage": 18
         },
         "noAviation": {
-          "tp": 38440,
+          "tp": 37690,
           "stage": 17
         },
         "aviationTaper": {
-          "tp": 39922,
+          "tp": 39172,
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 52050,
+          "tp": 51300,
           "stage": 19
         },
         "balanced": {
-          "tp": 60052,
-          "stage": 20
+          "tp": 59302,
+          "stage": 19
         }
       }
     },
@@ -22675,7 +22668,7 @@
       },
       "variants": {
         "current": {
-          "tp": 7045,
+          "tp": 6295,
           "stage": 11
         },
         "noCountries": {
@@ -22683,31 +22676,31 @@
           "stage": 10
         },
         "noSights": {
-          "tp": 6970,
+          "tp": 6220,
           "stage": 11
         },
         "noAirports": {
-          "tp": 3070,
-          "stage": 9
+          "tp": 2320,
+          "stage": 8
         },
         "noAircraft": {
-          "tp": 6795,
+          "tp": 6045,
           "stage": 11
         },
         "noAviation": {
-          "tp": 2820,
-          "stage": 8
+          "tp": 2070,
+          "stage": 7
         },
         "aviationTaper": {
-          "tp": 4626,
-          "stage": 10
+          "tp": 3876,
+          "stage": 9
         },
         "sightsOnlyChange": {
-          "tp": 7345,
+          "tp": 6595,
           "stage": 11
         },
         "balanced": {
-          "tp": 7726,
+          "tp": 6976,
           "stage": 11
         }
       }
@@ -22724,7 +22717,7 @@
       },
       "variants": {
         "current": {
-          "tp": 5930,
+          "tp": 5180,
           "stage": 10
         },
         "noCountries": {
@@ -22732,31 +22725,31 @@
           "stage": 8
         },
         "noSights": {
-          "tp": 4130,
+          "tp": 3380,
           "stage": 9
         },
         "noAirports": {
-          "tp": 5280,
+          "tp": 4530,
           "stage": 10
         },
         "noAircraft": {
-          "tp": 5645,
+          "tp": 4895,
           "stage": 10
         },
         "noAviation": {
-          "tp": 4995,
-          "stage": 10
+          "tp": 4245,
+          "stage": 9
         },
         "aviationTaper": {
-          "tp": 5930,
+          "tp": 5180,
           "stage": 10
         },
         "sightsOnlyChange": {
-          "tp": 12800,
+          "tp": 12050,
           "stage": 13
         },
         "balanced": {
-          "tp": 16600,
+          "tp": 15850,
           "stage": 14
         }
       }
@@ -22773,7 +22766,7 @@
       },
       "variants": {
         "current": {
-          "tp": 5915,
+          "tp": 5165,
           "stage": 10
         },
         "noCountries": {
@@ -22781,31 +22774,31 @@
           "stage": 9
         },
         "noSights": {
-          "tp": 3040,
+          "tp": 2290,
           "stage": 8
         },
         "noAirports": {
-          "tp": 5765,
+          "tp": 5015,
           "stage": 10
         },
         "noAircraft": {
-          "tp": 5835,
+          "tp": 5085,
           "stage": 10
         },
         "noAviation": {
-          "tp": 5685,
+          "tp": 4935,
           "stage": 10
         },
         "aviationTaper": {
-          "tp": 5915,
+          "tp": 5165,
           "stage": 10
         },
         "sightsOnlyChange": {
-          "tp": 20915,
+          "tp": 20165,
           "stage": 15
         },
         "balanced": {
-          "tp": 23965,
+          "tp": 23215,
           "stage": 15
         }
       }
@@ -22822,7 +22815,7 @@
       },
       "variants": {
         "current": {
-          "tp": 39075,
+          "tp": 38325,
           "stage": 17
         },
         "noCountries": {
@@ -22830,31 +22823,31 @@
           "stage": 13
         },
         "noSights": {
-          "tp": 33975,
+          "tp": 33225,
           "stage": 17
         },
         "noAirports": {
-          "tp": 32875,
+          "tp": 32125,
           "stage": 17
         },
         "noAircraft": {
-          "tp": 38640,
+          "tp": 37890,
           "stage": 17
         },
         "noAviation": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "aviationTaper": {
-          "tp": 34848,
+          "tp": 34098,
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 59025,
+          "tp": 58275,
           "stage": 19
         },
         "balanced": {
-          "tp": 65098,
+          "tp": 64348,
           "stage": 20
         }
       }
@@ -22871,39 +22864,39 @@
       },
       "variants": {
         "current": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "noCountries": {
           "tp": 5100,
           "stage": 10
         },
         "noSights": {
-          "tp": 27340,
+          "tp": 26590,
           "stage": 16
         },
         "noAirports": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "noAircraft": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "noAviation": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "aviationTaper": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "sightsOnlyChange": {
-          "tp": 52390,
+          "tp": 51640,
           "stage": 19
         },
         "balanced": {
-          "tp": 62690,
+          "tp": 61940,
           "stage": 20
         }
       }
@@ -22920,40 +22913,40 @@
       },
       "variants": {
         "current": {
-          "tp": 25540,
-          "stage": 16
+          "tp": 24790,
+          "stage": 15
         },
         "noCountries": {
           "tp": 6910,
           "stage": 11
         },
         "noSights": {
-          "tp": 23740,
+          "tp": 22990,
           "stage": 15
         },
         "noAirports": {
-          "tp": 20865,
+          "tp": 20115,
           "stage": 15
         },
         "noAircraft": {
-          "tp": 25105,
+          "tp": 24355,
           "stage": 15
         },
         "noAviation": {
-          "tp": 20430,
-          "stage": 15
+          "tp": 19680,
+          "stage": 14
         },
         "aviationTaper": {
-          "tp": 22457,
+          "tp": 21707,
           "stage": 15
         },
         "sightsOnlyChange": {
-          "tp": 33910,
+          "tp": 33160,
           "stage": 17
         },
         "balanced": {
-          "tp": 40227,
-          "stage": 18
+          "tp": 39477,
+          "stage": 17
         }
       }
     },
@@ -23018,7 +23011,7 @@
       },
       "variants": {
         "current": {
-          "tp": 51660,
+          "tp": 50910,
           "stage": 19
         },
         "noCountries": {
@@ -23026,31 +23019,31 @@
           "stage": 15
         },
         "noSights": {
-          "tp": 46560,
+          "tp": 45810,
           "stage": 18
         },
         "noAirports": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "noAircraft": {
-          "tp": 51660,
+          "tp": 50910,
           "stage": 19
         },
         "noAviation": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "aviationTaper": {
-          "tp": 37995,
+          "tp": 37245,
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 71610,
+          "tp": 70860,
           "stage": 20
         },
         "balanced": {
-          "tp": 68245,
+          "tp": 67495,
           "stage": 20
         }
       }
@@ -23067,7 +23060,7 @@
       },
       "variants": {
         "current": {
-          "tp": 45075,
+          "tp": 44325,
           "stage": 18
         },
         "noCountries": {
@@ -23075,31 +23068,31 @@
           "stage": 14
         },
         "noSights": {
-          "tp": 39975,
+          "tp": 39225,
           "stage": 17
         },
         "noAirports": {
-          "tp": 32875,
+          "tp": 32125,
           "stage": 17
         },
         "noAircraft": {
-          "tp": 44640,
+          "tp": 43890,
           "stage": 18
         },
         "noAviation": {
-          "tp": 32440,
-          "stage": 17
+          "tp": 31690,
+          "stage": 16
         },
         "aviationTaper": {
-          "tp": 36348,
+          "tp": 35598,
           "stage": 17
         },
         "sightsOnlyChange": {
-          "tp": 65025,
+          "tp": 64275,
           "stage": 20
         },
         "balanced": {
-          "tp": 66598,
+          "tp": 65848,
           "stage": 20
         }
       }

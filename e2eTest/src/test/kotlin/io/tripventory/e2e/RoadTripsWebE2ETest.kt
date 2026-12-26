@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -12,6 +13,62 @@ import java.util.regex.Pattern
 
 class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
+    @Tag("smoke")
+    @Tag("polish")
+    fun `trip dates and mixed search keep the first action in reach`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        val dates = page.locator("#road-trip-dates")
+        dates.clickComposeInMainList()
+        val year = page.locator("#road-trip-dates-year-2025")
+        year.waitFor()
+        captureResponsiveEvidence("trips-dates-wide", "trips-dates-phone", year, phoneBottomInset = 156.0)
+        year.clickComposeInMainList()
+        page.locator("#road-trip-dates-month-5").clickComposeInMainList()
+        page.locator("#road-trip-dates-day-8").clickComposeInMainList()
+        page.locator("#road-trip-dates-end-2025-05-12").clickComposeInMainList()
+        page.fillCompose("Szukaj miejsca", "Paris", testTagOverride = "road-trip-city-search")
+        val results = page.locator("[id^='road-trip-city-option-']")
+        val first = results.first()
+        first.waitFor()
+        assertThat(first).containsText("Paryż")
+        assertThat(results.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Lotnisko")).first()).isVisible()
+        assertThat(results.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Atrakcja")).first()).isVisible()
+        captureResponsiveEvidence("trips-search-wide", "trips-search-phone", first, phoneBottomInset = 156.0)
+        page.fillCompose("Szukaj miejsca", "KRK", testTagOverride = "road-trip-city-search")
+        assertThat(first).containsText("Lotnisko")
+        assertThat(first).containsText("KRK")
+        val created = page.waitForResponse({ response ->
+            response.request().method() == "POST" && response.url().endsWith("/road-trips/historical")
+        }) { first.clickComposeAndDismiss() }
+        assertTrue(created.ok())
+        page.fillCompose("Szukaj miejsca", "Colosseum", testTagOverride = "road-trip-city-search")
+        val attraction = results.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Atrakcja")).first()
+        attraction.waitFor()
+        val saved = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && response.url().endsWith("/historical")
+        }) { attraction.clickComposeAndDismiss() }
+        assertTrue(saved.ok())
+        val route = com.google.gson.JsonParser.parseString(saved.text()).asJsonObject
+        assertTrue(route.get("distanceKm").asDouble in 1060.0..1080.0)
+        assertEquals(1, route.getAsJsonArray("countriesVisited").size())
+        val stops = route.getAsJsonArray("cityStops")
+        assertEquals(listOf("AIRPORT", "ATTRACTION"), stops.map { it.asJsonObject.get("entityType").asString })
+        val done = page.locator("#road-trip-done")
+        assertThat(done).isEnabled()
+        captureResponsiveEvidence("trips-route-wide", "trips-route-phone", done, phoneBottomInset = 156.0)
+        page.locator("#road-trip-stop-options-1").clickComposeInMainList()
+        assertThat(page.locator("#road-trip-stop-transit")).isVisible()
+        assertThat(page.locator("#road-trip-stop-remove")).isVisible()
+        val reordered = page.waitForResponse({ response ->
+            response.request().method() == "PUT" && response.url().endsWith("/historical")
+        }) { page.locator("#road-trip-stop-up").clickCompose() }
+        assertTrue(reordered.ok())
+        val ordered = com.google.gson.JsonParser.parseString(reordered.text()).asJsonObject.getAsJsonArray("cityStops")
+        assertEquals(listOf("ATTRACTION", "AIRPORT"), ordered.map { it.asJsonObject.get("entityType").asString })
+    }
+
+    @Test
     fun `user adds a historical road trip by choosing cities in the order visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
@@ -21,19 +78,21 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-FERRY").clickCompose()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
-        page.fillCompose("Search a place you visited", "Frankfurt")
+        page.fillCompose("Find a place", "Frankfurt")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Frankfurt · Germany")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
         // Done moves the trip out of the editor and into the saved list, named after its stops.
-        page.locator("#road-trip-done").clickCompose()
-        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("Ferry · July 1, 2026 – July 4, 2026").waitFor()
-        page.getByText("France, Germany", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByText("477.9 km", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertThat(page.locator("#road-trip-done")).isEnabled()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        val card = page.locator("[id^='road-trip-item-']").first()
+        assertThat(card).containsText("Paris → Frankfurt")
+        assertThat(card).containsText("Ferry · July 1, 2026 – July 4, 2026")
+        assertThat(card).containsText(Pattern.compile("France,.*Germany", Pattern.DOTALL))
+        assertThat(card).containsText("477.9 km")
         stats.waitFor()
         page.getByText("Countries: 2 · 478 km").waitFor()
     }
@@ -53,7 +112,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertEquals(200, result.statusCode())
             val cityId = com.google.gson.JsonParser.parseString(result.body()).asJsonArray
                 .map { it.asJsonObject }.single { it.get("name").asString == city }.get("geoEntityId").asString
-            page.fillCompose("Search a place you visited", city)
+            page.fillCompose("Find a place", city)
             val previousId = tripId
             val persisted = page.waitForResponse({ response ->
                 response.request().method() == (if (previousId == null) "POST" else "PUT") &&
@@ -82,8 +141,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                     dateDone.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
                         com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
                 }
-                page.getByText("Countries: 1 · Distance unavailable", Page.GetByTextOptions().setExact(true)).waitFor()
-                page.getByText("Most used", Page.GetByTextOptions().setExact(true)).waitFor()
+                assertThat(page.locator("#road-trip-stats-toggle")).hasCount(0)
                 captureResponsiveEvidence("road-trip-equivalent-wide", "road-trip-equivalent-phone", banner,
                     phoneBottomInset = 156.0, phoneFrame = page.locator("#road-trip-done"))
             } else {
@@ -186,7 +244,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-08-01")
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Trip saved on this device. It will sync when the connection returns.").waitFor()
@@ -213,14 +271,18 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         page.locator("#trip-mode").clickCompose()
         page.locator("#trip-mode-HIKING").clickCompose()
-        // The end date follows the start date, so a one-day trip needs one pick.
+        // Pick only a departure date, leaving the end open.
         page.selectDate("road-trip-dates", "2026-10-10")
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
-        page.locator("#road-trip-done").clickCompose()
-        page.getByText("Hiking · October 10, 2026").waitFor()
+        assertThat(page.locator("#road-trip-done")).isEnabled()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        assertThat(page.locator("[id^='road-trip-item-']")).containsText("Hiking · From October 10, 2026")
+        page.getByText("Countries: 1 · Distance unavailable", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#road-trip-stats-toggle").clickComposeInMainList()
+        page.getByText("Most used", Page.GetByTextOptions().setExact(true)).waitFor()
     }
 
     @Test
@@ -232,13 +294,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.selectDate("road-trip-dates", "2000-07-01")
         page.locator("#road-trip-city-search").waitFor()
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
-            page.fillCompose("Search a place you visited", query)
+            page.fillCompose("Find a place", query)
             page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName(label)).clickComposeAndDismiss()
         }
         page.getByText("Past trip saved").waitFor()
-        page.locator("#road-trip-done").clickCompose()
-        page.locator("[id^='road-trip-first-time-']").first().waitFor()
-        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).clickCompose()
+        assertThat(page.locator("#road-trip-done")).isEnabled()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        val saved = page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris → Frankfurt"))
+        assertThat(saved).containsText("★ France")
+        saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
         // The actual dated city trip has no attraction-bound experience summary.
@@ -249,8 +314,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-detail-share").clickCompose()
         page.locator("#road-trip-detail-share-text").waitFor()
         page.getByText("1. Paris (France)").waitFor()
-        page.locator("#road-trip-detail-back").clickCompose()
-        page.getByText("Paris → Frankfurt", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Close", Page.GetByTextOptions().setExact(true)).clickCompose()
+        assertThat(page.locator("#road-trip-detail-share-text")).hasCount(0)
+        page.locator("#road-trip-detail-back").clickComposeInMainList()
+        assertThat(saved).isVisible()
     }
 
     @Test
@@ -258,20 +325,24 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
+        page.locator("#road-trip-add-name").clickComposeInMainList()
         page.fillCompose("Trip name (optional)", "Weekend away")
-        page.locator("#road-trip-done").clickCompose()
-        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertThat(page.locator("#road-trip-done")).isEnabled()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        val named = page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Weekend away"))
+        assertThat(named).isVisible()
 
+        page.locator("[id^=road-trip-options-]").first().clickComposeInMainList()
         page.locator("[id^=road-trip-delete-]").first().clickCompose()
         page.getByText("Trip deleted").waitFor()
-        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor(
-            com.microsoft.playwright.Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        page.locator("#road-trip-undo-delete").clickCompose()
-        page.getByText("Weekend away", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertThat(named).isHidden()
+        page.locator("#road-trip-undo-delete").clickComposeInMainList()
+        assertThat(named).isVisible()
     }
 
     @Test
@@ -281,11 +352,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2025-03-08")
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
         page.getByText("Past trip saved").waitFor()
         // Wait for this exact name's debounced save; Done is disabled while it is in flight.
+        page.locator("#road-trip-add-name").clickComposeInMainList()
         val titled = page.waitForResponse(
             { response ->
                 response.request().method() == "PUT" &&
@@ -331,12 +403,13 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("cross-browser")
-    fun `road trip web surface explains recording and keeps GPX import available`() = withFailureArtifact {
+    fun `road trip web surface offers travel log and GPX without a recording notice`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
             page.locator("#road-trip-record-mobile-only")
-        ).hasText("Record trips in the mobile app")
+        ).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#open-logbook")).isEnabled()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-record-card")).hasCount(0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-gpx-pick-file")).isEnabled()
         page.getByText("Add a past trip").waitFor()
@@ -349,7 +422,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         if (evidenceRequested("road-trip-web-gpx-choice-phone")) {
             page.setViewportSize(390, 844)
             page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: Double.MAX_VALUE) <= 391.0 }
-            choose.scrollComposeInMainList(verticalInset = 88.0)
+            choose.scrollComposeInMainList(browserBottomInset = 156.0)
             val quickCapture = page.locator("#global-quick-capture")
             page.waitForCondition {
                 val control = choose.boundingBox() ?: return@waitForCondition false
@@ -359,7 +432,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             captureEvidence("road-trip-web-gpx-choice-phone", stable = true)
         }
         page.setViewportSize(390, 844)
-        choose.scrollComposeInMainList(verticalInset = 88.0)
+        choose.scrollComposeInMainList(browserBottomInset = 156.0)
         val picker = page.waitForFileChooser {
             choose.clickComposeInMainList()
         }
@@ -373,7 +446,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON, Page.GetByRoleOptions().setName("+ Paris · France")).waitFor()
         page.keyboard().press("Tab")
         page.getByText("1. Paris").waitFor()
@@ -392,8 +465,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
         val compact = checkNotNull(editor.boundingBox())
-        assertTrue(compact.height >= 48.0 && compact.width <= 250.0,
-            "The collapsed trip add action must remain a compact secondary control")
+        val journal = checkNotNull(page.locator("#open-logbook").boundingBox())
+        val gpx = checkNotNull(page.locator("#road-trip-gpx-pick-file").boundingBox())
+        assertTrue(compact.height in 40.0..48.0 && compact.width in 80.0..160.0 &&
+            compact.x + compact.width <= journal.x && journal.x + journal.width <= gpx.x &&
+            kotlin.math.abs(compact.y + compact.height / 2 - gpx.y - gpx.height / 2) <= 4.0,
+            "The primary action, journal and GPX must fit on one phone toolbar")
         val search = page.locator("#road-trip-city-search")
         assertEquals(0, search.count())
         editor.tapComposeInMainList()
@@ -402,7 +479,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { search.count() == 0 }
         editor.tapComposeInMainList()
         search.waitFor()
-        page.fillCompose("Search a place you visited", "Paris")
+        page.fillCompose("Find a place", "Paris")
         page.waitForCondition { page.locator("#road-trip-collapse").count() == 0 }
         assertTrue(search.isVisible)
     }
@@ -442,7 +519,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 response.request().method() == "GET" && uri.path == "/api/v1/places" &&
                     "query=$query" in parameters && "type=CITY" in parameters
             }, {
-                page.fillCompose("Wyszukaj odwiedzone miejsce", query, testTagOverride = "road-trip-city-search")
+                page.fillCompose("Szukaj miejsca", query, testTagOverride = "road-trip-city-search")
             })
             assertTrue(results.ok(), "City search for $query failed: HTTP ${results.status()}")
             val places = com.google.gson.JsonParser.parseString(results.text()).asJsonArray
@@ -510,36 +587,38 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertEquals(expectedStops, orderedStops(persisted), "Reload preserved localized ordered city identities")
         assertLocalizedRouteVisible()
 
-        fun assertSortHeader(compact: Boolean) {
+        val sort = page.locator("#road-trip-sort")
+        fun assertSortHeader() {
             val heading = page.locator("#road-trip-list-heading")
-            val added = page.locator("#road-trip-sort-added")
-            val date = page.locator("#road-trip-sort-date")
             heading.scrollComposeInMainList()
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(added).containsText("Ostatnio dodane")
-            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(date).containsText("Data podróży")
+            assertThat(sort).containsText("Ostatnio dodane")
             page.waitForCondition {
                 val title = heading.boundingBox()
-                val a = added.boundingBox()
-                val b = date.boundingBox()
+                val choice = sort.boundingBox()
                 val list = page.locator("#main-scroll-list").boundingBox()
-                title != null && a != null && b != null && list != null &&
-                    a.width >= 85.0 && b.width >= 76.0 && a.height in 24.0..64.0 && b.height in 24.0..64.0 &&
-                    listOf(a, b).all { it.x >= list.x - 1.0 && it.x + it.width <= list.x + list.width + 1.0 } &&
-                    if (compact) {
-                        a.y >= title.y + title.height - 2.0 && b.y >= title.y + title.height - 2.0
-                    } else {
-                        kotlin.math.abs(a.y + a.height / 2.0 - title.y - title.height / 2.0) <= 8.0 &&
-                            kotlin.math.abs(b.y + b.height / 2.0 - title.y - title.height / 2.0) <= 8.0
-                    }
+                title != null && choice != null && list != null &&
+                    choice.width >= 85.0 && choice.height in 32.0..64.0 &&
+                    choice.x >= title.x + title.width && choice.x + choice.width <= list.x + list.width + 1 &&
+                    kotlin.math.abs(choice.y + choice.height / 2 - title.y - title.height / 2) <= 8.0
             }
         }
-        assertSortHeader(compact = true)
+        assertSortHeader()
+        sort.clickComposeInMainList()
+        page.locator("#road-trip-sort-date").clickCompose()
+        assertThat(sort).containsText("Data podróży")
+        sort.clickComposeInMainList()
+        page.locator("#road-trip-sort-added").clickCompose()
+        assertSortHeader()
+        val phoneCard = checkNotNull(trip.boundingBox())
+        assertTrue(phoneCard.height <= 120 && phoneCard.y + phoneCard.height < 692, "Phone itinerary must clear the capture dock")
         page.setViewportSize(360, 844)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) in 240.0..360.0 }
-        assertSortHeader(compact = true)
+        assertSortHeader()
+        page.setViewportSize(320, 844)
+        assertSortHeader()
         page.setViewportSize(1440, 1000)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
-        assertSortHeader(compact = false)
+        assertSortHeader()
         captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
     }
 

@@ -327,6 +327,7 @@ class FlightCsvImportIntegrationTest {
         val batchId = imports.commit(userId, imports.preview(userId, csv).batchId).batchId
         val rows = committedRows(batchId)
         assertEquals(2, rows.size)
+        assertEquals(listOf("UNCONFIRMED", "UNCONFIRMED"), imports.readPreview(userId, batchId).rows.map { it.flightStatus })
 
         val request = ImportedFlightConfirmFlownRequest(
             confirmationId = UUID.randomUUID(),
@@ -341,6 +342,7 @@ class FlightCsvImportIntegrationTest {
         )
         val result = confirmations.confirm(userId, batchId, request)
         assertEquals(2, result.accepted)
+        assertEquals(listOf("COMPLETED", "COMPLETED"), imports.readPreview(userId, batchId).rows.map { it.flightStatus })
         assertTrue(result.totalDiscoveries > 0)
         assertEquals(
             2,

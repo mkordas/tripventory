@@ -34,10 +34,10 @@ class CountryReasonsService(
                 val facts = sources[country.geoEntityId.toString()].orEmpty().mapNotNull { src -> labels[src.factId]?.let { src to it } }
                 val trips = facts.filter { it.second.isTrip }.groupBy { it.second.refId }.map { (tripId, entries) ->
                     CountryTripReason(tripId, entries.first().second.label, entries.mapNotNull { it.first.occurredOn }.minOrNull()?.toString())
-                }.sortedWith(compareBy({ it.occurredOn ?: "9999" }, { it.title }))
+                }.sortedWith(compareBy({ it.occurredOn ?: "9999" }, { it.title }, { it.tripId }))
                 val visits = facts.filter { !it.second.isTrip }.map { (src, label) ->
                     CountryVisitReason(label.refId, label.label, src.occurredOn?.toString())
-                }.sortedWith(compareBy({ it.occurredOn ?: "9999" }, { it.placeName }))
+                }.sortedWith(compareBy({ it.occurredOn ?: "9999" }, { it.placeName }, { it.visitId }))
                 val landings = flights[country.geoEntityId].orEmpty()
                 CountryReasons(country.geoEntityId, landings, trips, visits, otherSources = landings.isEmpty() && trips.isEmpty() && visits.isEmpty())
             }

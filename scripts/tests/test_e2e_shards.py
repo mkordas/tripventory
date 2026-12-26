@@ -24,9 +24,15 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('"smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }', gradle)
-        self.assertIn('val smokeExplore = shardGroups.getValue("explore") + smokeExploreExtra + smokeExploreReassigned', gradle)
+        self.assertIn('val rawSmokeExplore = shardGroups.getValue("explore")', gradle)
+        self.assertIn('val smokeExplore = rawSmokeExplore.filterNot { it in smokeJourneysFromExplore } + smokeExploreExtra + smokeExploreReassigned', gradle)
         self.assertIn('val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
-        self.assertIn('val smokeJourneys = rawSmokeJourneys.filterNot { it in smokeExploreReassigned }', gradle)
+        self.assertIn('val smokeJourneys = rawSmokeJourneys.filterNot { it in smokeExploreReassigned } + smokeJourneysFromExplore', gradle)
+        self.assertIn('require(rawSmokeExplore.containsAll(smokeJourneysFromExplore))', gradle)
+        from_explore = re.search(r'val smokeJourneysFromExplore = listOf\(([^)]*)\)', gradle)
+        self.assertIsNotNone(from_explore)
+        to_journeys = set(re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', from_explore.group(1)))
+        self.assertEqual({"WorldmarkWebE2ETest"}, to_journeys)
         self.assertIn('require(rawSmokeJourneys.containsAll(smokeExploreReassigned))', gradle)
         reassigned_match = re.search(r'val smokeExploreReassigned = listOf\(([^)]*)\)', gradle)
         self.assertIsNotNone(reassigned_match)
@@ -36,7 +42,7 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIsNotNone(extra)
         moved = re.findall(r'"([A-Za-z][A-Za-z0-9]*)"', extra.group(1))
         self.assertEqual(len(moved), len(set(moved)))
-        self.assertEqual({"ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest"}, set(moved))
+        self.assertEqual({"ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest", "LiveFlightJourneyWebE2ETest"}, set(moved))
         for name in moved:
             self.assertRegex(source, rf"\bclass {re.escape(name)}\b")
         # Three production shards and the old five-shard debug selectors cover
@@ -48,18 +54,43 @@ class E2EShardsTest(unittest.TestCase):
         self.assertTrue(set(moved).isdisjoint(groups["explore"] | groups["flights"] | groups["wrapped"]))
         self.assertTrue(reassigned <= groups["flights"] | groups["wrapped"])
         self.assertTrue(reassigned.isdisjoint(groups["explore"] | set(moved)))
-        explore = groups["explore"] | set(moved) | reassigned
-        journeys = (groups["flights"] | groups["wrapped"]) - reassigned
+        self.assertTrue(to_journeys <= groups["explore"])
+        universe |= {p.stem for p in (ROOT / "e2eTest/src/test/kotlin").rglob("*WebE2ETest.kt")}
+        explore = (groups["explore"] - to_journeys) | set(moved) | reassigned
+        journeys = ((groups["flights"] | groups["wrapped"]) - reassigned) | to_journeys
         production = [explore, journeys, universe - explore - journeys]
         self.assertEqual(universe, set.union(*production))
         self.assertEqual(len(universe), sum(map(len, production)))
         self.assertTrue(groups["places"] - set(moved) <= production[2])
         self.assertTrue({"OverviewWebE2ETest", "ExploreDetailWebE2ETest"} <= production[0])
         self.assertIn("CandidatePreviewWebE2ETest", production[2])
+        self.assertIn("LiveFlightJourneyWebE2ETest", production[0])
+        self.assertIn("WorldmarkWebE2ETest", production[1])
+        self.assertIn("WorldmarkWebE2ETest", groups["explore"])
         self.assertIn("WrappedWebE2ETest", production[0])
         self.assertNotIn("WrappedWebE2ETest", production[1])
         self.assertIn("WrappedWebE2ETest", groups["wrapped"])
         self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[2])
+
+    def test_backend_package_balancing_retains_complement_and_isolated_gates(self):
+        gradle = (ROOT / "backend/build.gradle.kts").read_text()
+        match = re.search(r'val profiledPackages = listOf\(([^)]*)\)', gradle)
+        self.assertIsNotNone(match)
+        patterns = re.findall(r'"([^"]+)"', match.group(1))
+        self.assertEqual(len(patterns), len(set(patterns)))
+        self.assertEqual({f"io.tripventory.{name}.*" for name in
+                          ("performance", "geography", "aviation", "timeline", "achievements", "story")}, set(patterns))
+        self.assertIn('if (backendCiShard == "profiled") includeTestsMatching(pattern)', gradle)
+        self.assertIn('else excludeTestsMatching(pattern)', gradle)
+        self.assertIn('finalizedBy(productionLoggingTest)', gradle)
+        self.assertIn('filter { excludeTestsMatching(productionLoggingClass) }', gradle)
+        self.assertIn('finalizedBy(queryBudgetTest)', gradle)
+        self.assertIn('filter { excludeTestsMatching(queryBudgetClass) }', gradle)
+        self.assertIn('includeTestsMatching(productionLoggingClass)', gradle)
+        self.assertIn('includeTestsMatching(queryBudgetClass)', gradle)
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("-Ptripventory.backendCiShard=profiled", workflow)
+        self.assertIn("-Ptripventory.backendCiShard=remaining", workflow)
 
     def test_matrix_has_four_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()

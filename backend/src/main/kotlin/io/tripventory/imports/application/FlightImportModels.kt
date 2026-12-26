@@ -27,7 +27,9 @@ data class CsvImportRowPreview(
     /** `DATE_ONLY` rows carry only [departureLocal]/[arrivalLocal] as plain dates; no clock time was ever recorded. */
     val timePrecision: String = "EXACT_INSTANT",
     /** Optional passenger name/email found in a calendar `.ics` event for identity confirmation. */
-    val passengerHint: String? = null
+    val passengerHint: String? = null,
+    /** Current status of a linked flight when resuming an import after correction. */
+    val flightStatus: String? = null
 )
 
 /** [reused] is true when the identical file was already previewed and that unfinished batch is being continued. */

@@ -25,6 +25,7 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { _, _,
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
+    maxChars: Int?,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit = { onPicked(null) }
 
@@ -72,6 +73,8 @@ actual fun platformWebBaseUrl(): String? = null
 internal actual fun rememberSensitiveBookingClipboard(): ((String) -> Boolean)? = null
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = false
+
+internal actual fun platformUsesWheelZoom(): Boolean = true
 
 internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
     io.tripventory.compose.motion.export.PlatformMotionExportBridge(

@@ -93,6 +93,29 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `Pitcairn police contact expands to a formatted dial action without inventing ambulance or fire contacts`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/country/PCN/landing")
+        assertThat(page.locator("#cp-landing-view")).isVisible()
+        val emergency = page.locator("#cp-emergency-numbers")
+        assertThat(emergency).containsText("Police: 984 0141")
+        val police = page.locator("#cp-emergency-dial-police")
+        assertThat(police).hasCount(0)
+        emergency.scrollComposeIntoView(bottomInset = 32.0)
+        emergency.clickCompose(requireWholeBounds = true)
+        assertThat(police).isVisible()
+        assertThat(police).hasText("Police: 984 0141")
+        assertThat(police).hasAttribute("role", "button")
+        assertThat(page.locator("#cp-emergency-dial-general")).hasCount(0)
+        assertThat(page.locator("#cp-emergency-dial-ambulance")).hasCount(0)
+        assertThat(page.locator("#cp-emergency-dial-fire")).hasCount(0)
+        police.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
+        // Never activate an emergency dial action in an automated browser test.
+        captureEvidence("country-profile-pcn-emergency-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `Japan shows the local electrical supply and separate emergency services`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/country/JPN")
         assertThat(page.locator("#country-profile-screen")).containsText("Japan")

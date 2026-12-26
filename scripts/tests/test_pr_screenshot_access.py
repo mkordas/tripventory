@@ -51,6 +51,39 @@ def current():
 
 
 class AccessTest(unittest.TestCase):
+    def test_digest_selector_is_bound_to_the_current_request(self):
+        snapshot, manifest = fixture()
+        spec = manifest.pop("spec")
+        manifest["spec_sha256"] = hashlib.sha256(spec.encode()).hexdigest()
+        result = a.evidence(snapshot, [comment(manifest)], REPO, 42)
+        self.assertEqual(result["spec"], spec)
+        snapshot["body"] = "Screenshots: auto"
+        self.assertEqual(a.evidence(snapshot, [comment(manifest)], REPO, 42)["status"], "stale")
+
+    def test_large_receipt_round_trip(self):
+        views = [dict(VIEW, id=f"sample-{i}") for i in range(210)]
+        manifest = dict(current(), views=views)
+        with tempfile.TemporaryDirectory() as td, patch.object(a, "collect") as collect:
+            target = Path(td) / "receipt.json"
+            record = ["--record-review", str(target), "--reviewer", "review-a", "--evidence-key", KEY]
+            reuse = ["--since-review", str(target), "--reviewer", "review-a"]
+            for view in views:
+                record.extend(["--inspected", f"{view['id']}={view['sha256']}"])
+                reuse.extend(["--reuse-view", view["id"]])
+            self.assertEqual(self.cli(manifest, *record)[0], 0)
+            self.assertEqual(self.cli(manifest, *reuse)[0], 0)
+            collect.assert_not_called()
+
+    def test_large_manifest_validates_every_view(self):
+        snapshot, manifest = fixture()
+        manifest["views"] = [dict(VIEW, id=f"sample-{i}") for i in range(20)]
+        result = a.evidence(snapshot, [comment(manifest)], REPO, 42)
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["views"], manifest["views"])
+        manifest["views"][-1]["sha256"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "Invalid screenshot view"):
+            a.evidence(snapshot, [comment(manifest)], REPO, 42)
+
     def test_download_accepts_only_the_published_compact_viewport(self):
         _, manifest = fixture()
         with tempfile.TemporaryDirectory() as temp:

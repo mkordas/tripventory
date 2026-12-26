@@ -64,6 +64,8 @@ tripventory:
       capacity: ${TRIPVENTORY_CONNECT_IP_CAPACITY:120}
       refill-per-minute: ${TRIPVENTORY_CONNECT_IP_REFILL_PER_MINUTE:120}
     trusted-proxies: []
+    max-buckets-per-scope: ${TRIPVENTORY_ABUSE_LIMIT_MAX_BUCKETS_PER_SCOPE:10000}
+    hash-key: ${TRIPVENTORY_ABUSE_LIMIT_HASH_KEY:}
   connect:
     enabled: ${TRIPVENTORY_CONNECT_ENABLED:false}
     issuer-url: ${TRIPVENTORY_CONNECT_ISSUER_URL:https://api.tripventory.app}

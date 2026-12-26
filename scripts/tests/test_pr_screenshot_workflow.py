@@ -384,7 +384,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertNotIn('"PATCH"', self.log.read_text())
 
 
-    def test_automatic_overflow_prescribes_a_narrower_request(self):
+    def publish_selection(self, groups, count, explicit=False):
         # Actual trusted publisher, real Git objects and PNGs; fake API only.
         remote = self.root / "evidence.git"
         subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
@@ -394,16 +394,18 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                         GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
                         GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"))
         self.data["pr"].update(mergeable=False, merge_commit_sha=None)
-        self.data["manifests"] = {"overflow.json": json.dumps({
-            "checkpoints": [[f"overflow-phone-{i}", "mobile"] for i in range(13)],
+        self.data["manifests"] = {f"overflow-{group}.json": json.dumps({
+            "checkpoints": [[f"overflow-{group}-phone-{i}", "mobile"] for i in range(count)],
             "paths": ["composeApp/src/**/OverflowScreen.kt"],
-        })}
+        }) for group in range(groups)}
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/OverflowScreen.kt"}]
         self.data["pr"].update(changed_files=1, body="Screenshots: auto")
-        directory = self.command("/screenshots auto")
+        expected = [f"overflow-{group}-phone-{i}" for group in range(groups) for i in range(count)]
+        spec = ", ".join(expected) if explicit else "auto"
+        directory = self.command("/screenshots " + spec)
         plan = json.loads((directory / "plan.json").read_text())
-        self.assertEqual(len(plan["views"]), 12)
-        self.assertEqual(plan["unmapped"], ["Automatic selection exceeds image budget; specify affected views."])
+        self.assertEqual(plan["views"], expected)
+        self.assertEqual(plan["unmapped"], [])
         for index, view in enumerate(plan["views"]):
             (directory / (view + ".png")).write_bytes(self.fixture_png(390, 844, index))
         digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
@@ -411,9 +413,26 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         published = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
         self.assertEqual(published.returncode, 0, published.stderr)
         comment = json.loads(self.state.read_text())["comments"][0]
-        self.assertIn("automatic selection exceeded the 12-image limit", comment["body"])
-        self.assertIn("Specify only the changed views", comment["body"])
-        self.assertNotIn("automatic mapping did not cover every changed UI path", comment["body"])
+        self.assertNotIn("Visual coverage incomplete", comment["body"])
+        prefix = "<!-- pr-screenshot-manifest: "
+        index = json.loads(next(line[len(prefix):-4] for line in comment["body"].splitlines() if line.startswith(prefix)))
+        self.assertEqual([v["id"] for v in index["views"]], expected)
+        if explicit:
+            self.assertEqual(index["spec_sha256"], hashlib.sha256(spec.encode()).hexdigest())
+            self.assertNotIn("spec", index)
+        return comment["body"], index
+
+    def test_automatic_selection_publishes_all_thirteen_views(self):
+        body, index = self.publish_selection(groups=1, count=13)
+        for view in index["views"]:
+            self.assertIn(f"![{view['id']}]", body)
+
+    def test_large_gallery_links_to_all_originals_at_the_evidence_commit(self):
+        body, index = self.publish_selection(groups=7, count=30, explicit=True)
+        self.assertLess(len(body), 65536)
+        self.assertNotIn("![", body)
+        self.assertIn(f"[View all 210 screenshots](https://github.com/owner/repo/tree/{index['commit']}/"
+                      f"PR-42/{HEAD}/{index['key']})", body)
 
     @staticmethod
     def fixture_png(width, height, index):

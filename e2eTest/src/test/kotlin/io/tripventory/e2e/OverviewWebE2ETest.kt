@@ -220,7 +220,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         locked.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val strip = trophy.locator("#trophy-member-art-world_icons-rare")
         fun assertTrophyArtworkVisible() {
-            val art = listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").map { (key, name) ->
+            listOf("eiffel" to "Eiffel Tower", "matterhorn" to "Matterhorn").forEach { (key, name) ->
                 strip.locator("#trophy-evidence-art-fixture-$key-inked").also {
                     it.waitFor()
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
@@ -241,23 +241,47 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     box.width > 0 && box.x >= 0 && box.x + box.width <= viewport.width
                 } == true
             }
-            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            trophy.scrollComposeIntoView(bottomInset = 110.0, minimumStableMillis = 350L)
             page.waitForCondition {
                 trophy.boundingBox()?.let { box ->
                     box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&
                         box.y + box.height <= viewport.height - 110.0
                 } == true
             }
-            val bounds = checkNotNull(trophy.boundingBox())
-            assertTrue(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width &&
-                bounds.y + bounds.height <= viewport.height - 110.0,
-                "The entire trophy must be above the bottom navigation before capture: $bounds, $viewport")
-            for (miniature in art) {
-                val image = checkNotNull(miniature.boundingBox())
-                assertTrue(image.width > 0 && image.height > 0 &&
-                    image.x >= bounds.x && image.x + image.width <= bounds.x + bounds.width &&
-                    image.y >= bounds.y && image.y + image.height <= bounds.y + bounds.height,
-                    "Loaded artwork must fit inside the actual trophy card")
+            // Sample the actual card and both loaded art nodes in one browser
+            // evaluation. Sequential boundingBox() calls can straddle a Compose
+            // remeasure; observe stable geometry without waiting for a passing box.
+            fun geometry(): List<List<Double>> {
+                val boxes = trophy.evaluate("""root => [
+                    root,
+                    root.querySelector('#trophy-evidence-art-fixture-eiffel-inked'),
+                    root.querySelector('#trophy-evidence-art-fixture-matterhorn-inked')
+                ].map(node => {
+                    if (!node) return [];
+                    const b = node.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                })""".trimIndent()) as List<*>
+                return boxes.map { row -> (row as List<*>).map { (it as Number).toDouble() } }
+            }
+            var boxes = geometry()
+            var stableSamples = 0
+            page.waitForCondition {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                val next = geometry()
+                stableSamples = if (next == boxes && next.all { it.size == 4 }) stableSamples + 1 else 0
+                boxes = next
+                stableSamples >= 2
+            }
+            val (x, y, width, height) = boxes.first()
+            assertTrue(width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= viewport.width &&
+                y + height <= viewport.height - 110.0,
+                "The entire trophy must be above the bottom navigation before capture: ${boxes.first()}, $viewport")
+            for ((index, image) in boxes.drop(1).withIndex()) {
+                val (ix, iy, iw, ih) = image
+                assertTrue(iw > 0 && ih > 0 &&
+                    ix >= x && ix + iw <= x + width &&
+                    iy >= y && iy + ih <= y + height,
+                    "Loaded artwork #$index must fit inside the actual trophy card: art=$image card=${boxes.first()} viewport=$viewport")
             }
         }
         assertTrophyArtworkVisible()
@@ -554,6 +578,71 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(lastCard.bottom <= navBounds.y - 8.0,
             "The last trophy must clear the bottom navigation by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `rarest find airport shows its country not traffic and opens the real profile`() = withFailureArtifact {
+        // Only a synthetic manual visit is seeded; no live provider call. KRK and SAB are present in the E2E fixture.
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-01T08:00", "2020-05-01T12:15")
+        val response = httpClient.send(
+            backendRequest("/api/v1/dashboard/rarest-finds").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, response.statusCode(), response.body())
+        val airport = page.evaluate(
+            "raw => JSON.parse(raw).items.find(x => x.airportCode === 'SAB')", response.body()
+        ) as Map<*, *>
+        val id = airport["geoEntityId"] as String
+        val name = airport["name"] as String
+        assertEquals("Saba · Netherlands", airport["airportCountryName"])
+        assertEquals(32400.0, (airport["annualVolume"] as Number).toDouble())
+        val row = page.locator("#overview-rarest-find-$id")
+        for ((width, height) in listOf(1440 to 1000, 390 to 844)) {
+            page.setViewportSize(width, height)
+            page.navigate("$webBaseUrl/#/overview")
+            val list = page.locator("#main-scroll-list")
+            list.waitFor()
+            page.waitForCondition {
+                val b = list.boundingBox() ?: return@waitForCondition false
+                if (width == 390) b.width <= 391 else b.width > 390
+            }
+            val bottomInset = if (width == 390) {
+                val capture = page.locator("#global-action-dock #global-quick-capture")
+                capture.waitFor()
+                page.waitForCondition {
+                    val viewport = list.boundingBox() ?: return@waitForCondition false
+                    val fab = capture.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+                }
+                height - checkNotNull(capture.boundingBox()).y + 8.0
+            } else 0.0
+            // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
+            for (step in 1..35) {
+                if (row.count() == 1 && row.isVisible) break
+                val b = checkNotNull(list.boundingBox())
+                page.mouse().move(b.x + 8.0, b.y + b.height / 2.0)
+                page.mouse().wheel(0.0, 800.0)
+                runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
+                    Page.WaitForConditionOptions().setTimeout(1000.0)) }
+            }
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            assertThat(row).containsText("SAB")
+            assertThat(row).containsText(name)
+            assertThat(row).containsText("Saba · Netherlands")
+            assertTrue(!row.innerText().contains("passenger", ignoreCase = true))
+            assertTrue("32,400" !in row.innerText() && "2025" !in row.innerText())
+            val box = checkNotNull(row.boundingBox())
+            assertTrue(box.y >= 0.0 && box.y + box.height <= height - bottomInset,
+                "The full card must clear the navigation")
+            if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
+            else captureEvidence("rarest-airport-country-wide", stable = true)
+            row.clickComposeInMainList(browserBottomInset = bottomInset,
+                minimumStableMillis = 350L)
+            page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+            page.locator("#entity-back").waitFor()
+        }
     }
 
     @Test

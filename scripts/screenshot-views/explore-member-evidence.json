@@ -1,0 +1,40 @@
+{
+  "checkpoints": [
+    [
+      "explore-evidence-sheet-wide",
+      "desktop"
+    ],
+    [
+      "explore-evidence-sheet-phone",
+      "mobile"
+    ],
+    [
+      "explore-evidence-receipt-wide",
+      "desktop"
+    ],
+    [
+      "explore-evidence-receipt-phone",
+      "mobile"
+    ],
+    [
+      "explore-evidence-incomplete-wide",
+      "desktop"
+    ],
+    [
+      "explore-evidence-incomplete-phone",
+      "mobile"
+    ],
+    [
+      "explore-evidence-return-wide",
+      "desktop"
+    ],
+    [
+      "explore-evidence-return-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/MemberEvidenceSheet.kt",
+    "e2eTest/src/**/ExploreMemberEvidenceWebE2ETest.kt"
+  ]
+}

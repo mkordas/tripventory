@@ -189,6 +189,6 @@ class RoadTripNamesTest {
         assertEquals(0.0, listOf(full).measuredTripDistanceKm())
         assertEquals(12.0, listOf(missing, full, partial).measuredTripDistanceKm())
         assertTrue(listOf(full, partial).any { it.hasIncompleteDistance() })
-        assertEquals("12 km (measured portion)", roadTripDistanceLabel(12.0, partial.hasPartialDistance(), en, decimals = 0))
+        assertEquals("12 km (part of the route)", roadTripDistanceLabel(12.0, partial.hasPartialDistance(), en, decimals = 0))
     }
 }

@@ -178,6 +178,7 @@ internal fun MotionCompositionPlayer(
     accountNamespace: String = "local",
     fps: Int = MotionOutputProfile.NATIVE_FPS,
     modifier: Modifier = Modifier,
+    showNoExportNote: Boolean = true,
 ) {
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
@@ -315,11 +316,13 @@ internal fun MotionCompositionPlayer(
                     if (systemReduced) {
                         Text(strings.text("motion.systemReduced"), style = MaterialTheme.typography.labelSmall)
                     }
-                    Text(
-                        strings.text(UiTextMotion.NO_EXPORT),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag("motion-no-export"),
-                    )
+                    if (showNoExportNote) {
+                        Text(
+                            strings.text(UiTextMotion.NO_EXPORT),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("motion-no-export"),
+                        )
+                    }
                 }
             }
 

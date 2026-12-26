@@ -3,6 +3,7 @@ package io.tripventory.footprint.application
 import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.BecauseKind
 import io.tripventory.shared.domain.footprint.DirectVisitFact
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.footprint.FootprintResult
@@ -29,18 +30,22 @@ data class NonFlightFootprintFacts(
 
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
+
+    /** Same eligible facts, requiring a known physical endpoint for regional landing evidence. */
+    fun loadRegionalFacts(userId: UUID): UserFootprintFacts = loadFacts(userId)
+
     fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts
 
     /** Nodes for [entityIds] plus their 1–2 hop ancestors (city, territorial units). */
     fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode>
 
     /**
-     * Only visits, reviewed trip-stop targets, and achievement confirmations whose own subject is in [entityIds] (no flights).
+     * Only visits, direct and reviewed trip-stop places, and achievement confirmations whose own subject is in [entityIds] (no flights).
      * Candidate-scoped: it must not read the rest of the user's facts. Default filters [loadFacts]; JDBC narrows in SQL.
      */
     fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts = loadFacts(userId).let { all ->
         all.copy(
-            flights = emptyList(), stops = all.stops.filter { stop -> stop.visitEntityId?.let { it in entityIds } == true },
+            flights = emptyList(), stops = all.stops.filter { stop -> (stop.visitEntityId ?: stop.entityId) in entityIds },
             visits = all.visits.filter { it.entityId in entityIds },
             achievements = all.achievements.filter { it.parentAttractionId in entityIds },
         )
@@ -48,11 +53,45 @@ interface UserFootprintRepository {
 
     /** Labels for trip stops and visits by fact id; [SourceLabel.refId] is the trip id for a stop, the visit id for a visit. */
     fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel>
+
+    /** Batch-resolves typed private source details strictly scoped to [userId] (TV-334). */
+    fun describeEvidenceSources(
+        userId: UUID,
+        requests: Map<EvidenceSourceKind, Set<String>>,
+        languageTag: String = "en",
+    ): Map<Pair<EvidenceSourceKind, String>, DescribedEvidenceSource> = emptyMap()
+
+    /** Batch-resolves localized entity names and types for provenance paths (TV-334). */
+    fun describeEntities(
+        entityIds: Set<String>,
+        languageTag: String = "en",
+    ): Map<String, DescribedEntity> = emptyMap()
 }
 
 data class FootprintProjection(val facts: UserFootprintFacts, val result: FootprintResult)
 
 data class SourceLabel(val refId: String, val label: String, val isTrip: Boolean)
+
+data class DescribedEntity(
+    val entityId: String,
+    val entityType: String,
+    val name: String,
+)
+
+data class DescribedEvidenceSource(
+    val sourceKind: EvidenceSourceKind,
+    val sourceId: String,
+    val title: String,
+    val subtitle: String?,
+    val authority: String,
+    val precision: String,
+    val occurredOn: String?,
+    val endedOn: String?,
+    val targetKind: String,
+    val targetId: String,
+    val targetEntityId: String? = null,
+    val checklistSlug: String? = null,
+)
 
 /** One non-flight fact that makes a country count (flights keep their own landing explanation). */
 data class CountrySource(val kind: BecauseKind, val factId: String, val occurredOn: LocalDate?)
@@ -75,7 +114,7 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
 
     /**
      * Which of [candidates] (attractions or transport hubs) are in the footprint, from the facts about those places alone.
-     * Exact for places, whose presence comes from their own visits, reviewed trip-stop targets and confirmations; never use it for cities or
+     * Exact for places, whose presence comes from their own visits, direct and reviewed trip-stop places and confirmations; never use it for cities or
      * countries, which also depend on propagation and flights. Cost is bounded by the candidates, not by the whole footprint.
      */
     fun presentAmong(userId: UUID, candidates: Collection<UUID>): Set<UUID> {
@@ -91,6 +130,8 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         val facts = repository.loadFacts(userId)
         return projection(userId, facts)
     }
+
+    fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))
 
     /** Re-evaluates supplied facts without reading or writing history; hypothetical scenarios use the same projection. */
     fun projection(userId: UUID, facts: UserFootprintFacts): FootprintProjection =
@@ -170,4 +211,16 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
 
     fun labels(userId: UUID, sources: Collection<CountrySource>): Map<String, SourceLabel> =
         if (sources.isEmpty()) emptyMap() else repository.describeSources(userId, sources.map { it.factId }.toSet())
+
+    fun describeEvidenceSources(
+        userId: UUID,
+        requests: Map<EvidenceSourceKind, Set<String>>,
+        languageTag: String = "en",
+    ): Map<Pair<EvidenceSourceKind, String>, DescribedEvidenceSource> {
+        val nonEmpty = requests.filterValues { it.isNotEmpty() }
+        return if (nonEmpty.isEmpty()) emptyMap() else repository.describeEvidenceSources(userId, nonEmpty, languageTag)
+    }
+
+    fun describeEntities(entityIds: Set<String>, languageTag: String = "en"): Map<String, DescribedEntity> =
+        if (entityIds.isEmpty()) emptyMap() else repository.describeEntities(entityIds, languageTag)
 }

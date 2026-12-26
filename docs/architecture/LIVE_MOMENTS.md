@@ -97,7 +97,7 @@ An event becomes a moment only if **all** of these hold:
 4. **Prompt processing.** `processedAt − observedAt ≤ 15 min`. An offline outbox replay that arrives later is suppressed with `SYNC_REPLAY`. It is not delayed.
 5. **Confident.** Automatic visits need the AUTO confidence of TV-820, and a detected landing needs the `HIGH` confidence the server grants after its re-check (step 3 above). A suggestion the user later confirms counts as `LIVE_HERE_NOW` only if it is confirmed from the suggestion's "I'm here now" action within 30 min. Unknown confidence gives `LOW_CONFIDENCE`.
 6. **New.** The dedup key is not in `announcedDedupKeys`, otherwise `DUPLICATE`.
-7. **Consented.** At least one circle has active consent for the kind's consent kind, otherwise `NO_CONSENT`.
+7. **Consented.** At least one circle has active consent for the kind's consent kind and its current consent window contains the occurrence, otherwise `NO_CONSENT`. A pre-grant or gap event saves its underlying travel fact but does not reserve an announcement dedup key.
 
 Dedup keys:
 
@@ -109,6 +109,8 @@ Dedup keys:
 | `UPCOMING_COUNTRY` | `UPCOMING_COUNTRY:<segmentId>` | once per segment |
 | `NEW_COUNTRY` | `NEW_COUNTRY:<countryId>` | permanent |
 | `COLLECTION_MILESTONE` | `MILESTONE:COUNTRIES:<threshold>` or `MILESTONE:SET:<setId>` | permanent |
+
+For an automatic visit the first inside fix determines the travel history date, while the qualifying last fix determines the moment occurrence and its local-day key. A dwell across midnight does not rewrite the visit's date.
 
 A permanent key survives soft deletion of the moment and of the source fact. Deleting a visit and adding it again never announces the same country twice. Only account erasure removes it.
 
@@ -155,8 +157,8 @@ Each ticket owns its Flyway migration and tables:
   - not deleted
   - their kind's consent is active for that circle
   - `occurred_at` falls inside that consent's granted-to-expiry window
-  - `visible_at` has passed. The server sets it to `processed_at` + 45 seconds, the same instant its outbox row falls due, so a moment that can still be undone is never shown.
-  It returns the 50 most recent, ordered by `(visible_at, id)`, and an opaque `cursor` for the newest one it covers. `?since=<cursor>` returns only the moments after that position, so a cursor still works after its moment is deleted or hidden. The cursor never orders by `observed_at` or `occurred_at`: devices supply those, and an upload that arrives late would sort behind a cursor that already passed it and never be shown. Its transaction commits long before its `visible_at`, so no moment becomes readable behind a cursor.
+  - `visible_at` has passed. The server sets it no earlier than `processed_at` + 45 seconds, the same instant its outbox row falls due, so a moment that can still be undone is never shown.
+  It returns the 50 most recent, ordered by `(visible_at, id)`, and an opaque `cursor` for the newest one it covers. `?since=<cursor>` returns only the moments after that position, so a cursor still works after its moment is deleted or hidden. The cursor never orders by `observed_at` or `occurred_at`: devices supply those, and an upload that arrives late would sort behind a cursor that already passed it and never be shown. Eligible moment writers acquire the same per-account transaction lock as consent edits. Each new visibility key is at least `processed_at + 45s` and strictly greater than the greatest persisted visibility key (including deleted moments). The outbox uses that same time. A delayed or out-of-order writer therefore cannot commit behind an already-consumed cursor; readers never wait for the writer lock.
 - Responses send `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer` and a CSP of `default-src 'self'`.
 - An unknown, expired or revoked token returns the same 404 body and timing class, so no oracle exists.
 - The projection is place-level: a localized place name, the canonical place point, the local time and the template key. Geometry depends on the kind: `AT_ATTRACTION` and `ARRIVED_CITY` carry the place point; `LANDED` carries the arrival airport point and, for the trail arc, the departure airport point; `UPCOMING_COUNTRY`, `NEW_COUNTRY` and `COLLECTION_MILESTONE` carry none. It never includes the user's coordinates, addresses, flight numbers or anything about the home location. The place point is the public catalogue coordinate of the attraction, city or airport, never a GPS fix.

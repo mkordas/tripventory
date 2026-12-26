@@ -93,7 +93,7 @@ if (backendCiShard != null) {
     require(backendCiShard == "profiled" || backendCiShard == "remaining") {
         "tripventory.backendCiShard must be profiled or remaining"
     }
-    val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*")
+    val profiledPackages = listOf("io.tripventory.performance.*", "io.tripventory.geography.*", "io.tripventory.aviation.*", "io.tripventory.timeline.*", "io.tripventory.achievements.*", "io.tripventory.story.*")
     tasks.named<Test>("test") {
         filter {
             isFailOnNoMatchingTests = true
