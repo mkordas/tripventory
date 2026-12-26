@@ -33,6 +33,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -178,11 +178,7 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
-    val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
-    var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
-    var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
-        mutableStateOf<FocusRequester?>(null)
-    }
+    var recordsOpen by remember(accountNamespace) { mutableStateOf(false) }
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
@@ -469,11 +465,14 @@ internal fun AppRouteHost(
                                     }
                                 }
                                 if (route == AppRoute.Flights) {
-                                    IconButton(
+                                    TextButton(
                                         onClick = { showQuickCapture = true },
-                                        modifier = Modifier.testTag("global-quick-capture")
+                                        modifier = Modifier.testTag("global-quick-capture"),
                                     ) {
-                                        Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+                                        val title = strings.text(UiTextQuickCapture.TITLE)
+                                        Icon(Icons.Filled.Add, contentDescription = if (expandedLayout) null else title)
+                                        if (expandedLayout) Text(title, modifier = Modifier.padding(horizontal = 6.dp))
+                                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
                                     }
                                 }
                                 if (!expandedLayout) {
@@ -587,7 +586,18 @@ internal fun AppRouteHost(
                       overviewPrefsStore.save(accountNamespace, overviewPrefs)
                   },
                   placeCatalogue = placeCatalogue,
-                  onOpenMarginNoteRoute = { navigate(it) }
+                  onOpenMarginNoteRoute = { navigate(it) },
+                  records = { existing ->
+                      OverviewRecords(
+                          expanded = recordsOpen,
+                          onToggle = { recordsOpen = !recordsOpen },
+                          existing = existing,
+                          catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
+                          aircraftTypeApi = activeAircraftTypeApi, travelDataApi = activeTravelDataApi,
+                          roadTripApi = activeRoadTripApi, strings = strings, refreshKey = overviewRefreshKey,
+                          onOpenEntity = navigate,
+                      )
+                  }
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
@@ -695,9 +705,7 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                        )
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
@@ -735,30 +743,6 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
-                        // A record is a directly actionable destination, not a control buried after the
-                        // long offline entry form and the combined airport-insights lazy item.
-                        if (selectedAirport == null) item(key = "flight-tools-personal-records") {
-                            PersonalRecordsCard(
-                                airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
-                                strings, pendingMutations, activeTravelDataApi, activeRoadTripApi,
-                                onOpenEntity = navigate,
-                                entryFocusRequester = flightToolsFocus.takeIf { toolsFocusAttached },
-                                onFirstRecordFocusChanged = { firstRecordFocus = it },
-                            )
-                        }
-                        if (selectedAirport == null) item { OfflineAirportCaptureHost(
-                            airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
-                            syncManualFlight = { id ->
-                                controller.refreshPendingMutations()
-                                controller.performOfflineSync(id).confirmedExplicitManualFlight
-                            }
-                        ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
-                            AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
-                                activeAircraftTypeApi
-                            )
-                        }
                         item(key = "flight-tools-airport-explorer") {
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,

@@ -102,7 +102,8 @@ internal fun OverviewTravelCard(
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     /** Opens the screen that owns a Margin Note fact (TV-396). */
-    onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {}
+    onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {},
+    records: @Composable (Set<String>) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -312,6 +313,14 @@ internal fun OverviewTravelCard(
                 changeYear = { selectedId = null; onYearSelected(it) },
                 changeThrough = { selectedId = null; requestedThrough = it })
         }
+        // Period-specific figures do not replace lifetime records.
+        val tiles = rememberOverviewTiles(current, rarestAirport)
+        val existing = remember(tiles, current, year, through) {
+            val lifetime = year == null && through == null
+            val tied = current?.longestFlight != null && current.longestFlight == current.shortestFlight
+            coveredLifetimeStats(tiles.map { it.tag }, lifetime, tied)
+        }
+        records(existing)
         Surface(color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
             Column {
                 AtlasHeader(current, controls)
@@ -404,7 +413,7 @@ internal fun OverviewTravelCard(
                 if (year == null && through == null) {
                     io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
                 }
-                OverviewStatTiles(current, rarestAirport = rarestAirport)
+                OverviewStatTiles(tiles)
             }
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,

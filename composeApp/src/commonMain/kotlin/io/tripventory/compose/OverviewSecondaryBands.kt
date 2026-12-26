@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportSetProgress
@@ -225,14 +224,10 @@ private fun WorldSetMiniCard(set: AirportSetProgress, modifier: Modifier = Modif
                 if (ratio > 0f) Box(Modifier.fillMaxWidth(ratio).fillMaxHeight().background(accent, track))
             }
             if (set.visited.isNotEmpty()) {
-                val preview = set.visited.take(6).joinToString(" · ") { it.iataCode }
-                val suffix = if (set.visited.size > 6) " +${set.visited.size - 6}" else ""
                 Text(
-                    text = preview + suffix,
+                    text = set.visited.joinToString(" · ") { it.iataCode },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

@@ -105,12 +105,18 @@ internal fun WorldHero(stats: OverviewStatsDto, onOpenUnvisited: () -> Unit, mod
 
 /** The figures as modern tiles: the five headline numbers, then everything that can be derived from the flights. */
 @Composable
-internal fun OverviewStatTiles(stats: OverviewStatsDto, modifier: Modifier = Modifier, rarestAirport: AirportSnapshotEntryDto? = null) {
+internal fun rememberOverviewTiles(stats: OverviewStatsDto?, rarestAirport: AirportSnapshotEntryDto?): List<StatTileSpec> {
     val strings = LocalUiStrings.current
     // Airline codes become full names once the bundled name list is read; until then the code stands in.
     var namesLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { bestEffort { FlightReferenceNames.ensureLoaded() }; namesLoaded = true }
-    val tiles = remember(stats, strings, namesLoaded, rarestAirport) { statTiles(stats, strings, namesLoaded, rarestAirport) }
+    return remember(stats, strings, namesLoaded, rarestAirport) {
+        if (stats == null) emptyList() else statTiles(stats, strings, namesLoaded, rarestAirport)
+    }
+}
+
+@Composable
+internal fun OverviewStatTiles(tiles: List<StatTileSpec>, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
         val columns = when {

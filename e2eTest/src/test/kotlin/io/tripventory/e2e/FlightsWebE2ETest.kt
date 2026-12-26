@@ -108,7 +108,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
-        assertReturnedToFlights()
+        assertReturnedToOverview()
     }
 
     @Test
@@ -159,7 +159,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("personal-records-elevation-phone")
         openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
-        assertReturnedToFlights()
+        assertReturnedToOverview()
+    }
+
+    private fun assertFlightToolbarAligned() {
+        val search = requireNotNull(page.locator("#flight-filter-search").boundingBox())
+        val filters = requireNotNull(page.locator("#flight-filter-toggle").boundingBox())
+        assertEquals(search.y, filters.y, 1.0, "Search and filters share a top edge")
+        assertEquals(search.height, filters.height, 1.0, "Search and filters share a height")
     }
 
     private fun tabAndEnter(tag: String) {
@@ -196,7 +203,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 return@repeat
             }
         }
-        // Airport Tools intentionally includes the offline form. It is not the separate flight editor.
         val flightEditorOpen = page.locator("#close-flight-editor, #origin-airport-field").count() > 0
         val offlineOriginMounted = page.locator("#manual-origin").count() > 0
         val recordsMounted = page.locator("#personal-records").count() > 0
@@ -221,13 +227,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val name = page.locator("#entity-name")
         name.filter(Locator.FilterOptions().setHasText("Matterhorn")).waitFor()
         assertThat(name).hasText("Matterhorn")
-        assertThat(page.locator("#entity-back")).containsText("Flights")
+        assertThat(page.locator("#entity-back")).containsText("Overview")
     }
 
-    private fun assertReturnedToFlights() {
-        assertThat(page).hasURL("$webBaseUrl/#/flights")
-        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        page.openAirportTools()
+    private fun assertReturnedToOverview() {
+        assertThat(page).hasURL("$webBaseUrl/#/overview")
+        page.locator("#personal-records-data-settled").waitFor()
         revealBelow(page.locator("#personal-records"))
         assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
     }
@@ -263,25 +268,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
             assertEquals(204, response.statusCode(), "Seeding elevation $slug failed: ${response.body()}")
         }
 
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("[id^='flight-item-']").first().waitFor()
-        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
-        page.locator("#flight-history-availability").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
-        val editor = page.locator("#close-flight-editor, #origin-airport-field")
-        assertThat(editor).hasCount(0)
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats-flights").waitFor()
         if (keyboardTools) {
-            page.waitForReadyFlightHistory()
-            tabAndEnter("flight-airport-tools")
-            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
+            tabAndEnter("overview-records")
+            assertThat(page.locator("#overview-records-focused")).isVisible()
         } else {
-            page.openAirportTools()
+            page.locator("#overview-records").clickComposeInMainList()
         }
-        assertThat(editor).hasCount(0)
         val records = page.locator("#personal-records")
         val highest = records.locator("#record-observed-highest")
         val lowest = records.locator("#record-observed-lowest")
         if (keyboardTools) {
-            // Records now has its own lazy item directly after the disclosure.
             records.waitFor()
         } else revealBelow(records)
         afterRecordsOpen()
@@ -315,13 +313,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `rarest airport keeps visit state visible while collector details are disclosed`() = withFailureArtifact {
         page.setViewportSize(390, 844)
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        assertEquals(0, page.locator("#origin-airport-field").count(), "History opens without the flight editor")
-        // The loading shell moves the tools above the search field when the seeded flight arrives.
-        page.locator("[id^='flight-item-']").first().waitFor()
-        page.openAirportTools()
-        assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats-flights").waitFor()
+        page.locator("#overview-records").clickComposeInMainList()
+        page.locator("#personal-records-data-settled").waitFor()
+        assertThat(page.locator("#overview-stat-longest")).isVisible()
+        assertThat(page.locator("#record-longest-flight")).hasCount(0)
+        assertThat(page.locator("#record-shortest-flight")).hasCount(0)
+        assertThat(page.locator("#unvisited-airports")).isVisible()
         // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
         val list = page.locator("#main-scroll-list")
@@ -1278,6 +1277,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 first.textContent().orEmpty().contains("Kraków") && first.textContent().orEmpty().contains("Paris") &&
                 second.textContent().orEmpty().contains("Frankfurt") && second.textContent().orEmpty().contains("Kraków")
         }, Page.WaitForConditionOptions().setTimeout(100_000.0))
+        assertFlightToolbarAligned()
         captureEvidence("flight-list-wide")
 
         page.setViewportSize(390, 844)
@@ -1294,6 +1294,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(0, page.locator("#global-action-dock").count(), "No redundant capture dock on Flights")
         assertEquals(0, page.locator("#origin-airport-field").count())
+        assertFlightToolbarAligned()
         captureEvidence("flight-list-phone")
 
         // The global capture menu is still accessible from the compact header.
@@ -2031,7 +2032,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/flights")
             page.openAirportTools()
             val unvisited = page.locator("#unvisited-airports")
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
+            assertThat(page.locator("#personal-records")).hasCount(0)
             page.fillCompose("Search airports", "EPKK")
             page.locator("#airport-result-KRK").clickComposeInMainList()
             val passport = page.locator("#airport-passport")
@@ -2072,7 +2074,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(passport).hasCount(0)
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
+            assertThat(page.locator("#personal-records")).hasCount(0)
         }
     }
 

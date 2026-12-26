@@ -25,6 +25,20 @@ import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
     @Test
+    fun `overview adds only missing lifetime records and keeps the specific month and year`() {
+        val tags = listOf("longest-flight", "shortest-flight", "airline", "route", "rarest-airport",
+            "rarest-country", "busiest-month", "busiest-year", "aircraft", "tail")
+        val tiles = tags.map { RecordTileData(it, it, it) }
+        val shown = setOf("overview-stat-longest", "overview-stat-shortest", "overview-stat-top-airline",
+            "overview-stat-top-route", "overview-stat-rarest-airport", "overview-stat-rarest", "overview-stat-busiest-month")
+        assertEquals(tags.drop(6), additionalRecords(tiles, shown).map { it.tag })
+        assertEquals(tiles, additionalRecords(tiles, emptySet()))
+        val oneFlight = shown.toList() - "overview-stat-shortest"
+        assertEquals(shown, coveredLifetimeStats(oneFlight, lifetime = true, tied = true))
+        assertEquals(setOf("overview-stat-rarest-airport"), coveredLifetimeStats(oneFlight, lifetime = false, tied = true))
+    }
+
+    @Test
     fun `record focus requesters survive hydration and reordering without exposing removed actions`() {
         val cache = mutableMapOf<String, FocusRequester>()
         val initial = recordFocusRequesters(listOf("airport-north", "airport-south"), cache)

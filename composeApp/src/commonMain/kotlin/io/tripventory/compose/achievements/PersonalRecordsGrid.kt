@@ -99,6 +99,7 @@ internal fun PersonalRecordsCard(
     travelDataApi: TravelDataApi? = null,
     roadTripApi: RoadTripApi? = null,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
+    existing: Set<String> = emptySet(),
     entryFocusRequester: FocusRequester? = null,
     onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
 ) {
@@ -166,12 +167,11 @@ internal fun PersonalRecordsCard(
             Modifier.padding(16.dp).testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(strings.text(UiTextAviation.RECORDS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(strings.text(UiTextAviation.RECORDS_INTRO), style = MaterialTheme.typography.bodySmall)
             if (r.isEmpty) {
                 Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
             } else {
-                PersonalRecordsGrid(r, strings, onOpenEntity, entryFocusRequester, onFirstRecordFocusChanged)
+                PersonalRecordsGrid(r, strings, onOpenEntity, existing, entryFocusRequester, onFirstRecordFocusChanged)
             }
         }
     }
@@ -305,10 +305,11 @@ internal fun PersonalRecordsGrid(
     records: PersonalRecords,
     strings: UiStrings,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
+    existing: Set<String> = emptySet(),
     entryFocusRequester: FocusRequester? = null,
     onFirstRecordFocusChanged: (FocusRequester?) -> Unit = {},
 ) {
-    val tiles = recordTiles(records, strings)
+    val tiles = additionalRecords(recordTiles(records, strings), existing)
     val actionTags = actionableRecordTags(tiles, onOpenEntity != null)
     // A data refresh can add/reorder actions while the keyboard is on an existing
     // record. Keep those requester instances stable, and expose only current actions.
@@ -349,6 +350,25 @@ internal fun recordFocusRequesters(tags: List<String>, cache: MutableMap<String,
 /** Tab order follows the displayed row order and never includes a non-link or unknown source. */
 internal fun actionableRecordTags(tiles: List<RecordTileData>, navigationAvailable: Boolean): List<String> =
     if (!navigationAvailable) emptyList() else tiles.filter { AppRoutes.flightRecordSource(it.sourceId) != null }.map { it.tag }
+
+// A calendar month in a specific year differs from Overview's aggregate month of year.
+private val overviewEquivalents = mapOf(
+    "longest-flight" to "overview-stat-longest",
+    "shortest-flight" to "overview-stat-shortest",
+    "route" to "overview-stat-top-route",
+    "airline" to "overview-stat-top-airline",
+    "rarest-airport" to "overview-stat-rarest-airport",
+    "rarest-country" to "overview-stat-rarest",
+)
+
+internal fun coveredLifetimeStats(tags: List<String>, lifetime: Boolean, tied: Boolean): Set<String> = buildSet {
+    // The airport catalogue always measures lifetime visits, even when the atlas shows one year.
+    tags.filterTo(this) { lifetime || it == "overview-stat-rarest-airport" }
+    if (tied && "overview-stat-longest" in this) add("overview-stat-shortest")
+}
+
+internal fun additionalRecords(tiles: List<RecordTileData>, existing: Set<String>) =
+    tiles.filterNot { overviewEquivalents[it.tag] in existing }
 
 internal data class RecordTileData(
     val tag: String, val label: String, val value: String, val note: String? = null,

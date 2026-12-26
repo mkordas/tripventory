@@ -92,7 +92,7 @@ internal fun rememberFlightRouteMap(
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
 }
 
-/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
+/** Overview: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
 @Composable
 internal fun AirportInsights(
     catalogue: AirportOfflineCatalogue,
@@ -102,16 +102,14 @@ internal fun AirportInsights(
     refreshKey: Any? = null,
     aircraftTypeApi: AircraftTypeApi? = null
 ) {
-    val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
     var showRoutes by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = { showRoutes = !showRoutes }) {
             Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
         }
-        if (showRoutes) FlightRouteMapPanel(routeMap)
+        if (showRoutes) FlightRouteMapPanel(rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey))
         ConnectionRiskCard(catalogue, readCache, strings, refreshKey)
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
-        AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
         PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
         UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
