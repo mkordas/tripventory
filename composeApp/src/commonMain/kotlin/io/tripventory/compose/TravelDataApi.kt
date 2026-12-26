@@ -19,6 +19,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.MarginaliaSummaryDto
+import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
 import io.tripventory.shared.api.AirportContactPageDto
 import io.tripventory.shared.api.AirportContactUnresolvedDto
@@ -105,6 +107,8 @@ interface TravelDataApi {
     suspend fun countriesProgress(): CountryProgressDto
     /** Explorer `TP`, Achievement families and their tier evidence (TV-241); null when the API is not configured. */
     suspend fun achievements(): AchievementsDto? = null
+    /** Private only. Null means this client has no projection reader. */
+    suspend fun marginalia(range: WrappedRange? = null): MarginaliaSummaryDto? = null
     /** Read-only what this selected place would unlock; null when the API is not configured. */
     suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
@@ -300,6 +304,16 @@ class KtorTravelDataApi(
 
     override suspend fun achievements(): AchievementsDto? = call { token ->
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
+    }
+
+    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = call { token ->
+        http.get("$baseUrl/api/v1/achievements/marginalia") {
+            auth(token)
+            if (range != null) {
+                parameter("from", range.start.toString())
+                parameter("to", range.end.toString())
+            }
+        }.body<MarginaliaSummaryDto>()
     }
 
     override suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String>): PlaceImpactDto? = call { token ->

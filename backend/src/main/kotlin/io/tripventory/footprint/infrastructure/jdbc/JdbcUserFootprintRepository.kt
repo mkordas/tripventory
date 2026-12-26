@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingOverride
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.visits.domain.recordedSpan
 import kotlinx.datetime.LocalDate
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -144,7 +145,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             }
             DirectVisitFact(
                 rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
-                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown
+                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown,
+                recordedSpan = recordedSpan(rs.getString("date_precision"), starts, ends),
             )
         }, userId, regional, subjects, subjects
     )
