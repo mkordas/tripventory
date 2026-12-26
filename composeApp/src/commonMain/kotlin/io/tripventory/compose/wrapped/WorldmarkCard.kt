@@ -276,14 +276,28 @@ private fun WorldmarkEntry(ring: AtlasRing, active: Boolean, expanded: Boolean, 
         Box(Modifier.size(9.dp).background(accent, RoundedCornerShape(8.dp)))
         Image(painterResource(icon), null, Modifier.size(32.dp))
         Column(Modifier.weight(1f)) {
-            Text(strings.text(ring.domain.statKey()), style = MaterialTheme.typography.titleSmall,
+            Text(strings.text(ring.domain.statKey()), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall,
                 color = if (active) colors.onSurface else colors.onSurfaceVariant)
-            if (largeText) WorldmarkValue(ring, active, accent)
+            if (largeText) LargeWorldmarkValue(ring, active, accent)
         }
         if (!largeText) WorldmarkValue(ring, active, accent)
         Icon(if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null,
             Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
+}
+
+/** Let the denominator wrap onto a new line instead of measuring it in the leftover row width. */
+@Composable
+internal fun LargeWorldmarkValue(ring: AtlasRing, active: Boolean, accent: Color) {
+    val strings = LocalUiStrings.current
+    val count = ring.collected
+    Text(
+        worldmarkValueDescription(ring, strings),
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = if (active && count != null) accent else MaterialTheme.colorScheme.onSurface,
+    )
 }
 
 @Composable
