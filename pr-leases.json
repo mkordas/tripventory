@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1058": {
+      "owner": "dot-pr1058-test-import-20261226T2156Z",
+      "expectedHead": "306324898881eb715ea26ada862f59a5194ce96b",
+      "baseHead": "6a34bdfa8775e74ccb1b3e6cbdbf248a77f2666e",
+      "leaseUntil": "2026-12-26T22:06:00Z"
+    }
+  }
 }
