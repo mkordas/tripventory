@@ -544,7 +544,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         )
         self.assertEqual(resolve(all_views + all_views), all_owners)
         logbook = resolve([name for name, _ in screens.VIEWS["logbook"]])
-        self.assertEqual(len(logbook), 2)
+        self.assertEqual(len(logbook), 4)
+        self.assertEqual(resolve(["logbook-selection-phone", "logbook-selection-wide"]), [
+            "io.tripventory.e2e.LogbookWebE2ETest.wrap up and quick capture remain usable on the phone",
+            "io.tripventory.e2e.LogbookWebE2ETest.real history and anniversary endpoints render on the logbook",
+        ])
+        self.assertEqual(resolve(["logbook-selection-pl-phone", "logbook-journey-phone"]), [
+            "io.tripventory.e2e.LogbookWebE2ETest.touch selection opens a journey preview from Trips",
+        ])
         self.assertTrue(all(name.startswith("io.tripventory.e2e.LogbookWebE2ETest.") for name in logbook))
         self.assertEqual(screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/timeline/LifeLogbookPanel.kt"]), ([name for name, _ in screens.VIEWS["logbook"]], []))
         visits = ["visits-wide", "visits-phone", "visits-filled-wide", "visits-filled-phone", "manual-equivalent-wide", "manual-equivalent-phone", "manual-checkin-equivalent-wide", "manual-checkin-equivalent-phone"]

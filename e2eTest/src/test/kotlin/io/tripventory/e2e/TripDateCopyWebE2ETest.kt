@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assumptions.assumeTrue
@@ -10,8 +11,8 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
     private data class PartialDateCase(val id: String, val title: String, val dateField: String, val expectedLabel: String)
 
     private val partialDateCases = listOf(
-        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f20", "Known start", "startsOn", "March 14, 2026 –"),
-        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f21", "Known end", "endsOn", "– March 14, 2026"),
+        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f20", "Known start", "startsOn", "From March 14, 2026"),
+        PartialDateCase("e70f9000-88d5-4db4-b613-6de332ea5f21", "Known end", "endsOn", "To March 14, 2026"),
     )
     @Test
     @Tag("smoke")
@@ -58,6 +59,7 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         for (case in partialDateCases) {
             page.navigate("$webBaseUrl/#/trips/${case.id}")
             assertThat(page.locator("#road-trip-detail-title")).hasText(case.title)
+            assertThat(page.getByText(case.expectedLabel, Page.GetByTextOptions().setExact(true))).isVisible()
             assertThat(result).hasCount(0)
             copy.clickComposeInMainList()
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == case.expectedLabel }

@@ -14,11 +14,19 @@ data class WrappedSpan(val start: LocalDate, val end: LocalDate) {
         }
         fun year(year: Int) = WrappedSpan(LocalDate(year, 1, 1), LocalDate(year, 12, 31))
 
+        /** A visit or trip needs two recorded bounds. A missing end is not a single-day record. */
+        fun closed(start: LocalDate?, end: LocalDate?): WrappedSpan? =
+            if (start == null || end == null || end < start) null else WrappedSpan(start, end)
+
+        /** Local arrival can precede departure across the date line. Both endpoints are required. */
+        fun flight(departure: LocalDate?, arrival: LocalDate?): WrappedSpan? =
+            if (departure == null || arrival == null) null else WrappedSpan(minOf(departure, arrival), maxOf(departure, arrival))
+
         /** Spans two ISO dates; null when either is missing, malformed or reversed (an unknown interval is never guessed, Tier E). */
         fun of(from: String?, to: String? = from): WrappedSpan? {
             val a = from?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
             val b = to?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
-            return if (b < a) null else WrappedSpan(a, b)
+            return closed(a, b)
         }
     }
 }

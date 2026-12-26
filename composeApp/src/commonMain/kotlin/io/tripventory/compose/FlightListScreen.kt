@@ -47,6 +47,7 @@ import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.ScreenStateNotice
@@ -226,6 +227,8 @@ internal fun LazyListScope.flightHistoryItems(
     filter: SavedFlightFilter,
     projection: FlightHistoryProjection,
     strings: UiStrings,
+    connections: Map<String, FlightConnection>,
+    readCache: OfflineReadCache,
     onFilter: (SavedFlightFilter) -> Unit,
     onOpen: (String) -> Unit
 ) {
@@ -257,6 +260,7 @@ internal fun LazyListScope.flightHistoryItems(
         }
         items(entries, key = { it.id }) { flight ->
             FlightListItem(flight, airports, strings) { onOpen(flight.id) }
+            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
         }
     }
 }

@@ -42,8 +42,8 @@ internal fun worldmarkValueDescription(ring: AtlasRing, strings: UiStrings): Str
     val count = ring.collected
     val total = ring.total
     val value = when {
-        count == null -> strings.text(UiTextWrapped.WORLDMARK_UNKNOWN_COUNT)
-        total == null || total <= 0 -> strings.text(UiTextWrapped.WORLDMARK_UNKNOWN_TOTAL, strings.integer(count.toLong()))
+        count == null -> strings.text("wrapped.worldmark_no_data")
+        total == null || total <= 0 -> strings.integer(count.toLong())
         else -> WrappedValue.Progress(count, total).format(strings)
     }
     return value

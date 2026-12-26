@@ -24,7 +24,10 @@ object LiveMomentText {
         }
         val resolvedLocale = resolveLocale(locale)
         val templates = templatesByLocale[resolvedLocale] ?: return null
-        val text = substitute(templates["live.${kind.name}"], values, resolvedLocale) ?: return null
+        val key = if (kind == LiveMomentKind.COLLECTION_MILESTONE && values.count == null) {
+            "live.completed"
+        } else "live.${kind.name}"
+        val text = substitute(templates[key], values, resolvedLocale) ?: return null
         return values.displayName?.takeIf(String::isNotBlank)?.let { displayName -> "$displayName · $text" } ?: text
     }
 

@@ -317,7 +317,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     box.width > 0 && box.x >= 0 && box.x + box.width <= viewport.width
                 } == true
             }
-            trophy.scrollComposeIntoView(bottomInset = 110.0)
+            trophy.scrollComposeIntoView(bottomInset = 110.0, minimumStableMillis = 350L)
             page.waitForCondition {
                 trophy.boundingBox()?.let { box ->
                     box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width &&

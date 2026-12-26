@@ -17,7 +17,10 @@ internal fun RoadTripListStates(loaded: Boolean, count: Int, error: UserFacingEr
     when (resolveScreenState(count = if (loaded) count else null, loading = !loaded, error = error)) {
         ScreenStateKind.LOADING -> LoadingState()
         ScreenStateKind.ERROR -> error?.let { RetryState(it, onRetry) }
-        ScreenStateKind.EMPTY -> EmptyState()
+        ScreenStateKind.EMPTY -> {
+            TripLandscape()
+            EmptyState()
+        }
         ScreenStateKind.UNKNOWN -> EmptyState(unknown = true)
         ScreenStateKind.OFFLINE, ScreenStateKind.CONTENT -> Unit
     }

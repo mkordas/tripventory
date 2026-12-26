@@ -109,7 +109,6 @@ internal fun AirportInsights(
             Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
         }
         if (showRoutes) FlightRouteMapPanel(routeMap)
-        ConnectionRiskCard(catalogue, readCache, strings, refreshKey)
         RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
         AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
         PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)

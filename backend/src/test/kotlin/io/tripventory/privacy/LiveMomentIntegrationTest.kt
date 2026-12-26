@@ -61,6 +61,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -375,6 +376,65 @@ class LiveMomentIntegrationTest {
         recorder.undo(user, m1.momentId)
         val afterCursor = recorder.listVisiblePage(user, afterVisibleAt = m1.visibleAt, afterId = m1.momentId)
         assertEquals(listOf(m2.momentId), afterCursor.map { it.id })
+    }
+
+    @Test
+    fun `concurrent source transaction cannot publish behind an already consumed visibility cursor`() {
+        grantAllConsents()
+        val now = Instant.now().truncatedTo(ChronoUnit.MICROS)
+        fun event(kind: LiveMomentKind, entity: UUID?, seconds: Long, milestone: String? = null) =
+            LiveMomentRecordEvent(
+                userId = user, kind = kind, origin = LiveOrigin.LIVE_HERE_NOW,
+                placeEntityId = entity, sourceRef = UUID.randomUUID().toString(),
+                occurredAt = now.minusSeconds(seconds + 10), observedAt = now.minusSeconds(seconds + 5),
+                processedAt = now.minusSeconds(seconds), confidence = LiveConfidence.USER_CONFIRMED,
+                localDate = now.atZone(ZoneOffset.UTC).toLocalDate(), zoneId = ZoneId.of("UTC"),
+                milestoneRef = milestone,
+                payload = when (kind) {
+                    LiveMomentKind.NEW_COUNTRY -> LiveMomentPayload(countryEntityId = entity, ordinal = 44, denominator = 193)
+                    LiveMomentKind.COLLECTION_MILESTONE -> LiveMomentPayload(count = 50, denominator = 193)
+                    else -> LiveMomentPayload()
+                },
+            )
+        val baseline = recordInTx(event(LiveMomentKind.ARRIVED_CITY, anyEntity("CITY"), 180)) as LiveMomentRecordResult.Recorded
+        val pending = event(LiveMomentKind.NEW_COUNTRY, anyEntity("TERRITORIAL_UNIT"), 90)
+        val older = event(LiveMomentKind.COLLECTION_MILESTONE, null, 120, "COUNTRIES:50")
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newSingleThreadExecutor()
+        try {
+            val held = pool.submit<LiveMomentRecordResult.Recorded> {
+                requireNotNull(transactions.execute {
+                    val result = recorder.record(pending) as LiveMomentRecordResult.Recorded
+                    entered.countDown()
+                    check(release.await(15, TimeUnit.SECONDS))
+                    result
+                })
+            }
+            assertTrue(entered.await(10, TimeUnit.SECONDS))
+            // The first result is already past its nominal Undo delay but not committed.
+            assertEquals(listOf(baseline.momentId), recorder.listVisiblePage(user).map { it.id })
+            val blocked = assertThrows(org.springframework.dao.DataAccessException::class.java) {
+                transactions.execute {
+                    jdbc.execute("SET LOCAL lock_timeout = '250ms'")
+                    recorder.record(older)
+                }
+            }
+            assertEquals("55P03", generateSequence<Throwable>(blocked) { it.cause }
+                .filterIsInstance<java.sql.SQLException>().first().sqlState)
+            release.countDown()
+            val first = held.get(10, TimeUnit.SECONDS)
+            recorder.undo(user, first.momentId)
+            val second = recordInTx(older) as LiveMomentRecordResult.Recorded
+            assertEquals(first.visibleAt.plusNanos(1_000), second.visibleAt)
+            assertEquals(second.visibleAt, second.outboxDueAt)
+            assertEquals(listOf(second.momentId), recorder.listVisiblePage(
+                user, afterVisibleAt = first.visibleAt, afterId = first.momentId,
+            ).map { it.id })
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
     }
 
     @Test

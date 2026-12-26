@@ -12,6 +12,8 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
+        // The seeded flight supplies a Worldmark. Require the populated header before input.
+        page.locator("#overview-worldmark").waitFor()
         val map = page.locator("#country-map-canvas")
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
@@ -44,6 +46,8 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     fun `Overview atlas responds to its zoom control on a phone`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
+        // The seeded flight supplies a Worldmark. Require the populated header before input.
+        page.locator("#overview-worldmark").waitFor()
         val map = page.locator("#country-map-canvas")
         map.scrollComposeIntoView(bottomInset = 96.0)
         val button = page.locator("[aria-label='Zoom in']")
