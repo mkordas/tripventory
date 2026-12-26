@@ -211,7 +211,7 @@ private external fun browserSupportsMouseTextSelection(): Boolean
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = browserSupportsMouseTextSelection()
 
-internal actual fun platformUsesWheelZoom(): Boolean = true
+internal actual fun platformUsesWheelZoom(): Boolean = browserSupportsMouseTextSelection()
 
 internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
     io.tripventory.compose.motion.export.PlatformMotionExportBridge(

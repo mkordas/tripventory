@@ -96,6 +96,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.locator("#overview-worldmark").tapCompose(bottomInset = 0.0)
         val globe = page.locator("#worldmark-globe")
         globe.waitFor()
+        page.getByText("Pinch to zoom").waitFor()
         val box = checkNotNull(globe.boundingBox())
         val x = box.x + box.width / 2
         val y = box.y + box.height / 2
