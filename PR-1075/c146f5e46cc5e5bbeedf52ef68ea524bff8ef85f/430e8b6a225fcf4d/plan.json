@@ -1,7 +1,7 @@
 {
   "pr": 1075,
-  "head": "ed5165676d62b3aa3f659b7f5e3f99b2de2b545f",
-  "revision": "ed5165676d62b3aa3f659b7f5e3f99b2de2b545f",
+  "head": "c146f5e46cc5e5bbeedf52ef68ea524bff8ef85f",
+  "revision": "c146f5e46cc5e5bbeedf52ef68ea524bff8ef85f",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -19,7 +19,10 @@
     "trips-search-wide",
     "trips-search-phone",
     "trips-route-wide",
-    "trips-route-phone"
+    "trips-route-phone",
+    "road-trip-queued-wide",
+    "road-trip-queued-phone",
+    "road-trip-named-gpx-ready"
   ],
   "unmapped": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/OfflineCopyNotice.kt",
@@ -32,6 +35,9 @@
     "dark-only-overview-phone": "mobile",
     "overview-empty-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
+    "road-trip-named-gpx-ready": "desktop",
+    "road-trip-queued-wide": "desktop",
+    "road-trip-queued-phone": "mobile",
     "trips-wide": "desktop",
     "trips-phone": "mobile",
     "road-trip-equivalent-wide": "desktop",
@@ -43,5 +49,5 @@
     "trips-route-wide": "desktop",
     "trips-route-phone": "mobile"
   },
-  "key": "b436853ca878131a"
+  "key": "430e8b6a225fcf4d"
 }
