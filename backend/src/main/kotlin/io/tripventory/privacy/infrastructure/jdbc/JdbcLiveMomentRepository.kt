@@ -1,5 +1,6 @@
 package io.tripventory.privacy.infrastructure.jdbc
 
+import io.tripventory.common.UserTimelineLock
 import io.tripventory.privacy.domain.LiveMomentOutboxRecord
 import io.tripventory.privacy.domain.LiveMomentPayload
 import io.tripventory.privacy.domain.StoredLiveMoment
@@ -21,6 +22,12 @@ import java.util.UUID
  * Every operation is strictly scoped to one user except the scheduled retention purge on suppression day.
  */
 interface LiveMomentRepository {
+    /** Serialize eligible writers and consent edits for this account until the source transaction ends. */
+    fun lockVisibilityWriter(userId: UUID)
+
+    /** Under the writer lock, allocate a strictly increasing visibility key, including undone moments. */
+    fun nextVisibleAt(userId: UUID, earliest: Instant): Instant
+
     /** True when `(userId, dedupKey)` already exists in `live_moment`, including soft-deleted rows. */
     fun existsByDedupKey(userId: UUID, dedupKey: String): Boolean
 
@@ -69,7 +76,20 @@ interface LiveMomentRepository {
 class JdbcLiveMomentRepository(
     private val jdbc: JdbcTemplate,
     private val objectMapper: ObjectMapper,
+    private val timelineLock: UserTimelineLock,
 ) : LiveMomentRepository {
+    override fun lockVisibilityWriter(userId: UUID) = timelineLock.lock(userId)
+
+    override fun nextVisibleAt(userId: UUID, earliest: Instant): Instant {
+        // The existing (user_id, visible_at, id) index also includes deleted rows.
+        val previous = jdbc.query(
+            """SELECT visible_at FROM live_moment WHERE user_id = ?
+               ORDER BY visible_at DESC, id DESC LIMIT 1""",
+            { rs, _ -> rs.getTimestamp(1).toInstant() }, userId,
+        ).firstOrNull()
+        return if (previous == null || earliest.isAfter(previous)) earliest else previous.plusNanos(1_000)
+    }
+
 
     override fun existsByDedupKey(userId: UUID, dedupKey: String): Boolean = jdbc.queryForObject(
         "SELECT EXISTS (SELECT 1 FROM live_moment WHERE user_id = ? AND dedup_key = ?)",

@@ -40,6 +40,6 @@ class AbuseLimitConfiguration {
     ): FilterRegistrationBean<AbuseLimitFilter> =
         FilterRegistrationBean(AbuseLimitFilter(properties, limiter, problems, objectMapper)).apply {
             order = Ordered.HIGHEST_PRECEDENCE + 30
-            addUrlPatterns("/api/v1/auth/sessions/*", "/api/v1/public/snapshots/*", "/oauth2/register", "/oauth2/token", "/mcp")
+            addUrlPatterns("/api/v1/public/live", "/api/v1/auth/sessions/*", "/api/v1/public/snapshots/*", "/oauth2/register", "/oauth2/token", "/mcp")
         }
 }
