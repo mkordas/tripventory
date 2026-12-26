@@ -80,10 +80,12 @@ class BoardingPassCaptureTest {
     @Test fun reentrantStopCannotPublishPartialReview() = runTest {
         lateinit var scan: BoardingPassCapture.Session
         for (direct in listOf(false, true)) {
-            val work = Work { scan.stopped(); if (direct) error("SYNTH") }
+            var late = true
+            val work = Work { scan.stopped(); late = scan.ocr(pass, symbol, pass, 5, fields); if (direct) error("SYNTH") }
             scan = start(work).loaded()
-            assertTrue(scan.ocr(pass, null, symbol, 5, fields))
+            assertTrue(scan.barcode(symbol, code.parse(byteArrayOf(1, 1))))
             if (direct) scan.closeReader() else scan.stopped(ScanError.FILE_UNAVAILABLE)
+            assertFalse(late)
             assertEquals(ScanError.FILE_UNAVAILABLE, failed())
             assertEquals(listOf("close", "release"), work.events)
         }
@@ -93,8 +95,7 @@ class BoardingPassCaptureTest {
     @Test fun budgets() = runTest {
         val mib = 1024 * 1024
         with(start()) {
-            assertTrue(read(20 * mib - 1) && read(1))
-            assertFalse(read(1))
+            assertTrue(read(20 * mib - 1) && read(1) && !read(1))
             stopped()
         }
         with(start().loaded()) {

@@ -111,7 +111,7 @@ internal object BoardingPassCapture {
         }
 
         private fun accept(condition: Boolean, error: ScanError = ScanError.LIMIT): Boolean {
-            if (operation == null || stopping || !valid()) return false
+            if (operation == null || stopping || reader == Reader.CLOSING || !valid()) return false
             if (!condition) cancelCapture(error)
             return condition
         }
