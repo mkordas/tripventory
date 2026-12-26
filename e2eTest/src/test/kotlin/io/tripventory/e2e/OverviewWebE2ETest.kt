@@ -46,7 +46,53 @@ class OverviewWebE2ETest : WebE2ESupport() {
         openFourthRankedAirport()
     }
 
+    /** A deterministic, test-only expansion fixture; all ordinary flight/visit reads remain real. */
+    private fun installRankingFixture() {
+        page.route("**/api/v1/airports/snapshot") { route ->
+            val response = route.fetch()
+            assertTrue(response.ok(), "Airport fixture source returned ${response.status()}")
+            val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            val airports = snapshot.getAsJsonArray("airports")
+            val rows = airports.map { it.asJsonObject }
+            val realPreview = setOf("CDG", "SIN", "KRK")
+            for (code in realPreview) {
+                val row = rows.single { it.get("iataCode").asString == code }
+                assertTrue((row.get("annualPassengers")?.takeUnless { it.isJsonNull }?.asLong ?: 0L) > 2_000_000L)
+            }
+            // Keep the real top-three reference figures and identities. The remaining two
+            // counts are synthetic UI fixture data, never catalogue assertions.
+            val frankfurt = rows.single { it.get("iataCode").asString == "FRA" }
+            for (row in rows) {
+                if (row.get("iataCode").asString !in realPreview) {
+                    row.remove("annualPassengers")
+                    row.remove("passengersYear")
+                }
+            }
+            frankfurt.addProperty("annualPassengers", 2_000_000L)
+            frankfurt.addProperty("passengersYear", 2025)
+            assertTrue(rows.none { it.get("iataCode").asString == "QZZ" })
+            airports.add(com.google.gson.JsonParser.parseString(
+                """{"geoEntityId":"30000000-0000-4000-8000-000000009064","iataCode":"QZZ",
+                    "name":"Ranking fixture airport","lifecycleStatus":"ACTIVE",
+                    "annualPassengers":1000000,"passengersYear":2025}"""
+            ))
+            snapshot.addProperty("version", "ranking-test-fixture-v1")
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+        }
+    }
+
+    private fun assertRankedPreview(panel: Locator, codes: List<String>) {
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(codes.size)
+        codes.forEachIndexed { index, code ->
+            assertThat(panel.locator("#unvisited-rank-${index + 1}")).containsText(code)
+        }
+    }
+
     private fun openRankedAirports(): Locator {
+        installRankingFixture()
         page.navigate("$webBaseUrl/#/overview")
         dismissFirstAtlasForEmptyAccount()
         val list = page.locator("#main-scroll-list")
@@ -61,7 +107,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Largest unvisited airports")
-        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(3)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
         return panel
     }
 
@@ -69,13 +115,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
         val fourth = page.locator("#unvisited-rank-4")
         fourth.clickComposeInMainList(minimumStableMillis = 350L)
-        assertThat(page.locator("#discovery-airport-card")).isVisible()
+        val card = page.locator("#discovery-airport-card")
+        assertThat(card).isVisible()
+        assertThat(card).containsText("FRA")
     }
 
     @Test
     @Tag("smoke")
     fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        installRankingFixture()
         val historicalRoute = "**/api/v1/flights/date-only"
         page.route(historicalRoute) { it.abort() }
         page.navigate("$webBaseUrl/#/overview")
@@ -95,7 +144,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         captureEvidence("overview-unvisited-history-incomplete-wide")
         page.unroute(historicalRoute)
         retry.clickComposeInMainList()
-        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(3)
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel).not().containsText("KRK")
+        assertThat(panel).not().containsText("FRA")
     }
 
     @Test
