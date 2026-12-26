@@ -72,8 +72,7 @@ class CsvImportReviewLogicTest {
         assertEquals(listOf(CsvRowDecisionDto(4, true), CsvRowDecisionDto(5, true)), allKeep)
 
         val selectedSkip = buildBatchReviewDecisions(preview.rows, setOf(2, 4, 7), keep = false, batchStatus = "PREVIEWED")
-        // Row 2 is unreviewed READY (not reviewable); rows 4 (REQUIRES_REVIEW) and 7 (reviewed SKIPPED) are reviewable
-        assertEquals(listOf(CsvRowDecisionDto(4, false), CsvRowDecisionDto(7, false)), selectedSkip)
+        assertEquals(listOf(CsvRowDecisionDto(2, false), CsvRowDecisionDto(4, false), CsvRowDecisionDto(7, false)), selectedSkip)
 
         val committedBatch = buildBatchReviewDecisions(preview.rows, setOf(4), keep = true, batchStatus = "COMMITTED")
         assertTrue(committedBatch.isEmpty())
@@ -86,9 +85,9 @@ class CsvImportReviewLogicTest {
         val firstMove = applyCsvKeyboardAction(CsvKeyboardAction.MOVE_NEXT, rows, null, emptySet(), "PREVIEWED")
         assertEquals(2, firstMove.focusedRowNumber)
 
-        // Row 2 is unreviewed READY -> toggle select is a no-op
-        val selectUnreviewable = applyCsvKeyboardAction(CsvKeyboardAction.TOGGLE_SELECT, rows, 2, emptySet(), "PREVIEWED")
-        assertTrue(selectUnreviewable.selectedRowNumbers.isEmpty())
+        // A never-reviewed READY row can be excluded before committing.
+        val selectReady = applyCsvKeyboardAction(CsvKeyboardAction.TOGGLE_SELECT, rows, 2, emptySet(), "PREVIEWED")
+        assertEquals(setOf(2), selectReady.selectedRowNumbers)
 
         // Move to row 4 (REQUIRES_REVIEW) and toggle select
         val selectRow4 = applyCsvKeyboardAction(CsvKeyboardAction.TOGGLE_SELECT, rows, 4, emptySet(), "PREVIEWED")

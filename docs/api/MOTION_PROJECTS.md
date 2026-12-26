@@ -58,6 +58,7 @@ Product-owner-only editorial projects live under `/api/v1/motion/editorial/proje
 
 | Method and path | Contract |
 |---|---|
+| `GET /api/v1/motion/editorial/projects/access` | UI visibility hint (`true`/`false`, `no-store`) for the signed-in caller; anonymous receives 401. Never grants access on its own. |
 | `GET /api/v1/motion/editorial/projects` | Lists editorial projects of the configured product owner. |
 | `POST /api/v1/motion/editorial/projects/facts` | Resolves TV-516 public catalogue facts for `subjects` and `locale`, returning `approvedFactsHash` and attributions. Rejects personal/raw history prefixes. |
 | `POST /api/v1/motion/editorial/projects/validate` | Validates a MotionScript v2 `EDITORIAL_PUBLIC` script against TV-516 public facts without saving. |

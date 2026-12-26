@@ -215,12 +215,53 @@ class WaitCiTest(unittest.TestCase):
                     self.assertEqual(["27", "--repo", "mkordas/tripventory", "--json"], args[-4:])
                     self.assertTrue(args[2].endswith("screenshot-access.py"))
 
+    def test_wait_accepts_all_required_views(self):
+        views = [f"view-{i}" for i in range(20)]
+        argv = ["wait-ci.py", "27", "--expect-head", HEAD, "--wait-screenshots"]
+        for view in views:
+            argv.extend(["--require-view", view])
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "mkordas/tripventory"}), \
+             patch.object(sys, "argv", argv), patch.object(ci, "exclusive_wait", return_value=0) as wait:
+            self.assertEqual(ci.main(), 0)
+            self.assertEqual(wait.call_args.args[1].require_view, views)
+
     def test_named_view_missing_from_ready_manifest(self):
         data = {"pr": 27, "head": HEAD, "status": "ready", "views": [{"id": "a"}]}
         with patch.object(ci.subprocess, "run", return_value=SimpleNamespace(
                 returncode=0, stdout=json.dumps(data))):
             self.assertEqual("missing:b", ci.screenshot_publication(
                 "mkordas/tripventory", 27, HEAD, ci.time.monotonic() + 30, ["a", "b"]))
+
+    def test_v0_red_then_repaired_head_waits_for_pending_workflows_without_images(self):
+        opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],
+                               no_fail_fast=False, once=False, summary_only=True,
+                               expect_head=HEAD, wait_screenshots=False)
+        fixed = replace(PR, head="d" * 40, merge="e" * 40)
+        def workflows(snapshot, **changes):
+            runs = [run(0, **changes), *green()[1:]]
+            for item in runs:
+                item["head_sha"] = item["pull_requests"][0]["head"]["sha"] = snapshot.head
+            return [pages(*runs)]
+
+        with patch.object(ci, "get_pr", return_value=PR) as current, \
+             patch.object(ci, "live_head", return_value=HEAD) as live, \
+             patch.object(ci, "gh", side_effect=[workflows(PR, conclusion="failure"),
+                 workflows(fixed, status="in_progress", conclusion=None), workflows(fixed)]) as api, \
+             patch.object(ci, "attested_merge_sha", return_value=MERGE) as merge, \
+             patch.object(ci, "metadata_is_current", return_value=True), \
+             patch.object(ci, "screenshot_publication") as images, \
+             patch.object(ci.time, "sleep") as sleep, patch.object(ci, "show") as show:
+            self.assertEqual(1, ci.wait("mkordas/tripventory", opts))
+            sleep.assert_not_called()
+            current.return_value, live.return_value = fixed, fixed.head
+            opts.expect_head, merge.return_value = fixed.head, fixed.merge
+            self.assertEqual(0, ci.wait("mkordas/tripventory", opts))
+            self.assertEqual([1, 0], [call.args[0] for call in show.call_args_list])
+            self.assertEqual(3, api.call_count)
+            for call, sha in zip(api.call_args_list, [HEAD, fixed.head, fixed.head]):
+                self.assertIn("head_sha=" + sha, call.args[0])
+            sleep.assert_called_once()
+            images.assert_not_called()
 
     def test_named_view_recovery_requests_once_and_waits_silently(self):
         opts = SimpleNamespace(pr=27, timeout=30, interval=1, require_workflow=[],

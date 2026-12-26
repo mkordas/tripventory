@@ -1,0 +1,189 @@
+package io.tripventory.e2e
+
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.util.UUID
+
+class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `collected set member explains its source, returns after edit, shows completed receipt and flags incomplete chains`() =
+        withFailureArtifact {
+            // Seed two synthetic visits for top World Icons sights so both appear on page 1 of World Icons.
+            val sightsResponse = httpClient.send(
+                backendRequest("/api/v1/sights/top-1000").GET().build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, sightsResponse.statusCode())
+            val sights = JsonParser.parseString(sightsResponse.body()).asJsonArray
+                .map { it.asJsonObject }
+                .sortedBy { it.get("rank")?.asInt ?: Int.MAX_VALUE }
+            assertTrue(sights.size >= 2, "Expected at least two seeded World Icons sights")
+            val firstSightId = sights[0].get("geoEntityId").asString
+            val firstSightName = sights[0].get("name").asString
+            val secondSightId = sights[1].get("geoEntityId").asString
+
+            fun seedVisit(entityId: String, day: String): String {
+                val payload = """{"geoEntityId":"$entityId","precision":"EXACT_DAY","startsOn":"$day","endsOn":"$day","clientRequestId":"${UUID.randomUUID()}"}"""
+                val res = httpClient.send(
+                    backendRequest("/api/v1/visits")
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(payload))
+                        .build(),
+                    HttpResponse.BodyHandlers.ofString(),
+                )
+                assertEquals(201, res.statusCode())
+                return JsonParser.parseString(res.body()).asJsonObject.get("id").asString
+            }
+
+            val firstVisitId = seedVisit(firstSightId, "2025-05-10")
+            seedVisit(secondSightId, "2025-05-12")
+
+            // Create a completed personal collection containing both collected sights.
+            val createCollectionRes = httpClient.send(
+                backendRequest("/api/v1/collections")
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("""{"name":"Synthetic Evidence Set","description":"TV-334 synthetic set"}"""))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(201, createCollectionRes.statusCode())
+            val collectionId = JsonParser.parseString(createCollectionRes.body()).asJsonObject.get("id").asString
+            for (memberId in listOf(firstSightId, secondSightId)) {
+                val addRes = httpClient.send(
+                    backendRequest("/api/v1/collections/$collectionId/members/$memberId")
+                        .PUT(HttpRequest.BodyPublishers.noBody())
+                        .build(),
+                    HttpResponse.BodyHandlers.ofString(),
+                )
+                assertEquals(204, addRes.statusCode())
+            }
+
+            var evidenceBatchRequests = 0
+            page.onRequest { request ->
+                if (request.method() == "POST" && request.url().endsWith("/api/v1/collections/evidence")) {
+                    evidenceBatchRequests++
+                }
+            }
+
+            page.navigate("$webBaseUrl/#/explore/collections")
+            page.locator("#world-set-unesco-sights").waitFor()
+            val batchResponse = page.waitForResponse({ res ->
+                res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
+            }) {
+                page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+            }
+            assertEquals(200, batchResponse.status())
+            assertEquals(1, evidenceBatchRequests, "Visible collected members must resolve in one batch call, never per member")
+
+            // Open the owner-scoped evidence sheet from the collected set member.
+            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            val sheet = page.locator("#evidence-sheet")
+            sheet.waitFor()
+            assertThat(sheet).containsText(firstSightName)
+            page.locator("#evidence-primary-reason").waitFor()
+            page.locator("#evidence-precision").waitFor()
+            page.locator("#evidence-path").waitFor()
+            val openSource = page.locator("#evidence-open-source")
+            openSource.waitFor()
+            captureResponsiveEvidence(
+                "explore-evidence-sheet-wide",
+                "explore-evidence-sheet-phone",
+                sheet,
+                phoneBottomInset = 112.0,
+                phoneFrame = openSource,
+            )
+
+            // Open the visit source, save an edit, and verify Back returns to the exact same Explore set & member.
+            openSource.clickComposeInMainList()
+            page.waitForCondition { page.url().contains("#/explore/$firstSightId") }
+            val saveEdit = page.locator("#visit-edit-save")
+            saveEdit.waitFor()
+            assertThat(saveEdit).isEnabled()
+            val updateRes = page.waitForResponse({ res ->
+                res.request().method() == "PATCH" && res.url().endsWith("/api/v1/visits/$firstVisitId")
+            }) {
+                saveEdit.clickComposeInMainList()
+            }
+            assertEquals(200, updateRes.status())
+            page.locator("#entity-back").clickComposeInMainList()
+            page.waitForCondition { page.url().endsWith("#/explore/collections") }
+            val restoredSheet = page.locator("#evidence-sheet")
+            restoredSheet.waitFor()
+            val restoredOpenSource = page.locator("#evidence-open-source")
+            restoredOpenSource.waitFor()
+            assertThat(restoredSheet).containsText(firstSightName)
+            // Prove automatic return before the capture helper can scroll the page.
+            page.waitForCondition {
+                val bounds = restoredOpenSource.boundingBox() ?: return@waitForCondition false
+                val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+                bounds.y >= list.y && bounds.y + bounds.height <= list.y + list.height + 1.0
+            }
+            captureResponsiveEvidence(
+                "explore-evidence-return-wide",
+                "explore-evidence-return-phone",
+                restoredSheet,
+                phoneBottomInset = 112.0,
+                phoneFrame = restoredOpenSource,
+            )
+            page.locator("#evidence-sheet-close").clickComposeInMainList()
+
+            // Open the completed personal collection's paged receipt grouped by shared source.
+            val receiptTrigger = page.locator("#collection-receipt-$collectionId")
+            val receiptResponse = page.waitForResponse({ res ->
+                res.request().method() == "GET" && res.url().contains("/api/v1/collections/$collectionId/receipt")
+            }) {
+                receiptTrigger.clickComposeInMainList()
+            }
+            assertEquals(200, receiptResponse.status())
+            val receiptSheet = page.locator("#receipt-sheet")
+            receiptSheet.waitFor()
+            val firstReceiptGroup = page.locator("#receipt-group-$firstVisitId")
+            firstReceiptGroup.waitFor()
+            captureResponsiveEvidence(
+                "explore-evidence-receipt-wide",
+                "explore-evidence-receipt-phone",
+                firstReceiptGroup,
+                phoneBottomInset = 112.0,
+                phoneFrame = page.locator("#receipt-open-source-$firstVisitId"),
+            )
+            page.locator("#receipt-sheet-close").clickComposeInMainList()
+
+            // Verify incomplete evidence chains are shown explicitly as unavailable (preserving the real entity ID).
+            page.route("**/api/v1/collections/evidence") { route: Route ->
+                val body = """{"items":[{"geoEntityId":"$firstSightId","status":"UNAVAILABLE","unavailableReason":"INCOMPLETE_CHAIN","primary":null,"otherSourceCount":0,"otherSources":[]}]}"""
+                route.fulfill(
+                    Route.FulfillOptions()
+                        .setStatus(200)
+                        .setContentType("application/json")
+                        .setBody(body),
+                )
+            }
+            page.reload()
+            page.locator("#world-set-unesco-sights").waitFor()
+            val unavailableRes = page.waitForResponse({ res ->
+                res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
+            }) {
+                page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList()
+            }
+            assertEquals(200, unavailableRes.status())
+            page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
+            val unavailable = page.locator("#evidence-sheet-unavailable")
+            unavailable.waitFor()
+            assertThat(unavailable).containsText("Evidence unavailable")
+            captureResponsiveEvidence(
+                "explore-evidence-incomplete-wide",
+                "explore-evidence-incomplete-phone",
+                page.locator("#evidence-sheet"),
+                phoneBottomInset = 112.0,
+                phoneFrame = unavailable,
+            )
+        }
+}

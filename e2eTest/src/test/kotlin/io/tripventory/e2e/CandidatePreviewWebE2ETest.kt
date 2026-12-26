@@ -314,10 +314,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         threshold.clickComposeInMainList()
         fun searchWithCanvasInput(query: String) {
             val search = page.locator("#explore-omni-search")
-            // Use the Compose viewport for the pointer hit; a DOM auto-scroll can
-            // shift the backing input behind the sticky filters after framing it.
-            search.scrollComposeInMainList(verticalInset = 140.0)
-            search.clickComposeInMainList()
+            // The native HTML interop editor can retain stale bounds while it is
+            // clipped by the scrolled Compose list. Frame the actual toolbar
+            // via its canvas filter control first, then require a visible,
+            // actionable native input. Playwright clicks the real browser input
+            // rather than clicking a hidden stale rectangle or injecting focus.
+            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 140.0, minimumStableMillis = 350L)
+            assertThat(search).isVisible()
+            search.click()
             page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
             page.keyboard().press("ControlOrMeta+A")
             page.keyboard().insertText(query)

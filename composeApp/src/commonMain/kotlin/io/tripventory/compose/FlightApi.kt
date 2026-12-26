@@ -82,6 +82,7 @@ interface FlightApi {
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
+    suspend fun refreshDetailTimes(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto? = null
     /** Live or historical flight journey telemetry and route state; null when unavailable/404. */
     suspend fun identifyFlightAircraft(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = null
     suspend fun downloadFlightTrack(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = null
@@ -305,6 +306,11 @@ class KtorFlightApi(
         call { token -> http.get("$baseUrl/api/v1/flights/$flightId/country-stay") { authed(token) }.body<FlightLandingDto>() }
     } catch (error: ApiCallException) {
         if (error.statusCode == 404) null else throw error
+    }
+
+    override suspend fun refreshDetailTimes(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/$flightId/detail-times") { authed(token) }
+            .body<io.tripventory.shared.api.FlightDetailTimesDto>()
     }
 
     override suspend fun identifyFlightAircraft(flightId: String): io.tripventory.shared.api.FlightJourneyDto = call { token ->

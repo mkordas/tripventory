@@ -1,11 +1,15 @@
 package io.tripventory.footprint.infrastructure.jdbc
 
+import io.tripventory.footprint.application.DescribedEntity
+import io.tripventory.footprint.application.DescribedEvidenceSource
 import io.tripventory.footprint.application.NonFlightFootprintFacts
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintRepository
+import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.DirectVisitFact
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.FootprintPolicy
@@ -97,16 +101,17 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
                     t.travel_mode, prev.id AS previous_stop_id
              FROM road_trip_city_stop s
-             JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
+             JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
              LEFT JOIN road_trip_city_stop prev ON prev.road_trip_id = s.road_trip_id AND prev.user_id = s.user_id
                     AND prev.ordinal = s.ordinal - 1 AND NOT prev.is_transit
             WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
-              AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
+              AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[])
+                   OR (c.entity_type = 'ATTRACTION' AND s.city_geo_entity_id = ANY(?::uuid[])))""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
             travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets
+            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
@@ -144,24 +149,254 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     override fun describeSources(userId: UUID, factIds: Set<String>): Map<String, SourceLabel> {
+        if (factIds.isEmpty()) return emptyMap()
         val labels = HashMap<String, SourceLabel>()
-        val ids = factIds.map(UUID::fromString).toTypedArray()
+        val ids = factIds.mapNotNull { runCatching { UUID.fromString(it) }.getOrNull() }.toTypedArray()
+        if (ids.isEmpty()) return emptyMap()
         jdbc.query(
             """SELECT s.id, t.id AS trip_id, t.title FROM road_trip_city_stop s
-                 JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
+                 JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
                  JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
-                WHERE s.user_id = ? AND s.id = ANY(?)""".trimIndent(),
+                 JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
+                WHERE s.user_id = ? AND s.id = ANY(?::uuid[]) AND NOT s.is_transit AND t.status = 'COMPLETED' AND $ACTIVE_ACTIVITY""".trimIndent(),
             { rs, _ -> labels[rs.getString("id")] = SourceLabel(rs.getString("trip_id"), rs.getString("title"), isTrip = true) },
             userId, ids
         )
         jdbc.query(
-            """SELECT v.id, g.canonical_name FROM visit_episode v JOIN geo_entity g ON g.id = v.geo_entity_id
-                WHERE v.user_id = ? AND v.id = ANY(?)""".trimIndent(),
+            """SELECT v.id, g.canonical_name FROM visit_episode v
+                 JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
+                 JOIN geo_entity g ON g.id = v.geo_entity_id
+                WHERE v.user_id = ? AND v.id = ANY(?::uuid[]) AND v.source <> 'DERIVED_PROPAGATION' AND $ACTIVE_ACTIVITY""".trimIndent(),
             { rs, _ -> labels[rs.getString("id")] = SourceLabel(rs.getString("id"), rs.getString("canonical_name"), isTrip = false) },
             userId, ids
         )
         return labels
     }
+
+    override fun describeEvidenceSources(
+        userId: UUID,
+        requests: Map<EvidenceSourceKind, Set<String>>,
+        languageTag: String,
+    ): Map<Pair<EvidenceSourceKind, String>, DescribedEvidenceSource> {
+        val result = HashMap<Pair<EvidenceSourceKind, String>, DescribedEvidenceSource>()
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+
+        val flightIds = requests[EvidenceSourceKind.FLIGHT].orEmpty().mapNotNull(::parseUuidOrNull).toTypedArray()
+        if (flightIds.isNotEmpty()) {
+            jdbc.query(
+                """SELECT f.activity_id, f.flight_number, f.flight_status, f.time_precision,
+                          COALESCE(origin.current_iata_code, oge.canonical_name) AS origin_code,
+                          COALESCE(dest.current_iata_code, dge.canonical_name) AS dest_code,
+                          o.mode AS override_mode
+                     FROM flight_activity f
+                     JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
+                     JOIN geo_entity oge ON oge.id = f.origin_airport_id
+                     LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
+                     JOIN geo_entity dge ON dge.id = CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
+                     LEFT JOIN airport_detail dest ON dest.geo_entity_id = dge.id
+                     LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id
+                    WHERE f.user_id = ? AND f.activity_id = ANY(?::uuid[])
+                      AND f.flight_status IN ('COMPLETED', 'DIVERTED')
+                      AND $ACTIVE_ACTIVITY""".trimIndent(),
+                { rs, _ ->
+                    val id = rs.getObject("activity_id", UUID::class.java).toString()
+                    val number = rs.getString("flight_number")?.trim()?.takeIf { it.isNotEmpty() }
+                    val route = "${rs.getString("origin_code")} → ${rs.getString("dest_code")}"
+                    val title = number ?: route
+                    val subtitle = if (number != null) route else null
+                    val authority = when {
+                        rs.getString("override_mode") != null -> "LANDING_OVERRIDE"
+                        rs.getString("flight_status") == "DIVERTED" -> "DIVERTED_FLIGHT"
+                        else -> "USER_FLIGHT"
+                    }
+                    val precision = when (rs.getString("time_precision")) {
+                        "MONTH" -> "MONTH"
+                        "YEAR" -> "YEAR"
+                        "DATE_ONLY" -> "DATE_ONLY"
+                        else -> "TIMED"
+                    }
+                    result[EvidenceSourceKind.FLIGHT to id] = DescribedEvidenceSource(
+                        sourceKind = EvidenceSourceKind.FLIGHT,
+                        sourceId = id,
+                        title = title,
+                        subtitle = subtitle,
+                        authority = authority,
+                        precision = precision,
+                        occurredOn = null, // Resolved from the endpoint chain.
+                        endedOn = null,
+                        targetKind = "FLIGHT",
+                        targetId = id,
+                    )
+                },
+                userId, flightIds
+            )
+        }
+
+        val stopIds = requests[EvidenceSourceKind.TRIP_STOP].orEmpty().mapNotNull(::parseUuidOrNull).toTypedArray()
+        if (stopIds.isNotEmpty()) {
+            jdbc.query(
+                """SELECT s.id, t.id AS trip_id, t.title,
+                          COALESCE(local_city.name, c.canonical_name) AS city_name,
+                          s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date AS started_date
+                     FROM road_trip_city_stop s
+                     JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type = 'CITY'
+                     JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
+                     JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
+                     LEFT JOIN LATERAL (
+                         SELECT n.name FROM geo_entity_name n
+                          WHERE n.geo_entity_id = c.id AND lower(n.language_tag) IN (?, ?, 'en')
+                          ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                   n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+                     ) local_city ON TRUE
+                    WHERE s.user_id = ? AND s.id = ANY(?::uuid[])
+                      AND NOT s.is_transit AND t.status = 'COMPLETED'
+                      AND $ACTIVE_ACTIVITY""".trimIndent(),
+                { rs, _ ->
+                    val id = rs.getObject("id", UUID::class.java).toString()
+                    val tripId = rs.getObject("trip_id", UUID::class.java).toString()
+                    val arrival = rs.getDate("arrival_on")?.toLocalDate()?.toString()
+                    val departure = rs.getDate("departure_on")?.toLocalDate()?.toString()
+                    val starts = rs.getDate("starts_on")?.toLocalDate()?.toString()
+                    val started = rs.getDate("started_date")?.toLocalDate()?.toString()
+                    val occurredOn = arrival ?: departure ?: starts ?: started
+                    val endedOn = departure?.takeIf { it != occurredOn }
+                    val precision = when {
+                        occurredOn == null -> "UNDATED"
+                        endedOn != null -> "DATE_RANGE"
+                        else -> "EXACT_DAY"
+                    }
+                    result[EvidenceSourceKind.TRIP_STOP to id] = DescribedEvidenceSource(
+                        sourceKind = EvidenceSourceKind.TRIP_STOP,
+                        sourceId = id,
+                        title = rs.getString("title"),
+                        subtitle = rs.getString("city_name"),
+                        authority = "COMPLETED_TRIP",
+                        precision = precision,
+                        occurredOn = occurredOn,
+                        endedOn = endedOn,
+                        targetKind = "TRIP",
+                        targetId = tripId,
+                    )
+                },
+                language.exactTag, language.baseTag, language.exactTag, language.baseTag, userId, stopIds
+            )
+        }
+
+        val visitIds = requests[EvidenceSourceKind.DIRECT_VISIT].orEmpty().mapNotNull(::parseUuidOrNull).toTypedArray()
+        if (visitIds.isNotEmpty()) {
+            jdbc.query(
+                """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision, v.source,
+                          COALESCE(local_name.name, g.canonical_name) AS place_name
+                     FROM visit_episode v
+                     JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
+                     JOIN geo_entity g ON g.id = v.geo_entity_id
+                     LEFT JOIN LATERAL (
+                         SELECT n.name FROM geo_entity_name n
+                          WHERE n.geo_entity_id = g.id AND lower(n.language_tag) IN (?, ?, 'en')
+                          ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                   n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+                     ) local_name ON TRUE
+                    WHERE v.user_id = ? AND v.id = ANY(?::uuid[])
+                      AND v.source <> 'DERIVED_PROPAGATION'
+                      AND $ACTIVE_ACTIVITY""".trimIndent(),
+                { rs, _ ->
+                    val id = rs.getObject("id", UUID::class.java).toString()
+                    val entityId = rs.getObject("geo_entity_id", UUID::class.java).toString()
+                    val starts = rs.getDate("starts_on")?.toLocalDate()?.toString()
+                    val ends = rs.getDate("ends_on")?.toLocalDate()?.toString()?.takeIf { it != starts }
+                    val rawPrecision = rs.getString("date_precision")?.takeIf { it.isNotBlank() }
+                    val precision = when {
+                        starts == null -> "UNDATED"
+                        rawPrecision != null -> rawPrecision
+                        ends != null -> "DATE_RANGE"
+                        else -> "EXACT_DAY"
+                    }
+                    val authority = rs.getString("source")?.takeIf { it.isNotBlank() } ?: "USER_VISIT"
+                    result[EvidenceSourceKind.DIRECT_VISIT to id] = DescribedEvidenceSource(
+                        sourceKind = EvidenceSourceKind.DIRECT_VISIT,
+                        sourceId = id,
+                        title = rs.getString("place_name"),
+                        subtitle = null,
+                        authority = authority,
+                        precision = precision,
+                        occurredOn = starts,
+                        endedOn = ends,
+                        targetKind = "VISIT",
+                        targetId = id,
+                        targetEntityId = entityId,
+                    )
+                },
+                language.exactTag, language.baseTag, language.exactTag, language.baseTag, userId, visitIds
+            )
+        }
+
+        val achievementIds = requests[EvidenceSourceKind.ATTRACTION_ACHIEVEMENT].orEmpty().mapNotNull(::parseUuidOrNull).toTypedArray()
+        if (achievementIds.isNotEmpty()) {
+            jdbc.query(
+                """SELECT c.id, c.parent_geo_entity_id, c.observed_on, c.slug,
+                          COALESCE(local_name.name, g.canonical_name) AS place_name
+                     FROM effective_attraction_achievement_confirmation c
+                     JOIN geo_entity g ON g.id = c.parent_geo_entity_id
+                     LEFT JOIN LATERAL (
+                         SELECT n.name FROM geo_entity_name n
+                          WHERE n.geo_entity_id = g.id AND lower(n.language_tag) IN (?, ?, 'en')
+                          ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                                   n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+                     ) local_name ON TRUE
+                    WHERE c.user_id = ? AND c.id = ANY(?::uuid[])
+                      AND c.revoked_at IS NULL""".trimIndent(),
+                { rs, _ ->
+                    val id = rs.getObject("id", UUID::class.java).toString()
+                    val parentId = rs.getObject("parent_geo_entity_id", UUID::class.java).toString()
+                    val observedOn = rs.getDate("observed_on")?.toLocalDate()?.toString()
+                    val slug = rs.getString("slug")
+                    result[EvidenceSourceKind.ATTRACTION_ACHIEVEMENT to id] = DescribedEvidenceSource(
+                        sourceKind = EvidenceSourceKind.ATTRACTION_ACHIEVEMENT,
+                        sourceId = id,
+                        title = rs.getString("place_name"),
+                        subtitle = slug,
+                        authority = "ACHIEVEMENT_CONFIRMATION",
+                        precision = if (observedOn != null) "EXACT_DAY" else "UNDATED",
+                        occurredOn = observedOn,
+                        endedOn = null,
+                        targetKind = "ATTRACTION_CHECKLIST",
+                        targetId = id,
+                        targetEntityId = parentId,
+                        checklistSlug = slug,
+                    )
+                },
+                language.exactTag, language.baseTag, language.exactTag, language.baseTag, userId, achievementIds
+            )
+        }
+
+        return result
+    }
+
+    override fun describeEntities(entityIds: Set<String>, languageTag: String): Map<String, DescribedEntity> {
+        val ids = entityIds.mapNotNull(::parseUuidOrNull).toTypedArray()
+        if (ids.isEmpty()) return emptyMap()
+        val language = LanguagePreferences.fromAcceptLanguage(languageTag)
+        val entities = HashMap<String, DescribedEntity>()
+        jdbc.query(
+            """SELECT e.id, e.entity_type, COALESCE(local_name.name, e.canonical_name) AS display_name
+                 FROM geo_entity e
+                 LEFT JOIN LATERAL (
+                     SELECT n.name FROM geo_entity_name n
+                      WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
+                      ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
+                               n.is_preferred_name DESC, n.name_type, n.name LIMIT 1
+                 ) local_name ON TRUE
+                WHERE e.id = ANY(?::uuid[])""".trimIndent(),
+            { rs, _ ->
+                val id = rs.getObject("id", UUID::class.java).toString()
+                entities[id] = DescribedEntity(id, rs.getString("entity_type"), rs.getString("display_name"))
+            },
+            language.exactTag, language.baseTag, language.exactTag, language.baseTag, ids
+        )
+        return entities
+    }
+
+    private fun parseUuidOrNull(raw: String): UUID? = runCatching { UUID.fromString(raw) }.getOrNull()
 
     override fun loadNodes(userId: UUID, entityIds: Set<String>): Map<String, GeoNode> {
         val nodes = linkedMapOf<String, GeoNode>()

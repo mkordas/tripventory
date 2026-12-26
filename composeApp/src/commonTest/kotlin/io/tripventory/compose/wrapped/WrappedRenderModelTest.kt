@@ -303,7 +303,11 @@ class WrappedRenderModelTest {
         val d = { s: String -> kotlinx.datetime.LocalDate.parse(s) }
         assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2024-05-01"), d("2024-05-02")), flightSpan("2024-05-02T08:00", "2024-05-01T02:00"))
         assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-01"), d("2025-05-31")), visitSpan("MONTH", "2025-05-01", null))
-        assertEquals(io.tripventory.shared.domain.wrapped.WrappedSpan(d("2025-05-03"), d("2025-05-03")), visitSpan("DATE_RANGE", "2025-05-03", null))
+        assertNull(flightSpan("2024-05-02T08:00", ""))
+        assertNull(flightSpan("2024-02-30T08:00", "2024-03-01T02:00"))
+        assertNull(visitSpan("DATE_RANGE", "2025-05-03", null))
+        assertNull(visitSpan("DATE_RANGE", "2025-05-03", "2025-05-02"))
+        assertEquals(visitSpan("EXACT_DAY", "2025-05-03", null), visitSpan("DATE_RANGE", "2025-05-03", "2025-05-03"))
         assertNull(visitSpan("UNKNOWN", "2025-05-03", null))
     }
 

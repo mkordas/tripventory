@@ -9,6 +9,10 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
+import platform.Foundation.dataWithContentsOfURL
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.reinterpret
+import kotlinx.cinterop.readBytes
 import platform.Foundation.NSDate
 import platform.Foundation.NSFileModificationDate
 import platform.Foundation.NSFileType
@@ -172,10 +176,11 @@ actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, 
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
+    maxChars: Int?,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked by rememberUpdatedState(onPicked)
-    return remember(acceptExtensions, maxBytes) {
+    return remember(acceptExtensions, maxBytes, maxChars) {
         {
             val presenter = topViewController()
             if (presenter == null) {
@@ -200,6 +205,16 @@ actual fun rememberOpenTextFile(
                                 }
                                 if (byteCount != null && byteCount > maxBytes) {
                                     return@let PickedTextFile(fileUrl.lastPathComponent ?: "track.gpx", "", tooLarge = true)
+                                }
+                                if (maxChars != null) {
+                                    val name = fileUrl.lastPathComponent ?: "track.gpx"
+                                    val data = NSData.dataWithContentsOfURL(fileUrl) ?: return@let null
+                                    if (data.length > maxBytes.toULong()) return@let PickedTextFile(name, "", true)
+                                    val bytes = data.bytes?.reinterpret<ByteVar>()?.readBytes(data.length.toInt()) ?: byteArrayOf()
+                                    if (bytes.exceedsTextLimit(maxChars)) return@let PickedTextFile(name, "", true)
+                                    val text = runCatching { bytes.decodeToString(throwOnInvalidSequence = true) }
+                                        .getOrNull() ?: return@let null
+                                    return@let PickedTextFile(name, text)
                                 }
                                 val content = NSString.stringWithContentsOfURL(fileUrl, NSUTF8StringEncoding, null)
                                     ?: return@let null

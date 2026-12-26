@@ -92,11 +92,15 @@ manifest() {
       printf '%s\t%s\n' "$view" "$(sha256sum "$dir/$view.png" | cut -d' ' -f1)"
     done | jq -Rn '[inputs | split("\t") | {key: .[0], value: .[1]}] | from_entries')"
   fi
-  jq -c --arg commit "$commit" --arg source "$source_mode" --arg revision "$revision" \
+  # Long explicit lists can repeat every checkpoint ID in the comment.
+  local spec_hash
+  spec_hash="$(jq -jr .spec "$dir/plan.json" | sha256sum | cut -d' ' -f1)"
+  jq -c --arg spec_hash "$spec_hash" --arg commit "$commit" --arg source "$source_mode" --arg revision "$revision" \
     --arg selection "$selection_key" --argjson hashes "$hashes" \
     '{schema: 1, pr, head, spec, key, selection: $selection, source: $source, revision: $revision,
       commit: (if $commit == "" then null else $commit end), unmapped: (.unmapped | length),
-      views: [.views[] as $id | {id: $id, viewport: .viewports[$id], sha256: $hashes[$id]}]}' "$dir/plan.json"
+      views: [.views[] as $id | {id: $id, viewport: .viewports[$id], sha256: $hashes[$id]}]}
+     | if (.spec | length) > 4096 then del(.spec) | .spec_sha256 = $spec_hash else . end' "$dir/plan.json"
 }
 body="$marker"$'\n'"### UI evidence · PR #$pr · $head"$'\n'
 if [[ "$source_mode" == merge ]]; then
@@ -115,13 +119,7 @@ if [[ "$source_mode" == merge ]]; then
 else
   body+="Branch preview only; integration CI separately tests the proposed merge."$'\n'
 fi
-# Keep the plan and machine-readable manifest unchanged. Distinguish an exhausted
-# budget from an unmapped screen so the next request can fix the actual cause.
-budget_note='Automatic selection exceeds image budget; specify affected views.'
-if jq -e --arg note "$budget_note" '.unmapped | index($note) != null' "$dir/plan.json" >/dev/null; then
-  body+=$'\n'"**Visual coverage incomplete:** automatic selection exceeded the 12-image limit. Specify only the changed views with \`Screenshots:\`. This is not a design pass."$'\n'
-fi
-if jq -e --arg note "$budget_note" '.unmapped | any(. != $note)' "$dir/plan.json" >/dev/null; then
+if jq -e '.unmapped | length > 0' "$dir/plan.json" >/dev/null; then
   body+=$'\n'"**Visual coverage incomplete:** automatic mapping did not cover every changed UI path. Specify affected views or add a reusable scenario. This is not a design pass."$'\n'
 fi
 if ((${#views[@]} == 0)); then
@@ -177,9 +175,16 @@ image_commit="$(git -C "$work/ev" rev-parse HEAD)"
 index="$(manifest "$image_commit")"
 body+="<!-- pr-screenshot-manifest: $index -->"$'\n'
 body+=$'\n'"**Status: Published**"$'\n'
+# Leave room for the refresh marker under GitHub's 65,536-character comment
+# limit. Keep the complete manifest and use one immutable directory link if needed.
+gallery=''
 for view in "${views[@]}"; do
-  body+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'
+  gallery+=$'\n'"**$view**"$'\n'"![$view](https://github.com/$repo/blob/$image_commit/$prefix/$view.png?raw=true)"$'\n'
+  if (( ${#body} + ${#gallery} > 64000 )); then
+    gallery=$'\n'"[View all ${#views[@]} screenshots](https://github.com/$repo/tree/$image_commit/$prefix)"$'\n'
+    break
+  fi
 done
 check
-comment "$body"
+comment "$body$gallery"
 echo "Published requested screenshots for PR #$pr at $head/$key."

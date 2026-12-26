@@ -156,6 +156,7 @@ private const val MAX_OPEN_TEXT_CHARS = 5_000_000
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
+    maxChars: Int?,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val context = LocalContext.current
@@ -176,6 +177,21 @@ actual fun rememberOpenTextFile(
             }
             val name = displayName ?: uri.lastPathSegment ?: "track.gpx"
             if (sizeBytes > maxBytes) return@runCatching PickedTextFile(name, "", tooLarge = true)
+            if (maxChars != null) {
+                val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(8192)
+                    val output = java.io.ByteArrayOutputStream()
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (output.size().toLong() + count > maxBytes) return@runCatching PickedTextFile(name, "", true)
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                } ?: return@runCatching null
+                if (bytes.exceedsTextLimit(maxChars)) return@runCatching PickedTextFile(name, "", true)
+                return@runCatching PickedTextFile(name, bytes.decodeToString(throwOnInvalidSequence = true))
+            }
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
                 val buffer = CharArray(MAX_OPEN_TEXT_CHARS + 1)
                 var total = 0

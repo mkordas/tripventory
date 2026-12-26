@@ -35,8 +35,11 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AttractionAchievementDto
 import io.tripventory.shared.api.ArchiveValidationResultDto
 import io.tripventory.shared.api.CollectionDto
+import io.tripventory.shared.api.CollectionReceiptPageDto
 import io.tripventory.shared.api.ConnectOverviewDto
 import io.tripventory.shared.api.CountryFlightReasonsDto
+import io.tripventory.shared.api.MemberEvidenceBatchResponseDto
+import io.tripventory.shared.api.MemberEvidenceRequestDto
 import io.tripventory.shared.api.RevokeConnectionResponseDto
 import io.tripventory.shared.api.CountryReasonsDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -81,6 +84,15 @@ import io.tripventory.shared.api.ExploreStateFetch
 import io.tripventory.shared.api.WantAction
 import io.tripventory.shared.api.WantMutationDto
 import io.tripventory.shared.api.WantMutationResultDto
+import io.tripventory.shared.api.ApproveEditorialMotionRevisionRequestDto
+import io.tripventory.shared.api.CreateEditorialMotionProjectRequestDto
+import io.tripventory.shared.api.MotionEditorialFactsRequestDto
+import io.tripventory.shared.api.MotionEditorialFactsResponseDto
+import io.tripventory.shared.api.MotionEditorialProjectRevisionDto
+import io.tripventory.shared.api.MotionEditorialProjectsResponseDto
+import io.tripventory.shared.api.MotionScriptValidationDto
+import io.tripventory.shared.api.ReviseEditorialMotionProjectRequestDto
+import io.tripventory.shared.api.ValidateEditorialMotionScriptRequestDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
@@ -116,6 +128,14 @@ interface TravelDataApi {
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
     /** ETag-versioned offline snapshot of World Sets, Capitals, and core cities (`GET /api/v1/places/snapshot`, TV-261). */
     suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
+    suspend fun flightImportRows(
+        source: io.tripventory.compose.imports.ImportSourceKind,
+        batchId: String,
+        state: String?,
+        cursor: Int,
+        limit: Int,
+    ): io.tripventory.shared.api.CsvImportRowPageDto = throw UnsupportedOperationException("Import paging unavailable")
+
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -156,6 +176,17 @@ interface TravelDataApi {
         AirportContactPageDto(emptyList(), page, size, 0, AirportContactUnresolvedDto(0, emptyList()))
     /** One page of a set's members; [filter] is `ALL`, `COLLECTED` or `MISSING` (TV-327). */
     suspend fun setMembersPage(collectionId: String, filter: String, cursor: String? = null, limit: Int = 24): SetMemberPageDto = SetMemberPageDto()
+    /** Owner-scoped batch evidence explaining visible collected members (TV-334). */
+    suspend fun memberEvidence(
+        geoEntityIds: List<String>,
+        includeOtherSources: Boolean = false,
+    ): MemberEvidenceBatchResponseDto = MemberEvidenceBatchResponseDto()
+    /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
+    suspend fun collectionReceipt(
+        collectionId: String,
+        cursor: String? = null,
+        limit: Int = 20,
+    ): CollectionReceiptPageDto? = null
     /** One page of unmarked places inside a collected country or OD-11 city; read-only (TV-353). */
     suspend fun memoryHunt(entityId: String, cursor: String? = null, limit: Int = 30): MemoryHuntPageDto = MemoryHuntPageDto()
     suspend fun attractionAchievements(attractionId: String): List<AttractionAchievementDto> = emptyList()
@@ -210,6 +241,30 @@ interface TravelDataApi {
     /** Revokes an active external AI assistant connection (`DELETE /api/v1/connect/assistants/{id}`). */
     suspend fun revokeConnectConnection(connectionId: String): RevokeConnectionResponseDto =
         throw UnsupportedOperationException("Connected AI assistants not configured")
+    /** Server-verified UI visibility hint for owner-only editorial Studio (`GET /api/v1/motion/editorial/projects/access`); never grants access on its own. */
+    suspend fun editorialMotionAccess(): Boolean = false
+    suspend fun listEditorialMotionProjects(): MotionEditorialProjectsResponseDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun previewEditorialMotionFacts(request: MotionEditorialFactsRequestDto): MotionEditorialFactsResponseDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun validateEditorialMotionScript(request: ValidateEditorialMotionScriptRequestDto): MotionScriptValidationDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun readEditorialMotionProject(projectId: String): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun readEditorialMotionRevision(projectId: String, revision: Int): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun reviseEditorialMotionProject(projectId: String, request: ReviseEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun approveEditorialMotionRevision(
+        projectId: String,
+        revision: Int,
+        request: ApproveEditorialMotionRevisionRequestDto,
+    ): MotionEditorialProjectRevisionDto =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
+    suspend fun deleteEditorialMotionProject(projectId: String): Unit =
+        throw ApiCallException(403, "Editorial Motion projects unavailable")
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
     suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
         io.tripventory.shared.api.SharingCirclesResponseDto()
@@ -305,6 +360,22 @@ class KtorTravelDataApi(
         } catch (error: RedirectResponseException) {
             if (error.response.status == HttpStatusCode.NotModified) PlaceSnapshotFetch.NotModified else throw error
         }
+    }
+
+    override suspend fun flightImportRows(
+        source: io.tripventory.compose.imports.ImportSourceKind,
+        batchId: String,
+        state: String?,
+        cursor: Int,
+        limit: Int,
+    ): io.tripventory.shared.api.CsvImportRowPageDto = call { token ->
+        val kind = source.name.lowercase()
+        http.get("$baseUrl/api/v1/imports/flights/$kind/$batchId/rows") {
+            auth(token)
+            state?.let { parameter("state", it) }
+            parameter("cursor", cursor)
+            parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto = call { token ->
@@ -421,6 +492,36 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/collections/$collectionId/members") {
             auth(token); parameter("filter", filter); parameter("limit", limit); cursor?.let { parameter("cursor", it) }
         }.body()
+    }
+
+    override suspend fun memberEvidence(
+        geoEntityIds: List<String>,
+        includeOtherSources: Boolean,
+    ): MemberEvidenceBatchResponseDto {
+        if (geoEntityIds.isEmpty()) return MemberEvidenceBatchResponseDto()
+        return call { token ->
+            http.post("$baseUrl/api/v1/collections/evidence") {
+                auth(token)
+                contentType(ContentType.Application.Json)
+                setBody(MemberEvidenceRequestDto(geoEntityIds.distinct().take(50), includeOtherSources))
+            }.body()
+        }
+    }
+
+    override suspend fun collectionReceipt(
+        collectionId: String,
+        cursor: String?,
+        limit: Int,
+    ): CollectionReceiptPageDto? = call { token ->
+        try {
+            http.get("$baseUrl/api/v1/collections/$collectionId/receipt") {
+                auth(token)
+                parameter("limit", limit)
+                cursor?.let { parameter("cursor", it) }
+            }.body<CollectionReceiptPageDto>()
+        } catch (error: ClientRequestException) {
+            if (error.response.status == HttpStatusCode.NotFound) null else throw error
+        }
     }
 
     override suspend fun editorialSights(): List<EditorialSightDto> = call { token ->
@@ -722,6 +823,64 @@ class KtorTravelDataApi(
             contentType(ContentType.Application.Json)
             setBody(settings)
         }.body()
+    }
+
+    override suspend fun editorialMotionAccess(): Boolean = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/access") { auth(token) }.body()
+    }
+
+    override suspend fun listEditorialMotionProjects(): MotionEditorialProjectsResponseDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects") { auth(token) }.body()
+    }
+
+    override suspend fun previewEditorialMotionFacts(request: MotionEditorialFactsRequestDto): MotionEditorialFactsResponseDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/facts") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun validateEditorialMotionScript(request: ValidateEditorialMotionScriptRequestDto): MotionScriptValidationDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/validate") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun readEditorialMotionProject(projectId: String): MotionEditorialProjectRevisionDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }.body()
+    }
+
+    override suspend fun readEditorialMotionRevision(projectId: String, revision: Int): MotionEditorialProjectRevisionDto = call { token ->
+        http.get("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions/$revision") { auth(token) }.body()
+    }
+
+    override suspend fun reviseEditorialMotionProject(
+        projectId: String,
+        request: ReviseEditorialMotionProjectRequestDto,
+    ): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun approveEditorialMotionRevision(
+        projectId: String,
+        revision: Int,
+        request: ApproveEditorialMotionRevisionRequestDto,
+    ): MotionEditorialProjectRevisionDto = call { token ->
+        http.post("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}/revisions/$revision/approve") {
+            auth(token); contentType(ContentType.Application.Json); setBody(request)
+        }.body()
+    }
+
+    override suspend fun deleteEditorialMotionProject(projectId: String) = call { token ->
+        http.delete("$baseUrl/api/v1/motion/editorial/projects/${projectId.encodeURLPathPart()}") { auth(token) }
+        Unit
     }
 
     override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = call { token ->
