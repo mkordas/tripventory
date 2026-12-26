@@ -582,6 +582,7 @@ class JdbcPersonalArchiveRepository(private val jdbc: JdbcTemplate) {
             "DELETE FROM motion_project_revision WHERE project_id IN (SELECT id FROM motion_project WHERE user_id = ?)",
             userId
         )
+        counts["private_memory"] = jdbc.update("DELETE FROM private_memory WHERE user_id = ?", userId)
         counts["motion_project"] = jdbc.update("DELETE FROM motion_project WHERE user_id = ?", userId)
 
         counts["auth_access_token"] = jdbc.update("DELETE FROM auth_access_token WHERE user_id = ?", userId)

@@ -88,6 +88,7 @@ internal fun OverviewTravelCard(
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
     refreshKey: Any? = null,
+    lifetimeStatsRefreshKey: Any? = refreshKey,
     airportCatalogueRefreshPending: Boolean = false,
     /** Bumped whenever the user changes the country definition in the settings, so the map, figures and lists follow at once. */
     countryPrefsVersion: Int = 0,
@@ -118,8 +119,9 @@ internal fun OverviewTravelCard(
     var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())) }
     var reload by remember { mutableIntStateOf(0) }
-    var freshAtlasStats by remember(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
-    var atlasReadSettled by remember(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) {
+    val statsRefreshKey = if (year == null && requestedThrough == null) lifetimeStatsRefreshKey else refreshKey
+    var freshAtlasStats by remember(api, accountNamespace, year, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    var atlasReadSettled by remember(api, accountNamespace, year, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) {
         mutableStateOf(false)
     }
     var selectedId by remember { mutableStateOf<String?>(null) }
@@ -146,7 +148,7 @@ internal fun OverviewTravelCard(
     LaunchedEffect(countryPrefsVersion) {
         if (countryPrefsVersion > 0) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, year, requestedThrough, refreshKey, reload, countryPrefsVersion) {
+    LaunchedEffect(api, accountNamespace, year, requestedThrough, statsRefreshKey, reload, countryPrefsVersion) {
         // Commit the date and its data together. During a cold fetch keep the previous atlas intact.
         val target = requestedThrough
         val cached = readCache.load(statsKey(year, target), OverviewStatsDto.serializer())
@@ -324,6 +326,10 @@ internal fun OverviewTravelCard(
                 AtlasHeader(current, controls)
                 if (!controls.full) {
                     atlas()
+                    io.tripventory.compose.map.FlightRouteAirspaceNotice(
+                        shownRoutes,
+                        Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                    )
                     timeline()
                     io.tripventory.compose.mappamundi.MappaEntry(
                         enabled = io.tripventory.compose.mappamundi.lifetimeMappaEntryEnabled(year, requestedThrough, atlasReadSettled)

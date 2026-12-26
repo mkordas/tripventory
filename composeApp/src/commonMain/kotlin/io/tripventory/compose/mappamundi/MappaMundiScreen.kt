@@ -30,20 +30,70 @@ import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.offersDays
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Single-use handoff from the account's live lifetime atlas. A deep link uses the same read and cache. */
+/** Compose's route source must never survive a change of identity or language. */
+internal class MappaOwnerKey(
+    private val account: String, private val language: String, private val api: Any, private val cache: Any,
+    private val controller: Any,
+) {
+    override fun equals(other: Any?): Boolean = other is MappaOwnerKey &&
+        account == other.account && language == other.language && api === other.api && cache === other.cache &&
+        controller === other.controller
+    override fun hashCode(): Int = 31 * account.hashCode() + language.hashCode()
+}
+
+/** An exact live footprint belongs to the current route/account, not a single composition. */
 internal class MappaSource {
     private var current: OverviewStatsDto? = null
+    private var revision: Any? = null
 
-    fun open(stats: OverviewStatsDto?, navigate: (AppRoute) -> Unit) {
-        current = stats
+    fun open(stats: OverviewStatsDto?, refreshKey: Any?, navigate: (AppRoute) -> Unit) {
+        remember(stats, refreshKey)
         navigate(AppRoute.MappaMundi)
     }
 
-    fun take(): OverviewStatsDto? = current.also { current = null }
+    fun snapshot(refreshKey: Any?, retry: Int = 0): OverviewStatsDto? = current.takeIf { retry == 0 && revision == refreshKey }
+
+    fun remember(stats: OverviewStatsDto?, refreshKey: Any?) {
+        current = stats
+        revision = refreshKey
+    }
+
+    fun clear() { remember(null, null) }
+}
+
+/** Keeps route-owned state and its matching lifetime refresh key outside the large route host. */
+internal class MappaHandoff(private val source: MappaSource, val refreshKey: Any?) {
+    fun open(stats: OverviewStatsDto?, navigate: (AppRoute) -> Unit) =
+        source.open(stats, refreshKey, navigate)
+
+    @Composable
+    fun Screen(api: TravelDataApi, cache: OfflineReadCache, back: () -> Unit) =
+        MappaMundiScreen(source, refreshKey, api, cache, back)
+}
+
+@Composable
+internal fun rememberMappaHandoff(
+    account: String,
+    language: String,
+    api: TravelDataApi,
+    cache: OfflineReadCache,
+    controller: AppSessionController,
+    route: AppRoute,
+    pending: List<PendingMutation>,
+    visitRevision: Int,
+    preferenceRevision: Int,
+): MappaHandoff {
+    val owner = MappaOwnerKey(account, language, api, cache, controller)
+    val source = remember(owner) { MappaSource() }
+    val historyRevision by controller.mappaHistoryRevision.collectAsState()
+    val key = listOf(owner, historyRevision, pending, visitRevision, preferenceRevision)
+    LaunchedEffect(route, source) { if (route != AppRoute.MappaMundi) source.clear() }
+    return MappaHandoff(source, key)
 }
 
 /** Keep only the lifetime Overview→Mappa handoff bounded; other reads keep their existing policy. */
@@ -70,7 +120,7 @@ internal fun MappaEntry(enabled: Boolean = true, open: () -> Unit) {
 }
 
 @Composable
-internal fun MappaMundiScreen(source: MappaSource, api: TravelDataApi, cache: OfflineReadCache, back: () -> Unit) {
+internal fun MappaMundiScreen(source: MappaSource, refreshKey: Any?, api: TravelDataApi, cache: OfflineReadCache, back: () -> Unit) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var retry by remember(source) { mutableIntStateOf(0) }
@@ -78,15 +128,19 @@ internal fun MappaMundiScreen(source: MappaSource, api: TravelDataApi, cache: Of
     var world by remember(source) { mutableStateOf<MappaWorld?>(null) }
     var failed by remember(source) { mutableStateOf(false) }
     var offline by remember(source) { mutableStateOf(false) }
-    LaunchedEffect(source, retry) {
+    LaunchedEffect(source, retry, refreshKey) {
         failed = false
-        val live = source.take()
+        val live = source.snapshot(refreshKey, retry)
         val key = statsKey(null)
+        if (live == null) source.clear()
         val fresh = live ?: cancellableRunCatching {
             api.overviewStats(null, platformTimeZoneId())
         }.getOrNull()
         currentCoroutineContext().ensureActive()
-        if (fresh != null && live == null) cache.save(key, OverviewStatsDto.serializer(), fresh)
+        if (fresh != null && live == null) {
+            source.remember(fresh, refreshKey)
+            cache.save(key, OverviewStatsDto.serializer(), fresh)
+        }
         offline = fresh == null
         val snapshot = fresh ?: cache.load(key, OverviewStatsDto.serializer())
         if (snapshot == null || snapshot.countries.any { it.mappa == null }) {

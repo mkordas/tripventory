@@ -2,6 +2,7 @@ package io.tripventory.aviation.application
 
 import io.tripventory.activities.application.ActivityTrashService
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.UserTimelineLock
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.ResultSetExtractor
 import org.springframework.stereotype.Service
@@ -13,6 +14,7 @@ import java.util.UUID
 class FlightExtrasService(
     private val jdbc: JdbcTemplate,
     private val activityTrash: ActivityTrashService,
+    private val timelineLock: UserTimelineLock,
 ) {
     @Transactional(readOnly = true)
     fun bookingCode(userId: UUID, flightId: UUID): String? {
@@ -51,6 +53,8 @@ class FlightExtrasService(
     /** [mode] is COUNT, TRANSIT or AUTO (removes the override so the transit limit decides). */
     @Transactional
     fun setStayOverride(userId: UUID, flightId: UUID, mode: String): String? {
+        // Reclassifying historical landings must not enter another live writer's snapshot diff.
+        timelineLock.lockIfExists(userId)
         requireOwned(userId, flightId)
         val normalized = mode.uppercase()
         require(normalized in setOf("COUNT", "TRANSIT", "AUTO")) { "Mode must be COUNT, TRANSIT or AUTO" }

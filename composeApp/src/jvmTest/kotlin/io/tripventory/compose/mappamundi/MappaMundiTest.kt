@@ -6,6 +6,8 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.OverviewStatsCountryDto
+import io.tripventory.shared.api.OverviewStatsDto
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.MappaMundiTotals
 import kotlinx.coroutines.CompletableDeferred
@@ -44,6 +46,41 @@ class MappaMundiTest {
         started.await()
         cancelled.cancel()
         assertFailsWith<CancellationException> { cancelled.await() }
+    }
+
+    @Test
+    fun openedFootprintIsScopedToItsOwnerRevisionAndRoute() {
+        val source = MappaSource()
+        val original = OverviewStatsDto(flights = 1)
+        var route: AppRoute? = null
+        source.open(original, 0) { route = it }
+        assertEquals(AppRoute.MappaMundi, route)
+        assertSame(original, source.snapshot(0))
+        assertSame(original, source.snapshot(0), "Recomposition must not consume the footprint")
+        assertNull(source.snapshot(0, retry = 1), "Explicit retry must read instead of reusing")
+        assertNull(source.snapshot(1), "A genuine revision requires a new read")
+        val refreshed = OverviewStatsDto(flights = 2)
+        source.remember(refreshed, 1)
+        assertSame(refreshed, source.snapshot(1))
+        source.clear()
+        assertNull(source.snapshot(1), "Leaving the route retires its snapshot")
+        assertNull(MappaSource().snapshot(1), "A new account/source cannot reuse another footprint")
+
+        data class EqualLookingOwner(val id: String)
+        val api = EqualLookingOwner("api")
+        val cache = EqualLookingOwner("cache")
+        val controller = EqualLookingOwner("controller")
+        val owner = MappaOwnerKey("account", "en", api, cache, controller)
+        assertEquals(owner, MappaOwnerKey("account", "en", api, cache, controller))
+        assertNotEquals(owner, MappaOwnerKey("other", "en", api, cache, controller))
+        assertNotEquals(owner, MappaOwnerKey("account", "pl", api, cache, controller))
+        assertNotEquals(owner, MappaOwnerKey("account", "en", api.copy(), cache, controller))
+        assertNotEquals(owner, MappaOwnerKey("account", "en", api, cache.copy(), controller))
+        val recreated = MappaOwnerKey("account", "en", api, cache, controller.copy())
+        assertNotEquals(owner, recreated)
+        source.remember(original, listOf(owner, 0L))
+        assertSame(original, source.snapshot(listOf(owner, 0L)))
+        assertNull(source.snapshot(listOf(recreated, 0L)), "A replacement controller may restart its revision at zero")
     }
 
     @Test

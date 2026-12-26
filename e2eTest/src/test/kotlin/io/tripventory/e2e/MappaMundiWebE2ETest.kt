@@ -89,8 +89,22 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             method == "GET" && URI.create(url).path == "/api/v1/dashboard/overview-stats"
         val reads = mutableListOf<String>()
         val responses = mutableListOf<Int>()
-        page.onRequest { if (isAtlasRead(it.url(), it.method())) reads += URI.create(it.url()).rawQuery.orEmpty() }
+        var phase = "overview"
+        page.onRequest {
+            if (isAtlasRead(it.url(), it.method())) reads += "$phase: ${URI.create(it.url()).rawQuery.orEmpty()}"
+        }
         page.onResponse { if (isAtlasRead(it.url(), it.request().method())) responses += it.status() }
+        // Force actual cold history hydration to finish after the atlas handoff.
+        // This is a real GET to the seeded backend, not a substitute response.
+        val historyPath = "/api/v1/flights/date-only"
+        var heldHistory: Route? = null
+        var historyHeldOnce = false
+        page.route("**$historyPath") { route ->
+            if (!historyHeldOnce && route.request().method() == "GET") {
+                historyHeldOnce = true
+                heldHistory = route
+            } else route.resume()
+        }
         // Hold the real lifetime read before it reaches the backend. The entry stays visible
         // but must not trigger a duplicate request while the Overview snapshot is in flight.
         var firstRead: Route? = null
@@ -101,21 +115,38 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
                 firstRead = route
             } else route.resume()
         }
-        page.navigate("$webBaseUrl/#/overview")
-        val entry = try {
-            page.waitForCondition { firstRead != null }
-            visible("overview-mappa", 96.0).also {
-                assertTrue(!it.isEnabled(), "The lifetime atlas entry waits visibly for its existing read")
-                assertEquals(1, reads.size, "No duplicate request before the lifetime handoff")
+        try {
+            page.navigate("$webBaseUrl/#/overview")
+            val entry = try {
+                page.waitForCondition { firstRead != null }
+                visible("overview-mappa", 96.0).also {
+                    assertTrue(!it.isEnabled(), "The lifetime atlas entry waits visibly for its existing read")
+                    assertEquals(1, reads.size, "No duplicate request before the lifetime handoff: $reads")
+                }
+            } finally {
+                firstRead?.resume()
             }
+            page.waitForCondition { entry.isEnabled() }
+            assertEquals(listOf(200), responses, "A successful real lifetime response is ready before opening the atlas")
+            captureEvidence("mappa-entry-wide")
+            assertEquals(1, reads.size, "The existing Overview footprint is still the sole read: $reads")
+            phase = "handoff"
+            entry.clickComposeInMainList(browserBottomInset = 96.0)
+            ready()
+            assertEquals(1, reads.size, "Opening the atlas must reuse the existing footprint: $reads")
+            page.waitForCondition { heldHistory != null }
+            phase = "history hydration after handoff"
+            val historyResponse = page.waitForResponse({ response ->
+                response.request().method() == "GET" && URI.create(response.url()).path == historyPath
+            }) {
+                val held = checkNotNull(heldHistory)
+                heldHistory = null
+                held.resume()
+            }
+            assertEquals(200, historyResponse.status(), "The real initial flight history must complete")
         } finally {
-            firstRead?.resume()
+            heldHistory?.resume()
         }
-        page.waitForCondition { entry.isEnabled() }
-        assertEquals(listOf(200), responses, "A successful real lifetime response is ready before opening the atlas")
-        captureEvidence("mappa-entry-wide")
-        entry.clickComposeInMainList(browserBottomInset = 96.0)
-        ready()
         val map = visible("mappa-canvas")
         captureEvidence("mappa-visits-wide", stable = true)
         val bounds = checkNotNull(map.boundingBox())

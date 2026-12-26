@@ -2,6 +2,7 @@ package io.tripventory.shared.domain
 
 import io.tripventory.shared.domain.SavedFlightFilter.Companion.fromIata
 import io.tripventory.shared.domain.SavedFlightFilter.Companion.toIata
+import io.tripventory.shared.flight.ConnectionLeg
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.UtcOffset
@@ -126,4 +127,11 @@ private fun localMillis(localDateTime: String?, utcOffset: String?): Long? {
     return runCatching {
         LocalDateTime.parse(localDateTime).toInstant(UtcOffset.parse(utcOffset)).toEpochMilliseconds()
     }.getOrNull()
+}
+
+/** Use the same actual/scheduled UTC precedence as the flight list's airport filters. */
+fun SavedFlightOption.plannedConnectionLeg(): ConnectionLeg? {
+    if (status != "PLANNED" || dateOnly || timePrecision != "EXACT_INSTANT") return null
+    return ConnectionLeg(id, originIata ?: return null, actualDestinationIata ?: destinationIata ?: return null,
+        departureMillis(), arrivalMillis())
 }

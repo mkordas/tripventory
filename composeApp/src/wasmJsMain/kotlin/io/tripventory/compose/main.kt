@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
+import io.tripventory.compose.achievements.LocalOfflineTrophies
+import io.tripventory.compose.resources.offlineTrophies
 import io.tripventory.compose.explore.BrowserExploreSearchEditor
 import io.tripventory.compose.explore.LocalExploreWebSearchEditor
 import io.tripventory.compose.explore.map.OsmBasemapRuntime
@@ -77,7 +79,10 @@ fun main() {
                         },
                         propagateMinConstraints = true,
                     ) {
-                        CompositionLocalProvider(LocalExploreWebSearchEditor provides BrowserExploreSearchEditor) {
+                        CompositionLocalProvider(
+                            LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
+                            LocalOfflineTrophies provides offlineTrophies,
+                        ) {
                             App(googleAuthProvider = platformGoogleAuthProvider())
                         }
                     }

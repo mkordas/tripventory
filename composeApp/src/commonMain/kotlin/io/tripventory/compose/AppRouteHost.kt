@@ -83,8 +83,7 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.telemetry.FunnelEvent
 import io.tripventory.shared.telemetry.FunnelTelemetryController
-import io.tripventory.compose.mappamundi.MappaMundiScreen
-import io.tripventory.compose.mappamundi.MappaSource
+import io.tripventory.compose.mappamundi.rememberMappaHandoff
 import kotlinx.coroutines.CoroutineScope
 
 @Composable
@@ -177,7 +176,8 @@ internal fun AppRouteHost(
     var roadTripToEdit by roadTripToEditState
     var route by routeState
     val worldmark = io.tripventory.compose.wrapped.rememberWorldmarkReturn(accountNamespace, route)
-    val mappa = remember(accountNamespace, activeLanguageTag, overviewRefreshKey, countryPrefsVersion) { MappaSource() }
+    val mappa = rememberMappaHandoff(accountNamespace, activeLanguageTag, activeTravelDataApi, readCache,
+        controller, route, pendingMutations, overviewVisitRevision, countryPrefsVersion)
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
@@ -416,6 +416,9 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
+            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
+                flightConnections(historyFlights, airportsByIata)
+            } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
@@ -472,7 +475,7 @@ internal fun AppRouteHost(
                                             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                if (route == AppRoute.Flights) {
+                                if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
                                     IconButton(
                                         onClick = { showQuickCapture = true },
                                         modifier = Modifier.testTag("global-quick-capture")
@@ -534,7 +537,7 @@ internal fun AppRouteHost(
                     }
                 }
       if (route == AppRoute.MappaMundi) item {
-          MappaMundiScreen(mappa, activeTravelDataApi, readCache) { navigate(AppRoute.Overview) }
+          mappa.Screen(activeTravelDataApi, readCache) { navigate(AppRoute.Overview) }
       }
       if (route == AppRoute.Overview) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
@@ -575,6 +578,7 @@ internal fun AppRouteHost(
               OverviewTravelCard(
                   historyFlights = historyFlights,
                   onMappa = { mappa.open(it, navigate) },
+                  lifetimeStatsRefreshKey = mappa.refreshKey,
                   onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
                   api = activeTravelDataApi, catalogue = airportCatalogue, readCache = readCache, outbox = offlineOutbox,
                   accountNamespace = accountNamespace, sightsState = overviewSights, year = selectedRecapYear,
@@ -628,7 +632,7 @@ internal fun AppRouteHost(
                                 io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onCountriesChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD)) },
                             airportCounters = airportCounters,
@@ -647,11 +651,11 @@ internal fun AppRouteHost(
                             },
                             onHistoricalUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onFlightLiveUpdated = {
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                controller.launchLoads(reloadsAfterFlightChange())
+                                controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
                         )
@@ -672,8 +676,7 @@ internal fun AppRouteHost(
                             flightApi = activeFlightApi,
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
+                            onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -788,7 +791,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings,
+                        flightHistory, strings, connections, readCache,
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
@@ -804,7 +807,7 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             travelApi = activeTravelDataApi,
                             placeCatalogue = placeCatalogue,
-                            onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onFlightChanged = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                             onVisitsChanged = {
                                 overviewVisitRevision++
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
@@ -902,10 +905,23 @@ internal fun AppRouteHost(
                         else -> null
                     }
                     val albumRoute = route as? AppRoute.StampAlbum
-                    item {
+                    if (exploreSection == "country-memories") {
+                        io.tripventory.compose.imports.addCountryMemoriesItems(
+                            this, accountNamespace, readCache, offlineOutbox,
+                            activeTravelDataApi, activeFlightApi, pendingMutations, controller,
+                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onCountryChanged = { countryPrefsVersion++; overviewVisitRevision++ },
+                        )
+                    } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
+                            ledgerFlights = if (!briefingAccessAllowed) null else remember(
+                                accountNamespace, state.savedFlights, pendingMutations, flightHistoryAvailability,
+                            ) {
+                                io.tripventory.compose.explore.LedgerFlights(state.savedFlights, pendingMutations, flightHistoryAvailability)
+                            },
                             airportCatalogue = airportCatalogue,
+                            airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                             readCache = readCache,
                             offlineOutbox = offlineOutbox,
                             accountNamespace = accountNamespace,
@@ -1039,7 +1055,7 @@ internal fun AppRouteHost(
                     onCheckIn = { openCapture(QuickCaptureTarget.CHECK_IN) },
                     onImport = { openCapture(QuickCaptureTarget.IMPORT) },
                     api = activeFlightApi,
-                    onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
+                    onPasted = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
                         showQuickCapture = false
                         navigate(AppRoute.TravelStory(draftId = draftId))
