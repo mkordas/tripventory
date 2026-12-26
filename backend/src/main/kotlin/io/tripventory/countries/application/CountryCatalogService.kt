@@ -112,6 +112,10 @@ class CountryCatalogService(
         repository.findFlightLanding(userId, flightId, loadCountingOptions(userId).transitThresholdMinutes)
 
     /** Whether the user may mark a country as visited by hand (profile setting, off by default). */
+    fun setManualMarking(userId: UUID, enabled: Boolean) {
+        repository.upsertCountingOptions(userId, loadCountingOptions(userId).copy(allowManualCountryMarking = enabled))
+    }
+
     fun allowsManualCountryMarking(userId: UUID): Boolean = loadCountingOptions(userId).allowManualCountryMarking
 
     @Transactional(readOnly = true)

@@ -37,6 +37,9 @@ class JdbcCountryHistoryRepository(private val jdbc: JdbcTemplate) {
         return query(userId, "lower(e.canonical_name) LIKE ? OR EXISTS (SELECT 1 FROM geo_entity_name n WHERE n.geo_entity_id = e.id AND lower(n.name) LIKE ?)", prefix, prefix)
     }
 
+    fun byMapKey(userId: UUID, key: String): CountryMatch? =
+        query(userId, "coalesce(nullif(d.map_key, ''), trim(d.iso_3166_1_alpha3)) = ?", key).singleOrNull()
+
     fun findCountry(userId: UUID, id: UUID): CountryMatch? = query(userId, "e.id = ?", id).firstOrNull()
 
     private fun query(userId: UUID, condition: String, vararg args: Any): List<CountryMatch> = jdbc.query(

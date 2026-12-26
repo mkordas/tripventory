@@ -669,7 +669,6 @@ internal fun AppRouteHost(
                             airports = airportsByIata,
                             onOpenFlight = { id -> navigate(AppRoute.FlightDetail(id)) },
                             onFlightChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
-                            onCountryChanged = { controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)) },
                             discoveryNavigation = DiscoveryNavigation(
                                 addFlight = { openCapture(QuickCaptureTarget.FLIGHT) },
                                 addPastTrip = { navigateTo(AppDestination.ROAD_TRIPS) },
@@ -898,7 +897,28 @@ internal fun AppRouteHost(
                         else -> null
                     }
                     val albumRoute = route as? AppRoute.StampAlbum
-                    item {
+                    if (exploreSection == "country-memories") {
+                        io.tripventory.compose.imports.addCountryMemoriesItems(
+                            list = this,
+                            accountNamespace = accountNamespace,
+                            readCache = readCache,
+                            offlineOutbox = offlineOutbox,
+                            api = activeTravelDataApi,
+                            flightApi = activeFlightApi,
+                            pendingMutations = pendingMutations,
+                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onQueued = { send ->
+                                controller.refreshPendingMutations()
+                                if (send) controller.performOfflineSync()
+                            },
+                            onCountryChanged = {
+                                countryPrefsVersion++
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
+                            }
+                        )
+                    } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,
                             ledgerFlights = if (!briefingAccessAllowed) null else remember(

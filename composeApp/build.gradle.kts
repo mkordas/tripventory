@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import org.gradle.api.plugins.ExtensionAware
 
@@ -222,5 +223,50 @@ if (!webOnly && !iosSimOnly) {
         workingDir = rootProject.projectDir
         javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    }
+}
+
+// Generate a complete shell for each Wasm distribution, including content-hashed binaries.
+// The browser worker can only serve files from this allowlist, never arbitrary GET requests.
+if (!iosSimOnly && !jvmOnly) {
+    val workerTemplate = layout.projectDirectory.file("src/wasmJsMain/worker/offline.js")
+    for ((dirName, taskName) in listOf(
+        "developmentExecutable" to "wasmJsBrowserDevelopmentExecutableDistribution",
+        "productionExecutable" to "wasmJsBrowserDistribution"
+    )) {
+        val distribution = layout.buildDirectory.dir("dist/wasmJs/$dirName")
+        tasks.matching { it.name == taskName }.configureEach {
+            val workerFile = distribution.map { it.file("tripventory-worker.js") }
+            inputs.file(workerTemplate)
+            outputs.file(workerFile)
+            doLast {
+                val root = distribution.get().asFile
+                val assets = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }
+                    .filter { it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
+                        it.startsWith("composeResources/") }.sorted().toList()
+                require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })
+                val digest = MessageDigest.getInstance("SHA-256")
+                digest.update(workerTemplate.asFile.readBytes())
+                assets.forEach { path ->
+                    digest.update(path.toByteArray())
+                    root.resolve(path).inputStream().use { stream ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            val size = stream.read(buffer)
+                            if (size < 0) break
+                            digest.update(buffer, 0, size)
+                        }
+                    }
+                }
+                val version = digest.digest().joinToString("") { "%02x".format(it) }
+                val files = assets.joinToString(",") { path ->
+                    require(path.none { it in "'\\\r\n?#" })
+                    "'$path'"
+                }
+                workerFile.get().asFile.writeText(
+                    "const version = '$version', assets = [$files];\n" + workerTemplate.asFile.readText()
+                )
+            }
+        }
     }
 }
