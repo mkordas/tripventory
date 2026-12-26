@@ -26,8 +26,12 @@ import java.util.UUID
 @Repository
 class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprintRepository {
 
-    override fun loadFacts(userId: UUID): UserFootprintFacts = UserFootprintFacts(
-        flights = flights(userId),
+    override fun loadFacts(userId: UUID): UserFootprintFacts = facts(userId, regional = false)
+
+    override fun loadRegionalFacts(userId: UUID): UserFootprintFacts = facts(userId, regional = true)
+
+    private fun facts(userId: UUID, regional: Boolean) = UserFootprintFacts(
+        flights = flights(userId, regional),
         stops = stops(userId),
         visits = visits(userId),
         achievements = achievements(userId),
@@ -62,10 +66,12 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     // Landed COMPLETED/DIVERTED flights count at their actual endpoint. PLANNED flights are onward context only (TV-325):
     // they can turn a landing into transit but never imply a trip. UNCONFIRMED and CANCELLED flights are ignored.
-    private fun flights(userId: UUID): List<FlightSegmentFact> = jdbc.query(
+    // A diversion with no verified endpoint is still onward context, never regional evidence
+    // for the scheduled destination. Leave the established general footprint fallback intact.
+    private fun flights(userId: UUID, regional: Boolean): List<FlightSegmentFact> = jdbc.query(
         """SELECT f.activity_id, f.origin_airport_id, 
                   CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END AS destination_airport_id,
-                  f.flight_status,
+                  f.flight_status, f.actual_destination_airport_id,
                   COALESCE(f.actual_departure_local::date, f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) AS dep_date,
                   COALESCE(f.actual_arrival_local::date, f.scheduled_arrival_local::date, f.scheduled_arrival_date, f.departure_span_end) AS arr_date,
                   f.time_precision,
@@ -74,12 +80,13 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                   o.mode AS override_mode
              FROM flight_activity f
              JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
-             LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id
-            WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') AND $ACTIVE_ACTIVITY""".trimIndent(),
-        { rs, _ -> rs.toFlight() }, userId
+             LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id AND o.user_id = f.user_id
+            WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') AND $ACTIVE_ACTIVITY
+              AND (NOT ? OR a.status = 'COMPLETED' OR (f.flight_status = 'PLANNED' AND a.status = 'PLANNED'))""".trimIndent(),
+        { rs, _ -> rs.toFlight(regional) }, userId, regional
     )
 
-    private fun ResultSet.toFlight() = FlightSegmentFact(
+    private fun ResultSet.toFlight(regional: Boolean) = FlightSegmentFact(
         id = getObject("activity_id", UUID::class.java).toString(),
         departureAirportId = getObject("origin_airport_id", UUID::class.java).toString(),
         arrivalAirportId = getObject("destination_airport_id", UUID::class.java).toString(),
@@ -94,7 +101,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         departUtcMs = getTimestamp("dep_at")?.time,
         arriveUtcMs = getTimestamp("arr_at")?.time,
         landingOverride = getString("override_mode")?.let { LandingOverride.valueOf(it) },
-        contextOnly = getString("flight_status") == "PLANNED",
+        contextOnly = getString("flight_status") == "PLANNED" ||
+            (regional && getString("flight_status") == "DIVERTED" && getObject("actual_destination_airport_id") == null),
     )
 
     private fun stops(userId: UUID, targets: Array<UUID>? = null): List<TripStopFact> = jdbc.query(
@@ -106,7 +114,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
              JOIN activity a ON a.id = t.activity_id AND a.user_id = t.user_id
              LEFT JOIN road_trip_city_stop prev ON prev.road_trip_id = s.road_trip_id AND prev.user_id = s.user_id
                     AND prev.ordinal = s.ordinal - 1 AND NOT prev.is_transit
-            WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+            WHERE s.user_id = ? AND NOT s.is_transit AND t.status = 'COMPLETED' AND a.deleted_at IS NULL AND a.status = 'COMPLETED'
               AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
             travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
@@ -193,7 +201,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
                      LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
                      JOIN geo_entity dge ON dge.id = CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END
                      LEFT JOIN airport_detail dest ON dest.geo_entity_id = dge.id
-                     LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id
+                     LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id AND o.user_id = f.user_id
                     WHERE f.user_id = ? AND f.activity_id = ANY(?::uuid[])
                       AND f.flight_status IN ('COMPLETED', 'DIVERTED')
                       AND $ACTIVE_ACTIVITY""".trimIndent(),

@@ -1,10 +1,15 @@
 package io.tripventory.shared.offline
 
 import com.russhwolf.settings.Settings
+import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.OfflineStorageProvider
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -67,6 +72,41 @@ class OfflineReadCache(
     /** The pre-chunking single-entry key, read once for migration and then deleted. */
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
 
+    // A single, account-scoped last-read edition. Superseded requests cannot repopulate
+    // the copy after a history change, a preference change, or account cleanup.
+    suspend fun refreshRegionalCollection(
+        code: String,
+        fetch: suspend () -> RegionalCollectionDto,
+    ): RegionalCollectionDto? {
+        val request = Any()
+        regionalReads.update { it + (namespace to request) }
+        try {
+            val result = fetch()
+            currentCoroutineContext().ensureActive()
+            if (regionalReads.value[namespace] !== request) return null
+            require(result.code == code)
+            if (result.state == "UNAVAILABLE" || result.edition == null) {
+                remove(KEY_REGIONAL_COLLECTION)
+            } else {
+                // Navigation links are live owner-only data. Only cache the last confirmed progress.
+                val snapshot = result.copy(members = result.members.map { it.copy(evidence = emptyList()) })
+                save(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer(), snapshot)
+            }
+            return result
+        } finally {
+            regionalReads.update { if (it[namespace] === request) it - namespace else it }
+        }
+    }
+
+    private fun invalidateRegionalCollection() {
+        regionalReads.update { if (namespace in it) it - namespace else it }
+        if (store(KEY_REGIONAL_COLLECTION).storedLabel() != null) remove(KEY_REGIONAL_COLLECTION)
+    }
+
+    fun cachedRegionalCollection(code: String, edition: String): RegionalCollectionDto? =
+        load(KEY_REGIONAL_COLLECTION, RegionalCollectionDto.serializer())
+            ?.takeIf { it.code == code && it.edition == edition }
+
     /**
      * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
      * so the caller can tell the user the offline copy is not up to date; the previous copy stays readable.
@@ -76,7 +116,11 @@ class OfflineReadCache(
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
             onSuccess = { encoded ->
                 // History refreshes are common; invalidate memories only when the stored evidence changes.
-                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) remove(KEY_ON_THIS_DAY)
+                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) {
+                    remove(KEY_ON_THIS_DAY)
+                    invalidateRegionalCollection()
+                }
+                if (key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
                 store(key).write(encoded)
             },
             onFailure = { LocalWriteResult.Failed("encode") }
@@ -100,6 +144,8 @@ class OfflineReadCache(
 
     fun remove(key: String) {
         if (key in MEMORY_HISTORY_KEYS) remove(KEY_ON_THIS_DAY)
+        if (key in MEMORY_HISTORY_KEYS || key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
+        if (key == KEY_REGIONAL_COLLECTION) regionalReads.update { it - namespace }
         store(key).clear()
         bestEffort { storage.remove(legacyStorageKey(key)) }
     }
@@ -142,6 +188,9 @@ class OfflineReadCache(
         const val KEY_VISITS = "visits"
         const val KEY_VISIT_TIMELINE = "visit_timeline"
         const val KEY_ON_THIS_DAY = "on_this_day"
+        // The same account can have multiple cache handles. Keep only active request identities.
+        private val regionalReads = MutableStateFlow<Map<String, Any>>(emptyMap())
+        private const val KEY_REGIONAL_COLLECTION = "regional_collection"
         const val KEY_COLLECTIONS = "collections"
         const val KEY_ROAD_TRIPS = "road_trips"
         const val KEY_CSV_IMPORT_BATCH_ID = "csv_import_active_batch_id"
@@ -163,7 +212,7 @@ class OfflineReadCache(
         val ALL_KEYS = listOf(
             KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
-            KEY_COLLECTIONS, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
+            KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID,
             KEY_OBSERVED_ELEVATIONS,
             KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
             KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT, KEY_EXPERIENCE_INTERESTS,

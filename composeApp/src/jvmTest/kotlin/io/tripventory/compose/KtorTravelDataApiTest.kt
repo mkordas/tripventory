@@ -12,6 +12,7 @@ import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
 import io.tripventory.shared.api.AchievementElevationSiteDto
 import io.tripventory.shared.api.AchievementObservationDto
+import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.runBlocking
@@ -429,6 +430,54 @@ class KtorTravelDataApiTest {
             assertNull(api.airportKnowledge("NOC"))
             assertNull(api.airportKnowledge("ZZZ"))
             assertFailsWith<Exception> { api.airportKnowledge("ERR") }
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `regional reads partition summaries and invalidate late reads without storing private links`() = runBlocking {
+        val client = testClient(MockEngine { request ->
+            assertEquals("/api/v1/collections/regional/quartet", request.url.encodedPath)
+            assertEquals("pl", request.headers[HttpHeaders.AcceptLanguage])
+            respond(
+                """{"code":"quartet","edition":"v1","state":"COMPLETE","collected":1,"total":1,
+                   "members":[{"criterionId":"one","collected":true,"evidence":[{
+                     "entityId":"gate","entityType":"AIRPORT","reason":"STAY_LANDING","sourceKind":"FLIGHT",
+                     "sourceId":"private-source","path":["gate"],"target":{"kind":"FLIGHT","id":"private-source"}}]}]}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        })
+        try {
+            val rows = mutableMapOf<String, String>()
+            val storage = object : OfflineCacheStorage {
+                override fun getStringOrNull(key: String) = rows[key]
+                override fun putString(key: String, value: String) { rows[key] = value }
+                override fun remove(key: String) { rows.remove(key) }
+            }
+            val api = KtorTravelDataApi(client, "https://api.example.test", languageTag = "pl")
+            val cache = OfflineReadCache(storage, namespace = "regional-a")
+            val secondHandle = OfflineReadCache(storage, namespace = "regional-a")
+            val other = OfflineReadCache(storage, namespace = "regional-b")
+            val result = requireNotNull(cache.refreshRegionalCollection("quartet") { api.regionalPresence("quartet") })
+            assertEquals("private-source", result.members.single().evidence.single().target.id)
+            assertTrue(rows.values.none { "private-source" in it })
+            assertEquals(1, secondHandle.cachedRegionalCollection("quartet", "v1")?.collected)
+            assertNull(other.cachedRegionalCollection("quartet", "v1"))
+            assertNull(cache.cachedRegionalCollection("quartet", "v2"))
+            assertNull(cache.refreshRegionalCollection("quartet") {
+                secondHandle.remove(OfflineReadCache.KEY_FLIGHTS)
+                result
+            })
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            cache.refreshRegionalCollection("quartet") { result }
+            secondHandle.remove(OfflineReadCache.KEY_COUNTRIES_PROGRESS)
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            assertNull(cache.refreshRegionalCollection("quartet") {
+                secondHandle.refreshRegionalCollection("quartet") { RegionalCollectionDto("quartet") }
+                result
+            })
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
         } finally {
             client.close()
         }
