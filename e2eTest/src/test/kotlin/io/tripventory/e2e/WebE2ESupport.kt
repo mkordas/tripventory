@@ -27,12 +27,12 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
-/** Collection progress and hypothetical place impact POSTs are read-only queries, not mutations. */
+/** These exact POST endpoints are read-only queries, including the rolled-back country-impact dry run. */
 internal fun isSupersededApiRead(method: String, url: String, failure: String?): Boolean {
     val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
     if (!cancelled) return false
     return method == "GET" || (method == "POST" && URI.create(url).path in setOf(
-        "/api/v1/collections/progress", "/api/v1/achievements/place-impact"
+        "/api/v1/collections/progress", "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
     ))
 }
 

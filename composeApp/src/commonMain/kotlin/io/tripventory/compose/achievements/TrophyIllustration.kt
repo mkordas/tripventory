@@ -174,10 +174,13 @@ internal fun TrophyIllustration(
         val density = LocalDensity.current
         rememberVectorPainter(remember(art, density) { xml.encodeToByteArray().decodeToImageVector(density) })
     }
+    // Keep family colours legible before unlock. Earned art uses the original palette.
+    val muted = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.62f) }) }
     Image(
         painter = painter,
         contentDescription = null,
-        colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+        colorFilter = if (earned) null else muted,
+        alpha = if (earned) 1f else 0.88f,
         modifier = modifier.testTag("trophy-art-$familyId"),
     )
 }

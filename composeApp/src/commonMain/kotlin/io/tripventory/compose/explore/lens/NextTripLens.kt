@@ -39,6 +39,19 @@ internal class TripSources(
 
 internal val LocalTripSources = compositionLocalOf<TripSources?> { null }
 
+/** The host supplies one account-scoped source value; retain the exact source identities and flight list. */
+@Composable
+internal fun rememberTripSourcesValue(
+    account: String,
+    flights: List<SavedFlightOption>,
+    airports: AirportOfflineCatalogue,
+    places: PlaceOfflineCatalogue,
+    store: ExploreStateStore,
+    api: TravelDataApi,
+) = LocalTripSources provides remember(account, flights, airports, places, store, api) {
+    TripSources(account, flights, airports, places, store, api)
+}
+
 internal fun plannedTrips(flights: List<SavedFlightOption>) = flights.filter { it.status == "PLANNED" }
     .sortedWith(compareBy<SavedFlightOption> { it.scheduledDepartureLocal ?: "~~" }.thenBy { it.id })
 

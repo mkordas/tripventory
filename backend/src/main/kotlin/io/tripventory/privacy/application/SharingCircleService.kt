@@ -100,6 +100,11 @@ class SharingCircleService(
     @Transactional(readOnly = true)
     fun consentedKinds(userId: UUID): Set<LiveConsentKind> = activeConsents(userId).mapTo(mutableSetOf()) { it.kind }
 
+    /** Kinds that at least one circle may receive now and whose active window covers the occurrence. */
+    @Transactional(readOnly = true)
+    fun consentedKinds(userId: UUID, occurredAt: Instant): Set<LiveConsentKind> =
+        activeConsents(userId).filter { coversOccurrence(it, occurredAt) }.mapTo(mutableSetOf()) { it.kind }
+
     /** Names of circles whose consent covers the event, using the same real-time and event-time gate as delivery. */
     @Transactional(readOnly = true)
     fun consentedCircleNames(userId: UUID, kind: LiveConsentKind, occurredAt: Instant): List<String> {
@@ -116,12 +121,15 @@ class SharingCircleService(
 
     private fun eligibleConsents(userId: UUID, kind: LiveConsentKind, occurredAt: Instant): List<CircleConsentRecord> =
         activeConsents(userId).filter {
-            it.kind == kind && !occurredAt.isBefore(it.grantedAt) && occurredAt.isBefore(it.expiresAt)
+            it.kind == kind && coversOccurrence(it, occurredAt)
         }
+
+    private fun coversOccurrence(consent: CircleConsentRecord, occurredAt: Instant): Boolean =
+        !occurredAt.isBefore(consent.grantedAt) && occurredAt.isBefore(consent.expiresAt)
 
     private fun activeConsents(userId: UUID): List<CircleConsentRecord> {
         val now = clock.instant()
-        return repository.openConsents(userId).filter { it.expiresAt.isAfter(now) }
+        return repository.openConsents(userId).filter { !it.grantedAt.isAfter(now) && it.expiresAt.isAfter(now) }
     }
 
     private fun parseExpiry(requested: String, now: Instant): Instant {

@@ -61,9 +61,14 @@ class FlightAirspace private constructor(
 
     internal fun predict(a: GeoCoordinate, b: GeoCoordinate, profile: Profile): List<GeoCoordinate>? {
         if (profile.active.isEmpty()) return null
-        val active = profile.active.flatMap(regions::getValue)
+        // The national closure covers the entire envelope, including its coastal margins.
+        val active = profile.active.flatMap { region ->
+            val areas = regions.getValue(region)
+            if (region == "UA") areas.map { it.copy(coreKm = it.radiusKm) } else areas
+        }
         val guard = profile.guard.flatMap(regions::getValue).map { it.copy(coreKm = 0.0) }
         return sphericalDetour(a, b, active + guard, profile.uncertain.flatMap(regions::getValue), profile.wind)
+            ?: if ("UA" in profile.active && crossesAirspace(a, b, regions.getValue("UA"))) emptyList() else null
     }
 
     private val firstRussianRestriction = operators.values.mapNotNull { it.avoidsRussiaFrom }.min()

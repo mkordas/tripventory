@@ -240,6 +240,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             if (route.request().method() == "POST") route.fulfill(Route.FulfillOptions().setStatus(503).setBody("unavailable"))
             else route.resume()
         }
+        page.route("**/api/v1/sync/mutations") { route ->
+            if (route.request().method() == "POST") route.fulfill(Route.FulfillOptions().setStatus(503).setBody("unavailable"))
+            else route.resume()
+        }
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
@@ -251,8 +255,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-done").clickComposeInMainList()
         page.getByText("Waiting to sync", Page.GetByTextOptions().setExact(true)).waitFor()
         // The historical form collapses and the queue moves inside the main list.
-        // Settle against the real list frame before sending a single pointer click.
+        // Settle against the real list frame before capturing evidence or clicking discard.
         val discard = page.locator("#road-trip-queued-discard")
+        discard.waitFor()
+        captureResponsiveEvidence(
+            "road-trip-queued-wide",
+            "road-trip-queued-phone",
+            discard,
+            phoneBottomInset = 156.0,
+            phoneFrame = page.locator("#road-trip-queued-status"),
+        )
         discard.clickComposeInMainList()
         discard.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(
             com.microsoft.playwright.options.WaitForSelectorState.DETACHED,

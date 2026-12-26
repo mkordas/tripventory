@@ -38,6 +38,14 @@ class WebE2ELifecycleTest {
         assertFalse(isSupersededApiRead("POST", impact, "net::ERR_CONNECTION_RESET"))
         assertFalse(isSupersededApiRead("POST", "$impact/extra", "net::ERR_ABORTED"))
         assertFalse(isSupersededApiRead("DELETE", impact, "net::ERR_ABORTED"))
+        val countryImpact = "https://fixture.invalid/api/v1/flights/country-impact"
+        assertTrue(isSupersededApiRead("POST", countryImpact, "net::ERR_ABORTED"))
+        assertTrue(isSupersededApiRead("POST", countryImpact, "Load request cancelled"))
+        assertFalse(isSupersededApiRead("POST", countryImpact, "net::ERR_CONNECTION_RESET"))
+        assertFalse(isSupersededApiRead("POST", countryImpact, "net::ERR_INTERNET_DISCONNECTED"))
+        assertFalse(isSupersededApiRead("POST", "$countryImpact/extra", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("POST", "https://fixture.invalid/api/v1/flights", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("PUT", countryImpact, "net::ERR_ABORTED"))
     }
 
     @Test
