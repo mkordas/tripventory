@@ -80,7 +80,8 @@ class OfflineReadCache(
     private val denialSerializer = SetSerializer(String.serializer())
     private val initialDenials = load(KEY_PRIVATE_READ_DENIALS, denialSerializer).orEmpty()
     private val _privateReadDenials = MutableStateFlow(initialDenials)
-    private var persistedDenials = initialDenials
+    // null means a marker write/removal was attempted but its durable contents are unknown.
+    private var persistedDenials: Set<String>? = initialDenials
     val privateReadDenials = _privateReadDenials.asStateFlow()
     private var readSequence = 0L
     private var cacheEpoch = 0L
@@ -107,14 +108,15 @@ class OfflineReadCache(
                 if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
                 val old = _privateReadDenials.value
                 val next = if (allowed) old - scope else old + scope
-                if (allowed && old == next && scope !in persistedDenials) return@withLock true
-                if (!allowed && scope in persistedDenials && persistedDenials == next) return@withLock true
+                if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
+                if (!allowed && persistedDenials == next) return@withLock true
                 suspend fun restoreDenialMarker() {
                     // Compensation is serialized with grants/denials. A stale or cancelled grant must
                     // not leave its optimistic disk marker cleared while the in-memory scope stays denied.
                     // Bound the await; if storage refuses the repair, evict private read payloads.
                     if (cacheEpoch != epoch) return
                     val desired = _privateReadDenials.value
+                    persistedDenials = null
                     val repaired = withContext(NonCancellable) {
                         try {
                             save(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired) == LocalWriteResult.Stored &&
@@ -123,12 +125,14 @@ class OfflineReadCache(
                     }
                     if (cacheEpoch != epoch) {
                         remove(KEY_PRIVATE_READ_DENIALS)
-                        persistedDenials = emptySet()
+                        persistedDenials = null
                         return
                     }
                     if (repaired) persistedDenials = desired
                     else if (privateReadDenied(scope)) evictOnFailure.forEach(::remove)
                 }
+                // A failed confirmation or cancelled write can have changed disk already.
+                persistedDenials = null
                 val persisted = try {
                     save(KEY_PRIVATE_READ_DENIALS, denialSerializer, next) == LocalWriteResult.Stored &&
                         confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, next)
@@ -140,7 +144,7 @@ class OfflineReadCache(
                 }
                 if (cacheEpoch != epoch) {
                     remove(KEY_PRIVATE_READ_DENIALS)
-                    persistedDenials = emptySet()
+                    persistedDenials = null
                     return@withLock false
                 }
                 if (!currentPrivateRead(scope, attempt)) {
@@ -165,6 +169,7 @@ class OfflineReadCache(
                             denialPersistence.withLock {
                                 if (cacheEpoch != epoch) return@withLock true
                                 val desired = _privateReadDenials.value
+                                persistedDenials = null
                                 val ok = save(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired) == LocalWriteResult.Stored &&
                                     confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, desired)
                                 if (ok) persistedDenials = desired
@@ -330,7 +335,7 @@ class OfflineReadCache(
         overviewPeriodKeys().forEach(::remove)
         ALL_KEYS.forEach(::remove)
         _privateReadDenials.value = emptySet()
-        persistedDenials = emptySet()
+        persistedDenials = null
         readGenerations.clear()
     }
 

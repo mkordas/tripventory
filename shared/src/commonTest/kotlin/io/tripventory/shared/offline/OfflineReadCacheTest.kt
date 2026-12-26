@@ -185,6 +185,49 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `failed stale grant compensation invalidates remembered durable marker`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var gate: CompletableDeferred<Unit>? = null
+            var refuseMarkerWrites = false
+            var markerWrites = 0
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (key.contains(OfflineReadCache.KEY_PRIVATE_READ_DENIALS)) {
+                    markerWrites++
+                    if (refuseMarkerWrites) throw IllegalStateException("synthetic marker storage refusal")
+                }
+                values[key] = value
+            }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() { gate?.await() }
+        }
+        val cache = OfflineReadCache(storage, namespace = "A")
+        val key = "entity:airport"
+        val payloadKey = OfflineReadCache.KEY_FLIGHTS
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        cache.save(payloadKey, TopSightsProgressDto.serializer(), payload)
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(payloadKey)))
+        val gate = CompletableDeferred<Unit>()
+        storage.gate = gate
+        val stale = cache.beginPrivateRead(key)
+        val saved = CompletableDeferred<Boolean>()
+        launch { saved.complete(cache.resolvePrivateRead(key, stale, true, listOf(payloadKey))) }
+        runCurrent() // The optimistic grant has written the empty marker but has not confirmed it.
+        val next = cache.beginPrivateRead(key)
+        storage.refuseMarkerWrites = true
+        gate.complete(Unit)
+        assertFalse(saved.await())
+        assertTrue(cache.privateReadDenied(key))
+        assertNull(cache.load(payloadKey, TopSightsProgressDto.serializer())) // fail closed on repair refusal
+        val attempts = storage.markerWrites
+        storage.refuseMarkerWrites = false
+        assertTrue(cache.resolvePrivateRead(key, next, false, listOf(payloadKey)))
+        assertTrue(storage.markerWrites > attempts, "a prior verified marker is no longer evidence")
+        assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
+    }
+
+    @Test
     fun `returns null gracefully when cached payload is corrupt`() {
         val storage = InMemoryCacheStorage()
         storage.putString("tripventory.cache.local.top_sights", "{corrupt-json")

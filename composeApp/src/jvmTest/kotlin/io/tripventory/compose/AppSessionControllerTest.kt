@@ -86,6 +86,8 @@ class AppSessionControllerTest {
         var dateOnlyError: Throwable? = null
         var dashboardError: Throwable? = null
         var statsError: Throwable? = null
+        var statsResponse: (suspend (Int?) -> FlightStatisticsDto)? = null
+        var dashboardResponse: (suspend (Int?) -> DashboardSummaryDto)? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
@@ -114,11 +116,13 @@ class AppSessionControllerTest {
             error("not used")
         override suspend fun flightStatistics(timeZoneId: String?, year: Int?): FlightStatisticsDto {
             calls += "flightStatistics"
+            statsResponse?.let { return it(year) }
             statsError?.let { throw it }
             error("offline")
         }
         override suspend fun dashboardSummary(timeZoneId: String?, year: Int?): DashboardSummaryDto {
             calls += "dashboardSummary"
+            dashboardResponse?.let { return it(year) }
             dashboardError?.let { throw it }
             error("offline")
         }
@@ -548,6 +552,140 @@ class AppSessionControllerTest {
         val afterAllTime403 = OfflineReadCache(storage, "acct-a")
         assertTrue(afterAllTime403.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY))
         assertEquals(null, afterAllTime403.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()))
+    }
+
+    private fun recapSummary(year: Int, count: Int): DashboardSummaryDto =
+        DashboardSummaryDto(
+            referenceYear = year, timeZoneId = "UTC", totalFlights = count, completedFlights = count,
+            plannedFlights = 0, unconfirmedFlights = 0, cancelledFlights = 0,
+            airDistanceThisYearKm = 100.0, airDistanceAllTimeKm = 100.0,
+            flightsMissingDistanceThisYear = 0, flightsMissingDistance = 0, partialAirDistance = false,
+            visitedPlaces = 1, visitedCountries = 1, totalRoadTrips = 0, completedRoadTrips = 0,
+            activeRecordings = 0, gpsRecordedRoadDistanceKm = 0.0
+        )
+
+    private fun recapStatistics(year: Int, count: Int): FlightStatisticsDto {
+        val period = io.tripventory.shared.api.FlightPeriodStatisticsDto(
+            completedFlightCount = count, completedOnScheduledRouteCount = count, divertedFlightCount = 0,
+            plannedFlightCount = 0, unconfirmedFlightCount = 0, cancelledFlightCount = 0,
+            flownDistanceKm = 100.0, plannedDistanceKm = 0.0, unconfirmedDistanceKm = 0.0,
+            flownSegmentsWithDistance = 1, flownSegmentsMissingCoordinates = 0,
+            plannedSegmentsWithDistance = 0, plannedSegmentsMissingCoordinates = 0,
+            unconfirmedSegmentsWithDistance = 0, unconfirmedSegmentsMissingCoordinates = 0,
+            partialFlownDistance = false
+        )
+        return FlightStatisticsDto(
+            referenceYear = year, timeZoneId = "UTC", currentYear = period, allTime = period,
+            methodology = io.tripventory.shared.api.FlightDistanceMethodologyDto(
+                methodCode = "GREAT_CIRCLE", earthRadiusKm = 6371.0, unit = "km",
+                actualFlownGpsDistance = false, coordinateSource = "AIRPORT",
+                yearAttributionPolicy = "DEPARTURE_LOCAL", divertedRoutePolicy = "ACTUAL"
+            )
+        )
+    }
+
+    @Test
+    fun `year A B A ignores obsolete success and denial and never starts obsolete dashboard`() = runTest {
+        val s = setup()
+        val oldA = CompletableDeferred<FlightStatisticsDto>()
+        val oldB = CompletableDeferred<DashboardSummaryDto>()
+        val dashboardYears = mutableListOf<Int?>()
+        var aCalls = 0
+        s.api.statsResponse = { year ->
+            if (year == 2019 && ++aCalls == 1) oldA.await()
+            else recapStatistics(requireNotNull(year), 3)
+        }
+        s.api.dashboardResponse = { year ->
+            dashboardYears += year
+            if (year == 2020) oldB.await() else recapSummary(requireNotNull(year), 3)
+        }
+        s.controller.selectRecapYear(2019)
+        runCurrent()
+        s.controller.selectRecapYear(2020)
+        runCurrent()
+        assertNull(s.controller.dashboard.value.summary)
+        s.controller.selectRecapYear(2019)
+        runCurrent()
+        assertEquals(2019, s.controller.dashboard.value.summary?.referenceYear)
+        assertEquals(2019, s.controller.flightStats.value.statistics?.referenceYear)
+        assertEquals(3, s.controller.dashboard.value.summary?.totalFlights)
+        assertEquals(3, s.controller.flightStats.value.statistics?.currentYear?.completedFlightCount)
+        oldA.complete(recapStatistics(2019, 1))
+        oldB.completeExceptionally(ApiCallException(403, "late denial"))
+        runCurrent()
+        assertEquals(listOf(2020, 2019), dashboardYears)
+        assertEquals(3, s.controller.dashboard.value.summary?.totalFlights)
+        assertEquals(3, s.controller.flightStats.value.statistics?.currentYear?.completedFlightCount)
+        assertNull(s.controller.dashboard.value.errorMessage)
+    }
+
+    @Test
+    fun `queued reads cannot start under a new account after controller closes and restart works`() = runTest {
+        val s = setup()
+        s.controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS, AppLoad.FLIGHTS))
+        s.controller.selectRecapYear(2019)
+        s.controller.close()
+        runCurrent()
+        assertTrue(s.api.calls.isEmpty(), "queued work must not capture the next account token")
+        // A later explicit restart gets a fresh session; previously queued work stays cancelled.
+        s.controller.start(offline = true)
+        s.controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
+        runCurrent()
+        assertEquals(listOf("dashboardSummary", "flightStatistics"), s.api.calls)
+    }
+
+    @Test
+    fun `closing after durable acknowledgement stops startup and reconnect sync before next send`() = runTest {
+        for (reconnect in listOf(false, true)) {
+            val delegate = MapSettings()
+            lateinit var controller: AppSessionController
+            var firstId: String? = null
+            var secondId: String? = null
+            var armed = false
+            val settings = object : Settings by delegate {
+                override fun putString(key: String, value: String) {
+                    delegate.putString(key, value)
+                    if (armed && key.startsWith("tripventory.offline.outbox.v1.") &&
+                        secondId?.let { it in value } == true && firstId?.let { it !in value } == true) {
+                        armed = false
+                        controller.close() // first server acknowledgement has just been durably removed
+                    }
+                }
+            }
+            val sent = mutableListOf<String>()
+            val s = setup(settings = settings, transport = MutationTransport {
+                sent += it.clientMutationId
+                MutationSendResult.Applied
+            })
+            controller = s.controller
+            val first = s.outbox.enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 1L)
+            val second = s.outbox.enqueue("FLIGHT_SELECT", "{}", createdAtEpochMillis = 2L)
+            firstId = first.clientMutationId
+            secondId = second.clientMutationId
+            armed = true
+            s.controller.start(offline = reconnect)
+            if (reconnect) s.controller.resumeWhenOnline()
+            advanceUntilIdle()
+            assertFalse(armed, "first acknowledgement must have closed the controller")
+            assertEquals(listOf(first.clientMutationId), sent)
+            assertEquals(listOf(second.clientMutationId), s.outbox.pending().map { it.clientMutationId })
+        }
+    }
+
+    @Test
+    fun `old year dashboard success cannot overwrite newer selected year`() = runTest {
+        val s = setup()
+        val delayed = CompletableDeferred<DashboardSummaryDto>()
+        s.api.statsResponse = { recapStatistics(requireNotNull(it), 2) }
+        s.api.dashboardResponse = { year -> if (year == 2019) delayed.await() else recapSummary(requireNotNull(year), 2) }
+        s.controller.selectRecapYear(2019)
+        runCurrent()
+        s.controller.selectRecapYear(2020)
+        runCurrent()
+        delayed.complete(recapSummary(2019, 1))
+        runCurrent()
+        assertEquals(2020, s.controller.dashboard.value.summary?.referenceYear)
+        assertEquals(2, s.controller.dashboard.value.summary?.totalFlights)
     }
 
     @Test
