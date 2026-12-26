@@ -674,6 +674,7 @@ fun App(
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
             route is AppRoute.EntityCard || route == AppRoute.Overview ||
+            (selectedDestination == AppDestination.EXPLORE && state.savedFlights.any { it.status == "PLANNED" }) ||
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW

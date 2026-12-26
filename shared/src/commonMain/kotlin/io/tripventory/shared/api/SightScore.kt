@@ -1,5 +1,7 @@
 package io.tripventory.shared.api
 
+import io.tripventory.shared.resources.AttributedCatalogueText
+import io.tripventory.shared.resources.normalizeCatalogueLocale
 import kotlinx.serialization.Serializable
 
 /** Editorial methodology v0.3 / v0.4. Hundredths per criterion; weighted numerator is in ten-thousandths. */
@@ -28,11 +30,19 @@ data class SightScore(
     val source: String,
     val status: SightScoreStatus = SightScoreStatus.PILOT,
     val methodology: String = SightScoreMethodology.LEGACY,
+    val publicExplanations: Map<String, AttributedCatalogueText> = emptyMap(),
 ) {
     init {
         require(methodology in SightScoreMethodology.SUPPORTED)
         require(SightScoreDimension.entries.all { criterion(it) in 0..1000 })
         require(rationale.isNotBlank() && source.isNotBlank())
+    }
+
+    fun explanationFor(locale: String): AttributedCatalogueText? {
+        // Private pilot files already contain their own explanation. Never expose a reviewed research note.
+        if (status == SightScoreStatus.PILOT) return AttributedCatalogueText(rationale, "en")
+        val english = publicExplanations["en"]?.takeIf { it.text.isNotBlank() } ?: return null
+        return publicExplanations[normalizeCatalogueLocale(locale)]?.takeIf { it.text.isNotBlank() } ?: english
     }
 
     fun criterion(dimension: SightScoreDimension): Int = when (dimension) {
