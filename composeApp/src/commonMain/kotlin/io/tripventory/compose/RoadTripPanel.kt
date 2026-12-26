@@ -9,6 +9,11 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.common.userFacingError
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.coroutines.async
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -29,11 +33,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -136,17 +138,6 @@ private class DraftRef(id: String? = null) {
     var savedOffline = false
 }
 
-internal data class RoadTripWebRecordingUiState(
-    val showMobileOnlyNotice: Boolean,
-    val importActionPrimary: Boolean
-)
-
-internal fun roadTripWebRecordingUiState(gpsAvailable: Boolean): RoadTripWebRecordingUiState =
-    RoadTripWebRecordingUiState(
-        showMobileOnlyNotice = !gpsAvailable,
-        importActionPrimary = !gpsAvailable
-    )
-
 internal fun roadTripTravelStatsSummary(
     uniqueCountries: Int,
     totalKm: Double?,
@@ -177,7 +168,7 @@ internal fun isDraftSavable(from: String, to: String, startTime: String, endTime
     return true
 }
 
-@OptIn(ExperimentalFoundationApi::class, DelicateCoroutinesApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class, DelicateCoroutinesApi::class)
 @Composable
 fun RoadTripPanel(
     api: RoadTripApi,
@@ -192,8 +183,11 @@ fun RoadTripPanel(
     prefillStops: List<PlaceDto>? = null,
     onPrefillHandled: () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    airportCatalogue: AirportOfflineCatalogue? = null,
+    airportDirectory: AirportDirectoryApi? = null,
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
+    toolbar: @Composable (@Composable () -> Unit) -> Unit = { it() },
     flushOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
@@ -308,22 +302,26 @@ fun RoadTripPanel(
             .onFailure { tripsLoaded = true; if (trips.isEmpty()) tripsLoadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED)) }
     }
 
-    fun searchCities(query: String) {
+    fun searchStops(query: String) {
         citySearchJob?.cancel()
-        if (query.trim().length < 2) { cityOptions = emptyList(); return }
+        cityOptions = emptyList()
+        val trimmed = query.trim()
+        if (trimmed.length < 2) return
         citySearchJob = scope.launch {
             delay(220)
-            val trimmed = query.trim()
-            cancellableRunCatching { api.searchCities(trimmed) }
-                .onSuccess { if (cityQuery.trim().equals(trimmed, true)) cityOptions = it }
-                .onFailure {
-                    val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchCityDtos(trimmed)
-                    if (offline != null) {
-                        if (cityQuery.trim().equals(trimmed, true)) cityOptions = offline
-                    } else {
-                        errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED)
-                    }
+            val searches = listOf("CITY", "ATTRACTION").map { type ->
+                async {
+                    cancellableRunCatching {
+                        if (type == "CITY") api.searchCities(trimmed) else travelDataApi.searchPlaces(trimmed, type)
+                    }.getOrNull() ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed, type)
                 }
+            }
+            val airports = searchTripAirports(trimmed, airportDirectory, airportCatalogue)
+            val groups = searches.map { it.await() }
+            if (cityQuery.trim() != trimmed) return@launch
+            val matches = tripPlaceMatches(trimmed, groups.filterNotNull(), airports)
+            cityOptions = matches
+            if (groups.all { it == null } && matches.isEmpty()) errorMessage = strings.text(UiTextWorld.CITY_SEARCH_FAILED)
         }
     }
 
@@ -577,7 +575,7 @@ fun RoadTripPanel(
             draft.stopIds[key] = stop.id
             RoadTripDraftStop(
                 key, PlaceDto(
-                    geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = "CITY",
+                    geoEntityId = stop.geoEntityId, name = stop.cityName, entityType = stop.entityType,
                     lifecycleStatus = "ACTIVE", latitude = stop.latitude, longitude = stop.longitude, countryName = stop.countryNames.firstOrNull()
                 ), stop.transit, stop.arrivalOn, stop.departureOn, stop.note, stop.visitTargetId, ManualCityEquivalent.Loading
             )
@@ -648,19 +646,33 @@ fun RoadTripPanel(
     // Trips the user just deleted no longer count, even while they can still be brought back.
     val liveTrips = trips.filter { it.id !in pendingDeletes }
 
+    val compactEditor = compactTripLayout()
+    val editorGap = 8.dp
     SelectionContainer {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compactEditor) 12.dp else 16.dp)) {
 
-        // 1. Record now: the one visually distinct action of this screen.
-        // On the web, recording is a short mobile-only note rather than a disabled action.
-        val gpsAvailable = locationRecorder != null
-        if (roadTripWebRecordingUiState(gpsAvailable).showMobileOnlyNotice) {
-            Text(
-                strings.text(UiTextWorld.GPS_MOBILE_ONLY),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.testTag("road-trip-record-mobile-only")
-            )
-        } else {
+        val focus = androidx.compose.ui.platform.LocalFocusManager.current
+        val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
+            cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
+        val canCollapse = (compactEditor || liveTrips.isNotEmpty()) && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
+        val collapsed = canCollapse && !editorExpanded
+        toolbar {
+            if (collapsed) {
+                TripPrimaryAction(strings.text(UiTextWorld.ROAD_ADD_SHORT), Icons.Filled.Add,
+                    Modifier.bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
+                        .semantics { contentDescription = strings.text(UiText.ADD_PAST_TRIP) }) {
+                    focus.clearFocus(force = true)
+                    editorExpanded = true
+                }
+            }
+        }
+        var recordExpanded by remember(accountNamespace) { mutableStateOf(false) }
+        if (locationRecorder != null && activeRecordingId == null && !recordExpanded) {
+            OutlinedButton(onClick = { focus.clearFocus(force = true); recordExpanded = true }, modifier = Modifier.testTag("road-trip-show-record")) {
+                Icon(TripventoryIcons.MyLocation, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(strings.text(UiText.RECORD_CURRENT), Modifier.padding(start = 8.dp))
+            }
+        } else if (locationRecorder != null) {
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
@@ -671,26 +683,29 @@ fun RoadTripPanel(
             ) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(40.dp).background(if (gpsAvailable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (activeRecordingId != null) TripventoryIcons.FiberManualRecord else TripventoryIcons.MyLocation, contentDescription = null,
-                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else if (gpsAvailable) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.surface, modifier = Modifier.size(22.dp)
+                            tint = if (activeRecordingId != null) Color(0xFFFFB4AB) else MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp)
                         )
                     }
-                    Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(strings.text(UiText.RECORD_CURRENT), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    if (activeRecordingId == null) IconButton(enabled = !busy, onClick = { focus.clearFocus(force = true); recordExpanded = false }) {
+                        Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
+                    }
                 }
                 if (activeRecordingId != null) {
                     Text(strings.text(UiTextWorld.RECORDING_MODE, localizedTravelMode(strings, recordMode)), style = MaterialTheme.typography.bodySmall)
                     Text(strings.text(UiTextWorld.RECORDING_ACTIVE, trips.firstOrNull { it.id == activeRecordingId }?.trackPointCount ?: sampleSequence), style = MaterialTheme.typography.bodyMedium)
                     OutlinedButton(
                         onClick = { beginDeviceCapture(activeRecordingId!!) },
-                        enabled = locationRecorder != null && !busy,
+                        enabled = !busy,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-resume-record-button")
                     ) { Text(strings.text(UiText.RESUME_GPS)) }
                     Button(
                         onClick = {
                             busy = true
-                            locationRecorder?.stop()
+                            locationRecorder.stop()
                             scope.launch {
                                 val tripId = activeRecordingId!!
                                 runCatching {
@@ -709,31 +724,25 @@ fun RoadTripPanel(
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
                     ) { Text(strings.text(UiTextWorld.STOP_SAVE)) }
                 } else {
-                    if (locationRecorder != null) {
-                        TravelModeSelector(recordMode, strings, enabled = true, tagPrefix = "road-trip-record-mode", onSelect = { recordMode = it })
-                    }
+                    TravelModeSelector(recordMode, strings, enabled = !busy, tagPrefix = "road-trip-record-mode", tonal = true, onSelect = { recordMode = it })
                     Button(
                         onClick = {
-                            if (locationRecorder == null) {
-                                errorMessage = strings.text(UiTextWorld.GPS_MOBILE_ONLY)
-                            } else {
-                                busy = true
-                                scope.launch {
-                                    runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
-                                        .onSuccess { trip ->
-                                            activeRecordingId = trip.id
-                                            statusMessage = strings.text(UiTextWorld.RECORDING_STARTED)
-                                            // Refresh accounts for any earlier local samples before the recorder
-                                            // can emit the first new sequence number.
-                                            refresh()
-                                            beginDeviceCapture(trip.id, newlyCreated = true)
-                                        }
-                                        .onFailure { errorMessage = strings.text(UiText.START_RECORDING_FAILED) }
-                                    busy = false
-                                }
+                            busy = true
+                            scope.launch {
+                                runCatching { api.startRecording(StartRoadTripRecordingRequestDto(travelMode = recordMode.name)) }
+                                    .onSuccess { trip ->
+                                        activeRecordingId = trip.id
+                                        statusMessage = strings.text(UiTextWorld.RECORDING_STARTED)
+                                        // Refresh accounts for any earlier local samples before the recorder
+                                        // can emit the first new sequence number.
+                                        refresh()
+                                        beginDeviceCapture(trip.id, newlyCreated = true)
+                                    }
+                                    .onFailure { errorMessage = strings.text(UiText.START_RECORDING_FAILED) }
+                                busy = false
                             }
                         },
-                        enabled = !busy && locationRecorder != null,
+                        enabled = !busy,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-record-button")
                     ) {
                         Icon(TripventoryIcons.FiberManualRecord, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -745,282 +754,249 @@ fun RoadTripPanel(
         }
 
         // 2. Add a trip that already happened. Works while a recording is running.
-        val compactEditor = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() < 600.dp }
         val editorModifier = Modifier.fillMaxWidth().bringIntoViewRequester(editorPosition).testTag("road-trip-editor")
-        val emptyEditor = selectedCities.isEmpty() && draft.tripId == null && draft.queuedId == null &&
-            cityQuery.isEmpty() && startsOn.isEmpty() && endsOn.isEmpty() && title.isEmpty()
-        val canCollapse = (compactEditor || liveTrips.isNotEmpty()) && emptyEditor && !quickCapture && !quickModeRequired && !quickCityFocus
-        if (canCollapse && !editorExpanded) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                TextButton(
-                    onClick = { editorExpanded = true },
-                    modifier = Modifier.bringIntoViewRequester(editorPosition).heightIn(min = 48.dp)
-                        .testTag("road-trip-editor"),
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.padding(start = 8.dp))
-                }
-            }
+        if (collapsed) {
+            if (liveTrips.isNotEmpty()) TripStats(liveTrips, strings, Modifier.fillMaxWidth())
         } else Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
             modifier = editorModifier
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = if (compactEditor) 12.dp else 16.dp,
+                vertical = if (compactEditor) 10.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.text(UiText.ADD_PAST_TRIP), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(strings.text(if (compactEditor) UiTextWorld.ROAD_ADD_SHORT else UiText.ADD_PAST_TRIP), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (canCollapse) {
-                        IconButton(onClick = { editorExpanded = false }, modifier = Modifier.testTag("road-trip-collapse")) {
+                        IconButton(onClick = { focus.clearFocus(force = true); editorExpanded = false }, modifier = Modifier.testTag("road-trip-collapse")) {
                             Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.DISMISS))
                         }
                     }
                 }
-                TravelModeSelector(
-                    travelMode, strings, enabled = true, tagPrefix = "trip-mode",
-                    selectionRequired = quickModeRequired,
-                    onMenuPresenceChanged = { modeMenuPresent = it },
-                    modifier = Modifier.bringIntoViewRequester(modePosition),
-                    onSelect = {
-                        editorExpanded = true
-                        travelMode = it
-                        if (quickModeRequired) { quickModeRequired = false; quickCityFocus = true }
-                        if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it)
-                    }
-                )
-                // Dates and hours are optional extras: one step date field (first day, optional last day), and the hours only once there is a dated trip.
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StepDateRangeField(
-                        from = startsOn, to = endsOn, label = strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), tag = "road-trip-dates",
-                        modifier = Modifier.weight(1f),
-                        onChange = { from, to ->
-                            startsOn = from; endsOn = to
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = from, toSnapshot = to)
-                        }
-                    )
-                    if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
-                        IconButton(onClick = {
-                            startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; draft.zoneId = null
-                            if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
-                        }, modifier = Modifier.size(48.dp).testTag("road-trip-clear-dates")) {
-                            Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL), modifier = Modifier.size(16.dp))
-                        }
-                    }
-                }
-                if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(TripventoryIcons.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                        Text(strings.text(UiTextWorld.ROAD_TIMES_OPTIONAL), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        // Each hour belongs to its own date; either one can be left out.
-                        if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiTextWorld.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime))) { startTime = it; saveSoon() }
-                        if (startsOn.isNotEmpty() && endsOn.isNotEmpty()) Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (endsOn.isNotEmpty()) CompactTimeField(endTime, strings.text(UiTextWorld.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime))) { endTime = it; saveSoon() }
-                    }
-                }
-                // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
-                val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-                var cityFocused by remember { mutableStateOf(false) }
-                val cityPosition = remember { BringIntoViewRequester() }
-                val donePosition = remember { BringIntoViewRequester() }
-                LaunchedEffect(quickCapture) {
-                    if (quickCapture) {
-                        editorExpanded = true
-                        // Set the gate before yielding a frame: a fast selection must not be overwritten
-                        // by a late quick-capture effect. Never append to an unfinished previous trip.
-                        if (selectedCities.isNotEmpty()) {
-                            quickFinishRequired = true
-                            androidx.compose.runtime.withFrameNanos { }
-                            donePosition.bringIntoView()
-                        } else {
-                            quickModeRequired = true
-                            androidx.compose.runtime.withFrameNanos { }
-                            modePosition.bringIntoView()
-                        }
-                        onQuickCaptureHandled()
-                    }
-                }
-                LaunchedEffect(quickCityFocus, modeMenuPresent, quickModeRequired, quickFinishRequired) {
-                    if (quickCityFocus && !modeMenuPresent && !quickModeRequired && !quickFinishRequired) {
-                        // Menu disposal (not the selection click) is the handoff point.
-                        // Let the popup restore the owner's focus and the enabled field
-                        // remeasure before moving focus to the next input.
-                        androidx.compose.runtime.withFrameNanos { }
-                        cityPosition.bringIntoView()
-                        androidx.compose.runtime.withFrameNanos { }
-                        // Retry the handoff if popup focus restoration is still settling.
-                        repeat(8) {
-                            if (!cityFocused) {
-                                androidx.compose.runtime.withFrameNanos { }
-                                cityFocus.requestFocus()
-                            }
-                            delay(50)
-                        }
-                        quickCityFocus = false
-                    }
-                }
-                fun addCity(place: PlaceDto) {
-                    if (quickModeRequired || quickFinishRequired) return
-                    addDraftStop(place, true)
-                    cityQuery = ""
-                    cityOptions = emptyList()
-                    bestEffort { cityFocus.requestFocus() }
-                }
-                Box(Modifier.fillMaxWidth().then(
-                    if (cityFocused && !quickCityFocus) Modifier.testTag("road-trip-city-focus-ready") else Modifier
-                )) {
-                    OutlinedTextField(
-                        value = cityQuery,
-                        enabled = !quickModeRequired && !quickFinishRequired,
-                        onValueChange = { cityQuery = it; searchCities(it) },
-                        modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
-                            val first = cityOptions.firstOrNull()
-                            if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
-                                addCity(first); true
-                            } else false
-                        },
-                        label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
-                        placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP)) }, singleLine = true
-                    )
-                }
-                cityOptions.forEachIndexed { optionIndex, place ->
-                    // Live preview: how far this place is from the last one on the route.
-                    val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it.place, place)).legsKm.firstOrNull() }
-                    OutlinedButton(
-                        onClick = { addCity(place) },
-                        enabled = !quickModeRequired && !quickFinishRequired,
-                        modifier = Modifier.fillMaxWidth().testTag("road-trip-city-option-${place.geoEntityId}")
-                    ) { Text("+ ${place.name}${place.countryName?.takeUnless { it.equals(place.name, true) }?.let { " · $it" } ?: ""}" + (previewKm?.let { " · +${strings.decimal(it, 0)} km" } ?: "") + if (optionIndex == 0) "   ⇥ Tab" else "") }
-                }
-                if (selectedCities.isNotEmpty()) {
-                    Text(strings.text(UiTextWorld.STOP_ORDER), fontWeight = FontWeight.SemiBold)
-                    val route = routeDistance(selectedCities.map { it.place })
-                    if (route.measuredLegs > 0) LiveDistanceBadge(route, strings, strings.text(UiTextWorld.DISTANCE_STRAIGHT))
-                    selectedCities.forEachIndexed { index, stop ->
-                        val place = stop.place
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${index + 1}. ${place.name}")
-                                val leg = route.legsKm.getOrNull(index - 1)
-                                val detail = listOfNotNull(place.countryName?.takeUnless { it.equals(place.name, true) }, leg?.let { "+${strings.decimal(it, 0)} km" }).joinToString(" · ")
-                                if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            FilterChip(
-                                selected = stop.transit,
-                                onClick = {
-                                    selectedCities[index] = stop.copy(transit = !stop.transit, visitTargetId = place.geoEntityId, defaultEquivalent = false)
-                                    autosavePastTrip()
-                                },
-                                label = { Text(strings.text(UiTextWorld.STOP_TRANSIT), style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.STOP_TRANSIT_DESC, place.name) }
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val split = maxWidth >= 820.dp && LocalDensity.current.fontScale <= 1.2f
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(editorGap)) {
+                        Column(Modifier.fillMaxWidth(if (split) 0.39f else 1f), verticalArrangement = Arrangement.spacedBy(editorGap)) {
+                            TravelModeSelector(
+                                travelMode, strings, enabled = true, tagPrefix = "trip-mode", tonal = true,
+                                selectionRequired = quickModeRequired,
+                                onMenuPresenceChanged = { modeMenuPresent = it },
+                                modifier = Modifier.bringIntoViewRequester(modePosition),
+                                onSelect = {
+                                    editorExpanded = true
+                                    travelMode = it
+                                    if (quickModeRequired) { quickModeRequired = false; quickCityFocus = true }
+                                    if (selectedCities.isNotEmpty()) autosavePastTrip(modeSnapshot = it)
+                                }
                             )
-                            TextButton(onClick = {
-                                if (index > 0) {
-                                    val previous = selectedCities[index - 1]
-                                    selectedCities[index - 1] = stop
-                                    selectedCities[index] = previous
-                                    autosavePastTrip()
-                                }
-                            }, enabled = index > 0) { Text("↑", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_UP) }) }
-                            TextButton(onClick = {
-                                if (index < selectedCities.lastIndex) {
-                                    val next = selectedCities[index + 1]
-                                    selectedCities[index + 1] = stop
-                                    selectedCities[index] = next
-                                    autosavePastTrip()
-                                }
-                            }, enabled = index < selectedCities.lastIndex) { Text("↓", modifier = Modifier.semantics { contentDescription = strings.text(UiText.MOVE_STOP_DOWN) }) }
-                            IconButton(onClick = { selectedCities.removeAt(index); autosavePastTrip() }) {
-                                Icon(Icons.Filled.Delete, contentDescription = strings.text(UiText.REMOVE))
-                            }
-                        }
-                        if (!stop.transit) {
-                            when (val resolution = stop.equivalent) {
-                                is ManualCityEquivalent.Mapped -> {
-                                    val selectedTarget = stop.selectedTarget(startsOn)
-                                    val year = (stop.arrivalOn ?: stop.departureOn ?: startsOn).take(4).toIntOrNull()
-                                    val fromYear = resolution.equivalent.historicalFromYear
-                                    if (year != null && fromYear != null && year < fromYear) {
-                                        Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_HISTORICAL, place.name),
-                                            style = MaterialTheme.typography.bodySmall)
-                                    } else if (selectedTarget == place.geoEntityId || selectedTarget == resolution.equivalent.attractionGeoEntityId) {
-                                        CityEquivalentBanner(place.name, resolution.equivalent,
-                                            selectedTarget == place.geoEntityId, {
-                                                selectedCities[index] = stop.copy(
-                                                    visitTargetId = if (selectedTarget == place.geoEntityId)
-                                                        resolution.equivalent.attractionGeoEntityId else place.geoEntityId,
-                                                    defaultEquivalent = false)
-                                                autosavePastTrip()
-                                            }, occurrenceSuffix = "-${stop.key}")
-                                    } else {
-                                        Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall)
-                                        TextButton(onClick = {
-                                            selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
-                                            autosavePastTrip()
-                                        }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
+                            // Dates and hours are optional extras: one step date field (first day, optional last day), and the hours only once there is a dated trip.
+                            Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                StepDateRangeField(
+                                    from = startsOn, to = endsOn, label = strings.text(UiTextWorld.ROAD_DATES_OPTIONAL), tag = "road-trip-dates",
+                                    onOpen = { editorExpanded = true },
+                                    modifier = Modifier.weight(1f),
+                                    onChange = { from, to ->
+                                        startsOn = from; endsOn = to
+                                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = from, toSnapshot = to)
+                                    }
+                                )
+                                if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
+                                    IconButton(onClick = {
+                                        startsOn = ""; endsOn = ""; startTime = ""; endTime = ""; draft.zoneId = null
+                                        if (selectedCities.isNotEmpty()) autosavePastTrip(fromSnapshot = "", toSnapshot = "", startTimeRaw = "", endTimeRaw = "")
+                                    }, modifier = Modifier.size(48.dp).testTag("road-trip-clear-dates")) {
+                                        Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL), modifier = Modifier.size(16.dp))
                                     }
                                 }
-                                ManualCityEquivalent.Loading, ManualCityEquivalent.Unavailable -> {
-                                    if (!stop.ready) {
-                                        Text(strings.text(if (resolution == ManualCityEquivalent.Loading)
-                                            UiTextStory.MANUAL_EQUIVALENT_LOADING else UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE),
-                                            style = MaterialTheme.typography.bodySmall)
-                                        Row {
-                                            TextButton(onClick = {
-                                                selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
+                            }
+                            if (startsOn.isNotEmpty() || endsOn.isNotEmpty()) {
+                                TripTimeOptions(strings, startTime.isNotBlank() || endTime.isNotBlank()) {
+                                    // Each hour belongs to its own date; either one can be left out.
+                                    if (startsOn.isNotEmpty()) CompactTimeField(startTime, strings.text(UiTextWorld.RT_BEGINS_AT), "road-trip-start-time", startTime.isNotBlank() && !isClockTime(normalizeClockTime(startTime)), strings.text(UiTextWorld.ROAD_GPX_START)) { startTime = it; saveSoon() }
+                                    if (endsOn.isNotEmpty()) CompactTimeField(endTime, strings.text(UiTextWorld.RT_ENDS_AT), "road-trip-end-time", endTime.isNotBlank() && !isClockTime(normalizeClockTime(endTime)), strings.text(UiTextWorld.ROAD_GPX_END)) { endTime = it; saveSoon() }
+                                }
+                            }
+                        }
+                        Column(if (split) Modifier.weight(1f) else Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(editorGap)) {
+                            // Keyboard: Tab or Enter adds the first suggestion and stays in the field for the next place.
+                            val cityFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+                            var cityFocused by remember { mutableStateOf(false) }
+                            val cityPosition = remember { BringIntoViewRequester() }
+                            val donePosition = remember { BringIntoViewRequester() }
+                            LaunchedEffect(quickCapture) {
+                                if (quickCapture) {
+                                    editorExpanded = true
+                                    // Set the gate before yielding a frame: a fast selection must not be overwritten
+                                    // by a late quick-capture effect. Never append to an unfinished previous trip.
+                                    if (selectedCities.isNotEmpty()) {
+                                        quickFinishRequired = true
+                                        androidx.compose.runtime.withFrameNanos { }
+                                        donePosition.bringIntoView()
+                                    } else {
+                                        quickModeRequired = true
+                                        androidx.compose.runtime.withFrameNanos { }
+                                        modePosition.bringIntoView()
+                                    }
+                                    onQuickCaptureHandled()
+                                }
+                            }
+                            LaunchedEffect(quickCityFocus, modeMenuPresent, quickModeRequired, quickFinishRequired) {
+                                if (quickCityFocus && !modeMenuPresent && !quickModeRequired && !quickFinishRequired) {
+                                    // Menu disposal (not the selection click) is the handoff point.
+                                    // Let the popup restore the owner's focus and the enabled field
+                                    // remeasure before moving focus to the next input.
+                                    androidx.compose.runtime.withFrameNanos { }
+                                    cityPosition.bringIntoView()
+                                    androidx.compose.runtime.withFrameNanos { }
+                                    // Retry the handoff if popup focus restoration is still settling.
+                                    repeat(8) {
+                                        if (!cityFocused) {
+                                            androidx.compose.runtime.withFrameNanos { }
+                                            cityFocus.requestFocus()
+                                        }
+                                        delay(50)
+                                    }
+                                    quickCityFocus = false
+                                }
+                            }
+                            fun addCity(place: PlaceDto) {
+                                if (quickModeRequired || quickFinishRequired) return
+                                focus.clearFocus(force = true)
+                                addDraftStop(place, true)
+                                cityQuery = ""
+                                cityOptions = emptyList()
+                                bestEffort { cityFocus.requestFocus() }
+                            }
+                            Box(Modifier.fillMaxWidth().then(
+                                if (cityFocused && !quickCityFocus) Modifier.testTag("road-trip-city-focus-ready") else Modifier
+                            )) {
+                                OutlinedTextField(
+                                    value = cityQuery,
+                                    enabled = !quickModeRequired && !quickFinishRequired,
+                                    onValueChange = { cityQuery = it; searchStops(it) },
+                                    modifier = Modifier.fillMaxWidth().bringIntoViewRequester(cityPosition).testTag("road-trip-city-search").focusRequester(cityFocus).onFocusChanged { cityFocused = it.isFocused }.onPreviewKeyEvent { event ->
+                                        val first = cityOptions.firstOrNull()
+                                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Tab || event.key == Key.Enter) && first != null && !event.isShiftPressed) {
+                                            addCity(first); true
+                                        } else false
+                                    },
+                                    leadingIcon = { TripGlyph(TripArt.Search) },
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant),
+                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                    label = { Text(strings.text(UiTextWorld.CITY_SEARCH)) },
+                                    placeholder = { Text(strings.text(UiTextWorld.CITY_ORDER_HELP), style = MaterialTheme.typography.bodySmall) }, singleLine = true
+                                )
+                            }
+                            if (split && cityQuery.isBlank() && selectedCities.isEmpty() && cityOptions.isEmpty()) TripLandscape()
+                            cityOptions.forEachIndexed { optionIndex, place ->
+                                // Live preview: how far this place is from the last one on the route.
+                                val previewKm = selectedCities.lastOrNull()?.let { routeDistance(listOf(it.place, place)).legsKm.firstOrNull() }
+                                TripPlaceOption(place, strings, previewKm, optionIndex == 0 && !compactEditor,
+                                    enabled = !quickModeRequired && !quickFinishRequired, onClick = { addCity(place) })
+                            }
+                            if (selectedCities.isNotEmpty()) {
+                                val route = routeDistance(selectedCities.map { it.place })
+                                TripRouteHeading(route, strings)
+                                selectedCities.forEachIndexed { index, stop ->
+                                    val place = stop.place
+                                    androidx.compose.runtime.key(stop.key) {
+                                        TripStopRow(stop, index, selectedCities.lastIndex, route.legsKm.getOrNull(index - 1), strings,
+                                            toggleTransit = {
+                                                selectedCities[index] = stop.copy(transit = !stop.transit, visitTargetId = place.geoEntityId, defaultEquivalent = false)
                                                 autosavePastTrip()
-                                            }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
-                                            if (resolution == ManualCityEquivalent.Unavailable) {
-                                                TextButton(onClick = { resolveStop(draft, stop, true) }) { Text(strings.text(UiText.STATE_RETRY)) }
+                                            },
+                                            move = { next ->
+                                                selectedCities[index] = selectedCities[next]
+                                                selectedCities[next] = stop
+                                                autosavePastTrip()
+                                            },
+                                            remove = { selectedCities.removeAt(index); autosavePastTrip() })
+                                    }
+                                    if (!stop.transit) {
+                                        when (val resolution = stop.equivalent) {
+                                            is ManualCityEquivalent.Mapped -> {
+                                                val selectedTarget = stop.selectedTarget(startsOn)
+                                                val year = (stop.arrivalOn ?: stop.departureOn ?: startsOn).take(4).toIntOrNull()
+                                                val fromYear = resolution.equivalent.historicalFromYear
+                                                if (year != null && fromYear != null && year < fromYear) {
+                                                    Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_HISTORICAL, place.name),
+                                                        style = MaterialTheme.typography.bodySmall)
+                                                } else if (selectedTarget == place.geoEntityId || selectedTarget == resolution.equivalent.attractionGeoEntityId) {
+                                                    CityEquivalentBanner(place.name, resolution.equivalent,
+                                                        selectedTarget == place.geoEntityId, {
+                                                            selectedCities[index] = stop.copy(
+                                                                visitTargetId = if (selectedTarget == place.geoEntityId)
+                                                                    resolution.equivalent.attractionGeoEntityId else place.geoEntityId,
+                                                                defaultEquivalent = false)
+                                                            autosavePastTrip()
+                                                        }, occurrenceSuffix = "-${stop.key}")
+                                                } else {
+                                                    Text(strings.text(UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall)
+                                                    TextButton(onClick = {
+                                                        selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
+                                                        autosavePastTrip()
+                                                    }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
+                                                }
                                             }
+                                            ManualCityEquivalent.Loading, ManualCityEquivalent.Unavailable -> {
+                                                if (!stop.ready) {
+                                                    Text(strings.text(if (resolution == ManualCityEquivalent.Loading)
+                                                        UiTextStory.MANUAL_EQUIVALENT_LOADING else UiTextStory.MANUAL_EQUIVALENT_UNAVAILABLE),
+                                                        style = MaterialTheme.typography.bodySmall)
+                                                    Row {
+                                                        TextButton(onClick = {
+                                                            selectedCities[index] = stop.copy(visitTargetId = place.geoEntityId, defaultEquivalent = false)
+                                                            autosavePastTrip()
+                                                        }) { Text(strings.text(UiTextStory.REVIEW_JUST_THE_TOWN)) }
+                                                        if (resolution == ManualCityEquivalent.Unavailable) {
+                                                            TextButton(onClick = { resolveStop(draft, stop, true) }) { Text(strings.text(UiText.STATE_RETRY)) }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            ManualCityEquivalent.None -> Unit
                                         }
                                     }
                                 }
-                                ManualCityEquivalent.None -> Unit
+                                var editName by remember(draft) { mutableStateOf(false) }
+                                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                    itemVerticalAlignment = Alignment.CenterVertically) {
+                                    if (!editName && title.isBlank()) {
+                                        TextButton(onClick = { focus.clearFocus(force = true); editName = true }, modifier = Modifier.testTag("road-trip-add-name")) {
+                                            TripGlyph(TripArt.Tag)
+                                            Text(strings.text(UiTextWorld.ADD_TRIP_NAME), Modifier.padding(start = 6.dp))
+                                        }
+                                    } else OutlinedTextField(
+                                        value = title,
+                                        onValueChange = { title = it; saveSoon() },
+                                        label = { Text(strings.text(UiTextWorld.TRIP_NAME_OPTIONAL)) },
+                                        placeholder = { Text(selectedCities.joinToString(" → ") { it.place.name }) },
+                                        singleLine = true,
+                                        modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().testTag("road-trip-title")
+                                    )
+                                    if (quickFinishRequired) Text(strings.text(UiTextQuickCapture.FINISH_TRIP), style = MaterialTheme.typography.bodyMedium)
+                                    TripPrimaryAction(strings.text(if (busy) UiText.SAVING else UiTextWorld.ROAD_DONE),
+                                        Icons.Filled.Check, Modifier.bringIntoViewRequester(donePosition).testTag("road-trip-done"),
+                                        enabled = !busy) { finishEditing() }
+                                }
                             }
                         }
-                    }
-                    // The name is optional: left empty, it is calculated from the stops and follows them when they change.
-                    OutlinedTextField(
-                        value = title,
-                        onValueChange = { title = it; saveSoon() },
-                        label = { Text(strings.text(UiTextWorld.TRIP_NAME_OPTIONAL)) },
-                        placeholder = { Text(selectedCities.joinToString(" → ") { it.place.name }) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("road-trip-title")
-                    )
-                    if (quickFinishRequired) Text(strings.text(UiTextQuickCapture.FINISH_TRIP), style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = { finishEditing() }, enabled = !busy, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(donePosition).testTag("road-trip-done")) {
-                        Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text("  ${strings.text(UiTextWorld.ROAD_DONE)}")
                     }
                 }
             }
         }
 
-        statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall) }
+        statusMessage?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
         errorMessage?.let { message ->
             val withCode = serverError?.takeIf { it.message == message && it.supportCode != null }
             if (withCode != null) ErrorBanner(withCode) else Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
 
-        // 3. Stats.
-        if (liveTrips.isNotEmpty()) {
-            val uniqueCountries = liveTrips.flatMap { it.countriesVisited }.toSet().size
-            val uniqueCities = liveTrips.flatMap { trip -> trip.cityStops.map { it.geoEntityId } }.toSet().size
-            val totalKm = liveTrips.measuredTripDistanceKm()
-            val partialDistance = liveTrips.any { it.hasIncompleteDistance() }
-            Card(Modifier.fillMaxWidth().testTag("road-trip-stats"), shape = RoundedCornerShape(16.dp)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(strings.text(UiTextWorld.TRAVEL_STATS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        InfoHint(strings.text(UiTextWorld.DISTANCE_NOTE), tag = "road-trip-distance-info")
-                    }
-                    Text(roadTripTravelStatsSummary(uniqueCountries, totalKm, strings, partialDistance), style = MaterialTheme.typography.headlineSmall)
-                    Text(strings.text(UiTextWorld.CITY_TRIPS, uniqueCities, liveTrips.size), style = MaterialTheme.typography.bodySmall)
-                    RoadTripHighlightsRow(tripHighlights(liveTrips), strings)
-                }
-            }
-        }
+        if (!collapsed && liveTrips.any { it.id != draft.tripId }) TripStats(liveTrips, strings, Modifier.fillMaxWidth())
 
         // Trips saved on this device while offline, until they sync.
         queuedTrips.forEach { item ->
@@ -1038,7 +1014,7 @@ fun RoadTripPanel(
                 strings = strings,
                 onSortChanged = { tripSort = it },
             )
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (compactEditor) 8.dp else 12.dp)) {
                 tripList.groups.forEach { group ->
                     val km = group.totalKm?.let { " · ${roadTripDistanceLabel(it, group.partialDistance, strings, decimals = 0)}" }.orEmpty()
                     if (group.showHeading) Text(
@@ -1056,7 +1032,7 @@ fun RoadTripPanel(
                 }
             }
         }
-        if (listed.isEmpty() && (queuedTrips.isEmpty() || tripsLoadError != null)) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
+        if ((collapsed || !tripsLoaded || tripsLoadError != null) && listed.isEmpty() && (queuedTrips.isEmpty() || tripsLoadError != null)) RoadTripListStates(tripsLoaded, trips.size, tripsLoadError) { scope.launch { refresh() } }
     }
     }
 }
