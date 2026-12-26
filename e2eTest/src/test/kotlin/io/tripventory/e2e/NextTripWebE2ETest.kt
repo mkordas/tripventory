@@ -9,14 +9,26 @@ import org.junit.jupiter.api.Test
 class NextTripWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
-    fun `planned destinations keep their dates and selection on desktop`() = withFailureArtifact { exercise(false) }
+    fun `planned destinations keep their dates and selection on desktop`() = withFailureArtifact {
+        exercise(false,
+            { captureEvidence("next-trip-chip-wide") },
+            { captureEvidence("next-trip-results-wide") },
+            { captureEvidence("next-trip-flight-wide") },
+        )
+    }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `planned destinations open from phone filters and flight detail`() = withFailureArtifact { exercise(true) }
+    fun `planned destinations open from phone filters and flight detail`() = withFailureArtifact {
+        exercise(true,
+            { captureEvidence("next-trip-chip-phone") },
+            { captureEvidence("next-trip-results-phone") },
+            { captureEvidence("next-trip-flight-phone") },
+        )
+    }
 
-    private fun exercise(phone: Boolean) {
+    private fun exercise(phone: Boolean, chipReady: () -> Unit, resultsReady: () -> Unit, flightReady: () -> Unit) {
         val later = JsonParser.parseString(
             seedManualFlight("LO3004", "KRK", "CDG", "2020-05-04T08:00", "2020-05-04T10:00", status = "PLANNED")
         ).asJsonObject.get("id").asString
@@ -31,7 +43,7 @@ class NextTripWebE2ETest : WebE2ESupport() {
         }
         chip.scrollComposeInMainList(browserBottomInset = inset)
         frame(chip)
-        if (phone) captureEvidence("next-trip-chip-phone") else captureEvidence("next-trip-chip-wide")
+        chipReady()
         chip.clickComposeInMainList(browserBottomInset = inset)
         val title = page.locator("#next-trip-title")
         val close = page.locator("#next-trip-close")
@@ -45,7 +57,7 @@ class NextTripWebE2ETest : WebE2ESupport() {
         val row = page.locator("[id^='next-trip-place-']").first()
         row.waitFor()
         frame(area)
-        if (phone) captureEvidence("next-trip-results-phone") else captureEvidence("next-trip-results-wide")
+        resultsReady()
         close.clickCompose()
         assertThat(title).hasCount(0)
         chip.clickComposeInMainList(browserBottomInset = inset)
@@ -55,7 +67,7 @@ class NextTripWebE2ETest : WebE2ESupport() {
         val link = page.locator("#next-trip-flight")
         link.scrollComposeInMainList(browserBottomInset = inset)
         frame(link)
-        if (phone) captureEvidence("next-trip-flight-phone") else captureEvidence("next-trip-flight-wide")
+        flightReady()
         link.clickComposeInMainList(browserBottomInset = inset)
         assertThat(title).hasText(selected)
         close.clickCompose()
