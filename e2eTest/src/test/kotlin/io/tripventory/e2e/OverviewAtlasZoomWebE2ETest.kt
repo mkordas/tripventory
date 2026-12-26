@@ -34,6 +34,15 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         affected.tapCompose(bottomInset = 152.0)
         assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
         assertThat(panel.locator("#overview-country-definition-include")).isVisible()
+        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 104.0)
+        val phoneFrame = checkNotNull(panel.boundingBox())
+        for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include")) {
+            val control = checkNotNull(panel.locator("#$tag").boundingBox())
+            assertTrue(control.y >= maxOf(0.0, phoneFrame.y) && control.y + control.height <=
+                minOf(phoneFrame.y + phoneFrame.height, checkNotNull(page.viewportSize()).height - 96.0),
+                "Affected territories and switch must be visible above navigation")
+        }
+        captureEvidence("country-card-definition-phone", stable = true)
         affected.tapCompose(bottomInset = 152.0)
         panel.locator("#overview-country-close").tapCompose(bottomInset = 104.0)
         assertThat(panel).hasCount(0)
@@ -45,6 +54,53 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         profile.tapCompose(bottomInset = 104.0)
         assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
         assertTrue(page.url().contains("#/country/FLK"))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val atlas = page.locator("#country-map-canvas")
+        val panel = page.locator("#atlas-country")
+        atlas.scrollComposeIntoView(bottomInset = 20.0)
+        val bounds = checkNotNull(atlas.boundingBox())
+        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        val link = panel.locator("#overview-country-open-profile")
+        assertThat(link).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-population")).containsText("Population")
+        assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
+        val frame = checkNotNull(panel.boundingBox())
+        val viewport = checkNotNull(page.viewportSize())
+        assertTrue(frame.x >= 0 && frame.y >= 0 && frame.x + frame.width <= viewport.width &&
+            frame.y + frame.height <= viewport.height, "The complete atlas country card must fit")
+        captureEvidence("atlas-country-summary-wide", stable = true)
+        panel.locator("#overview-country-definition-which").clickCompose()
+        assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
+        assertThat(panel.locator("#overview-country-definition-include")).isVisible()
+        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 20.0)
+        val definitionFrame = checkNotNull(panel.boundingBox())
+        for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include")) {
+            val control = checkNotNull(panel.locator("#$tag").boundingBox())
+            assertTrue(control.y >= maxOf(0.0, definitionFrame.y) && control.y + control.height <=
+                minOf(definitionFrame.y + definitionFrame.height, viewport.height.toDouble()),
+                "Expanded desktop definition controls must fit")
+        }
+        captureEvidence("country-card-definition-wide", stable = true)
+        link.clickCompose()
+        assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
+        assertTrue(page.url().contains("#/country/FLK"))
+        val population = page.locator("#cp-country-population")
+        val visitors = page.locator("#cp-country-visitors")
+        assertThat(population).containsText("Population")
+        assertThat(visitors).containsText("Visitors a year")
+        population.scrollComposeIntoView()
+        for (fact in listOf(population, visitors)) {
+            val box = checkNotNull(fact.boundingBox())
+            assertTrue(box.y >= 0 && box.y + box.height <= viewport.height, "Profile facts must be fully visible")
+        }
+        assertTrue(Regex("\\d").containsMatchIn(population.innerText()), "Falklands population is a known fixture fact")
+        captureEvidence("country-card-profile-facts-wide", stable = true)
     }
 
     @Test
