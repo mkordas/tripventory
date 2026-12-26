@@ -18,12 +18,18 @@ class FlightCsvExportTest {
         val diverted = flight.copy(status = "DIVERTED", actualDestinationIata = "STN",
             actualDepartureLocal = "2024-01-04T00:10", actualDepartureOffset = "+01:00",
             actualArrivalLocal = "2024-01-04T02:11", actualArrivalOffset = "Z")
-        val rows = listOf(flight, diverted) + listOf("PLANNED", "CANCELED", "UNCONFIRMED", "UNKNOWN").map { flight.copy(status = it) }
+        val rows = listOf(flight, diverted) + listOf("PLANNED", "CANCELLED", "UNCONFIRMED", "UNKNOWN").map { flight.copy(status = it) }
         assertEquals("Date,Flight number,From,To,Dep time,Arr time,Duration\r\n" +
             "2024-01-03,LO123,WAW,LHR,22:30,00:15,2:45\r\n2024-01-04,LO123,WAW,STN,00:10,02:11,3:01\r\n",
             FlightCsvFormat.FR24.render(rows))
         assertEquals(2, rows.count(FlightCsvFormat.OPEN_FLIGHTS::includes))
         assertTrue(FlightCsvFormat.OPEN_FLIGHTS.render(rows).contains("2024-01-04,WAW,STN,LO123,LO,,3:01,"))
+    }
+
+    @Test fun unknownDiversionNeverUsesScheduledArrival() {
+        val diverted = flight.copy(status = "DIVERTED")
+        assertEquals("2024-01-03,LO123,WAW,,,,",
+            FlightCsvFormat.FR24.render(listOf(diverted)).substringAfter("\r\n").trimEnd())
     }
 
     @Test fun preservesPrecisionAndMissingNumber() {

@@ -33,7 +33,12 @@ internal enum class FlightCsvFormat(val label: String, val slug: String, val hea
         append(header).append("\r\n")
         for (flight in flights) {
             if (!includes(flight)) continue
-            val times = flightHeaderTimes(flight)
+            val times = flightHeaderTimes(flight).let { header ->
+                // The scheduled arrival belongs to the original airport even if the diversion target is missing.
+                if (flight.status == "DIVERTED" && !header.actual) {
+                    FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, null)
+                } else header
+            }
             val date = when (flight.timePrecision) {
                 "YEAR" -> flight.departureSpanStart?.take(4)
                 "MONTH" -> flight.departureSpanStart?.take(7)
