@@ -162,7 +162,8 @@ class MotionToolsTransportTest {
         val started = post(init) { removeHeader("MCP-Protocol-Version") }
         assertEquals(MCP_PROTOCOL_VERSION, json.readTree(started.contentAsByteArray).at("/result/protocolVersion").asString())
         assertEquals(202, post("""{"jsonrpc":"2.0","method":"notifications/initialized"}""").status)
-        assertEquals(all.map { it.name }.toSet(), reply(rpc("tools/list")).at("/result/tools").map { it.path("name").asString() }.toSet())
+        val listed = reply(rpc("tools/list")).at("/result/tools").values()
+        assertEquals(all.map { it.name }.toSet(), listed.map { it.path("name").asString() }.toSet())
         val caps = call("CAPABILITIES")
         assertFalse(caps.path("personalDataAllowed").asBoolean())
         assertFalse(caps.path("renderEnabled").asBoolean())
@@ -302,6 +303,7 @@ class MotionToolsTransportTest {
             rpc("resources/read", mapOf("uri" to "https://example.org/$marker")),
             tool("CAPABILITIES", mapOf("role" to "owner", "subject" to marker)),
             tool("CREATE_DRAFT", create(script(1)) + ("approve" to true)),
+            tool("QUERY_FACTS", mapOf("subjects" to listOf("set:benelux", "set:benelux"), "locale" to "en")),
             tool("QUERY_FACTS", mapOf("subjects" to List(26) { "set:test$it" }, "locale" to "en")),
             tool("GET_STATUS", mapOf("draftId" to 123)), tool("RENDER"), tool("PUBLISH"),
             tool("APPROVE_CLAIM"), tool("EXEC", mapOf("code" to marker)), tool("TRAVEL_HISTORY"),

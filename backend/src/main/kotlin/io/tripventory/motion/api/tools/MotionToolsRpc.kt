@@ -120,7 +120,7 @@ internal class MotionToolsRpc(private val service: MotionExternalAuthoringServic
         "expectedRevision" -> value.isIntegralNumber && value.canConvertToInt() && value.asInt() > 0
         "subjects", "factSubjects" -> value.isArray && value.size() <= MotionAuthoringLimits.MAX_SUBJECTS_PER_QUERY &&
             value.all { it.isString && it.asString().length <= MotionAuthoringLimits.MAX_SUBJECT_KEY_LENGTH } &&
-            value.map { it.asString() }.distinct().size == value.size()
+            value.values().map { it.asString() }.toSet().size == value.size()
         "scriptJson" -> value.isString && value.asString().encodeToByteArray().size <= MotionLimits.MAX_SCRIPT_BYTES
         else -> value.isString && value.asString().length <= 64
     }
@@ -128,7 +128,7 @@ internal class MotionToolsRpc(private val service: MotionExternalAuthoringServic
     private fun invoke(request: AuthorizedRequest, operation: Operation, args: JsonNode): MotionAuthoringResult<*> {
         val actor = request.actor
         fun text(name: String) = args.path(name).asString()
-        fun subjects(name: String) = args.path(name).map { it.asString() }.toSet()
+        fun subjects(name: String): Set<String> = args.path(name).values().map { it.asString() }.toSet()
         return when (operation) {
             Operation.CAPABILITIES -> service.capabilities(actor)
             Operation.QUERY_FACTS -> service.queryFacts(actor, MotionAuthoringFactQuery(subjects("subjects"), text("locale")))
