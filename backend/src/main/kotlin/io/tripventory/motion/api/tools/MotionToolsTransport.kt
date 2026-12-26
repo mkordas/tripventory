@@ -21,6 +21,7 @@ import org.springframework.security.web.DefaultSecurityFilterChain
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.util.matcher.RequestMatcher
 import java.net.URI
+import java.time.Clock
 
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "tripventory.motion.mcp", name = ["enabled"], havingValue = "true")
@@ -28,9 +29,10 @@ class MotionToolsConfiguration {
     @Bean
     fun motionToolDelegations(
         owners: MotionProductOwnerAuthorizer,
+        clock: Clock,
         @Value("\${tripventory.motion.mcp.client-id}") clientId: String,
         @Value("\${tripventory.motion.mcp.resource}") resource: URI,
-    ) = MotionToolDelegations(owners, clientId, resource)
+    ) = MotionToolDelegations(owners, clientId, resource, clock)
 
     // Terminal chain for this resource only. No session, first-party or Connect auth fallback.
     @Bean

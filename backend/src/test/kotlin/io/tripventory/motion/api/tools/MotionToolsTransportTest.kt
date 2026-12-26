@@ -221,6 +221,7 @@ class MotionToolsTransportTest {
                 "tripventory.motion.mcp.resource" to resource.toString(),
             )))
             context.beanFactory.registerSingleton("owners", owners)
+            context.beanFactory.registerSingleton("clock", clock)
             context.beanFactory.registerSingleton("authoring", service)
             context.register(MotionToolsConfiguration::class.java)
             context.refresh()

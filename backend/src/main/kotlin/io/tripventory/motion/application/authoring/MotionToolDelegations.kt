@@ -15,7 +15,7 @@ class MotionToolDelegations(
     private val owners: MotionProductOwnerAuthorizer,
     private val clientId: String,
     val resource: URI,
-    private val clock: Clock = Clock.systemUTC(),
+    private val clock: Clock,
 ) {
     init {
         require(clientId.isNotBlank() && clientId == clientId.trim())
