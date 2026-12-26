@@ -1,0 +1,28 @@
+{
+  "pr": 1057,
+  "head": "7bf9dbee884862dd4e1d1914f7dce825938c0d18",
+  "revision": "7bf9dbee884862dd4e1d1914f7dce825938c0d18",
+  "spec": "score-explanation-phone, score-explanation-wide",
+  "views": [
+    "score-explanation-phone",
+    "score-explanation-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "score-explanation-wide": "desktop",
+    "score-explanation-phone": "mobile"
+  },
+  "merge": {
+    "revision": "30ae61d2fda7d008445b724a2dfb496afe415c62",
+    "base": "f6f026deef8e7f2c725bfe9d34a6c6b1b3b524b1",
+    "run": 51966248950,
+    "attempt": 1,
+    "job": 160672801164,
+    "artifacts": {
+      "web-e2e-wasm-dist": 17920221486,
+      "web-e2e-revision": 17919383884,
+      "web-e2e-backend-jar": 17919019982
+    }
+  },
+  "key": "276124f9ccec4da8"
+}
