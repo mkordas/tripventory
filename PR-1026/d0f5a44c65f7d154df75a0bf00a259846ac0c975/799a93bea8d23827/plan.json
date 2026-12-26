@@ -1,0 +1,20 @@
+{
+  "pr": 1026,
+  "head": "d0f5a44c65f7d154df75a0bf00a259846ac0c975",
+  "revision": "d0f5a44c65f7d154df75a0bf00a259846ac0c975",
+  "spec": "collections-members-phone, collections-members-wide, achievements-patterns-phone, achievements-patterns-wide",
+  "views": [
+    "collections-members-phone",
+    "collections-members-wide",
+    "achievements-patterns-phone",
+    "achievements-patterns-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "achievements-patterns-phone": "mobile",
+    "achievements-patterns-wide": "desktop",
+    "collections-members-wide": "desktop",
+    "collections-members-phone": "mobile"
+  },
+  "key": "799a93bea8d23827"
+}
