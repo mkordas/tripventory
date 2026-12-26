@@ -43,6 +43,16 @@ class RoadTripMapHandoffWebE2ETest : WebE2ESupport() {
         tripRow.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
 
+        val nearby = page.locator("#next-trip-road")
+        assertThat(nearby).containsText("each stop")
+        nearby.clickComposeInMainList()
+        val area = page.locator("#next-trip-area")
+        assertThat(area).containsText("each stop")
+        page.locator("[id^='next-trip-place-']").first().waitFor()
+        captureResponsiveEvidence("next-trip-stops-wide", "next-trip-stops-phone", area, phoneBottomInset = 112.0)
+        page.locator("#next-trip-close").clickCompose()
+        assertThat(nearby).isVisible()
+
         page.locator("#road-trip-map-handoff").clickComposeInMainList()
         val dialog = page.locator("#road-trip-map-handoff-dialog")
         assertThat(dialog).containsText("Paris → Frankfurt")

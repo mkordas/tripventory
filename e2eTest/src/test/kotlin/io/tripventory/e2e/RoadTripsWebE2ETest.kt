@@ -679,6 +679,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-map-zoom-out").clickComposeInMainList()
         page.waitForCondition { horizontalEndpointDistance()?.let { it in 10.0..(before * 0.8) } == true }
         captureEvidence("road-trip-gps-antimeridian-zoom-phone")
+        page.locator("#next-trip-road").clickComposeInMainList(browserBottomInset = 112.0)
+        val area = page.locator("#next-trip-area")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).containsText("recorded track")
+        val bounds = checkNotNull(area.boundingBox())
+        check(bounds.y >= 0 && bounds.y + bounds.height <= checkNotNull(page.viewportSize()).height - 112.0)
+        captureEvidence("next-trip-track-phone")
+        page.locator("#next-trip-close").clickCompose()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
+            .hasText("Antimeridian GPS fixture")
     }
 
 }
