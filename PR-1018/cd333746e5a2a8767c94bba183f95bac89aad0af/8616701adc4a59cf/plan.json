@@ -1,7 +1,7 @@
 {
   "pr": 1018,
-  "head": "89d21a6805756cee96338bb243532fabad667b65",
-  "revision": "89d21a6805756cee96338bb243532fabad667b65",
+  "head": "cd333746e5a2a8767c94bba183f95bac89aad0af",
+  "revision": "cd333746e5a2a8767c94bba183f95bac89aad0af",
   "spec": "flight-best-window-zrh-wide, flight-best-window-zrh-phone, flight-best-window-zrh-360, flight-best-window-depends-wide, flight-best-window-depends-phone, flight-best-window-depends-360",
   "views": [
     "flight-best-window-zrh-wide",
@@ -20,5 +20,5 @@
     "flight-best-window-depends-phone": "mobile",
     "flight-best-window-depends-360": "mobile-compact"
   },
-  "key": "77e78d865e0fcf3d"
+  "key": "8616701adc4a59cf"
 }
