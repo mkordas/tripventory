@@ -83,6 +83,8 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         captureHub: () -> Unit,
         capturePage: () -> Unit,
         useTouch: Boolean = false,
+        captureCompactPage: () -> Unit = {},
+        captureVisited: () -> Unit = {},
     ) {
         fun activate(id: String) {
             val control = page.locator("#$id")
@@ -140,7 +142,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
                 want.width >= 47 && want.x + want.width <= search.x + 1 &&
                     box.x + box.width <= 360 && box.y + box.height <= nav.y && box.width >= 47 && box.height >= 47
             }
-            captureEvidence("explore-album-page-360-phone")
+            captureCompactPage()
             page.setViewportSize(original.width, original.height)
         }
         activate("stamp-album-edition")
@@ -161,7 +163,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         // The clickable tile merges the rendered postmark into its accessible label;
         // the child Text tag is not a separate DOM accessibility node.
         assertThat(inkedTile).hasAccessibleName(Pattern.compile(".*2024-06-15.*", Pattern.DOTALL))
-        if (useTouch) captureEvidence("explore-album-visited-phone")
+        if (useTouch) captureVisited()
         activate("stamp-album-tile-$inkedId")
         assertThat(page.locator("#entity-card")).isVisible()
         assertThat(page.locator("#explore-marker-preview-$inkedId")).hasCount(0)
@@ -202,6 +204,8 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
             captureHub = { captureEvidence("explore-album-hub-phone") },
             capturePage = { captureEvidence("explore-album-page-phone") },
             useTouch = true,
+            captureCompactPage = { captureEvidence("explore-album-page-360-phone") },
+            captureVisited = { captureEvidence("explore-album-visited-phone") },
         )
     }
 }
