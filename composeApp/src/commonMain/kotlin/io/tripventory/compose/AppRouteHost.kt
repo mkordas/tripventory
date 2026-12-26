@@ -895,33 +895,26 @@ internal fun AppRouteHost(
                     }
                     val albumRoute = route as? AppRoute.StampAlbum
                     if (exploreSection == "country-memories") {
-                        item("country-memories-back") {
-                            TextButton(
-                                onClick = { navigate(AppRoute.Explore("countries")) },
-                                modifier = Modifier.testTag("country-memories-back")
-                            ) { Text("‹  " + strings.text(UiTextWorld.COUNTRY_LOG)) }
-                        }
-                        item("country-memories") {
-                            androidx.compose.runtime.key(accountNamespace) {
-                                io.tripventory.compose.imports.CountryHistoryImportCard(
-                                    cache = readCache,
-                                    outbox = offlineOutbox,
-                                    api = activeTravelDataApi,
-                                    flightApi = activeFlightApi,
-                                    onQueued = { send ->
-                                        controller.refreshPendingMutations()
-                                        if (send) controller.performOfflineSync()
-                                    },
-                                    queue = pendingMutations,
-                                    onCountryChanged = {
-                                        countryPrefsVersion++
-                                        overviewVisitRevision++
-                                        readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
-                                        controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
-                                    }
-                                )
+                        io.tripventory.compose.imports.addCountryMemoriesItems(
+                            list = this,
+                            accountNamespace = accountNamespace,
+                            readCache = readCache,
+                            offlineOutbox = offlineOutbox,
+                            api = activeTravelDataApi,
+                            flightApi = activeFlightApi,
+                            pendingMutations = pendingMutations,
+                            onBack = { navigate(AppRoute.Explore("countries")) },
+                            onQueued = { send ->
+                                controller.refreshPendingMutations()
+                                if (send) controller.performOfflineSync()
+                            },
+                            onCountryChanged = {
+                                countryPrefsVersion++
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS))
                             }
-                        }
+                        )
                     } else item {
                         io.tripventory.compose.explore.ExploreScreen(
                             api = activeTravelDataApi,

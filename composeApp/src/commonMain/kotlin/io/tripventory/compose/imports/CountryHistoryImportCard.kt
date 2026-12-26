@@ -235,11 +235,11 @@ internal fun CountryHistoryImportCard(
 
     val names = remember(draft.input.text) { parseCountryNames(draft.input.text) }
     val countryById = remember(progress) { progress?.countries?.associateBy { it.geoEntityId }.orEmpty() }
-    val canStage = !busy() && manualAllowed && names.size in 1..MAX_COUNTRY_HISTORY_ENTRIES &&
+    val canStage = !busy() && !blocked && manualAllowed && names.size in 1..MAX_COUNTRY_HISTORY_ENTRIES &&
         (!offline() || directory.isNotEmpty() || countryById.isNotEmpty())
 
     fun setManualMarking(checked: Boolean) {
-        if (busy()) return
+        if (busy() || blocked) return
         val current = progress
         preferencesBusy = true
         scope.launch {
@@ -262,7 +262,7 @@ internal fun CountryHistoryImportCard(
     }
 
     fun stage(entries: List<CountryHistoryEntryDto>, pickedIndex: Int? = null) {
-        if (busy() || !manualAllowed) return
+        if (busy() || blocked || !manualAllowed) return
         message = null
         staging = true
         error = null
@@ -303,7 +303,7 @@ internal fun CountryHistoryImportCard(
     }
 
     fun saveEdit(id: String) {
-        if (busy() || !manualAllowed || pending.none { it.id == id }) return
+        if (busy() || blocked || !manualAllowed || pending.none { it.id == id }) return
         val pick = editPicks[id] ?: return
         val whenValue = countryWhen(pick)
         editingId = id
@@ -323,7 +323,7 @@ internal fun CountryHistoryImportCard(
     }
 
     fun dismiss(id: String) {
-        if (busy()) return
+        if (busy() || blocked) return
         dismissingId = id
         error = null
         scope.launch {
@@ -397,7 +397,7 @@ internal fun CountryHistoryImportCard(
                                 value = manualAllowed,
                                 interactionSource = null,
                                 indication = null,
-                                enabled = !busy(),
+                                enabled = !busy() && !blocked,
                                 role = Role.Switch,
                                 onValueChange = ::setManualMarking
                             )
@@ -410,7 +410,7 @@ internal fun CountryHistoryImportCard(
                             Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (preferencesBusy) CircularProgressIndicator(Modifier.size(24.dp))
-                        else Switch(checked = manualAllowed, onCheckedChange = null, enabled = !busy())
+                        else Switch(checked = manualAllowed, onCheckedChange = null, enabled = !busy() && !blocked)
                     }
 
                 }
@@ -499,7 +499,7 @@ internal fun CountryHistoryImportCard(
                                     FilterChip(
                                         selected = false,
                                         onClick = { stage(listOf(entry.copy(name = null, countryId = candidate.id)), pickedIndex = index) },
-                                        enabled = !busy() && manualAllowed,
+                                        enabled = !busy() && !blocked && manualAllowed,
                                         label = { Text(candidate.name) },
                                         modifier = Modifier.testTag("country-history-candidate-${candidate.id}")
                                     )
@@ -565,12 +565,12 @@ internal fun CountryHistoryImportCard(
                             ) {
                                 OutlinedButton(
                                     onClick = { saveEdit(proposal.id) },
-                                    enabled = proposal.id in editPicks && !busy() && manualAllowed,
+                                    enabled = proposal.id in editPicks && !busy() && !blocked && manualAllowed,
                                     modifier = Modifier.testTag("country-history-save-${proposal.id}")
                                 ) { Text(strings.text(UiTextDiscovery.VISIT_SAVE)) }
                                 TextButton(
                                     onClick = { focus.clearFocus(force = true); dismiss(proposal.id) },
-                                    enabled = !busy(),
+                                    enabled = !busy() && !blocked,
                                     modifier = Modifier.testTag("country-history-dismiss-${proposal.id}")
                                 ) { Text(strings.text(UiTextImportCleanup.REMOVE_FROM_IMPORT)) }
                             }

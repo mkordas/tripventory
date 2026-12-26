@@ -2,6 +2,7 @@ package io.tripventory.compose.imports
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,15 +14,20 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.FlightApi
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextCountryHistory
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.countryprofile.HomeChoice
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.explore.fromVisit
 import io.tripventory.shared.api.CountryHistoryEntryDto
+import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PendingMutation
 
 /** Only this account can resume its unfinished list. Never upload free text in a queued action. */
 internal class CountryDraft(private val cache: OfflineReadCache) {
@@ -140,6 +146,39 @@ internal fun CountryMemoryEditor(draft: CountryDraft, names: List<String>, limit
             Text(strings.text(UiTextCountryHistory.PREVIEW, matched, names.size),
                 color = colors.tertiary, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.testTag("country-history-preview"))
+        }
+    }
+}
+
+internal fun addCountryMemoriesItems(
+    list: LazyListScope,
+    accountNamespace: String,
+    readCache: OfflineReadCache,
+    offlineOutbox: OfflineOutbox,
+    api: TravelDataApi,
+    flightApi: FlightApi,
+    pendingMutations: List<PendingMutation>,
+    onBack: () -> Unit,
+    onQueued: suspend (Boolean) -> Unit,
+    onCountryChanged: () -> Unit,
+) {
+    list.item("country-memories-back") {
+        val strings = LocalUiStrings.current
+        TextButton(onClick = onBack, modifier = Modifier.testTag("country-memories-back")) {
+            Text("‹  " + strings.text(UiTextWorld.COUNTRY_LOG))
+        }
+    }
+    list.item("country-memories") {
+        key(accountNamespace) {
+            CountryHistoryImportCard(
+                cache = readCache,
+                outbox = offlineOutbox,
+                onQueued = onQueued,
+                queue = pendingMutations,
+                api = api,
+                flightApi = flightApi,
+                onCountryChanged = onCountryChanged,
+            )
         }
     }
 }

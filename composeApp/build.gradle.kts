@@ -204,10 +204,15 @@ if (!webOnly && !iosSimOnly) {
 // The browser worker can only serve files from this allowlist, never arbitrary GET requests.
 if (!iosSimOnly && !jvmOnly) {
     val workerTemplate = layout.projectDirectory.file("src/wasmJsMain/worker/offline.js")
-    for (mode in listOf("Development", "Production")) {
-        val distribution = layout.buildDirectory.dir("dist/wasmJs/${mode.replaceFirstChar { it.lowercase() }}Executable")
-        tasks.matching { it.name == "wasmJsBrowser${mode}ExecutableDistribution" }.configureEach {
+    for ((dirName, taskName) in listOf(
+        "developmentExecutable" to "wasmJsBrowserDevelopmentExecutableDistribution",
+        "productionExecutable" to "wasmJsBrowserDistribution"
+    )) {
+        val distribution = layout.buildDirectory.dir("dist/wasmJs/$dirName")
+        tasks.matching { it.name == taskName }.configureEach {
+            val workerFile = distribution.map { it.file("tripventory-worker.js") }
             inputs.file(workerTemplate)
+            outputs.file(workerFile)
             doLast {
                 val root = distribution.get().asFile
                 val assets = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }
@@ -232,7 +237,7 @@ if (!iosSimOnly && !jvmOnly) {
                     require(path.none { it in "'\\\r\n?#" })
                     "'$path'"
                 }
-                root.resolve("tripventory-worker.js").writeText(
+                workerFile.get().asFile.writeText(
                     "const version = '$version', assets = [$files];\n" + workerTemplate.asFile.readText()
                 )
             }

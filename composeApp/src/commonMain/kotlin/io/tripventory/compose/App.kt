@@ -104,6 +104,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -480,7 +481,7 @@ fun App(
     val pendingMutations by controller.pendingMutations.collectAsState()
     // A disconnected session may stay open for hours. Retry its pending work with bounded backoff.
     LaunchedEffect(controller) {
-        controller.pendingMutations.collect { queue ->
+        controller.pendingMutations.collectLatest { queue ->
             var delayMillis = 15_000L
             while (queue.any { it.state == io.tripventory.shared.offline.MutationState.PENDING } &&
                 controller.pendingMutations.value == queue) {
