@@ -108,6 +108,15 @@ internal fun FlightStatusPill(status: String, strings: UiStrings, modifier: Modi
     }
 }
 
+/** History groups by recorded departure. Never pair an actual clock with a scheduled one. */
+internal fun flightHistoryTimes(flight: SavedFlightOption): FlightHeaderTimes {
+    val times = flightHeaderTimes(flight)
+    if (flight.dateOnly || times.actual) return times
+    if (flight.actualDepartureLocal.isNullOrBlank() && flight.actualArrivalLocal.isNullOrBlank()) return times
+    // Keep a partial observation on its recorded day without borrowing the missing endpoint.
+    return FlightHeaderTimes(flight.actualDepartureLocal, flight.actualArrivalLocal, true, null, showBasis = true)
+}
+
 /**
  * One flight in the list, kept deliberately small: date, flight number and status, the two airports with their city names and
  * the local times. Everything else (time zones, aircraft, booking, weather) is on the flight page that a tap opens.
@@ -122,8 +131,10 @@ internal fun FlightListItem(
 ) {
     val origin = flight.originIata ?: flight.routeLabel.substringBefore(' ')
     val destination = flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.destinationIata ?: flight.routeLabel.substringAfterLast(' ')
-    val departure = (flight.actualDepartureLocal ?: flight.scheduledDepartureLocal)
-    val arrival = (flight.actualArrivalLocal ?: flight.scheduledArrivalLocal)
+    val times = flightHistoryTimes(flight)
+    val departure = times.departure
+    val arrival = times.arrival
+    val recordedDate = departure ?: flight.scheduledDepartureLocal
     val originCity = cityOf(airports, origin)
     val destinationCity = cityOf(airports, destination)
     val colors = MaterialTheme.colorScheme
@@ -138,7 +149,7 @@ internal fun FlightListItem(
             val identity: @Composable (Modifier) -> Unit = { modifier ->
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (wide) {
-                        val date = airlineDepartureDate(departure ?: flight.departureSpanStart)
+                        val date = airlineDepartureDate(recordedDate ?: flight.departureSpanStart)
                         val airline by produceState<ResolvedFlightCarrier?>(null, flight.carrierCode, flight.flightNumber, date) {
                             FlightReferenceNames.ensureLoaded()
                             value = FlightReferenceNames.airlineIdentity(flight.carrierCode, flight.flightNumber, date)
@@ -152,10 +163,14 @@ internal fun FlightListItem(
                                 Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                 style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
-                        Text(flightDateHeader(strings, departure, flight.timePrecision, flight.departureSpanStart),
+                        Text(flightDateHeader(strings, recordedDate, flight.timePrecision, flight.departureSpanStart),
                             Modifier.padding(vertical = 3.dp), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
+                    }
+                    if (times.showBasis && (departure != null || arrival != null)) {
+                        Text(strings.text(if (times.actual) UiTextAviation.FLIGHT_DETAIL_ACTUAL else UiTextAviation.FLIGHT_DETAIL_SCHEDULED),
+                            style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                     FlightFirstTimeMarks(flight, strings)
                     if (flight.dateOnly) {
@@ -198,11 +213,6 @@ internal fun FlightListItem(
                 }
             }
             if (wide) {
-                val times = flightHeaderTimes(flight)
-                val duration = times.duration?.takeIf {
-                    times.departure == departure && times.arrival == arrival &&
-                        !(it.scheduled && flight.status == "DIVERTED")
-                }
                 Row(
                     Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(
                         colors.primary.copy(alpha = 0.11f), colors.surfaceContainerLow,
@@ -214,7 +224,7 @@ internal fun FlightListItem(
                     identity(Modifier.weight(0.36f))
                     Box(Modifier.width(1.dp).height(64.dp).background(colors.outlineVariant))
                     HistoryEndpoint(origin, originCity, timeOf(departure), Modifier.weight(0.19f), false)
-                    HistoryArc(duration, strings, Modifier.weight(0.26f))
+                    HistoryArc(times.duration, strings, Modifier.weight(0.26f))
                     HistoryEndpoint(destination, destinationCity, timeOf(arrival), Modifier.weight(0.19f), true)
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = colors.onSurfaceVariant)
                 }
