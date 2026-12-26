@@ -1,0 +1,18 @@
+{
+  "pr": 1063,
+  "head": "fecb9b4f4ef04e9b5aced4d8d18da637510aecc1",
+  "revision": "fecb9b4f4ef04e9b5aced4d8d18da637510aecc1",
+  "spec": "manual-flight",
+  "views": [
+    "manual-flight-route-wide",
+    "manual-flight-day-phone",
+    "manual-flight-save-failed-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "manual-flight-route-wide": "desktop",
+    "manual-flight-day-phone": "mobile",
+    "manual-flight-save-failed-phone": "mobile"
+  },
+  "key": "e59ab6a3dfc74123"
+}
