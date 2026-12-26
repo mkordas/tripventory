@@ -129,8 +129,27 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#stamp-album-search")).hasCount(0)
         val controls = checkNotNull(page.locator("#stamp-album-controls").boundingBox())
         assertTrue(controls.height <= 52.0, "Default filters must fit on one touch row")
+        if (!useTouch) {
+            // Capture the real hover treatment, not merely the idle shape.
+            val tile = page.locator("[id^='stamp-album-tile-']").first()
+            val bounds = checkNotNull(tile.boundingBox())
+            page.mouse().move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+        }
         capturePage()
         if (useTouch) {
+            // At 390 px the next row may extend below the content viewport.
+            // Prove it is reachable without reducing miniature or touch-target sizes.
+            val tiles = page.locator("[id^='stamp-album-tile-']")
+            val secondRow = page.locator("#" + checkNotNull(tiles.nth(2).getAttribute("id")))
+            val tileFirst = checkNotNull(tiles.first().boundingBox())
+            val tileNext = checkNotNull(secondRow.boundingBox())
+            assertTrue(tileNext.y > tileFirst.y, "Expected the next miniature row at the 390 px viewport")
+            secondRow.scrollComposeInMainList(browserBottomInset = 96.0, minimumTargetHeight = 179.0)
+            val bounds = checkNotNull(secondRow.boundingBox())
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            assertTrue(bounds.y >= list.y && bounds.y + bounds.height <= list.y + list.height,
+                "The next full stamp must be reachable within the real content viewport")
+            page.locator("#stamp-album-controls").scrollComposeInMainList(browserBottomInset = 96.0)
             val original = checkNotNull(page.viewportSize())
             page.setViewportSize(360, 800)
             val layoutSwitch = page.locator("#stamp-album-mode-list")
@@ -236,7 +255,7 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
     fun `stamp album browses sets continents and opens full place profile on desktop`() = withFailureArtifact {
         verifyStampAlbumFlow(
             captureHub = { captureEvidence("explore-album-hub-wide") },
-            capturePage = { captureEvidence("explore-album-page-wide") },
+            capturePage = { captureEvidence("explore-album-page-wide", stable = true) },
         )
     }
 

@@ -265,9 +265,10 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
-                val overviewWidgetsVisible = route.overviewWidget() != null ||
-                    (!isFirstRunOverview && (firstAtlasDismissed ||
-                        dashboardState.displayState != io.tripventory.shared.domain.DashboardDisplayState.LOADING))
+                val overviewWidgetsVisible = io.tripventory.compose.overview.overviewDisclosuresVisible(
+                    state = dashboardState, dismissed = firstAtlasDismissed,
+                    isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
+                )
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {

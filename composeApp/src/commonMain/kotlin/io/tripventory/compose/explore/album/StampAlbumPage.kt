@@ -538,6 +538,7 @@ private fun StampMiniatureTile(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 180.dp)
+            .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .testTag("stamp-album-tile-${item.place.id}"),
     ) {
