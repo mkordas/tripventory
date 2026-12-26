@@ -111,7 +111,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Matterhorn | attraction | 9.12 | 9.33 | `matterhorn` | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
 | Škocjan Caves | attraction | 9.07 | 9.60 | `skocjan-caves` | Separate the chamber’s sensory impact from time, guiding and photography limits on the route |
 | Upper Antelope Canyon | attraction | 8.22 | 9.33 | `upper-antelope-canyon` | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
-| Jungfraujoch | attraction | 7.95 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
+| Jungfraujoch | attraction | 8.15 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
 | Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
 | Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
