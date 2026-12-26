@@ -18,12 +18,18 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.dao.DataAccessException
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.support.TransactionTemplate
+import java.sql.SQLException
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -65,6 +71,7 @@ class FlightLiveStateIntegrationTest {
     @Autowired private lateinit var extras: FlightExtrasService
     @Autowired private lateinit var corrections: FlightCorrectionService
     @Autowired private lateinit var sharingCircles: SharingCircleService
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
     private val http: HttpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
     private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
@@ -146,6 +153,33 @@ class FlightLiveStateIntegrationTest {
     private fun json(response: HttpResponse<String>): JsonNode = objectMapper.readTree(response.body())
 
     private fun stringArray(node: JsonNode): List<String> = (0 until node.size()).map { node.get(it).asString() }
+
+    @Test
+    fun `existing stay override cannot reclassify an old flight during a live snapshot`() {
+        val now = Instant.now()
+        val flight = createTimedFlight(
+            departureInstant = now.minus(Duration.ofHours(5)),
+            arrivalInstant = now.minus(Duration.ofHours(3)),
+            status = FlightStatus.COMPLETED,
+        )
+        extras.setStayOverride(user, flight, "TRANSIT")
+        val concurrent = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+        }
+        TransactionTemplate(transactionManager).executeWithoutResult {
+            jdbc.queryForObject("SELECT id FROM app_user WHERE id = ? FOR UPDATE", UUID::class.java, user)
+            val failure = assertThrows(DataAccessException::class.java) {
+                concurrent.executeWithoutResult {
+                    jdbc.execute("SET LOCAL lock_timeout = '250ms'")
+                    extras.setStayOverride(user, flight, "COUNT")
+                }
+            }
+            assertEquals("55P03", (failure.mostSpecificCause as SQLException).sqlState)
+            assertEquals("TRANSIT", jdbc.queryForObject(
+                "SELECT mode FROM flight_country_stay_override WHERE activity_id = ? AND user_id = ?", String::class.java, flight, user,
+            ))
+        }
+    }
 
     @Test
     fun `live collectible never credits a transit landing`() {

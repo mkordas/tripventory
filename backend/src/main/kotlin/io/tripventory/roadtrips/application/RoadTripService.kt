@@ -142,8 +142,9 @@ class RoadTripService(
 
         val id = UUID.randomUUID()
         val activityId = UUID.randomUUID()
+        // Untimed historical trips also contribute country and collection presence.
+        timelineLock.lock(userId)
         if (schedule?.range != null) {
-            timelineLock.lock(userId)
             requireNoTimelineOverlap(userId, activityId, travelMode, schedule.range)
         }
         repository.insertHistoricalActivity(activityId, userId, travelMode, schedule?.range?.startEpochMillis, schedule?.range?.endEpochMillis)
@@ -413,6 +414,7 @@ class RoadTripService(
     /** Soft-deletes only the `activity` row; trip, stop and track-point rows are preserved until full account erasure. */
     @Transactional
     fun delete(userId: UUID, tripId: UUID) {
+        timelineLock.lockIfExists(userId)
         val activityId = repository.lockTripActivityId(tripId, userId) ?: throw NotFoundException("Road trip was not found")
         // Reversible soft-delete (OD-08): the trip, its stops and GPS points stay so a restore needs no reconstruction.
         // An unfinished recording would keep holding the one-active-recording-per-user unique index, so end it first.
