@@ -69,6 +69,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun wideAdviceOpensPlace() = withFailureArtifact {
         openFlight(false)
         captureEvidence("flight-best-window-zrh-wide")
@@ -77,12 +78,14 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun wideRouteUncertainty() = withFailureArtifact {
         openFlight(true)
         captureEvidence("flight-best-window-depends-wide")
     }
 
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun phoneAdvice() = withFailureArtifact {
         openFlight(false)
@@ -93,6 +96,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun phoneRouteUncertainty() = withFailureArtifact {
         page.setViewportSize(360, 800)
