@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -412,7 +413,8 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
         progress.takeUnless { it == CabinetProgress.ALL }?.labelKey,
         domain?.labelKey, filter?.labelKey(),
     )
-    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val focus = LocalFocusManager.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(strings.text(UiTextAchievements.CABINET_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -423,11 +425,22 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
             ) { filtersExpanded = !filtersExpanded }
         }
         if (active.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.weight(1f),
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.align(Alignment.CenterVertically),
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = { domain = null; progress = CabinetProgress.ALL; onFilter(null) },
-                    modifier = Modifier.testTag("cabinet-clear")) {
+                TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        domain = null
+                        progress = CabinetProgress.ALL
+                        onFilter(null)
+                    },
+                    modifier = Modifier.testTag("cabinet-clear")
+                ) {
                     Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelLarge)
                 }
             }

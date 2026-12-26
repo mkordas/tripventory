@@ -59,7 +59,7 @@ class CollectorLayoutJvmTest {
                 ) {
                     Column(Modifier.fillMaxWidth().padding(20.dp)) {
                         TrophyCard(trophy = Trophy(family, tier))
-                        Column(Modifier.fillMaxWidth().padding(start = 80.dp, end = 16.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(start = 92.dp, end = 56.dp)) {
                             CollectionMemberMetadata(detail, "Białoruś, Polska", countries)
                         }
                     }

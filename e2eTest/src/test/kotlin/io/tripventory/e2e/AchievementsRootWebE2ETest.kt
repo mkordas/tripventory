@@ -68,8 +68,12 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
 
     private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit, captureDetail50: () -> Unit) {
         val cabinet = page.locator("#trophy-cabinet")
+        val clear = cabinet.locator("#cabinet-clear")
+        if (touch) clear.tapComposeInMainList() else clear.clickComposeInMainList()
+        assertThat(clear).hasCount(0)
         val toggle = cabinet.locator("#cabinet-filters-toggle")
         if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+        assertThat(cabinet.locator("#cabinet-domain-all")).hasAttribute("aria-selected", "true")
         val aircraft = cabinet.locator("#cabinet-domain-aircraft")
         cabinet.locator("#cabinet-filter-all").scrollComposeInMainList()
         if (touch) {

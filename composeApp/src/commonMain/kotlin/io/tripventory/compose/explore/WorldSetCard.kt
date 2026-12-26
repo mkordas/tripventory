@@ -701,12 +701,29 @@ internal fun CollectionMemberMetadata(
     }
     // Scale text independently of the flag artwork, including custom vector flags.
     val flagSize = with(LocalDensity.current) { 18.dp.toSp() }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        flags.forEach { item ->
-            CountryFlag(item, modifier = Modifier.width(26.dp).height(22.dp), emojiSize = flagSize)
+    val artwork: @Composable () -> Unit = {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            flags.forEach { item ->
+                CountryFlag(item, modifier = Modifier.width(26.dp).height(22.dp), emojiSize = flagSize)
+            }
         }
-        Text(detail, modifier = Modifier.weight(1f, fill = false),
+    }
+    val caption: @Composable (Modifier) -> Unit = { modifier ->
+        Text(detail, modifier = modifier,
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (flags.isEmpty()) {
+        caption(Modifier)
+    } else if (LocalDensity.current.fontScale > 1.3f || flags.size > 1) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            artwork()
+            caption(Modifier)
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            artwork()
+            caption(Modifier.weight(1f, fill = false))
+        }
     }
 }
 
