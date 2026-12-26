@@ -50,6 +50,7 @@ class TravelAnalyticsIntegrationTest {
     @Autowired private lateinit var countryCatalog: CountryCatalogService
     @Autowired private lateinit var analytics: TravelAnalyticsService
     @Autowired private lateinit var footprint: UserFootprintService
+    @Autowired private lateinit var worldSets: io.tripventory.sets.application.WorldSetCatalogLoader
     @Autowired private lateinit var progress: CollectionProgressReader
     @Autowired private lateinit var mapper: ObjectMapper
     @LocalServerPort private var port: Int = 0
@@ -192,19 +193,30 @@ class TravelAnalyticsIntegrationTest {
     fun activeMembershipsAndCountryPropagationRetainTheVisitSpan() {
         val sight = UUID.randomUUID()
         jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'ATTRACTION', 'Test tower')", sight)
-        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = 'Frankfurt'", UUID::class.java)!!
+        val paris = requireNotNull(worldSets.catalog.capitals.single { it.iso3 == "FRA" }.geonameId).toString()
+        val city = jdbc.queryForList(
+            "SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'GEONAMES' AND external_id = ?",
+            UUID::class.java, paris
+        ).singleOrNull() ?: UUID.randomUUID().also { id ->
+            jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', 'Test capital')", id)
+            jdbc.update("INSERT INTO geo_entity_external_id(id, geo_entity_id, source_code, external_id) VALUES (?, ?, 'GEONAMES', ?)",
+                UUID.randomUUID(), id, paris)
+            jdbc.update("""INSERT INTO geo_entity_relationship(id, child_geo_entity_id, parent_geo_entity_id, relationship_type, source_code)
+                SELECT ?, ?, geo_entity_id, 'LOCATED_IN', 'TEST' FROM territorial_unit_detail WHERE iso_3166_1_alpha3 = 'FRA'""", UUID.randomUUID(), id)
+        }
         jdbc.update("""INSERT INTO geo_entity_relationship(id, child_geo_entity_id, parent_geo_entity_id, relationship_type, source_code)
             VALUES (?, ?, ?, 'WITHIN_CITY_BOUNDARY', 'TEST')""", UUID.randomUUID(), sight, city)
         val codes = mapOf("WORLD_UNESCO" to "UNESCO", "TOP_1000_SIGHTS" to "SIGHT")
-        for (code in codes.keys + "TOP_CITIES_250") {
+        for (code in codes.keys) {
             jdbc.update("""INSERT INTO collection(id, name, collection_kind, system_code, name_key)
                 VALUES (?, ?, 'SYSTEM_SET', ?, 'test.name') ON CONFLICT DO NOTHING""", UUID.randomUUID(), code, code)
             jdbc.update("""INSERT INTO collection_member(id, collection_id, geo_entity_id)
                 SELECT ?, id, ? FROM collection WHERE system_code = ? ON CONFLICT DO NOTHING""",
-                UUID.randomUUID(), if (code == "TOP_CITIES_250") city else sight, code)
+                UUID.randomUUID(), sight, code)
         }
         visits.create(userId, CreateVisitCommand(sight, VisitDatePrecision.DATE_RANGE,
             LocalDate.of(2023, 12, 31), LocalDate.of(2024, 1, 2), UUID.randomUUID()))
+        assertEquals(countryCatalog.visitedCount(userId), count("COUNTRY"))
         val actual = progress.progress(footprint.visitedEntityIds(userId), null)
         for ((code, kind) in codes) {
             assertEquals(1, count(kind))

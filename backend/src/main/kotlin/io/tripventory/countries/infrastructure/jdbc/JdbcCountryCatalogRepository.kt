@@ -1,6 +1,7 @@
 package io.tripventory.countries.infrastructure.jdbc
 
-import io.tripventory.common.tripStopCountryOrigin
+import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.countries.application.AirportContactRead
 import io.tripventory.countries.application.ConstituentAirportLinker
@@ -61,7 +62,27 @@ internal const val VISITED_PARENT_LOOKUP = """
 """
 
 @Repository
-class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCatalogRepository {
+class JdbcCountryCatalogRepository(
+    private val jdbc: JdbcTemplate,
+    private val footprint: UserFootprintService,
+) : CountryCatalogRepository {
+    // Start the catalogue walk at the first territorial unit of each policy-approved path.
+    // The catalogue still decides which ancestors count under the current overseas setting.
+    private fun countryRoots(userId: UUID, options: CountryCountingOptions): List<Any> {
+        val result = footprint.analyticsProjection(userId, options.allowManualCountryMarking).result
+        val roots = result.territorialUnits.flatMap { (unit, paths) ->
+            paths.filter { path -> path.path.first { it in result.territorialUnits } == unit }
+                .map { Triple(it.sourceKind, UUID.fromString(it.sourceId), UUID.fromString(unit)) }
+        }.distinct()
+        val visits = roots.filter { it.first == EvidenceSourceKind.DIRECT_VISIT }
+        val stops = roots.filter { it.first == EvidenceSourceKind.TRIP_STOP }
+        return listOf(
+            visits.map { it.second }.toTypedArray(), visits.map { it.third }.toTypedArray(), userId,
+            stops.map { it.second }.toTypedArray(), stops.map { it.third }.toTypedArray(), userId,
+        )
+    }
+
+
     override fun findCountingOptions(userId: UUID): CountryCountingOptions? = jdbc.query(
         """SELECT count_western_sahara_city_visits, count_integral_overseas_in_sovereign,
                   transit_threshold_minutes, allow_manual_country_marking
@@ -116,8 +137,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun countVisitedCountries(userId: UUID, includedCodes: List<String>, options: CountryCountingOptions): Int {
         val placeholders = includedCodes.joinToString(",") { "?" }
         val args = buildList<Any> {
-            add(userId)
-            add(userId)
+            addAll(countryRoots(userId, options))
             addAll(flightStayArgs(findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)))
             add(options.countIntegralOverseasInSovereign)
             addAll(includedCodes)
@@ -126,22 +146,21 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         }
         return jdbc.queryForObject(
             """WITH RECURSIVE raw_user_visit_locations AS (
-                       SELECT visit.geo_entity_id,
+                       SELECT root.unit_id AS geo_entity_id,
                               visited_entity.entity_type AS origin_entity_type
-                         FROM visit_episode visit
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN visit_episode visit ON visit.id = root.source_id
                          JOIN activity visit_activity
                            ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
                           AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
-                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
-                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
-                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
-                       SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
+                       SELECT root.unit_id AS geo_entity_id,
                               place.entity_type::varchar AS origin_entity_type
-                         FROM road_trip_city_stop stop
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN road_trip_city_stop stop ON stop.id = root.source_id
                          JOIN geo_entity place ON place.id = stop.city_geo_entity_id AND place.entity_type IN ('CITY', 'ATTRACTION')
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
@@ -149,7 +168,6 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                            ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
                           AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
-                          AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
                           AND NOT stop.is_transit
                        UNION ALL
@@ -242,8 +260,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         }
         val args = buildList<Any> {
             if (readLifetimeLastVisit) {
-                add(userId)
-                add(userId)
+                addAll(countryRoots(userId, options))
                 addAll(flightStayArgs(landings))
                 add(options.countIntegralOverseasInSovereign)
                 add(options.countWesternSaharaCityVisits)
@@ -261,23 +278,22 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
             }
         }
         val visitCtes = if (readLifetimeLastVisit) """WITH RECURSIVE raw_user_visit_locations AS (
-                       SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
+                       SELECT root.unit_id AS geo_entity_id, visit.ends_on AS visited_on,
                               visited_entity.entity_type AS origin_entity_type
-                         FROM visit_episode visit
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN visit_episode visit ON visit.id = root.source_id
                          JOIN activity visit_activity
                            ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
                           AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
-                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
-                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
-                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
-                       SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
+                       SELECT root.unit_id AS geo_entity_id,
                               COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
                               place.entity_type::varchar AS origin_entity_type
-                         FROM road_trip_city_stop stop
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN road_trip_city_stop stop ON stop.id = root.source_id
                          JOIN geo_entity place ON place.id = stop.city_geo_entity_id AND place.entity_type IN ('CITY', 'ATTRACTION')
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
@@ -285,7 +301,6 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                            ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
                           AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
-                          AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
                           AND NOT stop.is_transit
                        UNION ALL
@@ -390,7 +405,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     ): List<FirstTimeCountryWinner> {
         val placeholders = includedCodes.joinToString(",") { "?" }
         val args = buildList<Any> {
-            add(userId); add(userId)
+            addAll(countryRoots(userId, options))
             addAll(flightStayArgs(findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false), keepFlightIds = true))
             add(options.countIntegralOverseasInSovereign)
             add(language.exactTag); add(language.baseTag); add(language.exactTag); add(language.baseTag)
@@ -400,25 +415,24 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         }
         return jdbc.query(
             """WITH RECURSIVE raw_user_visit_locations AS (
-                       SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
+                       SELECT root.unit_id AS geo_entity_id, visit.ends_on AS visited_on,
                               visited_entity.entity_type AS origin_entity_type,
                               0 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
-                         FROM visit_episode visit
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN visit_episode visit ON visit.id = root.source_id
                          JOIN activity visit_activity
                            ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
                           AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
                          JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
                         WHERE visit.user_id = ?
                           AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
-                          AND (visited_entity.entity_type <> 'TERRITORIAL_UNIT' OR visit.source NOT IN ('MANUAL_USER','TRAVEL_STORY')
-                               OR EXISTS (SELECT 1 FROM user_country_counting_options opt
-                                           WHERE opt.user_id = visit.user_id AND opt.allow_manual_country_marking))
                        UNION ALL
-                       SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
+                       SELECT root.unit_id AS geo_entity_id,
                               COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
                               place.entity_type::varchar AS origin_entity_type,
                               2 AS source_rank, trip.id AS source_id, trip.created_at AS source_created_at
-                         FROM road_trip_city_stop stop
+                         FROM unnest(?::uuid[], ?::uuid[]) AS root(source_id, unit_id)
+                         JOIN road_trip_city_stop stop ON stop.id = root.source_id
                          JOIN geo_entity place ON place.id = stop.city_geo_entity_id AND place.entity_type IN ('CITY', 'ATTRACTION')
                          JOIN road_trip_entry trip
                            ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
@@ -426,7 +440,6 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
                            ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
                           AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
                         WHERE stop.user_id = ?
-                          AND trip.capture_mode = 'HISTORICAL_CITIES'
                           AND trip.status = 'COMPLETED'
                           AND NOT stop.is_transit
                        UNION ALL

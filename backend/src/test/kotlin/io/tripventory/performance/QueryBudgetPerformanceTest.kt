@@ -3,11 +3,7 @@ package io.tripventory.performance
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.collections.application.CollectionService
 import io.tripventory.dashboard.application.OverviewStatsService
-import io.tripventory.dashboard.application.TravelAnalyticsService
-import io.tripventory.dashboard.infrastructure.jdbc.AnalyticsCatalog
-import io.tripventory.shared.domain.analytics.AnalyticsPeriod
-import io.tripventory.shared.domain.analytics.AnalyticsItemKind
-import io.tripventory.shared.domain.analytics.AnalyticsStatus
+import org.springframework.context.ApplicationContext
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.timeline.application.LogbookService
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -41,7 +37,7 @@ import kotlin.math.ceil
 class QueryBudgetPerformanceTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var logbook: LogbookService
-    @Autowired private lateinit var analytics: TravelAnalyticsService
+    @Autowired private lateinit var context: ApplicationContext
     @Autowired private lateinit var overview: OverviewStatsService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var collections: CollectionService
@@ -118,25 +114,23 @@ class QueryBudgetPerformanceTest {
 
     @Test
     fun `analytics lifetime comparison and item page stay under 50 ms p95`() {
-        val today = kotlinx.datetime.LocalDate(2025, 1, 1)
-        val lifetime = AnalyticsPeriod.Lifetime
-        val summary = analytics.summary(userId, lifetime, false, today)
-        assertEquals(3000, summary.byYear.sumOf { it.flights })
-        fun explain(name: String, sql: String, vararg args: Any) {
-            val plan = jdbc.queryForList("EXPLAIN (ANALYZE, FORMAT TEXT) $sql", String::class.java, *args)
-            println("Analytics $name EXPLAIN: " + plan.joinToString("\n"))
+        // The paired runner copies this file onto main, which has no analytics API yet.
+        // Keep the existing paired metrics identical and enforce the new absolute budgets separately.
+        if (!context.containsBean("travelAnalyticsService")) {
+            check(System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true" &&
+                !org.springframework.util.ClassUtils.isPresent("io.tripventory.dashboard.application.TravelAnalyticsService", context.classLoader))
+            println("Pre-analytics baseline has no analytics endpoints")
+            return
         }
-        val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail LIMIT 1", UUID::class.java)!!
-        explain("memberships", AnalyticsCatalog.MEMBERSHIPS, arrayOf(seededCity))
-        explain("units", AnalyticsCatalog.UNIT_PATHS, arrayOf(country), false)
-        explain("preferences", AnalyticsCatalog.PREFERENCES, userId, userId)
-        val reads = mapOf(
-            "lifetime" to measure { analytics.summary(userId, lifetime, false, today) },
-            "year" to measure { analytics.summary(userId, AnalyticsPeriod.Year(2003), true, today) },
-            "items" to measure { analytics.items(userId, lifetime, AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL, null, 30, "en") },
-        )
-        reads.forEach { (name, samples) -> report("analytics.$name.p95", samples) }
-        assertLatencyBudget(reads.values.all { p95(it) < 50.0 }, "Analytics p95 (ms) " + reads.mapValues { p95(it.value) })
+        @Suppress("UNCHECKED_CAST")
+        val provider = Class.forName("io.tripventory.performance.AnalyticsBenchmarkReads").getDeclaredConstructor().newInstance()
+            as java.util.function.BiFunction<ApplicationContext, Pair<UUID, UUID>, Map<String, () -> Unit>>
+        val reads = provider.apply(context, userId to seededCity).mapValues { measure(it.value) }
+        assertEquals(setOf("lifetime", "year", "items"), reads.keys)
+        reads.forEach { (name, samples) ->
+            println("Analytics $name p50_ms=${percentile(samples, 0.50)} p95_ms=${p95(samples)}")
+        }
+        assertTrue(reads.values.all { p95(it) < 50.0 }, "Analytics p95 (ms) " + reads.mapValues { p95(it.value) })
     }
 
     @Test

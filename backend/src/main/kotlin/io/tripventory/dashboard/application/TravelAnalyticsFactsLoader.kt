@@ -50,7 +50,7 @@ class TravelAnalyticsFactsLoader(
             inputs.stops.forEach {
                 put(it.id, Interval(span(it.startsOn, it.endsOn), it.ownDates))
             }
-            inputs.achievements.forEach { put(it.id, Interval(it.occurredOn?.let(WrappedSpan::day), true)) }
+            inputs.achievements.forEach { put(it.id, Interval(it.occurredOn?.let { day -> WrappedSpan.day(day) }, true)) }
         }
         val memberships = catalog.memberships(result.places.keys + result.cities.keys + result.territorialUnits.keys)
         val evidence = mutableListOf<AnalyticsEvidence>()
@@ -64,9 +64,9 @@ class TravelAnalyticsFactsLoader(
             val reasons = result.places[id] ?: result.cities[id] ?: result.territorialUnits.getValue(id)
             if ("WORLD_UNESCO" in sets) credit(id, AnalyticsKind.UNESCO, reasons)
             if ("TOP_1000_SIGHTS" in sets) credit(id, AnalyticsKind.SIGHT, reasons)
-            if (id in result.cities && ("WORLD_CAPITALS" in sets || "TOP_CITIES_250" in sets)) {
-                credit(id, AnalyticsKind.CITY, reasons)
-            }
+        }
+        catalog.visibleCities(result.cities.keys).forEach { id ->
+            credit(id, AnalyticsKind.CITY, result.cities.getValue(id))
         }
         phase("non-flight-sources")
         val routes = mutableMapOf<Pair<UUID, UUID>, Int?>()
