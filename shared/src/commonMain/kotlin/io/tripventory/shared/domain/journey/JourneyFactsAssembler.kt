@@ -1,11 +1,13 @@
 package io.tripventory.shared.domain.journey
 
 import io.tripventory.shared.domain.footprint.DirectVisitFact
+import io.tripventory.shared.domain.footprint.FlightPrecision
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingClass
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.domain.wrapped.WrappedSpan
 import kotlinx.datetime.LocalDate
 
 /** A dated IATA code lineage row (inclusive bounds, `null` = open). */
@@ -45,7 +47,11 @@ data class JourneyPlace(
 )
 
 /** One row per completed trip stop (`stopId` null for a trip without counted stops). */
-data class JourneyTripRow(val tripId: String, val startsOn: LocalDate?, val endsOn: LocalDate?, val stopId: String?)
+data class JourneyTripRow(
+    val tripId: String, val startsOn: LocalDate?, val endsOn: LocalDate?, val stopId: String?,
+    /** Local bounds only. Display dates may fall back to UTC for live trips. */
+    val recordedSpan: WrappedSpan? = null,
+)
 
 data class JourneyFactsInputs(
     /** Every flight the footprint sees; `contextOnly` (planned) segments are skipped. */
@@ -82,19 +88,31 @@ object JourneyFactsAssembler {
         return JourneyFlight(
             segmentId = f.id,
             precision = f.precision,
-            departure = JourneyEndpoint(airport(from, f.departLocalDate, input), f.departLocalDate, detail.departureZone, detail.departureOffset, f.departUtcMs),
-            arrival = JourneyEndpoint(airport(to, f.arriveLocalDate, input), f.arriveLocalDate, detail.arrivalZone, detail.arrivalOffset, f.arriveUtcMs),
+            departure = JourneyEndpoint(airport(from, f.departLocalDate, f, input), f.departLocalDate, detail.departureZone, detail.departureOffset, f.departUtcMs),
+            arrival = JourneyEndpoint(airport(to, f.arriveLocalDate, f, input), f.arriveLocalDate, detail.arrivalZone, detail.arrivalOffset, f.arriveUtcMs),
             landing = input.footprint.landings[f.id] ?: LandingClass.STAY,
             aircraft = detail.aircraftIcao?.let { input.aircraft[it] },
             diverted = detail.diverted,
         )
     }
 
-    private fun airport(a: JourneyAirportRecord, on: LocalDate, input: JourneyFactsInputs): JourneyAirport {
-        val dated = a.lineage
-            .filter { (it.from == null || it.from <= on) && (it.to == null || it.to >= on) }
-            .maxWithOrNull(compareBy<IataSpan, LocalDate?>(nullsFirst()) { it.from })?.code
-        val code = (dated ?: a.currentIata)?.uppercase()
+    /** For coarse records both endpoints must use the whole flight window. A code changing
+     * within it, a gap or conflicting assignments cannot establish a dated code. */
+    private fun JourneyAirportRecord.codeThroughout(start: LocalDate, end: LocalDate): String? {
+        val overlapping = lineage.filter { (it.from == null || it.from <= end) && (it.to == null || it.to >= start) }
+        val code = overlapping.firstOrNull {
+            (it.from == null || it.from <= start) && (it.to == null || it.to >= end)
+        }?.code ?: return null
+        return code.takeIf { overlapping.all { span -> span.code.equals(code, ignoreCase = true) } }
+    }
+
+    private fun airport(a: JourneyAirportRecord, on: LocalDate, flight: FlightSegmentFact, input: JourneyFactsInputs): JourneyAirport {
+        val code = when (flight.precision) {
+            FlightPrecision.MONTH, FlightPrecision.YEAR -> a.codeThroughout(flight.departLocalDate, flight.arriveLocalDate)
+            FlightPrecision.TIMED, FlightPrecision.DATE_ONLY -> a.lineage
+                .filter { (it.from == null || it.from <= on) && (it.to == null || it.to >= on) }
+                .maxWithOrNull(compareBy<IataSpan, LocalDate?>(nullsFirst()) { it.from })?.code ?: a.currentIata
+        }?.uppercase()
         return JourneyAirport(
             airportId = a.id, ident = a.ident, currentIata = a.currentIata, iataOnDate = code,
             currentCodeHolderId = code?.let { input.codeHolders[it] },

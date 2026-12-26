@@ -11,6 +11,16 @@ import org.junit.jupiter.api.Test
 
 class TokenBucketIpLimiterTest {
     @Test
+    fun `advisory lock scope IDs remain stable across rolling deployments`() {
+        assertEquals(0, AbuseLimitScope.AUTH_SESSIONS.advisoryLockId)
+        assertEquals(1, AbuseLimitScope.PUBLIC_SNAPSHOTS.advisoryLockId)
+        assertEquals(2, AbuseLimitScope.CONNECT_ENDPOINTS.advisoryLockId)
+        assertEquals(3, AbuseLimitScope.LIVE_IP.advisoryLockId)
+        assertEquals(4, AbuseLimitScope.LIVE_LINK.advisoryLockId)
+        assertEquals(AbuseLimitScope.entries.size, AbuseLimitScope.entries.map { it.advisoryLockId }.toSet().size)
+    }
+
+    @Test
     fun `caps bursts and refills over time`() {
         val limiter = TokenBucketIpLimiter(capacity = 2, refillPerMinute = 60)
         val key = TokenBucketIpLimiter.hashClientAddress("203.0.113.10")
