@@ -31,8 +31,8 @@ object PrivateMemoryPolicy {
     fun validEntry(entry: PrivateMemoryDto, asOf: Instant): Boolean = with(entry) {
         if (id.isBlank() || version <= 0 || locked != (content == null)) return false
         if (content != null && !validContent(content)) return false
-        if (unlockAt == null) return !locked && unlockZone == null && unlockOn == null
-        val release = runCatching { Instant.parse(unlockAt) }.getOrNull() ?: return false
+        val timestamp = unlockAt ?: return !locked && unlockZone == null && unlockOn == null
+        val release = runCatching { Instant.parse(timestamp) }.getOrNull() ?: return false
         validDay(unlockOn) && !unlockZone.isNullOrBlank() && locked == (asOf < release)
     }
 }
