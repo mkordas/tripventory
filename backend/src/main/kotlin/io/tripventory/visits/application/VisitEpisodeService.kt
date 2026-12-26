@@ -451,7 +451,9 @@ class VisitEpisodeService(
                 occurredAt = receipt.lastFixAt,
                 observedAt = receipt.deviceCreatedAt,
                 confidence = LiveConfidence.AUTO,
-                localDate = day,
+                // The visit belongs to its first inside fix; announcement deduplication
+                // belongs to the actual qualifying occurrence, even across midnight.
+                localDate = receipt.lastFixAt.atZone(ZoneId.of(receipt.zoneId)).toLocalDate(),
                 zoneId = ZoneId.of(receipt.zoneId),
             ),
         )

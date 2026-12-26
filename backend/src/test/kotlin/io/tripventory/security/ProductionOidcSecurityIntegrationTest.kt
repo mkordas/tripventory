@@ -66,6 +66,42 @@ class ProductionOidcSecurityIntegrationTest {
     }
 
     @Test
+    fun `private memories bind every operation to the signed in account`() {
+        val root = "/api/v1/account/memories"
+        val path = "$root/${UUID.randomUUID()}"
+        val a = "user-a-token"
+        val b = "user-b-token"
+        fun save(token: String, version: Long, text: String): HttpResponse<String> {
+            val body = """{"expectedVersion":$version,"content":{"text":"$text"}}"""
+            return http.send(
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port$path"))
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer $token")
+                    .PUT(HttpRequest.BodyPublishers.ofString(body)).build(),
+                HttpResponse.BodyHandlers.ofString()
+            )
+        }
+
+        assertEquals(401, get(root).statusCode())
+        assertEquals(401, delete("$path?expectedVersion=1").statusCode())
+        assertEquals(401, save("wrong-issuer-token", 0, "SYNTH-invalid").statusCode())
+        assertEquals(200, save(a, 0, "SYNTH-A-only").statusCode())
+        assertEquals(404, get(path, b).statusCode())
+        assertEquals(404, save(b, 1, "SYNTH-overwrite").statusCode())
+        assertEquals(404, delete("$path?expectedVersion=1", b).statusCode())
+        val other = get("$root?userId=${parseJson(get(root, a).body()).path("userId").asString()}", b)
+        assertEquals(200, other.statusCode())
+        assertFalse(other.body().contains("SYNTH-A-only"))
+        // Identical client IDs in separate accounts must neither collide nor reveal existence.
+        assertEquals(200, save(b, 0, "SYNTH-B-only").statusCode())
+        assertTrue(get(path, a).body().contains("SYNTH-A-only"))
+        assertTrue(get(path, b).body().contains("SYNTH-B-only"))
+        assertEquals(204, delete("$path?expectedVersion=1", a).statusCode())
+        assertEquals(200, get(path, b).statusCode())
+        assertEquals(204, delete("$path?expectedVersion=1", b).statusCode())
+    }
+
+    @Test
     fun `production API rejects anonymous requests and accepts only configured issuer tokens`() {
         val anonymous = get("/api/v1/flights")
         assertEquals(401, anonymous.statusCode())

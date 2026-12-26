@@ -143,6 +143,10 @@ class AutoVisitApiIntegrationTest {
     private fun registerConsentAndSharing(): UUID {
         val circle = UUID.fromString(circles.createCircle(demoUser, "Test circle").id)
         circles.grantConsent(demoUser, circle, LiveConsentKind.PLACES, null)
+        // Synthetic fixture: consent was granted before the captured dwell, not merely
+        // before synchronization. The delivery gate also checks occurrence time.
+        jdbc.update("UPDATE circle_consent SET granted_at = ? WHERE circle_id = ? AND consent_kind = 'PLACES'",
+            Timestamp.from(observation.minusSeconds(3 * 3600)), circle)
         return UUID.randomUUID().also { registerConsent(it) }
     }
 
@@ -179,11 +183,38 @@ class AutoVisitApiIntegrationTest {
         assertEquals(mapper.readTree(response.body()).path("id").asString(), row["source_ref"])
         assertEquals("{}", row["payload"])
         assertEquals(receiptZone, row["zone_id"])
-        assertEquals(observation.minusSeconds(7810).atZone(ZoneId.of(receiptZone)).toLocalDate().toString(), row["local_date"].toString())
+        assertEquals(observation.minusSeconds(7200).atZone(ZoneId.of(receiptZone)).toLocalDate().toString(), row["local_date"].toString())
         assertEquals(observation.minusSeconds(7200), (row["occurred_at"] as Timestamp).toInstant())
         assertEquals(observation, (row["observed_at"] as Timestamp).toInstant())
+        val circle = jdbc.queryForObject("SELECT id FROM sharing_circle WHERE user_id = ?", UUID::class.java, demoUser)!!
+        assertTrue(circles.mayReachCircle(demoUser, circle, io.tripventory.shared.livemoments.LiveMomentKind.AT_ATTRACTION,
+            (row["occurred_at"] as Timestamp).toInstant()))
         assertTrue((row["processed_at"] as Timestamp).toInstant() in before..after)
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment_suppression WHERE user_id = ?", Int::class.java, demoUser))
+    }
+
+    @Test
+    fun `dwell crossing midnight retains first-fix visit date and occurrence-day announcement key`() {
+        val epoch = registerConsentAndSharing()
+        val end = observation.minusSeconds(5)
+        val start = end.minusSeconds(610)
+        // Choose a deterministic synthetic offset that makes the final fix
+        // 00:05 local time regardless of CI's real UTC clock.
+        val utcSecondOfDay = Math.floorMod(end.epochSecond, 86400L)
+        val offsetSeconds = Math.floorMod(300L - utcSecondOfDay + 43200L, 86400L) - 43200L
+        val zone = java.time.ZoneOffset.ofTotalSeconds(offsetSeconds.toInt())
+        val firstDay = start.atZone(zone).toLocalDate()
+        val occurrenceDay = end.atZone(zone).toLocalDate()
+        assertEquals(firstDay.plusDays(1), occurrenceDay)
+        val body = receiptJson(epoch, 1, UUID.randomUUID(), day = firstDay, zone = zone.id,
+            start = start, created = observation)
+        val response = call("POST", "/api/v1/visits", body)
+        assertEquals(201, response.statusCode(), response.body())
+        val visitId = UUID.fromString(mapper.readTree(response.body()).path("id").asString())
+        assertEquals(firstDay, jdbc.queryForObject("SELECT starts_on FROM visit_episode WHERE id = ?", java.sql.Date::class.java, visitId)!!.toLocalDate())
+        val row = jdbc.queryForMap("SELECT local_date, dedup_key FROM live_moment WHERE user_id = ?", demoUser)
+        assertEquals(occurrenceDay.toString(), row["local_date"].toString())
+        assertEquals("AT_ATTRACTION:$placeId:$occurrenceDay", row["dedup_key"])
     }
 
     @Test
@@ -192,6 +223,21 @@ class AutoVisitApiIntegrationTest {
         assertEquals(201, response.statusCode(), response.body())
         assertNoMoment()
         assertEquals("STALE_OCCURRENCE", jdbc.queryForObject(
+            "SELECT reason FROM live_moment_suppression WHERE user_id = ?", String::class.java, demoUser,
+        ))
+    }
+
+    @Test
+    fun `late offline processing saves history without announcing`() {
+        val epoch = registerConsentAndSharing()
+        val sealedAt = observation.minusSeconds(901)
+        val start = sealedAt.minusSeconds(615)
+        val body = receiptJson(epoch, 1, UUID.randomUUID(),
+            day = start.atZone(ZoneId.of(receiptZone)).toLocalDate(), start = start, created = sealedAt)
+        val response = call("POST", "/api/v1/visits", body)
+        assertEquals(201, response.statusCode(), response.body())
+        assertNoMoment()
+        assertEquals("SYNC_REPLAY", jdbc.queryForObject(
             "SELECT reason FROM live_moment_suppression WHERE user_id = ?", String::class.java, demoUser,
         ))
     }

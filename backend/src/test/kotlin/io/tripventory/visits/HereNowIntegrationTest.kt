@@ -3,6 +3,8 @@ package io.tripventory.visits
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
 import io.tripventory.privacy.application.SharingCircleService
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.privacy.application.LiveCollectibles
 import io.tripventory.privacy.application.LiveMomentRecorder
 import io.tripventory.geography.infrastructure.jdbc.JdbcEntityCardExtras
 import io.tripventory.visits.application.HereNowCommand
@@ -20,16 +22,19 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
+import org.springframework.dao.DataAccessException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.TransactionDefinition
 import org.springframework.transaction.support.TransactionTemplate
 import org.testcontainers.junit.jupiter.Testcontainers
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
+import java.sql.SQLException
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -64,6 +69,8 @@ class HereNowIntegrationTest {
     @Autowired private lateinit var sharingCircles: SharingCircleService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var entityCardExtras: JdbcEntityCardExtras
+    @Autowired private lateinit var countries: CountryCatalogService
+    @Autowired private lateinit var collectibles: LiveCollectibles
     @Autowired private lateinit var liveMoments: LiveMomentRecorder
     @Autowired private lateinit var transactionManager: PlatformTransactionManager
 
@@ -130,9 +137,11 @@ class HereNowIntegrationTest {
         )
     }
 
-    private fun grantPlacesConsent(circleName: String = "Family"): UUID {
+    private fun grantPlacesConsent(circleName: String = "Family", historicalFixture: Boolean = true): UUID {
         val circleId = UUID.fromString(sharingCircles.createCircle(user, circleName).id)
         sharingCircles.grantConsent(user, circleId, LiveConsentKind.PLACES, null)
+        if (historicalFixture) jdbc.update("UPDATE circle_consent SET granted_at = ? WHERE circle_id = ?",
+            java.sql.Timestamp.from(Instant.now().minusSeconds(300)), circleId)
         return circleId
     }
 
@@ -224,8 +233,66 @@ class HereNowIntegrationTest {
     }
 
     @Test
+    fun `live collectible snapshot blocks concurrent reclassification of old transits`() {
+        sharingCircles.grantConsent(user, grantPlacesConsent(), LiveConsentKind.COLLECTIBLES, null)
+        val included = countries.progress(user, null).categoryProgress.filter { it.included }.map { it.code }.toSet()
+        // Pre-existing rows exercise the UPDATE path, independent of foreign key checks on insert.
+        countries.updateIncludedCategories(user, included, null, null, transitThresholdMinutes = 360)
+        val concurrent = TransactionTemplate(transactionManager).apply {
+            propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW
+        }
+        TransactionTemplate(transactionManager).executeWithoutResult {
+            checkNotNull(collectibles.beforeWrite(user))
+            val failure = assertThrows(DataAccessException::class.java) {
+                concurrent.executeWithoutResult {
+                    jdbc.execute("SET LOCAL lock_timeout = '250ms'")
+                    countries.updateIncludedCategories(user, included, null, null, transitThresholdMinutes = 60)
+                }
+            }
+            assertEquals("55P03", (failure.mostSpecificCause as SQLException).sqlState)
+            assertEquals(360, countries.progress(user, null).transitThresholdMinutes)
+        }
+    }
+
+    @Test
+    fun `live collectible universe grows when territories are enabled`() {
+        sharingCircles.grantConsent(user, grantPlacesConsent(), LiveConsentKind.COLLECTIBLES, null)
+        TransactionTemplate(transactionManager).executeWithoutResult { status ->
+            status.setRollbackOnly()
+            val members = setOf("UN_MEMBER_STATE")
+            countries.updateIncludedCategories(user, members, null, null)
+            val original = checkNotNull(collectibles.beforeWrite(user)).universe
+            countries.updateIncludedCategories(user, members + "DEPENDENT_TERRITORY", null, null)
+            val expanded = checkNotNull(collectibles.beforeWrite(user)).universe
+            assertTrue(original.isNotEmpty())
+            assertTrue(expanded.size > original.size)
+        }
+    }
+
+    @Test
+    fun `live collectible keeps permanent country key when visit is deleted and re-added`() {
+        val circle = UUID.fromString(sharingCircles.createCircle(user, "Family").id)
+        sharingCircles.grantConsent(user, circle, LiveConsentKind.COLLECTIBLES, null)
+        val first = postHereNow(parisCityId, Instant.now())
+        assertEquals(200, first.statusCode(), first.body())
+        val visitId = UUID.fromString(json(first)["visit"]["id"].asString())
+        val query = "SELECT source_ref FROM live_moment WHERE user_id = ? AND dedup_key = ?"
+        val key = "NEW_COUNTRY:$franceId"
+        assertEquals(visitId.toString(), jdbc.queryForObject(query, String::class.java, user, key))
+        visits.softDelete(user, visitId)
+        val second = postHereNow(parisCityId, Instant.now())
+        assertEquals(200, second.statusCode(), second.body())
+        assertFalse(json(second)["visitReused"].asBoolean())
+        assertEquals(listOf(visitId.toString()), jdbc.queryForList(query, String::class.java, user, key))
+        assertEquals(0, jdbc.queryForObject(
+            "SELECT count(*) FROM live_moment WHERE user_id = ? AND dedup_key = ? AND deleted_at IS NULL",
+            Int::class.java, user, key,
+        ))
+    }
+
+    @Test
     fun `ordinary visits with Today or a past date store zero moments even with PLACES consent`() {
-        grantPlacesConsent("Family")
+        sharingCircles.grantConsent(user, grantPlacesConsent(), LiveConsentKind.COLLECTIBLES, null)
         val today = LocalDate.now(ZoneOffset.UTC)
         val pastDate = today.minusDays(10)
 
@@ -304,7 +371,7 @@ class HereNowIntegrationTest {
         val afterMidnight = midnight.plus(Duration.ofMinutes(20))
         val command = HereNowCommand(inCityAttractionId, beforeMidnight, ZoneOffset.UTC, UUID.randomUUID())
         fun captureAt(at: Instant, input: HereNowCommand): io.tripventory.shared.api.HereNowResponseDto {
-            val service = HereNowService(jdbc, visits, entityCardExtras, liveMoments, sharingCircles,
+            val service = HereNowService(jdbc, visits, entityCardExtras, liveMoments, sharingCircles, collectibles,
                 Clock.fixed(at, ZoneOffset.UTC))
             // Direct service instance supplies a deterministic clock; its real collaborators still
             // use the actual database transaction and timeline lock.
@@ -344,19 +411,20 @@ class HereNowIntegrationTest {
     }
 
     @Test
-    fun `consent granted after observation is not named as a recipient even when a moment is recorded`() {
+    fun `consent granted after observation suppresses the moment without consuming a later eligible key`() {
         val observed = Instant.now().minusSeconds(10)
-        val circle = grantPlacesConsent("Later consent")
+        val circle = grantPlacesConsent("Later consent", historicalFixture = false)
         val response = postHereNow(inCityAttractionId, observedAt = observed, deviceZone = "UTC")
         assertEquals(200, response.statusCode(), response.body())
         val moment = json(response)["moment"]
-        assertEquals("RECORDED", moment["status"].asString())
-        // The wire codec may omit the DTO's default empty list. An explicit array
-        // must also be empty; malformed or nonempty recipients must fail this test.
-        val recipients = moment.path("sharedWithCircles")
-        assertTrue(recipients.isMissingNode || recipients.isArray)
-        assertEquals(emptyList<String>(), stringArray(recipients))
+        assertEquals("SUPPRESSED", moment["status"].asString())
+        assertEquals("NO_CONSENT", moment["suppressionReason"].asString())
         assertFalse(sharingCircles.mayReachCircle(user, circle, io.tripventory.shared.livemoments.LiveMomentKind.AT_ATTRACTION, observed))
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_moment WHERE user_id = ?", Int::class.java, user))
+        val next = postHereNow(inCityAttractionId, observedAt = Instant.now(), deviceZone = "UTC")
+        assertEquals(200, next.statusCode(), next.body())
+        assertEquals("RECORDED", json(next)["moment"]["status"].asString())
+        assertEquals(listOf("Later consent"), stringArray(json(next)["moment"]["sharedWithCircles"]))
     }
 
     @Test

@@ -238,6 +238,8 @@ actual fun platformWebBaseUrl(): String? = configuredWebBaseUrl
 
 internal actual fun platformSupportsMouseTextSelection(): Boolean = false
 
+internal actual fun platformUsesWheelZoom(): Boolean = false
+
 internal actual fun platformMotionExportBridge(): io.tripventory.compose.motion.export.PlatformMotionExportBridge =
     io.tripventory.compose.motion.export.PlatformMotionExportBridge(
         platform = io.tripventory.compose.motion.export.MotionExportPlatformTarget.ANDROID,

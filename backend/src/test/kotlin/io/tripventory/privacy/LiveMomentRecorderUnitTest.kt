@@ -61,6 +61,7 @@ class LiveMomentRecorderUnitTest {
             consents[consentId] = open.copy(expiresAt = expiresAt)
             return true
         }
+        override fun revokeAllLinks(userId: UUID, revokedAt: Instant) = Unit
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
             val matching = consents.values.filter {
@@ -84,6 +85,13 @@ class LiveMomentRecorderUnitTest {
         val outbox = linkedMapOf<UUID, LiveMomentOutboxRecord>()
         val suppressions = linkedMapOf<SuppressionKey, Int>()
         var forceInsertConflict: Boolean = false
+
+        override fun lockVisibilityWriter(userId: UUID) = Unit
+
+        override fun nextVisibleAt(userId: UUID, earliest: Instant): Instant {
+            val previous = moments.values.filter { it.userId == userId }.maxOfOrNull { it.visibleAt }
+            return if (previous == null || earliest.isAfter(previous)) earliest else previous.plusNanos(1_000)
+        }
 
         override fun existsByDedupKey(userId: UUID, dedupKey: String): Boolean =
             moments.values.any { it.userId == userId && it.dedupKey == dedupKey }
@@ -160,8 +168,14 @@ class LiveMomentRecorderUnitTest {
     private val placeId = UUID.randomUUID()
 
     private fun grantAllConsents(owner: UUID = user) {
-        val circleId = UUID.fromString(circles.createCircle(owner, "Family").id)
-        LiveConsentKind.entries.forEach { circles.grantConsent(owner, circleId, it, null) }
+        val previous = clock.current
+        clock.current = previous.minusSeconds(60)
+        try {
+            val circleId = UUID.fromString(circles.createCircle(owner, "Family").id)
+            LiveConsentKind.entries.forEach { circles.grantConsent(owner, circleId, it, null) }
+        } finally {
+            clock.current = previous
+        }
     }
 
     private fun sampleEvent(
@@ -239,6 +253,54 @@ class LiveMomentRecorderUnitTest {
     }
 
     @Test
+    fun `consent after occurrence does not consume a later eligible dedup key`() {
+        val circleId = UUID.fromString(circles.createCircle(user, "Family").id)
+        circles.grantConsent(user, circleId, LiveConsentKind.PLACES, null)
+        assertEquals(
+            LiveMomentRecordResult.Suppressed(SuppressionReason.NO_CONSENT),
+            recorder.record(sampleEvent()),
+        )
+        assertTrue(momentRepo.moments.isEmpty())
+        assertTrue(momentRepo.outbox.isEmpty())
+        val next = recorder.record(sampleEvent(occurredAt = baseTime, observedAt = baseTime))
+        assertTrue(next is LiveMomentRecordResult.Recorded)
+        assertEquals(1, momentRepo.moments.size)
+        assertEquals(1, momentRepo.outbox.size)
+        assertTrue(circles.mayReachCircle(user, circleId, LiveMomentKind.AT_ATTRACTION, baseTime))
+    }
+
+    @Test
+    fun `future grant never consumes a dedup key while the processing clock precedes it`() {
+        val circleId = UUID.fromString(circles.createCircle(user, "Family").id)
+        circles.grantConsent(user, circleId, LiveConsentKind.PLACES, null)
+        // Both event timestamps are within the allowed client/server clock skew.
+        // But the grant is not active at the processing clock yet.
+        clock.current = baseTime.minusSeconds(1)
+        val event = sampleEvent(occurredAt = baseTime, observedAt = baseTime)
+        assertFalse(circles.mayReachCircle(user, circleId, LiveMomentKind.AT_ATTRACTION, baseTime))
+        assertEquals(LiveMomentRecordResult.Suppressed(SuppressionReason.NO_CONSENT), recorder.record(event))
+        assertTrue(momentRepo.moments.isEmpty())
+        assertTrue(momentRepo.outbox.isEmpty())
+        clock.current = baseTime
+        assertTrue(circles.mayReachCircle(user, circleId, LiveMomentKind.AT_ATTRACTION, baseTime))
+        assertTrue(recorder.record(event) is LiveMomentRecordResult.Recorded)
+    }
+
+    @Test
+    fun `visibility stays ahead of a deleted cursor and aligns the outbox despite earlier processing`() {
+        grantAllConsents()
+        val first = recorder.record(sampleEvent()) as LiveMomentRecordResult.Recorded
+        recorder.undo(user, first.momentId)
+        val delayed = recorder.record(sampleEvent(
+            placeEntityId = UUID.randomUUID(),
+            processedAt = baseTime.minusSeconds(5),
+        )) as LiveMomentRecordResult.Recorded
+        assertEquals(first.visibleAt.plusNanos(1_000), delayed.visibleAt)
+        assertEquals(delayed.visibleAt, momentRepo.outbox.getValue(delayed.outboxId).dueAt)
+        assertEquals(baseTime.minusSeconds(5), momentRepo.moments.getValue(delayed.momentId).processedAt)
+    }
+
+    @Test
     fun `concurrent insert conflict enqueues no outbox row and records DUPLICATE suppression`() {
         grantAllConsents()
         momentRepo.forceInsertConflict = true
@@ -255,8 +317,7 @@ class LiveMomentRecorderUnitTest {
 
     @Test
     fun `permanent key survives soft deletion and duplicate beats no-consent`() {
-        val circleId = UUID.fromString(circles.createCircle(user, "Family").id)
-        circles.grantConsent(user, circleId, LiveConsentKind.COLLECTIBLES, null)
+        grantAllConsents()
         val visitRef = UUID.randomUUID().toString()
         val first = recorder.record(
             sampleEvent(
