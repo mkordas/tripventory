@@ -154,8 +154,9 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
             Page.GetByRoleOptions().setName("Preview CSV")).clickCompose()
         page.getByText("#2 · Ready", Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText("AB777", Page.GetByTextOptions().setExact(true)).waitFor()
-        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
-            Page.GetByRoleOptions().setName("Import 1 reviewed row(s)")).clickCompose()
+        val commit = page.locator("#flight-csv-commit")
+        assertThat(commit).containsText("Import reviewed rows (1)")
+        commit.clickComposeInMainList()
         page.getByText("Flight data check", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 

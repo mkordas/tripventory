@@ -1,0 +1,14 @@
+{
+  "checkpoints": [
+    ["flight-import-review-wide", "desktop"],
+    ["flight-import-review-phone", "mobile"],
+    ["flight-import-result-wide", "desktop"],
+    ["flight-import-result-phone", "mobile"],
+    ["flight-import-passenger-wide", "desktop"],
+    ["flight-import-passenger-phone", "mobile"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/imports/importrowpager.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightimportpagerwebe2etest.kt"
+  ]
+}

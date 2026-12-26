@@ -24,6 +24,8 @@ All endpoints require an authenticated user and are scoped to `currentUser.requi
 
 ## Issue structure and source-row references
 
+For a committed row, the full preview also provides the current linked `flightStatus` when available. Reloading after flight correction distinguishes `COMPLETED` from `UNCONFIRMED` without replaying the commit.
+
 Each row in `CsvImportPreview.rows` carries `rowNumber` (1-indexed CSV line number; first data row is `2`), `originalRow`, `state`, `reviewed`, `flightNumber`, and `issues`:
 
 ```json

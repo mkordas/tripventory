@@ -610,7 +610,9 @@ data class CsvImportRowDto(
     val removed: Boolean = false,
     /** `DATE_ONLY` rows carry plain dates in [departureLocal]/[arrivalLocal]; no clock time was recorded (`TV-252`). */
     val timePrecision: String = CsvImportTimePrecision.EXACT_INSTANT,
-    val passengerHint: String? = null
+    val passengerHint: String? = null,
+    /** Current status of a linked flight when resuming an import after correction. */
+    val flightStatus: String? = null
 )
 
 /** Values of [CsvImportRowDto.timePrecision]. */

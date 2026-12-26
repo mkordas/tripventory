@@ -46,7 +46,7 @@ private external fun browserCopy(text: String): Boolean
 private external fun browserDownload(name: String, mime: String, content: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("""(accept, maxBytes, onLoaded, onTooLarge, onCancelled) => {
+@JsFun("""(accept, maxBytes, maxChars, onLoaded, onTooLarge, onCancelled) => {
   if (typeof document === 'undefined') { onCancelled(); return; }
   const input = document.createElement('input');
   input.type = 'file';
@@ -65,6 +65,19 @@ private external fun browserDownload(name: String, mime: String, content: String
     const file = input.files && input.files[0];
     if (!file) { finish(onCancelled); return; }
     if (file.size > maxBytes) { finish(() => onTooLarge(file.name || '')); return; }
+    if (maxChars >= 0) {
+      file.arrayBuffer().then(buffer => {
+        const bytes = new Uint8Array(buffer);
+        let units = 0;
+        for (const b of bytes) {
+          if ((b & 192) !== 128) units += b >= 240 ? 2 : 1;
+          if (units > maxChars) { finish(() => onTooLarge(file.name || '')); return; }
+        }
+        const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+        finish(() => onLoaded(file.name || '', text));
+      }).catch(() => finish(onCancelled));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => finish(() => onLoaded(file.name || '', String(reader.result || '')));
     reader.onerror = () => finish(onCancelled);
@@ -77,6 +90,7 @@ private external fun browserDownload(name: String, mime: String, content: String
 private external fun browserOpenTextFile(
     accept: String,
     maxBytes: Double,
+    maxChars: Int,
     onLoaded: (String, String) -> Unit,
     onTooLarge: (String) -> Unit,
     onCancelled: () -> Unit
@@ -143,15 +157,17 @@ actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileN
 actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
+    maxChars: Int?,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked = androidx.compose.runtime.rememberUpdatedState(onPicked)
     val accept = acceptExtensions.joinToString(",") { ".${it.trimStart('.')}" }
-    return androidx.compose.runtime.remember(accept, maxBytes) {
+    return androidx.compose.runtime.remember(accept, maxBytes, maxChars) {
         {
             browserOpenTextFile(
                 accept = accept,
                 maxBytes = maxBytes.toDouble(),
+                maxChars = maxChars ?: -1,
                 onLoaded = { name, content -> currentOnPicked.value(PickedTextFile(name, content)) },
                 onTooLarge = { name -> currentOnPicked.value(PickedTextFile(name, "", tooLarge = true)) },
                 onCancelled = { currentOnPicked.value(null) }
