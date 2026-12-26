@@ -21,6 +21,30 @@
       "desktop"
     ],
     [
+      "wrapped-studio-miniatures-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-studio-miniatures-wide",
+      "desktop"
+    ],
+    [
+      "wrapped-studio-ink-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-studio-ink-wide",
+      "desktop"
+    ],
+    [
+      "wrapped-studio-timelapse-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-studio-timelapse-wide",
+      "desktop"
+    ],
+    [
       "wrapped-studio-video-stat-wide",
       "desktop"
     ],
