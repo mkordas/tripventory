@@ -42,8 +42,10 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
         )
     }
 
-    override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts =
-        NonFlightFootprintFacts(stops(userId), visits(userId), airportIds ?: flightAirportIds(userId))
+    override fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts {
+        val ends = mutableMapOf<String, LocalDate>()
+        return NonFlightFootprintFacts(stops(userId), visits(userId, knownEnds = ends), airportIds ?: flightAirportIds(userId), ends)
+    }
 
     private fun flightAirportIds(userId: UUID): Set<String> {
         val airports = jdbc.query(
@@ -110,7 +112,9 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
-    private fun visits(userId: UUID, subjects: Array<UUID>? = null): List<DirectVisitFact> = jdbc.query(
+    private fun visits(
+        userId: UUID, subjects: Array<UUID>? = null, knownEnds: MutableMap<String, LocalDate>? = null,
+    ): List<DirectVisitFact> = jdbc.query(
         """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision,
                   ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
                          WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
@@ -123,6 +127,14 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
             val starts = rs.getDate("starts_on")?.toLocalDate()
             val ends = rs.getDate("ends_on")?.toLocalDate()
+            if (starts != null && knownEnds != null) {
+                val last = when (rs.getString("date_precision")) {
+                    "EXACT_DAY" -> starts
+                    "DATE_RANGE" -> ends
+                    else -> null
+                }
+                if (last != null && last >= starts) knownEnds[rs.getString("id")] = last.toKx()
+            }
             val quarterKnown = starts != null && when (rs.getString("date_precision")) {
                 "EXACT_DAY", "MONTH" -> true
                 "DATE_RANGE" -> ends != null && starts.year == ends.year && (starts.monthValue - 1) / 3 == (ends.monthValue - 1) / 3

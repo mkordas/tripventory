@@ -83,6 +83,7 @@ internal fun OverviewTravelCard(
     onYearSelected: (Int?) -> Unit,
     historyFlights: List<io.tripventory.shared.domain.SavedFlightOption>,
     onOpenAtlasFlight: (String) -> Unit,
+    onMappa: (OverviewStatsDto?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFlights: () -> Unit,
     onOpenTrips: () -> Unit,
@@ -318,6 +319,9 @@ internal fun OverviewTravelCard(
                 if (!controls.full) {
                     atlas()
                     timeline()
+                    io.tripventory.compose.mappamundi.MappaEntry {
+                        onMappa(current?.takeIf { year == null && through == null && freshAtlasStats })
+                    }
                 }
             }
         }
@@ -436,7 +440,7 @@ internal fun OverviewTravelCard(
     }
 }
 
-private fun statsKey(year: Int?, through: Int? = null) =
+internal fun statsKey(year: Int?, through: Int? = null) =
     if (through != null) "overview_stats_v2_through_$through" else "overview_stats_v2_${year ?: "all"}"
 
 private fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =

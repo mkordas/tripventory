@@ -8,6 +8,7 @@ import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.TripStopFact
+import io.tripventory.shared.mappamundi.MappaEpisode
 import org.springframework.stereotype.Service
 import kotlinx.datetime.LocalDate
 import java.util.UUID
@@ -25,6 +26,13 @@ data class NonFlightFootprintFacts(
     val stops: List<TripStopFact>,
     val visits: List<DirectVisitFact>,
     val touchedAirportIds: Set<String>,
+    val knownEnds: Map<String, LocalDate> = emptyMap(),
+)
+
+data class OverviewPresence(
+    val dates: Map<String, List<LocalDate?>>,
+    val episodes: Map<String, List<MappaEpisode>>,
+    val discoveries: Map<String, Set<String>>,
 )
 
 interface UserFootprintRepository {
@@ -140,8 +148,11 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         }
     }
 
-    /** Overview only needs which dates contributed. Resolve each distinct place and country-side selection once. */
-    fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> {
+    fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> =
+        overviewPresence(userId, airportIds, lifetime = false).dates
+
+    /** Resolve each distinct place and explicit side once, then expand its original source ids (TV-390). */
+    fun overviewPresence(userId: UUID, airportIds: Set<String>, lifetime: Boolean): OverviewPresence {
         val facts = repository.loadNonFlightFacts(userId, airportIds)
         val datesBySource = mutableMapOf<String, List<Pair<String, LocalDate?>>>()
         val stops = facts.stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }.values.mapIndexed { index, group ->
@@ -156,16 +167,41 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         }
         val nodes = nodes(userId, stops, visits, airportIds)
         val result = FootprintPolicy.evaluate(emptyList(), stops, visits, nodes)
-        return result.countedCountries.associateWith { country ->
+        val discoveries = mutableMapOf<String, MutableSet<String>>()
+        val episodes = mutableMapOf<String, MutableList<MappaEpisode>>()
+        if (lifetime) {
+            // Endpoints and ground visits are discoveries only. They never add a country to the result.
+            for (airport in airportIds + result.airports.keys) {
+                val unit = nodes[airport]?.territorialUnitIds?.singleOrNull() ?: continue
+                discoveries.getOrPut(unit) { mutableSetOf() }.add(airport)
+                nodes[unit]?.territorialUnitIds?.forEach { parent ->
+                    discoveries.getOrPut(parent) { mutableSetOf() }.add(airport)
+                }
+            }
+        }
+        val dates = result.countedCountries.associateWith { country ->
             val seen = mutableSetOf<String>()
             buildList {
                 result.territorialUnits.getValue(country).forEach { because ->
+                    if (lifetime) {
+                        val entity = because.path.first()
+                        val found = discoveries.getOrPut(country) { mutableSetOf() }
+                        if (entity in result.cities || entity in result.places) found.add(entity)
+                        nodes[entity]?.withinCityId?.takeIf { it in result.cities }?.let(found::add)
+                    }
                     datesBySource.getValue(because.sourceId).forEach { (factId, date) ->
-                        if (seen.add(factId)) add(date)
+                        if (seen.add(factId)) {
+                            add(date)
+                            if (lifetime) {
+                                val end = if (because.sourceId.startsWith("stop:")) date else facts.knownEnds[factId]
+                                episodes.getOrPut(country) { mutableListOf() }.add(MappaEpisode(date?.year, date, end))
+                            }
+                        }
                     }
                 }
             }
         }
+        return OverviewPresence(dates, episodes, discoveries)
     }
 
     fun labels(userId: UUID, sources: Collection<CountrySource>): Map<String, SourceLabel> =

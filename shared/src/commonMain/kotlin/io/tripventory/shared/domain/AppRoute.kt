@@ -6,6 +6,7 @@ import io.tripventory.shared.explore.ExploreLinkCodec
 /** A place in the app that has its own address, so a refresh or a shared link returns to the same screen. */
 sealed interface AppRoute {
     data object Overview : AppRoute
+    data object MappaMundi : AppRoute
     data object Flights : AppRoute
     /** CSV flight import screen (`#/flights/import`, moved from `#/places/import` in TV-234). */
     data object FlightImport : AppRoute
@@ -55,6 +56,7 @@ object AppRoutes {
 
     fun toHash(route: AppRoute): String = when (route) {
         AppRoute.Overview -> "#/overview"
+        AppRoute.MappaMundi -> "#/mappa-mundi"
         AppRoute.Flights -> "#/flights"
         AppRoute.FlightImport -> "#/flights/import"
         is AppRoute.FlightDetail -> "#/flights/${route.flightId}"
@@ -124,6 +126,7 @@ object AppRoutes {
         val segments = path.trim('/').split('/').filter(String::isNotEmpty)
         return when (segments.firstOrNull()?.lowercase()) {
             "overview" -> AppRoute.Overview
+            "mappa-mundi" -> if (segments.size == 1) AppRoute.MappaMundi else DEFAULT
             "flights" -> when (val second = segments.getOrNull(1)) {
                 null -> AppRoute.Flights
                 else -> if (second.equals("import", ignoreCase = true)) AppRoute.FlightImport

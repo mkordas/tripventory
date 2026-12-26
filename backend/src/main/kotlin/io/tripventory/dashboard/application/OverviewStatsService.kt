@@ -6,6 +6,10 @@ import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.StatisticsCoverage
+import io.tripventory.geography.application.ContinentCatalogLoader
+import io.tripventory.shared.mappamundi.MappaEpisode
+import io.tripventory.shared.mappamundi.mappaTotals
+import kotlinx.datetime.toKotlinLocalDate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.DateTimeException
@@ -30,7 +34,9 @@ data class OverviewStatsCountry(
     val population: Long? = null,
     val safetyLevel: Int? = null,
     /** How many times the user visited it in the period (counted landings; at least 1 for a visited country). */
-    val visits: Int = 1
+    val visits: Int = 1,
+    /** Absent on period reads and older cached responses. */
+    val mappa: io.tripventory.shared.mappamundi.MappaMundiTotals? = null,
 )
 
 data class OverviewStats(
@@ -73,6 +79,8 @@ class OverviewStatsService(
     private val countries: CountryCatalogService,
     private val footprint: UserFootprintService
 ) {
+    private val continents by lazy { ContinentCatalogLoader.loadResource() }
+
     @Transactional(readOnly = true)
     fun stats(
         userId: UUID,
@@ -111,7 +119,11 @@ class OverviewStatsService(
             } else null
             FlownFlight(flight.departure, flight.arrival, flight.departureDate, origin, destination, km, flight.carrier, flight.scheduledDepartureDate)
         }
-        val sources = phase(phaseObserver, "non-flight-sources") { footprint.nonFlightCountryDates(userId, flightOverview.footprintAirportIds) }
+        val presence = phase(phaseObserver, "non-flight-sources") {
+            footprint.overviewPresence(userId, flightOverview.footprintAirportIds, lifetime = allTime)
+        }
+        val sources = presence.dates
+        val stays = mutableMapOf<UUID, MutableMap<UUID, MappaEpisode>>()
         // Studio flight cards use the scheduled origin-local date. Country visits retain their existing landing/visit calendar.
         val flightStats = phase(phaseObserver, "flight-summary") { OverviewHighlights.summarize(flown, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) }
         val years = flightStats.availableYears.toMutableSet()
@@ -124,6 +136,12 @@ class OverviewStatsService(
             if (!iata.isNullOrEmpty()) airportsByCountry.getOrPut(country) { mutableSetOf() }.add(iata)
             if (landing.counted) {
                 flightVisits.merge(country, 1, Int::plus)
+                if (allTime) {
+                    val date = landing.arrivedOn.takeIf { it.length == 10 }?.let { kotlinx.datetime.LocalDate.parse(it) }
+                    stays.getOrPut(country) { mutableMapOf() }[landing.flightId] = MappaEpisode(
+                        landingYear(landing.arrivedOn), date, flightOverview.knownStayEnds[landing.flightId]?.toKotlinLocalDate()
+                    )
+                }
                 if (through != null) lastInPeriod.merge(country, landing.arrivedOn, ::maxOf)
             }
         }
@@ -165,13 +183,19 @@ class OverviewStatsService(
             worldPercent = if (total == 0) 0.0 else Math.round(visited.size * 1000.0 / total) / 10.0,
             worldPercentCoverage = StatisticsCoverage.COMPLETE,
             countries = CountryRarity.rarestFirst(visited, { it.annualVisitors }, { it.name }).map {
+                val id = it.geoEntityId.toString()
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
                     lastVisitedOn = if (through == null) it.lastVisitedOn else lastInPeriod[it.geoEntityId],
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
-                    visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1)
+                    visits = ((flightVisits[it.geoEntityId] ?: 0) + (sourceVisits[it.geoEntityId] ?: 0)).coerceAtLeast(1),
+                    mappa = if (!allTime) null else mappaTotals(
+                        presence.episodes[id].orEmpty() + stays[it.geoEntityId].orEmpty().values,
+                        presence.discoveries[id].orEmpty().size,
+                        it.isoAlpha3?.let { code -> continents.assignmentOf(code)?.productContinent?.name },
+                    ),
                 )
             },
             flights = flightStats.flights,

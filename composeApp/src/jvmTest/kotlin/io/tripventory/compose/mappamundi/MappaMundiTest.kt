@@ -1,0 +1,86 @@
+package io.tripventory.compose.mappamundi
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.shared.api.OverviewStatsCountryDto
+import io.tripventory.shared.mappamundi.MappaMeasure
+import io.tripventory.shared.mappamundi.MappaMundiTotals
+import kotlinx.coroutines.test.runTest
+import kotlin.test.*
+
+class MappaMundiTest {
+    @Test
+    fun equalEarthHasCorrectPolesEquatorAndMidLatitude() {
+        assertEquals(0.0, equalEarth(-180.0, 0.0).first, 1e-12)
+        assertEquals(2.0, equalEarth(180.0, 0.0).first, 1e-12)
+        assertEquals(0.0, equalEarth(0.0, 90.0).second, 1e-12)
+        assertEquals(1.0, equalEarth(0.0, -90.0).second, 1e-12)
+        val (x, y) = equalEarth(30.0, 60.0)
+        assertEquals(1.1255595888524503, x, 1e-12)
+        assertEquals(0.08693957759918836, y, 1e-12)
+    }
+
+    @Test
+    fun largestPolygonGoldensAndRealWorldBounds() = runTest {
+        val world = projectWorld(WorldMapData.ensureLoaded())
+        assertEquals(270, world.anchors.size)
+        fun checkPoint(key: String, x: Double, y: Double) {
+            val p = world.anchors.getValue(key)
+            assertEquals(x, p.x, 1e-6)
+            assertEquals(y, p.y, 1e-6)
+        }
+        checkPoint("DEU", 1.047066295, 0.136737118)
+        checkPoint("ITA", 1.059007968, 0.183584382)
+        checkPoint("AUS", 1.709581792, 0.690465790)
+        val countries = world.anchors.keys.filter { it.length == 3 }.sorted().mapIndexed { index, code ->
+            val n = if (index == 0) 10000 else 1
+            OverviewStatsCountryDto(name = code, mapKey = code, mappa = MappaMundiTotals(n, n, 0, 0, 0, null, null))
+        }
+        assertEquals(249, countries.size)
+        for (size in listOf(0, 1, 2, 60, 249)) {
+            val input = countries.take(size)
+            val marks = world.marks(input, MappaMeasure.VISITS)
+            assertEquals(size, marks.size)
+            assertEquals(marks, world.marks(input.reversed(), MappaMeasure.VISITS))
+            marks.forEach {
+                assertTrue(it.center.x - it.radius >= -1e-6f && it.center.x + it.radius <= 2.000001f)
+                assertTrue(it.center.y - it.radius >= -1e-6f && it.center.y + it.radius <= 1.000001f)
+            }
+        }
+        assertEquals(0f, world.marks(countries.take(1), MappaMeasure.DAYS).single().radius)
+    }
+
+    @Test
+    fun zoomAnchorsThePointerAndPanStaysBounded() {
+        val camera = MappaCamera()
+        camera.resize(IntSize(400, 200))
+        val anchor = Offset(0.5f, 0.5f)
+        val screen = camera.project(anchor)
+        camera.move(2f, screen)
+        assertEquals(screen, camera.project(anchor))
+        camera.move(1f, delta = Offset(1000f, -1000f))
+        assertEquals(Offset(200f, -100f), camera.pan)
+        camera.reset()
+        assertEquals(Offset.Zero, camera.pan)
+        assertEquals(screen, camera.project(anchor))
+    }
+
+    @Test
+    fun allLanguagesHaveMeasuresAndPolishHasCorrectCountForms() = runTest {
+        for (language in UiLanguages.supported) {
+            UiStrings.ensureLoaded(language)
+            val strings = UiStrings(language)
+            for (measure in MappaMeasure.entries) {
+                for (n in listOf(1, 2, 9)) assertTrue(strings.measureText(measure, n).startsWith("$n "))
+            }
+            if (language.code == "en") assertEquals("9 visits", strings.measureText(MappaMeasure.VISITS, 9))
+            if (language.code == "pl") {
+                assertEquals("12 wizyt", strings.measureText(MappaMeasure.VISITS, 12))
+                assertEquals("22 wizyty", strings.measureText(MappaMeasure.VISITS, 22))
+            }
+        }
+    }
+}

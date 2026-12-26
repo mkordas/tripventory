@@ -999,7 +999,9 @@ data class OverviewStatsCountryDto(
     val population: Long? = null,
     val safetyLevel: Int? = null,
     /** How many times the country was visited in the period (counted landings); at least 1. */
-    val visits: Int = 1
+    val visits: Int = 1,
+    /** Absent on period reads and older cached responses. */
+    val mappa: io.tripventory.shared.mappamundi.MappaMundiTotals? = null,
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */

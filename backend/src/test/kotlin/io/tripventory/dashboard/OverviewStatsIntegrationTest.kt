@@ -129,6 +129,19 @@ class OverviewStatsIntegrationTest {
     }
 
     @Test
+    fun `MappaMundi keeps unknowns separate and counts distinct discoveries from the existing footprint`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.DATE_RANGE, day, day.plusDays(2), UUID.randomUUID()))
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.UNKNOWN, stayGroupId = UUID.randomUUID()))
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        val country = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(3, 2, 2, 6, 2, 2018, "EU"), country.mappa)
+        assertTrue(stats.stats(userId, "UTC", 2018, "en").countries.all { it.mappa == null })
+    }
+
+    @Test
     fun `a dated city visit counts its country in that year and is explained as a visit, not a flight`() {
         val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
         val country = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!

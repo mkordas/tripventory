@@ -60,6 +60,7 @@ data class CountryFlightOverview(
     val flights: List<OverviewFlightRead>,
     val footprintAirportIds: Set<String>,
     val contacts: List<AirportContactRead> = emptyList(),
+    val knownStayEnds: Map<UUID, LocalDate> = emptyMap(),
 )
 
 data class FlightAirportRead(

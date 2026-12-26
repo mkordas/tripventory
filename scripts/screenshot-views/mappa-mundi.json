@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    ["mappa-entry-phone", "mobile"],
+    ["mappa-visits-phone", "mobile"],
+    ["mappa-country-phone", "mobile"],
+    ["mappa-days-phone", "mobile"],
+    ["mappa-entry-wide", "desktop"],
+    ["mappa-visits-wide", "desktop"],
+    ["mappa-discoveries-wide", "desktop"],
+    ["mappa-zoom-wide", "desktop"],
+    ["mappa-empty-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/mappamundi/*.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/MappaMundiWebE2ETest.kt"
+  ]
+}
