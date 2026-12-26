@@ -188,7 +188,21 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         page.route("$base/TEST-ics/rows?*") { it.json(body) }
         choose("\uFEFFBEGIN:VCALENDAR\r\nSUMMARY:SYNTH\r\nEND:VCALENDAR")
         show("flight-ics-passenger-confirm")
-        assertThat(page.locator("#flight-ics-commit")).isDisabled()
+        val commit = page.locator("#flight-ics-commit")
+        assertThat(commit).isDisabled()
+        if (requireNotNull(page.viewportSize()).width >= 600) {
+            // Frame the actual disabled action together with the identity controls on desktop.
+            // Merely finding the disabled button below the viewport is not visual evidence.
+            show("flight-ics-commit")
+            val framed = page.locator("#flight-ics-passenger-name,#flight-ics-passenger-confirm,#flight-ics-commit")
+                .evaluateAll("""els => els.length === 3 && els.every(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 &&
+                        r.right <= window.innerWidth && r.bottom <= window.innerHeight - 12;
+                })""") as Boolean
+            assertTrue(framed, "Desktop passenger identification and disabled import must share the visible viewport")
+            assertThat(commit).isDisabled()
+        }
         capture()
     }
 }
