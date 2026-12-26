@@ -820,7 +820,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val catalogueRow = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Colosseum"))
         assertThat(catalogueRow).hasCount(1)
-        assertThat(catalogueRow).containsText("UNESCO")
+        assertThat(catalogueRow.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         // The map and counter had already updated in the regression, while stale
         // unfiltered rows remained on screen. Require exactly the two matching rows.
         assertThat(page.locator("#explore-place-list [id^='explore-result-']")).hasCount(2)

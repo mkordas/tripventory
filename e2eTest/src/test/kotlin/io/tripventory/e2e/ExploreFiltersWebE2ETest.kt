@@ -334,7 +334,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     fun `World Icons missing handoff opens the Atlas with public filters`() = withFailureArtifact {
         openMissingWorldIconsOnMap()
         assertThat(page.locator("#explore-map-screen")).isVisible()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#explore-facet-status")).containsText("Not been")
         val set = page.locator("#explore-facet-set")
         assertThat(set).containsText("1")

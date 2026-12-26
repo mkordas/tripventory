@@ -61,8 +61,10 @@ class QuietMapStyleTest(unittest.TestCase):
         node_source = (map_dir / "MapNodeLayer.kt").read_text(encoding="utf-8")
         atlas_source = (map_dir / "AtlasBasemap.kt").read_text(encoding="utf-8")
 
-        def color(source, key):
-            return re.search(r"\b" + key + r" = Color\(0xFF([0-9A-Fa-f]{6})\)", source).group(1)
+        def colors(source, key):
+            values = re.findall(r"\b" + key + r" = Color\(0xFF([0-9A-Fa-f]{6})\)", source)
+            self.assertEqual(len(values), 2, f"{key} must have dark and light values")
+            return values
 
         def luminance(value):
             rgb = [int(value[i:i+2], 16) / 255 for i in (0, 2, 4)]
@@ -73,16 +75,23 @@ class QuietMapStyleTest(unittest.TestCase):
             low, high = sorted((luminance(a), luminance(b)))
             return (high + 0.05) / (low + 0.05)
 
-        casing = color(node_source, "clusterCasing")
-        track = color(node_source, "clusterTrack")
-        progress = color(node_source, "clusterBeenArc")
-        # These are adjacent opaque inks in the partial arc's dark keyline.
-        self.assertGreaterEqual(contrast(casing, track), 3.0)
-        self.assertGreaterEqual(contrast(casing, progress), 3.0)
-        for key in ("oceanTop", "oceanBottom", "unvisitedLand", "visitedLand", "border", "visitedBorder"):
-            background = color(atlas_source, key)
-            # One edge represents the same perimeter when the other blends into a fill.
-            self.assertGreaterEqual(max(contrast(background, casing), contrast(background, track)), 3.0, key)
+        # The rectangular badge has an opaque track outline plus a contrasting
+        # placeRing casing. State accents are inset, not substituted for the outline.
+        self.assertIn("drawRoundRect(palette.clusterTrack, bounds.topLeft, bounds.size", node_source)
+        for theme in range(2):
+            casing = colors(node_source, "placeRing")[theme]
+            fill = colors(node_source, "clusterFill")[theme]
+            track = colors(node_source, "clusterTrack")[theme]
+            progress = colors(node_source, "clusterProgress")[theme]
+            text = colors(node_source, "clusterText")[theme]
+            self.assertGreaterEqual(contrast(fill, track), 3.0)
+            self.assertGreaterEqual(contrast(fill, progress), 3.0)
+            self.assertGreaterEqual(contrast(fill, text), 4.5)
+            for key in ("oceanTop", "oceanBottom", "unvisitedLand", "visitedLand", "border", "visitedBorder"):
+                background = colors(atlas_source, key)[theme]
+                # One of the two opaque boundary colors must remain legible on each actual paint.
+                self.assertGreaterEqual(max(contrast(background, casing), contrast(background, track)), 3.0,
+                                        f"{key}, theme={theme}")
 
     def test_language_contract(self):
         groups = self.style["metadata"]["tripventory:language-layers"]

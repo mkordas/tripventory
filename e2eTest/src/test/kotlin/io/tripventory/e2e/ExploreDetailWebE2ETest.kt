@@ -783,7 +783,10 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     private fun openMatterhornMarkerPreview(): Locator {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("#explore-map-art-sight-matterhorn").clickCompose()
+        page.locator("#explore-sight-map").scrollComposeIntoView()
+        page.locator("#explore-map-art-sight-matterhorn").clickCompose(
+            requireWholeBounds = true, minimumStableMillis = 350L,
+        )
         val preview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Matterhorn"),
         )
@@ -918,20 +921,35 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-pins-visited")).isVisible()
         page.locator("#explore-pins-all").clickComposeInMainList()
         val readyClusters = page.locator("[id^='explore-map-cluster-art-']")
-        fun targetCluster(): Locator? {
+        fun targetCluster(wantedId: String? = null): Locator? {
             val viewport = requireNotNull(page.viewportSize())
             val m = map.boundingBox() ?: return null
+            val obstruction = page.locator(
+                "#explore-pins-all, #explore-pins-visited, #explore-flight-mode, " +
+                    "#explore-map-zoom-in, #explore-map-zoom-out, #explore-map-reset"
+            ).all().mapNotNull { it.boundingBox() }
             return readyClusters.all().firstOrNull { candidate ->
+                if (wantedId != null && candidate.getAttribute("id") != wantedId) return@firstOrNull false
                 val b = candidate.boundingBox() ?: return@firstOrNull false
                 val x = b.x + b.width / 2
                 val y = b.y + b.height / 2
-                // Playwright resolves Compose's shadow-root semantics and returns viewport CSS coordinates.
-                // Leave clearance for the map controls and bottom navigation before sending a real touch.
-                x > m.x + 18 && x < m.x + m.width - 46 && y > m.y + 56 &&
-                    y < m.y + m.height - 16 && y > 0 && y < viewport.height - 100
+                // Require the full accessible marker inside the actual drawn map
+                // and exclude the real controls, not an arbitrary top strip.
+                b.width >= 42 && b.height >= 42 && b.x >= m.x && b.x + b.width <= m.x + m.width &&
+                    b.y >= m.y && b.y + b.height <= m.y + m.height &&
+                    y > 0 && y < viewport.height - 100 &&
+                    obstruction.none { c -> x >= c.x - 4 && x <= c.x + c.width + 4 &&
+                        y >= c.y - 4 && y <= c.y + c.height + 4 }
             }
         }
-        page.waitForCondition { targetCluster() != null }
+        // A geometry failure must identify what was actually mounted before any touch.
+        try {
+            page.waitForCondition { targetCluster() != null }
+        } catch (failure: com.microsoft.playwright.TimeoutError) {
+            System.err.println("Cluster candidates: map=${map.boundingBox()}, " +
+                readyClusters.all().take(12).map { it.getAttribute("id") to it.boundingBox() })
+            throw failure
+        }
         val clusterId = checkNotNull(checkNotNull(targetCluster()).getAttribute("id"))
         val cluster = page.locator("[id='$clusterId']")
         val key = clusterId.removePrefix("explore-map-cluster-art-")
@@ -940,7 +958,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertTrue(cluster.getAttribute("aria-label")?.startsWith("Cluster of ") == true)
         captureEvidence("explore-miniature-cluster-phone-dark", stable = true)
 
-        val target = checkNotNull(cluster.boundingBox())
+        val target = checkNotNull(targetCluster(clusterId)?.boundingBox()) {
+            "The original cluster must still be physically touchable after capturing evidence."
+        }
         page.touchscreen().tap(target.x + target.width / 2, target.y + target.height / 2)
         cluster.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.waitForCondition {
@@ -1013,7 +1033,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-place-list $CURATED_MACHU_PICCHU_RESULT")).containsText("Machu Picchu Citadel")
         val row = page.locator("#explore-place-list [id^='explore-result-']:not($CURATED_MACHU_PICCHU_RESULT)")
             .filter(Locator.FilterOptions().setHasText("Machu Picchu"))
-        assertThat(row).containsText("UNESCO")
+        assertThat(row.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         row.waitFor()
         val id = checkNotNull(row.getAttribute("id")).removePrefix("explore-result-").take(36)
         val want = page.locator("#explore-want-$id")

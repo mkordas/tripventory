@@ -228,9 +228,8 @@ internal fun hitTestMapNode(
         }
         if (distSq <= hitRadius * hitRadius) {
             val selected = isNodeSelected(node, selectedId)
-            val beatsBest = bestNode == null ||
-                (selected && !bestSelected) ||
-                (selected == bestSelected && distSq < bestDistSq)
+            val beatsBest = bestNode == null || distSq < bestDistSq ||
+                (distSq == bestDistSq && selected && !bestSelected)
             if (beatsBest) {
                 bestNode = node
                 bestDistSq = distSq
@@ -264,7 +263,7 @@ internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkThe
         selectedFill = Color(0xFFFBBF24),
         selectedHalo = Color(0x55FBBF24),
         clusterFill = Color(0xFF1E293B),
-        clusterTrack = Color(0xFF8293AA),
+        clusterTrack = Color(0xFF9BAAC0),
         clusterProgress = Color(0xFFF4D8A5),
         clusterWantDot = Color(0xFFF59E0B),
         clusterText = Color(0xFFF8FAFC),
@@ -278,7 +277,7 @@ internal fun mapNodePaletteFor(darkTheme: Boolean): MapNodePalette = if (darkThe
         selectedFill = Color(0xFFF59E0B),
         selectedHalo = Color(0x44F59E0B),
         clusterFill = Color(0xFFFFFFFF),
-        clusterTrack = Color(0xFFCBD5E1),
+        clusterTrack = Color(0xFF475569),
         clusterProgress = Color(0xFF1F8A61),
         clusterWantDot = Color(0xFFD97706),
         clusterText = Color(0xFF061620),
@@ -431,9 +430,11 @@ fun MapNodeLayer(
             }
             Box(
                 modifier = Modifier
-                    .testTag(artTag)
                     .offset { IntOffset(offsetX, offsetY) }
                     .size(focusTargetSizeDp)
+                    // Place the semantic tag after the spatial modifiers, so its
+                    // accessible bounds match the drawn point, not the unshifted parent.
+                    .testTag(artTag)
                     // Pointer taps go through the map's nearest-marker hit test. Overlapping
                     // accessibility rectangles must not intercept a neighbouring marker's tap.
                     .onKeyEvent { event ->
@@ -703,11 +704,19 @@ private fun DrawScope.drawClusterCountBadge(
     val edge = when {
         badge.selected -> palette.selectedFill
         cluster.been == cluster.total -> palette.placeInkedFill
-        else -> palette.clusterTrack.copy(alpha = .65f)
+        else -> null
     }
     drawRoundRect(palette.placeRing, bounds.topLeft + Offset(0f, 1.dp.toPx()), bounds.size, radius, style = Stroke(3.dp.toPx()))
     drawRoundRect(palette.clusterFill, bounds.topLeft, bounds.size, radius)
-    drawRoundRect(edge, bounds.topLeft, bounds.size, radius, style = Stroke(1.dp.toPx()))
+    // Keep an opaque neutral perimeter on every state; an accent must never
+    // replace the contrasting boundary against water, land or country borders.
+    drawRoundRect(palette.clusterTrack, bounds.topLeft, bounds.size, radius, style = Stroke(1.dp.toPx()))
+    if (edge != null) {
+        val inset = 2.dp.toPx()
+        drawRoundRect(edge, bounds.topLeft + Offset(inset, inset),
+            Size(bounds.width - inset * 2, bounds.height - inset * 2),
+            CornerRadius(3.dp.toPx()), style = Stroke(1.dp.toPx()))
+    }
     val measured = badge.text
     drawText(measured, topLeft = Offset(
         bounds.center.x - measured.size.width * .5f,
