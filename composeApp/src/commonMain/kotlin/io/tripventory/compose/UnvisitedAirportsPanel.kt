@@ -45,6 +45,9 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightMomentInputDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
+import io.tripventory.shared.api.VisitEpisodeDto
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.OfflineOutbox
@@ -74,18 +77,47 @@ internal fun UnvisitedAirportsPanel(
     readCache: OfflineReadCache,
     outbox: OfflineOutbox,
     strings: UiStrings,
-    refreshKey: Any? = null
+    refreshKey: Any? = null,
+    historyAvailability: FlightHistoryAvailability,
+    travelDataApi: TravelDataApi,
+    historyAccountNamespace: String?,
+    currentHistoryAccount: () -> GoogleAccount?,
+    onRetryHistory: () -> Unit,
 ) {
     val revision by catalogue.revision.collectAsState()
     var limit by rememberSaveable(readCache) { mutableStateOf(PREVIEW_SIZE) }
     var ranked by remember(catalogue, readCache, outbox) { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
-    var hasFigures by remember { mutableStateOf(false) }
+    var hasFigures by remember(catalogue, readCache, outbox) { mutableStateOf(false) }
+    var historyKnown by remember(readCache, outbox) { mutableStateOf(false) }
+    var retry by remember(readCache, outbox) { mutableStateOf(0) }
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
-    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey, travelRevision) {
+    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability, travelDataApi, retry) {
+        fun isCurrentOwner() = historyAccountNamespace == null || currentHistoryAccount()?.subject == historyAccountNamespace
+        if (!isCurrentOwner()) return@LaunchedEffect
         val airports = catalogue.all()
-        val visited = loadVisitedAirportIds(airports, readCache, outbox)
         hasFigures = airports.any { (it.annualPassengers ?: 0L) > 0L }
-        ranked = UnvisitedAirportRanking.top(airports, visited, UnvisitedAirportRanking.MAX_LIMIT)
+        var snapshot = loadAirportFactSnapshot(readCache, outbox)
+        // The panel is lazy. Request only the missing visit history when the user reaches
+        // it, rather than starting another app-wide read or inventing an empty history.
+        if (hasFigures && historyAvailability.hasKnownTotal && !snapshot.visitsKnown) {
+            val sameOwner = captureAirportHistoryOwnerFence(historyAccountNamespace, currentHistoryAccount)
+            val onlineTimeline = if (sameOwner()) cancellableRunCatching { travelDataApi.listVisitTimeline() }.getOrNull() else null
+            coroutineContext.ensureActive()
+            if (!isCurrentOwner()) return@LaunchedEffect
+            // The token provider may refresh or switch accounts before Compose disposes this effect.
+            // Never cache or display a response from a changed authenticated session object.
+            if (onlineTimeline != null && sameOwner()) {
+                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), onlineTimeline)
+                // A full device must not turn a successful online read into an unknown history.
+                snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline)
+            }
+        }
+        coroutineContext.ensureActive()
+        if (!isCurrentOwner()) return@LaunchedEffect
+        historyKnown = historyAvailability.hasKnownTotal && snapshot.complete
+        ranked = if (historyKnown) UnvisitedAirportRanking.top(airports,
+            VisitedAirports.ids(airports, snapshot.flights, snapshot.visits), UnvisitedAirportRanking.MAX_LIMIT)
+            else emptyList()
     }
     val rows = ranked
     val colors = MaterialTheme.colorScheme
@@ -107,6 +139,14 @@ internal fun UnvisitedAirportsPanel(
         if (showMethod) Text(strings.text(UiTextAviation.UV_INTRO), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         if (rows == null) {
             LoadingState()
+            return@Column
+        }
+        if (hasFigures && (!historyKnown || !historyAvailability.hasKnownTotal)) {
+            Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            TextButton(onClick = { onRetryHistory(); retry++ }, modifier = Modifier.testTag("unvisited-history-retry")) {
+                Text(strings.text(UiText.STATE_RETRY))
+            }
             return@Column
         }
         if (rows.isEmpty()) {
@@ -220,16 +260,42 @@ internal suspend fun loadAirportCounters(airports: List<AirportSnapshotEntryDto>
     return AirportCollection.counters(airports, flights, visits)
 }
 
-internal suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> {
-    val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-    val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
-    val visits = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
-        .filter { it.eventType == "VISIT" }.map { it.geoEntityId }
+/** A lazy result is valid only for the authenticated session that started it, not just its subject. */
+internal fun captureAirportHistoryOwnerFence(expectedSubject: String?, currentAccount: () -> GoogleAccount?): () -> Boolean {
+    if (expectedSubject == null) return { true } // unauthenticated local/preview account
+    val captured = currentAccount()
+    return { captured?.subject == expectedSubject && currentAccount() === captured }
+}
+
+internal data class AirportFactSnapshot(
+    val flights: List<FlightEndpoints>,
+    val visits: List<String>,
+    val timedKnown: Boolean,
+    val historicalKnown: Boolean,
+    val visitsKnown: Boolean,
+) {
+    val complete: Boolean get() = timedKnown && historicalKnown && visitsKnown
+}
+
+internal suspend fun loadAirportFacts(readCache: OfflineReadCache, outbox: OfflineOutbox): Pair<List<FlightEndpoints>, List<String>> =
+    loadAirportFactSnapshot(readCache, outbox).let { it.flights to it.visits }
+
+internal suspend fun loadAirportFactSnapshot(
+    readCache: OfflineReadCache, outbox: OfflineOutbox,
+    onlineTimeline: List<VisitTimelineEntryDto>? = null,
+): AirportFactSnapshot {
+    val flights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
+    val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
+    val timeline = onlineTimeline ?: readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()))
+    val legacy = if (timeline == null) readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) else null
+    val visits = timeline?.filter { it.eventType == "VISIT" && it.source != "DERIVED_PROPAGATION" }?.map { it.geoEntityId }
+        ?: legacy?.filter { it.source != "DERIVED_PROPAGATION" }?.map { it.geoEntityId }
     val pending = outbox.pending()
     val active = projectableAirportMutations(pending)
     val queuedVisits = active.filter { it.mutationType == "VISIT_CREATE" }
         .mapNotNull { runCatching { Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit.geoEntityId }.getOrNull() }
-    return airportFlightFacts(flights, dateOnly, pending) to (visits + queuedVisits)
+    return AirportFactSnapshot(airportFlightFacts(flights.orEmpty(), dateOnly.orEmpty(), pending),
+        visits.orEmpty() + queuedVisits, flights != null, dateOnly != null, visits != null)
 }
 
 private fun projectableAirportMutations(pending: List<PendingMutation>): List<PendingMutation> {
@@ -248,6 +314,14 @@ internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List
         )
     }.toMutableMap()
     val versions = flights.associate { it.id to it.rowVersion }.toMutableMap()
+    // A newer historical row may replace a previously timed record. Preserve
+    // its actual diversion and do not award the old scheduled airport.
+    for (historical in dateOnly) {
+        if (versions[historical.id]?.let { it >= historical.rowVersion } == true) continue
+        byId[historical.id] = FlightEndpoints(historical.status, historical.originIata, historical.destinationIata,
+            historical.actualDestinationIata)
+        versions[historical.id] = historical.rowVersion
+    }
     fun FlightMomentInputDto.millis(): Long? =
         runCatching { LocalDateTime.parse(localDateTime).toInstant(UtcOffset.parse(utcOffset)).toEpochMilliseconds() }.getOrNull()
     for (mutation in active.filter { it.mutationType == "FLIGHT_MANUAL_CORRECTION" }) {
@@ -274,11 +348,10 @@ internal fun airportFlightFacts(flights: List<FlightActivityDto>, dateOnly: List
         )
         versions[payload.flightId] = correction.expectedVersion + 1
     }
-    val historical = dateOnly.filter { it.id !in byId }.map { FlightEndpoints(it.status, it.originIata, it.destinationIata) }
     val queuedFlights = active.filter { it.mutationType == "FLIGHT_MANUAL_CREATE" }
         .mapNotNull { runCatching { Json.decodeFromString<ManualFlightOfflinePayload>(it.payloadJson).manualFlight }.getOrNull() }
         .map { f: ManualFlightDto -> FlightEndpoints(f.status, f.originIata, f.destinationIata) }
-    return byId.values.toList() + historical + queuedFlights
+    return byId.values.toList() + queuedFlights
 }
 
 internal fun groupDigits(value: Long): String = value.toString().reversed().chunked(3).joinToString(" ").reversed()

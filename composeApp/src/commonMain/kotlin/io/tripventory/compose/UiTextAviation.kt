@@ -257,6 +257,7 @@ object UiTextAviation {
     const val UV_TITLE = "unvisited.title"
     const val UV_INTRO = "unvisited.intro"
     const val UV_NO_DATA = "unvisited.no_data"
+    const val UV_HISTORY_INCOMPLETE = "unvisited.history_incomplete"
     const val UV_ALL_VISITED = "unvisited.all_visited"
     const val UV_PASSENGERS = "unvisited.passengers"
     const val UV_SHOW_TOP = "unvisited.show_top"

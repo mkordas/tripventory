@@ -74,6 +74,38 @@ class AirportFlightFactsTest {
     }
 
     @Test
+    fun historicalDiversionAndNewestCacheVersionPreserveOnlyTheActualEndpoint() {
+        val diverted = DateOnlyFlightDto(id = flight.id, status = "DIVERTED", originIata = "KRK",
+            destinationIata = "FRA", actualDestinationIata = "CDG", departureDate = "2020-05-01", rowVersion = 4)
+        assertEquals(listOf(FlightEndpoints("DIVERTED", "KRK", "FRA", "CDG")),
+            airportFlightFacts(listOf(flight), listOf(diverted), emptyList()))
+        assertEquals("CANCELLED", airportFlightFacts(listOf(flight.copy(status = "CANCELLED", rowVersion = 5)),
+            listOf(diverted), emptyList()).single().status)
+        val facts = AirportFactSnapshot(emptyList(), emptyList(), true, true, true)
+        assertEquals(true, facts.complete)
+        assertEquals(false, facts.copy(timedKnown = false).complete)
+        assertEquals(false, facts.copy(historicalKnown = false).complete)
+        assertEquals(false, facts.copy(visitsKnown = false).complete)
+    }
+
+    @Test
+    fun lazyHistoryOwnerFenceRejectsAccountSwitchAndSameSubjectNewSession() {
+        val first = GoogleAccount("A", null, null)
+        var account: GoogleAccount? = first
+        val fence = captureAirportHistoryOwnerFence("A") { account }
+        assertEquals(true, fence())
+        account = GoogleAccount("B", null, null)
+        assertEquals(false, fence())
+        account = first.copy() // Same subject after switching back is a new session.
+        assertEquals(false, fence())
+        val next = captureAirportHistoryOwnerFence("A") { account }
+        assertEquals(true, next())
+        account = null
+        assertEquals(false, next())
+        assertEquals(true, captureAirportHistoryOwnerFence(null) { null }())
+    }
+
+    @Test
     fun queuedCorrectionReplacesCachedRouteAndArrival() {
         val corrected = airportFlightFacts(listOf(flight), emptyList(), listOf(correction())).single()
         assertEquals("DIVERTED", corrected.status)
