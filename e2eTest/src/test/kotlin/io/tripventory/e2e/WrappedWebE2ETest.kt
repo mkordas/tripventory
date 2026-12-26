@@ -625,7 +625,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // Switching away during active playback is covered independently by the desktop keyboard scenario.
         page.locator("#motion-pause").clickComposeInMainList()
         page.locator("#motion-play").waitFor()
-        verifyMiniatures(phone = true)
+        verifyMiniatures(
+            phone = true,
+            onOpenButton = { captureEvidence("wrapped-studio-miniatures-phone", stable = true) },
+            onInk = { captureEvidence("wrapped-studio-ink-phone", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-atlas-phone", stable = true) },
+        )
         page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -759,7 +764,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-prepare-link").waitFor()
     }
 
-    private fun verifyMiniatures(phone: Boolean) {
+    private fun verifyMiniatures(
+        phone: Boolean,
+        onOpenButton: () -> Unit,
+        onInk: () -> Unit,
+        onAtlas: () -> Unit,
+    ) {
         val inset = if (phone) 112.0 else 10.0
         fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset)
         tap("motion-settings-toggle")
@@ -774,8 +784,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
             val button = requireNotNull(open.boundingBox())
             val nav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
             assertTrue(button.y >= 0 && button.y + button.height <= nav.y)
-            captureEvidence("wrapped-studio-miniatures-phone", stable = true)
-        } else captureEvidence("wrapped-studio-miniatures-wide", stable = true)
+        }
+        onOpenButton()
         tap("motion-mini-open")
         assertThat(page.locator("#motion-mini-note")).hasText("Sample visits · Preview only")
         val preview = page.locator("#motion-preview")
@@ -794,13 +804,11 @@ class WrappedWebE2ETest : WebE2ESupport() {
         scrub.clickComposeInMainList(horizontalFraction = 0.41, browserBottomInset = inset)
         assertThat(page.locator("#motion-counter")).hasText(Pattern.compile("0:04 / 0:11"))
         framePlayer()
-        if (phone) captureEvidence("wrapped-studio-ink-phone", stable = true)
-        else captureEvidence("wrapped-studio-ink-wide", stable = true)
+        onInk()
         scrub.clickComposeInMainList(horizontalFraction = 0.80, browserBottomInset = inset)
         assertThat(preview).hasAccessibleName(Pattern.compile("Atlas through the years .*202[34].*Canada.*"))
         framePlayer()
-        if (phone) captureEvidence("wrapped-studio-atlas-phone", stable = true)
-        else captureEvidence("wrapped-studio-atlas-wide", stable = true)
+        onAtlas()
         tap("motion-reduced")
         assertThat(preview).hasAccessibleName(Pattern.compile("Atlas through the years .*All visits.*Algeria"))
         tap("motion-mini-close")
@@ -916,7 +924,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.55)
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[5-9] / 0:15"))).waitFor()
         captureEvidence("wrapped-studio-video-stat-wide")
-        verifyMiniatures(phone = false)
+        verifyMiniatures(
+            phone = false,
+            onOpenButton = { captureEvidence("wrapped-studio-miniatures-wide", stable = true) },
+            onInk = { captureEvidence("wrapped-studio-ink-wide", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-atlas-wide", stable = true) },
+        )
         // Desktop functional coverage must not depend on a preceding mobile resize.
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#wrapped-tab-cards").clickComposeInMainList()
