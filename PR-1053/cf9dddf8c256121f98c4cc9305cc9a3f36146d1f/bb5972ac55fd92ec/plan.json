@@ -1,0 +1,73 @@
+{
+  "pr": 1053,
+  "head": "cf9dddf8c256121f98c4cc9305cc9a3f36146d1f",
+  "revision": "cf9dddf8c256121f98c4cc9305cc9a3f36146d1f",
+  "spec": "auto",
+  "views": [
+    "airport-estimate-wide",
+    "airport-estimate-phone",
+    "airport-verified-phone",
+    "flight-questions-wide-dark",
+    "flight-questions-phone-dark",
+    "flight-nearby-sights-wide-dark",
+    "flight-nearby-sight-dialog-dark",
+    "flight-nearby-sights-phone-dark",
+    "flight-nearby-visit-dialog-phone-dark",
+    "discovery-inbox-miniature-wide-dark",
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark",
+    "flight-list-wide",
+    "flight-list-phone",
+    "flight-history-unavailable-wide",
+    "flight-history-partial-phone",
+    "flight-csv-retry-wide",
+    "flight-ics-retry-phone",
+    "flight-stay-retry-phone",
+    "preview-controls-wide-light",
+    "preview-controls-phone-dark"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/StatIcons.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/UiTextWorld.kt"
+  ],
+  "viewports": {
+    "airport-estimate-wide": "desktop",
+    "airport-estimate-phone": "mobile",
+    "airport-verified-phone": "mobile",
+    "flight-nearby-sights-wide-dark": "desktop",
+    "flight-nearby-sight-dialog-dark": "desktop",
+    "flight-nearby-sights-phone-dark": "mobile",
+    "flight-nearby-visit-dialog-phone-dark": "mobile",
+    "discovery-inbox-miniature-wide-dark": "desktop",
+    "flight-questions-wide-dark": "desktop",
+    "flight-questions-phone-dark": "mobile",
+    "flight-history-unavailable-wide": "desktop",
+    "flight-history-partial-phone": "mobile",
+    "flight-csv-retry-wide": "desktop",
+    "flight-ics-retry-phone": "mobile",
+    "flight-stay-retry-phone": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop",
+    "preview-controls-wide-light": "desktop",
+    "preview-controls-phone-dark": "mobile"
+  },
+  "merge": {
+    "revision": "c8808c2381904a655810a3297950dce3ce0b64ea",
+    "base": "b28f18d1b6d02f3d491a1f5f904b9bd149fc9b45",
+    "run": 51891791725,
+    "attempt": 1,
+    "job": 160435594465,
+    "artifacts": {
+      "web-e2e-revision": 17891165266,
+      "web-e2e-wasm-dist": 17890736610,
+      "web-e2e-backend-jar": 17889868958
+    }
+  },
+  "key": "bb5972ac55fd92ec"
+}
