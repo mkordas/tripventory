@@ -33,7 +33,7 @@ class FlightCsvExportWebE2ETest : WebE2ESupport() {
         page.locator("#open-flight-export").clickComposeInMainList()
         val button = page.locator("#flight-export-$slug")
         assertThat(button).hasText("$label · 1 flight")
-        button.scrollComposeInMainList(browserBottomInset = 88.0)
+        page.locator("#flight-export-panel").scrollComposeInMainList(verticalInset = 16.0, browserBottomInset = 88.0)
         capture()
         val file = page.waitForDownload { button.clickComposeInMainList(browserBottomInset = 88.0) }
         assertEquals("tripventory-$slug.csv", file.suggestedFilename())

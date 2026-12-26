@@ -1,24 +1,30 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
@@ -68,9 +74,10 @@ internal enum class FlightCsvFormat(val label: String, val slug: String, val hea
     private fun String?.clock() = this?.substringAfter('T', "")?.take(5)
 
     private fun csvField(value: String): String {
-        // Quoting alone does not stop spreadsheets from evaluating formulas.
-        val first = value.firstOrNull { !it.isWhitespace() && it != '\uFEFF' }
-        val safe = if (first != null && first in "=+-@") "'$value" else value
+        // Quoting alone does not stop spreadsheets from evaluating formulas; also guard bare tab/CR and NBSP/BOM prefixes.
+        val first = value.firstOrNull { !it.isWhitespace() && it != '\uFEFF' && it != '\u00A0' }
+        val dangerous = value.startsWith('\t') || value.startsWith('\r') || (first != null && first in "=+-@")
+        val safe = if (dangerous) "'$value" else value
         return if (safe.any { it in ",\"\r\n" }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 }
@@ -92,7 +99,8 @@ internal fun FlightCsvExportAction(
             },
             enabled = open || availability.hasKnownTotal,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-            modifier = Modifier.testTag("open-flight-export")
+            contentPadding = PaddingValues(start = 0.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("open-flight-export")
         ) {
             Text(strings.text(if (open) UiTextAviation.FLIGHTD_CLOSE else "flight.export.action"),
                 style = MaterialTheme.typography.labelMedium)
@@ -105,29 +113,50 @@ internal fun FlightCsvExportAction(
             val save = rememberSaveBinaryFile()
             var failed by remember(flights) { mutableStateOf(false) }
             val counts = remember(flights) { FlightCsvFormat.entries.associateWith { flights.count(it::includes) } }
-            Text(strings.text("flight.export.title"), style = MaterialTheme.typography.titleSmall)
-            if (!availability.hasKnownTotal) {
-                Text(strings.text("flight.list.partial"))
-            } else if (counts.values.all { it == 0 }) {
-                Text(strings.text("flight.export.empty"))
-            } else {
-                if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"))
-                for ((format, count) in counts) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                val saved = runCatching {
-                                    save("tripventory-${format.slug}.csv", "text/csv", format.render(flights).encodeToByteArray(), false)
-                                }.getOrDefault(false)
-                                failed = !saved
-                            },
-                            enabled = count > 0,
-                            modifier = Modifier.fillMaxWidth().testTag("flight-export-${format.slug}")
-                        ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
-                        Text(strings.text("flight.export.${format.slug}"), style = MaterialTheme.typography.bodySmall)
+            Column(
+                modifier = Modifier.fillMaxWidth().testTag("flight-export-panel").padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(strings.text("flight.export.title"), style = MaterialTheme.typography.titleSmall)
+                if (!availability.hasKnownTotal) {
+                    Text(strings.text("flight.list.partial"))
+                } else if (counts.values.all { it == 0 }) {
+                    Text(strings.text("flight.export.empty"))
+                } else {
+                    if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"))
+                    val optionItem: @Composable (FlightCsvFormat, Int, Modifier) -> Unit = { format, count, itemModifier ->
+                        Column(itemModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    val saved = runCatching {
+                                        save("tripventory-${format.slug}.csv", "text/csv", format.render(flights).encodeToByteArray(), false)
+                                    }.getOrDefault(false)
+                                    failed = !saved
+                                },
+                                enabled = count > 0,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("flight-export-${format.slug}")
+                            ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
+                            Text(
+                                strings.text("flight.export.${format.slug}"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val wide = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 600f
+                        if (wide) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                for ((format, count) in counts) optionItem(format, count, Modifier.weight(1f))
+                            }
+                        } else {
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                for ((format, count) in counts) optionItem(format, count, Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                    if (failed) Text(strings.text("explore.export_failed"), color = MaterialTheme.colorScheme.error)
                 }
-                if (failed) Text(strings.text("explore.export_failed"), color = MaterialTheme.colorScheme.error)
             }
         }
     }

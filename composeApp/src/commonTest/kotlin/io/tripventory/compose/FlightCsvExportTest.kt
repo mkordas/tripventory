@@ -59,10 +59,33 @@ class FlightCsvExportTest {
         assertTrue(open.all { it.split(',').size == 15 })
     }
 
+    @Test fun completedFlightIgnoresStaleActualDestination() {
+        val completed = flight.copy(status = "COMPLETED", actualDestinationIata = "STN")
+        assertEquals(
+            "2024-01-03,LO123,WAW,LHR,22:30,00:15,2:45",
+            FlightCsvFormat.FR24.render(listOf(completed)).substringAfter("\r\n").trimEnd(),
+        )
+        assertTrue(FlightCsvFormat.OPEN_FLIGHTS.render(listOf(completed)).contains("2024-01-03,WAW,LHR,LO123,LO,,2:45,"))
+    }
+
     @Test fun protectsSpreadsheetCellsAndQuotesSpecialCharacters() {
         val row = flight.copy(flightNumber = " \t=1+1", actualAircraftRegistration = "EX,\"A\"\nB")
         val csv = FlightCsvFormat.OPEN_FLIGHTS.render(listOf(row))
         assertTrue(csv.contains(",' \t=1+1,"))
         assertTrue(csv.contains("\"EX,\"\"A\"\"\nB\""))
+
+        val cases = listOf(
+            "+1+1" to ",'+1+1,",
+            "-1+1" to ",'-1+1,",
+            "@SUM(A1)" to ",'@SUM(A1),",
+            "\tfoo" to ",'\tfoo,",
+            "\rbar" to ",\"'\rbar\",",
+            "\uFEFF=1+1" to ",'\uFEFF=1+1,",
+            "\u00A0=1+1" to ",'\u00A0=1+1,",
+        )
+        for ((raw, expected) in cases) {
+            val rendered = FlightCsvFormat.OPEN_FLIGHTS.render(listOf(flight.copy(flightNumber = raw)))
+            assertTrue(rendered.contains(expected), "Expected $expected in $rendered")
+        }
     }
 }
