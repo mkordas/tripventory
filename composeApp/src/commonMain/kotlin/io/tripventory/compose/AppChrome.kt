@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import io.tripventory.shared.domain.AppRoute
 
 
@@ -116,6 +118,39 @@ internal fun resolveAppChromeLayout(
     )
 }
 
+
+internal data class AppListLayout(
+    val compactTrips: Boolean,
+    val padding: PaddingValues,
+    val itemSpacing: Dp,
+)
+
+// Shared main-list spacing and safe-area treatment must agree with the shell chrome.
+internal fun resolveAppListLayout(
+    route: AppRoute,
+    expandedLayout: Boolean,
+    chrome: AppChromeLayout,
+    isFirstRunOverview: Boolean,
+    isExploreMapPhone: Boolean,
+    safeInsets: PaddingValues,
+): AppListLayout {
+    val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
+    val horizontalPadding = when {
+        compactTrips -> 14.dp
+        isFirstRunOverview -> 0.dp
+        chrome.focusedNarrowDetail -> 16.dp
+        else -> 20.dp
+    }
+    val topPadding = (if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
+        if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
+    val bottomPadding = 20.dp +
+        if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+    return AppListLayout(
+        compactTrips = compactTrips,
+        padding = PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
+        itemSpacing = if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp,
+    )
+}
 
 @Composable
 internal fun AppDestinationIcon(destination: AppDestination) {

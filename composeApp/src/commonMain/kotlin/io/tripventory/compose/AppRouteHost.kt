@@ -421,22 +421,15 @@ internal fun AppRouteHost(
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
             } else null
-            val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
-            val horizontalPadding = when {
-                compactTrips -> 14.dp
-                isFirstRunOverview -> 0.dp
-                chrome.focusedNarrowDetail -> 16.dp
-                else -> 20.dp
-            }
-            val topPadding = (if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
-                if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
-            val bottomPadding = 20.dp +
-                if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+            val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
+                rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
+            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
+            val compactTrips = listLayout.compactTrips
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-                verticalArrangement = Arrangement.spacedBy(if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
+                contentPadding = listLayout.padding,
+                verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
                 // The first-run and normal header have different lazy content insets.
                 // Recreate the header's semantics with the actual layout instead of retaining
@@ -680,7 +673,9 @@ internal fun AppRouteHost(
                         )
                     }
                 }
-                if (flightHistory != null) {
+                if (preview != null && preview.open) {
+                    flightPlanItems(preview, strings, airportsByIata, expandedLayout, refresh = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) })
+                } else if (flightHistory != null) {
                     item("flight-history-header") {
                         val focus = androidx.compose.ui.platform.LocalFocusManager.current
                         FlightHistoryHeader(state.savedFlights, flightHistoryAvailability, showFlightEditor, showFlightTools, strings,
@@ -700,9 +695,8 @@ internal fun AppRouteHost(
                                 captureFocus = null
                                 showFlightTools = !showFlightTools
                             },
-                            toolsFocusRequester = flightToolsFocus,
-                            firstRecordFocusRequester = firstRecordFocus,
-                            onToolsFocusAttached = { toolsFocusAttached = it })
+                            toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
+                            onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {

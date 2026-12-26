@@ -23,10 +23,18 @@ class WebE2ELifecycleTest {
     lateinit var artifacts: Path
 
     @Test
-    fun onlyReadOnlyCollectionProgressPostMayBeCancelled() {
+    fun onlyExplicitReadOnlyPostsMayBeCancelled() {
         val progress = "https://fixture.invalid/api/v1/collections/progress"
+        val impact = "https://fixture.invalid/api/v1/flights/country-impact"
         assertTrue(isSupersededApiRead("POST", progress, "net::ERR_ABORTED"))
         assertTrue(isSupersededApiRead("POST", progress, "Load request cancelled"))
+        assertTrue(isSupersededApiRead("POST", impact, "net::ERR_ABORTED"))
+        assertTrue(isSupersededApiRead("POST", impact, "Load request cancelled"))
+        assertFalse(isSupersededApiRead("POST", impact, "net::ERR_CONNECTION_RESET"))
+        assertFalse(isSupersededApiRead("POST", impact, "net::ERR_INTERNET_DISCONNECTED"))
+        assertFalse(isSupersededApiRead("POST", "$impact/extra", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("POST", "https://fixture.invalid/api/v1/flights", "net::ERR_ABORTED"))
+        assertFalse(isSupersededApiRead("PUT", impact, "net::ERR_ABORTED"))
         assertTrue(isSupersededApiRead("GET", "https://fixture.invalid/api/v1/visits", "net::ERR_ABORTED"))
         assertFalse(isSupersededApiRead("POST", progress, "net::ERR_CONNECTION_RESET"))
         assertFalse(isSupersededApiRead("POST", "https://fixture.invalid/api/v1/visits", "net::ERR_ABORTED"))

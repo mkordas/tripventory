@@ -27,11 +27,13 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
-/** A batched collection progress POST is a read-only query, not a mutation. */
+/** These exact POST endpoints are read-only queries (including a rolled-back country-impact dry run). */
 internal fun isSupersededApiRead(method: String, url: String, failure: String?): Boolean {
     val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
     if (!cancelled) return false
-    return method == "GET" || (method == "POST" && URI.create(url).path == "/api/v1/collections/progress")
+    return method == "GET" || (method == "POST" && URI.create(url).path in setOf(
+        "/api/v1/collections/progress", "/api/v1/flights/country-impact",
+    ))
 }
 
 /**
