@@ -130,7 +130,7 @@ internal fun OverviewTravelCard(
         val airports = catalogue.all()
         val visitedIds = loadVisitedAirportIds(airports, readCache, outbox)
         rarestAirport = RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull()
-        airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.total > 0 }
+        airportSets = AirportWorldSets.progress(airports, visitedIds).filter { it.done > 0 }
         airportCatalogueAvailable = airports.isNotEmpty()
         airportSetsProjectionReady = true
     }

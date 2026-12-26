@@ -244,7 +244,7 @@ private fun PlaceChip(icon: ImageVector, label: String, tag: String, accent: Col
 
 /** The shell both chip cards share: a tinted hero circle with the vector, the title, then the details and a close button. */
 @Composable
-private fun ChipCardShell(
+internal fun ChipCardShell(
     icon: ImageVector,
     title: String,
     tag: String,
@@ -257,6 +257,11 @@ private fun ChipCardShell(
     // A dialog has its own layout root; never register its text with the page selection manager.
     DisableSelection {
         Dialog(onDismissRequest = onDismiss) {
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            val close = {
+                focus.clearFocus(force = true)
+                onDismiss()
+            }
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -280,10 +285,10 @@ private fun ChipCardShell(
                     if (primaryLabel != null && onPrimary != null) {
                         FilledTonalButton(onClick = onPrimary, modifier = Modifier.fillMaxWidth().testTag("discovery-sight-open-full"),
                             colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(primaryLabel) }
-                        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
+                        TextButton(onClick = close, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant)) { Text(closeLabel) }
                     } else {
-                        FilledTonalButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
+                        FilledTonalButton(onClick = close, modifier = Modifier.fillMaxWidth().testTag("discovery-card-close"),
                             colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface)) { Text(closeLabel) }
                     }
                 }

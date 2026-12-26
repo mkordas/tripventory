@@ -23,7 +23,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.airports.AirportSetProgress
+import io.tripventory.shared.offline.airports.AirportWorldSet
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -86,6 +89,29 @@ class FlightOverviewCopyLayoutJvmTest {
             val emptyText = strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
             val empty = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == emptyText } == true }
             assertFullyReadable(empty, "Overview settled airport copy")
+        }
+    }
+
+    @Test
+    fun `one polar visit stands alone without a target at 200 percent`() {
+        val visited = AirportSnapshotEntryDto("polar-a", "AAA", name = "Test A", lifecycleStatus = "ACTIVE")
+        val other = visited.copy(geoEntityId = "polar-b", iataCode = "BBB", name = "Test B")
+        val polar = AirportSetProgress(AirportWorldSet.POLAR_RUNWAYS, listOf(visited, other), listOf(visited))
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(listOf(polar), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+        }) { nodes ->
+            val labels = nodes.mapNotNull { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text?.let { label ->
+                    assertFullyReadable(node, label)
+                    label
+                }
+            }
+            assertEquals(
+                setOf(strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS), "1",
+                    strings.text(UiTextWorld.OVERVIEW_AIRPORT_POLAR), "AAA"),
+                labels.toSet()
+            )
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo) != null })
         }
     }
 
