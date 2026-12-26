@@ -75,6 +75,25 @@ def packet(ticket, root=ROOT, tracked=()):
     blocks = 0
     used = 0
     next_id = re.match(r"^### (TV-[0-9]+) - ", ticket)
+    attraction = re.search(r"\bdata/ratings/(attractions-[0-9]+)\b", ticket)
+    if attraction:
+        batch = attraction[1]
+        print("ATTRACTIONS Apply TV-1101 to this batch. Read docs/research/top-1000/RATING_GUIDE.md "
+              "#research-rules-for-batches. Work in small groups and save reviewed rows as you go. "
+              "Follow broad searches with targeted checks for each gap. Continue past individual gaps. "
+              "Use RATED for supported scores, SEEDED for verified aliases and UNKNOWN with a specific "
+              "reason and blank scores only after row-level research. Never mark unattempted rows UNKNOWN. "
+              "After each group compare saved keys with the manifest and start the next unresolved group immediately. "
+              "Revisit deferred gaps before validation. Preserve unfinished work on quota exhaustion. "
+              "For each RATED note identify the ordinary route and decisive encounter. Compare a close peer "
+              "on a named dimension. Exclude unverified extras and count each restriction once. "
+              "Apply the guide’s Evidence and scoring checks for each group. Cross-check decisive facts "
+              "independently where available. Exclude remoteness and fitness. Check natural and scientific "
+              "Story. Name both visits and verify that the score order matches the comparison. "
+              "Recheck ties, outliers and repeated notes with place names hidden. "
+              f"Reconcile every key in ratings/{batch}.tsv and run "
+              f"python3 docs/research/top-1000/validate_ratings.py --batch {batch} "
+              "plus ticket tests. Require independent review of five random rows.")
     architecture = root / WIRE_CONTRACT
     if next_id and architecture.is_file() and architecture.resolve().is_relative_to(root.resolve()):
         matches = [(index, row) for index, row in enumerate(architecture.read_text(encoding="utf-8").splitlines(), 1)

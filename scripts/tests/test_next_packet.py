@@ -29,6 +29,27 @@ class PacketTest(unittest.TestCase):
         if key in os.environ:
             self.addCleanup(os.environ.__setitem__, key, os.environ.pop(key))
 
+    def test_attraction_packet_expands_inherited_workflow_for_assigned_batch(self):
+        ticket = """### TV-1118 - Rate attraction batch 18
+**PLANNED** · Lanes: data/ratings/attractions-18
+- **Accept:** As TV-1101.
+"""
+        out = io.StringIO()
+        with redirect_stdout(out):
+            packet.packet(ticket)
+        rendered = out.getvalue()
+        for rule in ("save reviewed rows", "targeted checks", "SEEDED", "blank scores",
+                     "Never mark unattempted rows UNKNOWN", "validate_ratings.py --batch attractions-18",
+                     "next unresolved group", "quota exhaustion", "ordinary route", "close peer",
+                     "named dimension", "count each restriction once", "ties, outliers",
+                     "Cross-check decisive facts", "Exclude remoteness and fitness", "natural and scientific",
+                     "Name both visits", "five random rows"):
+            self.assertIn(rule, rendered)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            packet.packet(ticket.replace("attractions-18", "airports-18"))
+        self.assertNotIn("ATTRACTIONS", out.getvalue())
+
     def test_selects_pinned_section_only_and_emits_existing_file_hint(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
