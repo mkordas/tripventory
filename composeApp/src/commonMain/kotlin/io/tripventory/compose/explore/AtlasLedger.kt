@@ -228,7 +228,6 @@ internal fun AtlasLedger(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LedgerHeaderCard(
-                        catalogueEdition = uiState.catalogue?.version,
                         eraYears = eraYears,
                         selectedYear = effectiveSelectedYear,
                         uncertainBeenCount = ledger.uncertainBeenPlaceIds.size,
@@ -359,7 +358,6 @@ internal fun AtlasLedger(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LedgerHeaderCard(
-    catalogueEdition: String?,
     eraYears: List<Int>,
     selectedYear: Int?,
     uncertainBeenCount: Int,
@@ -388,23 +386,11 @@ private fun LedgerHeaderCard(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            catalogueEdition?.let { edition ->
-                                Text(
-                                    text = strings.text(UiTextWorld.EXPLORE_LEDGER_EDITION, edition),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = strings.text(UiTextWorld.EXPLORE_LEDGER_RETROSPECTIVE),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Text(
+                            text = strings.text(UiTextWorld.EXPLORE_LEDGER_RETROSPECTIVE),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 val openButton: @Composable () -> Unit = {

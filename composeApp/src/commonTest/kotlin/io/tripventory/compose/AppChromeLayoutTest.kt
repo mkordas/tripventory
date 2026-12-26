@@ -75,6 +75,34 @@ class AppChromeLayoutTest {
     }
 
     @Test
+    fun overviewUsesTheHeaderAtEveryWidthAndReservesTheDockForConflicts() {
+        val routes = listOf(AppRoute.Overview, AppRoute.Explore("countries"),
+            AppRoute.Explore("collections"), AppRoute.Explore("ledger"))
+        for (route in routes) {
+            for (width in listOf(360f, 390f, 900f, 1440f)) {
+                for (conflicts in listOf(false, true)) {
+                    val layout = resolveAppChromeLayout(
+                        route = route, expandedLayout = width >= 900f,
+                        hasSyncConflicts = conflicts, inWrappedStudio = false,
+                        bodyWidthDp = width, mainContentMaxWidthDp = 1040f,
+                    )
+                    assertTrue(layout.showGlobalHeader)
+                    assertFalse(layout.showFloatingCapture)
+                    assertFalse(layout.showCaptureInDock)
+                    assertTrue(layout.showCaptureDock == conflicts)
+                }
+            }
+        }
+        // The separate Country Memories route is not an Overview atlas alias.
+        val memories = resolveAppChromeLayout(
+            route = AppRoute.Explore("country-memories"), expandedLayout = false,
+            hasSyncConflicts = false, inWrappedStudio = false,
+            bodyWidthDp = 390f, mainContentMaxWidthDp = 1040f,
+        )
+        assertTrue(memories.showCaptureDock && memories.showCaptureInDock)
+    }
+
+    @Test
     fun achievementCaptureUsesTheHeaderAndPreservesOnlyRealConflictDocks() {
         for (wide in listOf(false, true)) {
             for (conflicts in listOf(false, true)) {
@@ -108,8 +136,8 @@ class AppChromeLayoutTest {
         assertFalse(overview.focusedNarrowDetail)
         assertTrue(overview.showGlobalHeader)
         assertTrue(overview.showBottomNavigation)
-        assertTrue(overview.showCaptureDock)
-        assertTrue(overview.showCaptureInDock)
+        assertFalse(overview.showCaptureDock)
+        assertFalse(overview.showCaptureInDock)
         assertFalse(overview.showFloatingCapture)
 
         val roadTrips = resolveAppChromeLayout(

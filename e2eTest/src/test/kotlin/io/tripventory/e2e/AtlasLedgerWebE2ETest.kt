@@ -18,7 +18,7 @@ import javax.imageio.ImageIO
 
 class AtlasLedgerWebE2ETest : WebE2ESupport() {
 
-    private fun seedLedgerFixtures(): Triple<String, String, String> {
+    private fun seedLedgerFixtures(): String {
         val client = httpClient
         val snapshot = client.send(
             backendRequest("/api/v1/places/snapshot")
@@ -88,7 +88,9 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
             HttpResponse.BodyHandlers.ofString(),
         )
         assertEquals(200, wantRes.statusCode(), "Want seed failed for ${ids[2]}: ${wantRes.body()}")
-        return Triple(ids[0], ids[1], ids[2])
+        return JsonParser.parseString(snapshot.body()).asJsonObject.get("version").asString.also {
+            check(it.isNotBlank()) { "The real places snapshot must carry a catalogue version" }
+        }
     }
 
     private fun hasVisibleAtlasLand(): Boolean {
@@ -123,7 +125,7 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
             else control.clickComposeInMainList(horizontalFraction)
         }
 
-        seedLedgerFixtures()
+        val catalogueVersion = seedLedgerFixtures()
         seedManualFlight("LO3004", "KRK", "CDG", "2024-03-12T08:00", "2024-03-12T10:30")
         if (useTouch) page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.REDUCE))
         // Each test has a fresh browser context. Hold the real airport catalogue
@@ -137,11 +139,18 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-ledger-screen")).isVisible()
         // The dashboard mounts before the catalogue-backed progress widget is ready.
         page.getByText("Travel progress").waitFor()
-        assertThat(page.locator("#explore-ledger-header")).isVisible()
+        val ledgerHeader = page.locator("#explore-ledger-header")
+        assertThat(ledgerHeader).isVisible()
         assertThat(page.locator("#explore-ledger-era-slider")).isVisible()
         assertThat(page.locator("#explore-ledger-era-label")).hasText("All time")
         assertThat(page.locator("#explore-ledger-kpi-0")).containsText(Pattern.compile("(?<!\\d)2 /"))
         assertThat(page.locator("#explore-ledger-kpi-2")).containsText(Pattern.compile("(?<!\\d)1(?!\\d)"))
+        // Check the actual loaded ledger, not the initial dashboard while its catalogue is pending.
+        assertThat(ledgerHeader).containsText("Based on your current visit history and place catalogue")
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        assertThat(ledgerHeader).not().containsText(catalogueVersion)
+        assertThat(ledgerHeader).not().containsText(Pattern.compile("(?i)Edition\\s+[0-9a-f]{12,}"))
         assertThat(page.locator("#explore-ledger-rarest")).isVisible()
         assertThat(page.locator("#explore-ledger-longest-dream")).isVisible()
         assertThat(page.locator("#explore-ledger-rarity")).isVisible()
