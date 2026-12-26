@@ -54,8 +54,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import kotlin.math.roundToInt
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -83,6 +87,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** A small minimum leaves a usable map with expanded filters; the outer list may then scroll. */
+internal fun exploreWidePaneHeight(routeContentHeight: Dp?, windowHeight: Dp, precedingContent: Dp, boundedHeight: Dp?): Dp {
+    if (routeContentHeight == null && boundedHeight != null) return boundedHeight.coerceAtMost(1140.dp)
+    val desired = ((routeContentHeight ?: windowHeight) - precedingContent).coerceIn(320.dp, 1140.dp)
+    return if (boundedHeight != null) minOf(desired, boundedHeight) else desired
+}
+
 /**
  * Primary map-first Explore experience (`TV-808`):
  * - Wide screens: interactive ATLAS map beside the synchronized counter + place list pane.
@@ -109,6 +120,7 @@ internal fun ExploreMapScreen(
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
     onVisitsChanged: () -> Unit = {},
+    wideRouteContentHeight: Dp? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -522,9 +534,14 @@ internal fun ExploreMapScreen(
     }
 
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    var mapScreenTopPx by remember { mutableIntStateOf(0) }
+    var chromeTopPx by remember { mutableIntStateOf(0) }
     androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
-        modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
+        // Parent-relative offsets represent tabs and toolbar, never the outer list's scroll offset.
+        modifier = Modifier.fillMaxWidth().testTag("explore-map-screen").onGloballyPositioned {
+            mapScreenTopPx = it.positionInParent().y.roundToInt()
+        },
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val window = flightWindow
@@ -745,12 +762,19 @@ internal fun ExploreMapScreen(
 
         // Don't expose live Want/Been actions on a historical map snapshot.
         CompositionLocalProvider(LocalExploreActions provides actionSession.takeUnless { uiState.timeMachineActive }) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+            chromeTopPx = it.positionInParent().y.roundToInt()
+        }) {
             val wide = maxWidth >= 840.dp
-            val windowHeight = with(LocalDensity.current) {
+            val density = LocalDensity.current
+            val windowHeight = with(density) {
                 androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp()
             }
-            val paneHeight = if (constraints.hasBoundedHeight) maxHeight else (windowHeight - 200.dp).coerceIn(540.dp, 1140.dp)
+            val precedingContent = with(density) { (mapScreenTopPx + chromeTopPx).toDp() }
+            val paneHeight = exploreWidePaneHeight(
+                wideRouteContentHeight, windowHeight, precedingContent,
+                maxHeight.takeIf { constraints.hasBoundedHeight },
+            )
             if (wide) {
                 if (uiState.mapHidden) {
                     Surface(

@@ -48,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
@@ -425,11 +427,23 @@ internal fun AppRouteHost(
                 if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
             val bottomPadding = 20.dp +
                 if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+            val itemSpacing = if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp
+            var mainViewportPx by remember { mutableStateOf(0) }
+            var globalHeaderPx by remember { mutableStateOf(0) }
+            // Measure actual non-scrolling viewport and preceding header instead of
+            // guessing a title/toolbar height. These sizes do not change as the list scrolls.
+            val wideRouteContentHeight = with(LocalDensity.current) {
+                if (expandedLayout && mainViewportPx > 0 && (!chrome.showGlobalHeader || globalHeaderPx > 0)) {
+                    (mainViewportPx.toDp() - topPadding - bottomPadding -
+                        (if (chrome.showGlobalHeader) globalHeaderPx.toDp() + itemSpacing else 0.dp)).coerceAtLeast(0.dp)
+                } else null
+            }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")
+                    .onSizeChanged { mainViewportPx = it.height },
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-                verticalArrangement = Arrangement.spacedBy(if (route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
+                verticalArrangement = Arrangement.spacedBy(itemSpacing)
             ) {
                 // The first-run and normal header have different lazy content insets.
                 // Recreate the header's semantics with the actual layout instead of retaining
@@ -437,7 +451,8 @@ internal fun AppRouteHost(
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
-                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header"),
+                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header")
+                            .onSizeChanged { globalHeaderPx = it.height },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(
@@ -922,6 +937,7 @@ internal fun AppRouteHost(
                             onOpenEntity = { navigate(AppRoute.EntityCard(it)) },
                             exploreStore = exploreStore,
                             onVisitsChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            wideRouteContentHeight = wideRouteContentHeight,
                             onCheckInPlace = { id ->
                                 navigate(AppRoute.EntityCard(id))
                                 captureCheckInEntity = id

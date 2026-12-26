@@ -61,6 +61,16 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class ExploreMapLayoutJvmTest {
+    @Test
+    fun `wide Explore pane fits measured viewport after route chrome`() {
+        kotlin.test.assertEquals(702.dp, exploreWidePaneHeight(864.dp, 1000.dp, 162.dp, null))
+        kotlin.test.assertEquals(502.dp, exploreWidePaneHeight(664.dp, 800.dp, 162.dp, null))
+        kotlin.test.assertEquals(1140.dp, exploreWidePaneHeight(1800.dp, 1900.dp, 120.dp, null))
+        kotlin.test.assertEquals(320.dp, exploreWidePaneHeight(664.dp, 800.dp, 550.dp, null))
+        kotlin.test.assertEquals(250.dp, exploreWidePaneHeight(664.dp, 800.dp, 550.dp, 250.dp))
+        kotlin.test.assertEquals(600.dp, exploreWidePaneHeight(null, 800.dp, 100.dp, 600.dp))
+    }
+
 
     private class LayoutStorage : OfflineCacheStorage {
         private val data = linkedMapOf<String, String>()

@@ -461,6 +461,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             if (request.method() == "POST" && (request.url().endsWith("/api/v1/sync/mutations") ||
                     request.url().endsWith("/api/v1/visits"))) impactWrites++
         }
+        page.setViewportSize(1280, 800)
+        val compactWide = openMatterhornMarkerPreview()
+        assertMatterhornExperiencePills(compactWide, checkList = true)
+        page.locator("[id^='explore-preview-close-']").clickCompose()
+        compactWide.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(1440, 1000)
         val markerPreview = openMatterhornMarkerPreview()
         assertMatterhornExperiencePills(markerPreview, checkList = true)
@@ -783,7 +788,22 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     private fun openMatterhornMarkerPreview(): Locator {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("#explore-sight-map").scrollComposeIntoView()
+        val map = page.locator("#explore-sight-map")
+        if (checkNotNull(page.viewportSize()).width >= 840) {
+            // The normal desktop map and list must fit without scrolling inside
+            // the interactive map, at both compact-wide and regular desktop sizes.
+            val main = page.locator("#main-scroll-list")
+            val list = page.locator("#explore-place-list")
+            page.waitForCondition {
+                val frame = main.boundingBox() ?: return@waitForCondition false
+                val m = map.boundingBox() ?: return@waitForCondition false
+                val l = list.boundingBox() ?: return@waitForCondition false
+                val bottom = minOf(frame.y + frame.height, checkNotNull(page.viewportSize()).height.toDouble()) - 8.0
+                m.height >= 320 && m.y >= frame.y + 8.0 && m.y + m.height <= bottom &&
+                    m.x >= frame.x && m.x + m.width <= frame.x + frame.width &&
+                    l.y >= frame.y && l.y + l.height <= bottom && l.x >= frame.x && l.x + l.width <= frame.x + frame.width
+            }
+        } else map.scrollComposeIntoView()
         page.locator("#explore-map-art-sight-matterhorn").clickCompose(
             requireWholeBounds = true, minimumStableMillis = 350L,
         )
