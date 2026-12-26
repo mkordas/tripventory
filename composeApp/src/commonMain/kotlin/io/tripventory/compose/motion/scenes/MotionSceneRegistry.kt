@@ -10,6 +10,8 @@ import io.tripventory.compose.motion.MotionCapability
 import io.tripventory.compose.motion.MotionFrameRegistry
 import io.tripventory.compose.motion.MotionSceneContribution
 import io.tripventory.compose.motion.MotionSceneKind
+import io.tripventory.shared.art.PlaceArtDrawing
+import io.tripventory.shared.domain.motion.MotionFact
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionScene
@@ -125,6 +127,19 @@ internal object MotionSceneRegistry {
         maps: MotionMapSpecSource = MotionMapSpecSource.None,
         rings: () -> List<WorldMapRing> = { emptyList() },
     ): MotionFrameRegistry = previewSlots(env, flags, reveal, maps, rings).registry()
+
+    /** Local Studio variants occupy existing v1 slots only for this explicitly assembled preview. */
+    fun miniatures(
+        env: MotionSceneEnvironment,
+        placeFact: MotionFact,
+        drawing: PlaceArtDrawing,
+        atlasFact: MotionFact,
+        timeline: AtlasInkTimeline,
+        rings: List<WorldMapRing>,
+    ): MotionFrameRegistry = MotionSceneSlots(
+        collectionReveal = PlaceInkInScene(env, placeFact, drawing),
+        mapSequence = AtlasTimeLapseScene(env, atlasFact, timeline, rings),
+    ).registry()
 
     /** Pure preflight over a whole script, usable without any canvas. */
     fun preflight(

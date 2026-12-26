@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -180,10 +181,16 @@ internal fun WrappedVideoPanel(
     val locale = strings.language.code
     val motionFormat = format.toMotion()
     val currentYear = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).year }
-    val story = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
+    val focusManager = LocalFocusManager.current
+    var sampleOpen by remember { mutableStateOf(false) }
+    var sampleAttempt by remember { mutableIntStateOf(0) }
+    val sampleLoad = if (sampleOpen) rememberMiniatureLoad(locale, motionFormat, sampleAttempt) else null
+    val sample = (sampleLoad as? MiniatureLoad.Ready)?.preview
+    val personalStory = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
         if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
             showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear)
     }
+    val story = if (sampleOpen) sample?.story else personalStory
     val exportScope = rememberCoroutineScope()
     val defaultSaveFile = rememberSaveBinaryFile()
     val effectiveSaveFile = saveExportFile ?: defaultSaveFile
@@ -207,8 +214,8 @@ internal fun WrappedVideoPanel(
             else exportController?.cancelRender()
         }
     }
-    LaunchedEffect(exportController, accountNamespace, story, motionFormat, year, locale) {
-        exportController?.updateSelection(story, motionFormat, year, locale)
+    LaunchedEffect(exportController, accountNamespace, personalStory, motionFormat, year, locale) {
+        exportController?.updateSelection(personalStory, motionFormat, year, locale)
     }
     val timeline = story?.timeline
     val total = timeline?.totalFrames ?: 0
@@ -220,7 +227,7 @@ internal fun WrappedVideoPanel(
     var settingsExpanded by remember { mutableStateOf(false) }
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val fonts = collectorFontFamily()
-    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone)
+    val registry = rememberPreviewRegistry(fonts, story, visibleAtlas, safeZone, sample)
     val reducedControl = wrappedReducedMotionControl(reduced, systemReduced)
     val motion = if (reducedControl.selected) CollectorMotion.REDUCED else CollectorMotion.STANDARD
     val lifecycle = rememberMotionAppLifecycle()
@@ -289,6 +296,24 @@ internal fun WrappedVideoPanel(
         val mobileHeight = if (windowHeight > 0.dp) (windowHeight - reservedHeight).coerceAtLeast(160.dp) else 400.dp
         val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 306.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable
+        fun ReducedControl() {
+            WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reducedControl.selected, "motion-reduced", enabled = reducedControl.enabled) {
+                onPreferencesChange(preferences.copy(reduced = !reduced))
+            }
+        }
+        @Composable
+        fun SampleControls() {
+            Text(strings.text("motion.mini.note"), style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("motion-mini-note"))
+            if (sample != null) ReducedControl()
+            OutlinedButton(onClick = {
+                focusManager.clearFocus(force = true)
+                sampleOpen = false
+            }, modifier = Modifier.fillMaxWidth().testTag("motion-mini-close")) {
+                Text(strings.text("motion.mini.close"))
+            }
+        }
+        @Composable
         fun LengthAndPreview() {
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_LENGTH)) {
                 WrappedChip(strings.text(UiTextMotion.LENGTH_SHORT), StatIcons.Timer, duration == StoryDuration.SHORT_15S, "motion-length-15") {
@@ -309,9 +334,7 @@ internal fun WrappedVideoPanel(
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
                 WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), StatIcons.Straighten, safeZone, "motion-safe-zone") { onPreferencesChange(preferences.copy(safeZone = !safeZone)) }
-                WrappedChip(strings.text(UiTextMotion.REDUCED), StatIcons.Public, reducedControl.selected, "motion-reduced", enabled = reducedControl.enabled) {
-                    onPreferencesChange(preferences.copy(reduced = !reduced))
-                }
+                ReducedControl()
             }
             if (showGeography && atlasStatus == WrappedAtlasStatus.FAILED) {
                 Text(strings.text("motion.geo.partialAtlas"), style = MaterialTheme.typography.bodySmall)
@@ -337,13 +360,21 @@ internal fun WrappedVideoPanel(
                     secondaryActions()
                     settings()
                     LengthAndPreview()
+                    OutlinedButton(onClick = {
+                        focusManager.clearFocus(force = true)
+                        expandedPreview = false
+                        settingsExpanded = false
+                        sampleOpen = true
+                    }, modifier = Modifier.fillMaxWidth().testTag("motion-mini-open")) {
+                        Text(strings.text("motion.mini.open"))
+                    }
                 }
             }
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // A small, stable focus target above the preview avoids scrolling a full-height canvas
             // into view. Scope shortcuts to this target, not the slider or focused action buttons.
-            if (sideBySide && !rangeMode && !preparingGeography && timeline != null && total > 0 && unsupported == null) {
+            if (sideBySide && timeline != null && total > 0 && unsupported == null) {
                 Text(
                     strings.text("motion.keysHint"),
                     style = MaterialTheme.typography.labelSmall,
@@ -388,11 +419,22 @@ internal fun WrappedVideoPanel(
                 }
             }
             when {
-                rangeMode -> {
+                sampleLoad == MiniatureLoad.Loading -> {
+                    Text(strings.text("motion.geo.preparing"))
+                    SampleControls()
+                }
+                sampleLoad == MiniatureLoad.Failed || (sampleOpen && unsupported != null) -> {
+                    Text(strings.text("motion.unsupported"))
+                    TextButton(onClick = { focusManager.clearFocus(force = true); sampleAttempt++ }) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
+                    SampleControls()
+                }
+                !sampleOpen && rangeMode -> {
                     VideoSettings(forceExpanded = true)
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
-                preparingGeography -> {
+                !sampleOpen && preparingGeography -> {
                     Text(strings.text("motion.geo.preparing"), modifier = Modifier.testTag("motion-preparing"))
                     VideoSettings(forceExpanded = true)
                 }
@@ -489,16 +531,27 @@ internal fun WrappedVideoPanel(
                         val currentExportState = exportState ?: return
                         val controller = exportController ?: return
                         if (!currentExportState.visible) return
+                        val exportStory = personalStory ?: return
                         WrappedMotionExportPanel(
                             state = currentExportState,
                             onAcceptLegacyChange = { controller.setLegacyResampleAccepted(it) },
-                            onRender = { controller.startRender(story, year, locale, motionFormat, isRetry = false) },
+                            onRender = { controller.startRender(exportStory, year, locale, motionFormat, isRetry = false) },
                             onCancel = { controller.cancelRender() },
-                            onRetry = { controller.startRender(story, year, locale, motionFormat, isRetry = true) },
+                            onRetry = { controller.startRender(exportStory, year, locale, motionFormat, isRetry = true) },
                             onSave = { exportScope.launch { controller.deliverArtifact(share = false, effectiveSaveFile) } },
                             onShare = { exportScope.launch { controller.deliverArtifact(share = true, effectiveSaveFile) } },
                             onDelete = { exportScope.launch { controller.deleteManagedArtifact() } },
                         )
+                    }
+                    @Composable
+                    fun Options() {
+                        if (sample != null) {
+                            SampleControls()
+                        } else {
+                            ExportControls()
+                            VideoSettings { SecondaryActions() }
+                            Notices()
+                        }
                     }
                     @Composable
                     fun PlayerControls() {
@@ -516,24 +569,20 @@ internal fun WrappedVideoPanel(
                             verticalAlignment = Alignment.Top,
                         ) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                widePreviewWidth, showDetails = detailsExpanded)
+                                widePreviewWidth, showDetails = detailsExpanded, sample = sample)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 WrappedFilterCard { PlayerControls() }
-                                ExportControls()
-                                VideoSettings { SecondaryActions() }
-                                Notices()
+                                Options()
                             }
                         }
                     } else {
                         Column(Modifier.fillMaxWidth().testTag("motion-player"), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             MotionPreviewCanvas(story, { frame }, format, registry, motion, safeZone,
-                                mobilePreviewWidth, showDetails = detailsExpanded)
+                                mobilePreviewWidth, showDetails = detailsExpanded, sample = sample)
                             PlayerControls()
                         }
-                        ExportControls()
-                        VideoSettings { SecondaryActions() }
-                        Notices()
+                        Options()
                     }
                 }
             }
@@ -545,7 +594,9 @@ private fun playbackTime(frame: Int, total: Int): String =
     MotionPreviewClock.playbackTime(frame, total, MotionPreviewClock.FPS)
 
 @Composable
-private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>, safeZone: Boolean): MotionFrameRegistry {
+private fun rememberPreviewRegistry(
+    fonts: FontFamily, story: WrappedMotionStory?, atlas: List<WorldMapRing>, safeZone: Boolean, sample: MiniaturePreview?,
+): MotionFrameRegistry {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val density = LocalDensity.current
@@ -556,7 +607,10 @@ private fun rememberPreviewRegistry(fonts: FontFamily, story: WrappedMotionStory
     val env = remember(text, measurer, density, fonts, direction, safeZone) {
         MotionSceneEnvironment(text, measurer, density, fonts, direction, studioLayout = !safeZone)
     }
-    return remember(env, story, atlas) { wrappedPreviewRegistry(env, story, atlas) }
+    return remember(env, story, atlas, sample) {
+        if (sample == null) wrappedPreviewRegistry(env, story, atlas)
+        else MotionSceneRegistry.miniatures(env, sample.placeFact, sample.drawing, sample.atlasFact, sample.atlas, sample.rings)
+    }
 }
 
 /** Production assembly shared with the JVM integration test; no user data is fetched here. */
@@ -629,7 +683,8 @@ private fun MotionPreviewCanvas(
     motion: CollectorMotion,
     safeZone: Boolean,
     maxPreviewWidth: Dp,
-    showDetails: Boolean = false,
+    showDetails: Boolean,
+    sample: MiniaturePreview?,
 ) {
     val strings = LocalUiStrings.current
     val timeline = story.timeline ?: return
@@ -642,7 +697,12 @@ private fun MotionPreviewCanvas(
                 .filter { it.second > 0 }.map { it.first.timelineScene.scene }
         }
     }
-    val accessibleText = remember(story, visibleScenes, strings) {
+    val accessibleText = if (sample != null) {
+        val description by remember(sample, strings, motion) {
+            derivedStateOf { sample.description(strings, frame(), motion == CollectorMotion.REDUCED) }
+        }
+        description
+    } else remember(story, visibleScenes, strings) {
         visibleScenes.flatMap { scene ->
             if (scene is MotionScene.MapSequence) {
                 val heading = strings.text("motion.geo.mapCount")
