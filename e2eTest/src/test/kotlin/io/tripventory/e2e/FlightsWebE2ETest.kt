@@ -1940,9 +1940,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         page.locator("#manual-arrival-same-day").clickComposeInMainList()
         val clock = page.locator("#manual-departure-time")
-        clock.clickComposeInMainList()
-        page.locator("#manual-departure-hour-8").waitFor()
-        clock.clickComposeInMainList()
+        // The clock label is an action, not selectable text: use real physical clicks on its centre and digits.
+        clock.clickComposeInMainList(minimumStableMillis = 350L)
+        val firstHour = page.locator("#manual-departure-hour-8")
+        assertThat(firstHour).isVisible()
+        clock.clickComposeInMainList(horizontalFraction = 0.7, minimumStableMillis = 350L)
+        assertThat(firstHour).hasCount(0)
         assertThat(clock).containsText("--:--")
         for (step in listOf("time", "hour-8", "tens-10", "minute-15")) {
             page.locator("#manual-departure-$step").clickComposeInMainList()

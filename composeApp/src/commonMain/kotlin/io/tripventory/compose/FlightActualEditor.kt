@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -141,10 +142,13 @@ internal fun FlightLocalTimePicker(
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             code?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
         }
-        FilledTonalButton(onClick = { focus.clearFocus(force = true); onChoosing(!choosing); hour = null; tens = null },
-            modifier = Modifier.heightIn(min = 48.dp).testTag(buttonTag)) {
-            Icon(TripventoryIcons.Schedule, null, Modifier.size(18.dp))
-            Text(time.take(5).ifEmpty { "--:--" }, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleLarge)
+        // The global app SelectionContainer must not select the clock's numerals instead of activating its button.
+        DisableSelection {
+            FilledTonalButton(onClick = { focus.clearFocus(force = true); onChoosing(!choosing); hour = null; tens = null },
+                modifier = Modifier.heightIn(min = 48.dp).testTag(buttonTag)) {
+                Icon(TripventoryIcons.Schedule, null, Modifier.size(18.dp))
+                Text(time.take(5).ifEmpty { "--:--" }, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleLarge)
+            }
         }
     }
     if (choosing) {
@@ -153,25 +157,27 @@ internal fun FlightLocalTimePicker(
         val step = if (!minutes) "hour" else if (tens == null) "tens" else "minute"
         Text(if (minutes) formatClock(hour ?: 0, 0).take(3) + (tens?.toString() ?: "–") + "–" else "––:" + time.take(5).takeLast(2).ifEmpty { "––" },
             style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            repeat(if (!minutes) 24 else if (tens == null) 6 else 10) { digit ->
-                val n = if (minutes) (tens?.let { it * 10 + digit } ?: (digit * 10)) else digit
-                val active = n == (if (minutes) parts?.second else parts?.first)
-                TextButton(onClick = {
-                    focus.clearFocus(force = true)
-                    if (minutes && tens == null) {
-                        tens = digit
-                    } else if (minutes) {
-                        onTime(formatClock(hour ?: 0, n))
-                        onChoosing(false)
-                    } else {
-                        hour = n
+        DisableSelection {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(if (!minutes) 24 else if (tens == null) 6 else 10) { digit ->
+                    val n = if (minutes) (tens?.let { it * 10 + digit } ?: (digit * 10)) else digit
+                    val active = n == (if (minutes) parts?.second else parts?.first)
+                    TextButton(onClick = {
+                        focus.clearFocus(force = true)
+                        if (minutes && tens == null) {
+                            tens = digit
+                        } else if (minutes) {
+                            onTime(formatClock(hour ?: 0, n))
+                            onChoosing(false)
+                        } else {
+                            hour = n
+                        }
+                    }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("$tag-$step-$n"),
+                        contentPadding = PaddingValues(4.dp),
+                        colors = ButtonDefaults.textButtonColors(containerColor = if (active) MaterialTheme.colorScheme.primaryContainer
+                            else androidx.compose.ui.graphics.Color.Transparent)) {
+                        Text(if (step == "tens") "$digit–" else n.toString().padStart(2, '0'))
                     }
-                }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("$tag-$step-$n"),
-                    contentPadding = PaddingValues(4.dp),
-                    colors = ButtonDefaults.textButtonColors(containerColor = if (active) MaterialTheme.colorScheme.primaryContainer
-                        else androidx.compose.ui.graphics.Color.Transparent)) {
-                    Text(if (step == "tens") "$digit–" else n.toString().padStart(2, '0'))
                 }
             }
         }
