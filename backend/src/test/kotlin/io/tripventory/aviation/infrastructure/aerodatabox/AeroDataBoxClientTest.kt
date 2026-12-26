@@ -45,6 +45,7 @@ class AeroDataBoxClientTest {
 
         assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.SEARCH) { it.path("/search").build() } }
         assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() } }
+        assertFailsWith<ServiceUnavailableException> { safe.get(AeroDataBoxClient.Operation.DETAIL) { it.path("/detail").build() } }
         assertEquals(0, reservations)
         assertNull(safe.get(AeroDataBoxClient.Operation.LIVE_TRACKING, journeyLegKey = "test-leg") { it.path("/journey").build() })
         clock.advanceSeconds(1)
@@ -188,6 +189,10 @@ class AeroDataBoxClientTest {
         assertFailsWith<ServiceUnavailableException> {
             protectedClient.get(AeroDataBoxClient.Operation.BOARD) { it.path("/board").build() }
         }
+        assertFailsWith<ServiceUnavailableException> {
+            protectedClient.get(AeroDataBoxClient.Operation.DETAIL) { it.path("/detail").build() }
+        }
+        assertEquals(1.0, errors("detail_reserve"))
         assertNull(protectedClient.get { it.path("/search").build() })
         assertEquals(1.0, errors("board_reserve"))
         server.verify()

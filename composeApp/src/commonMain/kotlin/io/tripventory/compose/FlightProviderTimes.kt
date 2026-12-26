@@ -40,11 +40,17 @@ internal fun FlightProviderTimes(
         if (canRead()) times = result
     }
     val data = times ?: return
+    FlightProviderTimePanel(data, strings)
+}
+
+@Composable
+internal fun FlightProviderTimePanel(data: FlightDetailTimesDto, strings: UiStrings) {
     val scheduled = data.scheduledDeparture ?: return
     FlightDetailPanel(modifier = Modifier.testTag("flight-provider-times"), title = "AeroDataBox") {
+        Text(strings.text(UiTextAviation.FLIGHT_PROVIDER_LOCAL), style = MaterialTheme.typography.bodySmall)
         ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, data.scheduledArrival)
         ProviderTimeLine(strings.text(UiTextFlightJourney.SOURCE_ESTIMATED), data.revisedDeparture, data.revisedArrival)
-        ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_DETAIL_ACTUAL), data.runwayDeparture, data.runwayArrival)
+        ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_PROVIDER_RUNWAY), data.runwayDeparture, data.runwayArrival)
     }
 }
 

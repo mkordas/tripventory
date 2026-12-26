@@ -63,6 +63,31 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `opening a flight displays separate provider times and preserves a missing runway arrival`() = withFailureArtifact {
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        page.route("**/api/v1/flights/$id/detail-times") { route ->
+            assertEquals("POST", route.request().method())
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"scheduledDeparture":"2020-05-01T08:15","scheduledArrival":"2020-05-01T09:55",
+                    "revisedDeparture":"2020-05-01T08:20","revisedArrival":"2020-05-01T10:00",
+                    "runwayDeparture":"2020-05-01T08:27"}"""
+            ))
+        }
+        openSeededFlight()
+        val panel = page.locator("#flight-provider-times")
+        assertThat(panel).containsText("Airport local times")
+        assertThat(panel).containsText("2020-05-01 08:15 → 2020-05-01 09:55")
+        assertThat(panel).containsText("2020-05-01 08:20 → 2020-05-01 10:00")
+        assertThat(panel).containsText("Takeoff and landing")
+        assertThat(panel).containsText("2020-05-01 08:27 → —")
+        page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
+        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", panel, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `desktop Records shows signed personal elevation extremes`() = withFailureArtifact {
         val sight = openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true)
         // Reach the record by real keyboard traversal before moving the viewport for evidence.
@@ -985,8 +1010,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.fillCompose("Aircraft registration (optional)", "D-AIZX", testTagOverride = "flight-actual-registration")
         val actualDestination = page.locator("#flight-actual-destination")
         revealBelow(actualDestination, frame = false)
-        page.fillCompose("Destination", "CDG", testTagOverride = "flight-actual-destination")
-        page.locator("#flight-actual-destination-result-CDG").clickCompose()
+        actualDestination.scrollComposeInMainList(minimumStableMillis = 350L)
+        page.fillCompose("Destination", "CDG", testTagOverride = "flight-actual-destination", inMainList = true)
+        page.locator("#flight-actual-destination-result-CDG").clickComposeInMainList()
         assertThat(page.locator("#flight-actual-destination-selected")).containsText("CDG")
         val save = page.locator("#flight-actual-save")
         revealBelow(save)

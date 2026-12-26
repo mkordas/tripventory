@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String)
+data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>)
 
 fun interface FlightDetailTimesProvider {
     fun lookup(leg: DetailLeg): FlightDetailTimesDto?
@@ -25,23 +25,28 @@ class FlightDetailTimes(
 
     fun refresh(userId: UUID, flightId: UUID): FlightDetailTimesDto {
         // Check ownership on every open, even on a cache hit. No transaction spans the HTTP call.
-        val timed = flights.findByIdForUser(userId, flightId)
-        val leg = if (timed != null) {
-            if (timed.status !in eligible) return FlightDetailTimesDto()
-            with(timed.candidate) { DetailLeg(flightNumber, localDepartureDate(), originIata, destinationIata) }
-        } else {
-            val saved = flights.findDateOnlyByIdForUser(userId, flightId)
-                ?: throw NotFoundException("Flight was not found")
-            if (saved.status !in eligible) return FlightDetailTimesDto()
-            DetailLeg(saved.flightNumber.orEmpty(), saved.departureDate ?: return FlightDetailTimesDto(),
-                saved.originIata, saved.destinationIata)
+        fun resolve(number: String, date: LocalDate, origin: String, destination: String): FlightDetailTimesDto {
+            val provider = providers.singleOrNull() ?: return FlightDetailTimesDto()
+            val normalized = number.filterNot(Char::isWhitespace)
+            if (!designator.matches(normalized)) return FlightDetailTimesDto()
+            val airports = flights.scheduledAirportIds(userId, flightId) ?: return FlightDetailTimesDto()
+            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports), provider)
         }
-        val number = leg.number.filterNot(Char::isWhitespace).uppercase()
-        if (!number.matches(Regex("[A-Z0-9]{2,3}[0-9]{1,4}[A-Z]?"))) return FlightDetailTimesDto()
-        val provider = providers.singleOrNull() ?: return FlightDetailTimesDto()
-        return cache.get(leg.copy(number = number), provider)
+
+        val timed = flights.findByIdForUser(userId, flightId)
+        if (timed != null) {
+            if (timed.status !in eligible) return FlightDetailTimesDto()
+            return with(timed.candidate) { resolve(flightNumber, localDepartureDate(), originIata, destinationIata) }
+        }
+        val saved = flights.findDateOnlyByIdForUser(userId, flightId)
+            ?: throw NotFoundException("Flight was not found")
+        if (saved.status !in eligible) return FlightDetailTimesDto()
+        return resolve(saved.flightNumber.orEmpty(), saved.departureDate ?: return FlightDetailTimesDto(),
+            saved.originIata, saved.destinationIata)
     }
 
+    // IATA designators have two characters and at least one letter. ICAO designators have three letters.
+    private val designator = Regex("(?:[A-Za-z][A-Za-z0-9]|[0-9][A-Za-z]|[A-Za-z]{3})[0-9]{1,4}[A-Za-z]?")
     private val eligible = setOf(FlightStatus.PLANNED, FlightStatus.COMPLETED)
 }
 

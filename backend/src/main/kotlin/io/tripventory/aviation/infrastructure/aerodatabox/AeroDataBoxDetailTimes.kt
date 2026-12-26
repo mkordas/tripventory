@@ -28,11 +28,11 @@ internal fun AeroDataBoxClient.numberItems(
 
 internal class AeroDataBoxDetailTimes(
     private val client: AeroDataBoxClient,
-    private val zone: (String) -> ZoneId?,
+    private val zones: (Pair<java.util.UUID, java.util.UUID>) -> Pair<ZoneId, ZoneId>?,
 ) : FlightDetailTimesProvider {
     override fun lookup(leg: DetailLeg): FlightDetailTimesDto? {
-        val origin = zone(leg.origin) ?: return null
-        val destination = zone(leg.destination) ?: return null
+        // Historical airport codes may have been reassigned since the flight.
+        val (origin, destination) = zones(leg.airportIds) ?: return null
         val items = client.numberItems(leg.number, leg.date, AeroDataBoxClient.Operation.DETAIL) ?: return null
         // Imports may have saved the delayed time as the schedule. Never guess between repeat legs.
         val item = items.singleOrNull { row ->

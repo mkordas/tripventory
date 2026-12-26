@@ -13,13 +13,14 @@ import org.springframework.web.client.RestClient
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class AeroDataBoxDetailTimesTest {
-    private val leg = DetailLeg("ZZ123", LocalDate.parse("2024-01-03"), "BCN", "HEL")
+    private val leg = DetailLeg("ZZ123", LocalDate.parse("2024-01-03"), "BCN", "HEL", UUID.randomUUID() to UUID.randomUUID())
     private val row = """{
         "number":"ZZ 123",
         "departure":{"airport":{"iata":"BCN"},"scheduledTime":{"utc":"2024-01-02 23:05Z"},
@@ -34,7 +35,8 @@ class AeroDataBoxDetailTimesTest {
         server.expect(requestTo("https://example.test/flights/number/ZZ123/2024-01-03?dateLocalRole=Departure&withAircraftImage=false&withLocation=false"))
             .andRespond(withSuccess("""{"items":[$rows]}""", MediaType.APPLICATION_JSON))
         val provider = AeroDataBoxDetailTimes(fakeAeroDataBoxClient(builder.build())) {
-            ZoneId.of(if (it == "BCN") "Europe/Madrid" else "Europe/Helsinki")
+            assertEquals(leg.airportIds, it)
+            ZoneId.of("Europe/Madrid") to ZoneId.of("Europe/Helsinki")
         }
         return provider.lookup(leg).also { server.verify() }
     }
