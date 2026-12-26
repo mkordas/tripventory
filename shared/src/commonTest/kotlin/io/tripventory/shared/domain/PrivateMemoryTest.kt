@@ -61,7 +61,12 @@ class PrivateMemoryTest {
             assertFalse(result.errors.toString().contains("SYNTH"))
         }
         val raw = PersonalArchiveValidator.encodeJson(archive.copy(privateMemories = listOf(entry)))
-        assertFalse(PersonalArchiveValidator.validateJson(raw.dropLast(4)).errors.toString().contains("SYNTH"))
+        val malformed = """{"private\u004demories":[{"id":"SYNTH-hidden","version":!}]}"""
+        for (invalid in listOf(raw.dropLast(4), malformed)) {
+            val error = PersonalArchiveValidator.validateJson(invalid).errors.single()
+            assertEquals("INVALID_JSON", error.code)
+            assertEquals("Could not parse archive JSON.", error.message)
+        }
         assertFalse(listOf(note, entry, SavePrivateMemoryDto(0, note), PrivateMemoriesDto("A", listOf(entry)))
             .toString().contains("SYNTH"))
     }

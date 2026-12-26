@@ -67,16 +67,15 @@ object PersonalArchiveValidator {
         }
         val parsed = try {
             json.decodeFromString(PersonalArchiveDto.serializer(), trimmed)
-        } catch (ex: Exception) {
+        } catch (_: Exception) {
             return ArchiveValidationResultDto(
                 valid = false,
                 errors = listOf(
                     ArchiveValidationIssueDto(
                         code = "INVALID_JSON",
                         path = "$",
-                        // Do not quote the decoder's input excerpt from a memory export.
-                        message = if ("\"privateMemories\"" in trimmed) "Could not parse archive JSON."
-                            else ex.message?.take(240) ?: "Could not parse archive JSON."
+                        // Decoder messages may quote a private payload even with escaped JSON keys.
+                        message = "Could not parse archive JSON."
                     )
                 )
             )
