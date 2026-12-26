@@ -227,6 +227,7 @@ class EditorialMotionStudioTest {
             fake.readStatus = status
             assertTrue(controller.openProject(rev.projectId))
             assertEquals(status, controller.activeRevision?.status)
+            assertTrue(controller.showingStaleRevision)
             assertEquals(rev.script, controller.scriptJson)
             assertNull(controller.resolvedSnapshot)
             assertNull(controller.approvedFactsHash)
@@ -239,6 +240,7 @@ class EditorialMotionStudioTest {
         }
         fake.readStatus = null
         assertTrue(controller.loadFacts())
+        assertFalse(controller.showingStaleRevision)
         assertTrue(controller.hasCurrentFacts)
         assertTrue(controller.attributions.isNotEmpty())
         controller.convertToTemplate()
@@ -272,6 +274,150 @@ class EditorialMotionStudioTest {
     }
 
     @Test
+    fun `ordered approved scenes survive reopening and undo stages a separate unapproved revision`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        editor.selectPreset(EditorialFixturePreset.HIGH_ALTITUDE_AIRPORTS)
+        assertTrue(editor.loadFacts())
+        val original = editor.beats
+        assertEquals(2, original.size)
+        val first = original.first()
+        editor.editBeats(listOf(first, first))
+        editor.editBeats(listOf(first.copy(factId = "unknown")))
+        editor.editBeats(listOf(first.copy(seconds = 3)))
+        editor.editBeats(emptyList())
+        assertEquals(original, editor.beats)
+        assertTrue(editor.saveProjectOrRevision())
+        val id = assertNotNull(editor.activeRevision).projectId
+        editor.confirmRights(true)
+        assertTrue(editor.approveCurrentRevision())
+        val changed = listOf(original.last().copy(seconds = 8), first)
+        editor.editBeats(changed)
+        assertFalse(editor.rightsConfirmed)
+        assertFalse(editor.approveCurrentRevision())
+        val preview = editor.scriptJson
+        assertTrue(editor.validateScript())
+        assertTrue(editor.saveProjectOrRevision())
+        assertTrue(editor.openProject(id))
+        assertEquals(preview, editor.scriptJson)
+        assertEquals(changed, editor.beats)
+        assertFalse(editor.customScriptMode)
+        assertTrue(editor.undoRevision())
+        assertEquals(2, editor.activeRevision?.revision)
+        assertEquals(original, editor.beats)
+        assertFalse(editor.canApproveCurrentRevision)
+        assertTrue(editor.saveProjectOrRevision())
+        assertEquals(3, editor.activeRevision?.revision)
+        assertEquals(false, editor.activeRevision?.approved)
+        assertNull(editor.activeRevision?.manifestHash)
+        editor.editBeats(listOf(first))
+        editor.editBeats(listOf(original.last()))
+        assertEquals(listOf(original.last()), editor.beats)
+        assertEquals(2, editor.resolvedSnapshot?.facts?.size)
+        assertTrue(editor.validateScript())
+    }
+
+    @Test
+    fun `invalid copy blocks preview and saving while localization preserves authored text`() = runTest {
+        val editor = EditorialMotionStudioController(FakeEditorialTravelApi(true), "en", en)
+        editor.selectPreset(EditorialFixturePreset.BENELUX)
+        assertTrue(editor.loadFacts())
+        for (invalid in listOf("", "a".repeat(121), "<tag>", "a  b", "a\u202Eb")) {
+            editor.updateHeadline(invalid)
+            assertFalse(editor.canSave)
+            assertEquals("", editor.scriptJson)
+            assertFalse(editor.saveProjectOrRevision())
+        }
+        editor.updateHeadline("A custom title")
+        assertFalse(editor.localize("xx"))
+        assertTrue(editor.localize("pl"))
+        assertEquals("pl", editor.resolvedSnapshot?.locale)
+        assertEquals("A custom title", editor.headline)
+        assertEquals(UiStrings(UiLanguages.fromTag("pl")).text(UiTextMotion.EDITORIAL_PRESET_BENELUX_CLOSING), editor.closing)
+        editor.updateSubtitle("")
+        assertTrue(editor.canSave)
+        editor.updateClosing("")
+        assertFalse(editor.canSave)
+    }
+
+    @Test
+    fun `initial facts conflict allows refresh and retry with the same draft`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        editor.updateHeadline("Keep this opening")
+        val draft = editor.scriptJson
+        api.rejectCreation = true
+        assertFalse(editor.saveProjectOrRevision())
+        assertFalse(editor.conflict)
+        assertNull(editor.activeRevision)
+        assertEquals(draft, editor.scriptJson)
+        assertFalse(editor.hasCurrentFacts)
+        assertFalse(editor.canSave)
+        api.rejectCreation = false
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        assertEquals("Keep this opening", editor.headline)
+    }
+
+    @Test
+    fun `changed rights at approval require reopening even on the same revision`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        val saved = assertNotNull(editor.activeRevision)
+        editor.confirmRights(true)
+        api.readStatus = MotionRevisionStatus.FACTS_CHANGED
+        assertFalse(editor.approveCurrentRevision())
+        assertTrue(editor.conflict)
+        assertFalse(editor.rightsConfirmed)
+        assertFalse(editor.hasCurrentFacts)
+        assertFalse(editor.localize("pl"))
+        assertFalse(editor.loadFacts())
+        assertEquals(saved.script, editor.scriptJson)
+        assertTrue(editor.openProject(saved.projectId))
+        assertTrue(editor.showingStaleRevision)
+        assertFalse(editor.canApproveCurrentRevision)
+    }
+
+    @Test
+    fun `two editors cannot overwrite a newer revision or approve a conflicting draft`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        val other = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        val id = assertNotNull(editor.activeRevision).projectId
+        assertTrue(other.openProject(id))
+        editor.updateHeadline("New version")
+        assertTrue(editor.saveProjectOrRevision())
+        other.updateHeadline("Keep this draft")
+        assertTrue(other.validateScript())
+        val authoredDraft = other.scriptJson
+        assertTrue(other.hasCurrentFacts)
+        assertTrue(other.attributions.isNotEmpty())
+        assertFalse(other.saveProjectOrRevision())
+        assertTrue(other.conflict)
+        assertFalse(other.canSave)
+        assertFalse(other.canApproveCurrentRevision)
+        assertEquals("Keep this draft", other.headline)
+        assertEquals(authoredDraft, other.scriptJson)
+        assertFalse(other.hasCurrentFacts)
+        assertNull(other.resolvedSnapshot)
+        assertNull(other.approvedFactsHash)
+        assertNull(other.validation)
+        assertTrue(other.attributions.isEmpty())
+        assertFalse(other.validateScript())
+        assertFalse(other.loadFacts())
+        assertEquals(authoredDraft, other.scriptJson)
+        assertTrue(other.openProject(id))
+        assertFalse(other.conflict)
+        assertTrue(other.hasCurrentFacts)
+        assertEquals("New version", other.headline)
+    }
+
+    @Test
     fun `personal history subjects are blocked and arbitrary public subjects are accepted`() {
         assertEquals(EditorialSubjectValidation.PERSONAL_FORBIDDEN, EditorialMotionSubjectPolicy.validate("user:123"))
         assertEquals(EditorialSubjectValidation.PERSONAL_FORBIDDEN, EditorialMotionSubjectPolicy.validate("flight:KRK-FRA"))
@@ -296,6 +442,19 @@ class EditorialMotionStudioTest {
             UiTextMotion.EDITORIAL_LOAD_FACTS,
             UiTextMotion.EDITORIAL_APPROVE,
             UiTextMotion.EDITORIAL_DENIED,
+            UiTextMotion.EDITORIAL_SCENES,
+            UiTextMotion.EDITORIAL_EARLIER,
+            UiTextMotion.EDITORIAL_LATER,
+            UiTextMotion.EDITORIAL_REMOVE,
+            UiTextMotion.EDITORIAL_REPLACE,
+            UiTextMotion.EDITORIAL_ADD,
+            UiTextMotion.EDITORIAL_LANGUAGE,
+            UiTextMotion.EDITORIAL_UNDO,
+            UiTextMotion.EDITORIAL_DRAFT,
+            UiTextMotion.EDITORIAL_CONFLICT,
+            UiTextMotion.EDITORIAL_PLAIN,
+            UiTextMotion.EDITORIAL_FIX,
+
         )
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
@@ -451,6 +610,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     private val stored = linkedMapOf<String, MutableList<MotionEditorialProjectRevisionDto>>()
     private var nextId = 1
     var factGate: CompletableDeferred<Unit>? = null
+    var rejectCreation = false
     var readStatus: MotionRevisionStatus? = null
 
     private fun requireOwner() {
@@ -512,6 +672,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
 
     override suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto {
         requireOwner()
+        if (rejectCreation) throw ApiCallException(409, "Facts changed")
         val projectId = "00000000-0000-4000-8000-${(nextId++).toString().padStart(12, '0')}"
         val snapshot = fakeEditorialSnapshot(request.factSubjects, "en")
         val rev = MotionEditorialProjectRevisionDto(
@@ -555,6 +716,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     ): MotionEditorialProjectRevisionDto {
         requireOwner()
         val list = stored[projectId] ?: throw ApiCallException(404, "Not found")
+        if (request.expectedRevision != list.last().currentRevision) throw ApiCallException(409, "Conflict")
         val nextRev = list.last().currentRevision + 1
         val snapshot = fakeEditorialSnapshot(request.factSubjects, "en")
         val rev = list.last().copy(
@@ -582,6 +744,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     ): MotionEditorialProjectRevisionDto {
         requireOwner()
         val list = stored[projectId] ?: throw ApiCallException(404, "Not found")
+        if (readStatus == MotionRevisionStatus.FACTS_CHANGED) throw ApiCallException(409, "Facts changed")
         val idx = list.indexOfLast { it.revision == revision }
         if (idx < 0) throw ApiCallException(404, "Not found")
         val approved = list[idx].copy(
