@@ -294,7 +294,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        rows.nth(2).scrollComposeIntoView(bottomInset = 112.0)
+        val forest = rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()
+        forest.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        val forestBounds = requireNotNull(forest.boundingBox())
+        val viewport = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        val navigation = requireNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(forestBounds.y >= viewport.y && forestBounds.y + forestBounds.height <= navigation.y)
+        assertTrue(forestBounds.x >= viewport.x && forestBounds.x + forestBounds.width <= viewport.x + viewport.width)
         captureEvidence("collections-members-phone")
         // Exercise the pager before resizing. A control can be within the browser viewport
         // but clipped by the Compose main list while the responsive layout is settling.

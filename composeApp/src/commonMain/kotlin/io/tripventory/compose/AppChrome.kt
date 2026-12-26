@@ -93,6 +93,7 @@ internal fun resolveAppChromeLayout(
     val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
+        route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
