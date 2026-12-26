@@ -145,7 +145,7 @@ class MailboxSyncIntegrationTest {
         port.listed = { _, token ->
             val index = token?.toInt() ?: 0
             if (index == 4) MailPage(listOf("trash", "old", "gone", "unmatched", "restored", "later"))
-            else MailPage(listOf("irrelevant"), (index + 1).toString())
+            else MailPage(listOf("irrelevant-$index"), (index + 1).toString())
         }
         port.pages = 0
         assertEquals(SyncResult.PARTIAL, runSync())
@@ -250,6 +250,11 @@ class MailboxSyncIntegrationTest {
         try {
             assertTrue(fetching.await(15, TimeUnit.SECONDS))
             assertEquals(SyncResult.UNAVAILABLE, runSync())
+            val impostor = MailboxOwner(other, owner.connection)
+            sync.pause(impostor)
+            sync.disconnect(impostor)
+            assertFalse(port.cancelled)
+            assertNotNull(state()?.lease)
             sync.pause(owner)
             assertTrue(port.cancelled)
         } finally {
@@ -404,7 +409,7 @@ class MailboxSyncIntegrationTest {
         port.events = { _, _ -> MailPage(listOf(MailChange("102", id, MailEvent.ADDED))) }
         port.listed = { _, token ->
             val number = token?.toInt() ?: 0
-            MailPage(listOf("eligible"), (number + 1).toString())
+            MailPage(listOf("eligible-$number"), (number + 1).toString())
         }
         assertEquals(SyncResult.PARTIAL, runSync())
         id = "eligible"
@@ -420,6 +425,7 @@ class MailboxSyncIntegrationTest {
     fun `abandoned continuation expires without extending the frozen lookback`() {
         port.listed = { _, token -> MailPage(emptyList(), ((token?.toInt() ?: 0) + 1).toString()) }
         assertTrue(quota.enqueue(owner.connection))
+        sync.disconnect(MailboxOwner(other, owner.connection))
         assertEquals(SyncResult.PARTIAL, sync.runNext { owner to port })
         assertNotNull(state()?.scan?.searchPage)
         clock.second += 7 * DAY
@@ -432,6 +438,46 @@ class MailboxSyncIntegrationTest {
             MailPage(emptyList())
         }
         assertEquals(SyncResult.COMPLETE, sync.runNext { owner to port })
+    }
+
+    @Test
+    fun `rotating search tokens and cycling history pages have a bounded restart budget`() {
+        port.listed = { _, token -> MailPage(listOf("same"), ((token?.toInt() ?: 0) + 1).toString()) }
+        repeat(3) { assertEquals(SyncResult.PARTIAL, runSync()) }
+        assertEquals(SyncResult.STALLED, runSync())
+        assertNull(state()?.checkpoint)
+        assertEquals(1, count())
+
+        sync.disconnect(owner)
+        owner = requireNotNull(store.register(user, 2))
+        port = SyntheticMailbox(owner.connection, clock)
+        assertTrue(sync.start(owner))
+        port.listed = { _, _ -> MailPage(emptyList()) }
+        assertEquals(SyncResult.COMPLETE, runSync())
+        port.high = "102"
+        clock.second += DAY
+        port.events = { _, token ->
+            MailPage(listOf(MailChange("102", "same", MailEvent.ADDED)), if (token == "A") "B" else "A")
+        }
+        repeat(3) { assertEquals(SyncResult.PARTIAL, runSync()) }
+        // Split windows may require another bounded run before the repeated event is reached.
+        repeat(4) { if (state()?.result == SyncResult.PARTIAL) runSync() }
+        assertEquals(SyncResult.STALLED, state()?.result)
+        assertEquals("100", state()?.checkpoint)
+    }
+
+    @Test
+    fun `a rebooking that reuses a different existing leg needs separate review`() {
+        val messages = mapOf(
+            "first" to BOOKING, "other" to BOOKING.replace("LEG1", "LEG2"),
+            "change" to "SYNTH-V1 REBOOKED ABC123 LEG2 LEG1 3 ONE $ITINERARY"
+        )
+        port.listed = { _, _ -> MailPage(messages.keys.toList()) }
+        port.payload = { inline(messages.getValue(it)) }
+        assertEquals(SyncResult.COMPLETE, runSync())
+        val change = reviews().single { it.suggestion.kind == NoticeKind.REBOOKED }
+        assertEquals(ReviewLink.POSSIBLE_MATCH, change.suggestion.link)
+        assertTrue(change.suggestion.related.isEmpty())
     }
 
     companion object {

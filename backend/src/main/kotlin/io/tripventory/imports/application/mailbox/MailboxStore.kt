@@ -21,6 +21,9 @@ internal data class MailScan(
     val restarts: Int = 0,
     val historyWitness: String? = null,
     val partialWitness: String? = null,
+    val recentHistory: List<String> = emptyList(),
+    val emptyHistory: Int = 0,
+    val emptySearch: Int = 0,
     val recentPages: List<String> = emptyList(),
     val lastEvent: String = low
 ) {

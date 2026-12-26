@@ -149,6 +149,8 @@ internal class JdbcMailboxStore(
             if (target == null && !proposal.wholeBooking) return possible
             val matches = keys.readable.flatMap { key ->
                 val segment = target?.let { key.segment(connection, ref, it) }
+                val replacement = notice.segment?.takeIf { proposal.kind == NoticeKind.REBOOKED }
+                    ?.let { key.segment(connection, ref, it) }
                 jdbc.query(
                     """SELECT id, segment_digest, event_order, ambiguous, kind, suggestion IS NOT NULL
                        FROM mailbox_receipt WHERE connection_id = ? AND key_version = ? AND booking_digest = ?
@@ -158,12 +160,13 @@ internal class JdbcMailboxStore(
                         Match(
                             rs.getObject(1, UUID::class.java), digest?.toList(), rs.getObject(3, Long::class.javaObjectType),
                             rs.getBoolean(4), rs.getString(5), rs.getBoolean(6),
-                            segment == null || segment.contentEquals(digest)
+                            segment == null || segment.contentEquals(digest),
+                            replacement != null && replacement.contentEquals(digest)
                         )
                     }, connection, key.version, key.booking(connection, ref)
                 )
             }
-            if (matches.size > 50 || notice.group || !proposal.authenticated) return possible
+            if (matches.size > 50 || notice.group || !proposal.authenticated || matches.any { it.collision }) return possible
             // A whole-booking notice cannot disambiguate segment identities across key versions.
             if (proposal.wholeBooking && keys.readable.size > 1) return possible
             val affected = matches.filter { it.matches }
@@ -194,6 +197,6 @@ internal class JdbcMailboxStore(
 
     private class Match(
         val id: UUID, val segment: List<Byte>?, val order: Long?, val ambiguous: Boolean,
-        val kind: String, val pending: Boolean, val matches: Boolean
+        val kind: String, val pending: Boolean, val matches: Boolean, val collision: Boolean
     )
 }

@@ -18,6 +18,7 @@ internal class MailboxQuota(
 ) {
     private val pending = linkedMapOf<UUID, Long>()
     private val active = mutableSetOf<UUID>()
+    private val cancelled = mutableSetOf<UUID>()
     private val project = Bucket(projectPerMinute)
     private val users = mutableMapOf<UUID, Bucket>()
     private var failures = 0
@@ -51,6 +52,7 @@ internal class MailboxQuota(
     @Synchronized
     fun release(id: UUID, result: SyncResult) {
         active.remove(id)
+        if (cancelled.remove(id)) return
         if (result == SyncResult.PARTIAL) enqueue(id)
         if (result == SyncResult.BACKOFF && ++failures >= 5) {
             resume = now + 60
@@ -59,9 +61,10 @@ internal class MailboxQuota(
     }
 
     @Synchronized
-    fun remove(id: UUID) {
+    fun remove(id: UUID, forgetBudget: Boolean) {
         pending.remove(id)
-        users.remove(id)
+        if (id in active) cancelled.add(id)
+        if (forgetBudget) users.remove(id)
     }
 
     @Synchronized

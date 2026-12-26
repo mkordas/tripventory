@@ -35,9 +35,10 @@ internal class MailboxSync(
             else if (state.result != SyncResult.RECONNECT_REQUIRED) {
                 state = state.copy(result = SyncResult.PAUSED, generation = state.generation + 1, lease = null)
             }
-        }
+            true
+        } ?: return
         running[owner.connection]?.let { runCatching { it.cancelOutstanding() } }
-        quota.remove(owner.connection)
+        quota.remove(owner.connection, forgetBudget = erase)
     }
 
     /** Dispatch one eligible queue entry. The resolver is local and must never perform provider I/O. */
@@ -150,9 +151,12 @@ internal class MailboxSync(
             val page = request(MailMethod.HISTORY) { port.history(scan.low, scan.historyPage, 100, deadline) }
             validate(page, scan.historyPage)
             val fingerprint = guarded {
-                witness(page.items.flatMap { listOf(it.watermark, it.id, it.event.name) } + page.next.orEmpty())
+                witness(page.items.flatMap { listOf(it.watermark, it.id, it.event.name) })
             }
-            if (scan.historyWitness != null && scan.historyWitness != fingerprint) throw MailFailure.InvalidPage()
+            if ((scan.historyWitness != null && scan.historyWitness != fingerprint) ||
+                (page.items.isNotEmpty() && fingerprint in scan.recentHistory) ||
+                (page.items.isEmpty() && scan.emptyHistory >= 8)
+            ) throw MailFailure.InvalidPage()
             val upper = checkNotNull(scan.high).toBigInteger()
             var last = scan.lastEvent.toBigInteger()
             val ids = mutableSetOf<String>()
@@ -172,7 +176,9 @@ internal class MailboxSync(
             val next = page.next?.takeUnless { future }?.let {
                 scan.copy(
                     historyPage = it, searchPage = null, sliceStart = scan.from, lastEvent = last.toString(),
-                    historyWitness = null, partialWitness = null, recentPages = emptyList()
+                    historyWitness = null, partialWitness = null, recentPages = emptyList(), emptySearch = 0,
+                    recentHistory = (scan.recentHistory + fingerprint).takeLast(8),
+                    emptyHistory = if (page.items.isEmpty()) scan.emptyHistory + 1 else 0
                 )
             }
             if (ids.isEmpty()) return commit(scan, emptyList(), next)
@@ -190,8 +196,10 @@ internal class MailboxSync(
             val window = scan.window()
             val page = request(MailMethod.SEARCH) { port.search(window, scan.searchPage, 100, deadline) }
             validate(page, scan.searchPage)
-            val fingerprint = guarded { witness(page.items + page.next.orEmpty()) }
-            if (fingerprint in scan.recentPages ||
+            // Opaque tokens can rotate even when the provider serves exactly the same data.
+            val fingerprint = guarded { witness(page.items) }
+            if ((page.items.isNotEmpty() && fingerprint in scan.recentPages) ||
+                (page.items.isEmpty() && scan.emptySearch >= 8) ||
                 (scan.partialWitness != null && scan.partialWitness != fingerprint)
             ) throw MailFailure.InvalidPage()
             val ids = page.items.filterTo(linkedSetOf()) { history == null || it in history }
@@ -216,10 +224,11 @@ internal class MailboxSync(
             }
             val next = when {
                 page.next != null -> scan.copy(
-                    searchPage = page.next, partialWitness = null, recentPages = (scan.recentPages + fingerprint).takeLast(8)
+                    searchPage = page.next, partialWitness = null, recentPages = (scan.recentPages + fingerprint).takeLast(8),
+                    emptySearch = if (page.items.isEmpty()) scan.emptySearch + 1 else 0
                 )
                 window.until < scan.until -> scan.copy(
-                    sliceStart = window.until, searchPage = null, partialWitness = null, recentPages = emptyList()
+                    sliceStart = window.until, searchPage = null, partialWitness = null, recentPages = emptyList(), emptySearch = 0
                 )
                 history == null -> scan.copy(phase = ScanPhase.CATCH_UP, searchPage = null)
                 else -> afterHistory
@@ -247,7 +256,7 @@ internal class MailboxSync(
                 when (failure) {
                     is MailFailure.Revoked -> {
                         purge()
-                        quota.remove(owner.connection)
+                        quota.remove(owner.connection, forgetBudget = true)
                         SyncResult.RECONNECT_REQUIRED
                     }
                     is MailFailure.ExpiredHistory -> {
@@ -266,6 +275,7 @@ internal class MailboxSync(
                             result = SyncResult.PARTIAL, gap = true, scan = scan.copy(
                                 searchPage = null, historyPage = null, lastEvent = scan.low,
                                 partialWitness = null, historyWitness = null, recentPages = emptyList(),
+                                recentHistory = emptyList(), emptyHistory = 0, emptySearch = 0,
                                 sliceStart = scan.from, width = maxOf(1, scan.width / 2), restarts = scan.restarts + 1
                             )
                         )
