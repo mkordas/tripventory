@@ -90,7 +90,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         )
         assertThat(dreams.getByText("Dreams fulfilled")).isVisible()
         val wanted = row(Regex("^Matterhorn .* Want(?: |$)"))
-        val visited = row(Regex("^Taj Mahal .* Inked(?: |$)"))
+        val visited = row(Regex("^Taj Mahal .* Visited(?: |$)"))
         assertThat(wanted).isVisible()
         assertThat(visited).isVisible()
         assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
@@ -721,11 +721,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val counter = page.locator("#explore-counter-line")
-        // Inked state alone is not authoritative: supplemental editorial places may still arrive.
+        // Visited state alone is not authoritative: supplemental editorial places may still arrive.
         // Wait for the actual rendered count with both catalogue sources and personal state ready.
         // The count and ordered IDs below must remain equal across both real layer toggles.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
-        assertThat(counter).containsText("Inked ")
+        assertThat(counter).containsText("Visited ")
         val before = counter.textContent()
         // A virtualized LazyColumn may mount a different number of prefetch rows.
         // Check a fixed visible prefix with the actual Compose accessibility root;

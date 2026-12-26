@@ -74,7 +74,7 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
         tap("wrapped-atlas")
         assertThat(preview).containsText("MY ATLAS")
         assertThat(preview).containsText("2024")
-        assertThat(preview).containsText("New places inked")
+        assertThat(preview).containsText("New places visited")
         assertThat(preview).containsText("Dreams fulfilled")
         assertThat(preview.getByText("2", Locator.GetByTextOptions().setExact(true))).hasCount(2)
         frame()
@@ -101,7 +101,7 @@ class WrappedExploreWebE2ETest : WebE2ESupport() {
         }
         tap("wrapped-figures-only")
         assertThat(preview).containsText("MY ATLAS")
-        assertThat(preview).containsText("New places inked")
+        assertThat(preview).containsText("New places visited")
         assertThat(preview).not().containsText("Rarest inked")
         assertThat(preview).not().containsText("Matterhorn")
         assertThat(preview).not().containsText("Eiffel Tower")

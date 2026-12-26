@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.google.gson.JsonParser
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
@@ -92,9 +93,10 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         val (inkedId, _) = seedAlbumFixtures()
 
         // Open Stamp Album hub
-        page.navigate("$webBaseUrl/#/explore/album")
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#navigation-album").clickCompose()
         assertThat(page.locator("#stamp-album-hub")).isVisible()
-        assertThat(page.locator("#stamp-album-global-totals")).containsText("Inked 1 of")
+        assertThat(page.locator("#stamp-album-global-totals")).containsText("Visited 1 of")
         assertThat(page.locator("#stamp-album-global-totals")).containsText("<1%")
         val edition = page.locator("#stamp-album-hub-edition")
         assertThat(edition).hasAccessibleName("Catalogue edition")
@@ -115,14 +117,43 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         activate("stamp-album-card-set-WORLD_UNESCO")
         assertThat(page.locator("#stamp-album-page")).isVisible()
         assertThat(page.locator("#stamp-album-header")).isVisible()
-        assertThat(page.locator("#stamp-album-progress")).containsText("Inked 1 of")
+        assertThat(page.locator("#stamp-album-progress")).containsText("Visited 1 of")
         // A single collected UNESCO site is not visually reported as zero progress.
         assertThat(page.locator("#stamp-album-progress")).containsText("<1%")
         assertThat(page.locator("#stamp-album-edition")).isVisible()
         assertThat(page.locator("#stamp-album-milestones")).isVisible()
         assertThat(page.locator("#stamp-album-grid")).isVisible()
 
-        // Filter to Collected so our inked stamp with postmark date is immediately visible, then tap it for preview
+        assertThat(page.locator("#stamp-album-search")).hasCount(0)
+        val controls = checkNotNull(page.locator("#stamp-album-controls").boundingBox())
+        assertTrue(controls.height <= 52.0, "Default filters must fit on one touch row")
+        capturePage()
+        if (useTouch) {
+            val original = checkNotNull(page.viewportSize())
+            page.setViewportSize(360, 800)
+            val layoutSwitch = page.locator("#stamp-album-mode-list")
+            page.waitForCondition {
+                val box = layoutSwitch.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#navigation-album").boundingBox() ?: return@waitForCondition false
+                val want = page.locator("#stamp-album-filter-want").boundingBox() ?: return@waitForCondition false
+                val search = page.locator("#stamp-album-search-toggle").boundingBox() ?: return@waitForCondition false
+                want.width >= 47 && want.x + want.width <= search.x + 1 &&
+                    box.x + box.width <= 360 && box.y + box.height <= nav.y && box.width >= 47 && box.height >= 47
+            }
+            captureEvidence("explore-album-page-360-phone")
+            page.setViewportSize(original.width, original.height)
+        }
+        activate("stamp-album-edition")
+        assertThat(page.locator("#stamp-album-milestone-90")).isVisible()
+        activate("stamp-album-edition")
+        activate("stamp-album-search-toggle")
+        assertThat(page.locator("#stamp-album-search")).isVisible()
+        activate("stamp-album-search-toggle")
+        assertThat(page.locator("#stamp-album-search")).hasCount(0)
+        activate("explore-set-map-album-set-world_unesco")
+        assertThat(page.locator("#explore-set-map-album-set-world_unesco-collected")).isVisible()
+        activate("explore-set-map-album-set-world_unesco")
+        // Open the visited stamp directly from the filtered album.
         activate("stamp-album-filter-been")
         val inkedTile = page.locator("#stamp-album-tile-$inkedId")
         inkedTile.scrollComposeInMainList(browserBottomInset = if (useTouch) 96.0 else 0.0)
@@ -130,12 +161,13 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         // The clickable tile merges the rendered postmark into its accessible label;
         // the child Text tag is not a separate DOM accessibility node.
         assertThat(inkedTile).hasAccessibleName(Pattern.compile(".*2024-06-15.*", Pattern.DOTALL))
+        if (useTouch) captureEvidence("explore-album-visited-phone")
         activate("stamp-album-tile-$inkedId")
-        assertThat(page.locator("#explore-marker-preview-$inkedId")).isVisible()
-        assertThat(page.locator("#stamp-album-preview-loaded-$inkedId")).isVisible()
-        assertThat(page.locator("#explore-preview-retry-$inkedId")).hasCount(0)
-        assertThat(page.locator("#explore-preview-impact-$inkedId")).hasCount(0)
-        capturePage()
+        assertThat(page.locator("#entity-card")).isVisible()
+        assertThat(page.locator("#explore-marker-preview-$inkedId")).hasCount(0)
+        page.waitForCondition { page.url().contains("#/explore/$inkedId?album=set/WORLD_UNESCO") }
+        page.locator("#entity-back").clickCompose()
+        assertThat(page.locator("#stamp-album-page")).isVisible()
 
         // Switch to List mode and verify Group by country works
         activate("stamp-album-mode-list")
@@ -147,11 +179,14 @@ class StampAlbumWebE2ETest : WebE2ESupport() {
         activate("stamp-album-export-toggle")
         assertThat(page.locator("#stamp-album-share-panel")).isVisible()
         assertThat(page.locator("#stamp-album-privacy-notice")).isVisible()
+        activate("stamp-album-filter-been")
+        activate("stamp-album-row-$inkedId")
+        assertThat(page.locator("#entity-card")).isVisible()
     }
 
     @Test
     @Tag("smoke")
-    fun `stamp album browses sets continents and opens page with preview on desktop`() = withFailureArtifact {
+    fun `stamp album browses sets continents and opens full place profile on desktop`() = withFailureArtifact {
         verifyStampAlbumFlow(
             captureHub = { captureEvidence("explore-album-hub-wide") },
             capturePage = { captureEvidence("explore-album-page-wide") },

@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,27 +26,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,16 +55,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
-import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.art.Postmark
-import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.CollectionArtwork
-import io.tripventory.compose.explore.ExplorePlacePreview
-import io.tripventory.compose.explore.ExploreSetMapActions
+import io.tripventory.compose.explore.SetMapOptions
+import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.icons.CollectibleEmblems
+import androidx.compose.ui.graphics.Brush
 import io.tripventory.compose.explore.ExploreStoreSnapshot
 import io.tripventory.compose.explore.SetMemberFilter
 import io.tripventory.compose.explore.setDisplayName
@@ -76,7 +72,6 @@ import io.tripventory.compose.explore.setEmblemCategory
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.icons.CollectibleEmblem
 import io.tripventory.compose.map.TerritoryNames
-import io.tripventory.shared.api.EntityDetailDto
 import io.tripventory.shared.api.PrivacySettingsResponseDto
 import io.tripventory.shared.explore.ExploreCatalogue
 import io.tripventory.shared.explore.ExplorePlace
@@ -88,11 +83,13 @@ internal val AlbumGold = Color(0xFFF5C95C)
 internal val AlbumGoldSurface = Color(0xFF2B2310)
 internal val AlbumWantAmber = Color(0xFFF59E0B)
 
+private enum class AlbumAction { EDITION, MAP, SHARE }
+
 /**
  * Individual Stamp Album page (`TV-828`, `#/explore/album/<kind>/<code>`):
  * displays a country, continent or set as a lazy miniature stamp grid or TV-336-style list,
  * with exact index-backed counts, catalogue edition, descriptive milestones, gold seal on 100%,
- * tap → place preview, TV-810 Map link, and 9:16 Studio share card export.
+ * tap → full place profile, TV-810 Map link, and 9:16 Studio share card export.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -100,12 +97,10 @@ internal fun StampAlbumPage(
     catalogue: ExploreCatalogue,
     snapshot: ExploreStoreSnapshot,
     scope: AlbumScope,
-    api: TravelDataApi,
     privacySettings: PrivacySettingsResponseDto?,
     onBack: () -> Unit,
     onOpenEntity: (String) -> Unit,
     onOpenMapWithFilter: (AlbumScope, SetMemberFilter) -> Unit,
-    onOpenAlbumSet: (String) -> Unit,
     onOpenPrivacySettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -116,12 +111,11 @@ internal fun StampAlbumPage(
     var groupByCountry by remember(scope) { mutableStateOf(false) }
     var searchQuery by remember(scope) { mutableStateOf("") }
     var statusFilter by remember(scope) { mutableStateOf(ExploreStatusFilter.ALL) }
-    var sharePanelOpen by remember(scope) { mutableStateOf(false) }
-    var selectedPlaceId by remember(scope) { mutableStateOf<String?>(null) }
-    var selectedDetail by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf<EntityDetailDto?>(null) }
-    var detailFailed by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf(false) }
-    var detailRetryTick by remember(api, selectedPlaceId, strings.language.code) { mutableStateOf(0) }
-
+    var action by remember(scope) { mutableStateOf<AlbumAction?>(null) }
+    fun toggle(target: AlbumAction) {
+        focusManager.clearFocus(force = true)
+        action = if (action == target) null else target
+    }
     val page = remember(catalogue, snapshot.state, scope, searchQuery, statusFilter, strings.language) {
         StampAlbumEngine.buildPage(
             catalogue = catalogue,
@@ -136,45 +130,56 @@ internal fun StampAlbumPage(
     val title = albumScopeTitle(scope)
     val kindLabel = albumScopeKindSingular(scope.kind)
     val milestoneLabel = page.highestMilestone?.let { milestoneLabel(it) }
-    val countryNames = remember(strings.language) { TerritoryNames.allFor(strings.language) }
-    val selectedPlace = remember(selectedPlaceId, catalogue) {
-        selectedPlaceId?.let { catalogue.index.findById(it) }
-    }
-
-    LaunchedEffect(api, selectedPlaceId, selectedPlace?.canRecordVisit, strings.language.code, detailRetryTick) {
-        val id = selectedPlaceId ?: return@LaunchedEffect
-        if (selectedPlace?.canRecordVisit != true) return@LaunchedEffect
-        selectedDetail = null
-        detailFailed = false
-        cancellableRunCatching { api.entityDetail(id) }
-            .onSuccess { returned ->
-                val detail = returned?.takeIf { it.id == id }
-                selectedDetail = detail
-                detailFailed = detail == null
-            }
-            .onFailure { detailFailed = true }
-    }
-
     Column(
         modifier = modifier.fillMaxWidth().testTag("stamp-album-page"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            TextButton(
-                onClick = {
-                    focusManager.clearFocus(force = true)
-                    onBack()
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-back"),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(strings.text(UiTextWorld.EXPLORE_ALBUM_BACK))
+        val mapTag = "album-${scope.kind.routeSegment}-${scope.normalizedCode.lowercase()}"
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                TextButton(
+                    onClick = {
+                        focusManager.clearFocus(force = true)
+                        onBack()
+                    },
+                    contentPadding = PaddingValues(horizontal = 4.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-back"),
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
+                    Spacer(Modifier.size(6.dp))
+                    Text(strings.text(UiTextWorld.EXPLORE_ALBUM_BACK), style = MaterialTheme.typography.labelLarge)
+                }
             }
-            AlbumEditionInfo(page.catalogueEdition, "stamp-album-edition")
+            IconButton({ toggle(AlbumAction.EDITION) }, Modifier.size(48.dp).testTag("stamp-album-edition")) {
+                Icon(Icons.Filled.Info, strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION_LABEL), Modifier.size(19.dp),
+                    tint = if (action == AlbumAction.EDITION) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton({ toggle(AlbumAction.MAP) }, Modifier.size(48.dp).testTag("explore-set-map-$mapTag")) {
+                Icon(TripventoryIcons.Public, strings.text(UiTextWorld.EXPLORE_SET_OPEN_MAP), Modifier.size(21.dp),
+                    tint = if (action == AlbumAction.MAP) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton({ toggle(AlbumAction.SHARE) }, Modifier.size(48.dp).testTag("stamp-album-export-toggle")) {
+                Icon(Icons.Filled.Share, strings.text(UiTextWorld.EXPLORE_ALBUM_EXPORT_CARD), Modifier.size(19.dp),
+                    tint = if (action == AlbumAction.SHARE) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (action == AlbumAction.EDITION) {
+            Text(strings.text(UiTextWorld.EXPLORE_ALBUM_EDITION, page.catalogueEdition), style = MaterialTheme.typography.bodySmall)
+            if (page.total > 0) {
+                AlbumMilestone.entries.forEach { step ->
+                    val reached = step in page.reachedMilestones
+                    Text(
+                        milestoneLabel(step),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (reached) AlbumGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (reached) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.testTag("stamp-album-milestone-${step.percent}"),
+                    )
+                }
+            }
+        }
+        if (action == AlbumAction.MAP) {
+            SetMapOptions(mapTag) { filter -> onOpenMapWithFilter(scope, filter) }
         }
 
         StampAlbumHeaderCard(
@@ -182,12 +187,9 @@ internal fun StampAlbumPage(
             title = title,
             kindLabel = kindLabel,
             milestoneLabel = milestoneLabel,
-            sharePanelOpen = sharePanelOpen,
-            onToggleSharePanel = { sharePanelOpen = !sharePanelOpen },
-            onOpenMap = { memberFilter -> onOpenMapWithFilter(scope, memberFilter) },
         )
 
-        if (sharePanelOpen) {
+        if (action == AlbumAction.SHARE) {
             StampAlbumSharePanel(
                 page = page,
                 title = title,
@@ -196,35 +198,6 @@ internal fun StampAlbumPage(
                 privacySettings = privacySettings,
                 onOpenPrivacySettings = onOpenPrivacySettings,
             )
-        }
-
-        selectedPlace?.let { place ->
-            Column(Modifier.fillMaxWidth().testTag(if (selectedDetail != null) "stamp-album-preview-loaded-${place.id}" else "stamp-album-preview-pending-${place.id}")) {
-                if (place.canRecordVisit && selectedDetail == null && !detailFailed) {
-                    LinearProgressIndicator(Modifier.fillMaxWidth().testTag("stamp-album-preview-loading-${place.id}"))
-                }
-                ExplorePlacePreview(
-                    place = place,
-                    detail = selectedDetail,
-                    // Album cards are not the map-marker what-if surface. No fabricated prediction.
-                    impact = null,
-                    impactEligible = false,
-                    selectedCountrySideIds = emptySet(),
-                    snapshot = snapshot,
-                    countryNamesByIso3 = countryNames,
-                    distanceKm = null,
-                    onOpenCollection = { code ->
-                        selectedPlaceId = null
-                        onOpenAlbumSet(code)
-                    },
-                    onRetryDetail = if (detailFailed) { { detailFailed = false; detailRetryTick++ } } else null,
-                    onToggleCountrySide = {},
-                    onRetryImpact = null,
-                    onOpen = { onOpenEntity(place.id) },
-                    onClose = { selectedPlaceId = null },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                )
-            }
         }
 
         if (page.total == 0) {
@@ -250,82 +223,13 @@ internal fun StampAlbumPage(
             return@Column
         }
 
-        // Controls: Album / List mode, optional country grouping, status chips, scoped search
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    FilterChip(
-                        selected = displayMode == AlbumDisplayMode.ALBUM,
-                        onClick = { displayMode = AlbumDisplayMode.ALBUM },
-                        label = { Text(strings.text(UiTextWorld.EXPLORE_ALBUM_MODE_ALBUM)) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-mode-album"),
-                    )
-                    FilterChip(
-                        selected = displayMode == AlbumDisplayMode.LIST,
-                        onClick = { displayMode = AlbumDisplayMode.LIST },
-                        label = { Text(strings.text(UiTextWorld.EXPLORE_ALBUM_MODE_LIST)) },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-mode-list"),
-                    )
-                    if (displayMode == AlbumDisplayMode.LIST && scope.kind != AlbumScopeKind.COUNTRY) {
-                        FilterChip(
-                            selected = groupByCountry,
-                            onClick = { groupByCountry = !groupByCountry },
-                            label = { Text(strings.text(UiTextWorld.EXPLORE_ALBUM_GROUP_BY_COUNTRY)) },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-group-country"),
-                        )
-                    }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf(
-                        ExploreStatusFilter.ALL to UiTextEntity.SET_FILTER_ALL,
-                        ExploreStatusFilter.BEEN to UiTextEntity.SET_FILTER_COLLECTED,
-                        ExploreStatusFilter.NOT_BEEN to UiTextEntity.SET_FILTER_MISSING,
-                        ExploreStatusFilter.WANT to UiTextWorld.EXPLORE_STATE_WANT,
-                    ).forEach { (filter, labelKey) ->
-                        FilterChip(
-                            selected = statusFilter == filter,
-                            onClick = { statusFilter = filter },
-                            label = { Text(strings.text(labelKey)) },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-filter-${filter.name.lowercase()}"),
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    singleLine = true,
-                    placeholder = { Text(strings.text(UiTextWorld.EXPLORE_ALBUM_SEARCH_PLACEHOLDER)) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    trailingIcon = if (searchQuery.isNotEmpty()) {
-                        {
-                            IconButton(
-                                onClick = { searchQuery = "" },
-                                modifier = Modifier.size(48.dp).testTag("stamp-album-search-clear"),
-                            ) {
-                                Icon(Icons.Filled.Clear, contentDescription = strings.text(UiTextWorld.EXPLORE_ALBUM_CLEAR_FILTERS))
-                            }
-                        }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth().testTag("stamp-album-search"),
-                )
-            }
-        }
+        AlbumControls(
+            scope = scope,
+            mode = displayMode, onMode = { displayMode = it },
+            grouped = groupByCountry, onGroup = { groupByCountry = it },
+            status = statusFilter, onStatus = { statusFilter = it },
+            query = searchQuery, onQuery = { searchQuery = it },
+        )
 
         if (page.filteredItems.isEmpty()) {
             Surface(
@@ -368,8 +272,7 @@ internal fun StampAlbumPage(
                 items(page.filteredItems, key = { it.place.id }) { item ->
                     StampMiniatureTile(
                         item = item,
-                        selected = item.place.id == selectedPlaceId,
-                        onClick = { selectedPlaceId = item.place.id },
+                        onClick = { focusManager.clearFocus(force = true); onOpenEntity(item.place.id) },
                     )
                 }
             }
@@ -405,8 +308,7 @@ internal fun StampAlbumPage(
                         items(group.items, key = { "${group.iso3}-${it.place.id}" }) { item ->
                             StampListRow(
                                 item = item,
-                                selected = item.place.id == selectedPlaceId,
-                                onClick = { selectedPlaceId = item.place.id },
+                                onClick = { focusManager.clearFocus(force = true); onOpenEntity(item.place.id) },
                             )
                         }
                     }
@@ -414,8 +316,7 @@ internal fun StampAlbumPage(
                     items(page.filteredItems, key = { it.place.id }) { item ->
                         StampListRow(
                             item = item,
-                            selected = item.place.id == selectedPlaceId,
-                            onClick = { selectedPlaceId = item.place.id },
+                            onClick = { focusManager.clearFocus(force = true); onOpenEntity(item.place.id) },
                         )
                     }
                 }
@@ -431,9 +332,6 @@ private fun StampAlbumHeaderCard(
     title: String,
     kindLabel: String,
     milestoneLabel: String?,
-    sharePanelOpen: Boolean,
-    onToggleSharePanel: () -> Unit,
-    onOpenMap: (SetMemberFilter) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val borderColor = if (page.isComplete) AlbumGold.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
@@ -445,8 +343,10 @@ private fun StampAlbumHeaderCard(
         modifier = Modifier.fillMaxWidth().testTag("stamp-album-header"),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().background(
+                Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), Color.Transparent))
+            ).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -463,7 +363,7 @@ private fun StampAlbumHeaderCard(
                     )
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -471,9 +371,8 @@ private fun StampAlbumHeaderCard(
                     if (page.total > 0) {
                         Text(
                             text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(page.inked.toLong()), strings.integer(page.total.toLong()))} · ${albumProgressLabel(page.inked, page.total)}",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("stamp-album-progress"),
                         )
                     }
@@ -481,66 +380,8 @@ private fun StampAlbumHeaderCard(
             }
 
             if (page.total > 0) {
-                // Progress track with descriptive milestone markers (25/50/75/90/100%)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    if (page.fraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(page.fraction)
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(if (page.isComplete) AlbumGold else MaterialTheme.colorScheme.primary),
-                        )
-                    }
-                }
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.testTag("stamp-album-milestones"),
-                ) {
-                    if (page.isComplete) {
-                        GoldSealBadge()
-                    }
-                    AlbumMilestone.entries.forEach { milestone ->
-                        val reached = milestone in page.reachedMilestones
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = when {
-                                reached && milestone == AlbumMilestone.COMPLETE -> AlbumGoldSurface
-                                reached -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                            },
-                            border = BorderStroke(
-                                1.dp,
-                                when {
-                                    reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold.copy(alpha = 0.75f)
-                                    reached -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                                    else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                                },
-                            ),
-                        ) {
-                            Text(
-                                text = "${milestone.percent}%",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (reached) FontWeight.Bold else FontWeight.Normal,
-                                color = when {
-                                    reached && milestone == AlbumMilestone.COMPLETE -> AlbumGold
-                                    reached -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            )
-                        }
-                    }
-                }
-
+                AlbumProgressTrack(page.fraction, page.isComplete, Modifier.testTag("stamp-album-milestones"))
+                if (page.isComplete) GoldSealBadge()
                 if (milestoneLabel != null && !page.isComplete) {
                     Text(
                         text = milestoneLabel,
@@ -550,23 +391,28 @@ private fun StampAlbumHeaderCard(
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ExploreSetMapActions(
-                    tag = "album-${page.scope.kind.routeSegment}-${page.scope.normalizedCode.lowercase()}",
-                    onBrowse = onOpenMap,
-                )
-                TextButton(
-                    onClick = onToggleSharePanel,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-export-toggle"),
-                ) {
-                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.size(6.dp))
-                    Text(strings.text(UiTextWorld.EXPLORE_ALBUM_EXPORT_CARD))
+        }
+    }
+}
+
+@Composable
+internal fun AlbumProgressTrack(fraction: Float, complete: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(colors.surfaceContainerHighest)
+            .drawWithContent {
+                drawContent()
+                AlbumMilestone.entries.forEach { step ->
+                    if (step.percent < 100) {
+                        val x = size.width * step.percent / 100f
+                        drawLine(colors.surface, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                    }
                 }
-            }
+            },
+    ) {
+        if (fraction > 0f) {
+            Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape)
+                .background(if (complete) AlbumGold else colors.primary))
         }
     }
 }
@@ -622,6 +468,8 @@ internal fun AlbumCoverEmblem(
                 category = category,
                 state = ArtInkState.INKED,
                 size = 56.dp,
+                modifier = Modifier.size(56.dp),
+                missingArt = { CollectibleEmblem(category, tint, Modifier.size(32.dp)) },
                 rarity = coverPlace.rarity,
                 reducedMotion = true,
             )
@@ -634,7 +482,6 @@ internal fun AlbumCoverEmblem(
 @Composable
 private fun StampMiniatureTile(
     item: AlbumStampItem,
-    selected: Boolean,
     onClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -645,13 +492,11 @@ private fun StampMiniatureTile(
         InkState.GHOST -> ArtInkState.GHOST
     }
     val borderColor = when {
-        selected -> MaterialTheme.colorScheme.primary
         item.isInked -> AlbumGold.copy(alpha = 0.55f)
         item.inkState == InkState.WANT -> AlbumWantAmber.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
     }
     val containerColor = when {
-        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
         item.isInked -> MaterialTheme.colorScheme.surfaceContainerHigh
         else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
@@ -661,7 +506,7 @@ private fun StampMiniatureTile(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = containerColor,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
+        border = BorderStroke(1.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
@@ -676,20 +521,38 @@ private fun StampMiniatureTile(
                 artKey = item.place.artKey,
                 category = category,
                 state = artState,
-                size = 68.dp,
+                size = 72.dp,
+                modifier = Modifier.size(72.dp),
+                missingArt = {
+                    val pictogram = when (item.place.artKey) {
+                        "sight-machu-picchu" -> CollectibleEmblems.MountainPeak
+                        "sight-petra" -> CollectibleEmblems.Ruins
+                        else -> CollectibleEmblems.collectionPictogram(item.place.artKey)
+                    }
+                    val tint = when {
+                        item.isInked -> AlbumGold
+                        item.inkState == InkState.WANT -> AlbumWantAmber
+                        else -> MaterialTheme.colorScheme.primary
+                    }
+                    Box(Modifier.size(58.dp).clip(CircleShape).background(tint.copy(alpha = 0.09f)),
+                        contentAlignment = Alignment.Center) {
+                        if (pictogram != null) Icon(pictogram, null, Modifier.size(32.dp), tint)
+                        else CollectibleEmblem(category, tint, Modifier.size(32.dp))
+                    }
+                },
                 rarity = item.place.rarity,
                 postmark = postmark,
                 reducedMotion = true,
             )
             Text(
                 text = item.place.name,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (item.isInked) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (item.isInked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                minLines = 2,
+                minLines = 1,
             )
             when {
                 item.postmarkDate != null -> Text(
@@ -712,7 +575,12 @@ private fun StampMiniatureTile(
                     color = TripventorySemanticColors.success,
                     maxLines = 1,
                 )
-                else -> Spacer(Modifier.height(14.dp))
+                else -> Text(
+                    item.place.countryIso3.firstOrNull()?.let { TerritoryNames.nameFor(it, strings.language) }.orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
             }
             if (item.isTransboundary) {
                 Surface(
@@ -737,7 +605,6 @@ private fun StampMiniatureTile(
 @Composable
 private fun StampListRow(
     item: AlbumStampItem,
-    selected: Boolean,
     onClick: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -749,10 +616,10 @@ private fun StampListRow(
     }
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(
-            if (selected) 1.5.dp else 1.dp,
-            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
         ),
         modifier = Modifier
             .fillMaxWidth()

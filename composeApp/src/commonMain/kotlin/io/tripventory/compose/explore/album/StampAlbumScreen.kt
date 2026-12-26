@@ -1,7 +1,6 @@
 package io.tripventory.compose.explore.album
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -168,12 +164,10 @@ internal fun StampAlbumScreen(
             catalogue = catalogue,
             snapshot = exploreSnapshot,
             scope = AlbumScope(activeKind, activeCode),
-            api = api,
             privacySettings = privacySettings,
             onBack = { onAlbumRouteChanged(activeKind.routeSegment, null) },
             onOpenEntity = onOpenEntity,
             onOpenMapWithFilter = onOpenMapWithFilter,
-            onOpenAlbumSet = { setCode -> onAlbumRouteChanged(AlbumScopeKind.SET.routeSegment, setCode) },
             onOpenPrivacySettings = onOpenPrivacySettings,
             modifier = modifier,
         )
@@ -226,7 +220,7 @@ internal fun StampAlbumScreen(
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("stamp-album-hub"),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Hero banner with deduplicated totals + catalogue edition
         Surface(
@@ -236,8 +230,8 @@ internal fun StampAlbumScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -245,7 +239,7 @@ internal fun StampAlbumScreen(
                 ) {
                     Text(
                         text = strings.text(UiTextWorld.EXPLORE_ALBUM_TITLE),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
                     AlbumEditionInfo(catalogue.version, "stamp-album-hub-edition")
@@ -261,23 +255,7 @@ internal fun StampAlbumScreen(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.testTag("stamp-album-global-totals"),
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    if (globalFraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(globalFraction)
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(if (globalTotals.total > 0 && globalTotals.been == globalTotals.total) AlbumGold else MaterialTheme.colorScheme.primary),
-                        )
-                    }
-                }
+                AlbumProgressTrack(globalFraction, globalTotals.total > 0 && globalTotals.been == globalTotals.total)
                 if (hasTransboundary) {
                     Text(
                         text = strings.text(UiTextWorld.EXPLORE_ALBUM_TRANSBOUNDARY_NOTE),
@@ -345,22 +323,15 @@ internal fun StampAlbumScreen(
             }
         }
 
-        // Dimension switcher: Sets / Continents / Countries
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        AlbumTabs(Modifier.fillMaxWidth()) {
             listOf(
                 AlbumScopeKind.SET to UiTextWorld.EXPLORE_ALBUM_SCOPE_SET,
                 AlbumScopeKind.CONTINENT to UiTextWorld.EXPLORE_ALBUM_SCOPE_CONTINENT,
                 AlbumScopeKind.COUNTRY to UiTextWorld.EXPLORE_ALBUM_SCOPE_COUNTRY,
             ).forEach { (kind, labelKey) ->
-                FilterChip(
-                    selected = browseKind == kind,
-                    onClick = { browseKind = kind },
-                    label = { Text(strings.text(labelKey)) },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-browse-${kind.routeSegment}"),
-                )
+                AlbumTab(strings.text(labelKey), browseKind == kind, "stamp-album-browse-${kind.routeSegment}") {
+                    browseKind = kind
+                }
             }
         }
 
@@ -501,23 +472,7 @@ private fun AlbumSummaryCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                if (summary.fraction > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(summary.fraction)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (summary.isComplete) AlbumGold else MaterialTheme.colorScheme.primary),
-                    )
-                }
-            }
+            AlbumProgressTrack(summary.fraction, summary.isComplete)
         }
     }
 }

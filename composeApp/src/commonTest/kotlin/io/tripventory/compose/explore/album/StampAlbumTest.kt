@@ -168,6 +168,12 @@ class StampAlbumTest {
 
     @Test
     fun albumRoutesParseAndRoundTrip() {
+        val id = "00000000-0000-4000-8000-000000000001"
+        val profile = AppRoute.EntityCard(id, album = AppRoute.StampAlbum("set", "WORLD_UNESCO"))
+        assertEquals(profile, AppRoutes.parse(AppRoutes.toHash(profile)))
+        val editorial = profile.copy(entityId = "sight:matterhorn")
+        assertEquals(editorial, AppRoutes.parse(AppRoutes.toHash(editorial)))
+        assertEquals(AppRoute.EntityCard(id), AppRoutes.parse("#/explore/$id?album=set/../bad"))
         val routes = listOf(
             AppRoute.StampAlbum() to "#/explore/album",
             AppRoute.StampAlbum("country", "FRA") to "#/explore/album/country/FRA",

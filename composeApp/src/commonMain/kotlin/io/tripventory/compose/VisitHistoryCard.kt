@@ -59,11 +59,20 @@ import io.tripventory.compose.explore.fromVisit
 import io.tripventory.compose.explore.pickSummary
 import io.tripventory.compose.overview.UiTextFirstAtlas
 import io.tripventory.compose.icons.CollectibleEmblems
-import kotlinx.coroutines.Job
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+
+internal class VisitDraft {
+    var query by mutableStateOf("")
+    var selected by mutableStateOf<PlaceDto?>(null)
+    var whenPick by mutableStateOf(WhenPick())
+    var stayGroupId by mutableStateOf(newUuid())
+    var showAdvanced by mutableStateOf(false)
+    var sidesFor by mutableStateOf<String?>(null)
+    var sides by mutableStateOf(emptySet<String>())
+}
 
 @Composable
 internal fun VisitHistoryCard(
@@ -72,17 +81,16 @@ internal fun VisitHistoryCard(
     accountNamespace: String,
     active: Boolean,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    draft: VisitDraft = remember(accountNamespace) { VisitDraft() },
     refreshOfflineQueue: suspend () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
-    var query by remember { mutableStateOf("") }
+    var query by draft::query
+    var selected by draft::selected
+    var whenPick by draft::whenPick
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
-    var selected by remember { mutableStateOf<PlaceDto?>(null) }
-    var searchJob by remember { mutableStateOf<Job?>(null) }
-    var searchGeneration by remember { mutableStateOf(0) }
-    var whenPick by remember { mutableStateOf(WhenPick()) }
     val today = rememberToday()
     val visitDates = CheckInDates.resolve(whenPick.toCheckInWhen(), today)
     val equivalentChoice = rememberManualCityEquivalentChoice(
@@ -90,10 +98,10 @@ internal fun VisitHistoryCard(
     )
     val mappedTarget = equivalentChoice.attraction
     val needsCountrySide = (mappedTarget?.countrySides?.size ?: 0) > 1
-    var selectedSides by remember(accountNamespace, selected?.geoEntityId, mappedTarget?.id) { mutableStateOf(emptySet<String>()) }
+    val selectedSides = if (draft.sidesFor == mappedTarget?.id) draft.sides else emptySet()
 
-    var stayGroupId by remember { mutableStateOf(newUuid()) }
-    var showAdvanced by remember { mutableStateOf(false) }
+    var stayGroupId by draft::stayGroupId
+    var showAdvanced by draft::showAdvanced
     val initialTimeline = remember(accountNamespace) {
         val cachedTimeline = readCache.load(
             OfflineReadCache.KEY_VISIT_TIMELINE,
@@ -163,6 +171,20 @@ internal fun VisitHistoryCard(
     }
     LaunchedEffect(api, active) { if (active) refreshTimeline() }
 
+    LaunchedEffect(query, selected, active, api, placeCatalogue) {
+        val trimmed = query.trim()
+        if (!active || selected != null || trimmed.length < 2) return@LaunchedEffect
+        val results = cancellableRunCatching { api.searchPlaces(trimmed) }.getOrNull()
+            ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+        if (selected == null && query.trim() == trimmed) {
+            places = results.orEmpty()
+            if (results == null) {
+                message = strings.text(UiText.GENERIC_ERROR)
+                messageError = true
+            }
+        }
+    }
+
     val empty = timelineKnown && timeline.isEmpty() && !timelineFailed && justDeleted.isEmpty()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -178,23 +200,9 @@ internal fun VisitHistoryCard(
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, { value ->
+                    draft.sides = emptySet()
                     query = value; selected = null; places = emptyList()
                     message = null; messageError = false
-                    searchJob?.cancel()
-                    val generation = ++searchGeneration
-                    if (value.trim().length >= 2) searchJob = scope.launch {
-                        val trimmed = value.trim()
-                        cancellableRunCatching { api.searchPlaces(trimmed) }
-                            .onSuccess { if (generation == searchGeneration && selected == null) places = it }
-                            .onFailure {
-                                val offline = placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
-                                if (offline != null) {
-                                    if (generation == searchGeneration && selected == null) { places = offline; message = null }
-                                } else if (generation == searchGeneration && selected == null) {
-                                    message = strings.text(UiText.GENERIC_ERROR); messageError = true
-                                }
-                            }
-                    } else places = emptyList()
                 }, modifier = Modifier.fillMaxWidth().testTag("visit-place-search"), label = { Text(strings.text(UiText.SEARCH_PLACE)) },
                     enabled = !busy, singleLine = true, shape = MaterialTheme.shapes.medium,
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) })
@@ -202,7 +210,6 @@ internal fun VisitHistoryCard(
                     TextButton(
                         onClick = {
                             focusManager.clearFocus(force = true)
-                            searchJob?.cancel(); searchGeneration++
                             selected = place; query = place.name; places = emptyList(); message = null; messageError = false
                         },
                         modifier = Modifier.fillMaxWidth(), enabled = !busy
@@ -217,7 +224,8 @@ internal fun VisitHistoryCard(
                     if (needsCountrySide && !busy) {
                         Text(strings.text(UiTextEntity.CHECKIN_SIDE_TITLE), style = MaterialTheme.typography.titleSmall)
                         CountrySideTicks(mappedTarget!!.countrySides, selectedSides) { id ->
-                            selectedSides = if (id in selectedSides) selectedSides - id else selectedSides + id
+                            draft.sidesFor = mappedTarget.id
+                            draft.sides = if (id in selectedSides) selectedSides - id else selectedSides + id
                         }
                     }
                     if (!busy) StepWhenField(whenPick, { whenPick = it }, strings.text(UiTextEntity.CHECKIN_WHEN), tag = "visit-when", modifier = Modifier.fillMaxWidth())
@@ -262,7 +270,7 @@ internal fun VisitHistoryCard(
                                 runCatching { api.createVisit(request) }
                                     .onSuccess {
                                         message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
-                                        selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; refreshTimeline()
+                                        draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; refreshTimeline()
                                     }
                                     .onFailure { error ->
                                         val retryable = isRetryableForOffline(error)
@@ -275,7 +283,7 @@ internal fun VisitHistoryCard(
                                                 )
                                             }.onSuccess {
                                                 message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                                selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
+                                                draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
                                                 refreshOfflineQueue()
                                             }.onFailure { message = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED); messageError = true }
                                         } else { message = strings.text(UiText.GENERIC_ERROR); messageError = true }

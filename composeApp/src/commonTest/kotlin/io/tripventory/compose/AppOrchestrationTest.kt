@@ -43,7 +43,7 @@ class AppOrchestrationTest {
     @Test
     fun `only Overview loads on open`() {
         assertEquals(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS), loadsOnOpen(AppDestination.OVERVIEW))
-        listOf(AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE).forEach {
+        listOf(AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE, AppDestination.ALBUM).forEach {
             assertEquals(emptyList(), loadsOnOpen(it), it.name)
         }
     }
@@ -52,7 +52,13 @@ class AppOrchestrationTest {
     fun `routes map to their destination and back`() {
         assertEquals(AppDestination.FLIGHTS, AppRoute.FlightDetail("f1").destination())
         assertEquals(AppDestination.FLIGHTS, AppRoute.FlightImport.destination())
-        assertEquals(AppDestination.EXPLORE, AppRoute.Explore("visits").destination())
+        assertEquals(AppDestination.ROAD_TRIPS, AppRoute.Explore("visits").destination())
+        for (section in listOf("ledger", "collections", "countries")) {
+            assertEquals(AppDestination.OVERVIEW, AppRoute.Explore(section).destination())
+        }
+        val album = AppRoute.StampAlbum("country", "PER")
+        assertEquals(AppDestination.ALBUM, album.destination())
+        assertEquals(AppDestination.ALBUM, AppRoute.EntityCard("p1", album = album).destination())
         AppDestination.entries.forEach { assertEquals(it, it.route().destination(), it.name) }
     }
 }

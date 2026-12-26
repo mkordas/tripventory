@@ -104,6 +104,7 @@ internal fun AtlasLedger(
     sharedStore: ExploreStateStore? = null,
     onOpenEntity: (String) -> Unit,
     onOpenMapAtYear: (Int?) -> Unit,
+    onOpenVisits: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -230,6 +231,7 @@ internal fun AtlasLedger(
                         uncertainBeenCount = ledger.uncertainBeenPlaceIds.size,
                         uncertainFulfilledCount = ledger.uncertainFulfilledDreamEpisodeIds.size,
                         onYearChange = viewModel::setTimeMachineYear,
+                        onOpenVisits = onOpenVisits,
                         onOpenMap = {
                             focusManager.clearFocus(force = true)
                             onOpenMapAtYear(effectiveSelectedYear)
@@ -355,6 +357,7 @@ private fun LedgerHeaderCard(
     uncertainFulfilledCount: Int,
     onYearChange: (Int?) -> Unit,
     onOpenMap: () -> Unit,
+    onOpenVisits: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     Surface(
@@ -368,7 +371,7 @@ private fun LedgerHeaderCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val wideHeader = maxWidth >= 520.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val wideHeader = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val titleBlock: @Composable (Modifier) -> Unit = { m ->
                     Column(modifier = m, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -396,17 +399,27 @@ private fun LedgerHeaderCard(
                     }
                 }
                 val openButton: @Composable () -> Unit = {
-                    FilledTonalButton(
-                        onClick = onOpenMap,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-ledger-open-map"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.DateRange,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(strings.text(UiTextWorld.EXPLORE_LEDGER_OPEN_MAP))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(
+                            onClick = onOpenMap,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-ledger-open-map"),
+                        ) {
+                            Icon(
+                                imageVector = io.tripventory.compose.TripventoryIcons.Public,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.text(UiTextWorld.EXPLORE_LEDGER_OPEN_MAP))
+                        }
+                        TextButton(
+                            onClick = onOpenVisits,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("overview-progress-visits"),
+                        ) {
+                            Icon(Icons.Filled.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.text(UiTextWorld.VISIT_HISTORY))
+                        }
                     }
                 }
                 if (wideHeader) {

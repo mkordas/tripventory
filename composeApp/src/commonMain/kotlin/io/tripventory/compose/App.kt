@@ -510,15 +510,16 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val showingOverview = route == AppRoute.Overview || (route is AppRoute.Explore && selectedDestination == AppDestination.OVERVIEW)
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = showingOverview
     )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
-        enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
+        enabled = showingOverview && overviewPrefs.showRarityVaultPreview,
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
@@ -542,7 +543,8 @@ fun App(
             settingsOriginRoute = route
         }
         if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+            (target.destination() == AppDestination.ROAD_TRIPS ||
+                route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
                 ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
                     (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
@@ -638,7 +640,7 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty())
+            (showingOverview && state.savedFlights.isNotEmpty())
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
     LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {

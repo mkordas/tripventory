@@ -329,9 +329,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         captureEvidence("explore-polish-phone")
-        page.locator("#explore-tab-collections").clickCompose()
+        page.openOverviewDetails()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
-        page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#explore-world-collections-title").waitFor()
         val unesco = page.locator("#world-set-unesco-heritage")
         val description = page.locator("#world-set-description-unesco-heritage")
         description.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
@@ -627,7 +627,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Screenshot review temporarily changes the responsive layout and may
         // scroll the content. Reacquire the tab inside the actual main list.
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
-        page.locator("#explore-tab-map").clickComposeInMainList()
+        page.locator("#navigation-explore").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-map-screen").waitFor()
         page.locator("#explore-sight-map").waitFor()
@@ -637,7 +637,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-omni-search").waitFor()
         page.getByLabel("Search sights and UNESCO places").waitFor()
         page.locator("[id^=explore-result-]").first().waitFor()
-        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-counter-line"))
 
         // The layout can wrap the tool bar without changing the route. The
         // main-list click helper waits for stable canvas bounds after resize.
@@ -658,8 +658,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
 
-        page.locator("#explore-tab-collections").clickComposeInMainList()
-        page.waitForCondition { page.url().endsWith("#/explore/collections") }
+        page.openOverviewDetails()
         page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#explore-world-collections-title").waitFor()

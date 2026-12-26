@@ -65,53 +65,25 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `phone Explore tabs fit compact widths and navigate all four destinations`() = withFailureArtifact {
+    fun `phone Explore has only the map and global destinations remain reachable`() = withFailureArtifact {
         for (width in listOf(390, 360)) {
             page.setViewportSize(width, if (width == 360) 800 else 844)
             page.navigate("$webBaseUrl/#/explore/map")
             page.locator("#explore-phone-header").waitFor()
             page.locator("[id^='explore-result-']").first().waitFor()
-            val capture = checkNotNull(page.locator("#global-quick-capture").boundingBox())
-            // The compact chrome is a Map-specific contract. Check all four
-            // real targets before switching to another destination, whose full
-            // width header intentionally differs from the Map header.
-            for (tab in listOf("map", "ledger", "collections", "visits")) {
-                val control = page.locator("#explore-tab-$tab")
-                page.waitForCondition { control.boundingBox() != null }
+            assertThat(page.locator("[id^='explore-tab-']")).hasCount(0)
+            for (name in listOf("overview", "flights", "road_trips", "explore", "achievements", "album")) {
+                val control = page.locator("#navigation-$name")
                 val box = checkNotNull(control.boundingBox())
-                assertTrue(box.width >= 47.0 && box.height >= 47.0, "$tab must keep a 48 dp target")
-                assertTrue(box.x >= 0.0 && box.x + box.width <= capture.x + 1.0,
-                    "$tab must be visible before the action buttons at $width dp")
+                assertTrue(box.width >= 47 && box.height >= 47 && box.x >= 0 && box.x + box.width <= width + 1)
             }
-            for ((tab, route) in listOf("ledger" to "ledger", "collections" to "collections",
-                "visits" to "visits", "map" to "")) {
-                val control = page.locator("#explore-tab-$tab")
-                // Route replacement detaches the old Compose semantics nodes.
-                // Wait for the newly mounted real target, then perform one click.
-                page.waitForCondition { control.boundingBox() != null }
-                control.clickComposeInMainList(minimumStableMillis = 350L)
-                page.waitForCondition { page.url().endsWith(if (route.isEmpty()) "#/explore" else "#/explore/$route") }
-                page.locator("#explore-tab-$tab[aria-selected=true]").waitFor()
-                if (tab == "collections") {
-                    page.locator("#explore-hub").waitFor()
-                    // A legacy deep-link scroll used to jump below the tabs after 300 ms.
-                    // Observe the actual canvas bounds across that interval; a normal tab
-                    // opening must leave the next tab reachable without scrolling back.
-                    val start = System.nanoTime()
-                    val visits = page.locator("#explore-tab-visits")
-                    val list = page.locator("#main-scroll-list")
-                    page.waitForCondition {
-                        val next = visits.boundingBox()
-                        val visible = list.boundingBox()
-                        assertTrue(next != null && visible != null && next.y >= visible.y &&
-                            next.y + next.height <= visible.y + visible.height,
-                            "Collections tab auto-scrolled the navigation offscreen at $width dp")
-                        System.nanoTime() - start >= 800_000_000L
-                    }
-                    if (width == 390) captureEvidence("explore-collections-entry-phone")
-                    else captureEvidence("explore-collections-entry-360-phone")
-                }
-            }
+            page.openVisits()
+            page.openOverviewDetails()
+            page.locator("#explore-omni-search").scrollComposeInMainList(browserBottomInset = 96.0)
+            if (width == 390) captureEvidence("explore-collections-entry-phone")
+            else captureEvidence("explore-collections-entry-360-phone")
+            page.locator("#navigation-explore").clickCompose()
+            page.locator("#explore-map-screen").waitFor()
         }
 
         for (segment in listOf("collections", "countries")) {

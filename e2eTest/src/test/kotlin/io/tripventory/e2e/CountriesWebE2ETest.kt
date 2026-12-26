@@ -161,14 +161,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
         page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         val collectionId = createParisCollection()
         assertParisMembership(collectionId, visited = false)
 
-        page.selectPlacesTab("visits")
+        page.openVisits()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -180,7 +180,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         assertCollectionProgress("1 / 1")
         assertParisMembership(collectionId, visited = true)
     }
@@ -235,7 +235,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
 
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
@@ -270,7 +270,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails(countries = true)
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
