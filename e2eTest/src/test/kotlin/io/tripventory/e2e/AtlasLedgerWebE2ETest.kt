@@ -150,7 +150,7 @@ class AtlasLedgerWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#global-action-dock")).hasCount(0)
         assertThat(ledgerHeader).not().containsText(catalogueVersion)
-        assertThat(ledgerHeader).not().containsText(Pattern.compile("(?i)Edition\\s+[0-9a-f]{12,}"))
+        assertThat(ledgerHeader).not().containsText(Pattern.compile("Edition\\s+[0-9a-f]{12,}", Pattern.CASE_INSENSITIVE))
         assertThat(page.locator("#explore-ledger-rarest")).isVisible()
         assertThat(page.locator("#explore-ledger-longest-dream")).isVisible()
         assertThat(page.locator("#explore-ledger-rarity")).isVisible()
