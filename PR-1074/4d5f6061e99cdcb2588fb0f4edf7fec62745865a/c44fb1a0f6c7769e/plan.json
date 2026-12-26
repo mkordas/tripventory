@@ -1,7 +1,7 @@
 {
   "pr": 1074,
-  "head": "ea9fc0b5dd1e4e6cc594c55b5f72242c8c8fa041",
-  "revision": "ea9fc0b5dd1e4e6cc594c55b5f72242c8c8fa041",
+  "head": "4d5f6061e99cdcb2588fb0f4edf7fec62745865a",
+  "revision": "4d5f6061e99cdcb2588fb0f4edf7fec62745865a",
   "spec": "stamp-album, atlas-ledger, overview, trips-wide, trips-phone, visits-wide, visits-phone, explore-wide, explore-phone, explore-collections-entry, explore-polish-phone, overview-polish-phone, wrapped-studio-atlas-wide, wrapped-studio-atlas-phone, wrapped-studio-figures-phone",
   "views": [
     "explore-album-hub-wide",
@@ -17,6 +17,7 @@
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "overview-empty-phone",
+    "overview-first-atlas-phone",
     "overview-collected-emblem-wide-dark",
     "trips-wide",
     "trips-phone",
@@ -47,6 +48,7 @@
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile",
     "overview-empty-phone": "mobile",
+    "overview-first-atlas-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
     "explore-album-hub-wide": "desktop",
     "explore-album-hub-phone": "mobile",
@@ -62,5 +64,5 @@
     "wrapped-studio-atlas-phone": "mobile",
     "wrapped-studio-figures-phone": "mobile"
   },
-  "key": "36985138dfb52bcb"
+  "key": "c44fb1a0f6c7769e"
 }
