@@ -74,7 +74,9 @@ object PersonalArchiveValidator {
                     ArchiveValidationIssueDto(
                         code = "INVALID_JSON",
                         path = "$",
-                        message = ex.message?.take(240) ?: "Could not parse archive JSON."
+                        // Do not quote the decoder's input excerpt from a memory export.
+                        message = if ("\"privateMemories\"" in trimmed) "Could not parse archive JSON."
+                            else ex.message?.take(240) ?: "Could not parse archive JSON."
                     )
                 )
             )
@@ -109,6 +111,15 @@ object PersonalArchiveValidator {
         validateCollections(archive, errors)
         validateWantEpisodes(archive, errors, warnings)
         validateMotionProjects(archive, errors)
+        val memoryIds = mutableSetOf<String>()
+        val asOf = runCatching { Instant.parse(archive.exportedAt) }.getOrNull()
+        archive.privateMemories.forEachIndexed { index, entry ->
+            if (!memoryIds.add(entry.id) || asOf == null || !PrivateMemoryPolicy.validEntry(entry, asOf)) {
+                errors += ArchiveValidationIssueDto(
+                    "INVALID_PRIVATE_MEMORY", "$.privateMemories[$index]", "Invalid or duplicate private memory."
+                )
+            }
+        }
         validateOverrides(archive, flightActivityIds, errors, warnings)
         validateProvenance(archive, knownActivityIds, flightActivityIds, errors, warnings)
 
@@ -125,7 +136,8 @@ object PersonalArchiveValidator {
             importBatches = archive.provenance.importBatches.size,
             attractionAchievements = archive.attractionAchievements.size,
             wantEpisodes = archive.wantEpisodes.size,
-            motionProjects = archive.motionProjects.size
+            motionProjects = archive.motionProjects.size,
+            privateMemories = archive.privateMemories.size
         )
 
         if (archive.account.counts != actualCounts) {
