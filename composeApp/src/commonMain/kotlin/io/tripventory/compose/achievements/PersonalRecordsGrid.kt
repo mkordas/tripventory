@@ -33,6 +33,7 @@ import io.tripventory.shared.api.AircraftTypeDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.SightCatalogItemDto
@@ -55,6 +56,10 @@ import io.tripventory.shared.domain.records.RecordSite
 import io.tripventory.shared.domain.records.RecordTrip
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.datetime.LocalDate
+import io.tripventory.shared.domain.wrapped.WrappedSpan
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToLong
 
 internal data class RecordAirports(
@@ -64,6 +69,7 @@ internal data class RecordAirports(
 
 private data class RecordHistory(
     val flights: List<FlightActivityDto>,
+    val dateOnlyFlights: List<DateOnlyFlightDto>,
     val types: List<AircraftTypeDto>,
     val timeline: List<VisitTimelineEntryDto>,
     val trips: List<RoadTripDto>,
@@ -84,6 +90,7 @@ internal fun OverviewStatsWithRecords(
     countries: CountryProgressDto?,
     sights: List<SightCatalogItemDto>,
     readCache: OfflineReadCache,
+    accountNamespace: String,
     aircraftTypeApi: AircraftTypeApi?,
     strings: UiStrings,
     refreshKey: Any? = null,
@@ -91,18 +98,19 @@ internal fun OverviewStatsWithRecords(
     roadTripApi: RoadTripApi? = null,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
 ) {
-    var history by remember(readCache) { mutableStateOf<RecordHistory?>(null) }
-    var loadedOnce by remember { mutableStateOf(false) }
-    var refreshComplete by remember { mutableStateOf(false) }
-    LaunchedEffect(readCache, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
+    var history by remember(readCache, accountNamespace) { mutableStateOf<RecordHistory?>(null) }
+    var loadedOnce by remember(readCache, accountNamespace) { mutableStateOf(false) }
+    var refreshComplete by remember(readCache, accountNamespace) { mutableStateOf(false) }
+    LaunchedEffect(readCache, accountNamespace, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
         refreshComplete = false
         val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+        val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
         var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
         var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
         // Null is "unavailable" (never shown as 0 m); an extrema DTO with both sides null is a known-empty answer.
         var observed = readCache.load(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
 
-        history = RecordHistory(flown, emptyList(), timeline, trips, observed)
+        history = RecordHistory(flown, dateOnly, emptyList(), timeline, trips, observed)
 
         val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
@@ -128,7 +136,8 @@ internal fun OverviewStatsWithRecords(
                 readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), it)
             }
         }
-        history = RecordHistory(flown, types, timeline, trips, observed)
+        coroutineContext.ensureActive()
+        history = RecordHistory(flown, dateOnly, types, timeline, trips, observed)
         loadedOnce = true
         refreshComplete = true
     }
@@ -136,7 +145,7 @@ internal fun OverviewStatsWithRecords(
     val records = remember(history, airports, countries, sights, strings) {
         history?.let { data ->
             buildPersonalRecords(airports.entries, airports.visited, data.flights, data.types, countries, sights,
-                data.timeline, data.trips, { roadTripDisplayName(it, strings) }, data.observed)
+                data.timeline, data.trips, { roadTripDisplayName(it, strings) }, data.observed, data.dateOnlyFlights)
         }
     }
     val extras = remember(records, strings, existing) {
@@ -162,25 +171,58 @@ internal fun buildPersonalRecords(
     timeline: List<VisitTimelineEntryDto>,
     trips: List<RoadTripDto>,
     tripLabelOf: (RoadTripDto) -> String = { it.title },
-    observedElevations: AchievementElevationExtremaDto? = null
+    observedElevations: AchievementElevationExtremaDto? = null,
+    dateOnlyFlights: List<DateOnlyFlightDto> = emptyList(),
 ): PersonalRecords {
-    val byIata = airports.associateBy { it.iataCode }
-    val flown = flights.filter { it.status == "COMPLETED" || it.status == "DIVERTED" }.mapNotNull { a ->
+    val byIata = airports.groupBy { it.iataCode }.mapValues { (_, rows) -> rows.distinctBy { it.geoEntityId }.singleOrNull() }
+    // A correction can temporarily appear in both cache lanes. Use the newest
+    // authoritative version before filtering status, and never count both.
+    val timedVersions = flights.associate { it.id to it.rowVersion }
+    val historicalVersions = dateOnlyFlights.associate { it.id to it.rowVersion }
+    fun coordinate(code: String): GeoCoordinate? =
+        byIata[code]?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+    fun date(value: String?): LocalDate? = value?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val timed = flights.filter { a ->
+        (historicalVersions[a.id]?.let { it <= a.rowVersion } != false) &&
+            (a.status == "COMPLETED" || a.status == "DIVERTED")
+    }.mapNotNull { a ->
         val destination = a.actualDestinationIata ?: a.flight.destinationIata
-        val ym = a.flight.scheduledDeparture.localDateTime.take(7).split("-")
-        val year = ym.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
-        val month = ym.getOrNull(1)?.toIntOrNull()?.takeIf { it in 1..12 } ?: return@mapNotNull null
-        val origin = byIata[a.flight.originIata]
-        val dest = byIata[destination]
+        val departure = date(a.actualDeparture?.localDateTime) ?: date(a.flight.scheduledDeparture.localDateTime)
+            ?: return@mapNotNull null
         RecordFlight(
             id = a.id, originId = a.flight.originIata, destinationId = destination,
             originLabel = a.flight.originIata, destinationLabel = destination,
-            originCoordinate = origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
-            destinationCoordinate = dest?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) },
-            year = year, month = month, aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
+            originCoordinate = coordinate(a.flight.originIata), destinationCoordinate = coordinate(destination),
+            year = departure.year, month = departure.monthNumber,
+            aircraftType = a.flight.aircraftTypeCode, registration = a.actualAircraftRegistration,
             airline = a.flight.marketingCarrierCode ?: a.flight.operatingCarrierCode
         )
     }
+    val untimed = dateOnlyFlights.filter { a ->
+        (timedVersions[a.id]?.let { it < a.rowVersion } != false) &&
+            (a.status == "COMPLETED" || a.status == "DIVERTED")
+    }.mapNotNull { a ->
+        val departure = when (a.timePrecision) {
+            "DATE_ONLY" -> date(a.departureDate)
+            "MONTH", "YEAR" -> {
+                val start = date(a.departureSpanStart) ?: return@mapNotNull null
+                val end = date(a.departureSpanEnd) ?: return@mapNotNull null
+                val expected = if (a.timePrecision == "MONTH") WrappedSpan.month(start.year, start.monthNumber)
+                    else WrappedSpan.year(start.year)
+                start.takeIf { it == expected.start && end == expected.end }
+            }
+            else -> null
+        } ?: return@mapNotNull null
+        val destination = a.actualDestinationIata ?: a.destinationIata
+        RecordFlight(
+            id = a.id, originId = a.originIata, destinationId = destination,
+            originLabel = a.originIata, destinationLabel = destination,
+            originCoordinate = coordinate(a.originIata), destinationCoordinate = coordinate(destination),
+            year = departure.year, month = departure.monthNumber.takeUnless { a.timePrecision == "YEAR" },
+            airline = a.carrierCode,
+        )
+    }
+    val flown = timed + untimed
     val airportSites = airports.filter { it.geoEntityId in visitedAirportIds }.map {
         RecordSite(
             id = it.geoEntityId,

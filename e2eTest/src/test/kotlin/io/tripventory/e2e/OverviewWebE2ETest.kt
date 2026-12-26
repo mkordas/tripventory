@@ -575,6 +575,26 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `personal records include completed date-only history`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        seedManualFlight("LH1364", "FRA", "KRK", "2019-06-02", "2019-06-02", timePrecision = "DATE_ONLY")
+        seedManualFlight("LH1365", "KRK", "FRA", "2019-06-03", "2019-06-03", timePrecision = "DATE_ONLY")
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#personal-records-data-settled").waitFor()
+        val month = page.locator("#record-busiest-month")
+        val year = page.locator("#record-busiest-year")
+        month.scrollComposeIntoView()
+        assertThat(month).containsText("Jun 2019")
+        assertThat(month).containsText("Flights: 2")
+        year.scrollComposeIntoView()
+        assertThat(year).containsText("2019")
+        assertThat(year).containsText("Flights: 2")
+        captureResponsiveEvidence("personal-records-history-wide", "personal-records-history-phone",
+            year, phoneBottomInset = 88.0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `overview shows partial air time for flights with and without times`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2020-05-02", "2020-05-02", timePrecision = "DATE_ONLY")

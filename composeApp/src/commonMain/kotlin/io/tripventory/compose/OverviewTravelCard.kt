@@ -420,7 +420,7 @@ internal fun OverviewTravelCard(
             OverviewStatsWithRecords(
                 tiles, existing, lifetime = year == null && through == null,
                 airports = recordAirports, countries = progress, sights = sightsState.sights.orEmpty(),
-                readCache = readCache, aircraftTypeApi = aircraftTypeApi, strings = strings, refreshKey = refreshKey,
+                readCache = readCache, accountNamespace = accountNamespace, aircraftTypeApi = aircraftTypeApi, strings = strings, refreshKey = refreshKey,
                 travelDataApi = api, roadTripApi = roadTripApi, onOpenEntity = onOpenRecord,
             )
             io.tripventory.compose.overview.MarginNoteCard(
