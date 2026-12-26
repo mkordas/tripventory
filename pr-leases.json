@@ -1,17 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "merge:main": {
-      "owner": "dot-A-1224-disjoint-rating",
-      "expectedHead": "9d8d5777a08bb29ed104d9432c4614c945fe06bd",
-      "baseHead": "9d8d5777a08bb29ed104d9432c4614c945fe06bd",
-      "leaseUntil": "2026-12-26T11:29:11.932Z"
-    },
-    "pr:1060": {
-      "owner": "dot-A-1224-disjoint-rating",
-      "expectedHead": "0762c4a4af353a3be37a2ac5c4d42b309b676418",
-      "baseHead": "9d8d5777a08bb29ed104d9432c4614c945fe06bd",
-      "leaseUntil": "2026-12-26T11:29:11.932Z"
-    }
-  }
+  "leases": {}
 }
