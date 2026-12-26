@@ -37,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -80,6 +82,7 @@ internal fun EditorialMotionStudioPanel(
     onAccessDenied: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     val locale = strings.language.code
     val scope = rememberCoroutineScope()
     val controller = remember(api, accountNamespace, locale) {
@@ -491,11 +494,14 @@ internal fun EditorialMotionStudioPanel(
                     controller.activeRevision?.let { rev ->
                         if (controller.conflict) {
                             Text(strings.text(UiTextMotion.EDITORIAL_CONFLICT), color = MaterialTheme.colorScheme.error)
-                        } else if (!controller.hasUnsavedChanges) {
+                        } else if (controller.showingStaleRevision || !controller.hasUnsavedChanges) {
                             EditorialRevisionStatusBanner(rev)
-                            if (rev.revision > 1) {
+                            if (rev.revision > 1 && !controller.hasUnsavedChanges) {
                                 OutlinedButton(
-                                    onClick = { scope.launch { controller.undoRevision() } },
+                                    onClick = {
+                                        focus.clearFocus(force = true)
+                                        scope.launch { controller.undoRevision() }
+                                    },
                                     enabled = controller.canEdit,
                                     modifier = Modifier.testTag("editorial-undo"),
                                 ) { Text(strings.text(UiTextMotion.EDITORIAL_UNDO, rev.revision - 1)) }
@@ -569,7 +575,10 @@ internal fun EditorialMotionStudioPanel(
                             )
                         }
                         Button(
-                            onClick = { scope.launch { controller.approveCurrentRevision() } },
+                            onClick = {
+                                focus.clearFocus(force = true)
+                                scope.launch { controller.approveCurrentRevision() }
+                            },
                             enabled = controller.canApproveCurrentRevision,
                             modifier = Modifier.testTag("editorial-approve"),
                         ) { Text(strings.text(UiTextMotion.EDITORIAL_APPROVE)) }
@@ -583,7 +592,7 @@ internal fun EditorialMotionStudioPanel(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 WrappedFilterCard(Modifier.testTag("editorial-preview-card")) {
-                    if (controller.hasUnsavedChanges) {
+                    if (controller.hasUnsavedChanges && !controller.showingStaleRevision && !controller.conflict) {
                         Text(
                             strings.text(UiTextMotion.EDITORIAL_DRAFT, (controller.activeRevision?.currentRevision ?: 0) + 1),
                             style = MaterialTheme.typography.labelLarge,
@@ -744,7 +753,15 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
     val index = beats.indexOfFirst { it.factId == selected }.coerceAtLeast(0)
     val beat = beats.getOrNull(index)
     val language = UiLanguages.fromTag(controller.scriptLocale)
-    TextButton(onClick = { languages = !languages }, enabled = enabled, modifier = Modifier.testTag("editorial-language")) {
+    val languageFocus = remember { FocusRequester() }
+    TextButton(
+        onClick = {
+            languageFocus.requestFocus()
+            languages = !languages
+        },
+        enabled = enabled,
+        modifier = Modifier.focusRequester(languageFocus).testTag("editorial-language"),
+    ) {
         Text(strings.text(UiTextMotion.EDITORIAL_LANGUAGE, language.nativeName))
     }
     if (languages) {
@@ -754,7 +771,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
                     selected = target == language,
                     enabled = enabled,
                     onClick = {
-                        focus.clearFocus()
+                        focus.clearFocus(force = true)
                         languages = false
                         scope.launch { controller.localize(target.code) }
                     },
@@ -792,7 +809,7 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
         TextButton(
             enabled = enabled && beats.size > 1,
             onClick = {
-                focus.clearFocus()
+                focus.clearFocus(force = true)
                 controller.editBeats(beats - beat)
             },
             modifier = Modifier.testTag("editorial-remove"),
@@ -813,13 +830,13 @@ private fun Storyboard(controller: EditorialMotionStudioController) {
         val label = fact.label ?: fact.id
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = {
-                focus.clearFocus()
+                focus.clearFocus(force = true)
                 selected = fact.id
                 controller.editBeats(beats.map { if (it == beat) it.copy(factId = fact.id) else it })
             }, enabled = enabled) { Text(strings.text(UiTextMotion.EDITORIAL_REPLACE, label)) }
             if (beats.size < 6) {
                 TextButton(onClick = {
-                    focus.clearFocus()
+                    focus.clearFocus(force = true)
                     controller.editBeats(beats + StoryBeat(fact.id))
                 }, enabled = enabled) { Text(strings.text(UiTextMotion.EDITORIAL_ADD, label)) }
             }

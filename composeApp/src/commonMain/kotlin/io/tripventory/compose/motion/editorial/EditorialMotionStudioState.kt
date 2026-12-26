@@ -164,6 +164,13 @@ internal class EditorialMotionStudioController(
         if (!customScriptMode) regenerateScript()
     }
 
+    val showingStaleRevision: Boolean
+        get() {
+            val rev = activeRevision ?: return false
+            return rev.status != MotionRevisionStatus.CURRENT && rev.script == scriptJson &&
+                rev.factSubjects.toSet() == selectedSubjects && resolvedSnapshot == null
+        }
+
     val hasUnsavedChanges: Boolean
         get() {
             val rev = activeRevision ?: return true
@@ -645,7 +652,7 @@ internal class EditorialMotionStudioController(
         }
     }
 
-    private fun handleFailure(err: Throwable) {
+    private suspend fun handleFailure(err: Throwable) {
         if (err is ApiCallException && (err.statusCode == 401 || err.statusCode == 403)) {
             epoch++
             projects = emptyList()
@@ -655,11 +662,26 @@ internal class EditorialMotionStudioController(
             errorMessage = strings.text(UiTextMotion.EDITORIAL_DENIED)
         } else {
             if (err is ApiCallException && err.statusCode == 409) {
-                conflict = true
                 rightsConfirmed = false
                 statusMessage = null
-                errorMessage = strings.text(UiTextMotion.EDITORIAL_CONFLICT)
-                return
+                // The API also uses 409 for a changed facts hash and quota limits.
+                // Only latch the editor when a fresh read confirms a newer revision.
+                val current = activeRevision
+                if (current != null) {
+                    val token = epoch
+                    val latest = cancellableRunCatching { api.readEditorialMotionProject(current.projectId) }
+                    if (token != epoch || disposed) return
+                    val failure = latest.exceptionOrNull()
+                    if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
+                        handleFailure(failure)
+                        return
+                    }
+                    if (latest.getOrNull()?.let { it.currentRevision != current.currentRevision } == true) {
+                        conflict = true
+                        errorMessage = strings.text(UiTextMotion.EDITORIAL_CONFLICT)
+                        return
+                    }
+                }
             }
             errorMessage = err.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextMotion.EDITORIAL_ERROR)
         }

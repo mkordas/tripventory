@@ -227,6 +227,7 @@ class EditorialMotionStudioTest {
             fake.readStatus = status
             assertTrue(controller.openProject(rev.projectId))
             assertEquals(status, controller.activeRevision?.status)
+            assertTrue(controller.showingStaleRevision)
             assertEquals(rev.script, controller.scriptJson)
             assertNull(controller.resolvedSnapshot)
             assertNull(controller.approvedFactsHash)
@@ -239,6 +240,7 @@ class EditorialMotionStudioTest {
         }
         fake.readStatus = null
         assertTrue(controller.loadFacts())
+        assertFalse(controller.showingStaleRevision)
         assertTrue(controller.hasCurrentFacts)
         assertTrue(controller.attributions.isNotEmpty())
         controller.convertToTemplate()
@@ -336,6 +338,22 @@ class EditorialMotionStudioTest {
         assertTrue(editor.canSave)
         editor.updateClosing("")
         assertFalse(editor.canSave)
+    }
+
+    @Test
+    fun `initial facts conflict allows refresh and retry with the same draft`() = runTest {
+        val api = FakeEditorialTravelApi(true)
+        val editor = EditorialMotionStudioController(api, "en", en)
+        assertTrue(editor.loadFacts())
+        editor.updateHeadline("Keep this opening")
+        api.rejectCreation = true
+        assertFalse(editor.saveProjectOrRevision())
+        assertFalse(editor.conflict)
+        assertNull(editor.activeRevision)
+        api.rejectCreation = false
+        assertTrue(editor.loadFacts())
+        assertTrue(editor.saveProjectOrRevision())
+        assertEquals("Keep this opening", editor.headline)
     }
 
     @Test
@@ -553,6 +571,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
     private val stored = linkedMapOf<String, MutableList<MotionEditorialProjectRevisionDto>>()
     private var nextId = 1
     var factGate: CompletableDeferred<Unit>? = null
+    var rejectCreation = false
     var readStatus: MotionRevisionStatus? = null
 
     private fun requireOwner() {
@@ -614,6 +633,7 @@ private class FakeEditorialTravelApi(var allowOwner: Boolean = false) : TravelDa
 
     override suspend fun createEditorialMotionProject(request: CreateEditorialMotionProjectRequestDto): MotionEditorialProjectRevisionDto {
         requireOwner()
+        if (rejectCreation) throw ApiCallException(409, "Facts changed")
         val projectId = "00000000-0000-4000-8000-${(nextId++).toString().padStart(12, '0')}"
         val snapshot = fakeEditorialSnapshot(request.factSubjects, "en")
         val rev = MotionEditorialProjectRevisionDto(

@@ -241,6 +241,10 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             page.locator("#motion-pause").clickComposeInMainList()
             captureEvidence("editorial-motion-studio-wide", stable = true)
 
+            clickAuthoring("editorial-language")
+            assertThat(page.locator("#editorial-language-pl")).containsText("Polski")
+            page.keyboard().press("Space")
+            assertThat(page.locator("#editorial-language-pl")).hasCount(0)
             clickAuthoring("editorial-later")
             assertThat(page.locator("#editorial-scene-0")).containsText("El Alto")
             clickAuthoring("editorial-duration-6")
