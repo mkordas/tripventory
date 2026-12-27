@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1058": {
+      "owner": "dot-B-0133-durable-denial",
+      "expectedHead": "73022249eacf20ee51c17b20ae4470c82360a531",
+      "baseHead": "2d5ee4cb462e9e6d2c8583762159cb41e8edb3a7",
+      "leaseUntil": "2026-12-27T00:40:25.285Z"
+    }
+  }
 }
