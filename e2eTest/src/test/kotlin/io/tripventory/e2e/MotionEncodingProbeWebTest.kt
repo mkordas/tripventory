@@ -110,6 +110,7 @@ class MotionEncodingProbeWebTest {
         val run = run(listOf(spec("story-cancel", 2160, 3840, 600, cancelAfter = 20)))
         val case = run.cases.single()
         assertNoUpload(run)
+        println("TV-543 fixture cancel: ${run.json}")
         if (case["status"] == "UNSUPPORTED") return // an honest unsupported browser has nothing to cancel
         assertEquals("CANCELLED_CLEAN", case["status"], run.json)
         @Suppress("UNCHECKED_CAST")
@@ -142,6 +143,7 @@ class MotionEncodingProbeWebTest {
         """.trimIndent())
         assertNoUpload(run)
         val case = run.cases.single()
+        println("TV-543 fixture repeated-content: ${run.json}")
         if (case["status"] == "UNSUPPORTED") return
         assertEquals("INCONCLUSIVE", case["status"], run.json)
         assertEquals(60, (case["encodedFrames"] as Number).toInt())
@@ -174,6 +176,7 @@ class MotionEncodingProbeWebTest {
         """.trimIndent())
         assertNoUpload(run)
         val case = run.cases.single()
+        println("TV-543 fixture wrong-resolution: ${run.json}")
         if (case["status"] == "UNSUPPORTED") return
         assertEquals("INCONCLUSIVE", case["status"], run.json)
         assertEquals(60, (case["encodedFrames"] as Number).toInt())
