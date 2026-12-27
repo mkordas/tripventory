@@ -906,6 +906,23 @@ EOT
   rm "$STATUS_DIR/TV-995.md"
   [[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-992)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  (
+    export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra
+    unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+    for ticket in TV-991 TV-992; do
+      [[ "$(dispatch --run-model "$ticket")" == 'gpt-6.3-astra high' ]]
+      for effort in high xhigh max; do
+        TRIPVENTORY_CLAIM_REASONING_EFFORT="$effort" dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-metadata"
+        grep -Fxq -- "- reasoning_effort: \`$effort\`" "$tmp/astra-security-metadata"
+      done
+      TRIPVENTORY_CLAIM_REASONING_EFFORT=X-High dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-metadata"
+      grep -Fxq -- '- reasoning_effort: `xhigh`' "$tmp/astra-security-metadata"
+      if TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-error" 2>&1; then
+        echo "$ticket accepted Astra below High"; exit 1
+      fi
+      grep -Fq 'effort medium is below the recommended high' "$tmp/astra-security-error"
+    done
+  )
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
   if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
   printf '\n### TV-996 - Incorrect tier\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** secure-pinned · Why: invalid tier.\n' >>"$BACKLOG_FILE"
