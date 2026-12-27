@@ -22,19 +22,24 @@ internal object PdfGate {
     private val header = Regex("""%PDF-(?:1\.[0-7]|2\.0)[\r\n]""")
     private val name = Regex("""/([^\u0000\t\n\u000c\r ()<>\[\]{}/%]+)""")
     private val escape = Regex("#([0-9A-Fa-f]{2})")
+    private val lenientEscape = Regex("#([0-9A-Fa-f])(.?)")
     private val number = Regex("""[+-]?(?:\d{1,20}\.?\d{0,20}|\.\d{1,20})""")
     private val integer = Regex("""\d{1,10}""")
     private val active = setOf(
         "JavaScript", "JS", "OpenAction", "AA", "Launch", "URI", "GoToR", "GoToE", "SubmitForm", "ImportData",
-        "EmbeddedFile", "EmbeddedFiles", "Filespec", "AF", "RichMedia", "Rendition", "Movie", "Sound", "XFA", "AcroForm"
+        "EmbeddedFile", "EmbeddedFiles", "Filespec", "AF", "RichMedia", "Rendition", "Movie", "Sound", "XFA", "AcroForm",
+        "EF", "FileAttachment", "Collection"
     )
     // Filters we do not expand, and predictors, which interleave bytes and would hide names from us.
     private val refused = setOf(
         "LZWDecode", "LZW", "ASCII85Decode", "A85", "ASCIIHexDecode", "AHx", "RunLengthDecode", "RL",
         "CCITTFaxDecode", "CCF", "JBIG2Decode", "JPXDecode", "DCTDecode", "DCT", "Crypt", "Fl", "FFilter",
-        "DecodeParms", "DP"
+        "DecodeParms", "DP",
+        // Objects inside a stream escape the grammar.
+        "ObjStm"
     )
-    private val counted = active + refused + setOf("Encrypt", "Page", "FlateDecode")
+    private val pageNames = listOf("Page", "Contents", "MediaBox")
+    private val counted = active + refused + pageNames + setOf("Encrypt", "FlateDecode")
 
     fun check(bytes: ByteArray) = Inspection(bytes).run()
 
@@ -42,12 +47,21 @@ internal object PdfGate {
         Regex.escapeReplacement(it.groupValues[1].toInt(16).toChar().toString())
     }
 
+    /** Some readers end a name at NUL and take `#5Z` as `#50`. Look at the name both ways. */
+    private fun readings(raw: String): Set<String> {
+        if ('#' !in raw) return setOf(raw)
+        val lenient = lenientEscape.replace(raw) {
+            val low = it.groupValues[2].singleOrNull()?.digitToIntOrNull(16) ?: 0
+            Regex.escapeReplacement((it.groupValues[1].toInt(16) * 16 + low).toChar().toString())
+        }
+        return setOf(decoded(raw), lenient).mapTo(mutableSetOf()) { it.substringBefore('\u0000') }
+    }
+
     /** Counts only the names that matter, so memory stays bounded. */
     private fun names(text: String): Map<String, Int> {
         val found = mutableMapOf<String, Int>()
         for (match in name.findAll(text)) {
-            val value = decoded(match.groupValues[1])
-            if (value in counted) found.merge(value, 1, Int::plus)
+            for (value in readings(match.groupValues[1])) if (value in counted) found.merge(value, 1, Int::plus)
         }
         return found
     }
@@ -57,6 +71,7 @@ internal object PdfGate {
         private var at = 0
         private var budget = MAX_EXPANDED
         private var pages = 0
+        private var objects = 0
         private var streams = 0
         private var compressed = 0
 
@@ -77,21 +92,24 @@ internal object PdfGate {
                     }
                 }
             }
-            // A stream keyword or compressed stream outside the grammar means a reader could find more than we did.
-            if (occurrences("stream") != 2 * streams || (names["FlateDecode"] ?: 0) != compressed) refuse()
+            // Any other keyword, even in a string, comment or stream, could steer a reader to something we did not parse.
+            val starts = occurrences("obj").count { raw[it - 1] in BLANK || raw[it - 1] in DELIMITERS || raw[it - 1].isDigit() }
+            if (starts != objects || occurrences("stream").count() != 2 * streams ||
+                (names["FlateDecode"] ?: 0) != compressed
+            ) refuse()
         }
 
         private fun inspect(names: Map<String, Int>) {
             if ("Encrypt" in names) throw DocumentRejected(MailOutcome.DOCUMENT_ENCRYPTED)
             if (names.keys.any { it in active }) throw DocumentRejected(MailOutcome.DOCUMENT_ACTIVE)
             if (names.keys.any { it in refused }) refuse()
-            pages += names["Page"] ?: 0
+            pages += pageNames.maxOf { names[it] ?: 0 }
             if (pages > MAX_PAGES) throw DocumentRejected(MailOutcome.DOCUMENT_OVERSIZE)
         }
 
         private fun occurrences(text: String) = generateSequence(raw.indexOf(text).takeIf { it >= 0 }) { from ->
             raw.indexOf(text, from + text.length).takeIf { it >= 0 }
-        }.count()
+        }
 
         private fun skipBlanks() {
             while (at < raw.length && raw[at] in BLANK) at++
@@ -101,18 +119,10 @@ internal object PdfGate {
         private fun skipBetweenObjects(): Boolean {
             skipBlanks()
             while (at < raw.length && raw[at] == '%') {
-                val from = at
                 while (at < raw.length && raw[at] != '\n' && raw[at] != '\r') at++
-                noObjectInside(from)
                 skipBlanks()
             }
             return at < raw.length
-        }
-
-        /** A reader sent into a string or comment must not find another version of an object there. */
-        private fun noObjectInside(from: Int) {
-            val found = raw.indexOf("obj", from)
-            if (found in 0 until at) refuse()
         }
 
         private fun word(): String {
@@ -130,10 +140,18 @@ internal object PdfGate {
         private fun key(): String {
             if (raw.getOrNull(at) != '/') refuse()
             at++
-            return decoded(word())
+            val name = word()
+            // Readers disagree about malformed escapes and about escaped control characters and delimiters.
+            if (escape.replace(name, "").contains('#') || escape.findAll(name).any {
+                    val char = it.groupValues[1].toInt(16).toChar()
+                    char < ' ' || char == '\u007f' || char in DELIMITERS
+                }
+            ) refuse()
+            return decoded(name)
         }
 
         private fun indirectObject() {
+            objects++
             skipBlanks()
             val flate = if (raw.startsWith("<<", at)) dictionary(0) else {
                 value(0)
@@ -165,12 +183,12 @@ internal object PdfGate {
                 } else value(depth + 1)
             }
             at += 2
-            // Only stream dictionaries matter here, where F names an external file.
-            externalFile = "F" in keys
+            // In a stream dictionary, F names an external file and First marks a stream that holds objects.
+            foreign = "F" in keys || "First" in keys
             return flate
         }
 
-        private var externalFile = false
+        private var foreign = false
 
         /** One direct FlateDecode, alone or in a one-item array. No references and no chains. */
         private fun filter() {
@@ -219,7 +237,6 @@ internal object PdfGate {
         }
 
         private fun text() {
-            val from = at
             var open = 0
             do {
                 when (raw.getOrNull(at) ?: refuse()) {
@@ -230,11 +247,10 @@ internal object PdfGate {
                 at++
             } while (open > 0)
             if (at > raw.length) refuse()
-            noObjectInside(from)
         }
 
         private fun stream(flate: Boolean) {
-            if (externalFile) refuse()
+            if (foreign) refuse()
             if (++streams > MAX_STREAMS) throw DocumentRejected(MailOutcome.DOCUMENT_OVERSIZE)
             at += when {
                 raw.startsWith("\r\n", at) -> 2

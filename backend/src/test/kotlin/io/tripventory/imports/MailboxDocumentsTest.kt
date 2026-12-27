@@ -103,8 +103,13 @@ class MailboxDocumentsTest {
             "xref\n0 1\n0000000000 65535 f\n%comment\n"
         assertEquals(MailOutcome.DOCUMENT_PROPOSED, pdfRead(pdf(extra = ordinary, dictionary = "<< /Length 9 0 R /Fil#74er [ /FlateDecode ] >>")).outcome)
         assertEquals(2, reader.calls)
+        // Two MiB of tiny strings or comments must stay far below the five-second limit.
+        for (many in listOf("8 0 obj\n[${"()".repeat(1_000_000)}]\nendobj\n", "%\n".repeat(1_000_000))) {
+            assertEquals(MailOutcome.DOCUMENT_PROPOSED, pdfRead(pdf(extra = many)).outcome)
+        }
+        assertEquals(4, reader.calls)
         val stream = "9 0 obj\n%s\nstream\n%s\nendstream\nendobj\n"
-        fun hidden(text: String) = stream.format("<< /Type /ObjStm /Filter /FlateDecode >>", String(deflate(text.encodeToByteArray()), Charsets.ISO_8859_1))
+        fun hidden(text: String) = stream.format("<< /Filter /FlateDecode >>", String(deflate(text.encodeToByteArray()), Charsets.ISO_8859_1))
         val zipped = String(deflate("SYNTH".encodeToByteArray()), Charsets.ISO_8859_1)
         val flate = "<< /Filter /FlateDecode >>"
         val cases = mapOf(
@@ -114,6 +119,8 @@ class MailboxDocumentsTest {
                 pdf(extra = "<< /S /URI /URI (https://carrier.example) >>\n"), pdf(extra = "<< /S /Launch >>\n"),
                 pdf(extra = "<< /Type /EmbeddedFile >>\n"), pdf(extra = "% /JavaScript in a comment\n"),
                 pdf(extra = "(/JavaScript in a string)\n"), pdf(extra = hidden("<< /S /JavaScript >>")),
+                pdf(extra = "8 0 obj\n<< /Subtype /FileAttachment >>\nendobj\n"), pdf(extra = "<< /EF << /X 7 0 R >> >>\n"),
+                pdf(extra = "<< /J#00 (x) /JS#00 (x) >>\n"), pdf(extra = "<< /OpenAction#00 1 >>\n"),
                 pdf("<< /AA 1 0 R >>".encodeToByteArray())
             ),
             MailOutcome.DOCUMENT_UNSUPPORTED to listOf(
@@ -125,6 +132,15 @@ class MailboxDocumentsTest {
                 pdf(dictionary = "<< /F (other.pdf) /Filter /FlateDecode >>"),
                 pdf(dictionary = "<< /Filter /FlateDecode /DecodeParms << /Predictor 12 >> >>"),
                 pdf(dictionary = "<< /Type /XRef /Filter /FlateDecode /DecodeParms << /Predictor 12 >> >>"),
+                // Readers that end names at NUL or guess malformed escapes must not see another key.
+                pdf(dictionary = "<< /Filter#00x /FlateDecode#00x >>"), pdf(dictionary = "<< /Filter#00x /X >>"),
+                pdf(dictionary = "<< /Filter /FlateDecode /Decode#5Zarms << /X 12 >> >>"), pdf(extra = "<< /X#2F 1 >>\n"),
+                pdf(extra = "<< /X# 1 >>\n"), pdf(extra = "<< /#5Zage 1 >>\n"),
+                // Objects hidden in a string or a raw stream could give the reader another dictionary.
+                pdf(extra = "8 0 obj\n<< >>\nstream\n4 0 obj << /Z (\nendstream\nendobj\n"),
+                pdf(extra = "8 0 obj\n<< >>\nstream\n4 0%c\nobj << /Z (\nendstream\nendobj\n"),
+                pdf(dictionary = "<< /Type /ObjStm /Filter /FlateDecode >>"),
+                pdf(dictionary = "<< /N 1 /First 4 /Filter /FlateDecode >>"),
                 // One object counted twice must not make room for a stream that is never inspected.
                 pdf(
                     extra = "7 0 obj\n$flate\nstream\n$zipped\nendstream\n>>\nstream\n$zipped\nendstream\nendobj\n",
@@ -141,14 +157,15 @@ class MailboxDocumentsTest {
                 pdf(extra = hidden("<< /Filter /FlateDecode >>")), pdf(extra = "<< /X /FlateDecode >>\n")
             ),
             MailOutcome.DOCUMENT_OVERSIZE to listOf(
-                pdf(extra = "<< /Type /Page >>\n".repeat(20)), pdf(extra = hidden("<< /Type /Page >>\n".repeat(20))),
+                pdf(extra = "<< /Type /Page >>\n".repeat(20)), pdf(extra = "<< /Contents 4 0 R >>\n".repeat(20)),
+                pdf(extra = hidden("<< /Type /Page >>\n".repeat(20))),
                 pdf(extra = stream.format("<< >>", "x").repeat(200)), ByteArray(2 * 1024 * 1024 + 1)
             )
         )
         for ((outcome, files) in cases) files.forEachIndexed { index, file ->
             assertEquals(outcome, pdfRead(file).outcome, "$outcome case $index")
         }
-        assertEquals(2, reader.calls)
+        assertEquals(4, reader.calls)
     }
 
     @Test

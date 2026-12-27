@@ -166,8 +166,8 @@ class MailboxAttachmentIntegrationTest {
         assertEquals(SyncResult.COMPLETE, runSync())
         assertEquals(4, reviews().size)
         assertEquals(ReviewLink.RELATED, reviews().single { it.suggestion.kind == NoticeKind.CANCELLED }.suggestion.link)
-        val dismissed = reviews().first { it.suggestion.leg?.number == "AB124" }.id
-        assertEquals(true, store.locked(owner) { dismiss(dismissed) })
+        // Also dismiss the leg that the cancellation points at. Its link must still go.
+        for (leg in reviews().filter { it.suggestion.attachment }) assertEquals(true, store.locked(owner) { dismiss(leg.id) })
         nextDay("SECOND")
         var closed = 0
         port.stream = {
@@ -247,6 +247,20 @@ class MailboxAttachmentIntegrationTest {
         assertEquals(6, count())
         assertEquals(SyncResult.COMPLETE, runSync())
         assertEquals(ids.map { "$it/P1" }, port.opened)
+    }
+
+    @Test
+    fun `an email that fills a whole run finishes with its remaining files unread`() {
+        assertTrue(sync.allowAttachments(owner))
+        val file = calendar(event())
+        port.files = { (1..4).associate { part("P$it", file.size) to file } }
+        port.stream = {
+            clock.second += 35
+            it.inputStream()
+        }
+        assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals(3, port.opened.size)
+        assertEquals(1, reviews().single().suggestion.unread)
     }
 
     @Test

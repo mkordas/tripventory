@@ -203,10 +203,12 @@ internal class JdbcMailboxStore(
         ) ?: 0
 
         override fun eraseDocuments() {
-            val (erased, kept) = review().partition { it.suggestion.attachment }
-            val gone = erased.map { it.id }.toSet()
-            // An ordinary notice may point at an erased item. It can no longer claim a certain relation.
-            for (item in kept) if (item.suggestion.related.any { it in gone }) {
+            val gone = jdbc.queryForList(
+                "SELECT id FROM mailbox_receipt WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'",
+                UUID::class.java, connection
+            ).filterNotNull().toSet()
+            // An ordinary notice may point at an erased item, even a dismissed one. It can no longer claim a certain relation.
+            for (item in review()) if (item.id !in gone && item.suggestion.related.any { it in gone }) {
                 val unlinked = item.suggestion.copy(link = ReviewLink.POSSIBLE_MATCH, related = item.suggestion.related - gone)
                 jdbc.update("UPDATE mailbox_receipt SET suggestion = ? WHERE id = ?", keys.seal(owner, item.id, unlinked), item.id)
             }
