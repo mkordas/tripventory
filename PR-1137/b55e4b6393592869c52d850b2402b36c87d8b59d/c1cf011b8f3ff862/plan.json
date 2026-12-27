@@ -1,0 +1,36 @@
+{
+  "pr": 1137,
+  "head": "b55e4b6393592869c52d850b2402b36c87d8b59d",
+  "revision": "b55e4b6393592869c52d850b2402b36c87d8b59d",
+  "spec": "gmail-import",
+  "views": [
+    "gmail-attachments-consent-phone",
+    "gmail-attachments-consent-wide",
+    "gmail-attachments-inbox-phone",
+    "gmail-attachments-inbox-wide",
+    "gmail-attachments-review-phone",
+    "gmail-attachments-review-wide",
+    "gmail-consent-phone",
+    "gmail-consent-wide",
+    "gmail-inbox-phone",
+    "gmail-inbox-wide",
+    "gmail-review-phone",
+    "gmail-review-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "gmail-attachments-consent-phone": "mobile",
+    "gmail-attachments-consent-wide": "desktop",
+    "gmail-attachments-inbox-phone": "mobile",
+    "gmail-attachments-inbox-wide": "desktop",
+    "gmail-attachments-review-phone": "mobile",
+    "gmail-attachments-review-wide": "desktop",
+    "gmail-consent-phone": "mobile",
+    "gmail-consent-wide": "desktop",
+    "gmail-inbox-phone": "mobile",
+    "gmail-inbox-wide": "desktop",
+    "gmail-review-phone": "mobile",
+    "gmail-review-wide": "desktop"
+  },
+  "key": "c1cf011b8f3ff862"
+}
