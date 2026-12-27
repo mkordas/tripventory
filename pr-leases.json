@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1125": {
+      "owner": "dot-A-0130-rating-policy",
+      "expectedHead": "265f42dd1c983cbf7d767058a20e6250d2d37d77",
+      "baseHead": "2d5ee4cb462e9e6d2c8583762159cb41e8edb3a7",
+      "leaseUntil": "2026-12-27T00:37:40.882Z"
+    }
+  }
 }
