@@ -1502,6 +1502,18 @@ for GATE_MODE in '' --direct; do
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
+# Claude Opus at Medium is an approved economical slot for MED ui work against the real guide, and a lower effort is refused.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/opus-medium.md"
+  printf '### TV-9902 - Med UI claim\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Opus medium is the approved economical Med slot.\n' >"$BACKLOG_FILE"
+  for GATE_MODE in '' --direct; do
+    GATE_TICKET=TV-9902
+    gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=vision,render \
+      TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+    gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=vision,render \
+      TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
+  done
+)
 # Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
 printf '\n### TV-989 - Legacy LOW\n**PLANNED** · Low · XS · P1 · Depends: none\n' >>"$BACKLOG_FILE"
 GATE_MODE=--direct GATE_TICKET=TV-989
