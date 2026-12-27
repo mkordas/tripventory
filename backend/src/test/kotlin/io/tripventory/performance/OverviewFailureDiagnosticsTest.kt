@@ -41,6 +41,59 @@ class OverviewFailureDiagnosticsTest {
     }
 
     @Test
+    fun `analytics runtime snapshots surround the original measurement and never alter it`() {
+        val order = mutableListOf<String>()
+        val output = mutableListOf<String>()
+        val counters = listOf(
+            mapOf("cpu" to 10L, "gc" to 4L, "reset" to 10L, "missing" to 1L, "jvm_compilation_ms" to 12L),
+            mapOf("cpu" to 30L, "gc" to 6L, "reset" to 2L, "new" to 100L, "jvm_compilation_ms" to 17L),
+        ).iterator()
+        val original = listOf(17.0, 23.0)
+        val result = withAnalyticsRuntimeEvidence("lifetime", snapshot = {
+            order += "snapshot"
+            counters.next()
+        }, emit = { output += it }, measure = {
+            order += "measure"
+            original
+        })
+        assertSame(original, result)
+        assertEquals(listOf("snapshot", "measure", "snapshot"), order)
+        assertEquals(listOf("TRIPVENTORY_ANALYTICS_RUNTIME shape=lifetime scope=warmup_and_samples cpu=20 gc=2 jvm_compilation_ms=5"), output)
+        assertSame(original, withAnalyticsRuntimeEvidence("items", snapshot = { error("unavailable") },
+            emit = { error("logging failed") }, measure = { original }))
+        val failure = AssertionError("original measurement failure")
+        assertSame(failure, assertThrows(AssertionError::class.java) {
+            withAnalyticsRuntimeEvidence("items", snapshot = { error("unavailable") }, measure = { throw failure })
+        })
+    }
+
+    @Test
+    fun `analytics plans run on success and failure without masking the strict budget assertion`() {
+        val order = mutableListOf<String>()
+        withAnalyticsBudgetEvidence(true, plans = { order += "plans" }, assertBudget = { order += "budget" })
+        assertEquals(listOf("budget", "plans"), order)
+        order.clear()
+        val original = AssertionError("strict lifetime budget")
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { order += "plans" }, assertBudget = {
+                order += "budget"
+                throw original
+            })
+        })
+        assertEquals(listOf("plans", "budget"), order)
+        val logging = mutableListOf<String>()
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { error("private diagnostic") },
+                assertBudget = { throw original }, emit = { logging += it })
+        })
+        assertEquals(listOf("TRIPVENTORY_ANALYTICS_EXPLAIN unavailable"), logging)
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { error("probe failed") },
+                assertBudget = { throw original }, emit = { error("logger failed") })
+        })
+    }
+
+    @Test
     fun `separate samples are interleaved bounded and include unattributed time`() {
         val calls = mutableListOf<OverviewDiagnosticShape>()
         val output = mutableListOf<String>()
