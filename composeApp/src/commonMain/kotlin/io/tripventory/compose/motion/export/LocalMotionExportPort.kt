@@ -252,4 +252,13 @@ internal data class PlatformMotionExportBridge(
     val encoder: MotionLocalEncoderPort,
     val artifactStoreFactory: () -> MotionArtifactStore = { UnsupportedMotionArtifactStore },
     val deviceId: String = "local-device",
-)
+    // Native bridges that have ever supported export must keep storage cleanup available even when
+    // encoder qualification/clearance is withdrawn. A temporarily failing factory must not clear tombstones.
+    val artifactLifecycleSupported: Boolean = platform == MotionExportPlatformTarget.DESKTOP,
+) {
+    init {
+        require(!encoder.capability.supportsLocalExport || artifactLifecycleSupported) {
+            "Local export requires independent artifact cleanup"
+        }
+    }
+}

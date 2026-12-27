@@ -171,13 +171,13 @@ internal class WrappedMotionExportController(
         selectedStory = null
         activeRenderJob?.cancel()
         _state.value = WrappedMotionExportUiState(capability = encoder.capability)
-        if (encoder.capability.supportsLocalExport && previous != null && previous != normalized) markPurge(previous)
+        if (environment.bridge.artifactLifecycleSupported && previous != null && previous != normalized) markPurge(previous)
         try {
             accountLock.withLock {
                 if (epoch != accountEpoch) return@withLock
                 withContext(NonCancellable) {
                     clearActiveAccount()
-                    if (encoder.capability.supportsLocalExport && (normalized != null || previous != null)) {
+                    if (environment.bridge.artifactLifecycleSupported && (normalized != null || previous != null)) {
                         try {
                             drainPendingPurges()
                         } catch (_: Exception) {
@@ -192,8 +192,17 @@ internal class WrappedMotionExportController(
                 }.let { if (!it) return@withLock }
                 if (epoch != accountEpoch || normalized == null) return@withLock
                 if (!encoder.capability.supportsLocalExport) {
+                    // A previously activated mobile bridge still reconciles persisted files on cold identity changes.
+                    // This is local storage cleanup only, never owner authorization or rendering.
+                    val reconciled = if (environment.bridge.artifactLifecycleSupported) {
+                        withContext(NonCancellable) { activateArtifactLifecycle(normalized) }.also { session = null }
+                    } else true
+                    if (epoch != accountEpoch) return@withLock
                     _state.value = _state.value.copy(
-                        phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY),
+                        phase = WrappedMotionExportJobPhase.Unsupported(
+                            if (reconciled) MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY
+                            else MotionExportUnavailableReason.STORAGE_UNAVAILABLE,
+                        ),
                     )
                     return@withLock
                 }
@@ -206,15 +215,24 @@ internal class WrappedMotionExportController(
                 if (access !is MotionOwnerAccessResult.Authorized) {
                     if (access is MotionOwnerAccessResult.Denied) {
                         markPurge(normalized)
-                        withContext(NonCancellable) {
+                        val purged = withContext(NonCancellable) {
                             clearActiveAccount()
                             try {
                                 drainPendingPurges()
+                                true
                             } catch (_: Exception) {
                                 releaseStoreAfterFailure()
+                                false
                             }
                         }
                         if (epoch != accountEpoch) return@withLock
+                        if (!purged) {
+                            _state.value = _state.value.copy(
+                                ownerAccess = access,
+                                phase = WrappedMotionExportJobPhase.Unsupported(MotionExportUnavailableReason.STORAGE_UNAVAILABLE),
+                            )
+                            return@withLock
+                        }
                     }
                     _state.value = _state.value.copy(
                         ownerAccess = access,
@@ -239,7 +257,7 @@ internal class WrappedMotionExportController(
 
     /** Explicit erasure, including cold-start cleanup before any Wrapped panel or session. */
     suspend fun eraseAccount(accountId: String) {
-        if (!encoder.capability.supportsLocalExport) return
+        if (!environment.bridge.artifactLifecycleSupported) return
         require(accountId.isNotBlank())
         check(!closed) { "Motion artifact owner is closed" }
         ++accountEpoch
@@ -254,7 +272,7 @@ internal class WrappedMotionExportController(
             accountLock.withLock {
                 clearActiveAccount()
                 try {
-                    // Erase the known account even if an existing journal entry cannot be read.
+                    // A known account must be durably fenced before deleting its committed files.
                     purgeKnownAccount(accountId)
                     drainPendingPurges()
                 } catch (e: Exception) {
@@ -287,21 +305,26 @@ internal class WrappedMotionExportController(
             withContext(NonCancellable) {
                 accountLock.withLock {
                     clearActiveAccount()
-                    if (encoder.capability.supportsLocalExport) runCatching { drainPendingPurges() }
+                    if (environment.bridge.artifactLifecycleSupported) runCatching { drainPendingPurges() }
                     releaseStoreAfterFailure()
                 }
             }
         }.also { closeJob = it }
     }
 
-    /** Record a tombstone before any suspension; memory remains fail-closed if settings fail. */
+    /** Retire in memory immediately and try to record before any suspension. Destructive account cleanup
+     * must still pass the strict journal write in purgeKnownAccount; a failed write is not durable evidence. */
     private fun markPurge(accountId: String) {
         pendingPurges += accountId
         runCatching { environment.purgeJournal.mark(accountId) }
     }
 
-    private suspend fun purgeKnownAccount(accountId: String) {
-        ensureLifecycle().purgeAccount(accountId)
+    private suspend fun purgeKnownAccount(accountId: String, manager: MotionArtifactLifecycle? = null) {
+        // Retry a failed initial journal write before touching committed files. If it still fails, the
+        // caller reports unavailable storage and the in-process marker remains; do not activate.
+        pendingPurges += accountId
+        environment.purgeJournal.mark(accountId)
+        (manager ?: ensureLifecycle()).purgeAccount(accountId)
         // Do not claim success if the durable marker cannot be updated.
         environment.purgeJournal.clear(accountId)
         pendingPurges -= accountId
@@ -439,9 +462,7 @@ internal class WrappedMotionExportController(
                         val account = currentSession.scope.accountId
                         markPurge(account)
                         try {
-                            currentLifecycle.purgeAccount(account)
-                            environment.purgeJournal.clear(account)
-                            pendingPurges -= account
+                            purgeKnownAccount(account, currentLifecycle)
                         } catch (_: Exception) {
                             // Persisted or in-process tombstone remains for the next contact.
                         }
@@ -599,9 +620,7 @@ internal class WrappedMotionExportController(
                 val account = currentSession.scope.accountId
                 markPurge(account)
                 try {
-                    currentLifecycle.purgeAccount(account)
-                    environment.purgeJournal.clear(account)
-                    pendingPurges -= account
+                    purgeKnownAccount(account, currentLifecycle)
                 } catch (_: Exception) {
                     // Tombstone remains; no stale bytes may be delivered.
                 }
@@ -699,9 +718,23 @@ internal class WrappedMotionExportController(
     }
 
     private suspend fun activateArtifactLifecycle(accountId: String): Boolean = try {
-        session = ensureLifecycle().activate(accountId)
+        session = ensureLifecycle().activate(
+            accountId,
+            beforeForeignAccountPurge = { foreignAccount ->
+                // Unlike best-effort in-memory retirement, cold-discovered owners must be durably
+                // fenced before deleting any file. Failure to record the marker blocks activation.
+                pendingPurges += foreignAccount
+                environment.purgeJournal.mark(foreignAccount)
+            },
+            afterForeignAccountPurge = { foreignAccount ->
+                environment.purgeJournal.clear(foreignAccount)
+                pendingPurges -= foreignAccount
+            },
+        )
         true
-    } catch (_: MotionArtifactException) {
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
         releaseStoreAfterFailure()
         false
     }

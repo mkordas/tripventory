@@ -50,6 +50,8 @@ class WrappedMotionExportControllerTest {
         var closeCalls = 0
             private set
         var failDelete = false
+        var deleteCalls = 0
+            private set
         override fun close() { closeCalls++ }
         val staged = mutableMapOf<String, MutableMap<MotionArtifactPart, ByteArray>>()
         val published = mutableMapOf<String, Pair<MotionArtifact, Map<MotionArtifactPart, ByteArray>>>()
@@ -83,6 +85,7 @@ class WrappedMotionExportControllerTest {
         }
 
         override fun delete(id: String) {
+            deleteCalls++
             if (failDelete) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
             published.remove(id)
         }
@@ -101,11 +104,13 @@ class WrappedMotionExportControllerTest {
     ) : MotionExportAuthority {
         var lastAuthorizedScript: MotionScript? = null
         var lastAuthorizedRevision: MotionRevisionAuthorizationResult = MotionRevisionAuthorizationResult.Offline
+        var ownerChecks = 0
         var ownerGate: CompletableDeferred<Unit>? = null
         var revalidateGate: CompletableDeferred<Unit>? = null
         var revalidationOverride: MotionRevisionAuthorizationResult? = null
 
         override suspend fun checkOwnerDesktopAccess(): MotionOwnerAccessResult {
+            ownerChecks++
             val result = ownerAccess
             ownerGate?.await()
             return result
@@ -199,7 +204,10 @@ class WrappedMotionExportControllerTest {
     ) = WrappedMotionExportController(
         scope,
         WrappedMotionExportEnvironment(
-            bridge = PlatformMotionExportBridge(platform, FakeLocalMotionEncoder(capability = capability, steps = 3), { store }),
+            bridge = PlatformMotionExportBridge(
+                platform, FakeLocalMotionEncoder(capability = capability, steps = 3), { store },
+                artifactLifecycleSupported = true,
+            ),
             authority = authority,
         ),
     )
@@ -261,6 +269,195 @@ class WrappedMotionExportControllerTest {
         )
         denied.syncAccount("user-1")
         assertFalse(denied.state.value.visible)
+    }
+
+    @Test
+    fun mobileDisabledEncoderStillErasesAndReconcilesPreviouslyPublishedArtifacts() = runTest {
+        for (platform in listOf(MotionExportPlatformTarget.ANDROID, MotionExportPlatformTarget.IOS)) {
+            val store = InMemoryArtifactStore()
+            val journal = InMemoryMotionArtifactPurgeJournal()
+            val authority = FakeAuthority()
+            val active = FakeLocalMotionEncoder(FakeLocalMotionEncoder.mobileTestCapability(platform))
+            val disabled = FakeLocalMotionEncoder(
+                FakeLocalMotionEncoder.mobileTestCapability(platform, clearanceGranted = false),
+            )
+            fun host(encoder: FakeLocalMotionEncoder) = WrappedMotionExportController(
+                this, WrappedMotionExportEnvironment(
+                    PlatformMotionExportBridge(platform, encoder, { store }, artifactLifecycleSupported = true),
+                    authority, purgeJournal = journal,
+                ),
+            )
+            suspend fun publish(account: String) {
+                val writer = host(active)
+                writer.syncAccount(account)
+                val story = sampleStory()
+                writer.updateSelection(story, MotionFormat.STORY_9_16)
+                writer.setLegacyResampleAccepted(true)
+                writer.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+                advanceUntilIdle()
+                assertIs<WrappedMotionExportJobPhase.Ready>(writer.state.value.phase)
+                writer.close().join()
+            }
+
+            publish("owner-A")
+            val original = store.published.values.single()
+            // Explicit erasure must delete only its named owner, even before an account is mounted.
+            val unrelated = original.first.copy(id = "unrelated", scope = original.first.scope.copy(accountId = "owner-B"))
+            store.published[unrelated.id] = unrelated to original.second
+            val checks = authority.ownerChecks
+            val eraser = host(disabled)
+            store.failDelete = true
+            assertFailsWith<io.tripventory.compose.motion.artifacts.MotionArtifactException> {
+                eraser.eraseAccount("owner-A")
+            }
+            assertEquals(setOf("owner-A"), journal.pending())
+            assertEquals(2, store.published.size)
+            assertFalse(eraser.state.value.visible)
+            eraser.close().join()
+            store.failDelete = false
+            val retry = host(disabled)
+            retry.syncAccount("owner-B")
+            assertEquals(listOf("owner-B"), store.list().map { it.scope.accountId })
+            assertTrue(journal.pending().isEmpty())
+            assertFalse(retry.state.value.visible)
+            assertIs<WrappedMotionExportJobPhase.Unsupported>(retry.state.value.phase)
+            retry.syncAccount("owner-C")
+            assertTrue(store.published.isEmpty())
+            retry.close().join()
+            assertEquals(checks, authority.ownerChecks)
+            assertEquals(0, disabled.encodeCalls)
+
+            publish("owner-A")
+            val coldArtifact = store.published.values.single()
+            val anotherForeign = coldArtifact.first.copy(
+                id = "third-owner", scope = coldArtifact.first.scope.copy(accountId = "owner-C"),
+            )
+            store.published[anotherForeign.id] = anotherForeign to coldArtifact.second
+            val coldChecks = authority.ownerChecks
+            val coldSwitch = host(disabled)
+            store.failDelete = true
+            coldSwitch.syncAccount("owner-B")
+            // Cold discovery, not explicit logout, must fence ALL foreign owners before deletion.
+            assertEquals(setOf("owner-A", "owner-C"), journal.pending())
+            assertEquals(2, store.published.size)
+            assertFalse(coldSwitch.state.value.visible)
+            assertEquals(
+                MotionExportUnavailableReason.STORAGE_UNAVAILABLE,
+                assertIs<WrappedMotionExportJobPhase.Unsupported>(coldSwitch.state.value.phase).reason,
+            )
+            coldSwitch.close().join()
+            store.failDelete = false
+            // Restarting as the earlier owner while encoding is still disabled must not resurrect its file.
+            val oldOwner = host(disabled)
+            oldOwner.syncAccount("owner-A")
+            assertTrue(store.published.isEmpty())
+            assertTrue(journal.pending().isEmpty())
+            assertFalse(oldOwner.state.value.visible)
+            oldOwner.close().join()
+            assertEquals(coldChecks, authority.ownerChecks)
+            assertEquals(0, disabled.encodeCalls)
+        }
+    }
+
+    @Test
+    fun mobileJournalWriteFailureBlocksDeletionAndActivationUntilSameProcessRetry() = runTest {
+        val platform = MotionExportPlatformTarget.ANDROID
+        val store = InMemoryArtifactStore()
+        val backing = InMemoryMotionArtifactPurgeJournal()
+        var failMark = false
+        val journal = object : MotionArtifactPurgeJournal {
+            override fun pending(): Set<String> = backing.pending()
+            override fun mark(accountId: String) {
+                if (failMark) error("test marker storage unavailable")
+                backing.mark(accountId)
+            }
+            override fun clear(accountId: String) = backing.clear(accountId)
+        }
+        val authority = FakeAuthority()
+        val active = FakeLocalMotionEncoder(FakeLocalMotionEncoder.mobileTestCapability(platform))
+        val disabled = FakeLocalMotionEncoder(
+            FakeLocalMotionEncoder.mobileTestCapability(platform, clearanceGranted = false),
+        )
+        fun host(encoder: FakeLocalMotionEncoder) = WrappedMotionExportController(
+            this, WrappedMotionExportEnvironment(
+                PlatformMotionExportBridge(platform, encoder, { store }, artifactLifecycleSupported = true),
+                authority, purgeJournal = journal,
+            ),
+        )
+        suspend fun publish(account: String) {
+            val writer = host(active)
+            writer.syncAccount(account)
+            val story = sampleStory()
+            writer.updateSelection(story, MotionFormat.STORY_9_16)
+            writer.setLegacyResampleAccepted(true)
+            writer.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+            advanceUntilIdle()
+            assertIs<WrappedMotionExportJobPhase.Ready>(writer.state.value.phase)
+            writer.close().join()
+        }
+
+        publish("owner-A")
+        val checks = authority.ownerChecks
+        val switch = host(disabled)
+        switch.syncAccount("owner-A")
+        val before = store.deleteCalls
+        failMark = true
+        switch.syncAccount("owner-B")
+        assertFalse(switch.state.value.visible)
+        assertEquals(
+            MotionExportUnavailableReason.STORAGE_UNAVAILABLE,
+            assertIs<WrappedMotionExportJobPhase.Unsupported>(switch.state.value.phase).reason,
+        )
+        assertEquals(before, store.deleteCalls, "Never delete committed bytes without a durable marker")
+        assertEquals(1, store.published.size)
+        assertTrue(journal.pending().isEmpty(), "A failed durable write must not be reported as persisted")
+        assertEquals(checks, authority.ownerChecks)
+        failMark = false
+        switch.syncAccount("owner-A")
+        assertTrue(store.published.isEmpty(), "The in-process marker must be retried before old-owner activation")
+        assertFalse(switch.state.value.visible)
+        switch.close().join()
+
+        publish("owner-A")
+        val eraser = host(disabled)
+        failMark = true
+        val beforeErase = store.deleteCalls
+        assertFailsWith<IllegalStateException> { eraser.eraseAccount("owner-A") }
+        assertEquals(beforeErase, store.deleteCalls)
+        assertFalse(eraser.state.value.visible)
+        assertEquals(1, store.published.size)
+        failMark = false
+        eraser.syncAccount("owner-A")
+        assertTrue(store.published.isEmpty())
+        assertTrue(journal.pending().isEmpty())
+        assertFalse(eraser.state.value.visible)
+        eraser.close().join()
+        assertEquals(0, disabled.encodeCalls)
+    }
+
+    @Test
+    fun neverActivatedMobileBridgeDoesNotOpenUnsupportedStorageOrAuthorize() = runTest {
+        val platform = MotionExportPlatformTarget.ANDROID
+        val authority = FakeAuthority()
+        val encoder = UnsupportedLocalMotionEncoder(platform, MotionExportUnavailableReason.PLATFORM_VECTOR_ONLY)
+        val journal = InMemoryMotionArtifactPurgeJournal()
+        var opens = 0
+        assertFailsWith<IllegalArgumentException> {
+            PlatformMotionExportBridge(platform, FakeLocalMotionEncoder(FakeLocalMotionEncoder.mobileTestCapability(platform)))
+        }
+        val controller = WrappedMotionExportController(
+            this, WrappedMotionExportEnvironment(
+                PlatformMotionExportBridge(platform, encoder, { opens++; InMemoryArtifactStore() }),
+                authority, purgeJournal = journal,
+            ),
+        )
+        controller.syncAccount("owner-A")
+        controller.eraseAccount("owner-A")
+        controller.close().join()
+        assertFalse(controller.state.value.visible)
+        assertEquals(0, opens)
+        assertEquals(0, authority.ownerChecks)
+        assertTrue(journal.pending().isEmpty())
     }
 
     @Test
