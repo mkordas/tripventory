@@ -34,6 +34,7 @@ internal object UiTextStory {
     const val RECORD_DISCARD = "story.record.discard"
     const val RECORD_DISCARD_CONFIRM = "story.record.discard_confirm"
     const val RECORD_PASTE_INSTEAD = "story.record.paste_instead"
+    const val RECORD_SEND_FAILED = "story.record.send_failed"
     const val RECORD_STOP = "story.record.stop"
     const val RECORD_PERMISSION_DENIED = "story.record.permission_denied"
     const val RECORD_CODEC_ERROR = "story.record.codec_error"

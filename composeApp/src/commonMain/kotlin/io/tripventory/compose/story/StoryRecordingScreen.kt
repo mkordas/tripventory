@@ -299,9 +299,9 @@ internal fun StoryRecordingScreen(
                         }
                     }
 
-                    if (syncError != null) {
+                    if (syncError != null && !hasRecoverableIssues && recorderError == null) {
                         Text(
-                            text = syncError,
+                            text = strings.text(UiTextStory.RECORD_SEND_FAILED),
                             color = TripventorySemanticColors.warning,
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-sync-error")
