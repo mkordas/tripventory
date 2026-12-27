@@ -123,6 +123,8 @@ internal fun WrappedStudioScreen(
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
     travelFilms: io.tripventory.shared.domain.wrapped.TravelFilmHistory? = input.travelFilms,
+    filmSourceCurrent: () -> Boolean = { travelFilms != null },
+    filmCanSave: () -> Boolean = { false },
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -166,12 +168,20 @@ internal fun WrappedStudioScreen(
     val clipboard = LocalClipboardManager.current
     val atlas = rememberWrappedAtlas(placeCatalogue, exploreStore, accountNamespace, strings.language.code)
     val atlasYears = if (studioTab == WrappedStudioTab.CARDS) atlas.input?.years.orEmpty() else emptyList()
-    val years = remember(input, atlasYears) {
-        (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
-            input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
-                runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + input.videoFlightCountsByYear?.keys.orEmpty() + input.travelFilms?.films?.keys.orEmpty() + atlasYears)
-            .filter { it in 1900..2100 }.distinct().sortedDescending()
+    val filmMode = studioTab == WrappedStudioTab.VIDEO && travelFilm
+    val years = remember(input, atlasYears, filmMode, travelFilms) {
+        val available = if (filmMode) travelFilms?.films?.keys.orEmpty() else
+            input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
+                input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
+                    runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
+                } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears
+        available.filter { it in 1900..2100 }.distinct().sortedDescending()
+    }
+    LaunchedEffect(filmMode, years) {
+        if (filmMode) {
+            if (years.none { it == year }) year = years.firstOrNull()
+            rangeMode = false
+        }
     }
     // The local studio can have fewer activities than the server's logbook.
     val enoughForJourney = remember(input, range) {
@@ -226,11 +236,11 @@ internal fun WrappedStudioScreen(
             // A film always tells one year.
             if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
             years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), null, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
-            if (studioTab == WrappedStudioTab.CARDS || rangeMode) {
+            if (!filmMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
                 WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), null, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
             }
         }
-        if (rangeMode) {
+        if (rangeMode && !filmMode) {
             StepDateRangeField(
                 from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
                 label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
@@ -377,8 +387,10 @@ internal fun WrappedStudioScreen(
             } else if (studioTab == WrappedStudioTab.VIDEO) {
                 if (!isDesktopWidth) Styles()
                 if (travelFilm) TravelFilmPanel(
-                    history = travelFilms, year = year, periods = { Periods() },
-                    saveFilmFile = { name, bytes -> saveFile(name, "application/json", bytes, false) },
+                    history = travelFilms, year = year?.takeIf { it in years }, periods = { Periods() },
+                    saveFilmFile = { name, bytes -> if (filmCanSave()) saveFile(name, "application/json", bytes, false) else false },
+                    sourceCurrent = filmSourceCurrent,
+                    canSave = filmCanSave,
                 ) else WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,
                     explorerRankEnabled = false,

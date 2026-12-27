@@ -11,6 +11,7 @@ import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.common.bestEffort
+import io.tripventory.shared.domain.motion.Sha256
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.countryProgressStorage
@@ -76,18 +77,6 @@ class OfflineReadCache(
         onSave: ((String, LocalWriteResult) -> Unit)? = null
     ) : this(SettingsCacheStorage(settings), namespace, onSave)
 
-    init {
-        // A save the platform store rejected after it returned (Wasm IndexedDB) is reported against its own cache key.
-        if (onSave != null) {
-            OfflineStorageProvider.addDeferredFailureListener { storageKey, result ->
-                val rest = storageKey.removePrefix("tripventory.store.cache.$namespace.")
-                if (rest != storageKey) {
-                    onSave.invoke(rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, ""), result)
-                }
-            }
-        }
-    }
-
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -104,6 +93,76 @@ class OfflineReadCache(
     val privateReadDenials = _privateReadDenials.asStateFlow()
     private val _privateReadRevocations = MutableStateFlow(PrivateReadRevocations())
     val privateReadRevocations = _privateReadRevocations.asStateFlow()
+    private val _travelFilmHistoryRevision = MutableStateFlow(0L)
+    val travelFilmHistoryRevision = _travelFilmHistoryRevision.asStateFlow()
+    // The independently persisted small witness describes the exact authoritative source
+    // we attempted to save, not whether an asynchronous platform write returned Stored.
+    // On cold reopen its digest must match actual readable bytes. Older legacy caches
+    // with no witness remain supported until their first authoritative replacement.
+    private val filmWitnessStorage: OfflineCacheStorage
+        get() = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: storage
+    private fun filmWitnessKey(key: String) = "tripventory.cache.$namespace.film-source-witness.$key"
+    private fun filmDigest(raw: String) = "sha256:" + Sha256.hex(raw.encodeToByteArray())
+    private fun filmRaw(key: String): String? =
+        store(key).read() ?: if (key == KEY_COUNTRIES_PROGRESS) null else storage.getStringOrNull(legacyStorageKey(key))
+    private fun filmWitnessMatches(key: String): Boolean = runCatching {
+        when (val witness = filmWitnessStorage.getStringOrNull(filmWitnessKey(key))) {
+            null -> true
+            "absent" -> filmRaw(key) == null
+            "blocked" -> false
+            else -> filmRaw(key)?.let(::filmDigest) == witness
+        }
+    }.getOrDefault(false)
+
+    private val failedTravelFilmWrites by lazy {
+        MutableStateFlow(TRAVEL_FILM_HISTORY_KEYS.filterNot(::filmWitnessMatches).toSet())
+    }
+    val travelFilmHistoryWritesCurrent: Boolean get() = failedTravelFilmWrites.value.isEmpty()
+
+    private fun reportFilmWrite(key: String, result: LocalWriteResult, changed: Boolean = false) {
+        if (key !in TRAVEL_FILM_HISTORY_KEYS) return
+        val before = failedTravelFilmWrites.value
+        val after = if (result == LocalWriteResult.Stored && filmWitnessMatches(key)) before - key else before + key
+        failedTravelFilmWrites.value = after
+        if (changed || before != after) _travelFilmHistoryRevision.update { it + 1 }
+    }
+
+    private fun recordFilmWitness(key: String, witness: String, retireOnFailure: Boolean = true): Boolean {
+        if (key !in TRAVEL_FILM_HISTORY_KEYS) return true
+        // Initialize against previous bytes before changing the expectation.
+        val before = failedTravelFilmWrites.value
+        val recorded = runCatching {
+            val marker = filmWitnessKey(key)
+            if (filmWitnessStorage.getStringOrNull(marker) != witness) filmWitnessStorage.putString(marker, witness)
+            filmWitnessStorage.getStringOrNull(marker) == witness
+        }.getOrDefault(false)
+        if (!recorded) {
+            // If the independent witness cannot be written, retire old payloads where
+            // possible. Never claim a durable purge if both stores refuse writes/deletes.
+            failedTravelFilmWrites.value = before + key
+            _travelFilmHistoryRevision.update { it + 1 }
+            if (retireOnFailure) {
+                bestEffort { store(key).clear() }
+                bestEffort { storage.remove(legacyStorageKey(key)) }
+            }
+        }
+        return recorded
+    }
+
+    init {
+        // Observe queued platform rejections as well as synchronous write failures.
+        if (onSave != null || storage is MigratingStorage) {
+            OfflineStorageProvider.addDeferredFailureListener { storageKey, result ->
+                val rest = storageKey.removePrefix("tripventory.store.cache.$namespace.")
+                if (rest != storageKey) {
+                    val key = rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, "")
+                    if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
+                    reportFilmWrite(key, result)
+                    onSave?.invoke(key, result)
+                }
+            }
+        }
+    }
     private var readSequence = 0L
     private var cacheEpoch = 0L
     private val readGenerations = mutableMapOf<String, Long>()
@@ -545,13 +604,18 @@ class OfflineReadCache(
         val value = replacement.encoded
         val tombstone = if (key == KEY_FLIGHT_BRIEFINGS) "[]" else "null"
         val primaryCopy = direct(primary,key)
-        if (key in MEMORY_HISTORY_KEYS && primaryCopy.read() != value) {
+        val changed = primaryCopy.read() != value
+        if (key in MEMORY_HISTORY_KEYS && changed) {
             remove(KEY_ON_THIS_DAY)
             invalidateRegionalCollection()
         }
+        val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
         val result = primaryCopy.write(value)
         onSave?.invoke(key,result)
-        if (result != LocalWriteResult.Stored) return false
+        if (result != LocalWriteResult.Stored) {
+            reportFilmWrite(key, result)
+            return false
+        }
         val singleKey = legacyStorageKey(key)
         // A previous unchunked entry must not reappear if the new manifest later disappears.
         if (primary.getStringOrNull(singleKey) != null) primary.putString(singleKey,tombstone)
@@ -573,6 +637,7 @@ class OfflineReadCache(
             if ((old != null && old != tombstone) || (old == null && manifest != null) ||
                 fallback.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
         }
+        reportFilmWrite(key, if (witnessRecorded) LocalWriteResult.Stored else LocalWriteResult.Failed("film-witness"), changed)
         return true
     }
 
@@ -668,18 +733,36 @@ class OfflineReadCache(
 
     private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
+        var filmChanged = false
+        var witnessRecorded = true
         val result = runCatching { json.encodeToString(serializer, value) }.fold(
             onSuccess = { encoded ->
                 // History refreshes are common; invalidate memories only when the stored evidence changes.
-                if (key in MEMORY_HISTORY_KEYS && store(key).read() != encoded) {
+                val changed = (key in MEMORY_HISTORY_KEYS || key in TRAVEL_FILM_HISTORY_KEYS) && store(key).read() != encoded
+                filmChanged = changed && key in TRAVEL_FILM_HISTORY_KEYS
+                if (key in TRAVEL_FILM_HISTORY_KEYS)
+                    witnessRecorded = recordFilmWitness(key, filmDigest(encoded), retireOnFailure = filmChanged)
+                if (key in MEMORY_HISTORY_KEYS && changed) {
                     remove(KEY_ON_THIS_DAY)
                     invalidateRegionalCollection()
                 }
                 if (key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
-                store(key).write(encoded)
+                try {
+                    store(key).write(encoded)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Throwable) {
+                    reportFilmWrite(key, LocalWriteResult.Failed("write"))
+                    throw failure
+                }
             },
-            onFailure = { LocalWriteResult.Failed("encode") }
+            onFailure = {
+                if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
+                LocalWriteResult.Failed("encode")
+            }
         )
+        reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
+            filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
         onSave?.invoke(key, result)
         return result
@@ -706,6 +789,9 @@ class OfflineReadCache(
     }
 
     fun remove(key: String) {
+        val filmChanged = key in TRAVEL_FILM_HISTORY_KEYS && (store(key).read() != null ||
+            runCatching { storage.getStringOrNull(legacyStorageKey(key)) != null }.getOrDefault(true))
+        val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, "absent")
         if (key in MEMORY_HISTORY_KEYS) remove(KEY_ON_THIS_DAY)
         if (key in MEMORY_HISTORY_KEYS || key == KEY_COUNTRIES_PROGRESS) invalidateRegionalCollection()
         if (key == KEY_REGIONAL_COLLECTION) regionalReads.update { it - namespace }
@@ -714,6 +800,8 @@ class OfflineReadCache(
             fallbackMarkerStore(storage.countryFallbackMarkerStorage()).clear()
         }
         bestEffort { storage.remove(legacyStorageKey(key)) }
+        if (key in TRAVEL_FILM_HISTORY_KEYS) reportFilmWrite(key,
+            if (witnessRecorded) LocalWriteResult.Stored else LocalWriteResult.Failed("film-witness"), filmChanged)
     }
 
     /**
@@ -808,6 +896,8 @@ class OfflineReadCache(
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 
+        private val TRAVEL_FILM_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_ROAD_TRIPS,
+            KEY_COUNTRIES_PROGRESS, KEY_FLIGHT_BRIEFING_DENIED)
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
         val ALL_KEYS = listOf(

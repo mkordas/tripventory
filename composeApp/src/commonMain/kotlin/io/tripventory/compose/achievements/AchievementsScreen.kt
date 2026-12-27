@@ -98,12 +98,13 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
+    filmOwnerCurrent: () -> Boolean = { true },
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore)
+            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore, filmOwnerCurrent)
     }
 }
 
@@ -123,6 +124,7 @@ private fun AccountAchievementsScreen(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController?,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore?,
+    filmOwnerCurrent: () -> Boolean,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -202,6 +204,11 @@ private fun AccountAchievementsScreen(
         }
     }
     wrapped?.takeIf { currentPrivate() }?.let {
+        val openedInput = it
+        val openFilmCurrent = remember(openedInput, filmOwnerCurrent, privateFrame.key) {
+            { wrapped === openedInput && currentPrivate() && filmOwnerCurrent() }
+        }
+        val filmProjection = io.tripventory.compose.wrapped.film.rememberTravelFilms(readCache, airportCatalogue, openFilmCurrent)
         // Keep the unrelated global capture action out of the studio while retaining sync-conflict access.
         DisposableEffect(accountNamespace) {
             onWrappedVisibilityChanged(true)
@@ -214,7 +221,9 @@ private fun AccountAchievementsScreen(
             accountNamespace = accountNamespace,
             hostExportController = exportController,
             exploreStore = exploreStore,
-            travelFilms = io.tripventory.compose.wrapped.film.rememberTravelFilms(it.travelFilms, readCache, airportCatalogue),
+            travelFilms = filmProjection?.visible(readCache),
+            filmSourceCurrent = { filmProjection?.visible(readCache) != null },
+            filmCanSave = { filmProjection?.visible(readCache) != null },
         )
         return
     }

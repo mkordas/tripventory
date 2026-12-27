@@ -117,11 +117,13 @@ private class FilmGlobe(val rings: List<GlobeRing>, val imagery: GlobeImagery?)
 internal fun TravelFilmPanel(
     history: TravelFilmHistory?, year: Int?, periods: @Composable () -> Unit,
     saveFilmFile: (fileName: String, bytes: ByteArray) -> Boolean, modifier: Modifier = Modifier,
+    sourceCurrent: () -> Boolean = { true }, canSave: () -> Boolean = { true },
 ) {
     val strings = LocalUiStrings.current
-    val film = year?.let { history?.films?.get(it) }?.takeIf { it.legs.isNotEmpty() }
+    val authorizedHistory = history.takeIf { sourceCurrent() }
+    val film = year?.let { authorizedHistory?.films?.get(it) }?.takeIf { it.legs.isNotEmpty() }
     Column(modifier.fillMaxWidth().testTag("travel-film"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (film != null && history?.routesAvailable == false) {
+        if (film != null && authorizedHistory?.routesAvailable == false) {
             WrappedFilterCard { periods() }
             Text(strings.text("flight_map.airspace_unavailable"), modifier = Modifier.testTag("travel-film-no-routes"))
             return@Column
@@ -129,7 +131,7 @@ internal fun TravelFilmPanel(
         if (film == null) {
             WrappedFilterCard { periods() }
             Text(strings.text(if (year == null) UiTextTravelFilm.PICK_YEAR else UiTextTravelFilm.EMPTY, year), modifier = Modifier.testTag("travel-film-empty"))
-            HistoryNotes(history)
+            HistoryNotes(authorizedHistory)
             return@Column
         }
         var globe by remember { mutableStateOf<FilmGlobe?>(null) }
@@ -156,7 +158,7 @@ internal fun TravelFilmPanel(
             return@Column
         }
         val script = remember(film) { TravelFilmScript(film) }
-        key(script) { Player(script, ready, history, periods, saveFilmFile) }
+        key(script) { Player(script, ready, authorizedHistory, periods, saveFilmFile, sourceCurrent, canSave) }
     }
 }
 
@@ -172,7 +174,7 @@ private fun HistoryNotes(history: TravelFilmHistory?) {
 
 @Composable
 private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, periods: @Composable () -> Unit,
-                   saveFilmFile: (String, ByteArray) -> Boolean) {
+                   saveFilmFile: (String, ByteArray) -> Boolean, sourceCurrent: () -> Boolean, canSave: () -> Boolean) {
     val strings = LocalUiStrings.current
     val timeline = script.timeline
     val total = timeline.totalFrames
@@ -264,6 +266,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.fillMaxSize()) {
+                    if (!sourceCurrent()) { drawRect(Color.Black); return@Canvas }
                     with(painter) { drawFrame(if (opened) frame else last, if (playing) pace.detail else GlobeDetail.FINE, reduced.selected) }
                     if (safeZone) {
                         val safe = MotionSafeArea.REELS_V1.bounds(size)
@@ -306,7 +309,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                     WrappedChip(strings.text(UiTextMotion.REDUCED), null, reduced.selected, "travel-film-reduced", enabled = reduced.enabled) { reducedRequested = !reducedRequested }
                 }
             }
-            Export(script, words, saveFilmFile)
+            Export(script, words, saveFilmFile) { sourceCurrent() && canSave() }
             var about by remember { mutableStateOf(false) }
             StudioDrawer(strings.text(UiTextTravelFilm.ABOUT), StatIcons.Info, about, "travel-film-about", { about = !about }) {
                 for ((tag, note) in listOfNotNull(
@@ -331,7 +334,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
 }
 
 @Composable
-private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: (String, ByteArray) -> Boolean) {
+private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: (String, ByteArray) -> Boolean, canSave: () -> Boolean) {
     val strings = LocalUiStrings.current
     var result by remember { mutableStateOf<String?>(null) }
     var output by remember { mutableStateOf(TravelFilmOutput()) }
@@ -345,8 +348,9 @@ private fun Export(script: TravelFilmScript, words: TravelFilmWords, save: (Stri
         }
         Button(
             onClick = {
+                if (!canSave()) { result = UiTextTravelFilm.EXPORT_FAILED; return@Button }
                 val bytes = TravelFilmFile.encode(words.locale, script.film, output).encodeToByteArray()
-                result = if (save("tripventory-travel-film-${script.film.year}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+                result = if (canSave() && save("tripventory-travel-film-${script.film.year}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-save-file"),
         ) {

@@ -2,12 +2,14 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Request
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
+import java.net.URI
 import java.nio.file.Files
 import java.time.LocalDate
 import java.util.Locale
@@ -24,8 +26,20 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
 
     @Test
     fun `measure fresh overview and repeat navigation`() = withFailureArtifact {
+        val audit = FlightHistoryReadAudit(page)
+        try {
+            measureNavigation(audit)
+        } catch (failure: Throwable) {
+            // Failure-only UI diagnostics; the original strict journey failure stays authoritative.
+            runCatching { audit.report() }.onFailure { println("TRIPVENTORY_FLIGHT_READ_DIAG unavailable") }
+            throw failure
+        }
+    }
+
+    private fun measureNavigation(audit: FlightHistoryReadAudit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val rows = mutableListOf<String>()
+        audit.phase = "fresh"
         val coldMs = elapsedMs {
             page.navigate(webBaseUrl, Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED))
             overviewReady()
@@ -53,6 +67,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             }
         """.trimIndent()) as Map<*, *>
         stages.forEach { (name, value) -> rows += metric(name as String, (value as Number).toDouble(), "ms", 1) }
+        audit.phase = "reload"
         val warmMs = elapsedMs {
             page.reload(Page.ReloadOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED))
             overviewReady()
@@ -66,7 +81,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         rows += metric("startup.wasm.reload_transfer", warmTransfer.toDouble(), "bytes", 1)
         val toFlights = mutableListOf<Double>()
         val toOverview = mutableListOf<Double>()
-        repeat(5) {
+        repeat(5) { iteration ->
+            audit.phase = "flights-${iteration + 1}"
             toFlights += elapsedMs {
                 page.locator("#navigation-flights").clickCompose()
                 page.waitForCondition { page.url().endsWith("#/flights") }
@@ -76,6 +92,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             // The flight list is lazily composed. Verify
             // the actual card separately, without charging scrolling to navigation.
             revealFlightCard()
+            audit.phase = "overview-${iteration + 1}"
             toOverview += elapsedMs {
                 page.locator("#navigation-overview").clickCompose()
                 overviewReady()
@@ -196,6 +213,96 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         card.waitFor()
         card.scrollComposeIntoView()
         return card
+    }
+
+    /**
+     * Tiny, bounded event audit for the two exact private-history GET paths only. No bodies,
+     * raw URLs, identifiers, headers, raw failure messages or account data are copied or emitted.
+     * Successful runs keep the same measurements; the geometry snapshot is taken only on failure.
+     */
+    private class FlightHistoryReadAudit(private val page: Page) {
+        private data class Read(
+            val source: String,
+            val phase: String,
+            val startedMs: Long,
+            var status: Int? = null,
+            var finishedMs: Long? = null,
+            var terminal: String = "PENDING",
+        )
+
+        private val started = System.nanoTime()
+        private val reads = linkedMapOf<Request, Read>()
+        private var omitted = 0
+        var phase = "setup"
+
+        private fun nowMs(): Long = (System.nanoTime() - started) / 1_000_000
+
+        init {
+            page.onRequest { request ->
+                if (request.method() != "GET") return@onRequest
+                val url = request.url()
+                val withoutQuery = url.substringBefore('?')
+                if (!withoutQuery.endsWith("/api/v1/flights") && !withoutQuery.endsWith("/api/v1/flights/date-only")) return@onRequest
+                val source = when (runCatching { URI.create(url).rawPath }.getOrNull()) {
+                    "/api/v1/flights" -> "timed"
+                    "/api/v1/flights/date-only" -> "date-only"
+                    else -> return@onRequest
+                }
+                if (reads.size >= 64) {
+                    omitted++
+                    return@onRequest
+                }
+                reads[request] = Read(source, phase, nowMs())
+            }
+            page.onResponse { response ->
+                reads[response.request()]?.status = response.status()
+            }
+            page.onRequestFinished { request ->
+                reads[request]?.let { read ->
+                    read.terminal = "FINISHED"
+                    read.finishedMs = nowMs()
+                }
+            }
+            page.onRequestFailed { request ->
+                reads[request]?.let { read ->
+                    read.terminal = when (request.failure()) {
+                        "net::ERR_ABORTED", "Load request cancelled", "NS_BINDING_ABORTED" -> "ABORTED"
+                        "net::ERR_INTERNET_DISCONNECTED" -> "DISCONNECTED"
+                        "net::ERR_TIMED_OUT" -> "TIMED_OUT"
+                        else -> "FAILED"
+                    }
+                    read.finishedMs = nowMs()
+                }
+            }
+        }
+
+        fun report() {
+            // Atomic locator snapshots also handle the legitimate absent/merged semantics case.
+            // If the browser is already gone, still emit the network evidence.
+            val semantics = runCatching {
+                val availability = page.locator("#flight-history-availability")
+                val availabilityCount = availability.count()
+                val loadingLabel = availability.evaluateAll("""
+                    nodes => nodes.some(n => (n.textContent || '').includes('Loading') ||
+                        (n.getAttribute('aria-label') || '').includes('Loading'))
+                """.trimIndent()) as Boolean
+                val progressCount = availability.locator("[role='progressbar']").count()
+                val unknownTotal = page.locator("#flight-history-total").evaluateAll("""
+                    nodes => nodes.some(n => (n.textContent || '').trim() === '—' ||
+                        (n.getAttribute('aria-label') || '').trim() === '—')
+                """.trimIndent()) as Boolean
+                val retryCount = page.locator("#flight-history-retry").count()
+                val cardCount = page.locator("[id^='flight-item-']").count()
+                "availability=$availabilityCount loadingLabel=$loadingLabel progress=$progressCount " +
+                    "unknownTotal=$unknownTotal retry=$retryCount cards=$cardCount"
+            }.getOrDefault("semantics=unavailable")
+            println("TRIPVENTORY_FLIGHT_READ_DIAG phase=$phase ageMs=${nowMs()} $semantics omitted=$omitted")
+            reads.values.forEachIndexed { index, read ->
+                println("TRIPVENTORY_FLIGHT_READ_DIAG request=${index + 1} source=${read.source} " +
+                    "phase=${read.phase} startedMs=${read.startedMs} status=${read.status ?: 0} " +
+                    "terminal=${read.terminal} finishedMs=${read.finishedMs ?: -1}")
+            }
+        }
     }
 
     private fun overviewReady() {
