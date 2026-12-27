@@ -238,7 +238,8 @@ class PacketTest(unittest.TestCase):
                 return subprocess.run(dispatcher + args, capture_output=True, text=True, timeout=30,
                                       env=dict(env, **overrides))
 
-            for model, effort in (("gemini-helium", "high"), ("gpt-6.1-terra", "medium"),
+            for model, effort in (("grok-4.7", "medium"), ("gpt-6-luna", "high"),
+                                  ("gemini-helium", "high"), ("gpt-6.1-terra", "medium"),
                                   ("composer-2.5", "fixed"), ("muse-ember-1.1", "medium"),
                                   ("gemini-3.8-flash", "medium")):
                 with self.subTest(model=model):
@@ -263,7 +264,7 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_FIXED_EFFORT="medium").returncode)
             # Previously recommended premium/large models no longer fresh-claim LOW,
             # even if they can run at a low or medium reasoning effort.
-            for model, effort in (("grok-4.7", "medium"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
+            for model, effort in (("grok-4.7", "high"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
                                   ("gpt-6.1-sol", "low"), ("gpt-6.2-astra", "high")):
                 with self.subTest(premium_low=model):
                     selected = run(["--next", "low"], TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="none",
@@ -292,6 +293,43 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_MODELS="grok-4.7", TRIPVENTORY_FIXED_EFFORT="medium",
                                     TRIPVENTORY_CLAIM_MODEL="grok-4.7",
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="high").returncode)
+
+    def test_medium_routes_agree_on_selection_and_direct_claim(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            for tier, profile, model, caps, allowed in (
+                ("low", "code-low", "grok-4.7", "none", True),
+                ("low", "ui-lite", "claude-opus-5-6", "vision,render", False),
+                ("med", "ui-lite", "claude-opus-5-6", "vision,render", True),
+                ("med", "ui", "claude-opus-5-6", "render", False),
+                ("med", "ui", "claude-opus-5-6", "vision,render", True),
+                ("med", "code", "claude-opus-5-6", "none", True),
+                ("med", "ops", "claude-opus-5-6", "none", True),
+                ("med", "secure", "claude-opus-5-6", "none", False),
+                ("high", "arch", "claude-opus-5-6", "none", False),
+                ("high", "arch", "gpt-6.3-astra", "none", True),
+                ("high", "secure", "gpt-6.3-astra", "none", False),
+            ):
+                with self.subTest(tier=tier, profile=profile, model=model, caps=caps):
+                    fixture.write_text(
+                        f"### TV-98765 - Fixture\n**PLANNED** · {tier.title()} · S · P0 · Depends: none\n"
+                        f"- **Run:** {profile} · Why: check model and effort.\n", encoding="utf-8")
+                    env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
+                               BACKLOG_FILE=str(fixture), STATUS_DIR=td,
+                               MODEL_GUIDE_FILE=str(SCRIPTS.parent / "docs/agent/MODEL_GUIDE.md"),
+                               TRIPVENTORY_MODELS=model, TRIPVENTORY_FIXED_EFFORT="medium",
+                               TRIPVENTORY_CAPS=caps, TRIPVENTORY_CLAIM_MODEL=model,
+                               TRIPVENTORY_CLAIM_REASONING_EFFORT="medium")
+                    for args, refused in ((["--next", tier], 1), (["--claim-metadata", "TV-98765", "--direct"], 4)):
+                        result = subprocess.run(["bash", str(SCRIPTS / "backlog-item.sh"), *args],
+                                                env=env, capture_output=True, text=True, timeout=30)
+                        self.assertEqual(0 if allowed else refused, result.returncode, result.stderr)
+                        if allowed and args == ["--next", "high"]:
+                            self.assertIn("GPT-6.3 Astra · medium", result.stdout)
+                            self.assertIn("Claude Opus 5.6 · high", result.stdout)
+                            self.assertNotIn("fallback after claim only: Claude Opus 5.6", result.stdout)
+                        if allowed and args[0] == "--claim-metadata":
+                            self.assertIn(f"- model: `{model}`", result.stdout)
 
     def test_read_only_plan_with_unknown_effort_never_grants_claim(self):
         with tempfile.TemporaryDirectory() as td:
