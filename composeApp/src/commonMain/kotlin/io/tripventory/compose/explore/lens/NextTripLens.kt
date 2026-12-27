@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -241,41 +242,52 @@ private fun TripDialog(
                     val state = rememberLazyListState()
                     val scope = rememberCoroutineScope()
                     var selected by remember { mutableStateOf<String?>(null) }
-                    LazyColumn(modifier = Modifier.weight(1f), state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        item { Column(content = choices) }
-                        when {
-                            search == null || (catalogue == null && ui.catalogueLoading) -> item {
-                                Text(strings.text(UiText.STATE_LOADING), Modifier.testTag("next-trip-loading"))
-                            }
-                            catalogue == null || search.points.isEmpty() -> item {
-                                Text(strings.text(UiTextWorld.TRIP_UNKNOWN))
-                                TextButton({ if (search?.points?.isEmpty() == true) retryAirport() else retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
-                            }
-                            else -> {
-                                item {
-                                    Text(strings.text(search.area.label, search.area.km), Modifier.testTag("next-trip-area"),
-                                        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                                    search.sourceLabel?.let {
-                                        Text(it, style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("next-trip-source"))
-                                    }
+                    BoxWithConstraints(Modifier.weight(1f)) {
+                        // An empty area still has genuine route/airport geometry worth exploring.
+                        // Reserve caption/label space at the current font scale; in short windows
+                        // the minimum map and all text remain reachable by scrolling the body.
+                        val fontScale = LocalDensity.current.fontScale.takeIf { it.isFinite() && it > 0f }?.coerceIn(1f, 4f) ?: 1f
+                        val emptyMapHeight = (maxHeight - 96.dp * fontScale).coerceIn(192.dp, 520.dp)
+                        LazyColumn(modifier = Modifier.fillMaxSize(), state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item { Column(content = choices) }
+                            when {
+                                search == null || (catalogue == null && ui.catalogueLoading) -> item {
+                                    Text(strings.text(UiText.STATE_LOADING), Modifier.testTag("next-trip-loading"))
                                 }
-                                item {
-                                    TripMap(search, hits, selected, catalogue.index, snapshot) { id ->
-                                        val position = hits.indexOfFirst { it.placeId == id }
-                                        if (position >= 0) {
-                                            selected = id
-                                            scope.launch { state.scrollToItem(3 + position) }
+                                catalogue == null || search.points.isEmpty() -> item {
+                                    Text(strings.text(UiTextWorld.TRIP_UNKNOWN))
+                                    TextButton({ if (search?.points?.isEmpty() == true) retryAirport() else retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
+                                }
+                                else -> {
+                                    item {
+                                        Text(strings.text(search.area.label, search.area.km), Modifier.testTag("next-trip-area"),
+                                            color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                                        search.sourceLabel?.let {
+                                            Text(it, style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("next-trip-source"))
                                         }
                                     }
-                                }
-                                if (hits.isEmpty()) item { Text(strings.text(UiTextWorld.TRIP_EMPTY)) }
-                                else {
-                                    items(hits, key = { it.placeId }) { hit ->
-                                        val place = catalogue.index.findById(hit.placeId) ?: return@items
-                                        TripRow(place, hit, snapshot, impacts, selected == place.id) {
-                                            selected = place.id
-                                            scope.launch { state.scrollToItem(2) }
+                                    item {
+                                        TripMap(search, hits, selected, catalogue.index, snapshot,
+                                            mapHeight = if (hits.isEmpty()) emptyMapHeight else 192.dp) { id ->
+                                            val position = hits.indexOfFirst { it.placeId == id }
+                                            if (position >= 0) {
+                                                selected = id
+                                                scope.launch { state.scrollToItem(3 + position) }
+                                            }
+                                        }
+                                    }
+                                    if (hits.isEmpty()) item {
+                                        Text(strings.text(UiTextWorld.TRIP_EMPTY),
+                                            Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("next-trip-empty"),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                                    } else {
+                                        items(hits, key = { it.placeId }) { hit ->
+                                            val place = catalogue.index.findById(hit.placeId) ?: return@items
+                                            TripRow(place, hit, snapshot, impacts, selected == place.id) {
+                                                selected = place.id
+                                                scope.launch { state.scrollToItem(2) }
+                                            }
                                         }
                                     }
                                 }
