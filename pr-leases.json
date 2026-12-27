@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1098": {
+      "owner": "dot-c1438-handoff-touch",
+      "expectedHead": "8ef2587033f3b9a76edd5d01bf1e7868696f5dd4",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T13:47:56.618Z"
+    }
+  }
 }
