@@ -43,6 +43,7 @@ object UiTextTravelFilm {
     const val EARTH_PART = "travelFilm.earth.part"
     const val MOON_TIMES = "travelFilm.moon.times"
     const val MOON_SHARE = "travelFilm.moon.share"
+    const val LOOK = "travelFilm.look"
     const val SIGNATURE = "travelFilm.signature"
     const val SIGNATURE_HELP = "travelFilm.signature.help"
     const val EARTH_LAPS = "travelFilm.earth.laps"

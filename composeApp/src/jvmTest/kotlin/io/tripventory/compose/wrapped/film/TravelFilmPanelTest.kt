@@ -31,7 +31,12 @@ import io.tripventory.compose.motion.LocalMotionAppInForeground
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmHistory
+import io.tripventory.compose.globe.GlobeLook
+import io.tripventory.compose.globe.GlobeStyle
+import io.tripventory.compose.globe.LocalGlobeLook
+import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.AfterTest
@@ -70,12 +75,12 @@ class TravelFilmPanelTest {
         }
     }
 
-    private fun panel(width: Int, height: Int, history: TravelFilmHistory? = this.history, year: Int? = 2026, scale: Float = 1f, locale: String = "pl",
+    private fun panel(width: Int, height: Int, history: TravelFilmHistory? = this.history, year: Int? = 2026, scale: Float = 1f, locale: String = "pl", look: GlobeLook? = null,
                       save: (String, ByteArray) -> Boolean = { _, _ -> true }, check: Panel.() -> Unit) {
         val density = Density(1f, scale)
         val scene = ImageComposeScene(width, height, density) {
             TripventoryTheme {
-                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag(locale)), LocalMotionAppInForeground provides true) {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag(locale)), LocalMotionAppInForeground provides true, LocalGlobeLook provides look) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Box(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
                             TravelFilmPanel(history, year, periods = { Text("2026") }, saveFilmFile = save)
@@ -148,6 +153,27 @@ class TravelFilmPanelTest {
             click("travel-film-save-file")
             assertNull(saved?.signature)
         }
+    }
+
+    @Test
+    fun theLookBelongsToThePersonAndReachesTheFile() {
+        var saved: Pair<String, TravelFilmFile>? = null
+        val look = GlobeLook()
+        val save = { name: String, bytes: ByteArray -> saved = name to assertNotNull(TravelFilmFile.decode(bytes.decodeToString())); true }
+        panel(1280, 1300, TravelFilmFixture.history, look = look, save = save) {
+            assertTrue(isSelected("travel-film-theme-night"), "The night is the usual look.")
+            click("travel-film-theme-day")
+            click("travel-film-flags")
+            click("travel-film-save-file")
+            assertEquals("tripventory-travel-film-2026-day.json", saved?.first)
+            assertEquals(TravelFilmLook(TravelFilmTheme.DAY, flags = true), saved?.second?.look)
+            click("travel-film-highlight-top_airport")
+            assertTrue(isSelected("travel-film-theme-day") && isSelected("travel-film-flags"), "Another story keeps the look.")
+            save("day")
+        }
+        assertEquals(GlobeStyle.DAY to true, look.style to look.flags, "Other globes of the app follow it.")
+        look.style = GlobeStyle.ATLAS
+        panel(1280, 1300, look = look) { assertTrue(isSelected("travel-film-theme-night"), "A globe without a stage leaves the film in its night.") }
     }
 
     private fun Panel.isSelected(tag: String) = until(tag).config.getOrNull(SemanticsProperties.Selected) == true || until(tag).children.any { it.config.getOrNull(SemanticsProperties.Selected) == true }

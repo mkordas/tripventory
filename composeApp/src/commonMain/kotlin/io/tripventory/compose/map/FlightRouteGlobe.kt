@@ -17,6 +17,9 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.flight.journey.GlobeControl
+import io.tripventory.compose.flight.journey.GlobeStyleMenu
+import io.tripventory.compose.flight.journey.JourneyGlobeIcons
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.globe.*
 import io.tripventory.shared.flight.FlightRouteGeometry
@@ -44,7 +47,7 @@ internal fun FlightMapZoom(
 }
 
 /** Keep the flat map estimate, joining its paired date-line points on the globe. */
-internal fun flightRouteGlobeScene(map: FlightRouteMap): GlobeScene {
+internal fun flightRouteGlobeScene(map: FlightRouteMap, flagOf: (String) -> GlobeFlag? = { null }): GlobeScene {
     val route = map.routes.single()
     val from = map.airports.getValue(route.originIata)
     val to = map.airports.getValue(route.destinationIata)
@@ -54,48 +57,44 @@ internal fun flightRouteGlobeScene(map: FlightRouteMap): GlobeScene {
     return GlobeScene(
         routes = listOf(GlobeRoute(points.map(GlobeVector::of), GlobeRouteKind.ESTIMATED)),
         markers = listOf(
-            GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, route.originIata),
-            GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION, route.destinationIata),
+            GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, route.originIata, flagOf(route.originIata)),
+            GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION, route.destinationIata, flagOf(route.destinationIata)),
         ),
     )
 }
 
 @Composable
-internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, close: () -> Unit) {
+internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countries: Map<String, String> = emptyMap(), close: () -> Unit) {
     val strings = LocalUiStrings.current
-    val scene = remember(map) { flightRouteGlobeScene(map) }
+    val look = LocalGlobeLook.current ?: remember { GlobeLook() }
+    val flags = rememberGlobeFlags(countries.values.toSet())
+    val scene = remember(map, flags, look.flags) { flightRouteGlobeScene(map) { code -> if (look.flags) countries[code]?.let(flags::get) else null } }
     val camera = remember(map) { GlobeCameraState() }
     var mode by remember(map) { mutableStateOf(GlobeCameraMode.FIT) }
-    var style by remember { mutableStateOf(GlobeStyle.SATELLITE) }
     var imageryAvailable by remember { mutableStateOf(true) }
+    val style = if (imageryAvailable) look.style ?: GlobeStyle.SATELLITE else GlobeStyle.ATLAS
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize().testTag("flight-route-globe"), color = globePalette().space) {
+        Surface(Modifier.fillMaxSize().testTag("flight-route-globe"), color = style.palette.space) {
             Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 GlobeCanvas(
                     scene, camera, mode, scene.routes.single().points, description,
                     modifier = Modifier.fillMaxSize().testTag("flight-globe-canvas"),
                     insets = PaddingValues(start = 16.dp, end = 16.dp, top = 72.dp, bottom = 84.dp),
                     style = style,
-                    onStyleUnavailable = { style = GlobeStyle.ATLAS; imageryAvailable = false },
+                    onStyleUnavailable = { imageryAvailable = false },
                     onUserMove = { mode = GlobeCameraMode.FREE },
                 )
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(description, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.titleLarge)
+                    Text(description, Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.titleLarge, color = style.palette.type)
                     FilledTonalIconButton(close, Modifier.testTag("flight-globe-close")) {
                         Icon(Icons.Filled.Close, strings.text(UiTextAviation.FLIGHTD_CLOSE))
                     }
                 }
                 Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    if (imageryAvailable) {
-                        val atlas = style == GlobeStyle.ATLAS
-                        FilledTonalButton(
-                            onClick = { style = if (atlas) GlobeStyle.SATELLITE else GlobeStyle.ATLAS },
-                            modifier = Modifier.weight(1f, fill = false).testTag("flight-globe-style"),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        ) {
-                            Text(strings.text(if (atlas) UiTextFlightJourney.STYLE_SHORT_SATELLITE else UiTextFlightJourney.STYLE_SHORT_ATLAS))
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (imageryAvailable) GlobeStyleMenu(style, { look.style = it }, strings, "flight-globe-style")
+                        if (flags.isNotEmpty()) GlobeControl(JourneyGlobeIcons.Flag, strings.text(UiTextFlightJourney.FLAGS), "flight-globe-flags", look.flags) { look.flags = !look.flags }
                     }
                     FlightMapZoom("flight-globe-zoom",
                         onZoom = { if (camera.zoom(it)) mode = GlobeCameraMode.FREE },

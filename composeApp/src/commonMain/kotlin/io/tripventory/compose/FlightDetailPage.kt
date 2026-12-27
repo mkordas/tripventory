@@ -224,7 +224,8 @@ internal fun FlightDetailPage(
                     // Independent vertical columns: short supporting panels do not wait for
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
+                            countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
                         io.tripventory.compose.map.FlightRouteAirspaceNotice(routeMap)
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         io.tripventory.compose.flight.preview.BestWindowCard(
@@ -398,7 +399,8 @@ private fun FlightHeaderCard(
                     }
                 }
                 if (heroWide) {
-                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true)
+                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true,
+                            countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
                     else Box(Modifier.width(mapWidth).heightIn(min = 244.dp).testTag("flight-detail-map-loading"))
                 }
             }

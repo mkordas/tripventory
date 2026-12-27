@@ -141,6 +141,18 @@ data class TravelFilmOutput(val ultraHd: Boolean = false, val fps: Int = 60, val
     val profile: MotionOutputProfile get() = MotionOutputProfile.travelFilm(ultraHd, fps)
 }
 
+/** The light and the colours of the picture. They say nothing about the hour of a journey. */
+@Serializable
+enum class TravelFilmTheme { NIGHT, DAY, SUNSET }
+
+/** How a film looks; what it tells is the same in every look. */
+@Serializable
+data class TravelFilmLook(
+    val theme: TravelFilmTheme = TravelFilmTheme.NIGHT,
+    /** Flags beside the names of places. */
+    val flags: Boolean = false,
+)
+
 /** The file that carries one film from the app to the local exporter. Unknown keys are refused, so nothing else can ride along. */
 @Serializable
 data class TravelFilmFile(
@@ -150,7 +162,11 @@ data class TravelFilmFile(
     val output: TravelFilmOutput = TravelFilmOutput(),
     /** Instagram name shown in the last picture, only when the person typed one. */
     val signature: String? = null,
+    val look: TravelFilmLook = TravelFilmLook(),
 ) {
+    /** Name of the saved file and of the video, without an extension. The night is the usual look, so only the others are named. */
+    val slug: String get() = film.slug + if (look.theme == TravelFilmTheme.NIGHT) "" else "-${look.theme.name.lowercase()}"
+
     companion object {
         const val SCHEMA = "tripventory.travel-film.v1"
         const val MAX_LEGS = 4_000
@@ -164,8 +180,10 @@ data class TravelFilmFile(
         private val strict = Json { ignoreUnknownKeys = false; isLenient = false; encodeDefaults = false }
         private val LOCALES = setOf("en", "pl", "de", "fr", "es", "pt", "it")
 
-        fun encode(locale: String, film: TravelFilmData, output: TravelFilmOutput = TravelFilmOutput(), signature: String? = null): String =
-            Json { encodeDefaults = true; explicitNulls = false }.encodeToString(serializer(), TravelFilmFile(locale = locale, film = film, output = output, signature = signature).also(::validate))
+        fun encode(locale: String, film: TravelFilmData, output: TravelFilmOutput = TravelFilmOutput(), signature: String? = null, look: TravelFilmLook = TravelFilmLook()): String =
+            encode(TravelFilmFile(locale = locale, film = film, output = output, signature = signature, look = look))
+
+        fun encode(file: TravelFilmFile): String = Json { encodeDefaults = true; explicitNulls = false }.encodeToString(serializer(), file.also(::validate))
 
         /** Null for anything that is not a complete, valid film file; callers show one neutral message. */
         fun decode(text: String): TravelFilmFile? = try {

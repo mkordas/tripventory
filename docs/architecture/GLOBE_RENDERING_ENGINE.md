@@ -47,7 +47,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 | --- | --- |
 | Solid white | Recorded positions |
 | Solid green | Recorded positions of a flight that is live now |
-| Long periwinkle dashes | Estimate from the schedule or the shortest route |
+| Long periwinkle dashes (another colour in a theme) | Estimate from the schedule or the shortest route |
 | Fine dashes | Still to fly |
 | Dots | No telemetry between two recorded stretches |
 | Faint grey dashes | Itinerary abandoned by a diversion |
@@ -64,11 +64,17 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 `GlobeScene.film` adds a `GlobeFilmLayer` to the same renderer: finished arcs, the route being drawn, place lights and rings. Arcs are raised only for the picture and never stand for altitude. `TravelFilmCamera` prepares one pose for every 1/60 s from the film axis and interpolates between them; `TravelFilmPainter` draws any moment at any size, so the Studio preview and the exported frames share one composition. Reduced motion shows one still view per leg. Export, routes and privacy: [MOTION_LOCAL_EXPORT](MOTION_LOCAL_EXPORT.md#travel-film-personal-owner-request-of-2026-12-26). The pictures' resolution also limits the film: 4K sharpens routes, borders and text, not the ground.
 
-The film passes a `GlobeStage` to the renderer. It replaces the ground and light shaders with `GlobeFilmShader`: city lights with a soft bloom, moonlit ground, warm and violet twilight and a bright limb. Its Sun is stage light that follows the camera; it is the one exception to the rules above, applies only to the film, and never to the flight maps. No clouds or weather are drawn there either. The stage may also draw type on the sky before the Earth. A film that stays close to one place loads the full-size city lights around it (`GlobeImagery.closeUp`, at most a few of the 72 squares). Without shader support the film falls back to Atlas.
+### Themes
+
+`GlobeStyle` lists every look of the globe. Atlas and Satellite show the real Sun of the journey. **Night**, **Day** and **Sunset** have a `GlobeTheme`: one palette for sky, type, routes and drawn land, and a Sun that follows the camera. The same three serve the Travel film, the globe of a live or past flight and the path of one flight, so a new theme is one entry in `GlobeTheme.kt`, one in `GlobeStyle`, two labels, and one in `TravelFilmTheme` when films may use it.
+
+`LocalGlobeLook` keeps the chosen style and the flags until the app is closed; before a choice each screen has its own default. The day/night switch is hidden while a theme is on, because staged light cannot show the hour. Line patterns keep their meaning in every theme; only the colour of estimates changes. Flags come from the country list on the device and use the bundled glyphs and artwork (`GlobeFlag`); without that list the switch is not offered.
+
+A `GlobeStage` in the renderer replaces the ground and light shaders with `GlobeFilmShader`: city lights with a soft bloom, moonlit ground, warm and violet twilight and a bright limb. Its Sun is stage light, the one exception to the rules above. No clouds or weather are drawn there either. In a film the stage may also draw type on the sky before the Earth. A film that stays close to one place loads the full-size city lights around it (`GlobeImagery.closeUp`, at most a few of the 72 squares). Without shader support the film falls back to Atlas.
 
 ## Bundled imagery
 
-Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
+Loaded only when a style other than Atlas is first shown. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
 
 | | Blue Marble Next Generation, July 2004 | Black Marble 2016 |
 | --- | --- | --- |

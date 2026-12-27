@@ -8,6 +8,7 @@ import io.tripventory.compose.countNounForm
 import io.tripventory.compose.globe.GlobeArc
 import io.tripventory.compose.globe.GlobeFilmLayer
 import io.tripventory.compose.globe.GlobePulse
+import io.tripventory.compose.globe.GlobeTheme
 import io.tripventory.compose.globe.GlobeTraveller
 import io.tripventory.compose.globe.GlobeTravellerKind
 import io.tripventory.compose.globe.GlobeVector
@@ -192,11 +193,12 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     fun view(size: Size, micros: Long, reduced: Boolean): GlobeView = camera.view(size, micros, reduced)
 
     /**
-     * The staged Sun: it stands behind the Earth, so cities glow and the morning burns on the horizon, and wanders a little during the
+     * The staged Sun. At night every story has its own: it stands behind the Earth, so cities glow and the morning burns on the horizon, and wanders a little during the
      * film. It ends where it began. It is stage light and says nothing about the hour of a flight.
      */
-    fun sunAt(view: GlobeView, micros: Long, reduced: Boolean): GlobeVector {
+    fun sunAt(view: GlobeView, micros: Long, reduced: Boolean, theme: GlobeTheme = GlobeTheme.NIGHT): GlobeVector {
         val turn = if (reduced) 0.0 else sin(2 * PI * micros / timeline.totalMicros)
+        if (theme !== GlobeTheme.NIGHT) return theme.sun(view, turn)
         val (x, y, z) = when (film.highlight?.kind) {
             null -> Triple(0.42 + 0.35 * turn, 0.56, -0.70)
             TravelFilmHighlightKind.PEAK_MONTH -> Triple(-0.45 + 0.35 * turn, 0.55, -0.70)

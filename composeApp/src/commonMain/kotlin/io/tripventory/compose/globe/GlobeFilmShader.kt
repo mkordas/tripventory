@@ -29,6 +29,9 @@ uniform float uLightsBlend;
 uniform float2 uFineWhole;
 uniform float4 uFineBox;
 uniform float uFineShare;
+uniform float uExposure;
+uniform float3 uSunlight;
+uniform float3 uAir;
 
 float3 rayDirection(float2 p) {
     float2 q = p - uCenter;
@@ -39,11 +42,11 @@ float grain(float2 p) {
     return fract(52.9829189 * fract(dot(floor(p), float2(0.06711056, 0.00583715)))) - 0.5;
 }
 
-// Colour of the air by the height of the Sun: night blue, violet, ember, then clear electric blue.
+// Colour of the air by the height of the Sun: night blue, violet, ember, then the clear air of the day.
 float3 airColor(float s) {
     float3 c = mix(float3(0.05, 0.10, 0.34), float3(0.36, 0.22, 0.72), smoothstep(-0.32, -0.12, s));
     c = mix(c, float3(1.00, 0.50, 0.30), smoothstep(-0.13, -0.01, s));
-    return mix(c, float3(0.24, 0.58, 1.00), smoothstep(0.00, 0.20, s));
+    return mix(c, uAir, smoothstep(0.00, 0.20, s));
 }
 
 float3 ground(float3 n, float3 d, float mu) {
@@ -69,6 +72,9 @@ float3 ground(float3 n, float3 d, float mu) {
     float3 lit = surface * (0.03 + 1.10 * sunlight) + float3(1.0, 0.86, 0.66) * water * (0.55 * pow(g, 90.0) + 0.16 * pow(g, 14.0));
     float ember = exp(-(s - 0.06) * (s - 0.06) / 0.0049);
     lit = mix(lit, lit * float3(1.45, 0.88, 0.66), ember * 0.55);
+    // More light without burning out what is bright already.
+    lit *= uSunlight;
+    lit = lit * uExposure / (1.0 + lit * (uExposure - 1.0));
     // Moonlight: enough to read coasts and mountains, never enough to look like day.
     float3 moon = mix(pow(luma, 1.25) * float3(0.17, 0.22, 0.34) + float3(0.015, 0.021, 0.042), float3(0.006, 0.016, 0.042), water);
     float3 city = float3(1.00, 0.70, 0.36) * light * 0.95 + float3(1.0, 0.95, 0.86) * light * light * 0.75 + float3(1.0, 0.50, 0.18) * bloom * 0.42;

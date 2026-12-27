@@ -47,6 +47,7 @@ internal class TravelFilmFrameSource(
     private val imagery: GlobeImagery
     private val closeUp: GlobeImagery.CloseUp?
     private val signature = file.signature
+    private val look = file.look
     private val rings = runBlocking { registerCompose(); GlobeGeography.ensureLoaded() }
     private val workers = workers.coerceIn(1, 8)
     private val pool = Executors.newFixedThreadPool(this.workers) { Thread(it, "travel-film").apply { isDaemon = true } }
@@ -91,7 +92,7 @@ internal class TravelFilmFrameSource(
         private val surface = Surface.makeRaster(info)
         private val blur = CameraMotionBlur(width, height)
         private val painter = TravelFilmPainter(script, words, GlobeRenderer(rings), imagery,
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature)
+            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look)
 
         fun render(n: Int): ByteArray {
             val micros = script.timeline.microsAt(n, fps)
@@ -130,6 +131,7 @@ internal class TravelFilmFrameSource(
             return TravelFilmFonts(
                 FontFamily(font("inter_medium.otf", FontWeight.Medium), font("inter_bold.otf", FontWeight.Bold), font("inter_extrabold.otf", FontWeight.ExtraBold)),
                 FontFamily(font("geist_black.ttf", FontWeight.Black)),
+                FontFamily(font("atlas_flags.ttf", FontWeight.Normal)),
             )
         }
     }

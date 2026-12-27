@@ -215,6 +215,7 @@ internal fun AppRouteHost(
         LocalUiStrings provides uiStrings,
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
+        io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
         LocalOfflineCopyStatus provides offlineCopyStatus,
         LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {

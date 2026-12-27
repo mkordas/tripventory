@@ -18,7 +18,9 @@ import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.motion.host.TravelFilmFrameSource
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
+import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import io.tripventory.shared.domain.wrapped.TravelFilmStats
 import kotlin.test.Test
@@ -150,6 +152,8 @@ class TravelFilmHighlightPictureTest {
             val picture = last(file)
             assertTrue(picture.toSet().size > 20, "$kind is empty")
             assertContentEquals(picture, last(copy), "$kind")
+            val looks = TravelFilmTheme.entries.flatMap { listOf(TravelFilmLook(it), TravelFilmLook(it, flags = true)) }.map { last(file.copy(look = it)).toList() }
+            assertEquals(looks.size, looks.distinct().size, "$kind: every look and the flags change the picture")
         }
     }
 }

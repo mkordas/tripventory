@@ -87,7 +87,7 @@ internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> 
 
 /** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap()) {
     val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
@@ -97,7 +97,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
     val palette = rememberFlightRoutePalette()
     var globe by remember(map) { mutableStateOf(false) }
     val globeLabel = LocalUiStrings.current.text(UiTextFlightJourney.VIEW_GLOBE) + " 3D"
-    if (globe) FlightRouteGlobe(map, description) { globe = false }
+    if (globe) FlightRouteGlobe(map, description, countries) { globe = false }
     androidx.compose.foundation.text.selection.DisableSelection { BoxWithConstraints(modifier.fillMaxWidth()) {
         val contentWidth = maxWidth
         val height = if (hero) 244.dp else (contentWidth * 0.62f).coerceIn(220.dp, 380.dp)

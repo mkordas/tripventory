@@ -197,7 +197,14 @@ class TravelFilmHighlightsTest {
         assertNull(TravelFilmFile.decode(signed.replace("some.traveller", "../x")))
         assertEquals("a_b.c", TravelFilmFile.signature(" @a_b.c "))
         for (name in listOf("", "@", "a b", "ż", "a".repeat(31))) assertNull(TravelFilmFile.signature(name), name)
+        val sunset = TravelFilmFile.encode("pl", history.films.getValue(2025), look = TravelFilmLook(TravelFilmTheme.SUNSET, flags = true))
+        assertEquals("travel-film-2025-sunset", TravelFilmFile.decode(sunset)?.slug)
+        assertEquals(true, TravelFilmFile.decode(sunset)?.look?.flags)
+        assertNull(TravelFilmFile.decode(sunset.replace("SUNSET", "PAPER")))
         val year = TravelFilmFile.encode("pl", history.films.getValue(2025))
+        val old = year.replace(Regex(""","look":\{[^}]*\}"""), "")
+        assertFalse("look" in old)
+        assertEquals("travel-film-2025" to TravelFilmLook(), TravelFilmFile.decode(old)?.let { it.slug to it.look }, "Files saved before the themes stay valid.")
         assertFalse("highlight" in year || "month" in year, "The film of the year has no dates.")
     }
 }

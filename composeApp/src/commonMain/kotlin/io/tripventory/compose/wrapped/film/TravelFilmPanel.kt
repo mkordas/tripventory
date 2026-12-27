@@ -79,7 +79,11 @@ import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeGeography
+import io.tripventory.compose.flight.journey.UiTextFlightJourney
+import io.tripventory.compose.flight.journey.shortKey
 import io.tripventory.compose.globe.GlobeImagery
+import io.tripventory.compose.globe.GlobeLook
+import io.tripventory.compose.globe.LocalGlobeLook
 import io.tripventory.compose.globe.GlobePace
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.globe.GlobeRing
@@ -91,6 +95,7 @@ import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.platformPrefersReducedMotion
 import io.tripventory.compose.resources.Res
+import io.tripventory.compose.resources.atlas_flags
 import io.tripventory.compose.resources.geist_black
 import io.tripventory.compose.wrapped.StudioDrawer
 import io.tripventory.compose.wrapped.StudioNote
@@ -105,7 +110,9 @@ import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
+import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import kotlin.math.abs
 import org.jetbrains.compose.resources.Font
@@ -168,6 +175,7 @@ internal fun TravelFilmPanel(
         }
         var globe by remember { mutableStateOf<FilmGlobe?>(null) }
         val choices = remember { FilmChoices() }
+        val look = LocalGlobeLook.current ?: remember { GlobeLook() }
         // Stays when the year changes: the same story of another year, or the whole year when that one has no such story.
         var wanted by remember { mutableStateOf<TravelFilmHighlightKind?>(null) }
         val haptics = LocalHapticFeedback.current
@@ -210,7 +218,7 @@ internal fun TravelFilmPanel(
         // A new player for every film: nothing of the previous one, such as its frame or a saved message, can appear in the next.
         key(script) {
             val autoplay = remember { choices.playNext.also { choices.playNext = false } }
-            Player(script, ready, authorizedHistory, choices, autoplay, periods, saveFilmFile, ::step, sourceCurrent, canSave)
+            Player(script, ready, authorizedHistory, choices, look, autoplay, periods, saveFilmFile, ::step, sourceCurrent, canSave)
         }
     }
 }
@@ -245,7 +253,7 @@ private fun HistoryNotes(history: TravelFilmHistory?) {
 }
 
 @Composable
-private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, choices: FilmChoices, autoplay: Boolean,
+private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFilmHistory?, choices: FilmChoices, globeLook: GlobeLook, autoplay: Boolean,
                    periods: @Composable () -> Unit, saveFilmFile: (String, ByteArray) -> Boolean, onStep: (Int) -> Unit, sourceCurrent: () -> Boolean, canSave: () -> Boolean) {
     val strings = LocalUiStrings.current
     val timeline = script.timeline
@@ -258,9 +266,12 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     var closeUp by remember { mutableStateOf<GlobeImagery.CloseUp?>(null) }
     // The picture is complete without it; the lights of a close film only become sharper.
     LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
+    val flags = FontFamily(Font(Res.font.atlas_flags))
     val signature = TravelFilmFile.signature(choices.signature)
-    val painter = remember(script, words, globe, measurer, text, display, closeUp, signature) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display)), closeUp, signature)
+    // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
+    val look = TravelFilmLook(TravelFilmTheme.entries.firstOrNull { it.style == globeLook.style } ?: TravelFilmTheme.NIGHT, globeLook.flags)
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, signature, flags, look) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
@@ -391,12 +402,16 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
             HistoryNotes(history)
             WrappedFilterCard {
                 periods()
+                WrappedFilterGroup(strings.text(UiTextTravelFilm.LOOK)) {
+                    for (theme in TravelFilmTheme.entries) WrappedChip(strings.text(theme.style.shortKey()), null, look.theme == theme, "travel-film-theme-${theme.name.lowercase()}") { globeLook.style = theme.style }
+                    WrappedChip(strings.text(UiTextFlightJourney.FLAGS), null, look.flags, "travel-film-flags") { globeLook.flags = !look.flags }
+                }
                 WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
                     WrappedChip(strings.text(UiTextMotion.SAFE_ZONE), null, safeZone, "travel-film-safe-zone") { choices.safeZone = !safeZone }
                     WrappedChip(strings.text(UiTextMotion.REDUCED), null, reduced.selected, "travel-film-reduced", enabled = reduced.enabled) { choices.reduced = !choices.reduced }
                 }
             }
-            Export(script, words, choices, saveFilmFile) { sourceCurrent() && canSave() }
+            Export(script, words, choices, look, saveFilmFile) { sourceCurrent() && canSave() }
             StudioDrawer(strings.text(UiTextTravelFilm.ABOUT), StatIcons.Info, choices.about, "travel-film-about", { choices.about = !choices.about }) {
                 for ((tag, note) in listOfNotNull(
                     ("routes" to strings.text(UiTextTravelFilm.NOTE_ROUTES)).takeIf { script.stats.flights > 0 },
@@ -421,9 +436,10 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
 }
 
 @Composable
-private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: FilmChoices, save: (String, ByteArray) -> Boolean, canSave: () -> Boolean) {
+private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: FilmChoices, look: TravelFilmLook, save: (String, ByteArray) -> Boolean, canSave: () -> Boolean) {
     val strings = LocalUiStrings.current
-    var result by remember { mutableStateOf<String?>(null) }
+    // Another look is another file, so an earlier message no longer speaks about it.
+    var result by remember(look) { mutableStateOf<String?>(null) }
     val output = choices.output
     fun choose(next: TravelFilmOutput) { choices.output = next; result = null }
     WrappedFilterCard {
@@ -439,8 +455,9 @@ private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: Fi
         Button(
             onClick = {
                 if (!canSave()) { result = UiTextTravelFilm.EXPORT_FAILED; return@Button }
-                val bytes = TravelFilmFile.encode(words.locale, script.film, output, TravelFilmFile.signature(choices.signature)).encodeToByteArray()
-                result = if (canSave() && save("tripventory-${script.film.slug}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
+                val file = TravelFilmFile(locale = words.locale, film = script.film, output = output, signature = TravelFilmFile.signature(choices.signature), look = look)
+                val bytes = TravelFilmFile.encode(file).encodeToByteArray()
+                result = if (canSave() && save("tripventory-${file.slug}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-save-file"),
         ) {

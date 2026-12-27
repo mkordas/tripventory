@@ -20,14 +20,20 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.ln
 
-/** How the ground looks. Scene, camera, routes and Sun are the same in every style. */
-internal enum class GlobeStyle {
+/** How the ground looks. Scene, camera and routes are the same in every style; a [theme] also brings its own colours and light. */
+internal enum class GlobeStyle(val theme: GlobeTheme? = null) {
     /** Tripventory's own cartography: vector, light, always available. */
     ATLAS,
     /** NASA Blue Marble by day; the night side shows city lights. */
     SATELLITE,
     /** City lights everywhere, whatever the hour. */
-    NIGHT,
+    NIGHT(GlobeTheme.NIGHT),
+    /** Sunlight everywhere under a bright sky. */
+    DAY(GlobeTheme.DAY),
+    /** The edge between day and night. */
+    SUNSET(GlobeTheme.SUNSET);
+
+    val palette: GlobePalette get() = theme?.palette ?: globePalette()
 }
 
 /** Equirectangular pictures of the Earth with their halved copies, because fragment programs get no automatic ones. */

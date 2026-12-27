@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -30,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import io.tripventory.compose.globe.GlobeCameraTimeline
 import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeFilmPainter
+import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.GlobeImagery
-import io.tripventory.compose.globe.GlobePalette
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.globe.GlobeScene
 import io.tripventory.compose.globe.GlobeStage
@@ -39,15 +40,25 @@ import io.tripventory.compose.globe.GlobeStyle
 import io.tripventory.compose.globe.GlobeTangentFrame
 import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.globe.GlobeView
-import io.tripventory.compose.globe.globePalette
+import io.tripventory.compose.globe.drawGlobeFlag
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
+import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
+import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import kotlin.math.roundToLong
 
-/** [display] is the heavy face of large figures and headlines; [text] carries everything small. */
-internal class TravelFilmFonts(val text: FontFamily, val display: FontFamily)
+/** [display] is the heavy face of large figures and headlines; [text] carries everything small, and [flags] the bundled flag glyphs. */
+internal class TravelFilmFonts(val text: FontFamily, val display: FontFamily, val flags: FontFamily)
+
+internal val TravelFilmTheme.style: GlobeStyle get() = when (this) {
+    TravelFilmTheme.NIGHT -> GlobeStyle.NIGHT
+    TravelFilmTheme.DAY -> GlobeStyle.DAY
+    TravelFilmTheme.SUNSET -> GlobeStyle.SUNSET
+}
+
+internal fun TravelFilmPoint.flag(): GlobeFlag? = GlobeFlag.of(flagEmoji, countryKey, flagAssetKey)
 
 /** The display face has one non-breaking space; narrower ones would come from whatever font a device has. */
 internal fun displayText(text: String): String = text.replace('\u202F', '\u00A0').replace('\u2009', '\u00A0')
@@ -55,11 +66,6 @@ internal fun displayText(text: String): String = text.replace('\u202F', '\u00A0'
 /** `≈` marks a great-circle figure, as everywhere else in Tripventory. */
 internal fun travelFilmKm(km: Double, estimated: Boolean, locale: String): String =
     (if (estimated) "≈ " else "") + MotionNumberFormat.format(km.roundToLong(), locale) + " km"
-
-/** White type and coloured light on an almost black sky. Borders are only hinted at: at night the cities draw the map. */
-internal fun travelFilmPalette(): GlobePalette = globePalette().copy(
-    space = Color(0xFF03050B), night = Color(0xFF03050B), brand = Color(0xFF1F7DFF), ink = Color.White, border = Color(0x2EBFD2EE), graticule = Color.Transparent,
-)
 
 /**
  * Draws any frame of a film at any size. The picture is laid out once on a 360 × 640 dp frame and scaled, so the preview on a
@@ -75,6 +81,7 @@ internal class TravelFilmPainter(
     private val closeUp: GlobeImagery.CloseUp? = null,
     /** Instagram name without its @. */
     private val signature: String? = null,
+    private val look: TravelFilmLook = TravelFilmLook(),
 ) {
     private val timeline = script.timeline
     private val timing = timeline.timing
@@ -82,7 +89,8 @@ internal class TravelFilmPainter(
     private val kind = script.film.highlight?.kind
     /** The camera stands still over one airport or route, or far away; a country name would change without a reason. */
     private val naming = kind != TravelFilmHighlightKind.TOP_AIRPORT && kind != TravelFilmHighlightKind.TOP_ROUTE && kind != TravelFilmHighlightKind.DISTANCE
-    private val palette = travelFilmPalette()
+    private val theme = checkNotNull(look.theme.style.theme)
+    private val palette = theme.palette
     private val canvasScope = CanvasDrawScope()
     private val vehicles = GlobeFilmPainter()
 
@@ -101,14 +109,14 @@ internal class TravelFilmPainter(
     fun drawGlobe(canvas: Canvas, target: Size, micros: Long, detail: GlobeDetail = GlobeDetail.FINE, reduced: Boolean = false) {
         canvasScope.draw(Density(target.width / WIDTH, 1f), LayoutDirection.Ltr, canvas, target) {
             val view = view(target, micros, reduced)
-            val stage = GlobeStage(script.sunAt(view, micros, reduced), closeUp) {
+            val stage = GlobeStage(script.sunAt(view, micros, reduced, theme), closeUp, theme.light) {
                 drawOpening(micros, reduced)
                 drawHero(micros, reduced, behind = true)
             }
             with(renderer) {
                 // The outlines are simplified for a view of the world; close up the city lights are the better map.
                 val outlines = if (imagery == null) 1f else ((view.pose.range - 0.22) / 0.4).coerceIn(0.0, 1.0).toFloat()
-                draw(view, GlobeScene(film = script.layerAt(micros, reduced)), palette.copy(border = palette.border.copy(alpha = palette.border.alpha * outlines)), detail, null, style = GlobeStyle.SATELLITE, imagery = imagery, stage = stage)
+                draw(view, GlobeScene(film = script.layerAt(micros, reduced)), palette.copy(border = palette.border.copy(alpha = palette.border.alpha * outlines)), detail, null, style = look.theme.style, imagery = imagery, stage = stage)
             }
         }
     }
@@ -129,13 +137,15 @@ internal class TravelFilmPainter(
 
     // region Text
 
-    private fun style(size: Float, weight: FontWeight, color: Color, shadow: Boolean = true) = TextStyle(
+    private fun style(size: Float, weight: FontWeight, color: Color) = TextStyle(
         color = color, fontSize = size.sp, fontWeight = weight, fontFamily = fonts.text,
-        shadow = if (shadow) Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 1f), blurRadius = size * 0.6f) else null,
+        // White words lie on the Earth and need a dark edge; dark ones stand on a bright sky.
+        shadow = if (color.luminance() > 0.5f) Shadow(palette.night.copy(alpha = 0.75f), Offset(0f, 1f), blurRadius = size * 0.6f)
+            else Shadow(palette.space.copy(alpha = 0.9f), Offset.Zero, blurRadius = size * 0.5f),
     )
 
     /** The largest listed size at which [text] fits; the smallest one ends with an ellipsis. */
-    private fun DrawScope.fitted(text: String, sizes: List<Float>, width: Float, weight: FontWeight = FontWeight.Bold, color: Color = Color.White, lines: Int = 1): TextLayoutResult {
+    private fun DrawScope.fitted(text: String, sizes: List<Float>, width: Float, weight: FontWeight = FontWeight.Bold, color: Color = palette.ink, lines: Int = 1): TextLayoutResult {
         val box = Constraints(maxWidth = width.dp.roundToPx())
         for (size in sizes) {
             val result = measurer.measure(text, style(size, weight, color), TextOverflow.Ellipsis, maxLines = lines, constraints = box, density = this)
@@ -145,9 +155,9 @@ internal class TravelFilmPainter(
     }
 
     /** Large type, set tightly. [steady] gives every digit one width, so a running number does not shake. */
-    private fun DrawScope.display(text: String, size: Float, steady: Boolean = false, color: Color = Color.White): TextLayoutResult = display(AnnotatedString(text), size, steady, color)
+    private fun DrawScope.display(text: String, size: Float, steady: Boolean = false, color: Color = palette.type): TextLayoutResult = display(AnnotatedString(text), size, steady, color)
 
-    private fun DrawScope.display(text: AnnotatedString, size: Float, steady: Boolean = false, color: Color = Color.White): TextLayoutResult =
+    private fun DrawScope.display(text: AnnotatedString, size: Float, steady: Boolean = false, color: Color = palette.type): TextLayoutResult =
         measurer.measure(text, TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight.Black, fontFamily = fonts.display, letterSpacing = TRACKING.em,
             fontFeatureSettings = if (steady) "tnum" else null), maxLines = 1, softWrap = false, density = this)
 
@@ -166,8 +176,10 @@ internal class TravelFilmPainter(
     private fun DrawScope.drawShade(micros: Long) {
         val journey = (1 - script.camera.settled(micros.toDouble())).toFloat()
         val strength = if (naming) journey else 0f
+        // A sunlit Earth needs less of a shadow under its words.
+        val shade = if (palette.bright) 0.7f else 1f
         if (strength > 0f) drawRect(Brush.verticalGradient(0f to palette.space.copy(alpha = 0.72f * strength), 0.20f to palette.space.copy(alpha = 0.50f * strength), 0.40f to Color.Transparent))
-        drawRect(Brush.verticalGradient(0.60f to Color.Transparent, 0.80f to palette.space.copy(alpha = 0.30f + 0.32f * strength), 1f to palette.space.copy(alpha = 0.78f)))
+        drawRect(Brush.verticalGradient(0.60f to Color.Transparent, 0.80f to palette.night.copy(alpha = (0.30f + 0.32f * strength) * shade), 1f to palette.night.copy(alpha = 0.78f * shade)))
     }
 
     private class Opening(val size: Float, val words: List<Triple<TextLayoutResult, Float, Int>>)
@@ -198,7 +210,7 @@ internal class TravelFilmPainter(
         val until = timeline.globeMicros
         if (micros >= until) return
         val leaving = 1 - ease((micros - timing.titleMicros).toFloat() / timing.toGlobeMicros)
-        if (kind != null) put(fitted(script.film.year.toString(), listOf(15f), TYPE_WIDTH), TOP + 10, leaving)
+        if (kind != null) put(fitted(script.film.year.toString(), listOf(15f), TYPE_WIDTH, color = palette.type), TOP + 10, leaving)
         val set = opening()
         val top = if (kind == null) TOP - 6 else TOP + 18
         set.words.forEachIndexed { i, (text, x, line) ->
@@ -212,14 +224,22 @@ internal class TravelFilmPainter(
 
     private fun DrawScope.drawJourneyText(view: GlobeView, micros: Long) {
         val current = timeline.beatAt(micros)
+        var unknown = 0f
         if (timeline.pace >= 1.0 || current?.named != false) for (beat in listOfNotNull(current, timeline.beats.getOrNull((current?.index ?: -1) + 1))) {
-            if (!beat.leg.hasRoute) drawPlace(listOfNotNull(beat.leg.from.name, beat.leg.to.name).joinToString(" – "), timeline.fade(micros, beat.startMicros, beat.labelEndMicros))
+            if (!beat.leg.hasRoute) timeline.fade(micros, beat.startMicros, beat.labelEndMicros).let {
+                drawPlace(listOfNotNull(beat.leg.from.name, beat.leg.to.name).joinToString(" – "), it)
+                // Below this line the country of the previous place would seem to belong to it.
+                unknown = maxOf(unknown, it)
+            }
             else if (timeline.names(beat.leg.from)) beat.originLabelMicros?.let { (from, until) -> drawCode(view, beat.leg.from, beat.leg, timeline.fade(micros, from, until)) }
         }
         val span = timeline.countryAt(micros)
         if (naming && span != null) words.country(span.point)?.let { name ->
-            val size = displaySize(AnnotatedString(name), TYPE_WIDTH, 44f)
-            put(display(name, size), COUNTRY_LINE, timeline.fade(micros, span.startMicros, span.endMicros), LEFT - size * BEARING)
+            val flag = flag(span.point)
+            val size = displaySize(AnnotatedString(name), if (flag == null) TYPE_WIDTH else TYPE_WIDTH - 54, 44f)
+            val alpha = timeline.fade(micros, span.startMicros, span.endMicros) * (1 - unknown)
+            if (flag != null) drawFlag(flag, LEFT + 21, COUNTRY_LINE - size * CAP / 2, 42f, alpha)
+            put(display(name, size, color = palette.ink), COUNTRY_LINE, alpha, LEFT + (if (flag == null) 0f else 54f) - size * BEARING)
         }
         val beat = timeline.labelAt(micros) ?: return
         val alpha = timeline.fade(micros, beat.labelStartMicros, beat.labelEndMicros)
@@ -235,6 +255,14 @@ internal class TravelFilmPainter(
     }
 
     private fun code(point: TravelFilmPoint): String? = point.code ?: point.name
+
+    private fun flag(point: TravelFilmPoint): GlobeFlag? = if (look.flags) point.flag() else null
+
+    /** All measures in dp; [x] and [y] are the middle. */
+    private fun DrawScope.drawFlag(flag: GlobeFlag, x: Float, y: Float, width: Float, alpha: Float) {
+        val box = Size(width, width * 0.7f) * density
+        drawGlobeFlag(flag, androidx.compose.ui.geometry.Rect(Offset(x * density - box.width / 2, y * density - box.height / 2), box), measurer, fonts.flags, alpha)
+    }
 
     /** The airport code beside its light, on the side that the next journey does not cross. */
     private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float) {
@@ -252,9 +280,14 @@ internal class TravelFilmPainter(
             GlobeTangentFrame(from).north dot (GlobeVector.slerp(from, to, 0.02) - from).normalized()
         } ?: 0.0
         val edge = LEFT.dp.toPx()
-        val x = (at.x - text.size.width / 2).coerceIn(edge, (size.width - edge - text.size.width).coerceAtLeast(edge))
+        val flag = flag(point)
+        val lead = if (flag == null) 0f else 15 * (FLAG + FLAG_GAP) * density
+        val wide = text.size.width + lead
+        val x = (at.x - wide / 2).coerceIn(edge, (size.width - edge - wide).coerceAtLeast(edge))
         val y = (if (southward < -0.25) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
-        drawText(text, topLeft = Offset(x, y), alpha = alpha * inside.coerceAtMost(1f))
+        val seen = alpha * inside.coerceAtMost(1f)
+        if (flag != null) drawFlag(flag, x / density + 15 * FLAG / 2, (y + text.size.height / 2) / density, 15 * FLAG, seen)
+        drawText(text, topLeft = Offset(x + lead, y), alpha = seen)
     }
 
     // endregion
@@ -263,7 +296,7 @@ internal class TravelFilmPainter(
     private fun DrawScope.heroSize(): Float = displaySize(hero(story.hero), TYPE_WIDTH, if (story.codes.isEmpty()) HERO_SIZE else HERO_SIZE_WITH_CODES)
     /** The sign of an estimate belongs to the figure, but it is smaller and quieter. */
     private fun hero(value: String): AnnotatedString = buildAnnotatedString {
-        if (story.approximate) withStyle(SpanStyle(fontSize = 0.55.em, color = Color.White.copy(alpha = 0.6f))) { append("≈\u00A0") }
+        if (story.approximate) withStyle(SpanStyle(fontSize = 0.55.em, color = palette.type.copy(alpha = 0.6f))) { append("≈\u00A0") }
         append(displayText(value))
     }
 
@@ -274,7 +307,7 @@ internal class TravelFilmPainter(
     private fun DrawScope.drawHero(micros: Long, reduced: Boolean, behind: Boolean) {
         val shown = if (reduced) (if (micros >= timeline.globeMicros) 1f else 0f) else ((micros - timeline.globeMicros + 150_000) / 300_000f).coerceIn(0f, 1f)
         if (shown <= 0f) return
-        if (!behind) put(fitted(story.headline, HEADLINE_SIZES, HEADLINE_WIDTH), HEAD, shown)
+        if (!behind) put(fitted(story.headline, HEADLINE_SIZES, HEADLINE_WIDTH, color = palette.type), HEAD, shown)
         val grown = grown(micros, reduced)
         val alpha = if (behind) (if (grown > 0f) 1f else 0f) else shown * (1 - grown)
         if (alpha <= 0f) return
@@ -289,7 +322,7 @@ internal class TravelFilmPainter(
         val left = (LEFT - size * BEARING).dp.toPx()
         withTransform({ translate(left, baseline); scale(scale, scale, Offset.Zero) }) { drawText(text, topLeft = Offset(0f, -text.firstBaseline), alpha = alpha) }
         if (behind) return
-        put(fitted(script.caption(story, micros, words), LINE_SIZES, TYPE_WIDTH), under(size), alpha)
+        put(fitted(script.caption(story, micros, words), LINE_SIZES, TYPE_WIDTH, color = palette.type), under(size), alpha)
     }
 
     /** The first line below a figure of [size]. A comma hangs below the line, so the words make room for it. */
@@ -319,7 +352,7 @@ internal class TravelFilmPainter(
             if (out.size == MAX_FINALE_CODES) break
             val at = views.map { view -> node.position.takeIf(view::isVisible)?.let(view::project) }
             if (at.any { it == null }) continue
-            val box = finaleCode(node).size.let { Size(it.width.toFloat(), it.height.toFloat()) }
+            val box = finaleCode(node).size.let { Size(it.width + finaleLead(node), it.height.toFloat()) }
             val offset = listOf(Offset(gap, -box.height / 2), Offset(-gap - box.width, -box.height / 2), Offset(-box.width / 2, gap * 0.8f), Offset(-box.width / 2, -gap * 0.8f - box.height))
                 .firstOrNull { o ->
                     views.indices.all { i ->
@@ -333,7 +366,9 @@ internal class TravelFilmPainter(
         out.also { placed = it }
     }
 
-    private fun DrawScope.finaleCode(node: TravelFilmScript.Node) = fitted(code(node.point).orEmpty(), listOf(if (script.nodes.size > 8) 11f else 13f), 110f)
+    private fun DrawScope.finaleCode(node: TravelFilmScript.Node) = fitted(code(node.point).orEmpty(), listOf(finaleSize), 110f)
+    private val finaleSize = if (script.nodes.size > 8) 11f else 13f
+    private fun DrawScope.finaleLead(node: TravelFilmScript.Node) = if (flag(node.point) == null) 0f else finaleSize * (FLAG + FLAG_GAP) * density
 
     private fun DrawScope.drawFinale(view: GlobeView, micros: Long, reduced: Boolean) {
         fun appear(after: Long) = if (reduced) grown(micros, true) else ease((micros - (timeline.finaleMicros - 420_000 + after)) / 420_000f)
@@ -341,15 +376,20 @@ internal class TravelFilmPainter(
         story.lines.forEachIndexed { i, line ->
             val alpha = appear(110_000L * i)
             val rise = if (reduced) 0f else 8 * (1 - alpha)
-            val text = if (i == 0) fitted(line, LINE_SIZES, TYPE_WIDTH) else fitted(line, SMALL_SIZES, TYPE_WIDTH, FontWeight.Medium, MUTED)
-            put(text, y + rise, alpha)
+            val text = if (i == 0) fitted(line, LINE_SIZES, TYPE_WIDTH, color = palette.type) else fitted(line, SMALL_SIZES, TYPE_WIDTH, FontWeight.Medium, palette.quietType)
+            val place = script.film.highlight?.places?.firstOrNull()?.takeIf { i == 0 && kind == TravelFilmHighlightKind.TOP_AIRPORT }?.let(::flag)
+            if (place != null) drawFlag(place, LEFT + 12, y + rise - 6, 24f, alpha)
+            put(text, y + rise, alpha, if (place == null) LEFT else LEFT + 32)
             y += 21
         }
         drawCodes(y + 8, reduced, ::appear)
         val signed = appear(330_000)
         if (!reduced) for (item in finaleCodes(this.size, y)) {
             val at = view.project(item.node.position) ?: continue
-            drawText(finaleCode(item.node), topLeft = at + item.offset * density, alpha = appear(0) * 0.92f)
+            val text = finaleCode(item.node)
+            val corner = at + item.offset * density
+            flag(item.node.point)?.let { drawFlag(it, corner.x / density + finaleSize * FLAG / 2, (corner.y + text.size.height / 2) / density, finaleSize * FLAG, appear(0)) }
+            drawText(text, topLeft = corner + Offset(finaleLead(item.node), 0f), alpha = appear(0) * 0.92f)
         }
         display(WORDMARK, 14.5f).let { put(it, HEAD, signed, WIDTH - LEFT - it.size.width / density) }
         signature?.let { name ->
@@ -362,13 +402,18 @@ internal class TravelFilmPainter(
     private fun DrawScope.drawCodes(top: Float, reduced: Boolean, appear: (Long) -> Float) {
         if (story.codes.isEmpty()) return
         // Some small airports have a code of four letters.
-        val columns = if (story.codes.any { it.length > 3 }) CODE_COLUMNS - 1 else CODE_COLUMNS
+        val flags = script.film.highlight?.places.orEmpty().filter { it.code != null }.map(::flag)
+        val columns = if (story.codes.any { it.length > 3 } || flags.any { it != null }) CODE_COLUMNS - 1 else CODE_COLUMNS
         val fits = columns * CODE_ROWS
         val shown = if (story.codes.size <= fits) story.codes else story.codes.take(fits - 1) + "+${story.codes.size - fits + 1}"
         shown.forEachIndexed { i, code ->
             val alpha = appear(200_000L + 35_000L * i)
-            val tint = CODE_TINTS[i % CODE_TINTS.size]
-            put(display(code, 24f, color = tint), top + 24 + 29 * (i / columns) + if (reduced) 0f else 10 * (1 - alpha), alpha, LEFT + (TYPE_WIDTH + 10) / columns * (i % columns))
+            val tint = palette.tints[i % palette.tints.size]
+            val x = LEFT + (TYPE_WIDTH + 10) / columns * (i % columns)
+            val y = top + 24 + 29 * (i / columns) + if (reduced) 0f else 10 * (1 - alpha)
+            val flag = flags.getOrNull(i)?.takeIf { shown.size == story.codes.size || i < shown.lastIndex }
+            if (flag != null) drawFlag(flag, x + 11, y - 7.5f, 22f, alpha)
+            put(display(code, if (flag == null) 24f else 20f, color = tint), y, alpha, if (flag == null) x else x + 27)
         }
     }
 
@@ -404,7 +449,8 @@ internal class TravelFilmPainter(
         /** Capital height and side bearing of the display face, as parts of its size. */
         private const val CAP = 0.71f
         private const val BEARING = 0.04f
-        private val MUTED = Color(0xFFD3DCEC)
-        private val CODE_TINTS = listOf(Color.White, Color(0xFF8FEFFF), Color(0xFF9CB8FF), Color(0xFFC3A8FF))
+        /** Width of a flag beside a word, and the gap after it, as parts of the size of the word. */
+        private const val FLAG = 1.36f
+        private const val FLAG_GAP = 0.42f
     }
 }

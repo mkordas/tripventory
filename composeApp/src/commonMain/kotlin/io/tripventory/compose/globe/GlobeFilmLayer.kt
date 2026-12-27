@@ -108,12 +108,20 @@ internal data class GlobeFilmLayer(
 )
 
 /**
+ * @param exposure brightness of the sunlit ground; 1 leaves the pictures as they are.
+ * @param sunlight colour of the sunlit ground.
+ * @param air colour of the air where the Sun is up.
+ */
+@Immutable
+internal class GlobeStageLight(val exposure: Float = 1f, val sunlight: Color = Color.White, val air: Color = Color(0xFF3D94FF))
+
+/**
  * How a film lights the globe.
  *
  * @param sun direction to the staged Sun.
  * @param backdrop drawn on the sky behind the Earth, so large type can rise from behind the horizon.
  */
-internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val backdrop: (DrawScope.() -> Unit)? = null)
+internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val light: GlobeStageLight = GlobeStageLight(), val backdrop: (DrawScope.() -> Unit)? = null)
 
 /** Draws film routes over the shared globe. Raised arcs need their own horizon test: they can stand above the limb. */
 internal class GlobeFilmPainter {
@@ -124,10 +132,10 @@ internal class GlobeFilmPainter {
         val dash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
         // A full year has many lines: each of them is quieter, so the picture stays a globe and not a ball of wool.
         val calm = (14f / film.arcs.size.coerceAtLeast(1)).pow(0.45f).coerceIn(0.32f, 1f)
-        film.arcs.forEachIndexed { i, arc -> drawArc(view, arc, arc.points, i, calm, 1f, dash.takeIf { arc.dashed }) }
+        film.arcs.forEachIndexed { i, arc -> drawArc(view, arc, arc.points, i, calm, 1f, dash.takeIf { arc.dashed }, palette) }
         film.active?.let { arc ->
             val i = film.arcs.size
-            drawArc(view, arc, arc.until(film.progress), i, 1f, 1.5f, dash.takeIf { arc.dashed })
+            drawArc(view, arc, arc.until(film.progress), i, 1f, 1.5f, dash.takeIf { arc.dashed }, palette)
             // The fresh end of the line is white-hot and cools down behind the vehicle.
             val tail = (0..COMET).map { arc.at((film.progress - (COMET - it) * 0.018).coerceAtLeast(0.0)) }
             for (k in 0 until COMET) drawLight(view, tail[k], tail[k + 1], Color.White.copy(alpha = 0.10f + 0.80f * (k + 1) / COMET), 1.2f + 1.8f * (k + 1) / COMET)
@@ -151,7 +159,8 @@ internal class GlobeFilmPainter {
             if (!view.isVisible(node)) continue
             val at = view.project(node) ?: continue
             val glow = 9.dp.toPx()
-            drawCircle(Brush.radialGradient(listOf(ICE.copy(alpha = 0.55f), Color.Transparent), at, glow), glow, at, blendMode = BlendMode.Plus)
+            drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.55f), Color.Transparent), at, glow), glow, at, blendMode = if (palette.additive) BlendMode.Plus else BlendMode.SrcOver)
+            if (palette.bright) drawCircle(palette.brand, 3.4.dp.toPx(), at)
             drawCircle(palette.ink, 1.7.dp.toPx(), at)
         }
         for (pulse in film.pulses) {
@@ -164,22 +173,28 @@ internal class GlobeFilmPainter {
     }
 
     /** One glowing line: soft light around a bright core, blue where it starts and icy or violet where it ends. */
-    private fun DrawScope.drawArc(view: GlobeView, arc: GlobeArc, points: List<GlobeVector>, index: Int, strength: Float, weight: Float, effect: PathEffect?) {
+    private fun DrawScope.drawArc(view: GlobeView, arc: GlobeArc, points: List<GlobeVector>, index: Int, strength: Float, weight: Float, effect: PathEffect?, palette: GlobePalette) {
         if (points.size < 2) return
         current.reset()
         append(view, points, current)
         if (current.isEmpty) return
         val from = view.project(points.first()) ?: return
         val to = view.project(arc.at(1.0)) ?: return
-        val (start, end) = COLORS[index % COLORS.size]
+        val (start, end) = palette.arcs[index % palette.arcs.size]
+        val blend = if (palette.additive) BlendMode.Plus else BlendMode.SrcOver
         fun brush(alpha: Float, white: Float): Brush {
             val a = lerp(start, Color.White, white).copy(alpha = alpha)
             val b = lerp(end, Color.White, white).copy(alpha = alpha)
             return if ((to - from).getDistance() < 1f) SolidColor(b) else Brush.linearGradient(listOf(a, b), from, to)
         }
         // Hundreds of lines glow together anyway; the wide soft light of each would only cost time.
-        for ((width, alpha) in if (index > MANY) GLOW.takeLast(1) else GLOW) drawPath(current, brush(alpha * strength, 0f), style = line(width * weight, effect.takeIf { width < 4f }), blendMode = BlendMode.Plus)
-        drawPath(current, brush(0.62f + 0.38f * strength, 0.38f), style = line(1.15f * weight, effect), blendMode = BlendMode.Plus)
+        for ((width, alpha) in if (index > MANY) GLOW.takeLast(1) else GLOW) drawPath(current, brush(alpha * strength, 0f), style = line(width * weight, effect.takeIf { width < 4f }), blendMode = blend)
+        // Painted lines need a body and a light edge of their own; glowing ones need only a bright core.
+        if (palette.additive) drawPath(current, brush(0.62f + 0.38f * strength, 0.38f), style = line(1.15f * weight, effect), blendMode = blend)
+        else {
+            drawPath(current, Color.White.copy(alpha = 0.55f * strength), style = line(3.4f * weight, effect))
+            drawPath(current, brush(0.70f + 0.30f * strength, 0f), style = line(2f * weight, effect))
+        }
     }
 
     private fun DrawScope.drawLight(view: GlobeView, from: GlobeVector, to: GlobeVector, color: Color, width: Float) {
@@ -215,7 +230,7 @@ internal class GlobeFilmPainter {
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
         val sizePx = (if (traveller.kind == GlobeTravellerKind.PLANE) 34 else 32).dp.toPx()
-        drawCircle(Brush.radialGradient(listOf(ICE.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
+        drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
         val up = position.normalized()
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
         val right = forward cross up
@@ -235,7 +250,7 @@ internal class GlobeFilmPainter {
         }
         when (traveller.kind) {
             GlobeTravellerKind.PLANE -> {
-                fill(PLANE, palette.space.copy(alpha = 0.40f), 1.6.dp.toPx())
+                fill(PLANE, palette.night.copy(alpha = 0.40f), 1.6.dp.toPx())
                 fill(PLANE, Color.White)
             }
             GlobeTravellerKind.SHIP -> {
@@ -244,7 +259,7 @@ internal class GlobeFilmPainter {
                     val b = place(side * 0.42f, -0.92f)
                     if (a != null && b != null) drawLine(Color.White.copy(alpha = 0.55f * traveller.alpha), a, b, 1.4.dp.toPx(), StrokeCap.Round)
                 }
-                fill(HULL, palette.space.copy(alpha = 0.55f), 3.dp.toPx())
+                fill(HULL, palette.night.copy(alpha = 0.55f), 3.dp.toPx())
                 fill(HULL, Color.White)
                 for (deck in DECKS) fill(deck, palette.oceanDeep)
             }
@@ -253,10 +268,6 @@ internal class GlobeFilmPainter {
 
     private companion object {
         val GLOW = listOf(11f to 0.06f, 6f to 0.13f, 3f to 0.28f)
-        val ICE = Color(0xFF73EDFF)
-        private val ELECTRIC = Color(0xFF216BFF)
-        private val VIOLET = Color(0xFF8C5CFF)
-        val COLORS = listOf(ELECTRIC to ICE, VIOLET to ICE, ELECTRIC to VIOLET)
         const val COMET = 8
         const val TRAIL = 4
         const val MAX_LIGHTS = 28
