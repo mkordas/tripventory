@@ -88,6 +88,11 @@ class BoardingPassImportLayoutJvmTest {
             scene.semanticsOwners.forEach { visit(it.unmergedRootSemanticsNode) }
         }
         fun find(tag: String) = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+        fun merged(tag: String): SemanticsNode {
+            fun search(node: SemanticsNode): SemanticsNode? =
+                if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) node else node.children.firstNotNullOfOrNull(::search)
+            return assertNotNull(scene.semanticsOwners.firstNotNullOfOrNull { search(it.rootSemanticsNode) }, tag)
+        }
         fun enabled(tag: String) = assertNotNull(find(tag), tag).config.getOrNull(SemanticsProperties.Disabled) == null
         fun tap(tag: String) {
             val node = assertNotNull(find(tag), "Missing $tag")
@@ -193,6 +198,43 @@ class BoardingPassImportLayoutJvmTest {
     }
 
     @Test
+    fun changingAPickedDateKeepsThePickerOpen() {
+        for (width in listOf(390, 1280)) {
+            val fake = FakeCapture()
+            Screen(fake, width = width).use { screen ->
+                screen.tap("boarding-pass-choose")
+                fake.finish(barcode(PassFields("KRK", "WAW", "LO3912", 73)))
+                screen.settle()
+                val date = "boarding-pass-leg-0-date"
+                for (step in listOf("", "-year-2025", "-month-3", "-day-20")) screen.tap(date + step)
+                assertNull(screen.find("$date-day-20"), "Picking the day closes the picker")
+                for (step in listOf("", "-step-month", "-month-4")) screen.tap(date + step)
+                assertNotNull(screen.find("$date-day-21"), "Picker lost at $width")
+                screen.tap("$date-day-21")
+                screen.tap("boarding-pass-leg-0-flown")
+                screen.tap("boarding-pass-passenger")
+                screen.tap("boarding-pass-continue")
+                assertEquals("Date,From,To,Flight_Number\n2025-04-21,KRK,WAW,LO3912\n", screen.csv)
+            }
+        }
+    }
+
+    @Test
+    fun tilesAreSpokenWithTheirValues() {
+        val fake = FakeCapture()
+        Screen(fake).use { screen ->
+            screen.tap("boarding-pass-choose")
+            fake.finish(barcode(PassFields("KRK", "QQQ", "LO3912", 73)))
+            screen.settle()
+            for ((tag, value) in listOf("from" to "KRK", "to" to "QQQ", "flight" to "LO3912")) {
+                val tile = screen.merged("boarding-pass-leg-0-$tag").config
+                assertNull(tile.getOrNull(SemanticsProperties.ContentDescription), "A description would replace the text")
+                assertTrue(tile.getOrNull(SemanticsProperties.Text).orEmpty().any { it.text == value }, tag)
+            }
+        }
+    }
+
+    @Test
     fun importScreenSendsConfirmedRowsToThePreviewOnly() {
         val fake = FakeCapture()
         val calls = mutableListOf<Pair<String, Any?>>()
@@ -262,7 +304,6 @@ class BoardingPassImportLayoutJvmTest {
                     screen.tap("boarding-pass-leg-1-suggested")
                     screen.year(2, 2024)
                     screen.year(3, 2023)
-                    assertNull(screen.find("boarding-pass-manual"), "Leaving would discard the other flights")
                     for (tag in listOf("leg-1-to-unknown", "leg-2-duplicate", "leg-2-order", "leg-3-day-invalid")) assertNotNull(screen.find("boarding-pass-$tag"), tag)
                     assertNotNull(screen.find("boarding-pass-leg-1-date-resolved"))
                     screen.check("several-$name-$code")

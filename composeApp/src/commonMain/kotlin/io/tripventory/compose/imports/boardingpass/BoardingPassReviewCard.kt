@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -238,12 +239,17 @@ private fun PassDate(
                 Text(strings.text(BoardingPassText.NO_YEAR, day), style = MaterialTheme.typography.bodyMedium)
                 leg.ordinal.chosen?.let { Source(it.source) }
             }
-            if (wide) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                yearField(Modifier.weight(1f))
-                dateField(Modifier.weight(1f))
-            } else yearField(Modifier)
-            if (PassProblem.DAY_NOT_IN_YEAR in problems) Problem(strings.text(BoardingPassText.DAY_INVALID, day, leg.year), "$tag-day-invalid")
         }
+    }
+    // One place per layout: moving the date field would close its picker while a date is being changed.
+    val asksYear = leg.pickedDate == null && day != null
+    if (wide) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (asksYear) yearField(Modifier.weight(1f))
+        dateField(Modifier.weight(1f))
+        if (!asksYear) Spacer(Modifier.weight(1f))
+    } else if (asksYear) yearField(Modifier)
+    if (leg.pickedDate == null) {
+        if (PassProblem.DAY_NOT_IN_YEAR in problems) Problem(strings.text(BoardingPassText.DAY_INVALID, day, leg.year), "$tag-day-invalid")
         leg.date?.let { Text(strings.date(it.toString()), Modifier.testTag("$tag-date-resolved"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         review.suggestedDate(index, today)?.let { suggestion ->
             Column {
@@ -258,7 +264,7 @@ private fun PassDate(
         }
         if (day == null && !leg.ordinal.conflict && leg.ordinal.readings.isEmpty()) Note(strings.text(BoardingPassText.NOT_ON_PASS))
     }
-    if (!wide || day == null || leg.pickedDate != null) dateField(if (wide) Modifier.fillMaxWidth(0.5f) else Modifier)
+    if (!wide) dateField(Modifier)
     if (leg.pickedDate != null) Source(PassSource.USER)
     if (review.datedBeforePrevious(index)) Warning(strings.text(BoardingPassText.ORDER), "$tag-order")
 }
@@ -276,7 +282,8 @@ private fun FieldTile(
         Column(Modifier.heightIn(min = 48.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Icon(Icons.Default.Edit, LocalUiStrings.current.text(UiText.EDIT), Modifier.size(16.dp), colors.primary)
+                // A description here would replace the tile's spoken text with the word alone.
+                Icon(Icons.Default.Edit, null, Modifier.size(16.dp), colors.primary)
             }
             Text(field.value ?: if (field.conflict) "?" else "–", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             place?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -365,13 +372,13 @@ private fun Source(source: PassSource) {
 private fun Note(text: String, tag: String? = null) = Message(text, MaterialTheme.colorScheme.onSurfaceVariant, tag, announce = false)
 
 @Composable
-private fun Warning(text: String, tag: String) = Message(text, TripventorySemanticColors.warning, tag)
+private fun Warning(text: String, tag: String) = Message(text, TripventorySemanticColors.warning, tag, announce = false)
 
 @Composable
-private fun Problem(text: String, tag: String) = Message(text, MaterialTheme.colorScheme.error, tag)
+private fun Problem(text: String, tag: String) = Message(text, MaterialTheme.colorScheme.error, tag, announce = true)
 
 @Composable
-private fun Message(text: String, color: Color, tag: String?, announce: Boolean = true) {
+private fun Message(text: String, color: Color, tag: String?, announce: Boolean) {
     val tagged = if (tag == null) Modifier else Modifier.testTag(tag)
     Text(text, if (announce) tagged.semantics { liveRegion = LiveRegionMode.Polite } else tagged, color = color, style = MaterialTheme.typography.bodySmall)
 }
