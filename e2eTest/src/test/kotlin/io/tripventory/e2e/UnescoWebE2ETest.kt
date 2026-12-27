@@ -273,21 +273,22 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
         val mainList = page.locator("#main-scroll-list")
-        // Observe both lazy-list and target in one browser turn. A count followed by
-        // boundingBox can race Compose unmounting the header during the deep-link anchor,
-        // causing Playwright's default 30-second locator wait to block the wheel loop.
-        fun fullyVisibleInList(selector: String): Boolean = page.evaluate(
-            """selector => {
-                const targets = document.querySelectorAll(selector);
-                const lists = document.querySelectorAll("#main-scroll-list");
-                if (targets.length !== 1 || lists.length !== 1) return false;
-                const bounds = targets[0].getBoundingClientRect();
-                const viewport = lists[0].getBoundingClientRect();
-                return bounds.width > 0 && bounds.height > 0 &&
-                    bounds.top >= viewport.top && bounds.bottom <= viewport.bottom &&
-                    bounds.left >= viewport.left && bounds.right <= viewport.right;
-            }""", selector,
-        ) as Boolean
+        // Playwright CSS locators pierce Compose's open shadow roots; document.querySelectorAll
+        // alone cannot observe these controls even while they are visibly rendered. Inspect the
+        // union in one synchronous browser turn, without waiting for an absent lazy target.
+        fun fullyVisibleInList(selector: String): Boolean =
+            page.locator("$selector, #main-scroll-list").evaluateAll(
+                """nodes => {
+                    const lists = nodes.filter(node => node.id === "main-scroll-list");
+                    const targets = nodes.filter(node => node.id !== "main-scroll-list");
+                    if (targets.length !== 1 || lists.length !== 1) return false;
+                    const bounds = targets[0].getBoundingClientRect();
+                    const viewport = lists[0].getBoundingClientRect();
+                    return bounds.width > 0 && bounds.height > 0 &&
+                        bounds.top >= viewport.top && bounds.bottom <= viewport.bottom &&
+                        bounds.left >= viewport.left && bounds.right <= viewport.right;
+                }""",
+            ) as Boolean
         fun revealInList(selector: String, direction: Double) {
             repeat(35) {
                 if (fullyVisibleInList(selector)) return
