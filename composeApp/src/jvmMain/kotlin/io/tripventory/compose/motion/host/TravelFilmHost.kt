@@ -4,7 +4,7 @@ import io.tripventory.shared.domain.motion.MotionOutputProfile
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import java.io.File
 import java.nio.file.Files
-import java.nio.file.StandardCopyOption
+import java.nio.file.FileAlreadyExistsException
 import java.security.MessageDigest
 import java.util.concurrent.CancellationException
 
@@ -41,8 +41,15 @@ class TravelFilmHost(private val encoder: MotionLocalEncoder, private val profil
                 }
                 if (cancelled()) throw CancellationException()
                 val target = generateSequence(1) { it + 1 }
-                    .map { File(outDir, "$name${if (it == 1) "" else "-$it"}.mp4") }.first { !it.exists() }
-                Files.move(temp, target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+                    .map { File(outDir, "$name${if (it == 1) "" else "-$it"}.mp4") }.first { candidate ->
+                        // Publish the completed file without replacing a concurrent export.
+                        try {
+                            Files.createLink(candidate.toPath(), temp)
+                            true
+                        } catch (_: FileAlreadyExistsException) {
+                            false
+                        }
+                    }
                 MotionHostResult.Saved(target, manifest, total, null)
             } catch (_: CancellationException) {
                 MotionHostResult.Refused(MotionHostRefusal.CANCELLED)

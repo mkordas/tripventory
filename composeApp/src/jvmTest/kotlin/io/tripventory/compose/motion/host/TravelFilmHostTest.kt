@@ -64,6 +64,28 @@ class TravelFilmHostTest {
         assertEquals(2, out.list()!!.size)
     }
 
+    @Test fun simultaneousExportsPreserveBothOutputs() {
+        val workers = java.util.concurrent.Executors.newFixedThreadPool(2)
+        val ready = java.util.concurrent.CyclicBarrier(2)
+        try {
+            val exports = List(2) {
+                workers.submit<File> {
+                    val renderer = host(Recorder())
+                    val result = renderer.export(text, out, true) { done, total ->
+                        if (done == total) ready.await(30, java.util.concurrent.TimeUnit.SECONDS)
+                    }
+                    assertIs<MotionHostResult.Saved>(result).file
+                }
+            }
+            val files = exports.map { it.get(60, java.util.concurrent.TimeUnit.SECONDS) }
+            assertEquals(2, files.distinct().size)
+            assertTrue(files.all { it.isFile && it.length() > 0 })
+            assertEquals(2, out.list()!!.size)
+        } finally {
+            workers.shutdownNow()
+        }
+    }
+
     @Test fun cancelledAndFailedExportsLeaveNothingBehind() {
         var frames = 0
         val cancelled = host(Recorder()).export(text, out, true, cancelled = { frames >= 20 }) { done, _ -> frames = done }

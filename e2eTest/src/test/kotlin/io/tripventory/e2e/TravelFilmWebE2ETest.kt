@@ -60,6 +60,12 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[67] / 0:08"))).waitFor()
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
+        if (phone) {
+            val frame = requireNotNull(page.locator("#travel-film-preview").boundingBox())
+            val screen = requireNotNull(page.viewportSize())
+            assertTrue(frame.y >= 0 && frame.y + frame.height <= screen.height - inset,
+                "The film must be fully visible above phone navigation")
+        }
         capture()
         assertTrue(uploads.isEmpty(), "The film stays on the device: $uploads")
         tap("wrapped-video-recap")
