@@ -272,11 +272,20 @@ capabilities and wrapper filters. Preserve the dispatcher’s eligible LOW slots
 for place ratings must not remove ordinary LOW profiles. The idle summary covers unclaimed
 PLANNED work. Use `bash scripts/backlog-item.sh --explain-tier low` for reservation and recovery details.
 
-A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
+For an interactive model picker, declare only the selected executor. No quota confirmation is needed.
+Automatic selection ranks fully recommended work first, then economical fit, then existing sprint,
+priority and dependency order. A ticket override is the first choice. Otherwise the profile primary
+and eligible peers in `scripts/backlog-item.sh` share first place. For HIGH UI and art direction,
+Opus and Astra 6.3 share that place. An eligible alternative can start immediately.
+`FIT_WARNING` identifies that alternative. `RECOMMENDED` reports runnable counts for this session
+and overlapping recommendations per model across ready tickets with compatible capabilities,
+before checking those other models' quotas and effort. Named tickets stay pinned.
+
+A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). By default the Mac launcher exports the
 base model pinned to the requested tier, plus separately authorized visual and research routes. Selection then returns only tickets whose Run line names the routed model
 in an eligible fresh slot. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
-ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, prefer economical options before premium alternatives.
+ticket without an eligible configured executor, and records the same model and effort in the claim. For ordinary work, prefer economical options before premium alternatives.
 Keep explicit overrides, specialist security and rating rules, and effort floors intact.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
@@ -306,6 +315,22 @@ no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 | LOW | GLM Medium | Helium High | Helium Medium |
 | MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
+
+**Go-only quota override on Mac.** Use the same private file as the Astra policy below.
+Choose one line. The file is read as data on each invocation.
+
+| Content | Available OpenCode Go models |
+|---|---|
+| `go:gpt-6-luna` | Luna only |
+| `go:glm-5.3` | GLM only |
+| `go:gpt-6-luna,glm-5.3` | Both, preferring cheaper Luna on equal fits |
+
+Go-only mode disables Google even when its markers exist. It uses text routes at Medium for LOW
+and High for MED. HIGH, visual judgement and source discovery are unavailable in this mode.
+Declare only models available on your subscription. The launcher checks the Go profile and key,
+not the live subscription balance. Use `TRIPVENTORY_UNAVAILABLE_MODELS` for temporary exclusions.
+Restore the previous file or remove the override to return to the default routes. A resume
+requires the recorded model to remain allowed. Changing the file never transfers a reservation.
 
 **Owner-local Astra policy.** To switch this Mac only, create the owner-owned regular mode-600 file
 `~/Library/Application Support/Tripventory CLI/local-model-policy` containing exactly `astra`.
