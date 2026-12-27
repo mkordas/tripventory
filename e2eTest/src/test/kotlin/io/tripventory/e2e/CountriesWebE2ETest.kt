@@ -262,8 +262,10 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         assertTrue(progress.ok(), progress.text())
         val total = page.evaluate("raw => JSON.parse(raw).totalCount", progress.text()) as Number
         assertTrue(total.toInt() > 0)
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-progress"))
-            .containsText("1 / ${total.toInt()} visited")
+        // The progress text belongs to the merged, clickable collection row's accessible name.
+        val collection = page.locator("#home-sights-browse-all")
+        assertThat(collection).isVisible()
+        assertThat(collection).hasAccessibleName(Pattern.compile("^Top Sights Collection\\s+1 / ${total.toInt()} visited$"))
         page.locator("#home-sights-browse-all").clickCompose()
         page.getByText("Curated Top Sights").waitFor()
         page.getByText("Colosseum").first().waitFor()

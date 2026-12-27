@@ -159,10 +159,13 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val collected = rows.map { it.asJsonObject }.filter { it.get("visited").asBoolean }
         assertEquals(listOf(sightId), collected.map { it.get("geoEntityId").asString },
             "The actual fresh catalogue response must contain the saved canonical sight")
-        val sights = page.locator("#home-sights-progress")
+        // The clickable collection row merges its child title/progress into the accessible name.
+        val sights = page.locator("#home-sights-browse-all")
+        val expectedSightsName = Pattern.compile("^Top Sights Collection\\s+1 / ${rows.size()} visited$")
         val layers = page.locator("#atlas-layers")
         val landmarks = page.locator("#atlas-layer-SIGHTS")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        assertThat(sights).isVisible()
+        assertThat(sights).hasAccessibleName(expectedSightsName)
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
@@ -209,7 +212,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             simulatedFailures.isNotEmpty() && simulatedFailures.all { it in serverErrorResponses }
         }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        assertThat(sights).isVisible()
+        assertThat(sights).hasAccessibleName(expectedSightsName)
         checkLandmarks(true)
         assertEquals(0, detailRequests)
         // The deliberately injected response is not a production error. Remove only matching
