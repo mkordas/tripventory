@@ -220,6 +220,8 @@ surviving identity or a new conflict rule can still require architectural judgem
 the migration tests, evidence and independent review in either case.
 
 Opus is HIGH only, including manual assignments, legacy tickets and escalation.
+For HIGH `ui`, `art` and `design`, prefer eligible Opus choices after any ticket override.
+If they are unavailable, continue through the remaining choices in profile order.
 Medium effort on Opus 5.6 is valid for HIGH work where the profile permits it.
 Neither High nor Max effort makes an Opus session eligible for MED work.
 GPT-6.3 Astra Medium can take `arch`. Sonnet Medium can take MED art.
@@ -490,7 +492,10 @@ first; resolve actual effort only for a selected candidate, before claim. For a 
 its known actual mode. Never infer effort from a recommendation, tier or client brand. The selector
 skips incompatible tickets in the requested tier in the same selection, never
 relaxing dependencies, lanes or capabilities. The claim still enforces the required effort. A named ticket that is incompatible must not be claimed.
-If no eligible ticket exists, stop; never retry an uncertain claim or switch tiers automatically.
+If only effort blocks the selected ticket, `EFFORT_REQUIRED` names the ticket, model, current effort
+and minimum. Ask the user to switch effort in the same chat and wait. Refresh the actual settings,
+then recheck that ticket before claiming. Automatic selection prefers compatible work first.
+Never retry an uncertain claim or switch tiers automatically.
 
 ### Cost per accepted PR, not per token
 
