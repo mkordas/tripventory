@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1137": {
-      "owner": "dot-d1839-booking-demo-recovery",
-      "expectedHead": "54f3cf068f63fa79a6958d76cece37cef7bb17b1",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T17:43:01.066Z"
-    }
-  }
+  "leases": {}
 }
