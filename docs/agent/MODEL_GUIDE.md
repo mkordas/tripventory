@@ -3,8 +3,8 @@
 Execution guidance, not an architectural dependency. Tiers (`low`/`med`/`high`) stay the dispatch
 mechanism; profiles recommend a model and effort. Update the two tables when prices, models or capabilities
 change; every ticket picks up the change through its `Run:` profile, so no ticket edits are needed.
-`scripts/backlog-item.sh --doctor` validates both tables in CI. A launcher never switches models: it declares
-the models it runs, selection returns only tickets that recommend one of them, and the ticket sets the effort.
+`scripts/backlog-item.sh --doctor` validates both tables in CI. A client declares the models it can launch now.
+Selection ranks eligible choices per ticket and skips work outside that pool.
 The legacy Mac launcher policy pins GLM-5.3 for text-only LOW/MED and Gemini 4 Neon XHigh for HIGH (an explicitly enabled Google transport required). The owner-local Astra marker below changes only this Mac's routing.
 
 ## How a ticket names its run
@@ -88,7 +88,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   `--claim` and `--claim-direct`. Direct calls with the variable unset keep legacy behavior and print the
   needs for a manual check. GLM-5.3 is never eligible for a ticket whose effective needs include `vision`, `web` or `web-research`, even with a declared capability or an economical profile slot. The Mac route strips all three from its text-only capability declaration. Exact known public links can still be fetched for otherwise eligible implementation; they do not authorize a research ticket.
 - `TRIPVENTORY_MODELS`: comma list of the Claim IDs the agent can launch. Selection then returns only tickets
-  that recommend one of them as override, primary or an economical choice. `vision` together with only text-only
+  with an eligible fresh slot in that pool. `vision` together with only text-only
   models is rejected, and so is a `TRIPVENTORY_CLAIM_MODEL` outside the list.
 - An invalid or missing profile or model table blocks automatic dispatch (exit 2) and claims (exit 4) until it
   is fixed. Claim validation reads the guide and backlog from the same pinned revision.
@@ -101,7 +101,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   and `TRIPVENTORY_CLAIM_REASONING_EFFORT`, plus `TRIPVENTORY_CAPS` covering every effective need. The claim
   is refused (exit 4, nothing written) when:
   - a declaration is missing;
-  - the model is not the ticket's override, primary or an economical choice;
+  - the executor is unavailable or outside the eligible fresh slots;
   - the effort is unsupported by the model or below the recommended effort;
   - the model lacks `vision` for a vision ticket, is GLM with any effective vision/web/research need, is Helium on HIGH, or is retired Carbon.
 
@@ -147,7 +147,7 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 ## Profiles
 
 `Requires` lists needs every model in the row must meet and every ticket of the profile inherits.
-Economical alternatives may be separated by semicolons; all are eligible for a fresh claim at their own listed effort. The primary and fallback remain single models.
+Economical alternatives may be separated by semicolons; tier, capability and effort rules apply to each choice. The primary and fallback remain single models.
 
 <!-- profiles:start -->
 | Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
@@ -204,10 +204,10 @@ ratings: use the same blinded anchor sample and independent global calibration t
   Helium, Terra and Flash. Use high effort on bounded coding when specified.
 - Grok Build's included Grok models qualify for text work; 4.7 is preferred over 4.5/4.6.
   The API confirms 4.7 image input, but the Build model card does not confirm actual screenshot
-  inspection, so it is routed to text profiles only. GLM-5.3 remains text-only.
+  inspection. Only declare vision when this executor can inspect images and require render separately. GLM-5.3 remains text-only.
 - Sol, Sonnet and Neon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
   Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM up to Medium; Helium up to High for development and up to Medium for research-only profiles (Hydrogen is a legacy fallback); bounded Haiku/Luna/Ember/Flash/Terra, Grok 4.7 Medium only for `mech` and `code-low`, fixed Composer, and Sonnet at Medium only for `code-low`). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
+  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM up to Medium; Helium up to High for development and up to Medium for research-only profiles (Hydrogen is a legacy fallback); bounded Haiku/Luna/Ember/Flash/Terra, fixed Composer, Grok 4.7 Medium and Sonnet up to Medium on `mech`, `code-low`, `verify` and `ui-lite`). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
@@ -220,8 +220,9 @@ surviving identity or a new conflict rule can still require architectural judgem
 the migration tests, evidence and independent review in either case.
 
 For fresh claims, GPT-6.3 Astra Medium can take `arch` and Opus 5.6 Medium can take MED
-`code`, `ops`, `ui` and `ui-lite`. The two UI profiles still require render and vision.
-The HIGH Opus minimum and the exact rating follow-up policy above take precedence.
+`code`, `ops`, `ui`, `ui-lite`, `art`, `research` and `source-research`. Sonnet Medium can take MED art.
+Haiku is LOW only. Luna cannot take HIGH and Opus cannot take LOW. Grok 4.7 requires High or above on HIGH.
+Security, rating, vision and research gates remain binding.
 These alternatives leave primary recommendations and existing claim provenance unchanged.
 
 ### Client cost and availability
@@ -232,7 +233,7 @@ Sonnet 5.5 and 5.6 share the `claude-sonnet` Claim ID. Antigravity can supply
 `claude-sonnet-5.5` or `claude-sonnet-5-6` with either version separator.
 On HIGH, Opus 5.5 and 5.6 are both fresh alternatives across profiles,
 including escalation-only entries in the table. Use the actual version at
-High effort or above and satisfy all required capabilities.
+the profile floor or above (at least Medium) and satisfy all required capabilities.
 
 Claude Code: Haiku, Sonnet, Opus, Fable. Antigravity: Helium on all plans; Neon and Claude on eligible plans. Hydrogen is a legacy fallback, and Carbon is retired from fresh claims. Grok Build: prefer Composer and Grok's included pool; third-party models
 consume prepaid credits at list rates even with a subscription. Ember's free promotion has ended.
@@ -266,12 +267,10 @@ PLANNED work. Use `bash scripts/backlog-item.sh --explain-tier low` for reservat
 
 A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). The Mac launcher exports the
 base model pinned to the requested tier, plus separately authorized visual and research routes. Selection then returns only tickets whose Run line names the routed model
-as override, primary or an economical choice. The launcher takes the effort from that slot with
+in an eligible fresh slot. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
-ticket that recommends another model, and records the same model and effort in the claim. The stronger
-fallback slot is for escalating a ticket that is already claimed, never for a fresh claim. A `Med` ticket whose
-profile lists neither GLM-5.3 nor another eligible model the launcher runs
-is left to a direct client that runs a recommended model.
+ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, eligible Opus, Sonnet and Astra 6.3 fallback slots rank last unless promoted by the HIGH policy.
+Keep explicit overrides, specialist security and rating rules, and the LOW ceiling intact.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
 `~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
@@ -451,15 +450,38 @@ resume never claims twice or silently changes provider. A research cache key inc
 argument, so proof obtained under Ultra cannot satisfy an API-mode preclaim. `/check` reports configuration/catalogue only.
 There is no automatic new subscription, API key, paid fallback or quota purchase.
 
-A direct client declares its actual model and available capabilities before requesting a packet.
-Claude Code supports a repository-native `/next` skill and read-only `SessionStart`/`PostModelSwitch`
-metadata hooks (see [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)).
-The hooks report the configured model, not an attestation of the executor of every turn; the current
-Bash effort is available via `python3 -I scripts/claude-runtime.py --effort`. If the runtime metadata
-is missing, stale or not the actual executor, confirm using the native UI before claim. Other cloud clients
-use their actual runtime context or native model/effort UI. A separate local launcher is not required;
-all existing claim checks and native permission decisions still apply.
-For automatic selection, `TRIPVENTORY_MODELS` is required; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
+### Native discovery
+
+Refresh these signals for every `/next` and before claim. Check the current turn first.
+Use the active executor's exact Claim ID and actual effort. Treat missing fields as unknown.
+Never read private session logs, credentials or other sessions to infer them.
+
+| Client | Native source |
+| --- | --- |
+| Codex | Current turn and model picker. The [Codex hook](https://developers.openai.com/codex/hooks/) reads `model` and, only if supplied, `reasoning_effort` on startup, resume and `UserPromptSubmit` for `/next` or `$next`. A startup value may be stale. |
+| Claude Code | [SessionStart and PostModelSwitch](https://code.claude.com/docs/en/hooks) plus current `CLAUDE_EFFORT` via `python3 -I scripts/claude-runtime.py --effort`. Check per-turn fallback. |
+| Grok Build | For Agents Window and cloud, run the probe below. For CLI use the [current status line](https://docs.grok.com/build/features/status-line) and effort selector. Check included usage in the client. If only Grok 4.7 is usable, declare only `grok-4.7`. Verify Medium on fixed plans. Check image access separately. |
+| OpenCode and Pi | Current session's provider/model and variant or thinking level. For a pinned Mac launch use the host's verified route and effort. |
+| Gemini CLI and Antigravity | Active model selection and actual thinking setting. Resolve automatic routing to the named executor. For Orchestrator record planner and executor separately. |
+| Cursor and ChatGPT | Current turn's model selector and reasoning mode. Composer 2.5 uses `fixed`. Auto alone gives no identity. |
+
+**Grok Build Agents Window and Cursor** use the [native project hook](https://docs.grok.com/build/agents-window/hooks).
+Run exactly `python3 -I scripts/next-runtime.py --probe` from the repository root on each invocation and after switches.
+The Shell post-tool hook returns the current `model_id` and `model_params` effort in additional context.
+If hooks are unavailable, use current native turn metadata or the picker.
+The hook never persists tool output or exports credentials.
+
+For a single executor, pass fresh `TRIPVENTORY_CLAIM_MODEL` and (when known)
+`TRIPVENTORY_CLAIM_REASONING_EFFORT` from that context. The packet planner uses these
+when no pool is declared. For multiple executors use `TRIPVENTORY_MODELS` and scope
+a fixed effort to the affected model. Declare only capabilities available on the selected route.
+Use the native quota display or an explicit user restriction. Never assume another subscription.
+If a model becomes unavailable, supply its ID in the comma-separated
+`TRIPVENTORY_UNAVAILABLE_MODELS` for this invocation. Selection and claim both exclude it.
+Use the next eligible executor before claiming, or skip to another compatible ticket in the same tier.
+If the client cannot switch, plan against the current executor only. No hook grants permissions.
+
+For raw dispatcher selection, declare `TRIPVENTORY_MODELS`; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
 capabilities. If the actual model and capabilities are known but effort is unavailable, leave both
 `TRIPVENTORY_FIXED_EFFORT` and `TRIPVENTORY_FIXED_EFFORT_MODEL` unset and perform read-only planning
 first; resolve actual effort only for a selected candidate, before claim. For a fixed-mode model use
