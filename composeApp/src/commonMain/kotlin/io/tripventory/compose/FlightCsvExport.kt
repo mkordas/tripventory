@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.OfflineReadCache
@@ -160,7 +161,13 @@ internal fun FlightCsvExportAction(
                                 },
                                 enabled = authorized && count > 0,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("flight-export-${format.slug}")
-                            ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
+                            ) {
+                                Text(
+                                    "${format.label} · ${flightHistoryCountText(strings, count)}",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                             Text(
                                 strings.text("flight.export.${format.slug}"),
                                 modifier = Modifier.fillMaxWidth(),
