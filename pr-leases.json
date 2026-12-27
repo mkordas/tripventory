@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1058":{"owner":"dot-c0738-1058-empty-map","expectedHead":"0eb8e8936801ecb1eb76446424ec5d66024d49ff","baseHead":"ab0ca3454b5a878249fea10f79400bb94c7b2d7e","leaseUntil":"2026-12-27T06:44:13.831Z"}}}
