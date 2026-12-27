@@ -10,6 +10,7 @@ import io.tripventory.shared.mappamundi.MappaEpisode
 import io.tripventory.shared.mappamundi.mappaTotals
 import io.tripventory.countries.application.OverviewFlightRead
 import io.tripventory.footprint.application.FootprintProjection
+import io.tripventory.footprint.application.CountrySourceProjection
 import io.tripventory.footprint.application.visitFactDate
 import io.tripventory.footprint.application.stopFactDate
 import io.tripventory.footprint.application.UserFootprintFacts
@@ -139,6 +140,58 @@ class TravelAnalyticsFactsLoaderTest {
         assertEquals(2, groups.representatives.stops.size)
         assertTrue(expanded.any { it[1] == "TRIP_STOP" && it[2] == "same-id" })
         assertTrue(expanded.any { it[1] == "DIRECT_VISIT" && it[2] == "same-id" })
+    }
+
+    @Test
+    fun `grouped city and sight evidence preserves distinct actual sources and dates`() {
+        val nodes = listOf(
+            GeoNode("P", GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+            GeoNode("Q", GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+            GeoNode("city", GeoType.CITY, territorialUnitIds = listOf("P")),
+            GeoNode("sight", GeoType.ATTRACTION, withinCityId = "city", territorialUnitIds = listOf("P", "Q")),
+        ).associateBy(GeoNode::id)
+        val exact = DirectVisitFact("same-id", "sight", "P", date, precision = "EXACT_DAY",
+            recordedSpan = WrappedSpan.day(date), additionalTerritorialUnitIds = listOf("Q"))
+        val month = exact.copy(id = "month", occurredOn = LocalDate(2023, 5, 1),
+            precision = "MONTH", recordedSpan = WrappedSpan.month(2023, 5))
+        val otherSide = exact.copy(id = "side", selectedTerritorialUnitId = "Q",
+            additionalTerritorialUnitIds = emptyList())
+        val unknown = exact.copy(id = "unknown", occurredOn = null, precision = "UNKNOWN", recordedSpan = null)
+        val city = DirectVisitFact("city-direct", "city", occurredOn = date,
+            precision = "EXACT_DAY", recordedSpan = WrappedSpan.day(date))
+        val stop = TripStopFact("same-id", "city", "P", visitEntityId = "sight",
+            stopStartsOn = date, stopEndsOn = date)
+        val laterStop = stop.copy(id = "later-stop", stopStartsOn = LocalDate(2025, 1, 2),
+            stopEndsOn = LocalDate(2025, 1, 2))
+        val facts = UserFootprintFacts(emptyList(), listOf(stop, TripStopFact("city-stop", "city"), laterStop),
+            listOf(exact, month, otherSide, city, unknown), 360)
+        fun project(f: UserFootprintFacts) = FootprintPolicy.evaluate(f.flights, f.stops, f.visits, nodes)
+        val full = CountrySourceProjection(facts, project(facts))
+        val groups = facts.groupedCountryFacts()
+        val compact = CountrySourceProjection(facts, project(groups.representatives), groups)
+        val before = placeEvidence(full)
+        val after = placeEvidence(compact)
+        assertEquals(before.size, after.size)
+        assertEquals(before.toSet(), after.toSet())
+        assertEquals(2, groups.representatives.stops.size)
+        assertEquals(3, groups.representatives.visits.size)
+        val sight = after.filter { it.entityId == "sight" && it.kind == AnalyticsKind.SIGHT }
+        assertEquals(6, sight.size)
+        assertEquals(WrappedSpan.month(2023, 5), sight.single { it.source.id == "month" }.span)
+        assertNull(sight.single { it.source.id == "unknown" }.span)
+        assertTrue(sight.single { it.source.id == "later-stop" }.exactDays)
+        assertEquals(setOf(EvidenceSourceKind.DIRECT_VISIT, EvidenceSourceKind.TRIP_STOP),
+            sight.filter { it.source.id == "same-id" }.map { it.source.factKind }.toSet())
+        val fullFacts = AnalyticsFacts(evidence = before)
+        val compactFacts = AnalyticsFacts(evidence = after)
+        for (period in listOf(AnalyticsPeriod.Lifetime, AnalyticsPeriod.Year(2023), AnalyticsPeriod.Year(2024), AnalyticsPeriod.Through(2024))) {
+            assertEquals(TravelAnalytics.summarize(fullFacts, period, today = date),
+                TravelAnalytics.summarize(compactFacts, period, today = date))
+            for (kind in listOf(AnalyticsKind.CITY, AnalyticsKind.SIGHT))
+                for (status in io.tripventory.shared.domain.analytics.AnalyticsStatus.entries)
+                    assertEquals(TravelAnalytics.items(fullFacts, period, kind, status),
+                        TravelAnalytics.items(compactFacts, period, kind, status))
+        }
     }
 
     @Test

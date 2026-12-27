@@ -5,6 +5,7 @@ import io.tripventory.countries.application.CountryEvidenceReader
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.OverviewFlightRead
 import io.tripventory.footprint.application.FootprintProjection
+import io.tripventory.footprint.application.CountrySourceProjection
 import io.tripventory.footprint.application.AnalyticsFactDate
 import io.tripventory.footprint.application.stopFactDate
 import io.tripventory.footprint.application.visitFactDate
@@ -47,14 +48,19 @@ class TravelAnalyticsFactsLoader(
 
     private fun facts(userId: UUID): AnalyticsFacts {
         val (options, flightRead) = countries.overviewFlights(userId, includeMeasuredStays = false)
-        val projection = footprint.analyticsProjection(userId)
+        // Geography depends on entity and explicit sides, not on the number of repeated visits.
+        // Expand each original typed source below, using its own authoritative dates.
+        val projection = footprint.countryAnalyticsProjection(userId)
         val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
+        // A passenger usually revisits the same airport IDs many times. Keep one canonical
+        // string per endpoint for this owner-scoped snapshot, never a cross-request cache.
+        val airportKeys = HashMap<UUID, String>()
         val flightFacts = flightRead.flights.map { row ->
             val key = row.originAirportId to row.destinationAirportId
             if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
-            analyticsFlight(row, routeDistances[key])
+            analyticsFlight(row, routeDistances[key], airportKeys)
         }
-        val countryEvents = countryEvidence.read(userId, options, flightRead.landings, projection)
+        val countryEvents = countryEvidence.readSources(options, flightRead.landings, projection)
         val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
         // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
         val visibleCountries = countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
@@ -205,7 +211,13 @@ internal fun overviewAirportCounts(flightRead: CountryFlightOverview, period: An
     return OverviewAirportCounts(movements, years, iataById)
 }
 
-internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flightDistance(row)): AnalyticsFlight {
+internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flightDistance(row)): AnalyticsFlight =
+    analyticsFlight(row, distance, null)
+
+internal fun analyticsFlight(
+    row: OverviewFlightRead, distance: Double?, airportKeys: MutableMap<UUID, String>?,
+): AnalyticsFlight {
+    fun airportKey(id: UUID): String = airportKeys?.getOrPut(id) { id.toString() } ?: id.toString()
     val precision = AnalyticsDatePrecision.valueOf(row.timePrecision)
     val span = withDepartureBounds(row, precision) { start, end ->
         if (start == end) WrappedSpan.day(start.toKotlinLocalDate())
@@ -216,7 +228,7 @@ internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flight
     } else null
     return AnalyticsFlight(
         checkNotNull(row.flightId).toString(), span, precision,
-        checkNotNull(row.originAirportId).toString(), row.destinationAirportId?.toString(),
+        airportKey(checkNotNull(row.originAirportId)), row.destinationAirportId?.let { airportKey(it) },
         distance.takeIf { row.destinationAirportId != null }, minutes, row.flightNumber, row.origin?.iata, row.destination?.iata, row.diverted,
     )
 }
@@ -228,9 +240,10 @@ internal fun analyticsEvidence(
     flightRead: CountryFlightOverview,
     flights: List<AnalyticsFlight>,
     projection: FootprintProjection,
-): List<AnalyticsEvidence> = airportAnalyticsEvidence(flightRead, flights) + placeEvidence(projection)
+): List<AnalyticsEvidence> = airportAnalyticsEvidence(flightRead, flights) +
+    placeEvidence(CountrySourceProjection(projection.facts, projection.result))
 
-private fun placeEvidence(projection: FootprintProjection): List<AnalyticsEvidence> = buildList<AnalyticsEvidence> {
+internal fun placeEvidence(projection: CountrySourceProjection): List<AnalyticsEvidence> = buildList<AnalyticsEvidence> {
     val sourceDates = buildMap<Pair<EvidenceSourceKind, String>, AnalyticsFactDate> {
         projection.facts.visits.forEach { put(EvidenceSourceKind.DIRECT_VISIT to it.id, visitFactDate(it)) }
         projection.facts.stops.forEach { put(EvidenceSourceKind.TRIP_STOP to it.id, stopFactDate(it)) }
@@ -238,14 +251,16 @@ private fun placeEvidence(projection: FootprintProjection): List<AnalyticsEviden
             put(EvidenceSourceKind.ATTRACTION_ACHIEVEMENT to it.id, AnalyticsFactDate(it.occurredOn?.let { day -> WrappedSpan.day(day) }, it.occurredOn != null))
         }
     }
-    fun fact(entity: String, kind: AnalyticsKind, because: Because): AnalyticsEvidence? {
-        if (because.sourceKind == EvidenceSourceKind.FLIGHT) return null // canonical landing reader below
-        val date = sourceDates[because.sourceKind to because.sourceId] ?: return null
-        return AnalyticsEvidence(entity, kind, date.span, date.span != null && date.exactDays,
-            AnalyticsSource(kind, because.sourceId, because.sourceKind))
+    fun emit(entity: String, kind: AnalyticsKind, because: Because) {
+        if (because.sourceKind == EvidenceSourceKind.FLIGHT) return // canonical landing reader below
+        for (sourceId in projection.sourceIds(because)) {
+            val date = sourceDates[because.sourceKind to sourceId] ?: continue
+            add(AnalyticsEvidence(entity, kind, date.span, date.span != null && date.exactDays,
+                AnalyticsSource(kind, sourceId, because.sourceKind)))
+        }
     }
-    projection.result.cities.forEach { (id, reasons) -> reasons.mapNotNullTo(this) { fact(id, AnalyticsKind.CITY, it) } }
-    projection.result.places.forEach { (id, reasons) -> reasons.mapNotNullTo(this) { fact(id, AnalyticsKind.SIGHT, it) } }
+    projection.result.cities.forEach { (id, reasons) -> reasons.forEach { emit(id, AnalyticsKind.CITY, it) } }
+    projection.result.places.forEach { (id, reasons) -> reasons.forEach { emit(id, AnalyticsKind.SIGHT, it) } }
 }.distinctBy { Triple(it.entityId, it.kind, it.source) }
 
 /** Endpoint dates are independent of departure-year flight selection, including New Year arrivals. */
