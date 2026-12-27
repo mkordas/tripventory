@@ -1,0 +1,32 @@
+{
+  "pr": 1136,
+  "head": "8d7bb10f6ae5843a2b9afaf72654a02e259424b2",
+  "revision": "8d7bb10f6ae5843a2b9afaf72654a02e259424b2",
+  "spec": "gmail-history-consent-phone, gmail-history-consent-wide, gmail-history-progress-phone, gmail-history-progress-wide, gmail-history-gap-phone, gmail-history-gap-wide, gmail-history-review-phone, gmail-history-review-wide, gmail-inbox-phone, gmail-inbox-wide",
+  "views": [
+    "gmail-history-consent-phone",
+    "gmail-history-consent-wide",
+    "gmail-history-progress-phone",
+    "gmail-history-progress-wide",
+    "gmail-history-gap-phone",
+    "gmail-history-gap-wide",
+    "gmail-history-review-phone",
+    "gmail-history-review-wide",
+    "gmail-inbox-phone",
+    "gmail-inbox-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "gmail-history-consent-phone": "mobile",
+    "gmail-history-consent-wide": "desktop",
+    "gmail-history-gap-phone": "mobile",
+    "gmail-history-gap-wide": "desktop",
+    "gmail-history-progress-phone": "mobile",
+    "gmail-history-progress-wide": "desktop",
+    "gmail-history-review-phone": "mobile",
+    "gmail-history-review-wide": "desktop",
+    "gmail-inbox-phone": "mobile",
+    "gmail-inbox-wide": "desktop"
+  },
+  "key": "d65b45af27ad8e7a"
+}
