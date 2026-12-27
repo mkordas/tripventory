@@ -17,6 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.platform.LocalFocusManager
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +41,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -76,6 +86,7 @@ internal fun EditorialMotionStudioPanel(
     onAccessDenied: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
     val locale = strings.language.code
     val scope = rememberCoroutineScope()
     val controller = remember(api, accountNamespace, locale) {
@@ -151,10 +162,20 @@ internal fun EditorialMotionStudioPanel(
     val direction = LocalLayoutDirection.current
     val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
     val authoringHeight = (windowHeight - 230.dp).coerceIn(280.dp, 760.dp)
+    val authoringScroll = rememberScrollState()
+    // Once facts are loaded, the workspace starts with the actual editable scenes.
+    // Switching to another project reveals its storyboard without changing the saved revision.
+    val storyboardFirst = controller.hasCurrentFacts && !controller.customScriptMode
+    LaunchedEffect(controller, storyboardFirst, controller.activeRevision?.projectId) {
+        if (storyboardFirst) authoringScroll.scrollTo(0)
+    }
+    // Leave room for the controls below the aspect-ratio-preserving preview on desktop.
+    val previewHeight = (windowHeight - 470.dp).coerceIn(180.dp, 420.dp)
     val fonts = collectorFontFamily()
-    val env = remember(strings, measurer, density, direction, fonts) {
+    val filmStrings = remember(controller.scriptLocale) { UiStrings(UiLanguages.fromTag(controller.scriptLocale)) }
+    val env = remember(filmStrings, measurer, density, direction, fonts) {
         MotionSceneEnvironment(
-            text = MotionSceneText { key, _ -> strings.text(key).takeUnless { it == key } },
+            text = MotionSceneText { key, _ -> filmStrings.text(key).takeUnless { it == key } },
             measurer = measurer,
             density = density,
             fonts = fonts,
@@ -164,6 +185,27 @@ internal fun EditorialMotionStudioPanel(
     }
     val preview = remember(controller.scriptJson, controller.resolvedSnapshot, env) {
         EditorialMotionPreviewBuilder.prepare(controller.scriptJson, controller.resolvedSnapshot, env)
+    }
+
+    @Composable
+    fun RevisionControls() {
+        controller.activeRevision?.let { rev ->
+            if (controller.conflict) {
+                Text(strings.text(UiTextMotion.EDITORIAL_CONFLICT), color = MaterialTheme.colorScheme.error)
+            } else if (controller.showingStaleRevision || !controller.hasUnsavedChanges) {
+                EditorialRevisionStatusBanner(rev)
+                if (rev.revision > 1 && !controller.hasUnsavedChanges) {
+                    OutlinedButton(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            scope.launch { controller.undoRevision() }
+                        },
+                        enabled = controller.canEdit,
+                        modifier = Modifier.testTag("editorial-undo"),
+                    ) { Text(strings.text(UiTextMotion.EDITORIAL_UNDO, rev.revision - 1)) }
+                }
+            }
+        }
     }
 
     Column(
@@ -256,9 +298,17 @@ internal fun EditorialMotionStudioPanel(
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                modifier = Modifier.weight(1.15f).heightIn(max = authoringHeight).verticalScroll(rememberScrollState()).testTag("editorial-authoring-scroll"),
+                modifier = Modifier.weight(1.15f).heightIn(max = authoringHeight).verticalScroll(authoringScroll).testTag("editorial-authoring-scroll"),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                // The ready storyboard is the work surface; project/source setup stays available below.
+                if (storyboardFirst) {
+                    WrappedFilterCard(Modifier.testTag("editorial-storyboard-card")) {
+                        RevisionControls()
+                        Storyboard(controller)
+                    }
+                }
+
                 // 1. Saved editorial projects
                 WrappedFilterCard(Modifier.testTag("editorial-projects-card")) {
                     WrappedFilterGroup(
@@ -407,7 +457,7 @@ internal fun EditorialMotionStudioPanel(
 
                     Button(
                         onClick = { scope.launch { controller.loadFacts() } },
-                        enabled = !controller.busy && controller.selectedSubjects.isNotEmpty(),
+                        enabled = !controller.busy && !controller.conflict && controller.selectedSubjects.isNotEmpty(),
                         modifier = Modifier.testTag("editorial-load-facts"),
                     ) { Text(strings.text(UiTextMotion.EDITORIAL_LOAD_FACTS)) }
                 }
@@ -420,31 +470,12 @@ internal fun EditorialMotionStudioPanel(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedTextField(
-                        value = controller.headline,
-                        onValueChange = { controller.updateHeadline(it) },
-                        singleLine = true,
-                        enabled = controller.canEdit && !controller.customScriptMode,
-                        label = { Text(strings.text(UiTextMotion.EDITORIAL_HEADLINE)) },
-                        modifier = Modifier.fillMaxWidth().testTag("editorial-headline"),
-                    )
-                    OutlinedTextField(
-                        value = controller.subtitle,
-                        onValueChange = { controller.updateSubtitle(it) },
-                        singleLine = true,
-                        enabled = controller.canEdit && !controller.customScriptMode,
-                        label = { Text(strings.text(UiTextMotion.EDITORIAL_SUBHEADING)) },
-                        modifier = Modifier.fillMaxWidth().testTag("editorial-subtitle"),
-                    )
-                    OutlinedTextField(
-                        value = controller.closing,
-                        onValueChange = { controller.updateClosing(it) },
-                        singleLine = true,
-                        enabled = controller.canEdit && !controller.customScriptMode,
-                        label = { Text(strings.text(UiTextMotion.EDITORIAL_CLOSING)) },
-                        modifier = Modifier.fillMaxWidth().testTag("editorial-closing"),
-                    )
-
+                    if (!controller.customScriptMode) {
+                        if (!storyboardFirst) Storyboard(controller)
+                        StoryCopy(controller.headline, 120, UiTextMotion.EDITORIAL_HEADLINE, "headline", controller.canEdit, controller::updateHeadline)
+                        StoryCopy(controller.subtitle, 140, UiTextMotion.EDITORIAL_SUBHEADING, "subtitle", controller.canEdit, controller::updateSubtitle)
+                        StoryCopy(controller.closing, 120, UiTextMotion.EDITORIAL_CLOSING, "closing", controller.canEdit, controller::updateClosing)
+                    }
                     if (controller.customScriptMode) {
                         OutlinedButton(
                             onClick = { templateConfirmation = true },
@@ -484,7 +515,7 @@ internal fun EditorialMotionStudioPanel(
                     ) {
                         OutlinedButton(
                             onClick = { scope.launch { controller.validateScript() } },
-                            enabled = controller.canEdit && controller.hasCurrentFacts,
+                            enabled = controller.canEdit && controller.hasCurrentFacts && controller.copyValid,
                             modifier = Modifier.testTag("editorial-validate"),
                         ) { Text(strings.text(UiTextMotion.EDITORIAL_VALIDATE)) }
 
@@ -502,9 +533,7 @@ internal fun EditorialMotionStudioPanel(
                         }
                     }
 
-                    controller.activeRevision?.let { rev ->
-                        EditorialRevisionStatusBanner(rev)
-                    }
+                    if (!storyboardFirst) RevisionControls()
                 }
 
                 // 4. Source & rights provenance + explicit owner approval
@@ -553,7 +582,7 @@ internal fun EditorialMotionStudioPanel(
                     }
 
                     val rev = controller.activeRevision
-                    if (rev != null && rev.status == MotionRevisionStatus.CURRENT && !rev.approved) {
+                    if (!controller.conflict && !controller.hasUnsavedChanges && rev != null && rev.status == MotionRevisionStatus.CURRENT && !rev.approved) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -572,7 +601,10 @@ internal fun EditorialMotionStudioPanel(
                             )
                         }
                         Button(
-                            onClick = { scope.launch { controller.approveCurrentRevision() } },
+                            onClick = {
+                                focus.clearFocus(force = true)
+                                scope.launch { controller.approveCurrentRevision() }
+                            },
                             enabled = controller.canApproveCurrentRevision,
                             modifier = Modifier.testTag("editorial-approve"),
                         ) { Text(strings.text(UiTextMotion.EDITORIAL_APPROVE)) }
@@ -586,12 +618,22 @@ internal fun EditorialMotionStudioPanel(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 WrappedFilterCard(Modifier.testTag("editorial-preview-card")) {
-                    when (preview) {
+                    if (controller.hasUnsavedChanges && !controller.showingStaleRevision && !controller.conflict) {
+                        Text(
+                            strings.text(UiTextMotion.EDITORIAL_DRAFT, (controller.activeRevision?.currentRevision ?: 0) + 1),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    if (!controller.copyValid) {
+                        Text(strings.text(UiTextMotion.EDITORIAL_FIX), color = MaterialTheme.colorScheme.error)
+                    } else when (preview) {
                         is EditorialPreviewPreparation.Ready -> {
                             MotionCompositionPlayer(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
                                 showNoExportNote = false,
+                                previewHeightLimit = previewHeight,
                             )
                         }
                         is EditorialPreviewPreparation.NeedsFacts -> {
@@ -704,4 +746,135 @@ private fun EditorialAttributionCard(attr: MotionEditorialFactAttributionDto, fa
             )
         }
     }
+}
+
+@Composable
+private fun StoryCopy(value: String, limit: Int, label: String, tag: String, enabled: Boolean, change: (String) -> Unit) {
+    val strings = LocalUiStrings.current
+    val invalid = !validStoryCopy(value, limit, optional = tag == "subtitle")
+    OutlinedTextField(
+        value = value,
+        onValueChange = change,
+        enabled = enabled,
+        singleLine = true,
+        label = { Text(strings.text(label)) },
+        isError = invalid,
+        supportingText = {
+            Text(if (invalid) strings.text(UiTextMotion.EDITORIAL_PLAIN, limit) else "${value.length} / $limit")
+        },
+        modifier = Modifier.fillMaxWidth().testTag("editorial-$tag"),
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Storyboard(controller: EditorialMotionStudioController) {
+    val strings = LocalUiStrings.current
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    val beats = controller.beats
+    val facts = controller.resolvedSnapshot?.facts.orEmpty()
+    val enabled = controller.canEdit && !controller.conflict
+    var languages by remember(controller) { mutableStateOf(false) }
+    var selected by remember(controller, controller.activeRevision, facts) { mutableStateOf<String?>(null) }
+    val index = beats.indexOfFirst { it.factId == selected }.coerceAtLeast(0)
+    val beat = beats.getOrNull(index)
+    val language = UiLanguages.fromTag(controller.scriptLocale)
+    val languageFocus = remember { FocusRequester() }
+    TextButton(
+        onClick = {
+            languageFocus.requestFocus()
+            languages = !languages
+        },
+        enabled = enabled,
+        modifier = Modifier.focusRequester(languageFocus).testTag("editorial-language"),
+    ) {
+        Text(strings.text(UiTextMotion.EDITORIAL_LANGUAGE, language.nativeName))
+    }
+    if (languages) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            UiLanguages.supported.forEach { target ->
+                FilterChip(
+                    selected = target == language,
+                    trailingIcon = if (target == language) { { StorySelectionMark() } } else null,
+                    enabled = enabled,
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        languages = false
+                        scope.launch { controller.localize(target.code) }
+                    },
+                    label = { Text(target.nativeName) },
+                    modifier = Modifier.testTag("editorial-language-${target.code}"),
+                )
+            }
+        }
+    }
+    if (facts.isEmpty() || beat == null) return
+    val byId = facts.associateBy { it.id }
+    Text(strings.text(UiTextMotion.EDITORIAL_SCENES), style = MaterialTheme.typography.titleMedium)
+    Column {
+        beats.forEachIndexed { position, item ->
+            FilterChip(
+                selected = position == index,
+                trailingIcon = if (position == index) { { StorySelectionMark() } } else null,
+                enabled = enabled,
+                onClick = { selected = item.factId },
+                label = { Text("${position + 1}   ${byId[item.factId]?.label ?: item.factId}  ·  ${item.seconds} s") },
+                modifier = Modifier.testTag("editorial-scene-$position"),
+            )
+        }
+    }
+    fun move(to: Int) {
+        selected = beat.factId
+        controller.editBeats(beats.toMutableList().apply { add(to, removeAt(index)) })
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        TextButton(onClick = { move(index - 1) }, enabled = enabled && index > 0, modifier = Modifier.testTag("editorial-earlier")) {
+            Text(strings.text(UiTextMotion.EDITORIAL_EARLIER))
+        }
+        TextButton(onClick = { move(index + 1) }, enabled = enabled && index < beats.lastIndex, modifier = Modifier.testTag("editorial-later")) {
+            Text(strings.text(UiTextMotion.EDITORIAL_LATER))
+        }
+        TextButton(
+            enabled = enabled && beats.size > 1,
+            onClick = {
+                focus.clearFocus(force = true)
+                controller.editBeats(beats - beat)
+            },
+            modifier = Modifier.testTag("editorial-remove"),
+        ) { Text(strings.text(UiTextMotion.EDITORIAL_REMOVE), color = if (enabled && beats.size > 1) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (seconds in 4..8) {
+            FilterChip(
+                selected = beat.seconds == seconds,
+                trailingIcon = if (beat.seconds == seconds) { { StorySelectionMark() } } else null,
+                enabled = enabled,
+                onClick = { controller.editBeats(beats.map { if (it == beat) it.copy(seconds = seconds) else it }) },
+                label = { Text("$seconds s") },
+                modifier = Modifier.testTag("editorial-duration-$seconds"),
+            )
+        }
+    }
+    facts.filter { fact -> beats.none { it.factId == fact.id } }.forEach { fact ->
+        val label = fact.label ?: fact.id
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = {
+                focus.clearFocus(force = true)
+                selected = fact.id
+                controller.editBeats(beats.map { if (it == beat) it.copy(factId = fact.id) else it })
+            }, enabled = enabled) { Text(strings.text(UiTextMotion.EDITORIAL_REPLACE, label)) }
+            if (beats.size < 6) {
+                TextButton(onClick = {
+                    focus.clearFocus(force = true)
+                    controller.editBeats(beats + StoryBeat(fact.id))
+                }, enabled = enabled) { Text(strings.text(UiTextMotion.EDITORIAL_ADD, label)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StorySelectionMark() {
+    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(15.dp))
 }
