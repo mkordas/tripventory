@@ -4,7 +4,8 @@
     ["travel-film-phone", "mobile"],
     ["travel-film-highlight-wide", "desktop"],
     ["travel-film-highlight-phone", "mobile"],
-    ["travel-film-day-wide", "desktop"]
+    ["travel-film-day-wide", "desktop"],
+    ["flight-film-phone", "mobile"]
   ],
   "paths": [
     "composeApp/src/**/wrapped/film/**",

@@ -65,8 +65,8 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         overview = centre
         finaleRange = range
         finaleHeading = finaleHeading()
-        // Both ends of the longest flight stand near the edge of the disc, and a turning Earth would carry one of them away.
-        finaleDrift = if (kind == TravelFilmHighlightKind.LONGEST_FLIGHT) 0.6 else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
+        // Both ends of a single flight stand near the edge of the disc, and a turning Earth would carry one of them away.
+        finaleDrift = if (kind?.oneFlight == true) 0.6 else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
         wideTargets = if (wide && stops.isNotEmpty()) wideTargets(timeline.totalFrames + 2 * margin) { (it - margin) * micros } else emptyList()
         val rough = Array(timeline.totalFrames + 2 * margin) { rough((it - margin) * micros) }
         var forward: GlobeVector? = null
@@ -208,7 +208,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         if (kind == null || wide || stops.isEmpty()) return whole to FINALE_RANGE
         val hub = timeline.film.highlight?.places?.firstOrNull()?.vector()
         val centre = when (kind) {
-            TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.TOP_ROUTE -> stops.first().at(0.5)
+            TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT, TravelFilmHighlightKind.TOP_ROUTE -> stops.first().at(0.5)
             TravelFilmHighlightKind.TOP_AIRPORT -> hub ?: whole
             else -> places().let { all -> all.fold(GlobeVector(0.0, 0.0, 0.0)) { a, b -> a + b }.normalized(whole) }
         }
@@ -222,7 +222,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     }
 
     private fun finaleHeading(): Double {
-        if (kind != TravelFilmHighlightKind.LONGEST_FLIGHT && kind != TravelFilmHighlightKind.TOP_ROUTE) return 0.0
+        if (kind?.oneFlight != true && kind != TravelFilmHighlightKind.TOP_ROUTE) return 0.0
         val stop = stops.first()
         val frame = GlobeTangentFrame(stop.at(0.5))
         val along = (stop.at(0.55) - stop.at(0.45)).let { atan2(it dot frame.east, it dot frame.north) * GlobeVector.DEG }

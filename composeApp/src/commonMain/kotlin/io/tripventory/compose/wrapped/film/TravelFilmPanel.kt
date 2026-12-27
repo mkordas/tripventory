@@ -157,6 +157,8 @@ internal fun TravelFilmPanel(
     history: TravelFilmHistory?, year: Int?, periods: @Composable () -> Unit,
     saveFilmFile: (fileName: String, bytes: ByteArray) -> Boolean, modifier: Modifier = Modifier,
     sourceCurrent: () -> Boolean = { true }, canSave: () -> Boolean = { true },
+    /** The person asked for this very film, so it starts by itself unless motion is reduced. */
+    autoplay: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val authorizedHistory = history.takeIf { sourceCurrent() }
@@ -174,7 +176,7 @@ internal fun TravelFilmPanel(
             return@Column
         }
         var globe by remember { mutableStateOf<FilmGlobe?>(null) }
-        val choices = remember { FilmChoices() }
+        val choices = remember { FilmChoices().apply { playNext = autoplay } }
         val look = LocalGlobeLook.current ?: remember { GlobeLook() }
         // Stays when the year changes: the same story of another year, or the whole year when that one has no such story.
         var wanted by remember { mutableStateOf<TravelFilmHighlightKind?>(null) }
@@ -217,8 +219,8 @@ internal fun TravelFilmPanel(
         if (kinds.size > 1) HighlightSelector(kinds, selected.highlight?.kind, ::choose)
         // A new player for every film: nothing of the previous one, such as its frame or a saved message, can appear in the next.
         key(script) {
-            val autoplay = remember { choices.playNext.also { choices.playNext = false } }
-            Player(script, ready, authorizedHistory, choices, look, autoplay, periods, saveFilmFile, ::step, sourceCurrent, canSave)
+            val start = remember { choices.playNext.also { choices.playNext = false } }
+            Player(script, ready, authorizedHistory, choices, look, start, periods, saveFilmFile, ::step, sourceCurrent, canSave)
         }
     }
 }

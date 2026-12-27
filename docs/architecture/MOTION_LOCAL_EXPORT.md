@@ -61,6 +61,7 @@ A row above the player offers further films of the same year. The film of the wh
 - Every highlight has its own closing picture: the month and the distance show the whole network, the longest flight one line around the planet, new places a block of airport codes, the top airport and the top route a night close-up.
 - A rhythm such as "a flight every 13 days" is not shown: the year or month may not be over yet, and nobody can tell from the film.
 - The large opening line is chosen by the kind of story. The stories are written in Polish and English; other languages show them in English. The film is made to be shown to others, so its owner speaks ("My longest flight") and nothing in the picture says "you" or "your".
+- **One flight:** the page of every flight offers a film of that flight (`SINGLE_FLIGHT`, made by `TravelFilmPlanner.flight`). It also exists for planned and airborne flights, so its words name the destination and the distance and never say that the flight was flown. Cancelled flights, flights without a date and flights without a drawable route have none. Wrapped does not list it.
 - Files are named after the story, for example `tripventory-longest-flight-jfk-hkg-2026-1080p30.mp4`.
 
 ## Release gate

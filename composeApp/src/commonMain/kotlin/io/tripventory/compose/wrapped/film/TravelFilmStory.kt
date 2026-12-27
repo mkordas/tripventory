@@ -6,6 +6,7 @@ import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlight
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlights
+import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmStats
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -19,6 +20,7 @@ internal fun travelFilmHighlightLabel(kind: TravelFilmHighlightKind?): String = 
     TravelFilmHighlightKind.TOP_AIRPORT -> UiTextTravelFilm.HIGHLIGHT_AIRPORT
     TravelFilmHighlightKind.TOP_ROUTE -> UiTextTravelFilm.HIGHLIGHT_ROUTE
     TravelFilmHighlightKind.DISTANCE -> UiTextTravelFilm.HIGHLIGHT_DISTANCE
+    TravelFilmHighlightKind.SINGLE_FLIGHT -> UiTextTravelFilm.HIGHLIGHT_FLIGHT
 }
 
 /** All words of one film. The preview, the exported picture and the spoken description read the same object. */
@@ -55,11 +57,15 @@ internal class TravelFilmStory private constructor(
             return when (highlight.kind) {
                 TravelFilmHighlightKind.PEAK_MONTH -> story(UiTextTravelFilm.OPENING_PEAK, UiTextTravelFilm.HEADLINE_PEAK, number(film.legs.size, words),
                     line(words.storyCount(UiTextTravelFilm.STAT_FLIGHTS, film.legs.size), highlight.month?.let(words::month)), line(km, share))
-                TravelFilmHighlightKind.LONGEST_FLIGHT -> {
+                TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> {
                     val leg = film.legs.single()
+                    val longest = highlight.kind == TravelFilmHighlightKind.LONGEST_FLIGHT
                     val route = listOf(leg.from, leg.to).map { it.name ?: it.code ?: "?" }.joinToString(" → ")
-                    story(UiTextTravelFilm.OPENING_LONGEST, UiTextTravelFilm.HEADLINE_LONGEST, number(leg.distanceKm ?: 0.0, words), "km · $route",
-                        line(date(film.year, highlight, words), leg.distanceKm?.let { earth(it, words) }), approximate = leg.distanceEstimated)
+                    TravelFilmStory(
+                        if (longest) words.story(UiTextTravelFilm.OPENING_LONGEST) else words.story(UiTextTravelFilm.OPENING_FLIGHT, destination(leg.to)),
+                        "${words.story(if (longest) UiTextTravelFilm.HEADLINE_LONGEST else UiTextTravelFilm.HEADLINE_FLIGHT)}$DOT$year",
+                        number(leg.distanceKm ?: 0.0, words), leg.distanceEstimated,
+                        listOfNotNull("km · $route", line(date(film.year, highlight, words), leg.distanceKm?.let { earth(it, words) })))
                 }
                 TravelFilmHighlightKind.NEW_PLACES -> {
                     val countries = highlight.newCountries.orEmpty().size
@@ -114,6 +120,15 @@ internal class TravelFilmStory private constructor(
             return if (total >= TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM) "${words.decimal(laps)}×" else "${(laps * 100).roundToInt().coerceIn(0, 99)}%"
         }
 
+        /** The city in the largest type, or its code when a word is too long or the display face lacks a letter. */
+        private fun destination(point: TravelFilmPoint): String {
+            val name = point.name.orEmpty()
+            val fits = name.isNotBlank() && name.split(' ').let { words -> words.size <= MAX_CITY_WORDS && words.all { it.length <= MAX_CITY_WORD } } && name.all { it in ' '..'~' || it in '\u00A0'..'\u017F' || it == '\u2019' }
+            return if (fits) name else point.code ?: name
+        }
+
+        private const val MAX_CITY_WORD = 14
+        private const val MAX_CITY_WORDS = 4
         private const val DOT = " · "
         private const val MIN_SHARE = 0.01
 

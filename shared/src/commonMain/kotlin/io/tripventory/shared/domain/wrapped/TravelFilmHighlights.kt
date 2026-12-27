@@ -2,9 +2,16 @@ package io.tripventory.shared.domain.wrapped
 
 import kotlinx.serialization.Serializable
 
-/** The stories a year can tell besides the whole year. The order is the order in the selector. */
+/**
+ * The stories a year can tell besides the whole year. The order is the order in the selector. [SINGLE_FLIGHT] is not chosen by
+ * the year: it is the film of the flight whose page is open.
+ */
 @Serializable
-enum class TravelFilmHighlightKind { PEAK_MONTH, LONGEST_FLIGHT, NEW_PLACES, TOP_AIRPORT, TOP_ROUTE, DISTANCE }
+enum class TravelFilmHighlightKind { PEAK_MONTH, LONGEST_FLIGHT, NEW_PLACES, TOP_AIRPORT, TOP_ROUTE, DISTANCE, SINGLE_FLIGHT;
+
+    /** One flight from its start to its end, whatever the reason to show it. */
+    val oneFlight: Boolean get() = this == LONGEST_FLIGHT || this == SINGLE_FLIGHT
+}
 
 /**
  * What a highlight film says about its legs. Everything that can be counted from the legs is counted from them, so the picture,
@@ -13,9 +20,9 @@ enum class TravelFilmHighlightKind { PEAK_MONTH, LONGEST_FLIGHT, NEW_PLACES, TOP
 @Serializable
 data class TravelFilmHighlight(
     val kind: TravelFilmHighlightKind,
-    /** Month of [TravelFilmHighlightKind.PEAK_MONTH], or of the longest flight when it is known. */
+    /** Month of [TravelFilmHighlightKind.PEAK_MONTH], or of a film about one flight when it is known. */
     val month: Int? = null,
-    /** Day of the longest flight, only when the record has one. */
+    /** Day of a film about one flight, only when the record has one. */
     val day: Int? = null,
     /** The top airport, both ends of the top route, or every new airport in the order of the first flight there. */
     val places: List<TravelFilmPoint> = emptyList(),
@@ -94,6 +101,12 @@ object TravelFilmHighlights {
             if (all.isNotEmpty()) earlier = true
         }
         return out
+    }
+
+    /** The film of one flight, or null when there is no line to watch. */
+    fun single(year: Int, flight: TravelFilmFlight): TravelFilmData? {
+        if (!flight.leg.hasRoute || (flight.leg.distanceKm ?: 0.0) <= 0.0) return null
+        return TravelFilmData(year, listOf(flight.coded), highlight = TravelFilmHighlight(TravelFilmHighlightKind.SINGLE_FLIGHT, flight.month, flight.day.takeIf { flight.month != null }))
     }
 
     private fun List<TravelFilmFlight>.km() = sumOf { it.leg.distanceKm ?: 0.0 }

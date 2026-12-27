@@ -76,7 +76,7 @@ data class TravelFilmData(
         return when (highlight?.kind) {
             null -> "travel-film-$year"
             TravelFilmHighlightKind.PEAK_MONTH -> "peak-month-$year-${highlight.month.toString().padStart(2, '0')}"
-            TravelFilmHighlightKind.LONGEST_FLIGHT -> (listOf("longest-flight") + legs.first().let { listOfNotNull(it.from.code, it.to.code) }.map { it.lowercase() } + year).joinToString("-")
+            TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> (listOf(if (highlight.kind == TravelFilmHighlightKind.SINGLE_FLIGHT) "flight" else "longest-flight") + legs.first().let { listOfNotNull(it.from.code, it.to.code) }.map { it.lowercase() } + year + listOfNotNull(highlight.month, highlight.day).filter { highlight.kind == TravelFilmHighlightKind.SINGLE_FLIGHT }.map { it.toString().padStart(2, '0') }).joinToString("-")
             TravelFilmHighlightKind.NEW_PLACES -> "new-places-$year"
             TravelFilmHighlightKind.TOP_AIRPORT -> (listOf("top-airport") + codes + year).joinToString("-")
             TravelFilmHighlightKind.TOP_ROUTE -> (listOf("top-route") + codes + year).joinToString("-")
@@ -229,7 +229,7 @@ data class TravelFilmFile(
             (highlight.places + highlight.newCountries.orEmpty()).forEach(::validate)
             when (highlight.kind) {
                 TravelFilmHighlightKind.PEAK_MONTH -> require(highlight.month != null)
-                TravelFilmHighlightKind.LONGEST_FLIGHT -> require(legs == 1)
+                TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> require(legs == 1)
                 TravelFilmHighlightKind.NEW_PLACES -> require(highlight.places.isNotEmpty())
                 TravelFilmHighlightKind.TOP_AIRPORT -> require(highlight.places.size == 1 && highlight.places.all { it.code != null && it.coordinate != null })
                 TravelFilmHighlightKind.TOP_ROUTE -> require(highlight.places.size == 2 && highlight.places.all { it.code != null && it.coordinate != null })

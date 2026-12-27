@@ -203,7 +203,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             null -> Triple(0.42 + 0.35 * turn, 0.56, -0.70)
             TravelFilmHighlightKind.PEAK_MONTH -> Triple(-0.45 + 0.35 * turn, 0.55, -0.70)
             // One long night, and the Sun rises over the destination.
-            TravelFilmHighlightKind.LONGEST_FLIGHT -> Triple(-0.55 + 1.1 * (if (reduced) 1.0 else (micros.toDouble() / timeline.finaleMicros).coerceIn(0.0, 1.0)), 0.52, -0.70)
+            TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> Triple(-0.55 + 1.1 * (if (reduced) 1.0 else (micros.toDouble() / timeline.finaleMicros).coerceIn(0.0, 1.0)), 0.52, -0.70)
             TravelFilmHighlightKind.NEW_PLACES -> Triple(0.55 + 0.25 * turn, 0.50, -0.66)
             TravelFilmHighlightKind.TOP_AIRPORT -> Triple(0.30 + 0.20 * turn, 0.60, -0.74)
             TravelFilmHighlightKind.TOP_ROUTE -> Triple(0.46 + 0.15 * turn, 0.42, -0.84)
@@ -218,7 +218,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         return when (film.highlight?.kind) {
             null -> if (stats.air == null && stats.sea == null) whole(flights, words) else whole(kmAt(micros).roundToLong(), words)
             TravelFilmHighlightKind.PEAK_MONTH -> whole(flights, words)
-            TravelFilmHighlightKind.LONGEST_FLIGHT -> whole(kmAt(micros).roundToLong(), words)
+            TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> whole(kmAt(micros).roundToLong(), words)
             TravelFilmHighlightKind.NEW_PLACES -> whole(newPlacesAt(micros), words)
             TravelFilmHighlightKind.TOP_AIRPORT -> story.hero
             TravelFilmHighlightKind.TOP_ROUTE -> "${whole(flights, words)}×"

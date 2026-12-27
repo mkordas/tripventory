@@ -89,11 +89,15 @@ internal object TravelFilmFixture {
         TravelFilmHistory(films, undated = 2, highlights = TravelFilmHighlights.plan(films, mapOf(2025 to flown(before) { 5 }, 2026 to flown(year.legs) { if (it < 9) 1 + it / 5 else 11 })))
     }
 
+    /** The film of one flight, as its own page offers it. */
+    fun single(from: TravelFilmPoint, to: TravelFilmPoint, month: Int? = 7, day: Int? = 14): TravelFilmData =
+        checkNotNull(TravelFilmHighlights.single(2026, TravelFilmFlight(flight(from, to), codes[from], codes[to], month, day)))
+
     /** One film of every kind. */
     val highlights: Map<TravelFilmHighlightKind, TravelFilmData> by lazy {
         val legs = year.legs.filter { !it.incomplete && it.kind == TravelFilmKind.FLIGHT } + List(5) { if (it % 2 == 0) flight(KRK, WAW) else flight(WAW, KRK) }
         val films = mapOf(2025 to TravelFilmData(2025, listOf(flight(KRK, FRA))), 2026 to TravelFilmData(2026, legs))
         TravelFilmHighlights.plan(films, mapOf(2025 to flown(films.getValue(2025).legs) { 5 }, 2026 to flown(legs) { if (it < 9) 1 + it / 5 else 11 }))
-            .getValue(2026).associateBy { checkNotNull(it.highlight).kind }
+            .getValue(2026).associateBy { checkNotNull(it.highlight).kind } + (TravelFilmHighlightKind.SINGLE_FLIGHT to single(WAW, HND))
     }
 }

@@ -153,7 +153,7 @@ class TravelFilmHighlightsTest {
         assertTrue(plan().highlights.isEmpty())
         assertTrue(plan(flight("KRK", "LIM", "2025-01-01")).highlights.isEmpty())
         val order = plan(flight("KRK", "FRA", "2024-01-01"), *Array(4) { flight("KRK", "LIM", "2025-01-0${it + 1}") }, flight("KRK", "AKL", "2025-02-01"), flight("AKL", "HNL", "2025-02-03")).highlights.getValue(2025).map { it.highlight?.kind }
-        assertEquals(TravelFilmHighlightKind.entries.toList(), order)
+        assertEquals(TravelFilmHighlightKind.entries - TravelFilmHighlightKind.SINGLE_FLIGHT, order)
     }
 
     @Test
@@ -206,5 +206,24 @@ class TravelFilmHighlightsTest {
         assertFalse("look" in old)
         assertEquals("travel-film-2025" to TravelFilmLook(), TravelFilmFile.decode(old)?.let { it.slug to it.look }, "Files saved before the themes stay valid.")
         assertFalse("highlight" in year || "month" in year, "The film of the year has no dates.")
+    }
+
+    @Test
+    fun everyFlightThatIsNotCancelledHasItsOwnFilm() {
+        val timed = listOf(flight("KRK", "FRA", "2025-11-02", id = "flown"), flight("KRK", "LHR", "2027-03-01", "PLANNED", id = "planned"), flight("KRK", "LHR", "2025-04-01", "CANCELLED", id = "cancelled"),
+            flight("KRK", "LHR", "2025-05-01", "DIVERTED", actual = "CDG", id = "diverted"), flight("KRK", "LHR", "2025-05-02", "DIVERTED", id = "unknown end"),
+            flight("KRK", "NOP", "2025-06-01", id = "no position"), flight("KRK", "KRK", "2025-06-02", id = "same place"))
+        fun film(id: String, dateOnly: List<DateOnlyFlightDto> = emptyList(), model: FlightAirspace? = airspace) =
+            TravelFilmPlanner.flight(id, timed, dateOnly, airports, countries, model).films.values.singleOrNull()
+        val flown = assertNotNull(film("flown"))
+        assertEquals(listOf("KRK-FRA"), flown.routes())
+        assertEquals(listOf(11, 2), flown.highlight?.let { listOf(it.month, it.day) })
+        assertEquals("flight-krk-fra-2025-11-02", flown.slug)
+        assertEquals(flown, TravelFilmFile.decode(TravelFilmFile.encode("pl", flown))?.film)
+        assertEquals(2027, film("planned")?.year)
+        assertEquals(listOf("KRK-CDG"), film("diverted").routes(), "The film ends where the flight ended.")
+        for (id in listOf("cancelled", "unknown end", "no position", "same place", "missing")) assertNull(film(id), id)
+        assertNull(film("flown", model = null), "Without the airspace model there is no line to draw.")
+        assertTrue(plan(*timed.toTypedArray()).highlights.values.flatten().none { it.highlight?.kind == TravelFilmHighlightKind.SINGLE_FLIGHT }, "Wrapped does not offer it.")
     }
 }

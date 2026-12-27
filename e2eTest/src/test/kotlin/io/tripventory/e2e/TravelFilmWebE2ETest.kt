@@ -33,6 +33,24 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         }
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `the page of a planned flight shows its own film`() = withFailureArtifact {
+        val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 180)
+        page.locator("#travel-film-preview").waitFor()
+        assertEquals(0, page.locator("#travel-film-highlights").count(), "One flight has no other stories")
+        assertThat(page.locator("#travel-film-summary")).containsText("Flights: 1 · Length: 0:")
+        page.locator("#travel-film-scrub").clickCompose(horizontalFraction = 0.9)
+        page.locator("#travel-film-play").waitFor()
+        captureEvidence("flight-film-phone", stable = true)
+        page.locator("#flight-film-close").clickCompose()
+        page.locator("#flight-film").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#flight-detail-page").waitFor()
+    }
+
     private fun watchFilm(phone: Boolean, capture: (story: String) -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
         seedManualFlight("LH1034", "FRA", "CDG", "2025-05-02T10:00", "2025-05-02T11:15")

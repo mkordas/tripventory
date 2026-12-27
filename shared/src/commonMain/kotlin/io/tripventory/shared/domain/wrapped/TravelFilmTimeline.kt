@@ -52,7 +52,7 @@ data class TravelFilmTiming(
             return when (film.highlight?.kind) {
                 null -> TravelFilmTiming()
                 TravelFilmHighlightKind.PEAK_MONTH -> short
-                TravelFilmHighlightKind.LONGEST_FLIGHT -> short.copy(kmPerSecond = 1_800.0, minLegMicros = 4_200_000, maxLegMicros = 5_600_000,
+                TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> short.copy(kmPerSecond = 1_800.0, minLegMicros = 4_200_000, maxLegMicros = 5_600_000,
                     originMaxMicros = 1_500_000, zoomOutMicros = 1_400_000, minTotalMicros = 0)
                 TravelFilmHighlightKind.NEW_PLACES -> short.copy(gapMicros = 160_000, repositionMicros = 600_000, maxTotalMicros = 22_000_000)
                 TravelFilmHighlightKind.TOP_AIRPORT, TravelFilmHighlightKind.TOP_ROUTE -> still

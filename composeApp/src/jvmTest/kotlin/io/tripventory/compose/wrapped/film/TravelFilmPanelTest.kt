@@ -75,7 +75,7 @@ class TravelFilmPanelTest {
         }
     }
 
-    private fun panel(width: Int, height: Int, history: TravelFilmHistory? = this.history, year: Int? = 2026, scale: Float = 1f, locale: String = "pl", look: GlobeLook? = null,
+    private fun panel(width: Int, height: Int, history: TravelFilmHistory? = this.history, year: Int? = 2026, scale: Float = 1f, locale: String = "pl", look: GlobeLook? = null, autoplay: Boolean = false,
                       save: (String, ByteArray) -> Boolean = { _, _ -> true }, check: Panel.() -> Unit) {
         val density = Density(1f, scale)
         val scene = ImageComposeScene(width, height, density) {
@@ -83,7 +83,7 @@ class TravelFilmPanelTest {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag(locale)), LocalMotionAppInForeground provides true, LocalGlobeLook provides look) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Box(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                            TravelFilmPanel(history, year, periods = { Text("2026") }, saveFilmFile = save)
+                            TravelFilmPanel(history, year, periods = { Text("2026") }, saveFilmFile = save, autoplay = autoplay)
                         }
                     }
                 }
@@ -210,6 +210,20 @@ class TravelFilmPanelTest {
             click("travel-film-save-file")
             assertEquals(TravelFilmFixture.year, saved?.second?.film)
             save("highlights-wide")
+        }
+    }
+
+    @Test
+    fun theFilmOfOneFlightStartsByItselfAndHasNoSelector() {
+        var saved: Pair<String, TravelFilmFile>? = null
+        val film = TravelFilmFixture.single(TravelFilmFixture.WAW, TravelFilmFixture.HND)
+        val save = { name: String, bytes: ByteArray -> saved = name to assertNotNull(TravelFilmFile.decode(bytes.decodeToString())); true }
+        panel(1280, 1200, TravelFilmHistory(mapOf(2026 to film)), autoplay = true, save = save) {
+            until("travel-film-pause")
+            assertNull(find("travel-film-highlights"))
+            click("travel-film-save-file")
+            assertEquals("tripventory-flight-waw-hnd-2026-07-14.json" to film, saved?.first to saved?.second?.film)
+            save("flight")
         }
     }
 

@@ -172,4 +172,18 @@ class TravelFilmHighlightPictureTest {
         }
         assertTrue(last(flags = false) != last(flags = true))
     }
+
+    @Test
+    fun theFilmOfOneFlightNamesItsDestinationAndClaimsNoRecord() {
+        val tokyo = TravelFilmStory.of(TravelFilmFixture.single(TravelFilmFixture.WAW, TravelFilmFixture.HND), words("pl"))
+        assertEquals("Kierunek Tokyo" to "Mój lot · 2026", tokyo.opening to tokyo.headline)
+        assertTrue("najdłuższy" !in tokyo.spoken && tokyo.lines.first() == "km · Warsaw → Tokyo", tokyo.spoken)
+        val short = TravelFilmFixture.single(TravelFilmFixture.KRK, TravelFilmFixture.WAW, day = null)
+        assertEquals("Bound for Warsaw", TravelFilmStory.of(short, words("en")).opening)
+        // A name that the display face cannot set in large type is replaced by the airport code.
+        for (name in listOf("Thiruvananthapuram", "\u0110\u00e0 N\u1eb5ng", "Santa Maria do Mar Azul")) {
+            val leg = short.legs.single()
+            assertEquals("Kierunek WAW", TravelFilmStory.of(short.copy(legs = listOf(leg.copy(to = leg.to.copy(name = name)))), words("pl")).opening)
+        }
+    }
 }

@@ -34,7 +34,35 @@ object TravelFilmPlanner {
         airspace: FlightAirspace?,
         timedOperator: (FlightActivityDto) -> String? = { it.flight.operatingCarrierCode },
         dateOnlyOperator: (DateOnlyFlightDto) -> String? = { it.carrierCode },
+    ): TravelFilmHistory = read(timed, dateOnly, trips, airports, countries, airspace, timedOperator, dateOnlyOperator).first
+
+    /**
+     * The film of the flight [id] as the only film of its year. A flight that is planned or in the air has one too: the picture
+     * says where it goes and how far, never that it was flown. A cancelled flight has none.
+     */
+    fun flight(
+        id: String,
+        timed: List<FlightActivityDto>?,
+        dateOnly: List<DateOnlyFlightDto>?,
+        airports: List<AirportSnapshotEntryDto>,
+        countries: List<CountryItemDto>,
+        airspace: FlightAirspace?,
+        timedOperator: (FlightActivityDto) -> String? = { it.flight.operatingCarrierCode },
+        dateOnlyOperator: (DateOnlyFlightDto) -> String? = { it.carrierCode },
     ): TravelFilmHistory {
+        fun status(now: String) = if (now == "DIVERTED") now else "COMPLETED"
+        val own = timed.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
+        val dated = dateOnly.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
+        val flown = read(own, dated, emptyList(), airports, countries, airspace, timedOperator, dateOnlyOperator).second
+        val films = flown.mapNotNull { (year, flights) -> flights.singleOrNull()?.let { TravelFilmHighlights.single(year, it) }?.let { year to it } }.toMap()
+        return TravelFilmHistory(films, routesAvailable = airspace != null)
+    }
+
+    private fun read(
+        timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?, trips: List<RoadTripDto>?,
+        airports: List<AirportSnapshotEntryDto>, countries: List<CountryItemDto>, airspace: FlightAirspace?,
+        timedOperator: (FlightActivityDto) -> String?, dateOnlyOperator: (DateOnlyFlightDto) -> String?,
+    ): Pair<TravelFilmHistory, Map<Int, List<TravelFilmFlight>>> {
         val places = Places(airports, countries, airspace)
         val records = ArrayList<Record>()
         var undated = 0
@@ -94,7 +122,7 @@ object TravelFilmPlanner {
             TravelFilmData(year, legs, approximate(sorted.map { it.order }))
         }
         return TravelFilmHistory(films, undated, flightsAvailable = timed != null && dateOnly != null, ferriesAvailable = trips != null, routesAvailable = airspace != null,
-            highlights = TravelFilmHighlights.plan(films, flown, undatedCodes))
+            highlights = TravelFilmHighlights.plan(films, flown, undatedCodes)) to flown
     }
 
     private data class Order(val at: Instant, val from: LocalDate, val until: LocalDate, val timed: Boolean, val createdAt: String, val id: String)

@@ -34,6 +34,7 @@ import kotlinx.serialization.builtins.ListSerializer
 /** Reads only what the app already cached on this device. Nothing is requested, uploaded or stored for the film. */
 internal suspend fun loadTravelFilms(
     readCache: OfflineReadCache, timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?, airports: List<AirportSnapshotEntryDto>,
+    flightId: String? = null,
 ): TravelFilmHistory {
     val trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))
     val listed = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
@@ -42,6 +43,8 @@ internal suspend fun loadTravelFilms(
     val known = listed.mapTo(hashSetOf()) { it.name.trim().lowercase() }
     val bundled = TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en"))
         .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
+    if (flightId != null) return TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
     return TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
         RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
 }
@@ -94,6 +97,7 @@ internal suspend fun loadAuthorizedTravelFilms(
     cache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, stamp: PrivateReadRevocations,
     historyRevision: Long = cache.travelFilmHistoryRevision.value,
     lifetime: TravelFilmViewLifetime? = null,
+    flightId: String? = null,
 ): AuthorizedTravelFilmProjection? {
     fun current() = filmStillAuthorized(cache, stamp, lifetime) && cache.travelFilmHistoryRevision.value == historyRevision
     if (!current()) return null
@@ -102,18 +106,19 @@ internal suspend fun loadAuthorizedTravelFilms(
     if (!current()) return null
     val timed = cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val dateOnly = cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
-    val history = loadTravelFilms(cache, timed, dateOnly, airports)
+    val history = loadTravelFilms(cache, timed, dateOnly, airports, flightId)
     currentCoroutineContext().ensureActive()
     val result = AuthorizedTravelFilmProjection(PrivateHistoryProjection(cache, stamp, history), historyRevision, lifetime)
     return result.takeIf { it.visible(cache) != null }
 }
 
-/** Catalogue and saved-history arrival can replan local bytes, including an initially empty film shelf. */
+/** With [flightId], only the film of that flight. Catalogue and saved-history arrival can replan local bytes, including an initially empty film shelf. */
 @Composable
 internal fun rememberTravelFilms(
     readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, ownerCurrent: () -> Boolean,
+    flightId: String? = null,
 ): AuthorizedTravelFilmProjection? {
-    val lifetime = remember(readCache, catalogue, ownerCurrent) { TravelFilmViewLifetime(ownerCurrent) }
+    val lifetime = remember(readCache, catalogue, ownerCurrent, flightId) { TravelFilmViewLifetime(ownerCurrent) }
     DisposableEffect(lifetime) { onDispose { lifetime.retire() } }
     val frame = privateHistoryFrame(readCache, travelFilmPrivateKeys)
     val stamp = readCache.privateReadRevocations.value
@@ -127,7 +132,7 @@ internal fun rememberTravelFilms(
             return@LaunchedEffect
         }
         val next = cancellableRunCatching {
-            loadAuthorizedTravelFilms(readCache, catalogue, stamp, historyRevision, lifetime)
+            loadAuthorizedTravelFilms(readCache, catalogue, stamp, historyRevision, lifetime, flightId)
         }.getOrNull()
         currentCoroutineContext().ensureActive()
         if (readCache.travelFilmHistoryRevision.value == historyRevision &&

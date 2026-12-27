@@ -587,6 +587,17 @@ internal fun AppRouteHost(
                         timelineReader = unvisitedTimeline,
                     )
                 }
+                // A film belongs to the account and the page that opened it; leaving either one stops its playback and saving.
+                val rememberFilmOwner: @Composable () -> (() -> Boolean) = {
+                    val filmRoute = route
+                    remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
+                        val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
+                            googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+                        }
+                        val current: () -> Boolean = { routeState.value == filmRoute && owner() }
+                        current
+                    }
+                }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
@@ -631,7 +642,8 @@ internal fun AppRouteHost(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
-                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
+                            filmOwnerCurrent = rememberFilmOwner(),
                         )
                     }
                 }
@@ -860,14 +872,7 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
-                        val filmRoute = route
-                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
-                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
-                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
-                            }
-                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
-                            current
-                        }
+                        val filmOwnerCurrent = rememberFilmOwner()
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
