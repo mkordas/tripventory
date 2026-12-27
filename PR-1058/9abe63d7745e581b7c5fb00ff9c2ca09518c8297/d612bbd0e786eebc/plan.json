@@ -1,7 +1,7 @@
 {
   "pr": 1058,
-  "head": "0eb8e8936801ecb1eb76446424ec5d66024d49ff",
-  "revision": "0eb8e8936801ecb1eb76446424ec5d66024d49ff",
+  "head": "9abe63d7745e581b7c5fb00ff9c2ca09518c8297",
+  "revision": "9abe63d7745e581b7c5fb00ff9c2ca09518c8297",
   "spec": "airport-offline-history,next-trip",
   "views": [
     "airport-offline-phone",
@@ -46,5 +46,5 @@
     "next-trip-stops-phone": "mobile",
     "next-trip-track-phone": "mobile"
   },
-  "key": "17197db09d886b8b"
+  "key": "d612bbd0e786eebc"
 }
