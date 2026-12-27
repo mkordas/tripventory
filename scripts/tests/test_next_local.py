@@ -575,6 +575,8 @@ esac
         self.assertIn("--model glm-5.3", model)
         self.assertIn('model_reasoning_effort="high"', model)
         self.assertIn("Execute only TV-27", model)
+        self.assertIn("mkordas/tripventory", model)
+        self.assertIn("docs/implementation/NEXT_BACKLOG.md", model)
         self.assertIn("Launcher verified PR #300", model)
         self.assertIn("already claimed", model)
         self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))

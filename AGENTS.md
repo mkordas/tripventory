@@ -1,6 +1,7 @@
 # Tripventory agent rules
 
 ## Context
+`TV-NNN` means a ticket in [Tripventory’s backlog](docs/implementation/NEXT_BACKLOG.md). Resolve it with `bash scripts/next-workflow.sh plan --ticket TV-NNN`. Never look up the number in unrelated issue trackers. For a named ticket alongside `/next`, follow the named-ticket path in the skill. A launcher-pinned claim takes precedence.
 Read ticket, diff, touched code/tests and relevant sections only:
 - [DOMAIN_RULES](docs/agent/DOMAIN_RULES.md): history/overlap/privacy → Independent history; Timeline, deletion, privacy and scope. Geo/flight → Canonical entities and facets through Flight and airport policy; City visibility. Achievements → Rarity and TP. Backend/schema/tests → Engineering and testing.
 - [PRODUCT_PRINCIPLES](docs/architecture/PRODUCT_PRINCIPLES.md): UI §3/§5; platform §2; consistency §4. [TEST_STRATEGY](docs/testing/TEST_STRATEGY.md): risk matrix/review; UI visual gate.

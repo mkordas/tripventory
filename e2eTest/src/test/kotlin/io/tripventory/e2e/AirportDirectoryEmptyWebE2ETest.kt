@@ -2,6 +2,8 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Locator
+import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.Request
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -241,14 +243,46 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openKrakow(): com.microsoft.playwright.Response {
+    private fun frameAirportSearch() {
+        val search = page.locator("#airport-search")
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        // The tall Records & Marginalia section can retire lazy airport-search
+        // semantics after it settles. Materialize the actual control using only
+        // real wheel input; the ordinary geometry helper then frames it.
+        for (direction in listOf(1.0, -1.0)) {
+            for (step in 1..30) {
+                if (search.count() == 1) break
+                val bounds = checkNotNull(list.boundingBox())
+                page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+                page.mouse().wheel(0.0, direction * bounds.height * 0.65)
+                try {
+                    page.waitForCondition({ search.count() == 1 },
+                        Page.WaitForConditionOptions().setTimeout(500.0))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // The next bounded physical scroll may reach the lazy row.
+                }
+            }
+        }
+        assertTrue(search.count() == 1, "Airport search must be mounted after physical scrolling")
+        search.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(search).isVisible()
+    }
+
+    private fun openKrakow(awaitRecords: Boolean = false): com.microsoft.playwright.Response {
         page.evaluate("location.hash='#/flights'")
         page.waitForReadyFlightHistory()
         val tools = page.locator("#flight-airport-tools")
         if (tools.innerText().contains("Airport tools")) page.openAirportTools()
+        if (awaitRecords) page.locator("#personal-records-data-settled").waitFor(
+            Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED)
+        )
+        frameAirportSearch()
         val clear = page.locator("#airport-search-clear")
-        if (clear.isVisible) clear.clickComposeInMainList()
-        page.locator("#airport-search").scrollComposeInMainList()
+        if (clear.isVisible) {
+            clear.clickComposeInMainList()
+            frameAirportSearch()
+        }
         page.fillCompose("Search airports", "EPKK")
         lateinit var response: com.microsoft.playwright.Response
         val knowledge = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK/knowledge") }) {
@@ -263,7 +297,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     private fun beginPrivateHistoryDenial(): String {
         seedManualFlight("LO9998", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/flights")
-        val initial = openKrakow()
+        val initial = openKrakow(awaitRecords = true)
         assertTrue(initial.ok())
         val airportId = JsonParser.parseString(initial.text()).asJsonObject.getAsJsonObject("airport").get("geoEntityId").asString
         assertThat(page.locator("#airport-passport-visit-takeoff")).isVisible()

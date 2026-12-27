@@ -18,8 +18,15 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryTheme
 import io.tripventory.compose.UiLanguages
@@ -33,6 +40,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
@@ -121,6 +129,18 @@ class MarginaliaResponsiveLayoutTest {
         }
     }
 
+    @Test fun genuineHorizontalAndVerticalTextClippingNeverPassesTheGeometryCheck() {
+        val measurer = TextMeasurer(createFontFamilyResolver(), Density(1f, 1f), LayoutDirection.Ltr)
+        val horizontal = measurer.measure(AnnotatedString("Teilen"), TextStyle(fontSize = 32.sp),
+            softWrap = false, maxLines = 1, constraints = Constraints(maxWidth = 12, maxHeight = 160))
+        assertTrue(horizontal.hasVisualOverflow)
+        assertFalse(horizontal.renderedTextFits(), "A real horizontal crop must fail")
+        val vertical = measurer.measure(AnnotatedString("Teilen\nSpeichern"), TextStyle(fontSize = 32.sp),
+            maxLines = 1, constraints = Constraints(maxWidth = 300, maxHeight = 160))
+        assertTrue(vertical.hasVisualOverflow)
+        assertFalse(vertical.renderedTextFits(), "A missing line must fail")
+    }
+
     private fun ImageComposeScene.nodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
     private fun List<SemanticsNode>.tag(name: String) = single { it.config.getOrNull(SemanticsProperties.TestTag) == name }
     private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {
@@ -134,12 +154,30 @@ class MarginaliaResponsiveLayoutTest {
     }
     private fun List<SemanticsNode>.assertTextFits(width: Int, fontScale: Float) {
         val layouts = mutableListOf<TextLayoutResult>()
-        forEach { it.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) }
+        forEach { node -> node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts); Unit }
         assertTrue(layouts.isNotEmpty())
         layouts.forEach {
-            assertTrue(!it.hasVisualOverflow,
+            assertTrue(it.renderedTextFits(),
                 "Clipped at width=$width fontScale=$fontScale: ${it.layoutInput.text}; actual=${it.size}, " +
-                    "constraints=${it.layoutInput.constraints}, widthOverflow=${it.didOverflowWidth}, heightOverflow=${it.didOverflowHeight}")
+                    "paragraph=${it.multiParagraph.width}×${it.multiParagraph.height}, " +
+                    "constraints=${it.layoutInput.constraints}, widthOverflow=${it.didOverflowWidth}, heightOverflow=${it.didOverflowHeight}, " +
+                    "lines=${(0 until it.lineCount).map { line -> listOf(it.getLineLeft(line), it.getLineTop(line), it.getLineRight(line), it.getLineBottom(line)) }}")
+        }
+    }
+
+    // Skiko's width-overflow flag compares a paragraph allocation (which can be
+    // wider than its intrinsic text) to the measured node. Prove the actual
+    // rendered line and visible glyph bounds instead of waiving width overflow.
+    private fun TextLayoutResult.renderedTextFits(): Boolean {
+        val value = layoutInput.text.text
+        if (didOverflowHeight || lineCount == 0 || getLineEnd(lineCount - 1) != value.length) return false
+        if ((0 until lineCount).any { line ->
+                isLineEllipsized(line) || getLineLeft(line) < 0f || getLineRight(line) > size.width ||
+                    getLineTop(line) < 0f || getLineBottom(line) > size.height
+            }) return false
+        return value.indices.filterNot { value[it].isWhitespace() }.all { offset ->
+            val box = getBoundingBox(offset)
+            box.left >= 0f && box.right <= size.width && box.top >= 0f && box.bottom <= size.height
         }
     }
 }
