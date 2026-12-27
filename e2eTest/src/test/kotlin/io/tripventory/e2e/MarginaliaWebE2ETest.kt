@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test
 /** TV-385: notes beside the records, from the real private projection, with a redacted share card. */
 class MarginaliaWebE2ETest : WebE2ESupport() {
     private fun openNotes() {
-        seedManualFlight("LH400", "FRA", "JFK", "2023-05-01T10:00", "2023-05-01T12:30")
-        seedManualFlight("LH401", "JFK", "FRA", "2023-05-08T18:00", "2023-05-09T07:30")
+        seedManualFlight("SQ325", "FRA", "SIN", "2023-05-01T22:00", "2023-05-02T16:30")
+        seedManualFlight("SQ326", "SIN", "FRA", "2023-05-08T23:30", "2023-05-09T06:15")
         page.navigate("$webBaseUrl/#/flights")
         page.locator("[id^='flight-item-']").first().waitFor()
         page.openAirportTools()
