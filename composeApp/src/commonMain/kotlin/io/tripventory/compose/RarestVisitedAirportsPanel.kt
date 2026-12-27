@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
@@ -61,29 +59,28 @@ internal fun RarestVisitedAirportsPanel(
     }
     val list = rows ?: return
     var showMethod by remember { mutableStateOf(false) }
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("rarest-visited-airports"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                IconButton(
-                    onClick = { showMethod = !showMethod },
-                    modifier = Modifier.size(48.dp).testTag("rarest-airport-method-toggle").semantics {
-                        stateDescription = strings.text(if (showMethod) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
-                    }
-                ) {
-                    Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS),
-                        tint = if (showMethod) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxWidth().testTag("rarest-visited-airports")) {
+        AviationSummary(
+            icon = StatIcons.Diamond, accent = MaterialTheme.colorScheme.tertiary,
+            title = strings.text(UiTextWorld.RAREST_TITLE),
+            description = if (list.isEmpty()) strings.text(UiTextWorld.RAREST_EMPTY) else null
+        ) {
+            IconButton(
+                onClick = { showMethod = !showMethod },
+                modifier = Modifier.size(48.dp).testTag("rarest-airport-method-toggle").semantics {
+                    stateDescription = strings.text(if (showMethod) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
                 }
+            ) {
+                Icon(Icons.Filled.Info, contentDescription = strings.text(UiTextSightAchievements.DETAILS),
+                    tint = if (showMethod) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+        if (showMethod || list.isNotEmpty()) Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (showMethod) Text(strings.text(UiTextWorld.RAREST_INTRO), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("rarest-airport-method"))
-            if (list.isEmpty()) Text(strings.text(UiTextWorld.RAREST_EMPTY),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             list.forEach { airport ->
                 androidx.compose.runtime.key(airport.geoEntityId) {
                     RarestAirportCard(airport) {
