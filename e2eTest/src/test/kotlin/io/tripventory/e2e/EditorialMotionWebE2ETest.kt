@@ -72,7 +72,14 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
         var savedFactsJson = ""
         var savedFactsHash = ""
         var savedAttrsJson = "[]"
-        val hash64 = "a".repeat(64)
+        val archivedRevisions = mutableMapOf<Int, JsonObject>()
+        val revisionBarriers = mutableListOf<Int>()
+        val historicalReads = mutableListOf<Int>()
+        var currentReads = 0
+        var factReads = 0
+        val hash64 = "a".repeat(64) // Synthetic approved-facts identity, not a script hash.
+        fun scriptHash(script: String): String = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(script.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 0xff) }
         val manifest64 = "b".repeat(64)
 
         fun fixtureFactsPayload(subjects: List<String>, locale: String): Triple<String, String, String> {
@@ -107,7 +114,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             val approvedAtField = if (savedApproved) "\"2026-12-25T00:05:00Z\"" else "null"
             val scriptEscaped = com.google.gson.Gson().toJson(savedScript)
             val factsEscaped = com.google.gson.Gson().toJson(savedFactsJson)
-            return """{"projectId":"$id","topicRef":"$savedTopic","revision":$savedRevision,"currentRevision":$savedRevision,"status":"CURRENT","approved":$savedApproved,"approvedAt":$approvedAtField,"createdAt":"2026-12-25T00:00:00Z","script":$scriptEscaped,"scriptHash":"$hash64","facts":$factsEscaped,"factsHash":"$savedFactsHash","approvedFactsHash":"$hash64","factSubjects":[$subjectsJson],"timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","manifestHash":$manifestField,"attributions":$savedAttrsJson}"""
+            return """{"projectId":"$id","topicRef":"$savedTopic","revision":$savedRevision,"currentRevision":$savedRevision,"status":"CURRENT","approved":$savedApproved,"approvedAt":$approvedAtField,"createdAt":"2026-12-25T00:00:00Z","script":$scriptEscaped,"scriptHash":"${scriptHash(savedScript)}","facts":$factsEscaped,"factsHash":"$savedFactsHash","approvedFactsHash":"$hash64","factSubjects":[$subjectsJson],"timeZonePolicy":"UTC","rulesVersion":"rules-2026.12","catalogueVersion":"catalogue-2026.12","manifestHash":$manifestField,"attributions":$savedAttrsJson}"""
         }
 
         val routePattern = "**/api/v1/motion/editorial/projects**"
@@ -131,6 +138,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("""{"projects":[$items]}"""))
                 }
                 url.endsWith("/facts") && method == "POST" -> {
+                    factReads++
                     val body = JsonParser.parseString(req.postData()).asJsonObject
                     val subjects = body.getAsJsonArray("subjects").map { it.asString }
                     val locale = body.get("locale")?.asString ?: "en"
@@ -142,7 +150,9 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(resp))
                 }
                 url.endsWith("/validate") && method == "POST" -> {
-                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("""{"valid":true,"scriptHash":"$hash64","errors":[]}"""))
+                    val body = JsonParser.parseString(req.postData()).asJsonObject
+                    val hash = scriptHash(body.get("script").asString)
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("""{"valid":true,"scriptHash":"$hash","errors":[]}"""))
                 }
                 url.endsWith("/projects") && method == "POST" -> {
                     val body: JsonObject = JsonParser.parseString(req.postData()).asJsonObject
@@ -153,16 +163,49 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                     savedApproved = false
                     route.fulfill(Route.FulfillOptions().setStatus(201).setContentType("application/json").setBody(revisionJson()))
                 }
+                method == "POST" && url.endsWith("/projects/${savedProjectId}/revisions") -> {
+                    val body = JsonParser.parseString(req.postData()).asJsonObject
+                    val expected = body.get("expectedRevision").asInt
+                    revisionBarriers += expected
+                    if (expected != savedRevision || body.get("approvedFactsHash").asString != hash64) {
+                        route.fulfill(Route.FulfillOptions().setStatus(409).setContentType("application/problem+json")
+                            .setBody("""{"detail":"Revision or source changed"}"""))
+                        return@route
+                    }
+                    archivedRevisions[savedRevision] = JsonParser.parseString(revisionJson()).asJsonObject
+                    savedScript = body.get("script").asString
+                    savedSubjects = body.getAsJsonArray("factSubjects").map { it.asString }
+                    savedRevision++
+                    savedApproved = false
+                    route.fulfill(Route.FulfillOptions().setStatus(201).setContentType("application/json").setBody(revisionJson()))
+                }
+                method == "GET" && url.endsWith("/projects/${savedProjectId}") -> {
+                    currentReads++
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(revisionJson()))
+                }
+                method == "GET" && url.contains("/projects/${savedProjectId}/revisions/") -> {
+                    val revision = url.substringAfterLast('/').toInt()
+                    historicalReads += revision
+                    val archived = checkNotNull(archivedRevisions[revision]).deepCopy()
+                    archived.addProperty("currentRevision", savedRevision)
+                    archived.addProperty("status", "SUPERSEDED")
+                    archived.add("manifestHash", com.google.gson.JsonNull.INSTANCE)
+                    archived.add("attributions", com.google.gson.JsonArray())
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(archived.toString()))
+                }
                 method == "DELETE" && url.endsWith("/projects/${savedProjectId}") -> {
                     deleteCalls++
                     savedProjectId = null
                     route.fulfill(Route.FulfillOptions().setStatus(204))
                 }
                 url.endsWith("/approve") && method == "POST" -> {
+                    val body = JsonParser.parseString(req.postData()).asJsonObject
+                    check(url.endsWith("/revisions/$savedRevision/approve"))
+                    check(body.get("expectedScriptHash").asString == scriptHash(savedScript) && body.get("approvedFactsHash").asString == hash64)
                     savedApproved = true
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(revisionJson()))
                 }
-                else -> route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(revisionJson()))
+                else -> error("Unexpected editorial fixture route: $method $url")
             }
         }
 
@@ -221,7 +264,10 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                 error("Could not reach authoring control: $tag")
             }
             fun clickAuthoring(tag: String) {
+                val control = page.locator("#$tag")
+                assertThat(control).isEnabled()
                 val t = revealAuthoring(tag)
+                assertThat(control).isEnabled()
                 page.mouse().click(t.x + t.width / 2, t.y + t.height / 2)
             }
 
@@ -298,6 +344,77 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.91)
             assertThat(page.locator("#motion-scene-details")).containsText("OurAirports")
             captureEvidence("editorial-motion-studio-credits-wide", stable = true)
+            // Persist an actual reordered revision. Snapshot the initial saved script so the
+            // immutable historical response and Undo are tested against bytes from revision 1.
+            val originalScript = JsonParser.parseString(savedScript).asJsonObject
+            val originalHash = scriptHash(savedScript)
+            fun checkStory(script: JsonObject, revision: Int, first: String, second: String, firstFrames: Int, secondFrames: Int) {
+                val scenes = script.getAsJsonArray("scenes")
+                assertEquals(revision, script.get("revision").asInt)
+                assertEquals(4, scenes.size())
+                assertTrue(scenes[1].toString().contains(first), "First fact scene must be $first")
+                assertTrue(scenes[2].toString().contains(second), "Second fact scene must be $second")
+                assertEquals(firstFrames, scenes[1].asJsonObject.get("frames").asInt)
+                assertEquals(secondFrames, scenes[2].asJsonObject.get("frames").asInt)
+            }
+            val daocheng = "f22222222222222222222"
+            val elAlto = "f33333333333333333333"
+            checkStory(originalScript, 1, daocheng, elAlto, 240, 240)
+            clickAuthoring("editorial-scene-0")
+            clickAuthoring("editorial-later")
+            clickAuthoring("editorial-duration-6")
+            clickAuthoring("editorial-save")
+            assertThat(page.locator("#editorial-revision-status")).containsText("Unapproved")
+            assertThat(page.locator("#editorial-revision-status")).containsText("v2")
+            assertEquals(listOf(1), revisionBarriers)
+            checkStory(JsonParser.parseString(savedScript).asJsonObject, 2, elAlto, daocheng, 240, 360)
+            val revisedHash = scriptHash(savedScript)
+            assertTrue(originalHash != revisedHash)
+            assertEquals(originalHash, archivedRevisions.getValue(1).get("scriptHash").asString)
+            assertEquals(originalScript, JsonParser.parseString(archivedRevisions.getValue(1).get("script").asString).asJsonObject)
+
+            // Clear the in-memory draft, then reopen through the project list and actual GET.
+            val readsBefore = currentReads
+            val newProject = page.locator("#editorial-new-project")
+            assertThat(newProject).isEnabled()
+            newProject.clickComposeInMainList()
+            assertThat(page.locator("#editorial-revision-status")).hasCount(0)
+            clickAuthoring("editorial-project-${requireNotNull(savedProjectId)}")
+            assertThat(page.locator("#editorial-revision-status")).containsText("v2")
+            assertEquals(readsBefore + 1, currentReads)
+            assertThat(page.locator("#editorial-scene-0")).containsText("El Alto")
+            assertThat(page.locator("#editorial-scene-1")).containsText("Daocheng Yading")
+            assertThat(page.locator("#editorial-scene-1")).containsText("6 s")
+            revealAuthoring("editorial-scene-0")
+            captureEvidence("editorial-motion-reopened-storyboard-wide", stable = true)
+
+            // Undo is an immutable historical read plus fresh rights, not a server-side rollback.
+            val factsBeforeUndo = factReads
+            clickAuthoring("editorial-undo")
+            assertThat(page.locator("#editorial-scene-0")).containsText("Daocheng Yading")
+            assertThat(page.locator("#editorial-scene-1")).containsText("El Alto")
+            assertThat(page.locator("#editorial-scene-1")).containsText("4 s")
+            assertEquals(listOf(1), historicalReads)
+            assertEquals(factsBeforeUndo + 1, factReads)
+            assertEquals(2, savedRevision)
+            clickAuthoring("editorial-save")
+            assertThat(page.locator("#editorial-revision-status")).containsText("v3")
+            assertThat(page.locator("#editorial-revision-status")).containsText("Unapproved")
+            assertEquals(listOf(1, 2), revisionBarriers)
+            val restoredScript = JsonParser.parseString(savedScript).asJsonObject
+            checkStory(restoredScript, 3, daocheng, elAlto, 240, 240)
+            // Undo changes only revision identity in the immutable script payload. Revision
+            // is hashed canonically, so equal storyboard content is a distinct v3 document.
+            val expectedRestored = originalScript.deepCopy().apply { addProperty("revision", 3) }
+            assertEquals(expectedRestored, restoredScript)
+            val restoredHash = scriptHash(savedScript)
+            assertEquals(3, setOf(originalHash, revisedHash, restoredHash).size)
+            assertEquals(revisedHash, archivedRevisions.getValue(2).get("scriptHash").asString)
+            checkStory(JsonParser.parseString(archivedRevisions.getValue(2).get("script").asString).asJsonObject, 2, elAlto, daocheng, 240, 360)
+            clickAuthoring("editorial-rights-confirm")
+            clickAuthoring("editorial-approve")
+            assertThat(page.locator("#editorial-revision-status")).containsText("Approved")
+
             // Cancel is non-destructive; only confirmation makes one DELETE request.
             clickAuthoring("editorial-delete-project")
             assertThat(page.locator("#editorial-delete-dialog")).containsText("high-altitude-airports")

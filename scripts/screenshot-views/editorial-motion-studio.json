@@ -1,6 +1,7 @@
 {
   "checkpoints": [
     ["editorial-motion-storyboard-wide", "desktop"],
+    ["editorial-motion-reopened-storyboard-wide", "desktop"],
     ["editorial-motion-studio-phone", "mobile"],
     [
       "editorial-motion-studio-wide",
