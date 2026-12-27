@@ -8,19 +8,17 @@ curated:wat-arun					CONSISTENT					https://www.tourismthailand.org/Attraction/w
 curated:prambanan					CONSISTENT					https://ticket.borobudurpark.com/en/prambanan-temple/	2026-12-27		
 curated:bagan-temples			GOLDEN_HOUR							https://www.moi.gov.mm/moi%3Aeng/news/18422	2026-12-27		
 curated:shwedagon-pagoda					CONSISTENT					https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27		
-curated:forbidden-city					SEASONAL					https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27		
-curated:terracotta-army				90-180	SEASONAL					https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27		
+curated:terracotta-army				90-90						https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27		
 curated:potala-palace					SEASONAL					https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27		
 curated:bund-shanghai					CONSISTENT					https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27		
-curated:fushimi-inari				120-120	CONSISTENT					https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27		
+curated:fushimi-inari					CONSISTENT					https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27		
+curated:fushimi-inari				120-120						https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448|https://inari.jp/en/request/	2026-12-27	mountain-loop	EXTENDED_ROUTE
 curated:kinkaku-ji					CONSISTENT					https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27		
-curated:itsukushima-shrine					SEASONAL					https://www.itsukushimajinja.jp/en/admission.html	2026-12-27		
 curated:himeji-castle					CONSISTENT					https://www.himejicastle.jp/en/index.php/	2026-12-27		
 curated:senso-ji					CONSISTENT					https://www.senso-ji.jp/english/|https://www.senso-ji.jp/access/	2026-12-27		
-curated:gyeongbokgung					SEASONAL					https://royal.khs.go.kr/ROYAL/contents/R702000000.do?schGroupCode=gbg	2026-12-27		
 curated:sydney-opera-house				60-60	CONSISTENT					https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	tour	STANDARD_ENTRY
 curated:sydney-harbour-bridge					CONSISTENT					https://www.transport.nsw.gov.au/projects/current-projects/riding-and-walking-across-sydney-harbour-bridge	2026-12-27		
-curated:uluru					CONSISTENT					https://uluru.gov.au/discover/history/uluru-climb-closure/	2026-12-27		
+curated:uluru			GOLDEN_HOUR							https://uluru.gov.au/things-do/activities/sunrise-sunset/|https://uluru.gov.au/things-do/activities/walks/	2026-12-27		
 curated:milford-sound					WEATHER_DEPENDENT					https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27		
 curated:hobbiton				150-150	CONSISTENT					https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27		
 curated:statue-of-liberty					CONSISTENT					https://www.nps.gov/stli/planyourvisit/fees.htm|https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27		
@@ -44,10 +42,9 @@ curated:easter-island-moai					CONSISTENT					https://www.sfgp.gob.cl/servicios/
 curated:salar-de-uyuni	12-4				SEASONAL					https://conocebolivia.turismoyculturas.gob.bo/wp-content/uploads/2025/11/P-BoliviaTeEspera.pdf	2026-12-27		
 curated:nazca-lines				30-30	WEATHER_DEPENDENT					https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27		
 curated:cartagena-old-town					CONSISTENT					https://fortificacionescartagena.com.co/es/planee-su-visita/murallas-de-cartagena/	2026-12-27		
-curated:table-mountain					WEATHER_DEPENDENT					https://www.tablemountain.net/plan-your-visit/operating-hours|https://www.tablemountain.net/plan-your-visit/ticket-prices	2026-12-27		
+curated:table-mountain					WEATHER_DEPENDENT					https://www.sanparks.org/parks/table-mountain/what-to-do/attractions/table-mountain	2026-12-27		
 curated:robben-island				210-240	WEATHER_DEPENDENT					https://www.robben-island.org.za/tour-types/|https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27		
 curated:hassan-ii-mosque					CONSISTENT					https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27		
-curated:jemaa-el-fnaa					CONSISTENT					https://ich.unesco.org/en/RL/cultural-space-of-jemaa-el-fna-square-00014	2026-12-27		
 curated:fatehpur-sikri					CONSISTENT					https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27		
 curated:amber-fort					CONSISTENT					https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27		
 curated:golden-temple-amritsar					CONSISTENT					https://www.goldentempleamritsar.org/darbar-sahib/golden-temple/visitor-facts/|https://www.goldentempleamritsar.org/travel/visit-golden-temple-india/dress-code.php	2026-12-27		
