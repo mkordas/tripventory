@@ -80,6 +80,8 @@ jobs:
           service_account: ${{ vars.TEST_DEPLOYER }}
       - uses: google-github-actions/setup-gcloud@v3
       - name: Update existing service and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
@@ -91,6 +93,10 @@ jobs:
           hour=$(TZ=Europe/Warsaw date +%H)
           if (( 10#$hour >= 2 && 10#$hour < 9 )); then
             echo "Deployment deferred until the next daytime run."
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "main changed during build. The next run will deploy the newer revision."
             exit 1
           fi
           gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
