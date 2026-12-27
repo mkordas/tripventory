@@ -1,6 +1,0 @@
-# Project defaults for Codex sessions in this repository (trusted projects only).
-# Identity: GPT-6 Luna at High, Claim ID gpt-6-luna, effort high.
-# Launchers pass --model and model_reasoning_effort explicitly, which take precedence over this file.
-# This is the configured model, not an attestation of the executing model: /next confirms it before claim.
-model = "gpt-6-luna"
-model_reasoning_effort = "high"

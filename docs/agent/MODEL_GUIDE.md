@@ -434,9 +434,10 @@ Claude Code supports a repository-native `/next` skill and read-only `SessionSta
 metadata hooks (see [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)).
 The hooks report the configured model, not an attestation of the executor of every turn; the current
 Bash effort is available via `python3 -I scripts/claude-runtime.py --effort`. If the runtime metadata
-is missing, stale or not the actual executor, confirm using the native UI before claim. Codex reads the project
-`.codex/config.toml`, which declares its configured model and effort (GPT-6 Luna, `gpt-6-luna`, High). Like the Claude hook it is
-configured metadata, not an attestation of the executor, so confirm the picker matches before claim. Other cloud clients
+is missing, stale or not the actual executor, confirm using the native UI before claim. Codex
+reports its model and effort through the read-only `SessionStart` hook in `.codex/hooks.json`, which runs
+`scripts/codex-runtime.py`. The reporter accepts only a Claim ID and an effort from the hook payload and otherwise reports
+`unknown`, so /next stops before claim until the native UI confirms the executor. Like the Claude hook it is metadata, not an attestation. Other cloud clients
 use their actual runtime context or native model/effort UI. A separate local launcher is not required;
 all existing claim checks and native permission decisions still apply.
 For automatic selection, `TRIPVENTORY_MODELS` is required; set `TRIPVENTORY_FIXED_EFFORT` when the session is pinned to an actual effort (including `fixed` for Composer), so selection skips tickets above that effort. Absent `TRIPVENTORY_CAPS` means no extra
