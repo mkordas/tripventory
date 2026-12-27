@@ -355,8 +355,9 @@ class TravelStoryDomainIntegrationTest {
                 wire.replace(name,"Historical spellings no longer in catalogue").toByteArray()))
             val preview = controller.previewFile(renamed)
             val rows = preview.journeys.flatMap { it.visits }
+            assertEquals(sides.size, rows.size)
             assertEquals(sides.associate { (id,code) -> code to listOf(id.toString()) },
-                rows.associate { it.countryCode to it.countrySideIds })
+                rows.associate { assertNotNull(it.countryCode) to it.countrySideIds })
             assertTrue(rows.all { it.geoEntityId == place.toString() && !it.needsResolution &&
                 it.rawMention == "Historical spellings no longer in catalogue" })
             commits.commit(target,StoryCommitRequestDto(preview.operationId,standaloneVisits=rows))
