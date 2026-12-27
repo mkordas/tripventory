@@ -82,14 +82,29 @@ internal class JdbcMailboxStore(
                 connection, now - 30 * DAY
             )
             if (state.scan?.let { it.started + 7 * DAY <= now } == true) {
-                state = state.copy(scan = null, checkpoint = null, gap = true, lease = null, generation = state.generation + 1)
+                state = state.copy(scan = null, checkpoint = null, gap = true)
+                // Fence a daily run only. A historical run never uses this continuation.
+                if (state.leaseLane == MailLane.DAILY) {
+                    state = state.copy(lease = null, generation = state.generation + 1)
+                }
+            }
+            state.history?.let { history ->
+                if (history.lapsed(now)) cancelHistory()
+                else if (history.cursor?.let { it.issued + 7 * DAY <= now } == true) {
+                    val stopped = state.result == SyncResult.PAUSED || state.result == SyncResult.RECONNECT_REQUIRED
+                    // Only the open slice restarts. It was never reported as covered.
+                    state = state.copy(history = history.expireCursor(now, connectionStopped = stopped))
+                }
             }
             if (state.lease != null && state.deadline <= now) state = state.copy(lease = null)
             val versions = jdbc.query(
                 "SELECT DISTINCT key_version FROM mailbox_receipt WHERE connection_id = ?", { rs, _ -> rs.getInt(1) }, connection
             )
             if (versions.any { version -> keys.readable.none { it.version == version } }) {
-                state = state.copy(result = SyncResult.RECONNECT_REQUIRED, lease = null, scan = null, checkpoint = null)
+                state = state.copy(
+                    result = SyncResult.RECONNECT_REQUIRED, lease = null, scan = null, checkpoint = null,
+                    history = state.history?.copy(cursor = null)
+                )
             }
             return true
         }
@@ -101,7 +116,10 @@ internal class JdbcMailboxStore(
 
         override fun witness(parts: List<String>) = keys.current.witness(connection, parts)
 
-        override fun seen(ids: Set<String>): Set<String> {
+        override fun seen(ids: Set<String>) = stored(ids, "TRUE")
+        override fun historical(ids: Set<String>) = stored(ids, "history_id IS NOT NULL")
+
+        private fun stored(ids: Set<String>, condition: String): Set<String> {
             if (ids.isEmpty()) return emptySet()
             val found = mutableSetOf<String>()
             for (key in keys.readable) {
@@ -109,7 +127,7 @@ internal class JdbcMailboxStore(
                 val placeholders = ids.joinToString { "?" }
                 val hits = jdbc.query(
                     """SELECT message_digest FROM mailbox_receipt WHERE connection_id = ? AND key_version = ?
-                       AND message_digest IN ($placeholders)""",
+                       AND $condition AND message_digest IN ($placeholders)""",
                     { rs, _ -> rs.getBytes(1) }, connection, key.version, *digests.values.toTypedArray()
                 )
                 for ((id, digest) in digests) if (hits.any { it.contentEquals(digest) }) found.add(id)
@@ -117,7 +135,38 @@ internal class JdbcMailboxStore(
             return found
         }
 
-        override fun record(record: MailRecord) {
+        override fun adopt(ids: Set<String>): Boolean = ids.count { id ->
+            keys.readable.sumOf { key ->
+                jdbc.update(
+                    """UPDATE mailbox_receipt SET history_id = NULL
+                       WHERE connection_id = ? AND key_version = ? AND message_digest = ?""",
+                    connection, key.version, key.message(connection, id)
+                )
+            } > 0
+        } == ids.size
+
+        override fun cancelHistory() {
+            val history = state.history ?: return
+            val removed = jdbc.query(
+                """DELETE FROM mailbox_receipt WHERE connection_id = ? AND history_id = ? AND outcome <> '$DISMISSED'
+                   RETURNING id""",
+                { rs, _ -> rs.getObject(1, UUID::class.java) }, connection, history.id
+            ).toSet()
+            // A surviving suggestion may have pointed at a deleted one. It now needs its own review.
+            if (removed.isNotEmpty()) for (item in review()) {
+                val related = item.suggestion.related.filterNot { it in removed }
+                if (related.size == item.suggestion.related.size) continue
+                val suggestion = item.suggestion.copy(link = ReviewLink.POSSIBLE_MATCH, related = emptyList())
+                jdbc.update(
+                    "UPDATE mailbox_receipt SET suggestion = ? WHERE connection_id = ? AND id = ?",
+                    keys.seal(owner, item.id, suggestion), connection, item.id
+                )
+            }
+            val running = state.lease != null && state.leaseLane == MailLane.HISTORICAL
+            state = state.copy(history = null, lease = state.lease.takeUnless { running })
+        }
+
+        override fun record(record: MailRecord, history: UUID?) {
             val notice = record.extraction.notice
             val key = keys.current
             val id = UUID.randomUUID()
@@ -126,14 +175,14 @@ internal class JdbcMailboxStore(
             jdbc.update(
                 """INSERT INTO mailbox_receipt
                    (id, connection_id, key_version, message_digest, booking_digest, segment_digest,
-                    event_order, ambiguous, kind, outcome, suggestion, recorded_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    event_order, ambiguous, kind, outcome, suggestion, recorded_at, history_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 id, connection, key.version, key.message(connection, record.id),
                 booking?.let { key.booking(connection, it) },
                 booking?.let { ref -> notice.segment?.let { key.segment(connection, ref, it) } },
                 notice?.order, notice?.let { it.group || !it.suggestion.authenticated } ?: false,
                 suggestion?.kind?.name, record.extraction.outcome.name,
-                suggestion?.let { keys.seal(owner, id, it) }, now
+                suggestion?.let { keys.seal(owner, id, it) }, now, history
             )
         }
 
@@ -170,7 +219,11 @@ internal class JdbcMailboxStore(
             // A whole-booking notice cannot disambiguate segment identities across key versions.
             if (proposal.wholeBooking && keys.readable.size > 1) return possible
             val affected = matches.filter { it.matches }
-            if (proposal.kind == NoticeKind.BOOKED) return if (affected.isEmpty()) proposal else possible
+            if (proposal.kind == NoticeKind.BOOKED) {
+                // Newest-first scans meet a change before the booking it changed.
+                val changed = matches.any { it.kind != NoticeKind.BOOKED.name }
+                return if (affected.isEmpty() && !changed) proposal else possible
+            }
             if (affected.isEmpty() || notice.order == null ||
                 matches.any { it.ambiguous || it.segment == null || it.order == null || it.order >= notice.order } ||
                 affected.any { !it.pending || it.kind != NoticeKind.BOOKED.name } ||
@@ -181,16 +234,21 @@ internal class JdbcMailboxStore(
         }
 
         override fun review() = jdbc.query(
-            """SELECT id, recorded_at, suggestion FROM mailbox_receipt
-               WHERE connection_id = ? AND suggestion IS NOT NULL ORDER BY recorded_at, id""",
+            """SELECT id, recorded_at, suggestion, history_id IS NOT NULL FROM mailbox_receipt
+               WHERE connection_id = ? AND suggestion IS NOT NULL ORDER BY history_id IS NOT NULL, sequence""",
             { rs, _ ->
                 val id = rs.getObject(1, UUID::class.java)
-                MailReview(id, Instant.ofEpochSecond(rs.getLong(2)), keys.open(owner, id, rs.getBytes(3), MailSuggestion::class.java))
+                MailReview(
+                    id, Instant.ofEpochSecond(rs.getLong(2)),
+                    keys.open(owner, id, rs.getBytes(3), MailSuggestion::class.java),
+                    rs.getBoolean(4)
+                )
             }, connection
         )
 
         override fun dismiss(id: UUID): Boolean = jdbc.update(
-            "UPDATE mailbox_receipt SET suggestion = NULL WHERE connection_id = ? AND id = ? AND suggestion IS NOT NULL",
+            """UPDATE mailbox_receipt SET suggestion = NULL, outcome = '$DISMISSED'
+               WHERE connection_id = ? AND id = ? AND suggestion IS NOT NULL""",
             connection, id
         ) == 1
     }
@@ -199,4 +257,8 @@ internal class JdbcMailboxStore(
         val id: UUID, val segment: List<Byte>?, val order: Long?, val ambiguous: Boolean,
         val kind: String, val pending: Boolean, val matches: Boolean, val collision: Boolean
     )
+
+    private companion object {
+        const val DISMISSED = "DISMISSED"
+    }
 }
