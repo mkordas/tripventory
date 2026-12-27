@@ -29,8 +29,10 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -81,6 +83,8 @@ class AppSessionControllerTest {
         var dateOnlyFlights: List<DateOnlyFlightDto> = emptyList()
         var timedFailure = false
         var dateOnlyFailure = false
+        var timedError: Throwable? = null
+        var dateOnlyError: Throwable? = null
         var flightsGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
@@ -96,10 +100,12 @@ class AppSessionControllerTest {
         override suspend fun myFlights(): List<FlightActivityDto> {
             calls += "myFlights"
             flightsGate?.await()
+            timedError?.let { throw it }
             if (timedFailure) error("offline")
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            dateOnlyError?.let { throw it }
             if (dateOnlyFailure) error("offline")
             return dateOnlyFlights
         }
@@ -432,5 +438,89 @@ class AppSessionControllerTest {
         s.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.CACHED, s.controller.flightHistoryAvailability.value)
         assertEquals(listOf("cached"), s.controller.state.value.savedFlights.map { it.id })
+    }
+
+    @Test
+    fun `date-only 403 denies access, clears cached date-only rows, and lifts only when both sources succeed`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val dateDto = DateOnlyFlightDto(
+            id = "date-cached", originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2024-03-01", arrivalDate = "2024-03-01",
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("timed-cached")))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(dateDto))
+        val s = setup(storage = storage)
+        s.api.flights = listOf(flight("timed-live"))
+        s.api.dateOnlyError = ApiCallException(403, "forbidden")
+
+        s.controller.loadMyFlights()
+
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(true, cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()))
+        assertNull(cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())))
+        assertEquals(listOf("timed-live"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+
+        // A transient failure on date-only must not lift the prior denial even when timed succeeds.
+        s.api.dateOnlyError = null
+        s.api.dateOnlyFailure = true
+        s.controller.loadMyFlights()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(true, cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()))
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+
+        // Denial lifts only once both sources succeed.
+        s.api.dateOnlyFailure = false
+        s.api.dateOnlyFlights = listOf(dateDto.copy(id = "date-live"))
+        launch { s.controller.start() }
+        advanceUntilIdle()
+        assertTrue(s.controller.briefingAccessAllowed.value)
+        assertNull(cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()))
+        assertEquals(setOf("timed-live", "date-live"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+    }
+
+    @Test
+    fun `timed 403 denies access and clears cached timed rows even when date-only succeeds`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val dateDto = DateOnlyFlightDto(
+            id = "date-live", originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2024-03-01", arrivalDate = "2024-03-01",
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("timed-cached")))
+        val s = setup(storage = storage)
+        s.api.timedError = ApiCallException(403, "forbidden")
+        s.api.dateOnlyFlights = listOf(dateDto)
+
+        s.controller.loadMyFlights()
+
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(true, cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()))
+        assertNull(cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())))
+        assertEquals(listOf("date-live"), s.controller.state.value.savedFlights.map { it.id })
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+    }
+
+    @Test
+    fun `both sources 403 clear all cached rows and stay unavailable`() = runTest {
+        val storage = MapStorage()
+        val cache = OfflineReadCache(storage, "acct-a")
+        val dateDto = DateOnlyFlightDto(
+            id = "date-cached", originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2024-03-01", arrivalDate = "2024-03-01",
+        )
+        cache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("timed-cached")))
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()), listOf(dateDto))
+        val s = setup(storage = storage)
+        s.api.timedError = ApiCallException(403, "forbidden")
+        s.api.dateOnlyError = ApiCallException(403, "forbidden")
+
+        s.controller.loadMyFlights()
+
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
     }
 }
