@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1046":{"owner":"dot-D-0313-real-storyboard","expectedHead":"31c70f979cc64365013bb3118b288976161d7c2f","baseHead":"e0f85ee7c37ace2db6160630fd86b90d6147462f","leaseUntil":"2026-12-27T02:20:53.615Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
