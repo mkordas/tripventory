@@ -99,10 +99,16 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     }
 
     private fun enableHybrid() {
-        page.locator("#explore-layer-hybrid").clickComposeInMainList()
-        assertThat(page.locator("#earth-layer-confirm")).isVisible()
+        page.locator("#explore-layer-hybrid").clickComposeInMainList(minimumStableMillis = 350L)
+        val confirm = page.locator("#earth-layer-confirm")
+        assertThat(confirm).isVisible()
+        assertThat(confirm).containsText("Hybrid")
+        assertThat(confirm).isEnabled()
         assertThat(credit).hasCount(0) // no decoded image credit before explicit consent
-        page.locator("#earth-layer-confirm").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
+        // The confirmation is drawn in a separate animated modal. Wait for its
+        // actual canvas geometry to settle, then deliver exactly one real click.
+        confirm.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(confirm).hasCount(0)
         assertThat(page.locator("#explore-layer-hybrid")).hasAttribute("aria-selected", "true")
         assertThat(page.locator("#earth-synthetic-label")).isVisible()
     }
@@ -119,7 +125,7 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     }
 
     private fun showActualCredit() {
-        credit.clickComposeInMainList()
+        credit.clickComposeInMainList(minimumStableMillis = 350L)
         val details = page.locator("#earth-credit-details")
         assertThat(details).containsText("Tripventory generated test image")
         assertThat(details).containsText("not satellite data")
@@ -128,7 +134,7 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     }
 
     private fun returnAtlas(baseline: Double) {
-        page.locator("#explore-layer-atlas").clickComposeInMainList()
+        page.locator("#explore-layer-atlas").clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(page.locator("#explore-layer-atlas")).hasAttribute("aria-selected", "true")
         assertThat(credit).hasCount(0)
         assertThat(page.locator("#earth-synthetic-label")).hasCount(0)
@@ -147,7 +153,8 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-synthetic-wide")
         showActualCredit()
         captureEvidence("earth-hybrid-credit-wide")
-        page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
+        page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(page.locator("#earth-credit-details")).hasCount(0)
         map.scrollComposeIntoView()
         val box = checkNotNull(map.boundingBox())
         val y = box.y + box.height * 0.5
@@ -172,7 +179,8 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-synthetic-phone")
         showActualCredit()
         captureEvidence("earth-hybrid-credit-phone")
-        page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true)
+        page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(page.locator("#earth-credit-details")).hasCount(0)
         context.setOffline(true)
         try {
             assertThat(page.locator("#offline-mode")).isVisible()
