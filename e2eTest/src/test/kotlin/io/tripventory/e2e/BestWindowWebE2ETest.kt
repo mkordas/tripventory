@@ -12,8 +12,20 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     private fun installTestRoute() {
         for (kind in listOf("airports", "places")) {
             context.route("**/api/v1/$kind/snapshot*") { route ->
-                val response = route.fetch()
-                val snapshot = JsonParser.parseString(response.text()).asJsonObject
+                if (route.request().method() != "GET") {
+                    route.resume()
+                    return@route
+                }
+                // The same app reopens Explore with a cached snapshot. Fetch the complete real
+                // seed unconditionally before editing fixture geometry; a 304 has no JSON body.
+                val requestHeaders = route.request().allHeaders().filterKeys {
+                    it.lowercase() !in setOf("if-none-match", "if-modified-since")
+                }
+                val response = route.fetch(Route.FetchOptions().setHeaders(requestHeaders))
+                assertTrue(response.status() == 200, "Expected complete $kind fixture snapshot, HTTP ${response.status()}")
+                val parsed = JsonParser.parseString(response.text())
+                assertTrue(parsed.isJsonObject, "Expected complete $kind fixture snapshot object")
+                val snapshot = parsed.asJsonObject
                 val rows = snapshot.getAsJsonArray(kind).map { it.asJsonObject }
                 if (kind == "airports") {
                     for ((code, longitude) in mapOf("KRK" to -25.0, "CDG" to -15.0)) {
@@ -35,7 +47,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
                     }
                 }
                 val headers = response.headers().filterKeys {
-                    it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+                    it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
                 }
                 route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
             }
@@ -165,7 +177,34 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             })});""")
         val selectedFlight = seedManualFlight("LO3004", "KRK", "CDG", "2032-06-18T13:00", "2032-06-18T15:00", status = "PLANNED")
         val flightId = JsonParser.parseString(selectedFlight).asJsonObject.get("id").asString
-        if (overlap) seedManualFlight("LO3005", "KRK", "CDG", "2032-06-18T13:15", "2032-06-18T15:15", status = "PLANNED")
+        if (overlap) {
+            // Manual creation correctly rejects overlapping activities. Seed a second ordinary,
+            // non-overlapping plan, then simulate ambiguous imported history in this browser only.
+            // Both real IDs and flight numbers survive; only the second returned schedule is
+            // replaced with the first complete local/zone/UTC tuple. Never bypass backend overlap.
+            val second = seedManualFlight("LO3005", "KRK", "CDG", "2032-06-19T13:15", "2032-06-19T15:15", status = "PLANNED")
+            val otherId = JsonParser.parseString(second).asJsonObject.get("id").asString
+            page.route("**/api/v1/flights") { route ->
+                if (route.request().method() != "GET") {
+                    route.resume()
+                    return@route
+                }
+                val response = route.fetch()
+                assertTrue(response.status() == 200, "Expected real two-plan history, HTTP ${response.status()}")
+                val history = JsonParser.parseString(response.text()).asJsonArray
+                val rows = history.map { it.asJsonObject }
+                val selected = rows.single { it.get("id").asString == flightId }.getAsJsonObject("flight")
+                val other = rows.single { it.get("id").asString == otherId }.getAsJsonObject("flight")
+                assertTrue(selected.get("flightNumber").asString == "LO3004" && other.get("flightNumber").asString == "LO3005")
+                for (field in listOf("scheduledDeparture", "scheduledArrival")) {
+                    other.add(field, selected.getAsJsonObject(field).deepCopy())
+                }
+                val headers = response.headers().filterKeys {
+                    it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+                }
+                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(history.toString()))
+            }
+        }
         // Open the actual pre-flight card while it is still before scheduled departure.
         // Capture the real stable place identity, not a guessed name or generic nearby card.
         // The ordinary Flight Detail page also requests provider times. Keep that
