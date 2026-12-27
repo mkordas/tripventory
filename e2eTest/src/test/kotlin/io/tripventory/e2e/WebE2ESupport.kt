@@ -630,6 +630,14 @@ abstract class WebE2ESupport {
                     null
                 }
             }
+            fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
+                before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
+                    kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
+                    kotlin.math.abs(before.height - after.height) < 1.0
+            var stableTarget: com.microsoft.playwright.options.BoundingBox? = null
+            var stableViewport: com.microsoft.playwright.options.BoundingBox? = null
+            var stableFrames = 0
+            var stableSinceNs = 0L
             if (opened && !ready()) {
                 // Give the actual disclosure its first chance to mount within the same deadline, without a wheel.
                 try {
@@ -638,19 +646,55 @@ abstract class WebE2ESupport {
                     // A reflow may have moved the content away from the viewport.
                 }
             }
-            while (!ready() && System.nanoTime() < deadline) {
+            while (System.nanoTime() < deadline) {
+                if (!opened && ready()) return
                 if (!opened && entry.count() == 1) {
                     dismissFirstAtlasForEmptyAccount()
                     continue
                 }
-                val viewport = witness(list) ?: continue
+                val viewport = witness(list)
+                if (viewport == null) {
+                    stableTarget = null
+                    stableViewport = null
+                    stableFrames = 0
+                    continue
+                }
                 val step = viewport.height / 4.0
                 check(step > 0) { "Overview list is not measurable" }
+                // Keep discovery and framing in the same bounded loop. A mounted search
+                // can detach again before the generic framing helper obtains its bounds.
+                val target = if (opened && contentMounted()) witness(content) else null
+                val top = viewport.y + 8.0
+                val bottom = viewport.y + viewport.height - 8.0
+                if (target != null && target.width > 0 && target.height > 0 &&
+                    target.y >= top && target.y + target.height <= bottom &&
+                    target.x + target.width / 2.0 >= viewport.x &&
+                    target.x + target.width / 2.0 < viewport.x + viewport.width
+                ) {
+                    if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport)) {
+                        stableFrames++
+                    } else {
+                        stableTarget = target
+                        stableViewport = viewport
+                        stableFrames = 0
+                        stableSinceNs = System.nanoTime()
+                    }
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= 350_000_000L &&
+                        System.nanoTime() < deadline && contentMounted() && content.isVisible && url().endsWith("#/overview")
+                    ) return
+                    evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                    continue
+                }
+                stableTarget = null
+                stableViewport = null
+                stableFrames = 0
                 val trigger = witness(toggle)
                 val ledgerBounds = witness(ledger) ?: witness(ledgerLoading)
                 val ledgerInView = ledgerBounds != null && ledgerBounds.y < viewport.y + viewport.height &&
                     ledgerBounds.y + ledgerBounds.height > viewport.y
-                val delta = if (trigger != null) {
+                val delta = if (target != null) {
+                    (target.y + target.height / 2.0 - (top + bottom) / 2.0).coerceIn(-step, step)
+                } else if (trigger != null) {
                     // The newly disclosed content starts immediately after this button.
                     val offset = trigger.y - (viewport.y + viewport.height / 3.0)
                     if (kotlin.math.abs(offset) >= 24.0) offset.coerceIn(-step, step) else step / 2.0
@@ -664,13 +708,18 @@ abstract class WebE2ESupport {
                 val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
                 if (remainingMs <= 0.0) break
                 try {
-                    waitForCondition({ ready() || (!opened && entry.count() == 1) },
-                        Page.WaitForConditionOptions().setTimeout(minOf(1000.0, remainingMs)))
+                    waitForCondition({
+                        if (target == null) ready() || (!opened && entry.count() == 1)
+                        else {
+                            val current = witness(content)
+                            current == null || !unchanged(target, current)
+                        }
+                    }, Page.WaitForConditionOptions().setTimeout(minOf(1000.0, remainingMs)))
                 } catch (_: com.microsoft.playwright.TimeoutError) {
                     // The target may still be outside this viewport.
                 }
             }
-            check(ready()) { "Overview disclosure ${if (opened) "content" else "button"} did not mount" }
+            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}")
         }
         reveal(opened = false)
         if (!contentMounted()) {
@@ -678,7 +727,6 @@ abstract class WebE2ESupport {
         }
         // Exactly one physical disclosure click; never toggle again or DOM-click.
         reveal(opened = true)
-        content.scrollComposeInMainList(minimumStableMillis = 350L)
         assertTrue(url().endsWith("#/overview") && contentMounted() && content.isVisible,
             "The requested Overview disclosure content must be visible after one real click on the Overview route")
     }
