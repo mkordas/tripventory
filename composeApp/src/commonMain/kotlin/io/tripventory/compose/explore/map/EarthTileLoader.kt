@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import io.ktor.client.plugins.HttpTimeout
 import io.tripventory.compose.telemetry.createFunnelHttpClient
 import io.tripventory.shared.earth.EarthImageryDecision
+import io.tripventory.shared.earth.EarthImageryDescriptor
 import io.tripventory.shared.earth.EarthImageryPermissionStatus
 import io.tripventory.shared.earth.EarthImageryRequest
 import io.tripventory.shared.earth.EarthImagerySelection
@@ -90,6 +91,9 @@ internal class EarthTileLoader<T : Any>(
         version++
     }
 
+    /** A missing decoded image can be pending or terminally unavailable; never report it as drawn. */
+    fun pending(key: EarthImageryRequest): Boolean = loads.contains(key)
+
     fun peek(key: EarthImageryRequest): EarthTexture<T> {
         val job = visible[key] ?: return EarthTexture.Unavailable
         if (!job.valid() || session.denied(key.sourceId)) {
@@ -125,6 +129,7 @@ internal class EarthTileLoader<T : Any>(
                     // A different request can exhaust the source while this one waits for a permit.
                     if (session.blocked(key.sourceId, now())) {
                         failedHere.add(key)
+                        version++
                         return@fetching
                     }
                     val response = job.fetch()
@@ -191,12 +196,26 @@ internal class EarthImageryLoader(scope: CoroutineScope) {
     )
     val version get() = loader.version
     fun peek(key: EarthImageryRequest) = loader.peek(key)
+    fun pending(key: EarthImageryRequest) = loader.pending(key)
     fun close() = loader.close()
+
+    /** This path accepts only the local generated fixture and never initializes the HTTP client. */
+    fun requestSynthetic(
+        fixture: SyntheticEarthFixture,
+        decisions: Collection<EarthImageryDecision.Allowed>,
+        canRequest: (EarthImageryDescriptor) -> Boolean,
+    ) {
+        val active = fixture.eligible() && canRequest(fixture.descriptor)
+        val jobs = if (!active) emptyList() else decisions.filter { it.descriptor == fixture.descriptor }
+            .map { decision -> fixture.job(decision) { canRequest(decision.descriptor) } }
+        loader.request(jobs, active)
+    }
 
     fun request(
         selections: Collection<EarthImagerySelection>,
         networkEnabled: Boolean = false,
         retry: Boolean = false,
+        canRequest: (EarthImageryDescriptor) -> Boolean = { true },
     ) {
         val jobs = if (!networkEnabled) emptyList() else selections.filterIsInstance<EarthImagerySelection.Online>()
             .mapNotNull { selection ->
@@ -204,7 +223,7 @@ internal class EarthImageryLoader(scope: CoroutineScope) {
                 if (decision.use != EarthImageryUse.DISPLAY && decision.use != EarthImageryUse.SAMPLING_3D ||
                     decision.descriptor.permissions.memory != EarthImageryPermissionStatus.ALLOWED
                 ) return@mapNotNull null
-                fun url() = EarthRegistry.tileUrl(selection, Clock.System.now())
+                fun url() = if (canRequest(decision.descriptor)) EarthRegistry.tileUrl(selection, Clock.System.now()) else null
                 EarthJob(decision, { url() != null }) {
                     val destination = url() ?: return@EarthJob EarthResponse()
                     client.value.fetchEarth(destination, decision.descriptor.networkDestination)

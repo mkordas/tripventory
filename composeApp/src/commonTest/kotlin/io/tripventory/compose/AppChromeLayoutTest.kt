@@ -1,14 +1,57 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AppChromeLayoutTest {
     @Test
+    fun mainListPaddingPreservesRouteLayoutAndSafeInsets() {
+        val safeInsets = PaddingValues(top = 24.dp, bottom = 32.dp)
+        fun check(
+            route: AppRoute,
+            wide: Boolean,
+            expectedHorizontal: Dp,
+            expectedTop: Dp,
+            expectedBottom: Dp,
+            expectedSpacing: Dp,
+            firstRun: Boolean = false,
+            exploreMapPhone: Boolean = false,
+            conflicts: Boolean = false,
+        ) {
+            val chrome = resolveAppChromeLayout(route, wide, conflicts, false, if (wide) 1440f else 390f, 1040f)
+            val actual = resolveAppListLayout(route, wide, chrome, firstRun, exploreMapPhone, safeInsets)
+            assertEquals(route == AppRoute.RoadTrips && !wide, actual.compactTrips)
+            assertEquals(expectedHorizontal, actual.padding.calculateLeftPadding(LayoutDirection.Ltr))
+            assertEquals(expectedHorizontal, actual.padding.calculateRightPadding(LayoutDirection.Ltr))
+            assertEquals(expectedTop, actual.padding.calculateTopPadding())
+            assertEquals(expectedBottom, actual.padding.calculateBottomPadding())
+            assertEquals(expectedSpacing, actual.itemSpacing)
+        }
+
+        check(AppRoute.Overview, false, 20.dp, 20.dp, 20.dp, 16.dp)
+        check(AppRoute.Overview, false, 0.dp, 8.dp, 20.dp, 8.dp, firstRun = true)
+        check(AppRoute.RoadTrips, false, 14.dp, 8.dp, 20.dp, 8.dp)
+        check(AppRoute.RoadTrips, true, 20.dp, 20.dp, 20.dp, 16.dp)
+        check(AppRoute.Flights, false, 20.dp, 8.dp, 20.dp, 8.dp)
+        check(AppRoute.Explore(), false, 20.dp, 8.dp, 20.dp, 8.dp, exploreMapPhone = true)
+        check(AppRoute.Explore("collections"), false, 20.dp, 20.dp, 20.dp, 16.dp)
+        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 32.dp, 52.dp, 8.dp)
+        check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 32.dp, 20.dp, 8.dp, conflicts = true)
+        check(AppRoute.FlightDetail("flight-1"), true, 20.dp, 20.dp, 20.dp, 16.dp)
+        check(AppRoute.Logbook, false, 20.dp, 8.dp, 20.dp, 16.dp)
+    }
+
+    @Test
     fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
         val routes = listOf(
+            AppRoute.FlightImport,
             AppRoute.FlightDetail("flight-1"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45", overviewRoot = "22f15065-3bc4-97bd-2b76-040f298ada45"),
@@ -37,7 +80,7 @@ class AppChromeLayoutTest {
 
     @Test
     fun narrowDetailPreservesSyncConflictDockWithoutQuickCaptureFab() {
-        for (route in listOf(AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
+        for (route in listOf(AppRoute.FlightImport, AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
             val layout = resolveAppChromeLayout(
                 route = route,
                 expandedLayout = false,
@@ -51,6 +94,23 @@ class AppChromeLayoutTest {
             assertTrue(layout.showCaptureDock, "Sync conflicts must remain visible on narrow detail $route")
             assertFalse(layout.showCaptureInDock, "Sync conflict dock must not reintroduce the Quick Capture FAB on $route")
             assertFalse(layout.showFloatingCapture)
+        }
+    }
+
+    @Test
+    fun overviewUsesTheHeaderAtEveryWidthAndReservesTheDockForConflicts() {
+        for (width in listOf(390f, 900f, 1440f)) {
+            for (conflicts in listOf(false, true)) {
+                val layout = resolveAppChromeLayout(
+                    route = AppRoute.Overview, expandedLayout = width >= 900f,
+                    hasSyncConflicts = conflicts, inWrappedStudio = false,
+                    bodyWidthDp = width, mainContentMaxWidthDp = 1040f,
+                )
+                assertTrue(layout.showGlobalHeader)
+                assertFalse(layout.showFloatingCapture)
+                assertFalse(layout.showCaptureInDock)
+                assertTrue(layout.showCaptureDock == conflicts)
+            }
         }
     }
 
@@ -88,8 +148,8 @@ class AppChromeLayoutTest {
         assertFalse(overview.focusedNarrowDetail)
         assertTrue(overview.showGlobalHeader)
         assertTrue(overview.showBottomNavigation)
-        assertTrue(overview.showCaptureDock)
-        assertTrue(overview.showCaptureInDock)
+        assertFalse(overview.showCaptureDock)
+        assertFalse(overview.showCaptureInDock)
         assertFalse(overview.showFloatingCapture)
 
         val roadTrips = resolveAppChromeLayout(

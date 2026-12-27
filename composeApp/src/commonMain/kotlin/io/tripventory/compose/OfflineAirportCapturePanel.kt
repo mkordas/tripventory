@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 /**
- * Offline capture of flights and airport visits. Everything here works from the on-device airport copy and the local
+ * Offline capture of flights. Everything here works from the on-device airport copy and the local
  * queue; nothing waits for the network, so it stays fast on a weak connection. Syncing is the caller's job.
  */
 @Composable
@@ -66,7 +66,6 @@ internal fun OfflineAirportCapturePanel(
     notice: String?,
     newFlightMutationId: () -> String,
     onSaveFlight: suspend (ManualFlightDto, String) -> Boolean,
-    onSaveAirportVisit: (AirportSnapshotEntryDto, String) -> Unit,
     api: FlightApi? = null
 ) {
     val strings = LocalUiStrings.current
@@ -99,11 +98,6 @@ internal fun OfflineAirportCapturePanel(
                 } else {
                     Text(strings.text(UiTextAviation.MF_NO_CATALOGUE), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
-            }
-        }
-        if (available == true) {
-            Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainerLow) {
-                AirportVisitForm(catalogue, onSaveAirportVisit)
             }
         }
     }
@@ -433,25 +427,6 @@ private fun CaptureField(
         label = { Text(label) },
         placeholder = if (searchHint == null) null else ({ Text(searchHint) })
     )
-}
-
-@Composable
-private fun AirportVisitForm(catalogue: AirportOfflineCatalogue, onSave: (AirportSnapshotEntryDto, String) -> Unit) {
-    val strings = LocalUiStrings.current
-    val focus = LocalFocusManager.current
-    var airport by remember { mutableStateOf<AirportSnapshotEntryDto?>(null) }
-    var date by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("airport-visit-form")) {
-        Text(strings.text(UiTextAviation.MF_VISIT_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings.text(UiTextAviation.MF_VISIT_INTRO), style = MaterialTheme.typography.bodySmall)
-        LocalAirportPicker(strings.text(UiTextAviation.MF_VISIT_PICK), airport, { airport = it }, catalogue, "visit-airport")
-        StepDateField(date, { date = it }, strings.text(UiTextAviation.MF_VISIT_DATE), "airport-visit-date", optional = false, compact = true)
-        Button(
-            onClick = { airport?.let { focus.clearFocus(force = true); onSave(it, date); airport = null; date = "" } },
-            enabled = airport != null && date.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().testTag("airport-visit-save")
-        ) { Text(strings.text(UiTextAviation.MF_VISIT_SAVE)) }
-    }
 }
 
 @Composable

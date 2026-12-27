@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    [
+      "earth-hybrid-synthetic-wide",
+      "desktop"
+    ],
+    [
+      "earth-hybrid-synthetic-phone",
+      "mobile"
+    ],
+    [
+      "earth-hybrid-credit-wide",
+      "desktop"
+    ],
+    [
+      "earth-hybrid-credit-phone",
+      "mobile"
+    ],
+    [
+      "earth-hybrid-partial-wide",
+      "desktop"
+    ],
+    [
+      "earth-hybrid-unavailable-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/EarthLayersWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/EarthLayers.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/SyntheticEarthFixture.kt"
+  ],
+  "rules": [
+    {
+      "priority": 225,
+      "order": 0,
+      "patterns": [
+        "*earthlayers*",
+        "*syntheticearthfixture*",
+        "*earthcredit*",
+        "*earthtileloader*"
+      ]
+    }
+  ]
+}

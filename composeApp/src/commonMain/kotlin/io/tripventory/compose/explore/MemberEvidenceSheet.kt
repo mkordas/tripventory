@@ -64,6 +64,14 @@ internal class EvidenceReturnMemory {
     private var pendingContext: EvidenceReturnContext? = null
     private var restoreContext: EvidenceReturnContext? = null
 
+    fun opener(navigate: (AppRoute) -> Unit): (EvidenceTargetDto, EvidenceReturnContext) -> Unit = { target, context ->
+        val destination = target.toAppRoute()
+        if (destination != null) {
+            recordNavigation(destination, context)
+            navigate(destination)
+        }
+    }
+
     fun recordNavigation(target: AppRoute, context: EvidenceReturnContext) {
         pendingTarget = target
         pendingContext = context

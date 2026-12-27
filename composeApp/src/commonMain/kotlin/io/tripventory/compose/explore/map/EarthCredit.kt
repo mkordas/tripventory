@@ -48,7 +48,7 @@ internal fun creditsFor(drawn: Collection<EarthImageryDecision.Allowed>): List<E
                 credit = it.credit,
                 host = it.networkDestination,
                 edition = it.edition,
-                metersPerPixel = it.nativeMetersPerPixel.takeIf { value -> value > 0.0 && value.isFinite() },
+                metersPerPixel = it.nativeMetersPerPixel.takeIf { value -> it.sourceId != SYNTHETIC_EARTH_SOURCE && value > 0.0 && value.isFinite() },
                 captured = it.acquisitionInterval?.trim()?.takeIf { value -> value.isNotEmpty() },
             )
         }
@@ -62,7 +62,9 @@ internal fun formatMetersPerPixel(value: Double): String {
     return if (fraction.isEmpty()) whole.toString() else "$whole.$fraction"
 }
 
-internal fun creditDetail(strings: UiStrings, entry: EarthCreditEntry): String = listOfNotNull(
+internal fun creditDetail(strings: UiStrings, entry: EarthCreditEntry): String = if (entry.sourceId == SYNTHETIC_EARTH_SOURCE) {
+    "Generated locally · no geographic measurements"
+} else listOfNotNull(
     strings.text(EarthLayerText.EDITION, entry.edition),
     entry.metersPerPixel?.let { strings.text(EarthLayerText.RESOLUTION, formatMetersPerPixel(it)) },
     entry.captured?.let { strings.text(EarthLayerText.CAPTURED, it) } ?: strings.text(EarthLayerText.DATE_UNKNOWN),
@@ -91,7 +93,7 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).testTag("earth-credit-details")) {
                     entries.forEach { entry ->
-                        Text(creditKindText(strings, entry.kind), style = MaterialTheme.typography.titleSmall)
+                        Text(if (entry.sourceId == SYNTHETIC_EARTH_SOURCE) "Synthetic test image" else creditKindText(strings, entry.kind), style = MaterialTheme.typography.titleSmall)
                         Text(entry.credit, style = MaterialTheme.typography.bodyMedium)
                         Text(
                             creditDetail(strings, entry),
@@ -106,11 +108,13 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
                         )
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(strings.text(EarthLayerText.PRIVACY), style = MaterialTheme.typography.bodySmall)
+                    Text(if (entries.all { it.sourceId == SYNTHETIC_EARTH_SOURCE })
+                        "Generated test image only. No external tile request."
+                    else strings.text(EarthLayerText.PRIVACY), style = MaterialTheme.typography.bodySmall)
                 }
             },
             confirmButton = {
-                TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("earth-credit-close")) {
                     Text(strings.text(EarthLayerText.CLOSE))
                 }
             },
