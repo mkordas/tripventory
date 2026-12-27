@@ -45,7 +45,20 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         edit.scrollComposeInMainList()
         var offlineSnapshotRequests = 0
         var auditingOffline = true
+        var auditingReconnect = false
+        val expectedHistoryReads = setOf("/api/v1/flights", "/api/v1/flights/date-only")
+        val reconnectHistory = mutableSetOf<String>()
+        val reconnectRequests = java.util.Collections.newSetFromMap(
+            java.util.IdentityHashMap<com.microsoft.playwright.Request, Boolean>())
+        page.onRequestFinished { request ->
+            if (auditingReconnect && reconnectRequests.remove(request)) {
+                val path = java.net.URI.create(request.url()).path
+                if (path in expectedHistoryReads && request.response()?.ok() == true) reconnectHistory += path
+            }
+        }
         page.onRequest { request ->
+            if (auditingReconnect && request.method() == "GET" &&
+                java.net.URI.create(request.url()).path in expectedHistoryReads) reconnectRequests += request
             if (auditingOffline && request.method() == "GET" &&
                 request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
         }
@@ -62,11 +75,15 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
             val response = page.waitForResponse(
                 { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },
-                { auditingOffline = false; context.setOffline(false) },
+                { auditingOffline = false; auditingReconnect = true; context.setOffline(false) },
             )
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            // Reconnect deliberately starts an account-owned, sequential two-lane history refresh.
+            // Finish those actual requests before the second deliberate network cut.
+            page.waitForCondition { reconnectHistory == expectedHistoryReads }
+            auditingReconnect = false
             auditingOffline = true
             context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
