@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1082": {
-      "owner": "dot-d1550-first-atlas",
-      "expectedHead": "1aaa2bb4b5db98ba2e2866d0dda28ec3a06f8a29",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T14:53:36.292Z"
-    }
-  }
+  "leases": {}
 }
