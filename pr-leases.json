@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1071": {
+      "owner": "dot-d1832-explore-budget-disclosure",
+      "expectedHead": "e8bbd5cc908c54f528ee5f4cadbaeefbef09340c",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:37:13.241Z"
+    }
+  }
 }
