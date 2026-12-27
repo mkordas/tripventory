@@ -1010,6 +1010,7 @@ data class OverviewStatsCountryDto(
     val safetyLevel: Int? = null,
     /** How many times the country was visited in the period (counted landings); at least 1. */
     val visits: Int = 1,
+    val visitsAtLeast: Boolean = false,
     /** Absent on period reads and older cached responses. */
     val mappa: io.tripventory.shared.mappamundi.MappaMundiTotals? = null,
 )
@@ -1050,7 +1051,12 @@ data class OverviewStatsDto(
     val shortestFlight: OverviewFlightHighlightDto? = null,
     val topAirport: OverviewTopDto? = null,
     val topRoute: OverviewTopDto? = null,
-    val topAirline: OverviewTopDto? = null
+    val topAirline: OverviewTopDto? = null,
+    val dateOnlyFlights: Int = 0,
+    val monthOnlyFlights: Int = 0,
+    val yearOnlyFlights: Int = 0,
+    val possibleFlights: Int = 0,
+    val minutesCoverage: StatisticsCoverage = timeInAirCoverage
 )
 
 /** Proposed correction held separately from the flight record until confirmed by the user (TV-040). */

@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -25,9 +26,11 @@ import io.tripventory.shared.domain.DashboardDisplayState
 import io.tripventory.shared.domain.DashboardUiState
 
 /** Only allocate a lazy-list item when there is a visible state or notice. */
-internal fun dashboardOverviewPanelVisible(state: DashboardUiState): Boolean = when (state.displayState) {
+internal fun dashboardOverviewPanelVisible(state: DashboardUiState, disconnected: Boolean = false): Boolean = when (state.displayState) {
     DashboardDisplayState.LOADING, DashboardDisplayState.ERROR_NO_CACHE, DashboardDisplayState.EMPTY -> true
-    else -> state.summary?.let { state.errorMessage != null || (it.partialAirDistance && it.flightsMissingDistance > 0) } == true
+    else -> state.summary?.let {
+        (state.errorMessage != null && !disconnected) || (it.partialAirDistance && it.flightsMissingDistance > 0)
+    } == true
 }
 
 /** Route-level lazy item shared by the first-atlas and returning-traveller layouts. */
@@ -44,8 +47,9 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardIte
     viewportHeight: androidx.compose.ui.unit.Dp,
     funnelTelemetry: io.tripventory.shared.telemetry.FunnelTelemetryController,
     needsConsentPrompt: () -> Boolean,
+    disconnected: Boolean,
 ) {
-    if (dashboardOverviewPanelVisible(dashboardState)) item {
+    if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
         DashboardOverviewPanel(
             dashboardState = dashboardState,
             strings = strings,
@@ -99,10 +103,15 @@ internal fun DashboardOverviewPanel(
     viewportHeight: androidx.compose.ui.unit.Dp = 844.dp,
     modifier: Modifier = Modifier
 ) {
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     Column(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (disconnected && dashboardState.summary == null) {
+            Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@Column
+        }
         when (dashboardState.displayState) {
             DashboardDisplayState.LOADING -> {
                 LoadingState(modifier = Modifier.testTag("dashboard-loading"))
@@ -144,7 +153,7 @@ internal fun DashboardOverviewPanel(
             DashboardDisplayState.PARTIAL_WITH_REFRESH_ERROR -> {
                 val summary = dashboardState.summary
                 if (summary != null) {
-                    if (dashboardState.errorMessage != null) {
+                    if (dashboardState.errorMessage != null && !disconnected) {
                         DashboardRefreshErrorBanner(
                             strings = strings,
                             onRetry = onRetryDashboard
@@ -195,7 +204,7 @@ private fun DashboardRefreshErrorBanner(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth().testTag("dashboard-refresh-error")
     ) {
         Row(
@@ -205,7 +214,7 @@ private fun DashboardRefreshErrorBanner(
         ) {
             Text(
                 text = strings.text(UiTextWorld.DASHBOARD_REFRESH_ERROR),
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f)
             )

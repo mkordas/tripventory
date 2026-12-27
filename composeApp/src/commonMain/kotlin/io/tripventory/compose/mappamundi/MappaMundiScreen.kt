@@ -31,6 +31,7 @@ import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.offersDays
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
@@ -46,19 +47,29 @@ internal class MappaOwnerKey(
     override fun hashCode(): Int = 31 * account.hashCode() + language.hashCode()
 }
 
+internal val mappaInputScopes = privateAirportHistoryKeys + listOf(
+    OfflineReadCache.KEY_COUNTRIES_PROGRESS, OfflineReadCache.KEY_ROAD_TRIPS, OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE,
+)
+internal val mappaPrivateScopes = mappaInputScopes + listOf("overview-stats", statsKey(null))
+private fun currentStamp(cache: OfflineReadCache, stamp: PrivateReadRevocations, scopes: List<String>) =
+    scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
+private fun validLifetimeStats(stats: OverviewStatsDto) = stats.year == null && stats.through == null &&
+    stats.countries.all { it.mappa != null }
+
 /** An exact live footprint belongs to the current route/account, not a single composition. */
 internal class MappaSource {
-    private var current: OverviewStatsDto? = null
+    private var current: PrivateHistoryProjection<OverviewStatsDto>? = null
     private var revision: Any? = null
 
-    fun open(stats: OverviewStatsDto?, refreshKey: Any?, navigate: (AppRoute) -> Unit) {
+    fun open(stats: PrivateHistoryProjection<OverviewStatsDto>?, refreshKey: Any?, navigate: (AppRoute) -> Unit) {
         remember(stats, refreshKey)
         navigate(AppRoute.MappaMundi)
     }
 
-    fun snapshot(refreshKey: Any?, retry: Int = 0): OverviewStatsDto? = current.takeIf { retry == 0 && revision == refreshKey }
+    fun snapshot(cache: OfflineReadCache, refreshKey: Any?, retry: Int = 0): PrivateHistoryProjection<OverviewStatsDto>? =
+        current?.takeIf { retry == 0 && revision == refreshKey && it.visible(cache, mappaPrivateScopes) != null }
 
-    fun remember(stats: OverviewStatsDto?, refreshKey: Any?) {
+    fun remember(stats: PrivateHistoryProjection<OverviewStatsDto>?, refreshKey: Any?) {
         current = stats
         revision = refreshKey
     }
@@ -68,7 +79,7 @@ internal class MappaSource {
 
 /** Keeps route-owned state and its matching lifetime refresh key outside the large route host. */
 internal class MappaHandoff(private val source: MappaSource, val refreshKey: Any?) {
-    fun open(stats: OverviewStatsDto?, navigate: (AppRoute) -> Unit) =
+    fun open(stats: PrivateHistoryProjection<OverviewStatsDto>?, navigate: (AppRoute) -> Unit) =
         source.open(stats, refreshKey, navigate)
 
     @Composable
@@ -124,27 +135,30 @@ internal fun MappaMundiScreen(source: MappaSource, refreshKey: Any?, api: Travel
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     var retry by remember(source) { mutableIntStateOf(0) }
-    var stats by remember(source) { mutableStateOf<OverviewStatsDto?>(null) }
-    var world by remember(source) { mutableStateOf<MappaWorld?>(null) }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    // Collect for immediate recomposition, then consult live stamps as well. A revoke/regrant
+    // coalesced into one frame must never revive a previously projected map.
+    val privateFrame = privateHistoryFrame(cache, mappaPrivateScopes)
+    var content by remember(source, cache) { mutableStateOf<PrivateHistoryProjection<MappaContentSnapshot>?>(null) }
     var failed by remember(source) { mutableStateOf(false) }
-    var offline by remember(source) { mutableStateOf(false) }
-    LaunchedEffect(source, retry, refreshKey) {
+    LaunchedEffect(source, retry, refreshKey, disconnected) {
         failed = false
-        val live = source.snapshot(refreshKey, retry)
-        val key = statsKey(null)
-        if (live == null) source.clear()
-        val fresh = live ?: cancellableRunCatching {
-            api.overviewStats(null, platformTimeZoneId())
-        }.getOrNull()
-        currentCoroutineContext().ensureActive()
-        if (fresh != null && live == null) {
-            source.remember(fresh, refreshKey)
-            cache.save(key, OverviewStatsDto.serializer(), fresh)
+        val stamp = cache.privateReadRevocations.value
+        if (mappaInputScopes.any(cache::privateReadDenied)) {
+            source.clear(); content = null; failed = true
+            return@LaunchedEffect
         }
-        offline = fresh == null
-        val snapshot = fresh ?: cache.load(key, OverviewStatsDto.serializer())
-        if (snapshot == null || snapshot.countries.any { it.mappa == null }) {
-            failed = true
+        val live = source.snapshot(cache, refreshKey, retry)
+        if (live == null) source.clear()
+        // Do not retry a deliberate offline transition or a superseded read.
+        val read = live?.let { MappaLifetimeResult(it, disconnected) } ?: loadMappaLifetime(cache, stamp, disconnected) {
+            api.overviewStats(null, platformTimeZoneId())
+        }
+        currentCoroutineContext().ensureActive()
+        val result = read?.projection
+        val snapshot = result?.visible(cache, mappaPrivateScopes)
+        if (read == null || result == null || snapshot == null || !validLifetimeStats(snapshot)) {
+            content = null; failed = true
             return@LaunchedEffect
         }
         val progress = cache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
@@ -152,17 +166,20 @@ internal fun MappaMundiScreen(source: MappaSource, refreshKey: Any?, api: Travel
         val keys = snapshot.countries.mapTo(hashSetOf()) { it.key }
         val rings = cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrNull()
         currentCoroutineContext().ensureActive()
-        if (rings.isNullOrEmpty()) {
-            failed = true
+        if (rings.isNullOrEmpty() || result.visible(cache, mappaPrivateScopes) == null) {
+            content = null; failed = true
             return@LaunchedEffect
         }
-        world = projectWorld(rings.filter {
+        val geometry = projectWorld(rings.filter {
             it.countryKey in keys || WorldMapData.isVisibleKey(
                 it.countryKey, includeUkConstituents = selection.includeUkConstituents,
                 includeDisputedOverlays = selection.includeDisputedOverlays, expandedGroups = selection.isoExpandedGroups
             )
         })
-        stats = snapshot
+        val next = PrivateHistoryProjection(cache, result.stamp, MappaContentSnapshot(snapshot, geometry, read.offline))
+        if (next.visible(cache, mappaPrivateScopes) == null) return@LaunchedEffect
+        content = next
+        if (!read.offline) source.remember(result, refreshKey)
     }
     DisableSelection {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -177,21 +194,66 @@ internal fun MappaMundiScreen(source: MappaSource, refreshKey: Any?, api: Travel
                 Text(strings.text("mappa.caption"), style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            val data = stats
-            val geometry = world
+            val visible = content?.visible(cache, mappaPrivateScopes)
             when {
-                failed -> {
+                failed || privateFrame.denied || (content != null && visible == null) -> {
                     Text(strings.text("mappa.unavailable"))
-                    TextButton(onClick = { focus.clearFocus(force = true); retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
+                    if (!disconnected) TextButton(onClick = { focus.clearFocus(force = true); retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
                 }
-                data == null || geometry == null -> Text(strings.text(UiText.STATE_LOADING))
+                visible == null -> Text(strings.text(UiText.STATE_LOADING))
                 else -> {
-                    if (offline) Text(strings.text(UiText.STATE_OFFLINE))
-                    key(source) { MappaContent(data.countries, geometry) }
+                    if (visible.offline) Text(strings.text(UiText.STATE_OFFLINE))
+                    key(source) { MappaContent(visible.stats.countries, visible.world) }
                 }
             }
         }
     }
+}
+
+private data class MappaContentSnapshot(val stats: OverviewStatsDto, val world: MappaWorld, val offline: Boolean)
+
+internal data class MappaLifetimeResult(val projection: PrivateHistoryProjection<OverviewStatsDto>, val offline: Boolean)
+
+/** Lifetime aggregate has its own guarded cache; old unguarded Overview copies are never promoted. */
+internal suspend fun loadMappaLifetime(
+    cache: OfflineReadCache,
+    stamp: PrivateReadRevocations,
+    disconnected: Boolean,
+    read: suspend () -> OverviewStatsDto?,
+): MappaLifetimeResult? {
+    val overview = "overview-stats"
+    val period = statsKey(null)
+    fun currentInputs() = currentStamp(cache, stamp, mappaPrivateScopes) && mappaInputScopes.none(cache::privateReadDenied)
+    fun cached(): MappaLifetimeResult? = cache.load(
+        OfflineReadCache.KEY_MAPPA_LIFETIME, OverviewStatsDto.serializer(),
+    )?.takeIf(::validLifetimeStats)?.let { PrivateHistoryProjection(cache, stamp, it) }
+        ?.takeIf { it.visible(cache, mappaPrivateScopes) != null }?.let { MappaLifetimeResult(it, true) }
+    if (!currentInputs()) return null
+    if (disconnected) return cached()
+    val overviewAttempt = cache.beginPrivateRead(overview)
+    val periodAttempt = cache.beginPrivateRead(period)
+    fun current() = currentInputs() && cache.currentPrivateRead(overview, overviewAttempt) &&
+        cache.currentPrivateRead(period, periodAttempt)
+    val response = withTimeoutOrNull(LIFETIME_ATLAS_READ_TIMEOUT_MILLIS) { cancellableRunCatching { read() } }
+    currentCoroutineContext().ensureActive()
+    if (!current()) return null
+    val fresh = response?.getOrNull()?.takeIf(::validLifetimeStats)
+    if (fresh == null) {
+        if (isAuthoritativeDenial(response?.exceptionOrNull())) {
+            val keys = cache.overviewPeriodKeys().toList() + listOf(period, OfflineReadCache.KEY_MAPPA_LIFETIME)
+            cache.resolvePrivateRead(overview, overviewAttempt, false, keys, relatedDenial = period to periodAttempt)
+            return null
+        }
+        return if (response == null || response.exceptionOrNull()?.let(::isRetryableForOfflineRead) == true) cached() else null
+    }
+    if (!cache.resolvePrivateRead(period, periodAttempt, true, listOf(period)) ||
+        !cache.resolvePrivateRead(overview, overviewAttempt, true, cache.overviewPeriodKeys().toList() + period)) return null
+    currentCoroutineContext().ensureActive()
+    if (!current()) return null
+    val projection = PrivateHistoryProjection(cache, stamp, fresh)
+    if (projection.visible(cache, mappaPrivateScopes) == null) return null
+    cache.save(OfflineReadCache.KEY_MAPPA_LIFETIME, OverviewStatsDto.serializer(), fresh)
+    return MappaLifetimeResult(projection, false)
 }
 
 internal fun UiStrings.measureText(measure: MappaMeasure, value: Int): String {

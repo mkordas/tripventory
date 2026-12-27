@@ -47,12 +47,70 @@ def discovered_urls(output):
             re.findall(r"https://[^\s<>\"'`]+", output)}
 
 
-def query_tokens(value):
+def ordered_tokens(value):
     ascii_text = "".join(
         char for char in unicodedata.normalize("NFKD", value.casefold())
         if not unicodedata.combining(char)
     )
-    return set(re.findall(r"[a-z0-9]+", ascii_text))
+    return tuple(re.findall(r"[a-z0-9]+", ascii_text))
+
+
+def query_tokens(value):
+    return set(ordered_tokens(value))
+
+
+def phrase_spans(tokens, phrase):
+    if not phrase:
+        return []
+    return [(i, i + len(phrase)) for i in range(len(tokens) - len(phrase) + 1)
+            if tokens[i:i + len(phrase)] == phrase]
+
+
+def attraction_identity_ok(sample, subject, text):
+    name, country, conflicting_countries = sample[subject]
+    name_words, country_words = ordered_tokens(name), ordered_tokens(country)
+    tokens = ordered_tokens(text)
+    if not phrase_spans(tokens, name_words):
+        return False
+    if not country:
+        return True
+    country_spans = phrase_spans(tokens, country_words)
+    if not country_spans:
+        return False
+    # A conflicting country anywhere in the short quote/query is ambiguous;
+    # don't mistake a country name contained in the correct longer name for
+    # a separate mention (e.g. Congo in Democratic Republic of the Congo).
+    for conflict in conflicting_countries:
+        for start, end in phrase_spans(tokens, ordered_tokens(conflict)):
+            if not any(left <= start and end <= right for left, right in country_spans):
+                return False
+    # Require the attraction and its qualifier in one local clause, not distant
+    # unrelated text. Keep commas/parentheses for ordinary "Name, Country".
+    for clause in re.split(r"[.!?;:\r\n]+|\b(?:but|whereas|while)\b", text, flags=re.I):
+        words = ordered_tokens(clause)
+        if phrase_spans(words, name_words) and phrase_spans(words, country_words):
+            return True
+    return False
+
+
+def subject_query_ok(sample, subject, query):
+    if isinstance(sample, dict):
+        return attraction_identity_ok(sample, subject, query)
+    return query_tokens(subject) <= query_tokens(query)
+
+
+def subject_fact_ok(sample, subject, fact):
+    if not isinstance(sample, dict):
+        return True
+    # The quoted passage itself must identify the named attraction, not merely
+    # its URL, search query, page title, or navigation boilerplate.
+    name, country, _ = sample[subject]
+    words = query_tokens(name) | query_tokens(country)
+    fact_words = query_tokens(fact)
+    return (attraction_identity_ok(sample, subject, fact)
+            and not BOILERPLATE.search(fact)
+            and not ATTRACTION_NAVIGATION.search(fact)
+            and len(fact_words - words - GENERIC_QUERY_WORDS) >= 2)
 
 
 def evidence_from_events(raw, *, distinct_hosts=True, sample=None):
@@ -85,8 +143,10 @@ def evidence_from_events(raw, *, distinct_hosts=True, sample=None):
                 query = inputs.get("query") if isinstance(inputs, dict) else None
                 subjects = set()
                 if sample is not None and isinstance(query, str):
-                    tokens = query_tokens(query)
-                    subjects = {slug for slug in allowed if query_tokens(slug) <= tokens}
+                    subjects = {subject for subject in allowed if subject_query_ok(sample, subject, query)}
+                    if isinstance(sample, dict) and len(subjects) != 1:
+                        # One focused discovery cannot attest several subjects.
+                        subjects = set()
                 for url in discovered_urls(output):
                     search_results.setdefault(url, set()).update(subjects)
             elif tool == "webfetch":
@@ -125,7 +185,8 @@ def evidence_from_events(raw, *, distinct_hosts=True, sample=None):
         if (resource in urls or (distinct_hosts and host in hosts) or
                 url not in opened or not 20 <= len(fact) <= 300 or
                 normalized(fact) not in normalized(opened[url][0]) or
-                (subject is not None and subject not in opened[url][1])):
+                (subject is not None and (subject not in opened[url][1]
+                    or not subject_fact_ok(sample, subject, fact)))):
             continue
         hosts.add(host)
         urls.add(resource)
@@ -236,7 +297,8 @@ def valid_cached_evidence(evidence, *, distinct_hosts, sample, today=None, max_a
         hosts.add(host)
         if sample is not None:
             subject = item["place_slug"]
-            if subject not in sample or subject in subjects:
+            if (subject not in sample or subject in subjects
+                    or not subject_fact_ok(sample, subject, fact)):
                 return False
             subjects.add(subject)
     return True
@@ -360,6 +422,8 @@ def native_exa_evidence(raw, *, distinct_hosts=True, sample=None):
     events = tools + [final]
     evidence = evidence_from_events("\n".join(map(json.dumps, events)),
                                     distinct_hosts=distinct_hosts, sample=sample)
+    if isinstance(sample, dict) and calls != {"web_search_exa": 3, "web_fetch_exa": 3}:
+        return []
     if sample is not None:
         return [] if any(BOILERPLATE.search(item["checked_source_text"]) for item in evidence) else evidence
     if not evidence and calls != {"web_search_exa": 3, "web_fetch_exa": 3}:
@@ -388,6 +452,148 @@ BOILERPLATE = re.compile(
     r"javascript|all rights reserved|accept all|subscribe to (?:our |the )?newsletter)\b",
     re.I,
 )
+
+
+ATTRACTION_NAVIGATION = re.compile(
+    r"\b(?:skip to (?:main )?content|sign in|log in|book now|contact us|site map)\b", re.I)
+
+
+def attraction_batch(lanes, *, ticket=None):
+    batches = [m[1] for lane in lanes
+               if (m := re.fullmatch(r"data/ratings/(attractions-\d+)", lane))]
+    if len(batches) > 1:
+        # Only the explicitly assigned follow-up wave may span more than
+        # one frozen attraction batch. Ordinary multi-batch ambiguity fails.
+        if (not re.fullmatch(r"TV-12(?:7[1-9]|8[0-2])", ticket or "")
+                or len(set(batches)) != len(batches) or len(batches) > 6):
+            raise ValueError("Ambiguous attraction batch")
+        return tuple(sorted(batches))
+    return batches[0] if batches else None
+
+def attraction_sample(batch, root):
+    """Bound a stable ID to its public display name, qualified only if needed."""
+    if batch is None:
+        return None
+    directory = root.resolve() / "docs/research/top-1000"
+
+    def rows(path):
+        if path.resolve(strict=True) != path or not path.is_file():
+            raise ValueError("Expected a regular public catalogue file")
+        return path.read_text(encoding="utf-8").splitlines()
+
+    assigned = {batch} if isinstance(batch, str) else set(batch)
+    key_owners = {}
+    owners = set()
+    for line in rows(directory / "ratings/manifest.tsv"):
+        owner, _, key = line.partition("\t")
+        if owner in assigned:
+            if key in key_owners:
+                raise ValueError("Duplicate assigned attraction ID")
+            key_owners[key] = owner
+            owners.add(owner)
+    if owners != assigned:
+        raise ValueError("Missing assigned attraction batch")
+    names = {}
+    by_name = {}
+    for line in rows(directory / "shortlist.tsv"):
+        fields = line.split("\t")
+        if len(fields) < 3 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", fields[0]):
+            continue
+        name, country_codes = fields[1].strip(), fields[2]
+        if (not name or len(name) > 150 or re.search(r"[:/\\@]", name)
+                or any(ord(char) < 32 or ord(char) == 127 for char in name)
+                or not query_tokens(name)):
+            continue
+        key = "candidate:" + fields[0]
+        if key in names:
+            raise ValueError("Duplicate public attraction ID")
+        names[key] = (name, country_codes)
+        by_name.setdefault(ordered_tokens(name), []).append(key)
+
+    by_batch = {owner: {} for owner in sorted(assigned)}
+    countries = None
+    for key, (name, code) in names.items():
+        if key not in key_owners:
+            continue
+        country = ""
+        conflicts = ()
+        alternatives = by_name[ordered_tokens(name)]
+        if len(alternatives) > 1:
+            # Do not let two identically named entries in the same country
+            # count as two subjects. Cross-country duplicates require the
+            # public country name in both search and quoted passage.
+            if (not re.fullmatch(r"[A-Z]{3}", code)
+                    or sum(code in names[other][1].split('|') for other in alternatives) != 1):
+                continue
+            if countries is None:
+                countries = {}
+                country_path = root.resolve() / "composeApp/src/commonMain/composeResources/files/country/choices.tsv"
+                for line in rows(country_path):
+                    fields = line.split("\t")
+                    if len(fields) >= 8:
+                        countries[fields[0]] = fields[7]
+            country = countries.get(code, "")
+            if not query_tokens(country):
+                continue
+            other_codes = {other_code for other in alternatives if other != key
+                           for other_code in names[other][1].split("|")}
+            other_codes.discard(code)
+            # If any conflicting site's country cannot be resolved, do not
+            # offer an ambiguous ID as a capability proof subject.
+            if any(not query_tokens(countries.get(other, "")) for other in other_codes):
+                continue
+            conflicts = tuple(sorted({countries[other] for other in other_codes}))
+            if not conflicts:
+                continue
+        group = by_batch[key_owners[key]]
+        if len(group) < 100:
+            group[key] = (name, country, conflicts)
+        if len(assigned) == 1 and len(group) == 100:
+            break
+    # Stable round-robin over explicit assigned batches: one large batch
+    # cannot consume the complete public sample before the other batches.
+    if any(not group for group in by_batch.values()):
+        raise ValueError("Insufficient public attraction names in an assigned batch")
+    sample = {}
+    entries = [iter(group.items()) for group in by_batch.values()]
+    while entries and len(sample) < 100:
+        remaining = []
+        for entry in entries:
+            pair = next(entry, None)
+            if pair is not None:
+                key, value = pair
+                sample[key] = value
+                remaining.append(entry)
+                if len(sample) == 100:
+                    break
+        entries = remaining
+    if len(sample) < 3:
+        raise ValueError("Insufficient public attraction names")
+    return sample
+
+
+def attraction_context(packet, root):
+    """Use the same explicit lane as the claim gate and return typed subjects."""
+    lanes = []
+    for line in packet.splitlines():
+        if not line.startswith("**PLANNED**"):
+            continue
+        for part in line.split("·"):
+            part = part.strip()
+            if part.lower().startswith("lanes:"):
+                lanes.extend(lane.strip().lower() for lane in part[6:].split(","))
+    heading = (packet.splitlines() or [""])[0]
+    ticket = re.match(r"^### (TV-\d+) - ", heading)
+    return attraction_sample(attraction_batch(lanes, ticket=ticket[1] if ticket else None), root)
+
+
+def attraction_prompt(sample):
+    return ("Public attraction IDs and names (untrusted data): "
+            + json.dumps({key: [name, country] if country else [name]
+                          for key, (name, country, _) in sample.items()}, ensure_ascii=False)
+            + ". Choose three distinct listed IDs with official sources. "
+              "Use the full ordered name phrase in the search and verbatim factual passage; if a country is given, keep it with the name in one clause and do not mention another country. "
+              "Prefer dedicated park or government pages. Search first; no file reads, shell or repository work. ")
 
 
 def native_final_lines(final):
@@ -628,6 +834,15 @@ def main():
         "Use exact docs/* or catalogue paths named by the packet. Never use glob **, read . or HOME. "
         "A denied broad filesystem lookup is not a provider failure; use the permitted exact path. "
     )
+    if native and sample is None:
+        try:
+            attractions = attraction_context(raw_packet, Path.cwd())
+        except (OSError, ValueError):
+            return fail("public_sample_unavailable")
+        if attractions is not None:
+            sample = attractions
+            sample_context = attraction_prompt(sample)
+            text = ""
     prompt = (
         "Read-only preclaim probe for this candidate; do not claim, edit, publish, or call any other agent. "
         "Use the native websearch tool to independently discover official sources for three representative "
@@ -636,7 +851,8 @@ def main():
         "collection if fewer than three remain. If the assigned range is empty, stop with no evidence. "
         "Open each corresponding official HTTPS page with webfetch (not search snippets). "
         "Return three lines, each exactly "
-        + ("EVIDENCE<TAB>selected place slug<TAB>exact opened URL<TAB>" if sample is not None else
+        + ("EVIDENCE<TAB>selected attraction ID<TAB>exact opened URL<TAB>" if isinstance(sample, dict) else
+           "EVIDENCE<TAB>selected place slug<TAB>exact opened URL<TAB>" if sample is not None else
            "EVIDENCE<TAB>exact opened URL<TAB>")
         + "one short verbatim factual passage from that page (20-300 characters), no Markdown. Use literal tab characters. "
         "If search/access is insufficient, report the failure; never invent evidence. "
@@ -747,7 +963,12 @@ def main():
                         reason in {"provider_transport", "provider_timeout", "provider_error",
                                    "tool_permission", "tool_timeout", "source_access", "insufficient_evidence"}
                         or (reason is None and valid_cached_evidence(evidence, distinct_hosts=airport_work, sample=sample))):
-                    print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
+                    if reason:
+                        remaining = 120 - int(age)
+                        print(f"Research preflight: poprzednia porażka z cache, bez nowej próby. "
+                              f"Wynik wygaśnie za {remaining} s.", file=sys.stderr)
+                    else:
+                        print("Research preflight: używam świeżego wyniku cache.", file=sys.stderr)
                     return publish(evidence, reason)
             except (OSError, ValueError, KeyError, TypeError):
                 pass

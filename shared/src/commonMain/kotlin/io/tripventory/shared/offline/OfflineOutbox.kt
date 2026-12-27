@@ -6,6 +6,8 @@ import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -424,6 +426,9 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 blocked += stream
                 continue
             }
+            // A cancelled account's durable replay must not start another transport call,
+            // even when an uncontended local mutex did not suspend after the previous ACK.
+            currentCoroutineContext().ensureActive()
             when (val result = transport.send(current)) {
                 MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
                 MutationSendResult.AppliedNewActualManualFlight -> {

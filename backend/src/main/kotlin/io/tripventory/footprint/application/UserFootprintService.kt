@@ -2,6 +2,7 @@ package io.tripventory.footprint.application
 
 import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.BecauseKind
+import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
@@ -9,7 +10,6 @@ import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.footprint.FootprintResult
 import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.TripStopFact
-import io.tripventory.shared.mappamundi.MappaEpisode
 import org.springframework.stereotype.Service
 import kotlinx.datetime.LocalDate
 import java.util.UUID
@@ -29,14 +29,11 @@ data class NonFlightFootprintFacts(
     val touchedAirportIds: Set<String>,
 )
 
-data class OverviewPresence(
-    val dates: Map<String, List<LocalDate?>>,
-    val episodes: Map<String, List<MappaEpisode>>,
-    val discoveries: Map<String, Set<String>>,
-)
-
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
+
+    /** The flight landing reader has already supplied flights for analytics. */
+    fun loadAnalyticsNonFlightFacts(userId: UUID): UserFootprintFacts = loadFacts(userId).copy(flights = emptyList())
 
     /** Same eligible facts, requiring a known physical endpoint for regional landing evidence. */
     fun loadRegionalFacts(userId: UUID): UserFootprintFacts = loadFacts(userId)
@@ -76,6 +73,42 @@ interface UserFootprintRepository {
 }
 
 data class FootprintProjection(val facts: UserFootprintFacts, val result: FootprintResult)
+
+// Country-only readers need each authoritative fact and its date, not a separate
+// graph walk or city/place provenance record for every repeated location.
+internal data class GroupedCountryFacts(
+    val representatives: UserFootprintFacts,
+    val stopIds: Map<String, List<String>>,
+    val visitIds: Map<String, List<String>>,
+) {
+    fun sourceIds(because: Because): List<String> = when (because.sourceKind) {
+        EvidenceSourceKind.TRIP_STOP -> stopIds[because.sourceId]
+        EvidenceSourceKind.DIRECT_VISIT -> visitIds[because.sourceId]
+        else -> null
+    } ?: listOf(because.sourceId)
+}
+
+internal fun UserFootprintFacts.groupedCountryFacts(): GroupedCountryFacts {
+    val stopIds = mutableMapOf<String, List<String>>()
+    val visitIds = mutableMapOf<String, List<String>>()
+    val compactStops = stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }
+        .values.map { group -> group.first().also { stopIds[it.id] = group.map(TripStopFact::id) } }
+    val compactVisits = visits.groupBy { it.entityId to it.allSelectedTerritorialUnitIds }
+        .values.map { group -> group.first().also { visitIds[it.id] = group.map(DirectVisitFact::id) } }
+    // Actual nonflight source data is retained separately. Only geography is grouped;
+    // source dates, permissions and counts must be evaluated for each real fact.
+    return GroupedCountryFacts(copy(stops = compactStops, visits = compactVisits), stopIds, visitIds)
+}
+
+internal data class CountrySourceProjection(
+    val facts: UserFootprintFacts,
+    val result: FootprintResult,
+    val groups: GroupedCountryFacts? = null,
+    val nodes: Map<String, GeoNode> = emptyMap(),
+) {
+    fun sourceIds(because: Because): List<String> = groups?.sourceIds(because) ?: listOf(because.sourceId)
+}
+
 
 data class SourceLabel(val refId: String, val label: String, val isTrip: Boolean)
 
@@ -138,6 +171,21 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         return projection(userId, facts)
     }
 
+    fun analyticsProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadAnalyticsNonFlightFacts(userId))
+
+    internal fun countryAnalyticsProjection(userId: UUID, discoveryAirportIds: Set<String>? = null): CountrySourceProjection {
+        val facts = repository.loadAnalyticsNonFlightFacts(userId)
+        val groups = facts.groupedCountryFacts()
+        val representative = groups.representatives
+        if (discoveryAirportIds == null) return CountrySourceProjection(facts, projection(userId, representative).result, groups)
+        // The lifetime atlas needs the same grouped graph plus actual airport endpoints.
+        // Load it once; airports alone are not facts that can credit a country.
+        val graph = nodes(userId, representative.stops, representative.visits, discoveryAirportIds)
+        val result = FootprintPolicy.evaluate(representative.flights, representative.stops, representative.visits,
+            graph, representative.transitThresholdMinutes, representative.achievements)
+        return CountrySourceProjection(facts, result, groups, graph)
+    }
+
     fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))
 
     /** Re-evaluates supplied facts without reading or writing history; hypothetical scenarios use the same projection. */
@@ -188,63 +236,32 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         }
     }
 
-    fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> =
-        overviewPresence(userId, airportIds, lifetime = false).dates
-
-    /** Resolve each distinct place and explicit side once, then expand its original source ids (TV-390). */
-    fun overviewPresence(userId: UUID, airportIds: Set<String>, lifetime: Boolean): OverviewPresence {
+    /** Overview only needs which dates contributed. Resolve each distinct place and country-side selection once. */
+    fun nonFlightCountryDates(userId: UUID, airportIds: Set<String>): Map<String, List<LocalDate?>> {
         val facts = repository.loadNonFlightFacts(userId, airportIds)
-        data class Occurrence(val id: String, val date: LocalDate?, val episode: MappaEpisode?)
-        val datesBySource = mutableMapOf<String, List<Occurrence>>()
+        val datesBySource = mutableMapOf<String, List<Pair<String, LocalDate?>>>()
         val stops = facts.stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "stop:$index")
-            datesBySource[representative.id] = group.map {
-                val year = (it.arrivalOn ?: it.departureOn)?.year
-                Occurrence(it.id, it.occurredOn, if (lifetime) MappaEpisode(year, it.arrivalOn, it.departureOn) else null)
-            }
+            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
             representative
         }
         val visits = facts.visits.groupBy { it.entityId to it.allSelectedTerritorialUnitIds }.values.mapIndexed { index, group ->
             val representative = group.first().copy(id = "visit:$index")
-            datesBySource[representative.id] = group.map {
-                Occurrence(it.id, it.occurredOn, if (lifetime) MappaEpisode(it.occurredOn?.year, it.occurredOn, it.knownThrough) else null)
-            }
+            datesBySource[representative.id] = group.map { it.id to it.occurredOn }
             representative
         }
         val nodes = nodes(userId, stops, visits, airportIds)
         val result = FootprintPolicy.evaluate(emptyList(), stops, visits, nodes)
-        val discoveries = mutableMapOf<String, MutableSet<String>>()
-        val episodes = mutableMapOf<String, MutableList<MappaEpisode>>()
-        if (lifetime) {
-            // Endpoints and ground visits are discoveries only. They never add a country to the result.
-            for (airport in airportIds + result.airports.keys) {
-                val unit = nodes[airport]?.territorialUnitIds?.singleOrNull() ?: continue
-                discoveries.getOrPut(unit) { mutableSetOf() }.add(airport)
-                nodes[unit]?.territorialUnitIds?.forEach { parent ->
-                    discoveries.getOrPut(parent) { mutableSetOf() }.add(airport)
-                }
-            }
-        }
-        val dates = result.countedCountries.associateWith { country ->
+        return result.countedCountries.associateWith { country ->
             val seen = mutableSetOf<String>()
             buildList {
                 result.territorialUnits.getValue(country).forEach { because ->
-                    if (lifetime) {
-                        val entity = because.path.first()
-                        val found = discoveries.getOrPut(country) { mutableSetOf() }
-                        if (entity in result.cities || entity in result.places) found.add(entity)
-                        nodes[entity]?.withinCityId?.takeIf { it in result.cities }?.let(found::add)
-                    }
-                    datesBySource.getValue(because.sourceId).forEach { (factId, date, episode) ->
-                        if (seen.add(factId)) {
-                            add(date)
-                            if (episode != null) episodes.getOrPut(country) { mutableListOf() }.add(episode)
-                        }
+                    datesBySource.getValue(because.sourceId).forEach { (factId, date) ->
+                        if (seen.add(factId)) add(date)
                     }
                 }
             }
         }
-        return OverviewPresence(dates, episodes, discoveries)
     }
 
     fun labels(userId: UUID, sources: Collection<CountrySource>): Map<String, SourceLabel> =
