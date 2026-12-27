@@ -133,7 +133,10 @@ class ExchangeExport(
                 FROM geo_entity_geometry WHERE geometry_role = 'PRIMARY' AND geo_entity_id = ANY(?::uuid[])""",
             { rs,_ -> rs.getString(1) to (rs.getDouble(2) to rs.getDouble(3)) }, missing.map(UUID::fromString).toTypedArray()
         ).toMap()
-        val placeIds = trips.flatMap { it.visits }.mapNotNull { it.geoEntityId }.distinct()
+        val endpointIds = if (format == "tvx") trips.flatMap { trip ->
+            trip.legs.flatMap { listOfNotNull(it.originGeoEntityId, it.destinationGeoEntityId) }
+        }.distinct() else emptyList()
+        val placeIds = (trips.flatMap { it.visits }.mapNotNull { it.geoEntityId } + endpointIds).distinct()
         val countryHints = if (placeIds.isEmpty()) emptyMap() else jdbc.query(
             """WITH RECURSIVE ancestors(place_id,id,depth) AS (
                    SELECT id,id,0 FROM geo_entity WHERE id=ANY(?::uuid[])
@@ -170,14 +173,31 @@ class ExchangeExport(
                 positioned.copy(countrySideCodes = codes,countryCode = countryHint)
             })
         }
-        val ids = records.flatMap { it.visits }.mapNotNull { it.geoEntityId }.distinct()
+        val ids = placeIds
         val refs = if (format !in setOf("tvx","zip","csv") || ids.isEmpty()) emptyMap() else jdbc.query(
             """SELECT geo_entity_id,lower(source_code),external_id FROM geo_entity_external_id
-               WHERE geo_entity_id = ANY(?::uuid[]) AND source_code IN ('GEONAMES','UNESCO_WHC','WIKIDATA')
+               WHERE geo_entity_id = ANY(?::uuid[]) AND source_code IN ('GEONAMES','UNESCO_WHC','WIKIDATA','TRIPVENTORY_CURATED_SIGHT')
                ORDER BY geo_entity_id,source_code,external_id""",
             { rs,_ -> Triple(rs.getString(1),rs.getString(2),rs.getString(3)) },ids.map(UUID::fromString).toTypedArray()
         ).groupBy { it.first }.mapValues { (_, rows) -> rows.associate { it.second to it.third } }
-        return writeExchange(format,records,roads,refs)
+        if (format != "tvx") return writeExchange(format, records, roads,
+            refs.mapValues { it.value - "tripventory_curated_sight" }.filterValues { it.isNotEmpty() })
+        val portable = refs.toMutableMap()
+        val metadata = if (endpointIds.isEmpty()) emptyMap() else jdbc.query(
+            """SELECT e.id,e.canonical_name,e.entity_type,a.source_ident
+                 FROM geo_entity e LEFT JOIN airport_detail a ON a.geo_entity_id=e.id
+                WHERE e.id=ANY(?::uuid[]) AND e.canonical_entity_id IS NULL""",
+            { rs, _ ->
+                val id = rs.getString(1)
+                val ident = rs.getString(4)
+                if (ident != null && ident.matches(Regex("[a-zA-Z0-9._-]{1,120}"))) {
+                    portable[id] = mapOf("airport_ident" to ident)
+                }
+                id to EndpointMetadata(rs.getString(2), rs.getString(3), countryHints[id])
+            }, endpointIds.map(UUID::fromString).toTypedArray()
+        ).toMap()
+        require(metadata.size == endpointIds.size) { "A journey endpoint is no longer canonical" }
+        return writeExchange(format, records, roads, portable, metadata)
     }
 
     private fun exportAirportCode(
@@ -237,7 +257,8 @@ internal fun sanitizeXml(value: String) = value.replace(invalidXmlControlChars, 
 private fun xml(value: String) = sanitizeXml(value)
 
 internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, roads: List<ArchiveRoadTripDto> = emptyList(),
-                           externalIds: Map<String,ExternalIds> = emptyMap()): ExchangeFile {
+                           externalIds: Map<String,ExternalIds> = emptyMap(),
+                           metadata: Map<String, EndpointMetadata> = emptyMap()): ExchangeFile {
     val visits = trips.flatMap { it.visits }
     val points = visits.filter { it.latitude != null && it.longitude != null }
     fun file(ext: String, mime: String, bytes: ByteArray): ExchangeFile {
@@ -254,7 +275,7 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
         }
     }
     return when (format) {
-        "tvx" -> text("tvx.json","application/json",tvx(trips,externalIds))
+        "tvx" -> text("tvx.json","application/json",tvx(trips,externalIds,metadata))
         "csv" -> {
             require(visits.isNotEmpty())
             text("csv","text/csv",tables(trips,externalIds).getValue("visits.csv"))

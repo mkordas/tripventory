@@ -13,6 +13,37 @@ class ExchangeCodecTest {
         return readExchange(file.name,Base64.getDecoder().decode(file.base64))
     }
 
+    @Test fun curatedReferencesAreSharedByVisitsAndLegs() {
+        val input = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{
+            "id":"a","title":"Hill","visits":[{"id":"v","place":{"type":"ATTRACTION","name":"Hill","catalogueId":"curated:hill"}}],
+            "legs":[{"id":"l","originLabel":"Base","destination":{"name":"Hill","catalogueId":"curated:hill","type":"ATTRACTION"}}]
+        }]}"""
+        val refs = mapOf("tripventory_curated_sight" to "hill")
+        val trips = readExchange("trip.json", input.toByteArray()) { if (it == refs) "first" else null }
+        val export = tvx(trips, mapOf("first" to refs)).toString()
+        assertFalse("first" in export)
+        val restored = readExchange("trip.json", export.toByteArray()) { if (it == refs) "second" else null }.single()
+        assertEquals("second", restored.visits.single().geoEntityId)
+        assertEquals("second", restored.legs.single().destinationGeoEntityId)
+        assertEquals("Base", restored.legs.single().originLabel)
+        assertFails { read("trip.json", input) }
+    }
+
+    @Test fun endpointConflictsAndUntrustedFlatIds() {
+        val legacy = """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"Transfer",
+            "legs":[{"id":"l","originGeoEntityId":"untrusted","origin":{"countryCode":"IT"},"destinationLabel":"Pier"}]}]}"""
+        val leg = read("trip.json", legacy).single().legs.single()
+        assertNull(leg.originGeoEntityId)
+        assertEquals("IT", leg.originLabel)
+        assertEquals("Pier", leg.destinationLabel)
+        for (invalid in listOf(
+            """"catalogueId":"curated:hill","geoEntityId":"ambiguous" """,
+            """"type":"CITY","iata":"ABC" """,
+            """"externalIds":{"unknown":"1"} """,
+            """"geometry":{"type":"Point","coordinates":[10,100]} """
+        )) assertFails { read("trip.json", legacy.replace(""""countryCode":"IT" """.trim(), invalid)) }
+    }
+
     @Test fun partialOrder() {
         for (format in listOf("tvx","zip")) {
             val j = roundTrip(format,read("italy.json",italy)).single()

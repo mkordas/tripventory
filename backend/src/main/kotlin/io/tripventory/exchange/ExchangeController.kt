@@ -89,11 +89,26 @@ class ExchangeController(
         require(file.base64.length <= ((LIMIT + 2) / 3) * 4)
         val data = Base64.getDecoder().decode(file.base64)
         var lookups = 0
+        val resolvedEndpoints = mutableMapOf<Pair<TvxPlaceReference, StoryTimeDto?>, String?>()
         val drafts = try {
-            readExchange(file.name,data) { ids ->
-                require(++lookups <= 2000)
+            readExchangeWithEndpoints(file.name, data, { place, time ->
+                val key = place to time.takeIf { place.iata != null }
+                if (key !in resolvedEndpoints) {
+                    require(resolvedEndpoints.size < 4000)
+                    resolvedEndpoints[key] = resolveEndpoint(place, time)
+                }
+                resolvedEndpoints[key]
+            }) { ids ->
+                require(++lookups <= 6000)
                 val matched = ids.map { (source,id) ->
-                    require(source in setOf("geonames", "unesco_whc", "wikidata") && id.length in 1..120)
+                    require(id.length in 1..120)
+                    if (source == "airport_ident") {
+                        return@map requireNotNull(jdbc.query(
+                            "SELECT geo_entity_id FROM airport_detail WHERE source_ident=?",
+                            { rs, _ -> rs.getString(1) }, id
+                        ).singleOrNull())
+                    }
+                    require(source in setOf("geonames", "unesco_whc", "wikidata", "tripventory_curated_sight"))
                     requireNotNull(jdbc.query(
                         """SELECT DISTINCT c.id FROM geo_entity_external_id x
                            JOIN geo_entity g ON g.id = x.geo_entity_id
@@ -101,7 +116,7 @@ class ExchangeController(
                            WHERE x.source_code = ? AND x.external_id = ?
                              AND c.canonical_entity_id IS NULL
                              AND c.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
-                             AND c.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')""",
+                             AND c.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT','AIRPORT','TRANSPORT_HUB')""",
                         { rs,_ -> rs.getString(1) },source.uppercase(),id
                     ).singleOrNull())
                 }.distinct()
@@ -137,6 +152,7 @@ class ExchangeController(
                 // Type, geographic evidence and country remain independently checked.
                 val named = if (explicitId == null) exact.singleOrNull() else {
                     val identified = requireNotNull(explicitPlace(explicitId)) { "The recorded place is no longer canonical" }
+                    require(identified.entityType in setOf("CITY", "ATTRACTION", "TERRITORIAL_UNIT"))
                     require(v.entityType == null || v.entityType == identified.entityType)
                     require(v.countryCode == null || explicitId in matchingCountryIds(listOf(explicitId),v.countryCode!!))
                     identified
@@ -239,6 +255,41 @@ class ExchangeController(
         return ExchangePreview(resolved,operation.toString())
     }
 
+    private fun resolveEndpoint(ref: TvxPlaceReference, time: StoryTimeDto?): String? {
+        val id = if (ref.iata != null) {
+            val start = LocalDate.parse(requireNotNull(time?.startsOn))
+            val end = time?.endsOn?.let { LocalDate.parse(it) } ?: start
+            require(!end.isBefore(start))
+            requireNotNull(resolveAirportEndpoint(ref.iata, start to end, "Leg").first) {
+                "Ambiguous airport on the recorded dates"
+            }
+        } else ref.id
+        fun matches(point: StoryCandidatePlaceDto): Boolean =
+            (ref.type == null || point.entityType == ref.type) &&
+                (ref.latitude == null || (point.latitude != null && point.longitude != null &&
+                    kotlin.math.abs(point.latitude!! - ref.latitude) < 0.01 &&
+                    kotlin.math.abs(point.longitude!! - requireNotNull(ref.longitude)) < 0.01))
+        if (id != null) {
+            val point = requireNotNull(explicitPlace(UUID.fromString(id).toString()))
+            require(matches(point))
+            require(ref.country == null || point.geoEntityId in matchingCountryIds(listOf(point.geoEntityId), ref.country))
+            return point.geoEntityId
+        }
+        // A legacy label or an uncertain suggestion must never become an inferred stop.
+        val name = ref.name ?: return null
+        val country = ref.country ?: return null
+        if (ref.type == "AIRPORT") return null
+        val candidates = if (ref.type == "TRANSPORT_HUB") {
+            jdbc.query(
+                """SELECT id FROM geo_entity WHERE entity_type='TRANSPORT_HUB' AND canonical_name=?
+                   AND canonical_entity_id IS NULL AND lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED') LIMIT 2""",
+                { rs, _ -> rs.getString(1) }, name
+            ).singleOrNull()?.let { listOfNotNull(explicitPlace(it)) }.orEmpty()
+        } else resolver.resolve(name, countryHint = country).candidates
+        val ids = candidates.filter { it.similarity == 1.0 && matches(it) }.map { it.geoEntityId }.distinct()
+        return if (ids.isEmpty()) null else matchingCountryIds(ids, country).singleOrNull()
+    }
+
     private fun explicitPlace(id: String): StoryCandidatePlaceDto? = jdbc.query(
         """SELECT e.id,e.canonical_name,e.entity_type,
                   ST_Y(ST_PointOnSurface(g.geom)) AS latitude,ST_X(ST_PointOnSurface(g.geom)) AS longitude
@@ -246,7 +297,7 @@ class ExchangeController(
                ON g.geo_entity_id=e.id AND g.geometry_role='PRIMARY'
             WHERE e.id=? AND e.canonical_entity_id IS NULL
               AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
-              AND e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT')""",
+              AND e.entity_type IN ('CITY','ATTRACTION','TERRITORIAL_UNIT','AIRPORT','TRANSPORT_HUB')""",
         { rs,_ -> StoryCandidatePlaceDto(rs.getString(1),rs.getString(2),rs.getString(2),rs.getString(3),
             latitude=rs.getObject("latitude",Double::class.javaObjectType),
             longitude=rs.getObject("longitude",Double::class.javaObjectType)) }, UUID.fromString(id)
@@ -259,10 +310,15 @@ class ExchangeController(
                SELECT a.place_id,r.parent_geo_entity_id,a.depth+1
                  FROM ancestors a JOIN geo_entity_relationship r ON r.child_geo_entity_id=a.id
                 WHERE a.depth<4)
-           SELECT DISTINCT a.place_id FROM ancestors a
+           SELECT DISTINCT a.place_id FROM (
+               SELECT place_id,id FROM ancestors
+               UNION ALL
+               SELECT d.geo_entity_id,d.country_geo_entity_id FROM airport_detail d
+               WHERE d.geo_entity_id=ANY(?::uuid[])
+           ) a
              JOIN territorial_unit_detail t ON t.geo_entity_id=a.id
             WHERE upper(t.iso_3166_1_alpha2)=? OR upper(t.iso_3166_1_alpha3)=?""",
-        { rs,_ -> rs.getString(1) }, ids.map(UUID::fromString).toTypedArray(), code.uppercase(),code.uppercase()
+        { rs,_ -> rs.getString(1) }, ids.map(UUID::fromString).toTypedArray(), ids.map(UUID::fromString).toTypedArray(), code.uppercase(),code.uppercase()
     ).toSet()
 
     private fun validCountrySideIds(placeId: String, sides: Set<UUID>): Set<UUID> = jdbc.query(
