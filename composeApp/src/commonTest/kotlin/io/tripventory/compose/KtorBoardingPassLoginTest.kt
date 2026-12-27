@@ -84,7 +84,7 @@ class KtorBoardingPassLoginTest {
             provider.relogin()
             proceed.complete(Unit)
             assertIs<CancellationException>(stale.await().exceptionOrNull())
-            assertEquals(listOf("Bearer old-token"), requests)
+            assertEquals(listOf<String?>("Bearer old-token"), requests)
         } finally { http.close() }
     }
 
@@ -117,7 +117,7 @@ class KtorBoardingPassLoginTest {
             proceed.complete(Unit)
             assertIs<CancellationException>(stale.await().exceptionOrNull())
             assertIs<CancellationException>(runCatching { api.commitFlightCsv("synthetic-preview") }.exceptionOrNull())
-            assertEquals(listOf("Bearer old-token", "Bearer rotated-token", "Bearer rotated-token"), requests)
+            assertEquals(listOf<String?>("Bearer old-token", "Bearer rotated-token", "Bearer rotated-token"), requests)
         } finally { http.close() }
     }
 }
