@@ -9,12 +9,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -23,6 +29,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +46,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -50,8 +58,15 @@ import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.imports.gmail.GmailImportPreview
 import io.tripventory.compose.imports.gmail.PreviewAction
 import io.tripventory.compose.imports.gmail.PreviewStep
+import io.tripventory.compose.imports.gmail.RangeStatus
 import io.tripventory.compose.imports.gmail.SampleNotice
+import io.tripventory.compose.imports.gmail.SamplePeriod
+import io.tripventory.compose.imports.gmail.SampleRange
+import io.tripventory.compose.imports.gmail.SampleSearch
+import io.tripventory.compose.imports.gmail.SearchStage
 import io.tripventory.compose.uiText
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,20 +75,29 @@ internal fun GmailSettingsSection(accountNamespace: String) {
     var preview by remember(accountNamespace) { mutableStateOf(GmailImportPreview()) }
     val focus = LocalFocusManager.current
     val current = preview
-    fun update(next: GmailImportPreview) {
+    fun update(next: GmailImportPreview, keepFocus: Boolean = false) {
         if (preview !== current) return
-        focus.clearFocus(force = true)
+        // A choice stays on screen, so keyboard focus stays on it.
+        if (!keepFocus) focus.clearFocus(force = true)
         preview = next
     }
     val panel = remember { BringIntoViewRequester() }
+    val older = remember { BringIntoViewRequester() }
+    var previous by remember(accountNamespace) { mutableStateOf(current.step) }
     LaunchedEffect(current.step, current.scanned) {
         if (current.step != PreviewStep.OFF) {
             withFrameNanos { }
-            panel.bringIntoView()
+            // Return to the search a person just changed, not to the top of a long queue.
+            val fromSearch = previous == PreviewStep.PERIOD || previous == PreviewStep.REMOVE_SEARCH
+            if (current.step == PreviewStep.ACCOUNT && fromSearch) older.bringIntoView() else panel.bringIntoView()
         }
+        previous = current.step
     }
     Box(Modifier.fillMaxWidth().bringIntoViewRequester(panel).padding(bottom = 16.dp)) {
-        GmailPreviewCard(current, { update(current.act(it)) }, { update(current.review(it)) })
+        GmailPreviewCard(
+            current, { update(current.act(it), keepFocus = it == PreviewAction.PASSENGER) }, { update(current.review(it)) },
+            choose = { update(current.choose(it), keepFocus = true) }, olderSearch = Modifier.bringIntoViewRequester(older),
+        )
     }
 }
 
@@ -82,6 +106,8 @@ internal fun GmailPreviewCard(
     state: GmailImportPreview,
     act: (PreviewAction) -> Unit,
     review: (SampleNotice) -> Unit,
+    choose: (SamplePeriod) -> Unit,
+    olderSearch: Modifier = Modifier,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag("gmail-panel"),
@@ -104,11 +130,7 @@ internal fun GmailPreviewCard(
                         PreviewStep.ERASED -> Status(uiText(GmailText.ERASED), "erased")
                         else -> Unit
                     }
-                    OutlinedButton(
-                        { act(PreviewAction.OPEN) },
-                        modifier = actionBounds("open"),
-                        shape = MaterialTheme.shapes.medium,
-                    ) { ActionLabel(GmailText.OPEN) }
+                    Outlined(GmailText.OPEN, "open") { act(PreviewAction.OPEN) }
                 }
                 PreviewStep.CONSENT -> {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -119,7 +141,15 @@ internal fun GmailPreviewCard(
                     Primary(GmailText.ALLOW, "allow") { act(PreviewAction.ALLOW) }
                     Secondary(GmailText.DENY, "deny") { act(PreviewAction.DENY) }
                 }
-                PreviewStep.ACCOUNT -> Account(state, act, review)
+                PreviewStep.ACCOUNT -> Account(state, act, review, olderSearch)
+                PreviewStep.PERIOD -> PeriodChoice(state, act, choose)
+                PreviewStep.REMOVE_SEARCH -> {
+                    val label = removalLabel(state.search)
+                    Status(uiText(label), "confirm-search")
+                    Detail(uiText(GmailText.HISTORY_PURGE))
+                    Primary(label, "delete-search") { act(PreviewAction.DELETE_SEARCH) }
+                    Secondary(GmailText.HISTORY_KEEP, "cancel") { act(PreviewAction.CANCEL) }
+                }
                 PreviewStep.REVIEW -> Review(state, act)
                 PreviewStep.ERASE -> {
                     Status(uiText(GmailText.DISCONNECT), "confirm")
@@ -134,7 +164,12 @@ internal fun GmailPreviewCard(
 }
 
 @Composable
-private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, review: (SampleNotice) -> Unit) {
+private fun Account(
+    state: GmailImportPreview,
+    act: (PreviewAction) -> Unit,
+    review: (SampleNotice) -> Unit,
+    olderSearch: Modifier,
+) {
     val strings = LocalUiStrings.current
     Status(
         uiText(if (state.running) GmailText.ACTIVE else GmailText.PAUSED),
@@ -146,17 +181,18 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
         Detail(uiText(GmailText.NEVER))
     }
     if (state.running) {
-        OutlinedButton(
-            { act(PreviewAction.PAUSE) },
-            modifier = actionBounds("pause"),
-            shape = MaterialTheme.shapes.medium,
-        ) { ActionLabel(GmailText.PAUSE) }
+        Outlined(GmailText.PAUSE, "pause") { act(PreviewAction.PAUSE) }
     } else {
         Primary(GmailText.START, "start") { act(PreviewAction.START) }
     }
     if (state.scanned) {
+        // Keep a running or finished historical search in view, before its
+        // suggestions. The initial daily inbox still comes first.
+        if (state.search != null) {
+            HistoricalSearchSection(state, act, olderSearch)
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        state.planned?.let { Status(uiText(GmailText.PLANNED, it.flight), "planned") }
+        state.planned.forEach { Status(uiText(GmailText.PLANNED, it.flight), "planned-${it.name.lowercase()}") }
         if (state.inbox.isEmpty()) {
             Detail(uiText(GmailText.EMPTY))
         } else {
@@ -184,9 +220,21 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
                 }
             }
         }
+        if (state.search == null && state.canSearch) {
+            HistoricalSearchSection(state, act, olderSearch)
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Secondary(GmailText.DISCONNECT, "disconnect") { act(PreviewAction.DISCONNECT) }
     Secondary(GmailText.CLOSE, "close") { act(PreviewAction.CLOSE) }
+}
+
+@Composable
+private fun HistoricalSearchSection(state: GmailImportPreview, act: (PreviewAction) -> Unit, modifier: Modifier) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OlderSearch(state, act)
+    }
 }
 
 private fun SampleNotice.label() = when (this) {
@@ -194,6 +242,112 @@ private fun SampleNotice.label() = when (this) {
     SampleNotice.POSSIBLE_MATCH -> GmailText.MATCH
     SampleNotice.REBOOKING -> GmailText.CHANGE
     SampleNotice.CANCELLATION -> GmailText.CANCELLATION
+    SampleNotice.OLDER_UPCOMING, SampleNotice.OLDER_PAST -> GmailText.HISTORY_BOOKING
+}
+
+private fun SamplePeriod.label() = when (this) {
+    SamplePeriod.YEAR -> GmailText.HISTORY_YEAR
+    SamplePeriod.FIVE_YEARS -> GmailText.HISTORY_FIVE_YEARS
+    SamplePeriod.ALL -> GmailText.HISTORY_ALL
+}
+
+private fun removalLabel(search: SampleSearch?) =
+    if (search?.finished == true) GmailText.HISTORY_REMOVE else GmailText.HISTORY_CANCEL
+
+@Composable
+private fun PeriodChoice(state: GmailImportPreview, act: (PreviewAction) -> Unit, choose: (SamplePeriod) -> Unit) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Status(uiText(GmailText.HISTORY_TITLE), "period", Modifier.semantics { heading() })
+    Detail(uiText(GmailText.HISTORY_USE))
+    // No preselection: the period is part of the consent.
+    val choice = uiText(GmailText.HISTORY_OPEN)
+    Column(Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = choice }) {
+        SamplePeriod.entries.forEach { period ->
+            val selected = state.period == period
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .testTag("gmail-period-${period.name.lowercase()}")
+                    .clip(MaterialTheme.shapes.small)
+                    .selectable(selected, role = Role.RadioButton) { choose(period) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RadioButton(selected, onClick = null)
+                Text(uiText(period.label()), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+    Detail(uiText(GmailText.HISTORY_LIMITS))
+    Detail(uiText(GmailText.HISTORY_CONTROLS))
+    Primary(GmailText.HISTORY_ALLOW, "search", state.period != null) { act(PreviewAction.SEARCH) }
+    Secondary(UiText.COMMON_CANCEL, "cancel") { act(PreviewAction.CANCEL) }
+}
+
+@Composable
+private fun OlderSearch(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
+    Text(
+        uiText(GmailText.HISTORY_TITLE), Modifier.fillMaxWidth().semantics { heading() },
+        style = MaterialTheme.typography.titleSmall,
+    )
+    val search = state.search
+    if (search == null) {
+        Detail(uiText(GmailText.HISTORY_OFFER))
+        Outlined(GmailText.HISTORY_OPEN, "older") { act(PreviewAction.CHOOSE_PERIOD) }
+        return
+    }
+    val status = when (search.stage) {
+        SearchStage.SEARCHING -> GmailText.HISTORY_SEARCHING
+        SearchStage.PAUSED -> GmailText.HISTORY_PAUSED
+        SearchStage.GAP -> GmailText.HISTORY_PARTIAL
+        SearchStage.COMPLETE -> GmailText.HISTORY_FINISHED
+    }
+    Status(uiText(status, uiText(search.period.label())), "search-status")
+    Column(
+        Modifier.fillMaxWidth().testTag("gmail-ranges"), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { search.ranges.forEach { CoverageRow(it) } }
+    if (search.finished) Detail(uiText(GmailText.HISTORY_NOTE), Modifier.testTag("gmail-search-note"))
+    when (search.stage) {
+        SearchStage.SEARCHING -> {
+            Outlined(GmailText.HISTORY_PAUSE, "pause-search") { act(PreviewAction.PAUSE_SEARCH) }
+            Secondary(GmailText.HISTORY_FINISH, "finish-search") { act(PreviewAction.FINISH_SEARCH) }
+        }
+        // A paused account holds the search too. Its own start button continues both.
+        SearchStage.PAUSED -> if (state.running) {
+            Outlined(GmailText.HISTORY_RESUME, "resume-search") { act(PreviewAction.RESUME_SEARCH) }
+        }
+        SearchStage.GAP -> if (state.running) {
+            Outlined(GmailText.HISTORY_RETRY, "resume-search") { act(PreviewAction.RESUME_SEARCH) }
+        }
+        SearchStage.COMPLETE -> Unit
+    }
+    Secondary(removalLabel(search), "remove-search") { act(PreviewAction.REMOVE_SEARCH) }
+}
+
+/** The label carries the meaning. Icon and color only repeat it. */
+@Composable
+private fun CoverageRow(range: SampleRange) {
+    val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
+    val (icon, tint, label) = when (range.status) {
+        RangeStatus.CHECKED -> Triple(Icons.Filled.Check, colors.primary, GmailText.HISTORY_CHECKED)
+        RangeStatus.GAP -> Triple(Icons.Filled.Warning, colors.error, GmailText.HISTORY_GAP)
+        RangeStatus.WAITING -> Triple(Icons.Filled.DateRange, colors.onSurfaceVariant, GmailText.HISTORY_WAITING)
+    }
+    val from = range.from
+    val dates = if (from == null) uiText(GmailText.HISTORY_BEFORE, strings.date(range.until.toString()))
+    else "${strings.date(from.toString())} – ${strings.date(range.until.minus(1, DateTimeUnit.DAY).toString())}"
+    Row(
+        Modifier.fillMaxWidth().testTag("gmail-range-${range.status.name.lowercase()}")
+            .semantics(mergeDescendants = true) { },
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(uiText(label), Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelLarge)
+            Detail(dates)
+        }
+    }
 }
 
 @Composable
@@ -203,8 +357,9 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
     // Unverified sample codes have no canonical airport identity or detail destination.
     Text("WAW → LIS", Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
     Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
-    if (notice == SampleNotice.BOOKING) {
-        Detail(uiText(GmailText.PLAN_NOTE))
+    if (notice.bookable) {
+        if (notice.past) Detail(uiText(GmailText.HISTORY_PAST), Modifier.testTag("gmail-past"))
+        else Detail(uiText(GmailText.PLAN_NOTE))
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-passenger")
                 .clip(MaterialTheme.shapes.small)
@@ -225,10 +380,10 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
 }
 
 @Composable
-private fun Status(text: String, tag: String) {
+private fun Status(text: String, tag: String, modifier: Modifier = Modifier) {
     Text(
         text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
@@ -252,6 +407,13 @@ private fun ActionLabel(label: String) {
 @Composable
 private fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
     Button(click, modifier = actionBounds(tag), enabled = enabled, shape = MaterialTheme.shapes.medium) {
+        ActionLabel(label)
+    }
+}
+
+@Composable
+private fun Outlined(label: String, tag: String, click: () -> Unit) {
+    OutlinedButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }
 }
