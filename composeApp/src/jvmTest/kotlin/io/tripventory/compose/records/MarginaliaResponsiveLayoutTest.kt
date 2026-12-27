@@ -78,7 +78,7 @@ class MarginaliaResponsiveLayoutTest {
                     nodes.tag("marginalia-evidence-$id").assertTouchFits(width, height)
                     nodes.tag("marginalia-share-$id").assertTouchFits(width, height)
                 }
-                nodes.assertTextFits()
+                nodes.assertTextFits(width, fontScale)
             } finally { scene.close() }
         }
     }
@@ -116,7 +116,7 @@ class MarginaliaResponsiveLayoutTest {
                 }
                 scene.render(64_000_000L).close()
                 assertEquals(listOf("share", "save", "close"), actions)
-                nodes.assertTextFits()
+                nodes.assertTextFits(width, fontScale)
             } finally { scene.close() }
         }
     }
@@ -132,10 +132,14 @@ class MarginaliaResponsiveLayoutTest {
         assertTrue(bounds.width >= 44f && bounds.height >= 44f && bounds.left >= 0f && bounds.top >= 0f &&
             bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(), "Clipped touch target: $bounds")
     }
-    private fun List<SemanticsNode>.assertTextFits() {
+    private fun List<SemanticsNode>.assertTextFits(width: Int, fontScale: Float) {
         val layouts = mutableListOf<TextLayoutResult>()
         forEach { it.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) }
         assertTrue(layouts.isNotEmpty())
-        layouts.forEach { assertTrue(!it.hasVisualOverflow, "Clipped: ${it.layoutInput.text}") }
+        layouts.forEach {
+            assertTrue(!it.hasVisualOverflow,
+                "Clipped at width=$width fontScale=$fontScale: ${it.layoutInput.text}; actual=${it.size}, " +
+                    "constraints=${it.layoutInput.constraints}, widthOverflow=${it.didOverflowWidth}, heightOverflow=${it.didOverflowHeight}")
+        }
     }
 }

@@ -1,6 +1,14 @@
 package io.tripventory.compose.records
 
 import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.OfflineMode
+import io.tripventory.shared.api.MarginaliaSummaryDto
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.serialization.json.Json
+import kotlin.test.assertIs
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.offline.OfflineReadCache
@@ -102,6 +110,85 @@ class MarginaliaCardTest {
         assertFalse(restored.canUse(note))
         assertNull(restored.sharing)
         assertTrue(restored.notes.isEmpty())
+    }
+
+    @Test fun definitiveRefusalSurvivesPresentationReplacementAndNeedsOneExplicitRetry() = runTest {
+        val settings = MapSettings()
+        val cache = OfflineReadCache(settings, "marginalia-single")
+        val reader = MarginaliaReader(cache, backgroundScope)
+        val stamp = cache.privateReadRevocations.value
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val oldDisconnected = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        var calls = 0
+        var firstCurrent = true
+        suspend fun refusal(): MarginaliaSummaryDto {
+            calls++
+            started.complete(Unit)
+            release.await()
+            throw ApiCallException(403, "Forbidden")
+        }
+        try {
+            val first = async { reader.read(Any(), null, stamp, { true }, { firstCurrent }, ::refusal) }
+            started.await()
+            firstCurrent = false
+            first.cancelAndJoin()
+            val replacement = async { reader.read(Any(), null, stamp, { true }, { true }, ::refusal) }
+            testScheduler.runCurrent()
+            assertEquals(1, calls, "History hydration replaced the presentation, not its owned HTTP request.")
+            release.complete(Unit)
+            assertEquals(MarginaliaLoad.Failed, replacement.await())
+            assertTrue(cache.privateReadDenied(MARGINALIA_SCOPE))
+            assertTrue(OfflineReadCache(settings, "marginalia-single").privateReadDenied(MARGINALIA_SCOPE))
+            val deniedStamp = cache.privateReadRevocations.value
+            assertEquals(MarginaliaLoad.Failed, reader.read(Any(), null, deniedStamp, { true }, { true }, ::refusal))
+            assertEquals(1, calls)
+
+            val retry = Any()
+            assertEquals(MarginaliaLoad.Failed, reader.read(Any(), retry, deniedStamp, { true }, { true }, ::refusal))
+            assertEquals(MarginaliaLoad.Failed, reader.read(Any(), retry, cache.privateReadRevocations.value,
+                { true }, { true }, ::refusal))
+            assertEquals(2, calls, "A failed explicit retry cannot be replayed by another refresh.")
+            val fresh = Json.decodeFromString(MarginaliaSummaryDto.serializer(),
+                """{"availability":"EMPTY","asOf":"2025-01-01","facts":[],"coverage":{"eligibleFlights":0,
+                "resolvedFlights":0,"timedFlights":0,"airports":0,"airportsWithCountry":0,
+                "airportsWithIsland":0,"airportsWithCityAndContinent":0}}""")
+            val restored = assertIs<MarginaliaLoad.Ready>(reader.read(Any(), Any(), cache.privateReadRevocations.value,
+                { true }, { true }) { calls++; fresh })
+            assertEquals(fresh, restored.summary)
+            assertTrue(restored.stamp.currentFor(cache.privateReadRevocations.value, MARGINALIA_SCOPE))
+            assertFalse(OfflineReadCache(settings, "marginalia-single").privateReadDenied(MARGINALIA_SCOPE))
+            assertEquals(3, calls)
+        } finally {
+            OfflineMode.disconnected.value = oldDisconnected
+        }
+    }
+
+    @Test fun lateRefusalFromRetiredAccountDoesNotChangeNewOwner() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-old-owner")
+        val reader = MarginaliaReader(cache, backgroundScope)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var owner = true
+        val oldDisconnected = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        try {
+            val old = async {
+                reader.read(Any(), null, cache.privateReadRevocations.value, { owner }, { owner }) {
+                    entered.complete(Unit)
+                    release.await()
+                    throw ApiCallException(403, "Forbidden")
+                }
+            }
+            entered.await()
+            owner = false
+            release.complete(Unit)
+            assertEquals(MarginaliaLoad.Failed, old.await())
+            assertFalse(cache.privateReadDenied(MARGINALIA_SCOPE))
+        } finally {
+            OfflineMode.disconnected.value = oldDisconnected
+        }
     }
 
     @Test fun evidenceOpensItsOwnRecord() {

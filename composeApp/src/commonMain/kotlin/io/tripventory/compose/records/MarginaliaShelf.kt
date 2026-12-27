@@ -2,9 +2,7 @@ package io.tripventory.compose.records
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -33,12 +31,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.tripventory.compose.TravelDataApi
@@ -56,6 +57,12 @@ import io.tripventory.compose.isAuthoritativeDenial
 import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PrivateReadRevocations
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import io.tripventory.compose.UiStrings
@@ -73,12 +80,12 @@ import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.wrapped.WrappedFormat
 import io.tripventory.shared.resources.Utf8Properties
 
-private sealed interface MarginaliaLoad {
+internal sealed interface MarginaliaLoad {
     data object Loading : MarginaliaLoad
     data object Failed : MarginaliaLoad
     /** This client has no private projection reader. */
     data object Unsupported : MarginaliaLoad
-    data class Ready(val summary: MarginaliaSummaryDto) : MarginaliaLoad
+    data class Ready(val summary: MarginaliaSummaryDto, val stamp: PrivateReadRevocations) : MarginaliaLoad
 }
 
 internal const val MARGINALIA_SCOPE = "marginalia"
@@ -129,6 +136,74 @@ internal class MarginaliaShelfState(
     }
 }
 
+/**
+ * One route/account-owned request, independent of the presentation's changing history key.
+ * A received refusal belongs to the owner, not to the lazy effect that happened to await it.
+ */
+internal class MarginaliaReader(private val cache: OfflineReadCache, private val scope: CoroutineScope) {
+    private var request: Deferred<MarginaliaLoad>? = null
+    private var requestKey: Any? = null
+    private var consumedRetry: Any? = null
+
+    suspend fun read(
+        presentationKey: Any, retry: Any?, stamp: PrivateReadRevocations,
+        ownerCurrent: () -> Boolean, sourceCurrent: () -> Boolean,
+        fetch: suspend () -> MarginaliaSummaryDto?,
+    ): MarginaliaLoad {
+        val key = MARGINALIA_SCOPE
+        fun current() = ownerCurrent() && sourceCurrent() && !OfflineMode.disconnected.value &&
+            stamp.accountEpoch == cache.privateReadRevocations.value.accountEpoch
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return MarginaliaLoad.Failed
+            val previous = request
+            if (previous != null) {
+                if (requestKey === presentationKey) return previous.await()
+                if (!previous.isCompleted) {
+                    // New history/refresh keys must await the earlier refusal, not supersede it.
+                    previous.await()
+                    continue
+                }
+            }
+            if (cache.privateReadDenied(key) && (retry == null || consumedRetry === retry))
+                return MarginaliaLoad.Failed
+            val next = scope.async(start = CoroutineStart.LAZY) {
+                if (!current()) return@async MarginaliaLoad.Failed
+                consumedRetry = retry
+                val attempt = cache.beginPrivateRead(key)
+                val result = cancellableRunCatching { fetch() }
+                if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    withContext(NonCancellable) {
+                        if (ownerCurrent() && stamp.accountEpoch == cache.privateReadRevocations.value.accountEpoch &&
+                            cache.currentPrivateRead(key, attempt)) cache.resolvePrivateRead(key, attempt, false)
+                    }
+                    return@async MarginaliaLoad.Failed
+                }
+                currentCoroutineContext().ensureActive()
+                if (!current() || !cache.currentPrivateRead(key, attempt)) return@async MarginaliaLoad.Failed
+                val summary = result.getOrNull()
+                    ?: return@async if (result.isSuccess) MarginaliaLoad.Unsupported else MarginaliaLoad.Failed
+                if (!cache.resolvePrivateRead(key, attempt, true)) return@async MarginaliaLoad.Failed
+                currentCoroutineContext().ensureActive()
+                if (!current() || !cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key))
+                    return@async MarginaliaLoad.Failed
+                MarginaliaLoad.Ready(summary, cache.privateReadRevocations.value)
+            }
+            requestKey = presentationKey
+            request = next
+            next.start()
+            return next.await()
+        }
+    }
+}
+
+@Composable
+private fun rememberMarginaliaReader(cache: OfflineReadCache, api: TravelDataApi?, account: String, enabled: Boolean): MarginaliaReader =
+    key(cache, api, account, enabled) {
+        val scope = rememberCoroutineScope()
+        remember { MarginaliaReader(cache, scope) }
+    }
+
 /** Only an authorized, current read may publish a note. No private projection is persisted. */
 @Composable
 internal fun rememberMarginaliaShelf(
@@ -137,6 +212,7 @@ internal fun rememberMarginaliaShelf(
     cache: OfflineReadCache,
     refreshKey: Any?,
     liveSource: () -> Boolean,
+    ownerCurrent: () -> Boolean,
     enabled: Boolean,
     strings: UiStrings,
 ): MarginaliaShelfState {
@@ -144,10 +220,11 @@ internal fun rememberMarginaliaShelf(
     val observedOwnDenials by cache.privateReadDenials.collectAsState()
     val observedOwnRevocations by cache.privateReadRevocations.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
-    var retry by remember(api, accountKey, cache) { mutableIntStateOf(0) }
+    val reader = rememberMarginaliaReader(cache, api, accountKey, enabled)
+    var retry by remember(reader) { mutableStateOf<Any?>(null) }
     val language = strings.language.code
     val state = remember(api, accountKey, cache, refreshKey, enabled, frame.key, frame.denied, disconnected, retry, language) {
-        MarginaliaShelfState(cache, cache.privateReadRevocations.value, liveSource, enabled) { retry++ }
+        MarginaliaShelfState(cache, cache.privateReadRevocations.value, { ownerCurrent() && liveSource() }, enabled) { retry = Any() }
     }
     DisposableEffect(state) { onDispose { state.retire() } }
     var load by remember(state) { mutableStateOf<MarginaliaLoad?>(null) }
@@ -155,25 +232,20 @@ internal fun rememberMarginaliaShelf(
     LaunchedEffect(state) {
         if (!state.enabled || api == null || !state.sourceCurrent()) return@LaunchedEffect
         load = MarginaliaLoad.Loading
-        val attempt = cache.beginPrivateRead(MARGINALIA_SCOPE)
-        val result = cancellableRunCatching { api.marginaliaForAccount(accountKey) }
+        val result = reader.read(state, retry, cache.privateReadRevocations.value, ownerCurrent, state::sourceCurrent) {
+            api.marginaliaForAccount(accountKey)
+        }
         currentCoroutineContext().ensureActive()
-        if (!state.sourceCurrent() || !cache.currentPrivateRead(MARGINALIA_SCOPE, attempt)) return@LaunchedEffect
-        val summary = result.getOrNull()
-        if (result.isSuccess && summary != null) {
-            if (!cache.resolvePrivateRead(MARGINALIA_SCOPE, attempt, true)) {
-                if (state.sourceCurrent()) load = MarginaliaLoad.Failed
+        if (!state.sourceCurrent()) return@LaunchedEffect
+        if (result is MarginaliaLoad.Ready) {
+            if (!result.stamp.currentFor(cache.privateReadRevocations.value, MARGINALIA_SCOPE) ||
+                cache.privateReadDenied(MARGINALIA_SCOPE)) {
+                load = MarginaliaLoad.Failed
                 return@LaunchedEffect
             }
-            currentCoroutineContext().ensureActive()
-            if (!state.sourceCurrent() || !cache.currentPrivateRead(MARGINALIA_SCOPE, attempt) ||
-                cache.privateReadDenied(MARGINALIA_SCOPE)) return@LaunchedEffect
-            state.ownStamp = cache.privateReadRevocations.value
-            load = MarginaliaLoad.Ready(summary)
-        } else {
-            if (isAuthoritativeDenial(result.exceptionOrNull())) cache.resolvePrivateRead(MARGINALIA_SCOPE, attempt, false)
-            load = if (result.isSuccess) MarginaliaLoad.Unsupported else MarginaliaLoad.Failed
+            state.ownStamp = result.stamp
         }
+        load = result
     }
     LaunchedEffect(language, enabled, disconnected) {
         if (!enabled || disconnected || templates?.first == language) return@LaunchedEffect
@@ -268,12 +340,11 @@ internal fun MarginNotePair(
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val paired = notes.size == 2 && maxWidth >= 640.dp && LocalDensity.current.fontScale <= 1.5f
         if (paired) {
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                notes.forEach { note ->
-                    androidx.compose.runtime.key(note.id) {
-                        MarginNoteRow(note, strings, { onOpen(note, it) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(), alignActions = true) { onShare(note) }
-                    }
+            EqualHeightMarginaliaPair { index, measureOnly ->
+                val note = notes[index]
+                androidx.compose.runtime.key(note.id) {
+                    MarginNoteRow(note, strings, { if (!measureOnly) onOpen(note, it) },
+                        alignActions = !measureOnly, exposeTags = !measureOnly) { if (!measureOnly) onShare(note) }
                 }
             }
         } else {
@@ -292,11 +363,11 @@ internal fun MarginNotePair(
 @Composable
 internal fun MarginNoteRow(
     note: MarginNoteUi, strings: UiStrings, onOpen: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier, alignActions: Boolean = false, onShare: () -> Unit,
+    modifier: Modifier = Modifier, alignActions: Boolean = false, exposeTags: Boolean = true, onShare: () -> Unit,
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = modifier.fillMaxWidth().testTag("marginalia-note-${note.id}"),
+        modifier = modifier.fillMaxWidth().then(if (exposeTags) Modifier.testTag("marginalia-note-${note.id}") else Modifier),
     ) {
         Column(Modifier.padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             note.hero?.let {
@@ -311,20 +382,22 @@ internal fun MarginNoteRow(
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (alignActions) Spacer(Modifier.weight(1f))
+            // Measure the same inter-child gap before assigning the display spacer its weight.
+            else if (!exposeTags) Spacer(Modifier.height(0.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = if (note.evidence == null) Arrangement.End else Arrangement.SpaceBetween) {
                 note.evidence?.let { evidence ->
                     TextButton(
                         onClick = { onOpen(marginRoute(evidence)) },
                         // The link lines up with the sentence above it.
                         contentPadding = PaddingValues(end = 12.dp),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-evidence-${note.id}"),
+                        modifier = Modifier.heightIn(min = 48.dp).then(if (exposeTags) Modifier.testTag("marginalia-evidence-${note.id}") else Modifier),
                     ) { Text(strings.text(evidenceLabel(evidence.kind)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 TextButton(
                     onClick = onShare,
                     // No inner padding, so it stays on the card's edge when it wraps under the link.
                     contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-share-${note.id}"),
+                    modifier = Modifier.heightIn(min = 48.dp).then(if (exposeTags) Modifier.testTag("marginalia-share-${note.id}") else Modifier),
                 ) {
                     Text(strings.text(UiTextMarginalia.SHARE))
                 }
@@ -421,9 +494,11 @@ internal fun MarginaliaExportControls(strings: UiStrings, enabled: Boolean, shar
                     MarginaliaExportButton(strings.text(UiTextWrapped.SAVE), "marginalia-export-save", enabled, Modifier.fillMaxWidth(), save)
                 }
             } else {
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MarginaliaExportButton(strings.text(UiTextWrapped.SHARE), "marginalia-export-share", enabled, Modifier.weight(1f).fillMaxHeight(), share)
-                    MarginaliaExportButton(strings.text(UiTextWrapped.SAVE), "marginalia-export-save", enabled, Modifier.weight(1f).fillMaxHeight(), save)
+                EqualHeightMarginaliaPair { index, measureOnly ->
+                    val tag = if (index == 0) "marginalia-export-share" else "marginalia-export-save"
+                    val label = strings.text(if (index == 0) UiTextWrapped.SHARE else UiTextWrapped.SAVE)
+                    MarginaliaExportButton(label, if (measureOnly) null else tag, enabled, Modifier.fillMaxWidth(),
+                        if (measureOnly) ({}) else if (index == 0) share else save)
                 }
             }
             TextButton(onClick = close, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-close")) {
@@ -434,6 +509,36 @@ internal fun MarginaliaExportControls(strings: UiStrings, enabled: Boolean, shar
 }
 
 @Composable
-private fun MarginaliaExportButton(label: String, tag: String, enabled: Boolean, modifier: Modifier, action: () -> Unit) {
-    FilledTonalButton(onClick = action, enabled = enabled, modifier = modifier.heightIn(min = 48.dp).testTag(tag)) { Text(label) }
+private fun MarginaliaExportButton(label: String, tag: String?, enabled: Boolean, modifier: Modifier, action: () -> Unit) {
+    FilledTonalButton(onClick = action, enabled = enabled,
+        modifier = modifier.heightIn(min = 48.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)) { Text(label) }
+}
+
+/**
+ * IntrinsicSize.Min can understate the actual text height (e.g. German hero and share label).
+ * First measure each natural child at its final column width, without vertical constraint or
+ * action-alignment weight. Then measure the two displayed children at the larger actual height.
+ * The probes are never placed and carry no action tags. No font-size or overflow reduction.
+ */
+@Composable
+private fun EqualHeightMarginaliaPair(content: @Composable (index: Int, measureOnly: Boolean) -> Unit) {
+    SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
+        check(constraints.hasBoundedWidth)
+        val gap = 8.dp.roundToPx()
+        val firstWidth = (constraints.maxWidth - gap) / 2
+        val widths = intArrayOf(firstWidth, constraints.maxWidth - gap - firstWidth)
+        val naturalHeight = widths.indices.maxOf { index ->
+            subcompose("measure-$index") { content(index, true) }.single()
+                .measure(Constraints.fixedWidth(widths[index])).height
+        }
+        val height = naturalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)
+        val children = widths.indices.map { index ->
+            subcompose("display-$index") { content(index, false) }.single()
+                .measure(Constraints.fixed(widths[index], height))
+        }
+        layout(constraints.maxWidth, height) {
+            children[0].placeRelative(0, 0)
+            children[1].placeRelative(firstWidth + gap, 0)
+        }
+    }
 }

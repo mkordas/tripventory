@@ -192,9 +192,9 @@ internal fun AppRouteHost(
     val marginaliaEnabled = route == AppRoute.Flights && showFlightTools && selectedAirport == null
     val marginalia = io.tripventory.compose.records.rememberMarginaliaShelf(
         activeTravelDataApi, accountNamespace, readCache, marginaliaKey,
+        ownerCurrent = { marginaliaOwner() && (googleAuthProvider == null || googleAuthProvider.currentAccountOrNull()?.subject == accountNamespace) },
         liveSource = {
-            marginaliaOwner() && (googleAuthProvider == null || googleAuthProvider.currentAccountOrNull()?.subject == accountNamespace) &&
-                routeState.value == AppRoute.Flights && showFlightToolsState.value && selectedAirport == null &&
+            routeState.value == AppRoute.Flights && showFlightToolsState.value && selectedAirport == null &&
                 controller.briefingAccessAllowed.value && marginaliaKey == listOf(controller.state.value.savedFlights,
                     controller.pendingMutations.value, overviewVisitRevisionState.value, countryPrefsVersionState.value,
                     offlineCopyStatus.journeyRevision, controller.briefingAccessAllowed.value)
@@ -213,6 +213,8 @@ internal fun AppRouteHost(
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
+    val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
@@ -370,8 +372,7 @@ internal fun AppRouteHost(
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
                         funnelTelemetry.withAccountBoundary {
-                            // Remote erasure has succeeded. Attempt each local cleanup even
-                            // if another fails; never leave the old authenticated session active.
+                            // Remote erased; attempt all local cleanup and always end the session.
                             io.tripventory.compose.settings.cleanUpErasedAccount(
                                 accountNamespace, onAccountCleanup, readCache, offlineOutbox,
                                 eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
@@ -443,7 +444,7 @@ internal fun AppRouteHost(
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
-                // Different first-run insets require fresh header semantics on dismissal.
+                // Rebuild header semantics after first-run inset changes.
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
@@ -596,6 +597,7 @@ internal fun AppRouteHost(
                         flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
                         accountNamespace, googleAuthProvider, googleAccountState,
                         onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                        timelineReader = unvisitedTimeline,
                     )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
@@ -689,7 +691,7 @@ internal fun AppRouteHost(
                             },
                             onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
                             onTools = {
-                                // Keep focus on the disclosure that stays mounted for keyboard users.
+                                // Keep keyboard focus on the mounted disclosure.
                                 if (showFlightEditor) focus.clearFocus(force = true)
                                 showFlightEditor = false
                                 captureFocus = null
@@ -734,8 +736,7 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
-                        // A record is a directly actionable destination, not a control buried after the
-                        // long offline entry form and the combined airport-insights lazy item.
+                        // Records are destinations, ahead of the long entry and airport forms.
                         if (selectedAirport == null) item(key = "flight-tools-personal-records") {
                             PersonalRecordsCard(
                                 airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
@@ -1027,7 +1028,7 @@ internal fun AppRouteHost(
                     onChoice = { mutation, choice ->
                         scope.launch {
                             bestEffort {
-                                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
+                                // The drawer's onSaveTimes handles edits; only date-only/discard arrive here.
                                 if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
                             }
                             controller.refreshPendingMutations()

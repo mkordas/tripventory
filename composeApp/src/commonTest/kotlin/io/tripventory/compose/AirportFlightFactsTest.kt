@@ -15,6 +15,9 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.airports.FlightEndpoints
@@ -118,6 +121,49 @@ class AirportFlightFactsTest {
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "MLH"), airports + airport("conflict", "MLH")))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "EAP"), airports + airport("reused", "BSL")))
         assertTrue(complete(FlightEndpoints("PLANNED", "unknown", "unknown")))
+    }
+
+    @Test
+    fun rankingTimelineRefusalSurvivesRecompositionAndOnlyExplicitRetryReadsAgain() = runTest {
+        val settings = MapSettings()
+        val cache = OfflineReadCache(settings, "ranking-timeline")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val scopes = listOf(key)
+        val reader = UnvisitedTimelineReader(cache, backgroundScope)
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        suspend fun refusal(): List<VisitTimelineEntryDto> {
+            calls++
+            started.complete(Unit)
+            release.await()
+            throw ApiCallException(403, "Forbidden")
+        }
+        val stamp = cache.privateReadRevocations.value
+        val first = async { reader.read(stamp, scopes, null, { true }, { true }, ::refusal) }
+        started.await()
+        // The lazy effect is replaced while the HTTP request is still in flight.
+        first.cancelAndJoin()
+        val replacement = async { reader.read(stamp, scopes, null, { true }, { true }, ::refusal) }
+        testScheduler.runCurrent()
+        assertEquals(1, calls, "The route-owned request must survive replacement of a ranking waiter")
+        release.complete(Unit)
+        assertNull(replacement.await())
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(settings, "ranking-timeline").privateReadDenied(key))
+
+        val rejected = cache.privateReadRevocations.value
+        suspend fun fresh(): List<VisitTimelineEntryDto> { calls++; return emptyList() }
+        assertNull(reader.read(rejected, scopes, null, { true }, { true }, ::fresh))
+        assertEquals(1, calls, "A definitive refusal must not automatically retry")
+        val retry = Any()
+        val restored = reader.read(rejected, scopes, retry, { true }, { true }, ::fresh)
+        assertEquals(emptyList(), restored?.visible(cache, scopes))
+        assertFalse(cache.privateReadDenied(key))
+        assertFalse(OfflineReadCache(settings, "ranking-timeline").privateReadDenied(key))
+        assertEquals(2, calls)
+        assertNull(reader.read(rejected, scopes, retry, { true }, { true }, ::fresh))
+        assertEquals(2, calls, "The same explicit action cannot issue another request")
     }
 
     @Test
