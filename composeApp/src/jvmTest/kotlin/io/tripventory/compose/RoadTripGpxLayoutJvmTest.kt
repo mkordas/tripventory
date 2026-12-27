@@ -98,8 +98,9 @@ class RoadTripGpxLayoutJvmTest {
     @Test
     fun `compact long trip shows every first recorded country beyond two lines`() {
         val countries = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
-            "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago")
-        val starred = countries.takeLast(2)
+            "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago",
+            "Saint Helena, Ascension and Tristan da Cunha")
+        val starred = countries.takeLast(3)
         val trip = RoadTripDto(id = "long-trip", activityId = "activity", title = "Long trip",
             captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
             createdAt = "2024-01-01T10:00:00Z", customTitle = true,
@@ -124,6 +125,7 @@ class RoadTripGpxLayoutJvmTest {
                 scene.render(0L).close()
                 scene.render(32_000_000L).close()
                 val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                val countryRow = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "road-trip-first-time-${trip.id}" }
                 val first = nodes.single { node ->
                     node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "United Kingdom," } == true
                 }
@@ -135,13 +137,25 @@ class RoadTripGpxLayoutJvmTest {
                     assertTrue(bounds.width > 0f && bounds.height > 0f && bounds.left >= 0f &&
                         bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(),
                         "The actual first recorded country is clipped at $width / $fontScale: $country $bounds")
+                    if (fontScale > 1.25f) {
+                        assertTrue(bounds.width >= countryRow.boundsInRoot.width - 1f,
+                            "Large text needs the full available width: $country $bounds vs ${countryRow.boundsInRoot}")
+                    } else if (country == "South Africa") {
+                        assertTrue(bounds.width < countryRow.boundsInRoot.width - 1f,
+                            "A short ordinary-size star should remain compact: $bounds")
+                    }
                     assertTrue(bounds.top >= first.boundsInRoot.top + 2 * first.boundsInRoot.height,
                         "The fixture must exercise a star beyond the old two-line cap")
                     assertTrue(strings.text(UiTextWorld.ROAD_FIRST_TIME, country) in
                         node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
                     val layouts = mutableListOf<TextLayoutResult>()
                     assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
-                    assertTrue(!layouts.single().hasVisualOverflow, "$country must be readable, not ellipsized")
+                    val layout = layouts.single()
+                    assertTrue(!layout.hasVisualOverflow,
+                        "$country must be readable, not ellipsized ($width / $fontScale): width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
+                    if (fontScale > 1.25f && country == countries.last()) {
+                        assertTrue(layout.lineCount >= 2, "The fixture must exercise actual wrapping of a long country name")
+                    }
                 }
             } finally { scene.close() }
         }
