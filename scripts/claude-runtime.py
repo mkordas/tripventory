@@ -25,8 +25,10 @@ def session_context(payload):
         model = payload.get("to_model")
     else:
         return None
+    if isinstance(model, str):
+        model = model.removesuffix("[1m]")
     # The guide lists Sonnet once, without a version, so any release reports that Claim ID.
-    if isinstance(model, str) and re.fullmatch(r"claude-sonnet(-[0-9]{1,8}){1,3}", model):
+    if isinstance(model, str) and re.fullmatch(r"claude-sonnet([.-][0-9]{1,8}){1,3}", model):
         model = "claude-sonnet"
     # Don't echo arbitrary input, provider session IDs, transcript paths or prompts.
     if not isinstance(model, str) or model not in known_models():
