@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,10 +49,13 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
 import kotlinx.serialization.builtins.ListSerializer
 
+private val emblemSize = 72.dp
+
 @Composable
 internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        // The asynchronous history snapshot must not push the atlas down during zoom.
+        modifier = Modifier.fillMaxWidth().heightIn(min = emblemSize),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -60,7 +65,8 @@ internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold
         )
-        worldmark()
+        // Keep the same line breaks when the compact emblem becomes available.
+        Box(Modifier.widthIn(min = emblemSize), contentAlignment = Alignment.CenterEnd) { worldmark() }
     }
 }
 
@@ -92,11 +98,15 @@ internal fun OverviewWorldmark(
         refreshWrappedAircraftTiers(readCache, aircraftTypeApi) { labels = it }
         catalogueRevision++
     }
-    LaunchedEffect(accountNamespace, readCache, airportCatalogue, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey) {
+    val airportRevision = airportCatalogue?.revision?.collectAsState()?.value
+    LaunchedEffect(accountNamespace, readCache, airportCatalogue, airportRevision, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey) {
         val found = cancellableRunCatching {
             val places = WorldmarkPlaces()
             val input = loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmark = places)
-            WorldmarkSnapshot(input, places)
+            val resolved = if (input.aircraftCatalogue.isNullOrEmpty() && labels.isNotEmpty()) {
+                input.copy(aircraftCatalogue = labels.keys)
+            } else input
+            WorldmarkSnapshot(resolved, places)
         }.getOrNull()
         if (found != null) snapshot = found
     }
@@ -150,7 +160,7 @@ internal fun OverviewWorldmark(
             )
         }
         Box(
-            Modifier.size(72.dp)
+            Modifier.size(emblemSize)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), CircleShape),
@@ -159,7 +169,7 @@ internal fun OverviewWorldmark(
             Canvas(Modifier.size(62.dp).testTag("overview-worldmark-rings")) {
                 drawWorldmark(
                     rings, Offset(size.width / 2f, size.height / 2f), minOf(size.width, size.height) / 2f,
-                    scale = 0.75f * density, trackAlpha = 0.46f
+                    scale = 0.75f * density, trackAlpha = 0.46f, useDomainColors = true
                 )
             }
         }

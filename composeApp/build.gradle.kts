@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
 import org.gradle.api.plugins.ExtensionAware
 
@@ -21,6 +22,33 @@ if (!webOnly && !iosSimOnly && !jvmOnly) {
 }
 if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
+}
+
+// Web painterResource normally fetches each vector on first display, possibly after going offline.
+val generateOfflineTrophies = tasks.register("generateOfflineTrophies") {
+    val trophyDrawables = fileTree("src/commonMain/composeResources/drawable") { include("trophy_*.xml") }
+    val trophySource = layout.buildDirectory.dir("generated/offlineTrophies")
+    inputs.files(trophyDrawables).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(trophySource)
+    doLast {
+        val files = trophyDrawables.files.sortedBy { it.name }
+        check(files.isNotEmpty() && files.sumOf { it.length() } <= 1_000_000L) {
+            "Web trophy art must be present and fit within 1 MB"
+        }
+        val output = trophySource.get().file("OfflineTrophies.kt").asFile
+        output.parentFile.mkdirs()
+        output.bufferedWriter().use { writer ->
+            writer.appendLine("package io.tripventory.compose.resources")
+            writer.appendLine("import org.jetbrains.compose.resources.DrawableResource")
+            writer.appendLine("internal val offlineTrophies = mapOf<DrawableResource, String>(")
+            for (file in files) {
+                val xml = file.readText().replace("\\", "\\\\").replace("\"", "\\\"")
+                    .replace("$", "\\$").replace("\n", "\\n").replace("\r", "\\r")
+                writer.appendLine("    Res.drawable.${file.nameWithoutExtension} to \"$xml\",")
+            }
+            writer.appendLine(")")
+        }
+    }
 }
 
 kotlin {
@@ -112,8 +140,7 @@ kotlin {
             }
         }
         if (!iosSimOnly && !jvmOnly) {
-            wasmJsMain.dependencies {
-            }
+            wasmJsMain.get().kotlin.srcDir(generateOfflineTrophies)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -196,5 +223,55 @@ if (!webOnly && !iosSimOnly) {
         workingDir = rootProject.projectDir
         javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
+    }
+}
+
+// Generate a complete shell for each Wasm distribution, including content-hashed binaries.
+// The browser worker can only serve files from this allowlist, never arbitrary GET requests.
+if (!iosSimOnly && !jvmOnly) {
+    val workerTemplate = layout.projectDirectory.file("src/wasmJsMain/worker/offline.js")
+    for ((dirName, taskName) in listOf(
+        "developmentExecutable" to "wasmJsBrowserDevelopmentExecutableDistribution",
+        "productionExecutable" to "wasmJsBrowserDistribution"
+    )) {
+        val distribution = layout.buildDirectory.dir("dist/wasmJs/$dirName")
+        tasks.matching { it.name == taskName }.configureEach {
+            val workerFile = distribution.map { it.file("tripventory-worker.js") }
+            inputs.file(workerTemplate)
+            outputs.file(workerFile)
+            doLast {
+                val root = distribution.get().asFile
+                // Only allowlist and precache the core shell and country-memory assets so the worker never
+                // intercepts optional resources (such as inlined trophies, place-art packs, or basemap binaries).
+                val assets = root.walkTopDown().filter { it.isFile }.map { it.relativeTo(root).invariantSeparatorsPath }
+                    .filter {
+                        it == "index.html" || it == "composeApp.js" || it.endsWith(".wasm") ||
+                            it.contains("/files/i18n/") || it.endsWith("/files/country/choices.tsv") ||
+                            it.contains("/font/inter_") || it.endsWith("/font/atlas_flags.ttf")
+                    }.sorted().toList()
+                require("index.html" in assets && "composeApp.js" in assets && assets.any { it.endsWith(".wasm") })
+                val digest = MessageDigest.getInstance("SHA-256")
+                digest.update(workerTemplate.asFile.readBytes())
+                assets.forEach { path ->
+                    digest.update(path.toByteArray())
+                    root.resolve(path).inputStream().use { stream ->
+                        val buffer = ByteArray(65536)
+                        while (true) {
+                            val size = stream.read(buffer)
+                            if (size < 0) break
+                            digest.update(buffer, 0, size)
+                        }
+                    }
+                }
+                val version = digest.digest().joinToString("") { "%02x".format(it) }
+                val files = assets.joinToString(",") { path ->
+                    require(path.none { it in "'\\\r\n?#" })
+                    "'$path'"
+                }
+                workerFile.get().asFile.writeText(
+                    "const version = '$version', assets = [$files];\n" + workerTemplate.asFile.readText()
+                )
+            }
+        }
     }
 }

@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WorldmarkMotionTest {
-    private val size = Size(400f, 250f)
+    private val size = Size(400f, 308f)
 
     @Test
     fun rotationAndDragMoveTheSphereWithoutMovingTheZoomLimits() {
@@ -30,14 +30,20 @@ class WorldmarkMotionTest {
     }
 
     @Test
-    fun tapsFollowTheFourTiltedOrbitsAtDifferentZoomLevels() {
+    fun tapsFollowTheFourOrbitsAtDifferentZoomLevels() {
         val motion = WorldmarkMotion()
-        val center = Offset(200f, 125f)
+        val center = Offset(200f, 154f)
         for (factor in listOf(1f, 0.8f, 1.25f)) {
             motion.magnify(factor)
-            listOf(157f, 131f, 105f, 79f).forEachIndexed { index, dx ->
-                val offset = Offset(dx, -dx * 0.231f) * motion.zoom
-                assertEquals(index, motion.ringAt(size, center + offset, 4))
+            listOf(172.96f, 150.88f, 128.8f, 106.72f).forEachIndexed { index, dx ->
+                val radius = dx * motion.zoom
+                assertEquals(radius, motion.orbit(size.width, index, 4), 0.001f)
+                // Major and minor axes at -14 degrees, plus the 12 o'clock tick.
+                val major = Offset(0.970296f, -0.241922f) * radius
+                val minor = Offset(0.193538f, 0.776237f) * radius
+                for (offset in listOf(major, minor, -major, -minor, Offset(0f, -0.80856f * radius))) {
+                    assertEquals(index, motion.ringAt(size, center + offset, 4))
+                }
             }
             assertNull(motion.ringAt(size, center, 4))
             assertNull(motion.ringAt(size, Offset.Zero, 4))

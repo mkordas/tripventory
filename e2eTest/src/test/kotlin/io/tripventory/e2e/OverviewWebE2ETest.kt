@@ -299,16 +299,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
         page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
-        val dock = page.locator("#global-action-dock")
+        val nav = page.locator("#main-bottom-navigation")
         val list = page.locator("#main-scroll-list")
-        val capture = page.locator("#global-quick-capture")
-        dock.waitFor()
-        page.waitForCondition {
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            val action = capture.boundingBox() ?: return@waitForCondition false
-            viewport.y + viewport.height <= action.y - 7.0 &&
-                action.width in 48.0..64.0 && action.height in 48.0..64.0
-        }
+        val capture = page.locator("#global-header #global-quick-capture")
+        nav.waitFor()
+        assertEquals(0, page.locator("#global-action-dock").count())
+        capture.waitFor()
+        val listBox = checkNotNull(list.boundingBox())
+        val action = checkNotNull(capture.boundingBox())
+        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
+        val bar = checkNotNull(nav.boundingBox())
+        assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
+        assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
+            "Quick Capture must be in the top right at ${action.x}, ${action.y}")
+        assertTrue(action.x + action.width <= settings.x + 1.0,
+            "Quick Capture must sit before Settings: ${action.x}..${action.x + action.width} vs ${settings.x}")
+        assertTrue(action.width in 48.0..56.0 && action.height in 48.0..56.0,
+            "Quick Capture target is ${action.width} × ${action.height}")
         val period = page.locator("#atlas-period")
         val slider = page.locator("#overview-era-slider")
         period.waitFor()
@@ -490,10 +497,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val bottom get() = y + height
         }
         // One browser evaluation samples the actual list, all cards in DOM order and
-        // the mobile dock from the same layout frame. Sequential boundingBox calls
+        // the navigation bar from the same layout frame. Sequential boundingBox calls
         // can straddle the Compose canvas wheel animation and invent a non-aligned row.
         fun shelfFrame(): List<ShelfBounds> = (page.locator(
-            "#main-scroll-list, [id^='overview-rarest-find-'], #global-action-dock #global-quick-capture"
+            "#main-scroll-list, [id^='overview-rarest-find-'], #main-bottom-navigation"
         ).evaluateAll("""nodes => nodes.map(n => {
             const r = n.getBoundingClientRect();
             return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
@@ -540,12 +547,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
-        // Wait for the actual narrow-layout dock outside the scroll viewport first.
-        val capture = page.locator("#global-action-dock #global-quick-capture")
+        // Wait for the compact navigation bar to meet the scroll viewport.
+        val navigation = page.locator("#main-bottom-navigation")
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
-            val fab = capture.boundingBox() ?: return@waitForCondition false
-            viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+            val bar = navigation.boundingBox() ?: return@waitForCondition false
+            viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
         }
         revealShelf()
         // A partially clipped Compose semantics node can report only its visible rectangle.
@@ -555,22 +562,87 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val phoneViewport = checkNotNull(list.boundingBox())
         page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
-        val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
-        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        val navigationInset = requireNotNull(page.viewportSize()).height - checkNotNull(navigation.boundingBox()).y + 8.0
+        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = navigationInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val phoneFrame = shelfFrame()
         val phoneCards = cards(phoneFrame)
         assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
         assertEquals(expectedIds, phoneCards.map { it.id.removePrefix("overview-rarest-find-") }, "Phone lifetime finds retain server rank order: $phoneFrame")
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column: $phoneFrame")
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
-        val fabBounds = phoneFrame.single { it.id == "global-quick-capture" }
+        val navBounds = phoneFrame.single { it.id == "main-bottom-navigation" }
         val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
         val lastCard = phoneCards.last()
         assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
             "The last trophy must be fully visible after scrolling: $phoneFrame")
-        assertTrue(lastCard.bottom <= fabBounds.y - 8.0,
-            "The last trophy must clear the floating capture action by at least 8 px: $phoneFrame")
+        assertTrue(lastCard.bottom <= navBounds.y - 8.0,
+            "The last trophy must clear the bottom navigation by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `rarest find airport shows its country not traffic and opens the real profile`() = withFailureArtifact {
+        // Only a synthetic manual visit is seeded; no live provider call. KRK and SAB are present in the E2E fixture.
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-01T08:00", "2020-05-01T12:15")
+        val response = httpClient.send(
+            backendRequest("/api/v1/dashboard/rarest-finds").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, response.statusCode(), response.body())
+        val airport = page.evaluate(
+            "raw => JSON.parse(raw).items.find(x => x.airportCode === 'SAB')", response.body()
+        ) as Map<*, *>
+        val id = airport["geoEntityId"] as String
+        val name = airport["name"] as String
+        assertEquals("Saba · Netherlands", airport["airportCountryName"])
+        assertEquals(32400.0, (airport["annualVolume"] as Number).toDouble())
+        val row = page.locator("#overview-rarest-find-$id")
+        for ((width, height) in listOf(1440 to 1000, 390 to 844)) {
+            page.setViewportSize(width, height)
+            page.navigate("$webBaseUrl/#/overview")
+            val list = page.locator("#main-scroll-list")
+            list.waitFor()
+            page.waitForCondition {
+                val b = list.boundingBox() ?: return@waitForCondition false
+                if (width == 390) b.width <= 391 else b.width > 390
+            }
+            val bottomInset = if (width == 390) {
+                val navigation = page.locator("#main-bottom-navigation")
+                navigation.waitFor()
+                page.waitForCondition {
+                    val viewport = list.boundingBox() ?: return@waitForCondition false
+                    val bar = navigation.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
+                }
+                height - checkNotNull(navigation.boundingBox()).y + 8.0
+            } else 0.0
+            // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
+            for (step in 1..35) {
+                if (row.count() == 1 && row.isVisible) break
+                val b = checkNotNull(list.boundingBox())
+                page.mouse().move(b.x + 8.0, b.y + b.height / 2.0)
+                page.mouse().wheel(0.0, 800.0)
+                runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
+                    Page.WaitForConditionOptions().setTimeout(1000.0)) }
+            }
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            assertThat(row).containsText("SAB")
+            assertThat(row).containsText(name)
+            assertThat(row).containsText("Saba · Netherlands")
+            assertTrue(!row.innerText().contains("passenger", ignoreCase = true))
+            assertTrue("32,400" !in row.innerText() && "2025" !in row.innerText())
+            val box = checkNotNull(row.boundingBox())
+            assertTrue(box.y >= 0.0 && box.y + box.height <= height - bottomInset,
+                "The full card must clear the navigation")
+            if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
+            else captureEvidence("rarest-airport-country-wide", stable = true)
+            row.clickComposeInMainList(browserBottomInset = bottomInset,
+                minimumStableMillis = 350L)
+            page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+            page.locator("#entity-back").waitFor()
+        }
     }
 
     @Test

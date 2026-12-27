@@ -908,11 +908,14 @@ private fun SettingsGroupDetail(
                     capability = funnelCapability,
                     onToggle = onToggleFunnelConsent,
                 )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                LiveSharingSettingsSection(unboundApi = api, accountNamespace = accountNamespace)
                 Box(modifier = Modifier.fillMaxWidth().testTag("settings-live-sharing-slot")) {
                     liveSharingSlot()
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 ConnectSettingsSection(api = api)
+                io.tripventory.compose.settings.gmail.GmailSettingsSection(accountNamespace)
             }
 
             SettingsGroup.LANGUAGE -> {

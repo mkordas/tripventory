@@ -30,7 +30,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.extension.ExtendWith
 
+@ExtendWith(ComposeSceneOnEdt::class)
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class RoadTripGpxLayoutJvmTest {
     @BeforeTest

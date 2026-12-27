@@ -14,7 +14,7 @@ class LiveMomentTextTest {
         Utf8Properties.parseStrict(File(catalogueDir, "live-moments-i18n/$locale.properties").readText())
     }
     private val keys = LiveMomentKind.entries.map { "live.${it.name}" } +
-        listOf("live.digest", "live.generic")
+        listOf("live.digest", "live.generic", "live.countries", "live.completed")
     private val placeholder = Regex("\\{[A-Za-z]+}")
     private val allowedPlaceholders = mapOf(
         "live.AT_ATTRACTION" to setOf("{place}", "{time}"),
@@ -25,6 +25,8 @@ class LiveMomentTextTest {
         "live.COLLECTION_MILESTONE" to setOf("{place}", "{count}"),
         "live.digest" to setOf("{name}", "{count}"),
         "live.generic" to emptySet(),
+        "live.countries" to emptySet(),
+        "live.completed" to setOf("{place}"),
     )
 
     @Test
@@ -176,5 +178,18 @@ class LiveMomentTextTest {
     fun unsupportedLocaleFallsBackToEnglish() {
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "xx"))
         assertEquals("New live moment", LiveMomentText.renderGeneric(templates, "en-US"))
+    }
+
+    /** The Live Odyssey page (TV-1053) renders moments from copies of the server templates in the client packs. */
+    @Test
+    fun clientPacksCarryTheSameMomentTemplatesAsTheServer() {
+        val clientDir = File("../composeApp/src/commonMain/composeResources/files/i18n").canonicalFile
+        val momentKeys = LiveMomentKind.entries.map { "live.${it.name}" } + "live.completed"
+        LiveMomentText.LOCALES.forEach { locale ->
+            val client = Utf8Properties.parseStrict(File(clientDir, "$locale.properties").readText())
+            momentKeys.forEach { key ->
+                assertEquals(templates.getValue(locale).getValue(key), client[key], "$key in $locale")
+            }
+        }
     }
 }

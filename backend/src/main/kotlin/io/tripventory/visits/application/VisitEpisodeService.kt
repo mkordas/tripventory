@@ -4,6 +4,10 @@ import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.privacy.application.LiveMomentRecorder
+import io.tripventory.privacy.domain.LiveMomentRecordEvent
+import io.tripventory.shared.livemoments.LiveConfidence
+import io.tripventory.shared.livemoments.LiveMomentKind
+import io.tripventory.shared.livemoments.LiveOrigin
 import io.tripventory.visits.domain.VisitDatePrecision
 import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDateSemantics
@@ -14,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 data class CreateVisitCommand(
@@ -435,6 +440,23 @@ class VisitEpisodeService(
             )
         )
         autoVisits.persistReceipt(userId, created.id, command.geoEntityId, receipt)
+        // Receipt validation admits only AUTO attractions. The recorder supplies server processing time.
+        liveMoments.record(
+            LiveMomentRecordEvent(
+                userId = userId,
+                kind = LiveMomentKind.AT_ATTRACTION,
+                origin = LiveOrigin.AUTO_VISIT_CONFIRMED,
+                placeEntityId = created.geoEntityId,
+                sourceRef = created.id.toString(),
+                occurredAt = receipt.lastFixAt,
+                observedAt = receipt.deviceCreatedAt,
+                confidence = LiveConfidence.AUTO,
+                // The visit belongs to its first inside fix; announcement deduplication
+                // belongs to the actual qualifying occurrence, even across midnight.
+                localDate = receipt.lastFixAt.atZone(ZoneId.of(receipt.zoneId)).toLocalDate(),
+                zoneId = ZoneId.of(receipt.zoneId),
+            ),
+        )
         return findOne(userId, created.id)
     }
 

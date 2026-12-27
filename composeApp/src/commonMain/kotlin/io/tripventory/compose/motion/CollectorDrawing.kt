@@ -51,6 +51,7 @@ internal fun DrawScope.drawCollectorCard(
         }
     }
     layout.emblem?.let { drawWorldmark(it.rings, Offset(it.centerX, it.centerY), it.radius, layout.scale) }
+    layout.stamps.forEach { drawStamp(it) }
     if (drawTexts) layout.texts.forEach { drawText(it.layout, topLeft = Offset(it.x, it.y)) }
 }
 

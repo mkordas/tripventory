@@ -9,16 +9,18 @@ import kotlin.test.assertTrue
 
 class OverviewRarestFindsTest {
     @Test
-    fun historicAirportDoesNotShowOldTrafficAsCurrent() {
-        val find = RarestFindDto("historic", RarestFindKind.AIRPORT, "Historic airport", RarityTier.MYTHIC,
-            vaulted = true, annualVolume = 100000L, airportExplanation = "VAULTED_HISTORIC")
-        listOf("en", "pl").forEach { locale ->
-            val strings = UiStrings(UiLanguages.fromTag(locale))
-            val evidence = rarityEvidence(find, strings)
-            assertEquals(1, evidence.size)
-            assertEquals(strings.text("airport.rarity.explain.VAULTED_HISTORIC"), evidence.single())
-            assertTrue(!evidence.single().any { it.isDigit() }, "Historic traffic must not appear as current: $locale")
-        }
+    fun airportShowsOnlyCountryAlongsideBadgeEvenWithTrafficAndExplanation() {
+        val find = RarestFindDto("airport", RarestFindKind.AIRPORT, "Test airport", RarityTier.EPIC,
+            annualVolume = 32000L, volumeYear = 2025, airportCountryName = "Niderlandy",
+            airportExplanation = "HUB_CAPPED_EXTREMITY_PROMOTED")
+        val strings = UiStrings(UiLanguages.fromTag("pl"))
+        assertEquals("Niderlandy", airportCountryLabel(find))
+        assertTrue(rarityEvidence(find, strings).isEmpty())
+        val historic = find.copy(vaulted = true, airportExplanation = "VAULTED_HISTORIC")
+        assertEquals("Niderlandy", airportCountryLabel(historic))
+        assertTrue(rarityEvidence(historic, strings).isEmpty())
+        assertEquals(null, airportCountryLabel(find.copy(airportCountryName = null)))
+        assertEquals(null, airportCountryLabel(find.copy(airportCountryName = "  ")))
     }
 
     @Test

@@ -625,6 +625,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // Switching away during active playback is covered independently by the desktop keyboard scenario.
         page.locator("#motion-pause").clickComposeInMainList()
         page.locator("#motion-play").waitFor()
+        verifyMiniatures(
+            phone = true,
+            onOpenButton = { captureEvidence("wrapped-studio-miniatures-phone", stable = true) },
+            onInk = { captureEvidence("wrapped-studio-ink-phone", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-timelapse-phone", stable = true) },
+        )
         page.locator("#wrapped-tab-cards").clickComposeInMainList(browserBottomInset = 112.0)
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
         page.locator("#motion-studio").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -758,6 +764,69 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-prepare-link").waitFor()
     }
 
+    private fun verifyMiniatures(
+        phone: Boolean,
+        onOpenButton: () -> Unit,
+        onInk: () -> Unit,
+        onAtlas: () -> Unit,
+    ) {
+        // The last action can reach the list end. Measure the actual navigation bar,
+        // as in the Cards flow, so a fully exposed button remains reachable.
+        val inset = if (phone) {
+            val navTop = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+            requireNotNull(page.viewportSize()).height - navTop
+        } else 10.0
+        fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset)
+        tap("motion-settings-toggle")
+        // The desktop test has just exercised reduced motion in the personal film.
+        if (!phone) {
+            tap("motion-reduced")
+            assertThat(page.locator("#motion-reduced[aria-selected=true]")).hasCount(0)
+        }
+        val open = page.locator("#motion-mini-open")
+        open.scrollComposeIntoView(bottomInset = inset)
+        if (phone) {
+            val button = requireNotNull(open.boundingBox())
+            val nav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
+            assertTrue(button.y >= 0 && button.y + button.height <= nav.y)
+        }
+        onOpenButton()
+        tap("motion-mini-open")
+        assertThat(page.locator("#motion-mini-note")).hasText("Sample visits · Preview only")
+        val preview = page.locator("#motion-preview")
+        val scrub = page.locator("#motion-scrub")
+        fun framePlayer() {
+            page.locator("#motion-player").scrollComposeIntoView(bottomInset = inset)
+            if (phone) {
+                val nav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
+                for (target in listOf(preview, scrub, page.locator("#motion-play"))) {
+                    val bounds = requireNotNull(target.boundingBox())
+                    assertTrue(bounds.y >= -1 && bounds.y + bounds.height <= nav.y, "Sample and controls above navigation")
+                }
+            }
+        }
+        assertThat(preview).hasAccessibleName("Eiffel Tower")
+        scrub.clickComposeInMainList(horizontalFraction = 0.41, browserBottomInset = inset)
+        assertThat(page.locator("#motion-counter")).hasText(Pattern.compile("0:04 / 0:11"))
+        framePlayer()
+        onInk()
+        scrub.clickComposeInMainList(horizontalFraction = 0.80, browserBottomInset = inset)
+        assertThat(preview).hasAccessibleName(Pattern.compile("Atlas through the years .*202[34].*Canada.*"))
+        framePlayer()
+        onAtlas()
+        tap("motion-reduced")
+        assertThat(preview).hasAccessibleName(Pattern.compile("Atlas through the years .*All visits.*Algeria"))
+        if (phone) {
+            val close = page.locator("#motion-mini-close")
+            close.scrollComposeInMainList(browserBottomInset = inset)
+            val bounds = requireNotNull(close.boundingBox())
+            val nav = requireNotNull(page.locator("#navigation-achievements").boundingBox())
+            assertTrue(bounds.y >= 0 && bounds.y + bounds.height <= nav.y, "Back to my video must clear navigation")
+        }
+        tap("motion-mini-close")
+        assertThat(page.locator("#motion-counter")).hasText("0:00 / 0:15")
+    }
+
     private fun enterVideoFromCards() {
         // The selector can mount before the loaded Cards layout. Establish the starting
         // state before measuring the canvas target, then require a real mode transition.
@@ -867,6 +936,12 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.55)
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[5-9] / 0:15"))).waitFor()
         captureEvidence("wrapped-studio-video-stat-wide")
+        verifyMiniatures(
+            phone = false,
+            onOpenButton = { captureEvidence("wrapped-studio-miniatures-wide", stable = true) },
+            onInk = { captureEvidence("wrapped-studio-ink-wide", stable = true) },
+            onAtlas = { captureEvidence("wrapped-studio-timelapse-wide", stable = true) },
+        )
         // Desktop functional coverage must not depend on a preceding mobile resize.
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#wrapped-tab-cards").clickComposeInMainList()

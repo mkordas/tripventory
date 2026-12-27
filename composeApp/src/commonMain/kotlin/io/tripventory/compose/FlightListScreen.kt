@@ -47,6 +47,7 @@ import io.tripventory.shared.domain.FlightNumberInput
 import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.domain.SavedFlightFilter
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.ScreenStateNotice
@@ -100,6 +101,7 @@ internal fun FlightHistoryHeader(
     toolsFocusRequester: FocusRequester,
     firstRecordFocusRequester: FocusRequester?,
     onToolsFocusAttached: (Boolean) -> Unit,
+    onPreview: (() -> Unit)? = null,
 ) {
     val notifyToolsFocus by rememberUpdatedState(onToolsFocusAttached)
     DisposableEffect(toolsFocusRequester) {
@@ -150,11 +152,17 @@ internal fun FlightHistoryHeader(
                 onRetry = onRetry,
                 tag = "flight-history-availability",
                 actionTag = "flight-history-retry",
+                quiet = true,
             )
             FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (onPreview != null) {
+                TextButton(onClick = onPreview, modifier = Modifier.testTag("flight-plans-open")) {
+                    Text(strings.text("flight.plans.open"))
+                }
+            }
             TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                 Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
             }
@@ -226,6 +234,8 @@ internal fun LazyListScope.flightHistoryItems(
     filter: SavedFlightFilter,
     projection: FlightHistoryProjection,
     strings: UiStrings,
+    connections: Map<String, FlightConnection>,
+    readCache: OfflineReadCache,
     onFilter: (SavedFlightFilter) -> Unit,
     onOpen: (String) -> Unit
 ) {
@@ -257,6 +267,7 @@ internal fun LazyListScope.flightHistoryItems(
         }
         items(entries, key = { it.id }) { flight ->
             FlightListItem(flight, airports, strings) { onOpen(flight.id) }
+            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
         }
     }
 }

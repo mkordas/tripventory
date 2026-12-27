@@ -773,12 +773,122 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                 calls = [json.loads(line) for line in self.log.read_text().splitlines()]
                 self.assertEqual(sum(args[:2] == ["run", "download"] for args in calls), downloads)
 
+    def late_fixture(self):
+        directory = self.command("/screenshots flights mobile")
+        original = self.root / "pr-screenshots"
+        directory.rename(original)
+        raw = (original / "plan.json").read_bytes()
+        self.assertNotIn("merge", json.loads(raw))
+        self.env["PLAN_DIGEST"] = hashlib.sha256(raw).hexdigest()
+        self.env["REVISION"] = HEAD
+        self.data = json.loads(self.state.read_text())
+        self.data.update(ready_artifacts=list(BUNDLE_IDS), bundle_revision=REV, bundle_mode="production-v1")
+        self.prepare({"action": "created"})
+        self.outputs.unlink(missing_ok=True)
+        return original, raw
+
+    def test_late_bundle_miss_preserves_original_head_without_extra_runner(self):
+        original, raw = self.late_fixture()
+        self.data["ready_artifacts"] = []
+        self.prepare({"action": "created"})
+        result = self.run_script("late-screenshot-bundle.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / "pr-screenshots-late").exists())
+        self.assertFalse(Path(self.env["GITHUB_ENV"]).exists())
+        self.assertFalse(self.outputs.exists())
+        self.assertEqual((original / "plan.json").read_bytes(), raw)
+
+    def test_late_bundle_download_failure_does_not_change_head_environment(self):
+        original, raw = self.late_fixture()
+        self.data["change_attempt_on_download"] = True
+        self.prepare({"action": "created"})
+        result = self.run_script("late-screenshot-bundle.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(Path(self.env["GITHUB_ENV"]).exists())
+        self.assertFalse(self.outputs.exists())
+        self.assertEqual((original / "plan.json").read_bytes(), raw)
+
+    def test_late_bundle_hit_freezes_same_reservation_and_verified_source(self):
+        original, raw = self.late_fixture()
+        result = self.run_script("late-screenshot-bundle.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        late = self.root / "pr-screenshots-late"
+        augmented = json.loads((late / "plan.json").read_bytes())
+        self.assertEqual({k: v for k, v in augmented.items() if k != "merge"}, json.loads(raw))
+        self.assertEqual(augmented["merge"], {"revision": REV, "base": BASE, "run": 123,
+                                             "attempt": 2, "job": 456, "artifacts": BUNDLE_IDS})
+        self.assertEqual((original / "plan.json").read_bytes(), raw)
+        digest = hashlib.sha256((late / "plan.json").read_bytes()).hexdigest()
+        self.assertIn("selected=true", self.outputs.read_text())
+        self.assertIn("digest=" + digest, self.outputs.read_text())
+        self.assertIn("SOURCE_MODE=merge", Path(self.env["GITHUB_ENV"]).read_text())
+        self.assertIn("REVISION=" + REV, Path(self.env["GITHUB_ENV"]).read_text())
+        self.assertIn("TRIPVENTORY_BACKEND_JAR=", Path(self.env["GITHUB_ENV"]).read_text())
+
+        def verify(candidate):
+            (late / "plan.json").write_text(json.dumps(candidate))
+            d = hashlib.sha256((late / "plan.json").read_bytes()).hexdigest()
+            return subprocess.run(["python3", str(ROOT / "scripts/pr-screenshots.py"), "verify-late-plan",
+                                   "--original-dir", str(original), "--original-digest", self.env["PLAN_DIGEST"],
+                                   "--dir", str(late), "--digest", d], cwd=ROOT, env=self.env,
+                                  text=True, capture_output=True)
+        self.assertEqual(verify(augmented).returncode, 0)
+        for key, value in [("key", "0" * 16), ("views", []), ("spec", "none"), ("head", "d" * 40), ("extra", True)]:
+            with self.subTest(key=key):
+                self.assertNotEqual(verify(dict(augmented, **{key: value})).returncode, 0)
+
+    def test_late_publisher_uses_original_reservation_and_actual_merge_revision(self):
+        original, raw = self.late_fixture()
+        result = self.run_script("late-screenshot-bundle.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        late = self.root / "pr-screenshots-late"
+        plan = json.loads((late / "plan.json").read_bytes())
+        digest = hashlib.sha256((late / "plan.json").read_bytes()).hexdigest()
+        remote = self.root / "evidence.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True)
+        self.env.update(FAKE_EVIDENCE_REMOTE=str(remote), GIT_CONFIG_COUNT="1",
+                        GIT_CONFIG_KEY_0=f"url.{remote.as_uri()}.insteadOf",
+                        GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
+                        GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"),
+                        SCREENSHOT_RENDER_SUCCEEDED="true", ORIGINAL_PLAN_DIR=str(original),
+                        ORIGINAL_PLAN_DIGEST=self.env["PLAN_DIGEST"])
+        for index, view in enumerate(plan["views"]):
+            (late / (view + ".png")).write_bytes(self.fixture_png(390, 844, index))
+        result = self.run_script("publish-evidence.sh", str(late), "42", HEAD, digest, "merge")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        body = json.loads(self.state.read_text())["comments"][0]["body"]
+        prefix = "<!-- pr-screenshot-manifest: "
+        manifest = json.loads(next(line[len(prefix):-4] for line in body.splitlines() if line.startswith(prefix)))
+        self.assertEqual((manifest["source"], manifest["revision"], manifest["head"], manifest["key"]),
+                         ("merge", REV, HEAD, json.loads(raw)["key"]))
+        self.assertEqual(set(v["id"] for v in manifest["views"]), set(plan["views"]))
+
+    def test_late_bundle_rejects_stale_selector_without_starting_head(self):
+        original, raw = self.late_fixture()
+        self.data["pr"]["body"] = "Screenshots: none"
+        self.prepare({"action": "created"})
+        result = self.run_script("late-screenshot-bundle.sh")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("obsolete=true", self.outputs.read_text())
+        self.assertFalse(Path(self.env["GITHUB_ENV"]).exists())
+        self.assertEqual((original / "plan.json").read_bytes(), raw)
+
+    def test_suppressed_optional_job_cannot_hide_terminal_failure(self):
+        directory = self.command("/screenshots flights mobile")
+        digest = hashlib.sha256((directory / "plan.json").read_bytes()).hexdigest()
+        self.env.update(SCREENSHOT_RENDER_SUCCEEDED="false", SCREENSHOT_TERMINAL_FAILURE="true")
+        result = self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("Status: Failed", json.loads(self.state.read_text())["comments"][0]["body"])
+        # Obsolete or already-completed requests must not create spurious failures.
+        self.assertEqual(self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest).returncode, 0)
+
     def test_cold_head_build_compiles_capture_sources_before_wasm(self):
         renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
         capture = (ROOT / "scripts/run-web-e2e.sh").read_text()
         build = renderer.split("      - name: Build exact branch production bundle", 1)[1]
         build = build.split("      - name: Retain exact HEAD production bundle", 1)[0]
-        self.assertIn("inputs.capture && inputs.mode == 'head' && steps.head-cache.outputs.hit != 'true'", build)
+        self.assertIn("inputs.capture && inputs.mode == 'head' && steps.late.outputs.selected != 'true' && steps.head-cache.outputs.hit != 'true'", build)
         self.assertIn("working-directory: target", build)
         compile_line = next(line for line in build.splitlines() if ":e2eTest:testClasses" in line)
         wasm_line = next(line for line in build.splitlines() if ":composeApp:wasmJsBrowserDistribution" in line)
@@ -829,12 +939,19 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
         self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
         self.assertIn("inputs.mode == 'merge' && 5 || 45", renderer)
-        self.assertIn("inputs.mode == 'merge' && 3 || 30", renderer)
+        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && 3 || 30", renderer)
         self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
         self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
         self.assertNotIn("cancel-in-progress: true", renderer)
         self.assertIn("report-failure:", caller)
+        self.assertIn("needs.render-head.outputs.late_selected == 'true'", caller)
+        self.assertIn("allow_late: false", caller)
+        self.assertIn("ORIGINAL_PLAN_DIGEST:", caller)
+        self.assertIn("pr-ui-evidence-late-merge", caller)
+        self.assertIn("steps.late.outputs.selected == 'true' && 'late-merge' || inputs.mode", renderer)
+        self.assertIn("SCREENSHOT_TERMINAL_FAILURE:", caller)
+        self.assertIn("steps.late.outputs.revision || inputs.revision", renderer)
         self.assertIn("Report request artifact upload failure", caller)
         self.assertIn("failure() && steps.request.outputs.refresh == 'true'", caller)
         self.assertIn('publish-evidence.sh "$RUNNER_TEMP/pr-head-plan"', caller)
@@ -853,14 +970,14 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("if: ${{ failure() && steps.capture.outcome == 'failure' && steps.capture.outputs.obsolete != 'true' }}", step)
         self.assertIn("continue-on-error: true", step)
         self.assertIn("uses: actions/upload-artifact@v5", step)
-        self.assertIn("name: pr-ui-capture-failure-${{ inputs.pr }}-${{ inputs.head }}-${{ inputs.mode }}", step)
+        self.assertIn("name: pr-ui-capture-failure-${{ inputs.pr }}-${{ inputs.head }}-${{ steps.late.outputs.selected == 'true' && 'late-merge' || inputs.mode }}", step)
         self.assertEqual(["target/e2eTest/build/e2e-artifacts/**/failure.png"], [
             line.strip().removeprefix("path: ") for line in step.splitlines() if line.strip().startswith("path: ")
         ])
         self.assertIn("retention-days: 3", step)
         self.assertIn("if-no-files-found: warn", step)
         self.assertNotIn("pr-ui-evidence-", step)
-        self.assertIn("name: pr-ui-evidence-${{ inputs.mode }}", renderer[verify:])
+        self.assertIn("name: pr-ui-evidence-${{ steps.late.outputs.selected == 'true' && 'late-merge' || inputs.mode }}", renderer[verify:])
 
     def test_obsolete_renderer_does_not_start_child(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]

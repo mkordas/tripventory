@@ -64,6 +64,10 @@ class WrappedRenderModelTest {
                 assertTrue(strings.text(key).isNotBlank() && strings.text(key) != key, "${lang.code} $key")
             }
             assertFalse(strings.text("wrapped.worldmark_read").contains("wrapped."), lang.code)
+            assertFalse(strings.text("wrapped.worldmark_hide").contains("wrapped."), lang.code)
+            for (key in listOf("wrapped.worldmark_gestures", "wrapped.worldmark_gestures_wheel")) {
+                assertTrue(strings.text(key).isNotBlank() && strings.text(key) != key, lang.code)
+            }
             val unknown = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, null, null, null), strings)
             val count = worldmarkRingDescription(io.tripventory.shared.domain.wrapped.AtlasRing(d, 12, null, null), strings)
             assertFalse(unknown.contains("wrapped."), lang.code)

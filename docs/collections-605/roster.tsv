@@ -1,0 +1,23 @@
+key	members
+divided_isles	d:borneo d:tierra_del_fuego d:ireland_island d:hispaniola d:new_guinea
+archipelagos	u:1 u:908 u:1143 u:1362 u:1707
+enclave_capitals	g:932505 g:3168070 g:6691831
+volcanic_kingdoms	s:azores-sao-miguel s:hawaii-big-island s:jeju s:tenerife s:sicily
+volcanic_atlas	u:409 u:908 u:1258 u:1427 u:1657
+desert_atlas	u:1377 u:1430 u:1505 u:1638 u:1693
+silk_road_places	u:440 u:602 u:886 u:1442 u:1675
+crown_of_the_alps	s:mont-blanc u:1037 u:1179 u:1237 u:1276
+great_rifts	u:289 u:754 u:801 u:1060 u:1152
+lake_landscapes	u:98 u:289 u:754 u:1334 u:1400
+ocean_gateways	u:599 u:819 u:871 u:959 u:1256
+ocean_shores	u:369 u:1029 u:1285 u:1314 u:1369
+island_capitals	g:2964574=IRL g:3718426=HTI g:3492908=DOM g:1645457=TLS g:1820906=BRN
+planet_of_ecosystems	?
+climate_mosaic	?
+river_chronicles	g:2761369=danube g:3060972=danube g:3054643=danube g:792680=danube
+beyond_the_ridgeline	u:1037=alps u:1237=alps u:120=himalayas u:304=rockies u:684=rwenzori u:773=pyrenees
+earth_through_time	u:686=devonian u:1090=triassic u:1285=carboniferous u:1388=cambrian u:1497=ediacaran
+architectural_dna	u:81=gothic u:168=romanesque u:1005=art-nouveau u:1321=modern-movement u:1379=baroque
+masterworks_trail	s:park-guell=gaudi s:sagrada-familia=gaudi
+age_of_civilizations	u:129=maya u:411=maya u:252=mughal u:274=inca u:404=classical-greek
+rails_of_wonder	u:785=semmering u:944=darjeeling u:1276=albula u:1585=trans-iranian

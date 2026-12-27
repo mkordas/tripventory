@@ -30,6 +30,10 @@ data class NonFlightFootprintFacts(
 
 interface UserFootprintRepository {
     fun loadFacts(userId: UUID): UserFootprintFacts
+
+    /** Same eligible facts, requiring a known physical endpoint for regional landing evidence. */
+    fun loadRegionalFacts(userId: UUID): UserFootprintFacts = loadFacts(userId)
+
     fun loadNonFlightFacts(userId: UUID, airportIds: Set<String>?): NonFlightFootprintFacts
 
     /** Nodes for [entityIds] plus their 1–2 hop ancestors (city, territorial units). */
@@ -126,6 +130,8 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
         val facts = repository.loadFacts(userId)
         return projection(userId, facts)
     }
+
+    fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))
 
     /** Re-evaluates supplied facts without reading or writing history; hypothetical scenarios use the same projection. */
     fun projection(userId: UUID, facts: UserFootprintFacts): FootprintProjection =

@@ -47,12 +47,25 @@ class SharingCircleIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var archive: PersonalArchiveService
+    @Autowired private lateinit var links: io.tripventory.privacy.application.LiveLinkService
     @Autowired private lateinit var service: SharingCircleService
     @Autowired private lateinit var mapper: ObjectMapper
     @Autowired private lateinit var transactions: TransactionTemplate
     @Autowired private lateinit var lock: UserTimelineLock
     private val http: HttpClient = HttpClient.newHttpClient()
     private val user: UUID = UUID.fromString("11111111-1111-4111-8111-111111111111")
+
+    @Test
+    fun localLiveLinkPreflight() {
+        val request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:$port/api/v1/public/live"))
+            .header("Origin", "http://localhost:8080")
+            .header("Access-Control-Request-Method", "GET")
+            .header("Access-Control-Request-Headers", "Tripventory-Live-Link")
+            .method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build()
+        val response = http.send(request, HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        assertTrue(response.headers().firstValue("Access-Control-Allow-Headers").orElse("").contains("Tripventory-Live-Link", true))
+    }
 
     @BeforeEach
     fun reset() {
@@ -122,6 +135,52 @@ class SharingCircleIntegrationTest {
         assertTrue(circles().circles.single().consents.isEmpty())
         assertTrue(service.consentedKinds(user).isEmpty())
         assertEquals(200, call("PUT", "/circles/${family.id}/consents/PLACES").statusCode(), "a new grant after a revoke")
+    }
+
+    @Test
+    fun `active expiry HTTP update waits for a concurrent revoke and cannot revive it`() {
+        val circle = create("Family")
+        val id = UUID.fromString(circle.id)
+        assertEquals(200, call("PUT", "/circles/${circle.id}/consents/PLACES").statusCode())
+        assertEquals(200, call("PUT", "/circles/${circle.id}/consents/FLIGHTS").statusCode())
+        val initial = circles().circles.single().consents
+        val expiry = Instant.now().plus(Duration.ofDays(7)).toString()
+        fun body(expected: List<CircleConsentDto>) =
+            mapper.writeValueAsString(io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto(expiry, expected))
+        assertEquals(204, call("PUT", "/circles/${circle.id}/consent-expiry", body(initial)).statusCode())
+        val current = circles().circles.single().consents
+        assertEquals(initial.map { it.id }, current.map { it.id })
+        assertEquals(409, call("PUT", "/circles/${circle.id}/consent-expiry", body(initial)).statusCode())
+        val held = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val pool = Executors.newFixedThreadPool(2)
+        try {
+            val revoking = pool.submit {
+                transactions.executeWithoutResult {
+                    lock.lock(user)
+                    service.revokeConsent(user, id, LiveConsentKind.PLACES)
+                    held.countDown()
+                    release.await(30, TimeUnit.SECONDS)
+                }
+            }
+            assertTrue(held.await(30, TimeUnit.SECONDS))
+            val started = CountDownLatch(1)
+            val updating = pool.submit<HttpResponse<String>> {
+                started.countDown()
+                call("PUT", "/circles/${circle.id}/consent-expiry", body(current))
+            }
+            assertTrue(started.await(30, TimeUnit.SECONDS))
+            Thread.sleep(100)
+            assertFalse(updating.isDone, "expiry update must share the revocation lock")
+            release.countDown()
+            revoking.get(30, TimeUnit.SECONDS)
+            assertEquals(409, updating.get(30, TimeUnit.SECONDS).statusCode())
+            assertEquals(current.filter { it.kind == LiveConsentKind.FLIGHTS }, circles().circles.single().consents)
+            assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id = ?", Int::class.java, id))
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+        }
     }
 
     @Test
@@ -226,12 +285,31 @@ class SharingCircleIntegrationTest {
         assertEquals(setOf(LiveConsentKind.PLACES), service.consentedKinds(other), "still theirs")
         assertFalse(circles().circles.any { it.id == foreign.toString() })
 
+        val link = links.issue(other, foreign, java.time.Instant.now().plusSeconds(600).toString())
         val counts = archive.eraseAccount(other).deletedCounts
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM live_link WHERE id=?", Int::class.java, UUID.fromString(link.id)))
         assertEquals(2, counts["sharing_circle"])
         assertEquals(2, counts["circle_consent"])
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM sharing_circle WHERE user_id = ?", Int::class.java, other))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM circle_consent WHERE circle_id IN (?, ?)", Int::class.java, foreign, deleted))
         assertEquals(1, circles().circles.size, "the other account keeps its circle")
+    }
+
+    @Test
+    fun `active links are listed without secrets and leave the list on revoke`() {
+        val family = create("Family")
+        val soon = java.time.Instant.now().plusSeconds(600).toString()
+        val first = links.issue(user, UUID.fromString(family.id), soon)
+        val second = links.issue(user, UUID.fromString(family.id), soon)
+        val listed = circles().circles.single().links
+        assertEquals(setOf(first.id, second.id), listed.map { it.id }.toSet())
+        val raw = call("GET", "/circles").body()
+        assertFalse(raw.contains(first.token) || raw.contains(second.token), "the secret is never listed again")
+
+        links.revoke(user, UUID.fromString(first.id))
+        assertEquals(listOf(second.id), circles().circles.single().links.map { it.id })
+        assertEquals(204, call("POST", "/revoke-all").statusCode())
+        assertTrue(circles().circles.single().links.isEmpty())
     }
 
     companion object {

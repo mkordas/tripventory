@@ -14,7 +14,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         }
         dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
-        page.locator("#global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        page.locator("#global-header #global-quick-capture").clickCompose(minimumStableMillis = 350L)
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 

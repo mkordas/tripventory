@@ -29,6 +29,11 @@ internal object WorldMapProjection {
     private const val SPAN_X = 1.0 - 2.0 * MARGIN_X
     private const val SPAN_Y = 1.0 - 2.0 * MARGIN_Y
 
+    // Use the bottom inset for the Antarctic cap. Preserve positions through 60°S,
+    // including the equator and flight overlays, and invert the same scale for taps.
+    private val capStart = 0.5 + 0.5 * SPAN_Y * Y_COEFF[12]
+    private val capScale = (1.0 - capStart) / (1.0 - MARGIN_Y - capStart)
+
     fun project(longitude: Double, latitude: Double): Pair<Float, Float> =
         projectUnwrapped(longitude.coerceIn(-180.0, 180.0), latitude)
 
@@ -48,7 +53,8 @@ internal object WorldMapProjection {
 
         val nx = 0.5 + (clampedLon / 360.0) * xFactor * SPAN_X
         val ny = 0.5 - (if (clampedLat >= 0.0) yFactor else -yFactor) * 0.5 * SPAN_Y
-        return nx.toFloat() to ny.toFloat()
+        val screenY = if (ny > capStart) capStart + (ny - capStart) * capScale else ny
+        return nx.toFloat() to screenY.toFloat()
     }
 
     /**
@@ -56,7 +62,9 @@ internal object WorldMapProjection {
      * Returns `null` when the point lies outside the curved Robinson globe outline.
      */
     fun unproject(nx: Float, ny: Float): Pair<Double, Double>? {
-        val signedY = (0.5 - ny.toDouble()) / (0.5 * SPAN_Y)
+        if (ny !in 0f..1f) return null
+        val projectedY = if (ny > capStart) capStart + (ny - capStart) / capScale else ny.toDouble()
+        val signedY = (0.5 - projectedY) / (0.5 * SPAN_Y)
         val absY = abs(signedY)
         if (absY > 1.0) return null
 
