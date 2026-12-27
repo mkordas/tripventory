@@ -1096,6 +1096,21 @@ esac
         self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertFalse(Path(str(self.log) + ".draft").exists())
 
+    def test_ready_resume_with_legacy_draft_only_helper_uses_preflight(self):
+        self.assertEqual(0, self.launch("next", "med").returncode)
+        worktree, = self.root.iterdir()
+        source = LAUNCHER.parent
+        for name in ("preflight.py", "check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            shutil.copyfile(source / name, worktree / "scripts" / name)
+        shutil.copyfile(source.parent / ".agents/skills/next/SKILL.md",
+                        worktree / ".agents/skills/next/SKILL.md")
+        (worktree / "scripts/preflight-push.sh").write_text("# .draft == true\n")
+        result = self.launch("/resume", "med", str(worktree), RESUME_DRAFT="false", TRIPVENTORY_VERIFY_MODE="ci-only")
+        self.assertEqual(0, result.returncode, result.stderr)
+        publication = self.procedures("Publish")
+        self.assertNotIn("preflight-push.sh", publication)
+        self.assertIn("recheck open PR #300", publication)
+
     def test_resume_ready_keeps_pr_and_local_work(self):
         self.assertEqual(0, self.launch("next", "med").returncode)
         worktree, = self.root.iterdir()
@@ -1218,7 +1233,7 @@ esac
         self.assertTrue(residue.stat().st_mode & 0o100)
         residue.chmod(0o644)
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING", RESUME_DRAFT="false")
         backup, = (self.coord / worktree.name).glob("merge-residue-*")
         self.assertEqual("incoming\n", (backup / residue.name).read_text())
         self.assertEqual("incoming\n", residue.read_text())

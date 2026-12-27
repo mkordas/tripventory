@@ -21,8 +21,11 @@ remote="$(remote_claim)"
 remote_head="${remote%%[[:space:]]*}"
 open_claim() {
   local open
-  open="$(gh api --paginate -X GET repos/mkordas/tripventory/pulls -f state=open -f "head=mkordas:$branch" -F per_page=100 --jq '.[] | select(.state == "open" and .base.ref == "main" and .head.repo.full_name == "mkordas/tripventory" and .base.repo.full_name == "mkordas/tripventory") | [.head.ref,.head.sha] | @tsv')" || return 1
-  [[ "$open" == "$branch"$'\t'"$remote_head" ]]
+  open="$(gh api --paginate -X GET repos/mkordas/tripventory/pulls -f state=open -f "head=mkordas:$branch" -F per_page=100 --jq '.[] | select(.state == "open" and .base.ref == "main" and .head.repo.full_name == "mkordas/tripventory" and .base.repo.full_name == "mkordas/tripventory") | [.number,.head.ref,.head.sha] | @tsv')" || return 1
+  local number="${open%%$'\t'*}"
+  [[ "$number" =~ ^[1-9][0-9]*$ && "$number" == "${TRIPVENTORY_EXPECT_PR:-$number}" ]] || return 1
+  [[ "$open" == "$number"$'\t'"$branch"$'\t'"$remote_head" ]] || return 1
+  TRIPVENTORY_EXPECT_PR="$number"
 }
 open_claim || { echo 'No verified open claim for the remote head; not pushing.' >&2; exit 2; }
 git merge-base --is-ancestor "$remote_head" "$head" || { echo 'Claim branch advanced independently; not pushing.' >&2; exit 2; }

@@ -635,7 +635,7 @@ resume_claim() {
   if (( rc == 1 )) && printf '%s\n' "$simulation" | sed '1d; /^$/q' | grep -Eq '^\.(agents|codex|opencode)(/|$)'; then
     die 'merge ma konflikt chronionych plików; wymaga operatora.'
   fi
-  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'(true|false) ]] ||
     die 'claim zmienił się przed naprawą konfliktu.'
   [[ "$(git rev-parse --verify HEAD)" == "$local_head" ]] ||
     die 'lokalny HEAD zmienił się przed naprawą konfliktu.'
@@ -717,7 +717,7 @@ PYTHON
     fi
     die 'nieoczekiwany wynik przygotowania merge; nie uruchamiam modelu.'
   fi
-  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
+  [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'(true|false) ]] ||
     die 'claim zmienił się podczas przygotowania merge; zachowaj worktree i sprawdź nowy HEAD.'
   sync_pending=1
   print -r -- "Przygotowano merge z main $main; chronione pliki zsynchronizowane, rozwiąż pozostałe konflikty."
@@ -1425,10 +1425,11 @@ publish_rules="Verify before pushing $branch."
 if grep -Fq -- '--title' scripts/check-pr-body.sh 2>/dev/null; then
   publish_rules+=' Before publishing any PR title/body use bash scripts/check-pr-body.sh <body-file> --title "$title" --format-only with the actual proposed title, plus the required full claim validation.'
 fi
-if [[ "$verify_mode" == ci-only && -f scripts/preflight-push.sh ]]; then
-  publish_rules+=" After committing use bash scripts/preflight-push.sh $branch once; it runs preflight.sh --summary-only --ci-only and pushes only after terminal exit status and summary prove success for the exact unchanged HEAD. If it backgrounds, wait for that same process; never push separately or start a duplicate. Keep it draft until required CI and review pass."
+if [[ "$verify_mode" == ci-only && -f scripts/preflight-push.sh ]] &&
+   ! grep -Fq '.draft == true' scripts/preflight-push.sh; then
+  publish_rules+=" After committing use TRIPVENTORY_EXPECT_PR=$claim_pr bash scripts/preflight-push.sh $branch once; it runs preflight.sh --summary-only --ci-only and pushes only after terminal exit status and summary prove success for the exact unchanged HEAD. If it backgrounds, wait for that same process; never push separately or start a duplicate. Preserve Ready during repairs."
 elif [[ "$verify_mode" == ci-only ]]; then
-  publish_rules+=" Verification: CI-only (older worktree). Do not run check.sh locally. Run preflight.sh --summary-only --ci-only once and wait for its terminal exit; only if successful and HEAD unchanged push git push origin HEAD:refs/heads/$branch. No local Gradle/Playwright."
+  publish_rules+=" Verification: CI-only (older worktree). Do not run check.sh locally. Run preflight.sh --summary-only --ci-only once and wait for its terminal exit; recheck open PR #$claim_pr, canonical origin, branch and remote SHA. Only on success with unchanged HEAD run git push origin HEAD:refs/heads/$branch. No local Gradle/Playwright."
 else
   publish_rules+=" Use git push origin HEAD:refs/heads/$branch only after required local verification succeeds."
 fi
