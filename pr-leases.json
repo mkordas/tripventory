@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1139": {
-      "owner": "dot-a1445-experience-gpu",
-      "expectedHead": "f77b114d5a3d7ace883a48ce4faee01d7ee967fc",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T13:52:44.931Z"
-    }
-  }
+  "leases": {}
 }
