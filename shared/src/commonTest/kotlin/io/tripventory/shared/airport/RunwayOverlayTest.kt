@@ -2,6 +2,8 @@ package io.tripventory.shared.airport
 
 import io.tripventory.shared.api.AirportRunwayDto
 import io.tripventory.shared.api.AirportRunwayEndDto
+import io.tripventory.shared.api.AirportRunwayListSerializer
+import kotlinx.serialization.json.Json
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import kotlin.math.PI
@@ -53,6 +55,68 @@ class RunwayOverlayTest {
     }
 
     @Test
+    fun `nonreciprocal published headings change travel heading but not physical geometry`() {
+        val original = krkRunway()
+        val runway = original.copy(
+            le = original.le.copy(trueHeadingDegrees = 82.0, displacedThresholdMeters = 120.0),
+            he = original.he.copy(trueHeadingDegrees = 240.0, displacedThresholdMeters = 80.0)
+        )
+        val camera = localCamera(GeoPoint(50.075, 19.800), 2.0)
+        val fromLe = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.LE, camera))
+        val fromHe = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.HE, camera))
+        assertEquals(82.0, fromLe.headingDegrees)
+        assertEquals(240.0, fromHe.headingDegrees)
+        assertEquals(fromLe.outline, fromHe.outline)
+        assertEquals(fromLe.thresholdTicks, fromHe.thresholdTicks)
+        val length = Geodesic.distanceMeters(fromLe.start, fromLe.end)
+        fromLe.thresholdTicks.forEach { tick ->
+            val total = Geodesic.distanceMeters(fromLe.start, tick.geographic) +
+                Geodesic.distanceMeters(tick.geographic, fromLe.end)
+            assertEquals(length, total, 0.001)
+        }
+    }
+
+    @Test
+    fun `invalid known displacement is omitted and invalid width does not invent an outline`() {
+        val original = krkRunway()
+        val camera = localCamera(GeoPoint(50.075, 19.800), 2.0)
+        for (invalid in listOf(-1.0, Double.NaN, Double.POSITIVE_INFINITY, 100_000.0)) {
+            val runway = original.copy(widthMeters = Double.NaN,
+                le = original.le.copy(displacedThresholdMeters = invalid))
+            val overlay = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.LE, camera))
+            assertNull(overlay.outline)
+            assertEquals(listOf(RunwayEndIdentity.HE), overlay.thresholdTicks.map { it.identity })
+            assertEquals(2, overlay.markers.size)
+        }
+    }
+
+    @Test
+    fun `decoded unknown and invalid displacement do not invent threshold ticks`() {
+        val camera = localCamera(GeoPoint(50.075, 19.800), 2.0)
+        val rows = assertNotNull(Json.decodeFromString(AirportRunwayListSerializer, """
+            [
+              {"runwayId":"absent","sourceEdition":"2026-12","widthMeters":45.0,
+               "le":{"designator":"07","latitude":50.070,"longitude":19.780},
+               "he":{"designator":"25","latitude":50.080,"longitude":19.820,"displacedThresholdMeters":0}},
+              {"runwayId":"invalid","sourceEdition":"2026-12","widthMeters":45.0,
+               "le":{"designator":"07","latitude":50.070,"longitude":19.780,"displacedThresholdMeters":-100},
+               "he":{"designator":"25","latitude":50.080,"longitude":19.820,"displacedThresholdMeters":0}}
+            ]
+        """.trimIndent()))
+        assertEquals(2, rows.size)
+        rows.forEach { runway ->
+            assertNull(runway.le.displacedThresholdMeters)
+            assertEquals(0.0, runway.he.displacedThresholdMeters)
+            val overlay = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.LE, camera))
+            assertEquals(2, overlay.markers.size)
+            assertEquals(2, overlay.centreline.size)
+            val tick = overlay.thresholdTicks.single()
+            assertEquals(RunwayEndIdentity.HE, tick.identity)
+            assertTrue(Geodesic.distanceMeters(overlay.end, tick.geographic) < 1e-6)
+        }
+    }
+
+    @Test
     fun `parallel strips stay distinct`() {
         val north = krkRunway(id = "n", latShift = 0.0018, le = "07L", he = "25R")
         val south = krkRunway(id = "s", latShift = -0.0018, le = "07R", he = "25L")
@@ -92,6 +156,15 @@ class RunwayOverlayTest {
         overlay.outline!!.forEach { corner ->
             assertTrue(abs(corner.x) < 200.0, "date-line outline left the local camera: $corner")
         }
+        val reverse = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.HE, camera))
+        assertEquals(overlay.outline, reverse.outline)
+        val displaced = runway.copy(le = runway.le.copy(displacedThresholdMeters = 1300.0))
+        val shifted = assertNotNull(RunwayOverlay.project(displaced, RunwayEndIdentity.LE, camera))
+        val tick = shifted.thresholdTicks.single { it.identity == RunwayEndIdentity.LE }
+        assertTrue(tick.geographic.lon < 0.0)
+        assertEquals(1300.0, Geodesic.distanceMeters(le, tick.geographic), 0.001)
+        assertEquals(Geodesic.distanceMeters(le, he),
+            Geodesic.distanceMeters(le, tick.geographic) + Geodesic.distanceMeters(tick.geographic, he), 0.001)
         val naiveSpan = abs(179.990 - (-179.990))
         assertTrue(naiveSpan > 300.0)
     }
@@ -209,8 +282,8 @@ class RunwayOverlayTest {
         lengthMeters = 2550.0,
         widthMeters = 45.0,
         closed = false,
-        le = AirportRunwayEndDto(le, 50.070 + latShift, 19.780, trueHeadingDegrees = 70.5),
-        he = AirportRunwayEndDto(he, 50.080 + latShift, 19.820, trueHeadingDegrees = 250.5)
+        le = AirportRunwayEndDto(le, 50.070 + latShift, 19.780, trueHeadingDegrees = 70.5, displacedThresholdMeters = 0.0),
+        he = AirportRunwayEndDto(he, 50.080 + latShift, 19.820, trueHeadingDegrees = 250.5, displacedThresholdMeters = 0.0)
     )
 
     private fun localCamera(centre: GeoPoint, metersPerPixel: Double) = RunwayCameraTransform { point ->

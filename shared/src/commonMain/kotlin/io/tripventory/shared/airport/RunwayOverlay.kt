@@ -81,7 +81,8 @@ object RunwayOverlay {
         if (!isDrawableLandRunway(runway)) return null
         val le = pointOf(runway.le) ?: return null
         val he = pointOf(runway.he) ?: return null
-        if (Geodesic.distanceMeters(le, he) <= 1e-3) return null
+        val stripLength = Geodesic.distanceMeters(le, he)
+        if (stripLength <= 1e-3) return null
 
         val start = if (selected == RunwayEndIdentity.LE) le else he
         val end = if (selected == RunwayEndIdentity.LE) he else le
@@ -96,10 +97,11 @@ object RunwayOverlay {
         val startPx = camera.project(start)
         val endPx = camera.project(end)
         val width = runway.widthMeters?.takeIf { it.isFinite() && it > 0.0 }
-        val outline = width?.let { outlineOf(start, end, heading.degrees, it, camera) }
-        val ticks = listOf(
-            tickOf(RunwayEndIdentity.LE, runway.le, le, he, width, camera),
-            tickOf(RunwayEndIdentity.HE, runway.he, he, le, width, camera)
+        // Physical geometry is independent of the selected travel direction and published heading.
+        val outline = width?.let { outlineOf(le, he, it, camera) }
+        val ticks = listOfNotNull(
+            tickOf(RunwayEndIdentity.LE, runway.le, le, he, stripLength, width, camera),
+            tickOf(RunwayEndIdentity.HE, runway.he, he, le, stripLength, width, camera)
         )
         val markers = listOf(
             markerOf(RunwayEndIdentity.LE, runway.le, le, camera),
@@ -206,18 +208,17 @@ object RunwayOverlay {
     private fun outlineOf(
         start: GeoPoint,
         end: GeoPoint,
-        headingDegrees: Double,
         widthMeters: Double,
         camera: RunwayCameraTransform
     ): List<RunwayScreenPoint> {
         val half = widthMeters * 0.5
-        val left = wrapHeading(headingDegrees - 90.0)
-        val right = wrapHeading(headingDegrees + 90.0)
+        val startBearing = Geodesic.initialBearingDegrees(start, end)
+        val endBearing = wrapHeading(Geodesic.initialBearingDegrees(end, start) + 180.0)
         val corners = listOf(
-            destination(start, left, half),
-            destination(end, left, half),
-            destination(end, right, half),
-            destination(start, right, half)
+            destination(start, wrapHeading(startBearing - 90.0), half),
+            destination(end, wrapHeading(endBearing - 90.0), half),
+            destination(end, wrapHeading(endBearing + 90.0), half),
+            destination(start, wrapHeading(startBearing + 90.0), half)
         )
         return corners.map(camera::project)
     }
@@ -227,12 +228,16 @@ object RunwayOverlay {
         end: AirportRunwayEndDto,
         physical: GeoPoint,
         opposite: GeoPoint,
+        stripLength: Double,
         widthMeters: Double?,
         camera: RunwayCameraTransform
-    ): RunwayOverlayTick {
-        val travel = publishedHeading(end) ?: Geodesic.initialBearingDegrees(physical, opposite)
-        val displaced = end.displacedThresholdMeters?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-        val threshold = destination(physical, travel, displaced)
+    ): RunwayOverlayTick? {
+        // Missing (including sanitized corrupt input) is unknown, not a measured zero.
+        val displaced = end.displacedThresholdMeters ?: return null
+        if (!displaced.isFinite() || displaced < 0.0 || displaced >= stripLength) return null
+        val axis = Geodesic.initialBearingDegrees(physical, opposite)
+        val threshold = destination(physical, axis, displaced)
+        val travel = Geodesic.initialBearingDegrees(threshold, opposite)
         val half = widthMeters?.let { it * 0.5 }
         val from = if (half != null) destination(threshold, wrapHeading(travel - 90.0), half) else threshold
         val to = if (half != null) destination(threshold, wrapHeading(travel + 90.0), half) else threshold
