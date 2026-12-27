@@ -462,18 +462,43 @@ Never read private session logs, credentials or other sessions to infer them.
 
 | Client | Native source |
 | --- | --- |
-| Codex | Current turn and model picker. The [Codex hook](https://developers.openai.com/codex/hooks/) reads `model` and, only if supplied, `reasoning_effort` on startup, resume and `UserPromptSubmit` for `/next` or `$next`. A startup value may be stale. |
+| Codex | Current turn and model picker. The [Codex hook](https://developers.openai.com/codex/hooks/) reads `model` and, only if supplied, `reasoning_effort` on startup, resume and relevant prompts including “continue” and “kontynuuj”. Use `$next` in CLI or IDE, and the skill picker in ChatGPT. Review project hooks for trust. Cloud clients may omit them. |
 | Claude Code | [SessionStart and PostModelSwitch](https://code.claude.com/docs/en/hooks) plus current `CLAUDE_EFFORT` via `python3 -I scripts/claude-runtime.py --effort`. Check per-turn fallback. |
 | Grok Build | For Agents Window and cloud, run the probe below. For CLI use the [current status line](https://docs.grok.com/build/features/status-line) and effort selector. Check included usage in the client. If only Grok 4.7 is usable, declare only `grok-4.7`. Verify Medium on fixed plans. Check image access separately. |
 | OpenCode and Pi | Current session's provider/model and variant or thinking level. For a pinned Mac launch use the host's verified route and effort. |
-| Gemini CLI and Antigravity | Active model selection and actual thinking setting. Resolve automatic routing to the named executor. For Orchestrator record planner and executor separately. |
+| Antigravity | [Native workspace hooks](https://antigravity.google/docs/hooks/) read `modelName` on the first invocation and after the probe. Only explicit effort suffixes identify effort. In Restricted Mode check the picker. |
+| Gemini CLI | Active model selection and actual thinking setting. Resolve automatic routing to the named executor. For Orchestrator record planner and executor separately. |
 | Cursor and ChatGPT | Current turn's model selector and reasoning mode. Composer 2.5 uses `fixed`. Auto alone gives no identity. |
 
-**Grok Build Agents Window and Cursor** use the [native project hook](https://docs.grok.com/build/agents-window/hooks).
-Run exactly `python3 -I scripts/next-runtime.py --probe` from the repository root on each invocation and after switches.
-The Shell post-tool hook returns the current `model_id` and `model_params` effort in additional context.
-If hooks are unavailable, use current native turn metadata or the picker.
-The hook never persists tool output or exports credentials.
+Run `python3 -I scripts/next-runtime.py --probe` as its own command from the root whenever
+the executor may have changed. The Codex and Claude Bash hooks use `PostToolUse`.
+Claude Code's live Bash effort takes precedence over stale planning values and conflicting
+claims are refused. Antigravity supplies the probe result through `run_command`.
+[Grok Build Agents Window and Cursor](https://docs.grok.com/build/agents-window/hooks)
+supply `model_id` and `model_params` through the Shell hook. Cloud hooks can be deferred
+until the workspace is writable. If there is no response use current native turn metadata or the picker.
+The hooks never persist tool output or export credentials.
+
+`TRIPVENTORY_EFFORT_CONTROL` describes whether the user can change effort.
+Use `adjustable` for a verified picker, `fixed` for a locked plan and `unknown` when unclear.
+Grok Build defaults to fixed. The actual reasoning level is separate.
+Only adjustable sessions receive a switch request. Automatic planning tries compatible work first.
+
+**Available quota.** In a local Codex session with a verified account and model-to-bucket mapping,
+declare `TRIPVENTORY_CODEX_POOL` with the Claim IDs using the standard `codex` bucket.
+The dispatcher reads [account/rateLimits/read](https://developers.openai.com/codex/app-server/)
+through a bounded stdio server. No turn is started. Exhaustion excludes that group, including
+at claim validation. A missing CLI, expired window or unidentified bucket gives unknown status.
+Use native usage for separate metered pools, remote clients or any account mismatch.
+Never map all GPT models to a shared pool by name alone. Grok subscription pools vary by plan.
+Use [Grok usage and limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits)
+and exclude all models sharing a depleted pool. No public quota signal means the client must
+provide current usage or react to an actual quota error before another attempt.
+
+**Cloud access.** With no `gh`, the canonical queue supports GitHub REST via an existing
+`GH_TOKEN` or `GITHUB_TOKEN`. It retains pagination, exact branch checks and draft arbitration.
+Git fetch, branch visibility and push access are still required for a live claim.
+Missing access permits named read-only inspection. Never retry a write on a different transport.
 
 For a single executor, pass fresh `TRIPVENTORY_CLAIM_MODEL` and (when known)
 `TRIPVENTORY_CLAIM_REASONING_EFFORT` from that context. The packet planner uses these
