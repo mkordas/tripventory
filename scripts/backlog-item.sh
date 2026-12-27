@@ -658,7 +658,7 @@ PEERS = {
     "art": {"gemini-helium"},
     "design": CLAUDE_OPUS | {"gpt-6.3-astra"},
     "arch": CLAUDE_OPUS | {"gpt-6.3-astra"},
-    "secure": CLAUDE_OPUS | {"gpt-6.3-astra"},
+    "secure": CLAUDE_OPUS,
 }
 
 
@@ -1579,11 +1579,11 @@ def descendants(tid):
 def priority_key(it):
     return (bool(sprint_focus and it["id"] not in sprint_focus), it["priority"], -len(descendants(it["id"])), items.index(it))
 
-def dispatchable_items(tier="", *, check_model=True):
+def dispatchable_items(tier="", *, check_model=True, check_caps=True):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if lanes_available(it["lanes"], busy_lanes)
-            and profile_ok(it) and caps_ok(it) and (not check_model or model_ok(it))
+            and profile_ok(it) and (not check_caps or caps_ok(it)) and (not check_model or model_ok(it))
             and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
             and it["id"] not in set(filter(None, os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(",")))
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
@@ -1595,7 +1595,7 @@ def report_fit(tier, runnable, selected=None):
         return
     counts = {}
     alternatives = set()
-    for it in dispatchable_items(tier, check_model=False):
+    for it in dispatchable_items(tier, check_model=False, check_caps=False):
         for role, model, _ in fresh_model_slots(it):
             mid = model["id"]
             if not recommended(it, role, mid):
@@ -1615,7 +1615,7 @@ def report_fit(tier, runnable, selected=None):
     first = sum(not fit(it, agent_slot(it))[0] for it in runnable)
     print(f"RECOMMENDED {tier} runnable={len(runnable)} first={first} other={len(runnable)-first}. "
           f"Profile counts (before claim, shared tickets count for each model, "
-          f"before quota/effort checks): {details or 'none'}", file=sys.stderr)
+          f"before capability/quota/effort checks): {details or 'none'}", file=sys.stderr)
 
 
 def explain_tier(tier, output=sys.stderr, compact=False):

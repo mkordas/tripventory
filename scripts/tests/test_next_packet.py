@@ -333,8 +333,14 @@ class PacketTest(unittest.TestCase):
                 self.assertEqual(model == "gemini-4-neon", "FIT_WARNING" in result.stderr)
                 self.assertIn("claude-opus-5-6=1", result.stderr)
                 self.assertIn("gpt-6.3-astra=1", result.stderr)
-            env.update(TRIPVENTORY_MODELS="glm-5.3,gpt-6-luna", TRIPVENTORY_CAPS="none")
-            self.assertIn("this agent runs: GPT-6 Luna", select("code").stdout)
+            env.update(TRIPVENTORY_MODELS="gpt-6.3-astra", TRIPVENTORY_FIXED_EFFORT="medium")
+            self.assertNotIn("FIT_WARNING", select("ui", tier="high").stderr)
+            env.update(TRIPVENTORY_MODELS="glm-5.3,gpt-6-luna", TRIPVENTORY_CAPS="none",
+                       TRIPVENTORY_FIXED_EFFORT="high")
+            text_only = select("ui", "code")
+            self.assertIn("this agent runs: GPT-6 Luna", text_only.stdout)
+            self.assertIn("runnable=1 first=1 other=0", text_only.stderr)
+            self.assertIn("claude-sonnet=2", text_only.stderr)
             env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "gpt-6-luna"
             self.assertIn("this agent runs: GLM-5.3", select("code").stdout)
 
