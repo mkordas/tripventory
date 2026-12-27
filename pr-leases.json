@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1143": {
-      "owner": "dot-b2034-1143-mechanical-red",
-      "expectedHead": "8b885bfd5931ff5b6aa9170e10c73aac25923128",
-      "baseHead": "2d4f0439bcc64aa91f109856977d6d09ea702000",
-      "leaseUntil": "2026-12-27T19:39:18.493Z"
-    }
-  }
+  "leases": {}
 }
