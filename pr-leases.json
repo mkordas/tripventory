@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1126": {
+      "owner": "dot-c1338-wrapped-worldmark",
+      "expectedHead": "33aecd79df0dfa2cb5b9e8e17efac888018c69d9",
+      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
+      "leaseUntil": "2026-12-27T12:47:52.396Z"
+    }
+  }
 }
