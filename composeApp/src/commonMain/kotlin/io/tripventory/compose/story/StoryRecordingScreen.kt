@@ -130,7 +130,8 @@ internal fun StoryRecordingScreen(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val shortRec = maxHeight < 660.dp
+        val largeText = LocalDensity.current.fontScale > 1.4f
+        val shortRec = maxHeight < 660.dp || largeText
         val stopped = recordingState == StoryRecordingState.STOPPED
         val isRecordingNow = recordingState == StoryRecordingState.RECORDING
         val paused = recordingState == StoryRecordingState.PAUSED
@@ -165,7 +166,7 @@ internal fun StoryRecordingScreen(
                     }
                     Text(
                         text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.onBackground,
                         modifier = Modifier.weight(1f).semantics { heading() }
@@ -195,7 +196,7 @@ internal fun StoryRecordingScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (isRecordingNow) Box(Modifier.size(8.dp).background(scheme.error, CircleShape))
-                                Text(strings.text(status), style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
+                                Text(strings.text(status), style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center)
                             }
                         }
 
@@ -425,7 +426,7 @@ internal fun StoryRecordingScreen(
                                         }
                                         if (showLabel) Text(label, Modifier.padding(start = 8.dp))
                                     }
-                                } else if (stopped) {
+                                } else if (stopped && !largeText) {
                                     PasteStoryButton(pasteEnabled, onPasteInstead)
                                 }
                             }
@@ -450,7 +451,7 @@ internal fun StoryRecordingScreen(
                         }
                     }
                 }
-                if (!failedBeforeRecording && !stopped) PasteStoryButton(pasteEnabled, onPasteInstead)
+                if (!failedBeforeRecording && (!stopped || largeText)) PasteStoryButton(pasteEnabled, onPasteInstead)
             }
         }
     }
@@ -487,6 +488,6 @@ private fun PasteStoryButton(enabled: Boolean, onClick: () -> Unit, modifier: Mo
         modifier = modifier.heightIn(min = 48.dp).testTag("story-record-paste-instead")
     ) {
         Icon(Icons.Filled.Edit, null, Modifier.size(18.dp))
-        Text(LocalUiStrings.current.text(UiTextStory.RECORD_PASTE_INSTEAD), Modifier.padding(start = 8.dp))
+        Text(LocalUiStrings.current.text(UiTextStory.RECORD_PASTE_INSTEAD), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
     }
 }
