@@ -149,7 +149,10 @@ class FirstTimeCountryCatalogIntegrationTest {
 
         visits.create(
             userId,
-            CreateVisitCommand(lisbon, VisitDatePrecision.EXACT_DAY, LocalDate.of(2019, 2, 10), LocalDate.of(2019, 2, 10)),
+            CreateVisitCommand(
+                lisbon, VisitDatePrecision.EXACT_DAY, LocalDate.of(2019, 2, 10), LocalDate.of(2019, 2, 10),
+                allowRepeat = true,
+            ),
         )
         assertEquals(emptyList<String>(), flightStars(landing))
     }
