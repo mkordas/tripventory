@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -25,6 +26,9 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
     @Test
     fun `measure fresh overview and repeat navigation`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        // Keep only the two exact local history lanes: no URLs, IDs, response bodies
+        // or headers in a performance failure. Trace recording stays disabled.
+        val history = historyRequests()
         val rows = mutableListOf<String>()
         val coldMs = elapsedMs {
             page.navigate(webBaseUrl, Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED))
@@ -75,6 +79,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             }
             // The flight list is lazily composed. Verify
             // the actual card separately, without charging scrolling to navigation.
+            awaitFlightHistory("1 flight", history)
             revealFlightCard()
             toOverview += elapsedMs {
                 page.locator("#navigation-overview").clickCompose()
@@ -171,6 +176,36 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         cards.first().waitFor()
         assertTrue(cards.count() > 0, "Scrolled history must still contain flight cards")
         writeMetrics("scroll", frameMetrics("flights.scroll_40", gaps))
+    }
+
+    private data class HistoryRequests(var started: Int = 0, var completed: Int = 0, var failed: Int = 0, var ok: Int = 0)
+
+    private fun historyRequests(): Map<String, HistoryRequests> {
+        val lanes = mapOf("timed" to HistoryRequests(), "date-only" to HistoryRequests())
+        fun lane(url: String): HistoryRequests? = when (runCatching { java.net.URI(url).path }.getOrNull()) {
+            "/api/v1/flights" -> lanes["timed"]
+            "/api/v1/flights/date-only" -> lanes["date-only"]
+            else -> null
+        }
+        page.onRequest { request -> if (request.method() == "GET") lane(request.url())?.let { it.started++ } }
+        page.onResponse { response ->
+            if (response.request().method() == "GET" && response.ok()) lane(response.url())?.let { it.ok++ }
+        }
+        page.onRequestFinished { request -> if (request.method() == "GET") lane(request.url())?.let { it.completed++ } }
+        page.onRequestFailed { request -> if (request.method() == "GET") lane(request.url())?.let { it.failed++ } }
+        return lanes
+    }
+
+    private fun awaitFlightHistory(expected: String, history: Map<String, HistoryRequests>) {
+        // Do not scroll an empty loading viewport. The header was measured above;
+        // real history readiness remains a mandatory separate assertion.
+        try {
+            assertThat(page.locator("#flight-history-total")).hasText(expected,
+                com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(30000.0))
+        } catch (failure: AssertionError) {
+            println("PERF-HISTORY navigation did not become ready: $history")
+            throw failure
+        }
     }
 
     private fun revealFlightCard(): Locator {

@@ -383,7 +383,7 @@ def compare(base, candidate, output, selected=None):
               "Hard relative regression: >30% and >=1 ms slower in at least five of six pairs, with median change >30%. "
               "A new 50 ms breach fails when at least five of six pairs cross from below to at or above 50 ms. "
               "Confirmation uses all six pairs; mixed evidence remains visible, never a retry-until-green. "
-              "Normal CI still asserts the 50 ms budget on every run. "
+              "Paired comparisons retain 50 ms. Ordinary CI temporarily allows Overview p95 below 60 ms (#1165). "
               "Raw per-pair results, test XML and Gradle logs are in the performance-comparison artifact."]
     report = "\n".join(lines) + "\n"
     (output / "summary.md").write_text(report)
