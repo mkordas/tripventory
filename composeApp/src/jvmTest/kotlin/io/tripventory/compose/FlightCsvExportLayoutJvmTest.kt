@@ -88,15 +88,18 @@ class FlightCsvExportLayoutJvmTest {
                         bounds.right <= width.toFloat() && bounds.top >= 0f && bounds.bottom <= 1200f,
                         "$tag clipped or undersized ($language/$width): $bounds")
                 }
-                fun checkText(key: String) {
-                    val value = strings.text(key)
+                fun checkText(key: String, value: String = strings.text(key)): SemanticsNode {
                     val text = nodes().single { it.config.getOrNull(SemanticsProperties.Text)?.any { item -> item.text == value } == true }
                     val layouts = mutableListOf<TextLayoutResult>()
                     assertTrue(text.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
-                    assertTrue(!layouts.single().hasVisualOverflow, "$key overflows ($language/$width)")
+                    val layout = layouts.single()
+                    assertTrue(!layout.hasVisualOverflow, "$key overflows ($language/$width): " +
+                        "width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, " +
+                        "size=${layout.size}, constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
                     val bounds = text.boundsInRoot
                     assertTrue(bounds.left >= 0f && bounds.right <= width.toFloat() && bounds.top >= 0f && bounds.bottom <= 1200f,
                         "$key is clipped ($language/$width): $bounds")
+                    return text
                 }
                 fun checkDisclosure(expanded: Boolean) {
                     checkControl("open-flight-export")
@@ -115,7 +118,12 @@ class FlightCsvExportLayoutJvmTest {
                 checkDisclosure(true)
                 checkControl("flight-export-openflights")
                 checkControl("flight-export-myfr24")
-                checkText("flight.export.title")
+                val title = checkText("flight.export.title")
+                assertEquals(node("flight-export-panel").boundsInRoot.width, title.boundsInRoot.width,
+                    "The heading must use the full available line width at large text scale")
+                for (format in FlightCsvFormat.entries) {
+                    checkText(format.slug, "${format.label} · ${flightHistoryCountText(strings, 1)}")
+                }
                 checkText("flight.export.openflights")
                 checkText("flight.export.myfr24")
                 toggle()

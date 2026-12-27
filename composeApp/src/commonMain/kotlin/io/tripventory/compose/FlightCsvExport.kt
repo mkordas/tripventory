@@ -100,10 +100,12 @@ internal fun FlightCsvExportAction(
     var open by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val position = remember { BringIntoViewRequester() }
+    // Reclaim padding, not readable text size, when the user requests large text.
+    val horizontalPadding = if (LocalDensity.current.fontScale >= 1.5f) 8.dp else 16.dp
     Column(
         Modifier.fillMaxWidth().bringIntoViewRequester(position).testTag("flight-export-disclosure-group")
             .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.large)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(horizontal = horizontalPadding, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         TextButton(
@@ -136,13 +138,13 @@ internal fun FlightCsvExportAction(
                 modifier = Modifier.fillMaxWidth().testTag("flight-export-panel").padding(bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(strings.text("flight.export.title"), style = MaterialTheme.typography.titleSmall)
+                Text(strings.text("flight.export.title"), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
                 if (!authorized) {
-                    Text(strings.text("flight.list.partial"))
+                    Text(strings.text("flight.list.partial"), Modifier.fillMaxWidth())
                 } else if (counts.values.all { it == 0 }) {
-                    Text(strings.text("flight.export.empty"))
+                    Text(strings.text("flight.export.empty"), Modifier.fillMaxWidth())
                 } else {
-                    if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"))
+                    if (availability == FlightHistoryAvailability.CACHED) Text(strings.text("flight.list.cached"), Modifier.fillMaxWidth())
                     val optionItem: @Composable (FlightCsvFormat, Int, Modifier) -> Unit = { format, count, itemModifier ->
                         Column(itemModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             OutlinedButton(
@@ -161,6 +163,7 @@ internal fun FlightCsvExportAction(
                             ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
                             Text(
                                 strings.text("flight.export.${format.slug}"),
+                                modifier = Modifier.fillMaxWidth(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -178,7 +181,7 @@ internal fun FlightCsvExportAction(
                             }
                         }
                     }
-                    if (failed) Text(strings.text("explore.export_failed"), color = MaterialTheme.colorScheme.error)
+                    if (failed) Text(strings.text("explore.export_failed"), Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
