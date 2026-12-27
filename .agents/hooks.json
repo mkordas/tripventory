@@ -1,0 +1,21 @@
+{
+  "tripventory-next": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 -I scripts/next-runtime.py --antigravity"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I scripts/next-runtime.py --antigravity"
+          }
+        ]
+      }
+    ]
+  }
+}
