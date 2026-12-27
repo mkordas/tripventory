@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1128": {
-      "owner": "dot-b1433-flown-regional",
-      "expectedHead": "5e6cbf2fb227dcb3343767f1bdbc60a9546f6740",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T13:40:32.343Z"
-    }
-  }
+  "leases": {}
 }
