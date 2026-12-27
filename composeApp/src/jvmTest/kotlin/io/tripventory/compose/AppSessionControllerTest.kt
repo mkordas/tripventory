@@ -665,6 +665,9 @@ class AppSessionControllerTest {
                 val storage = MapStorage()
                 val s = setup(storage = storage)
                 warmBriefing(s)
+                val rows = s.controller.state.value.savedFlights
+                val oldExport = s.controller.flightHistoryExportGuard(rows)
+                assertTrue(oldExport())
                 if (denyDates) s.api.dateOnlyError = ApiCallException(status, "denied")
                 else s.api.timedError = ApiCallException(status, "denied")
                 s.controller.loadMyFlights()
@@ -678,6 +681,8 @@ class AppSessionControllerTest {
                 assertFalse(s.controller.canReadFlightBriefing("timed"))
                 assertEquals(listOf(remaining), s.controller.state.value.savedFlights.map { it.id })
                 assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+                assertFalse(oldExport())
+                assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
 
                 s.api.timedError = null
                 s.api.dateOnlyError = null
@@ -685,6 +690,8 @@ class AppSessionControllerTest {
                 s.api.dateOnlyFailure = denyDates
                 s.controller.loadMyFlights()
                 assertFalse(s.controller.briefingAccessAllowed.value)
+                assertFalse(oldExport())
+                assertFalse(s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)())
 
                 s.api.timedFailure = false
                 s.api.dateOnlyFailure = false
@@ -692,7 +699,11 @@ class AppSessionControllerTest {
                 assertTrue(s.controller.briefingAccessAllowed.value)
                 assertFalse(briefingHistoryWasDenied(OfflineReadCache(storage, "acct-a")))
                 assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+                assertFalse(oldExport(), "same recovered rows cannot revive a previous export click")
+                val freshExport = s.controller.flightHistoryExportGuard(s.controller.state.value.savedFlights)
+                assertTrue(freshExport())
                 s.controller.close()
+                assertFalse(freshExport(), "a closed account session cannot hand off a file")
             }
         }
     }

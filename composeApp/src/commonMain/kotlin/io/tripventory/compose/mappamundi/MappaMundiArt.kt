@@ -113,6 +113,10 @@ internal class MappaArt private constructor(
                 drawCircle(if (active) colors.text else item.ink.color, 3.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
             } else country(item, pose, center, radius, unit, active)
         }
+    }
+
+    /** This overlay uses the actual viewport when selecting label positions, even during a cached pan. */
+    fun DrawScope.drawFloatingLabels(marks: List<MappaMark>, poses: List<MappaPose>, origin: Offset, unit: Float) {
         val settled = poses.minOfOrNull { it.lift }?.let { ((it - 0.8f) / 0.2f).coerceIn(0f, 1f) } ?: return
         if (settled > 0f) floatingLabels(marks, poses, origin, unit, settled)
     }

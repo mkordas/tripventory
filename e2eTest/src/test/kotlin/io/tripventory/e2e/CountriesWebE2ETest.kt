@@ -24,8 +24,9 @@ class CountriesWebE2ETest : WebE2ESupport() {
     fun `manual visit uses one reviewed attraction or the explicit town`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/visits")
         val writes = mutableListOf<String>()
+        val mutationIds = mutableSetOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) {
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) {
                 writes += request.postData().orEmpty()
             }
         }
@@ -65,10 +66,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
             page.locator("#visit-when-done").clickComposeAndDismiss()
             val save = page.locator("#visit-save")
             assertThat(save).isEnabled()
-            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
                 save.clickComposeInMainList()
             }
             assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            assertTrue(mutationIds.add(requireManualVisitMutationId(response.request().url())), "Separate visits must have separate intent IDs")
             val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
             assertEquals(if (justTown) cityId else attractionId, body.get("geoEntityId").asString)
             assertEquals("YEAR", body.get("precision").asString)
@@ -80,11 +82,17 @@ class CountriesWebE2ETest : WebE2ESupport() {
         record("Siena", "717", false)
         record("Assisi", "990", true)
         assertEquals(2, writes.size, "Each explicit save creates one visit; no second city/attraction write")
+        assertEquals(2, mutationIds.size)
     }
 
     @Test
     @Tag("smoke")
     fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
+        val mutationIds = mutableSetOf<String>()
+        var writes = 0
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes++
+        }
         page.navigate("$webBaseUrl/#/explore/visits")
         val search = page.locator("#visit-place-search")
         search.waitFor()
@@ -97,10 +105,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
                 Page.GetByRoleOptions().setName("Save visit").setExact(true))
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(save).isEnabled()
             val response = page.waitForResponse(
-                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" },
                 { save.clickCompose() }
             )
             assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            assertTrue(mutationIds.add(requireManualVisitMutationId(response.request().url())), "Separate visits must have separate intent IDs")
             val body = response.request().postData().orEmpty()
             assertTrue(body.contains("\"precision\":\"$expectedPrecision\""), body)
             assertTrue(body.contains("\"startsOn\":\"$start\""), body)
@@ -130,6 +139,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
         val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
         sight.waitFor()
         page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(2, writes, "Each explicit save creates exactly one visit")
+        assertEquals(2, mutationIds.size)
         if (evidenceRequested("visits-filled-wide") || evidenceRequested("visits-filled-phone")) {
             // Keep the captured timeline clear of transient success feedback.
             page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
@@ -285,7 +296,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         fun saveVisit(buttonLabel: String): String {
             val response = page.waitForResponse(
-                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" },
                 {
                     page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                         Page.GetByRoleOptions().setName(buttonLabel).setExact(true)).clickCompose()

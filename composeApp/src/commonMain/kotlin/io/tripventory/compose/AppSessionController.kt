@@ -113,6 +113,18 @@ internal class AppSessionController(
     fun canReadFlightBriefing(flightId: String): Boolean =
         !controllerClosed && _briefingAccessAllowed.value && !briefingPrivateHistoryDenied(readCache) && flightId !in _briefingMutations.value &&
             !hasPendingBriefingCorrection(_pendingMutations.value, flightId)
+    /** A file handoff must still belong to the complete, current, authorized history shown to the traveller. */
+    fun flightHistoryExportGuard(rows: List<SavedFlightOption>): () -> Boolean {
+        val session = recapSessionGeneration
+        val stamp = readCache.privateReadRevocations.value
+        return {
+            sessionActive(session) && _flightHistoryAvailability.value.hasKnownTotal &&
+                _state.value.savedFlights == rows && !briefingPrivateHistoryDenied(readCache) &&
+                (privateFlightProjectionKeys + FLIGHT_BRIEFING_HISTORY_SCOPE).all {
+                    !readCache.privateReadDenied(it) && stamp.currentFor(readCache.privateReadRevocations.value, it)
+                }
+        }
+    }
     val dashboard: StateFlow<DashboardUiState> = _dashboard.asStateFlow()
     val flightStats: StateFlow<FlightStatisticsUiState> = _flightStats.asStateFlow()
     val pendingMutations: StateFlow<List<PendingMutation>> = _pendingMutations.asStateFlow()

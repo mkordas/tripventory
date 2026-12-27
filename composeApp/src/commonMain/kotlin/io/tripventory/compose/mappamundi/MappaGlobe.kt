@@ -51,7 +51,6 @@ import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.shared.mappamundi.MappaMeasure
 import kotlin.math.abs
 import kotlin.math.exp
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
@@ -108,31 +107,21 @@ internal class GlobeView(lon: Float, lat: Float) {
         return east * x.toDouble() + north * -y.toDouble() + front * sqrt(1.0 - square)
     }
 
-    /**
-     * The ring on the near side as flat x/y points, or null when it lies behind the horizon.
-     * Hidden points slide to the edge, so land closes along the horizon.
-     */
-    fun outline(ring: FloatArray): FloatArray? {
+    /** Project an original ring into view coordinates, then clip its shorter great-circle edges. */
+    fun outline(ring: FloatArray, includeWalls: Boolean = false): GlobeClippedRing? {
         val ex = east.x.toFloat(); val ey = east.y.toFloat(); val ez = east.z.toFloat()
         val nx = north.x.toFloat(); val ny = north.y.toFloat(); val nz = north.z.toFloat()
         val fx = front.x.toFloat(); val fy = front.y.toFloat(); val fz = front.z.toFloat()
-        var facing = 0
-        for (i in ring.indices step 3) if (ring[i] * fx + ring[i + 1] * fy + ring[i + 2] * fz > 0.02f) facing++
-        // A sliver of a mostly hidden ring would only draw a line along the edge.
-        if (facing * 3 < ring.size / 8f) return null
-        val out = FloatArray(ring.size / 3 * 2)
+        // Most rings are wholly on the back of the globe. Do not allocate or
+        // project their x/y coordinates merely to discard them.
+        if ((ring.indices step 3).none { ring[it] * fx + ring[it + 1] * fy + ring[it + 2] * fz > 0f }) return null
+        val projected = FloatArray(ring.size)
         for (i in ring.indices step 3) {
-            var x = ring[i] * ex + ring[i + 1] * ey + ring[i + 2] * ez
-            var y = -(ring[i] * nx + ring[i + 1] * ny + ring[i + 2] * nz)
-            if (ring[i] * fx + ring[i + 1] * fy + ring[i + 2] * fz < 0f) {
-                val length = hypot(x, y).coerceAtLeast(1e-6f)
-                x /= length
-                y /= length
-            }
-            out[i / 3 * 2] = x
-            out[i / 3 * 2 + 1] = y
+            projected[i] = ring[i] * ex + ring[i + 1] * ey + ring[i + 2] * ez
+            projected[i + 1] = -(ring[i] * nx + ring[i + 1] * ny + ring[i + 2] * nz)
+            projected[i + 2] = ring[i] * fx + ring[i + 1] * fy + ring[i + 2] * fz
         }
-        return out
+        return clipGlobeRing(projected, includeWalls)
     }
 }
 
@@ -143,12 +132,10 @@ private fun Path.add(points: FloatArray, scale: Float = 1f) {
 }
 
 /** One quad per edge from the ground to the top, all wound the same way so that they fill as one solid. */
-private fun Path.addWalls(points: FloatArray, up: Float) {
-    var j = points.size - 2
-    for (i in points.indices step 2) {
-        val ax = points[j]; val ay = points[j + 1]
-        val bx = points[i]; val by = points[i + 1]
-        j = i
+private fun Path.addWalls(edges: FloatArray, up: Float) {
+    for (i in edges.indices step 4) {
+        val ax = edges[i]; val ay = edges[i + 1]
+        val bx = edges[i + 2]; val by = edges[i + 3]
         val turn = ax * by - bx * ay
         if (turn == 0f) continue
         moveTo(ax, ay)
@@ -205,6 +192,18 @@ internal class GlobeStory(marks: List<MappaMark>) {
         if (clock >= length || order.isEmpty()) null else order[(clock / step).toInt().coerceIn(0, order.lastIndex)]
 }
 
+/** The story only depends on the country identity and first known year, not the chosen measure or geometry. */
+@Composable
+internal fun rememberGlobeStory(marks: List<MappaMark>): GlobeStory {
+    val chronology = remember(marks) { marks.associate { it.country.key to it.country.mappa?.firstYear } }
+    return remember(chronology) { GlobeStory(marks) }
+}
+
+/** Membership/world owns the clock, while corrections only update the story's order. */
+@Composable
+internal fun rememberGlobeClock(owner: Any, story: GlobeStory, reduced: Boolean): MutableFloatState =
+    remember(owner) { mutableFloatStateOf(if (reduced) story.length else 0f) }
+
 /** Visited countries stand above a sunlit Earth; their height is proportional to the chosen measure. */
 @Composable
 internal fun MappaGlobe(
@@ -223,9 +222,11 @@ internal fun MappaGlobe(
     val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
     val keys = remember(marks) { marks.mapTo(hashSetOf()) { it.country.key } }
     val land = remember(world, keys) { GlobeLand(world, keys) }
-    val story = remember(land) { GlobeStory(marks) }
+    val story = rememberGlobeStory(marks)
     val art = rememberMappaArt(world, marks, values)
-    val clock = remember(story) { mutableFloatStateOf(if (reduced) story.length else 0f) }
+    // A correction can reorder the chronology without restarting a paused/completed story.
+    // Membership/world changes still start a new clock.
+    val clock = rememberGlobeClock(land, story, reduced)
     var playing by remember { mutableStateOf(!reduced) }
     var touched by remember { mutableStateOf(false) }
     val foreground = rememberMotionAppLifecycle()
@@ -243,7 +244,7 @@ internal fun MappaGlobe(
         memory.fresh = false
     }
 
-    LaunchedEffect(story, reduced) {
+    LaunchedEffect(story, reduced, land) {
         if (!reduced) return@LaunchedEffect
         clock.floatValue = story.length
         story.order.maxByOrNull { heights[it.country.key] ?: 0f }?.let { mark ->
@@ -256,7 +257,7 @@ internal fun MappaGlobe(
         repeat(45) { withFrameNanos { orbit.approach(goal.lon, goal.lat - 12f, 0.12f) } }
     }
     val moving = playing && !reduced && !touched && selected == null && foreground.current.inForeground
-    LaunchedEffect(moving, story) {
+    LaunchedEffect(moving, story, land) {
         if (!moving) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (true) withFrameNanos { now ->
@@ -300,7 +301,7 @@ internal fun MappaGlobe(
                 }
             }
         }
-        .pointerInput(land, world) {
+        .pointerInput(land, world, story) {
             detectTapGestures { point ->
                 val view = GlobeView(orbit.lon, orbit.lat)
                 val at = (point - Offset(orbit.size.width / 2f, orbit.size.height / 2f)) / orbit.radius
@@ -326,7 +327,7 @@ internal fun MappaGlobe(
                 with(light) { sphere() }
                 if (showLand) {
                     val path = Path()
-                    land.others.forEach { ring -> view.outline(ring)?.let { path.add(it) } }
+                    land.others.forEach { ring -> view.outline(ring)?.let { path.add(it.roof) } }
                     drawPath(path, light.land)
                     drawPath(path, light.coast, style = Stroke(0.6.dp.toPx() / radius))
                 }
@@ -335,7 +336,8 @@ internal fun MappaGlobe(
             val ordered = marks.mapNotNull { land.countries[it.country.key] }.sortedBy { view.z(it.center) }
             for (country in ordered) {
                 val ink = art.items.getValue(country.key).ink
-                tower(view, country, ink, height(country.key), story.rise(country.key, clock.floatValue), radius,
+                tower(view, country, ink, height(country.key), (heights[country.key] ?: 0f) > 0f,
+                    story.rise(country.key, clock.floatValue), radius,
                     if (selected == country.key) theme.onSurface else null)
             }
             withTransform({
@@ -354,7 +356,7 @@ internal fun MappaGlobe(
                 drawText(name, color = theme.onSurface, topLeft = box.topLeft, shadow = Shadow(theme.background, Offset(0f, 1f), 8f))
             }
         }
-        val year by remember(story) { derivedStateOf { story.current(clock.floatValue)?.country?.mappa?.firstYear } }
+        val year by remember(story, clock) { derivedStateOf { story.current(clock.floatValue)?.country?.mappa?.firstYear } }
         year?.let {
             Text("$it", Modifier.align(Alignment.TopStart).padding(horizontal = 18.dp, vertical = 4.dp).testTag("mappa-year"),
                 style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -381,7 +383,7 @@ internal fun MappaGlobe(
     }
 }
 
-private class HeightMemory {
+internal class HeightMemory {
     var fresh = true
     private var from = emptyMap<String, Float>()
     private var to = emptyMap<String, Float>()
@@ -394,9 +396,12 @@ private class HeightMemory {
 }
 
 /** A solid block: the outline on the ground, walls straight up from the centre of the Earth, and a lit roof. */
-private fun DrawScope.tower(view: GlobeView, country: GlobeCountry, ink: MappaInk, height: Float, rise: Float, radius: Float, outline: Color?) {
+private fun DrawScope.tower(
+    view: GlobeView, country: GlobeCountry, ink: MappaInk, height: Float, targetPositive: Boolean,
+    rise: Float, radius: Float, outline: Color?,
+) {
     if (rise <= 0f) return
-    val outlines = country.rings.mapNotNull(view::outline)
+    val outlines = country.rings.mapNotNull { view.outline(it, includeWalls = true) }
     val x = view.x(country.center)
     val y = view.y(country.center)
     val z = view.z(country.center)
@@ -414,17 +419,37 @@ private fun DrawScope.tower(view: GlobeView, country: GlobeCountry, ink: MappaIn
         val dot = 3.dp.toPx() / radius
         if (height * radius > 1f) {
             val walls = Path()
-            outlines.forEach { walls.addWalls(it, up) }
+            outlines.forEach { walls.addWalls(it.wallEdges, up) }
             drawPath(walls, side, alpha = rise)
             if (pin) drawLine(side, Offset(x, y), Offset(x, y) * up, dot * 2, StrokeCap.Round, alpha = rise)
         }
         val roof = Path()
-        outlines.forEach { roof.add(it, up) }
-        drawPath(roof, top, alpha = rise)
-        if (pin) drawCircle(top, dot, Offset(x, y) * up, alpha = rise)
-        drawPath(roof, outline ?: ink.edge, alpha = if (outline != null) 1f else 0.35f + 0.55f * sun,
-            style = Stroke((if (outline != null) 2.dp else 0.9.dp).toPx() / radius))
+        outlines.forEach { roof.add(it.roof, up) }
+        drawGlobeRoof(
+            roof, top, outline ?: ink.edge, height, targetPositive, rise,
+            if (outline != null) 1f else 0.35f + 0.55f * sun,
+            (if (outline != null) 2.dp else 0.9.dp).toPx() / radius,
+            if (pin) Offset(x, y) * up else null, dot,
+        )
     }
+}
+
+/** Only a genuinely zero target at its settled zero height is a hollow footprint/pin.
+ * An incoming positive measure can fill its flat footprint before extrusion starts;
+ * an outgoing positive height stays filled until its existing blend reaches zero.
+ */
+internal fun DrawScope.drawGlobeRoof(
+    roof: Path, top: Color, edge: Color, height: Float, targetPositive: Boolean, rise: Float, edgeAlpha: Float,
+    strokeWidth: Float, pinCenter: Offset? = null, pinRadius: Float = 0f,
+) {
+    val stroke = Stroke(strokeWidth)
+    if (targetPositive || height > 0f) {
+        drawPath(roof, top, alpha = rise)
+        if (pinCenter != null) drawCircle(top, pinRadius, pinCenter, alpha = rise)
+    } else if (pinCenter != null) {
+        drawCircle(edge, pinRadius, pinCenter, alpha = edgeAlpha, style = stroke)
+    }
+    drawPath(roof, edge, alpha = edgeAlpha, style = stroke)
 }
 
 /** Sea, sunlight and atmosphere in globe radii. */

@@ -138,7 +138,6 @@ internal fun AppRouteHost(
     onLeaveSettings: () -> Unit,
     openCapture: (QuickCaptureTarget) -> Unit,
     reloadsAfterFlightChange: () -> List<AppLoad>,
-    captureCheckInSearch: Boolean,
     captureCheckInEntityState: MutableState<String?>,
     captureFocusState: MutableState<QuickCaptureTarget?>,
     countryPrefsVersionState: MutableState<Int>,
@@ -636,6 +635,11 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
+                        // The expanded export controls belong to the current account only.
+                        androidx.compose.runtime.key(accountNamespace, readCache, controller) {
+                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
+                                controller.flightHistoryExportGuard(state.savedFlights))
+                        }
                     }
                 }
                 if (preview != null && preview.open) {
@@ -814,6 +818,7 @@ internal fun AppRouteHost(
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
+                            offlineOutbox = offlineOutbox,
                             airportCollector = rememberAirportCollectorSources(
                                 airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
                             ),
@@ -897,11 +902,7 @@ internal fun AppRouteHost(
                                 navigate(AppRoute.EntityCard(id))
                                 captureCheckInEntity = id
                             },
-                            onSearchEntity = { id ->
-                                val checkIn = captureCheckInSearch
-                                navigate(AppRoute.EntityCard(id))
-                                if (checkIn) captureCheckInEntity = id
-                            },
+                            pendingVisits = pendingMutations.count { it.isPendingManualVisit() },
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
                             searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,

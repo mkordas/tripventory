@@ -235,12 +235,14 @@ internal fun MappaMundiCanvas(
             val key = if (progress.value == 1f) listOf(art, size, unit, showDots, selected) else null
             val calm = if (marks.firstOrNull()?.bubble != false) 0f
                 else poses.fold(0f) { sum, pose -> sum + pose.lift } / poses.size
-            backdrop.draw(this, key, origin, background) { at ->
+            backdrop.draw(this, key, origin, background, content = { at ->
                 with(art) {
                     drawWorld(at, unit, calm, showDots)
                     drawMarks(marks, poses, selected, at, unit)
                 }
-            }
+            }, overlay = { at ->
+                with(art) { drawFloatingLabels(marks, poses, at, unit) }
+            })
             if (drawHistory?.changed(origin, unit) == true) platformRecordMappaMovingDraw()
         }
         // Semantics follow the map without remeasuring text or rerunning the solver during a gesture.

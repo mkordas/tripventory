@@ -14,7 +14,8 @@ import kotlin.math.roundToInt
 private const val MARGIN = 0.25f
 
 /**
- * Keeps the sea, land and halos as one image while the map is dragged, since only their position changes.
+ * Caches viewport-independent world and country geometry during drag. Viewport-dependent overlays
+ * are always drawn directly into the real viewport, never into the larger backing image.
  * Every other frame (rest, zoom, transition) is drawn directly, so a resting view never depends on its history.
  * Plain fields on purpose: writing them while drawing must not schedule another frame.
  */
@@ -25,12 +26,21 @@ internal class MappaBackdrop {
     private var lastKey: Any? = null
     private var lastOrigin = Offset.Zero
 
-    /** [key] identifies everything except the position; null means the content is still changing. */
-    fun draw(scope: DrawScope, key: Any?, origin: Offset, background: Color, content: DrawScope.(Offset) -> Unit) {
+    /** [key] identifies everything except position; null means content is changing.
+     * [content] must not depend on viewport bounds; [overlay] always sees the real viewport. */
+    fun draw(
+        scope: DrawScope, key: Any?, origin: Offset, background: Color,
+        content: DrawScope.(Offset) -> Unit,
+        overlay: DrawScope.(Offset) -> Unit,
+    ) {
         val dragged = key != null && key == lastKey && origin != lastOrigin
         lastKey = key
         lastOrigin = origin
-        if (!dragged) return scope.content(origin)
+        if (!dragged) {
+            scope.content(origin)
+            scope.overlay(origin)
+            return
+        }
 
         val margin = Offset(ceil(scope.size.width * MARGIN), ceil(scope.size.height * MARGIN))
         var shift = origin - imageOrigin
@@ -42,6 +52,7 @@ internal class MappaBackdrop {
         }
         // Whole pixels keep the coast sharp.
         scope.drawImage(checkNotNull(image), Offset(shift.x.roundToInt() - margin.x, shift.y.roundToInt() - margin.y))
+        scope.overlay(origin)
     }
 
     private fun record(scope: DrawScope, origin: Offset, margin: Offset, background: Color, content: DrawScope.(Offset) -> Unit) {

@@ -4,9 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableFloatState
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryTheme
@@ -20,6 +32,9 @@ import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertNotSame
 
 /** Renders the real map through Skia. Set `MAPPA_RENDER_DIR` to keep the frames as PNG files. */
 class MappaMundiVisualJvmTest {
@@ -73,6 +88,96 @@ class MappaMundiVisualJvmTest {
             val bytes = requireNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes
             renderDir?.let { File(it, "$name.png").writeBytes(bytes) }
             bytes.contentHashCode()
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun zeroGlobeRoofsAndMicrostatePinsAreHollow() {
+        fun renderRoof(height: Float, targetPositive: Boolean) = ImageBitmap(64, 64).also { bitmap ->
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(64f, 64f)) {
+                drawRect(Color.Black)
+                val roof = Path().apply { addRect(Rect(8f, 8f, 32f, 32f)) }
+                drawGlobeRoof(roof, Color.Red, Color.White, height, targetPositive, 1f, 1f, 2f, Offset(48f, 48f), 8f)
+            }
+        }.toPixelMap()
+        val memory = HeightMemory()
+        memory.next(mapOf("country" to 0f))
+        memory.fresh = false
+        val zero = renderRoof(memory.at("country", 1f), targetPositive = false)
+        assertEquals(Color.Black, zero[20, 20], "Zero country must not fill its interior")
+        assertEquals(Color.Black, zero[48, 48], "Zero microstate must not fill its pin")
+        assertEquals(Color.White, zero[8, 20], "The zero country still has a visible outline")
+        assertEquals(Color.White, zero[48, 40], "The zero microstate still has a visible ring")
+        // The measure change reuses the same story/height blend. At its first
+        // flat frame an incoming positive target is filled without extrusion.
+        fun assertFilled(height: Float, targetPositive: Boolean) {
+            val positive = renderRoof(height, targetPositive)
+            assertEquals(Color.Red, positive[20, 20])
+            assertEquals(Color.Red, positive[48, 48])
+        }
+        memory.next(mapOf("country" to 0.1f))
+        assertEquals(0f, memory.at("country", 0f))
+        assertFilled(memory.at("country", 0f), targetPositive = true)
+        assertFilled(memory.at("country", 1f), targetPositive = true)
+        // The same memory blends an outgoing positive target down, without reset.
+        memory.next(mapOf("country" to 0f))
+        assertTrue(memory.at("country", 0.5f) > 0f)
+        assertFilled(memory.at("country", 0.5f), targetPositive = false)
+        assertEquals(0f, memory.at("country", 1f))
+        val settled = renderRoof(memory.at("country", 1f), targetPositive = false)
+        assertEquals(zero[20, 20], settled[20, 20])
+        assertEquals(zero[48, 48], settled[48, 48])
+    }
+
+    @Test
+    fun sameCountriesUseCorrectedFirstYearWithoutReplayingOnMeasureChange() {
+        fun mark(key: String, year: Int?) = MappaMark(
+            OverviewStatsCountryDto(name = key, mapKey = key, mappa = MappaMundiTotals(1, 1, 0, 0, 0, year, null)),
+            Offset.Zero, Offset.Zero, 0.1f,
+        )
+        val countries = mutableStateOf(listOf(mark("A", 2010), mark("B", 2020)))
+        val owner = mutableStateOf(Any())
+        val reduced = mutableStateOf(false)
+        var composed: GlobeStory? = null
+        var composedClock: MutableFloatState? = null
+        val scene = ImageComposeScene(32, 32, Density(1f)) {
+            val story = rememberGlobeStory(countries.value)
+            composed = story
+            composedClock = rememberGlobeClock(owner.value, story, reduced.value)
+        }
+        try {
+            scene.render(0).close()
+            val original = checkNotNull(composed)
+            assertEquals("A", original.current(0f)?.country?.key)
+            val originalClock = checkNotNull(composedClock)
+            originalClock.floatValue = 500f
+            // Measure changes alter the mark geometry but not chronology.
+            countries.value = countries.value.map { it.copy(radius = it.radius * 2f) }
+            scene.render(32_000_000L).close()
+            assertSame(original, composed)
+            assertSame(originalClock, composedClock)
+            assertEquals(500f, checkNotNull(composedClock).floatValue)
+            countries.value = listOf(mark("A", 2010), mark("B", 2000))
+            scene.render(64_000_000L).close()
+            val corrected = checkNotNull(composed)
+            assertNotSame(original, corrected)
+            assertEquals(listOf("B", "A"), corrected.order.map { it.country.key })
+            assertSame(originalClock, composedClock)
+            assertEquals(500f, checkNotNull(composedClock).floatValue)
+            assertEquals(2000, corrected.current(checkNotNull(composedClock).floatValue)?.country?.mappa?.firstYear)
+            assertTrue(corrected.rise("B", 500f) > corrected.rise("A", 500f))
+            // A new membership/world owner retains the original clock reset behavior.
+            owner.value = Any()
+            scene.render(96_000_000L).close()
+            assertNotSame(originalClock, composedClock)
+            assertEquals(0f, checkNotNull(composedClock).floatValue)
+            // A new reduced-motion globe starts at the completed chronology.
+            owner.value = Any()
+            reduced.value = true
+            scene.render(128_000_000L).close()
+            assertEquals(corrected.length, checkNotNull(composedClock).floatValue)
         } finally {
             scene.close()
         }

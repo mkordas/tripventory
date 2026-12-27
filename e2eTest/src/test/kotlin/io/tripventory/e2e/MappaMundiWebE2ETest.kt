@@ -3,6 +3,8 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.options.ReducedMotion
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -293,9 +295,26 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // Wait for the same exact pixels; do not mask differences or relax equality.
         page.waitForCondition { start.contentEquals(page.screenshot(interior)) }
         assertTrue(start.contentEquals(page.screenshot(interior)), "Fit restores the original map")
+        // Screenshot recording defaults to reduced motion. This desktop case deliberately
+        // exercises the animated story; the phone case above retains reduced motion.
+        page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.NO_PREFERENCE))
+        assertEquals(false, page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches"))
         page.locator("#mappa-mode-globe").clickCompose()
-        page.locator("#mappa-year").waitFor()
-        page.locator("#mappa-spin").clickCompose()
+        val replay = page.locator("#mappa-replay")
+        val spin = page.locator("#mappa-spin")
+        val storyYear = page.locator("#mappa-year")
+        assertThat(replay).hasAccessibleName("Replay")
+        assertThat(spin).hasAccessibleName("Pause")
+        storyYear.waitFor()
+        // Observe actual completion before testing the physical replay control.
+        storyYear.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        replay.clickCompose(requireWholeBounds = true)
+        storyYear.waitFor()
+        assertTrue(storyYear.innerText().toInt() in 2004..2020, "Replay must show a seeded chronology year")
+        storyYear.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(spin).hasAccessibleName("Pause")
+        spin.clickCompose(requireWholeBounds = true)
+        assertThat(spin).hasAccessibleName("Play")
         page.mouse().move(x, y)
         // The button's tooltip may still be closing; a turning globe would never give two equal frames.
         page.waitForCondition { page.screenshot(interior).also { frames() }.contentEquals(page.screenshot(interior)) }
