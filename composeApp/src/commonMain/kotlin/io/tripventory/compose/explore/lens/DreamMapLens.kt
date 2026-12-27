@@ -199,7 +199,7 @@ internal fun DreamMapLens(
         }
         when {
             catalogue == null && uiState.catalogueLoading -> LoadingState(tag = "explore-dream-map-loading")
-            catalogue == null && uiState.catalogueError != null -> RetryState(
+            catalogue == null && (uiState.catalogueError != null || uiState.catalogueOffline) -> RetryState(
                 error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = onRetryCatalogue,
             )

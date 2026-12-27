@@ -196,6 +196,7 @@ internal fun AppRouteHost(
     var showQuickCapture by showQuickCaptureState
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
+    val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
@@ -214,6 +215,7 @@ internal fun AppRouteHost(
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
+        LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
@@ -277,7 +279,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -295,6 +297,7 @@ internal fun AppRouteHost(
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
                             modifier = Modifier.align(Alignment.End).padding(horizontal = 20.dp, vertical = 4.dp)
@@ -416,22 +419,13 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
-            val compactTrips = route == AppRoute.RoadTrips && !expandedLayout
-            val horizontalPadding = when {
-                compactTrips -> 14.dp
-                isFirstRunOverview -> 0.dp
-                chrome.focusedNarrowDetail -> 16.dp
-                else -> 20.dp
-            }
-            val topPadding = (if (compactTrips || chrome.compactTopPadding || isFirstRunOverview) 8.dp else 20.dp) +
-                if (chrome.focusedNarrowDetail) safeInsets.calculateTopPadding() else 0.dp
-            val bottomPadding = 20.dp +
-                if (chrome.focusedNarrowDetail && !chrome.showCaptureDock) safeInsets.calculateBottomPadding() else 0.dp
+            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
+            val compactTrips = listLayout.compactTrips
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(start = horizontalPadding, top = topPadding, end = horizontalPadding, bottom = bottomPadding),
-                verticalArrangement = Arrangement.spacedBy(if (compactTrips || route == AppRoute.Flights || isExploreMapPhone || chrome.focusedNarrowDetail || isFirstRunOverview) 8.dp else 16.dp)
+                contentPadding = listLayout.padding,
+                verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
                 // The first-run and normal header have different lazy content insets.
                 // Recreate the header's semantics with the actual layout instead of retaining
@@ -515,7 +509,7 @@ internal fun AppRouteHost(
       if (selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
           val showFirstAtlasFirst = io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
           val emitDashboardPanel: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
-            if (dashboardOverviewPanelVisible(dashboardState)) item {
+            if (dashboardOverviewPanelVisible(dashboardState, disconnected)) item {
               DashboardOverviewPanel(
                 dashboardState = dashboardState,
                 strings = strings,
@@ -583,6 +577,12 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (!isFirstRunOverview) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                    )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
@@ -653,8 +653,9 @@ internal fun AppRouteHost(
                             )
                         )
                         // The expanded export controls belong to the current account only.
-                        androidx.compose.runtime.key(accountNamespace) {
-                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings)
+                        androidx.compose.runtime.key(accountNamespace, readCache, controller) {
+                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
+                                controller.flightHistoryExportGuard(state.savedFlights))
                         }
                     }
                 }
@@ -739,7 +740,7 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                         if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
                             AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, pendingMutations,
+                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
                                 activeAircraftTypeApi
                             )
                         }
@@ -834,6 +835,9 @@ internal fun AppRouteHost(
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
+                            airportCollector = rememberAirportCollectorSources(
+                                airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
+                            ),
                             accountNamespace = accountNamespace,
                             strings = strings,
                             exploreStore = exploreStore,

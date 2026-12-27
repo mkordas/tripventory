@@ -449,7 +449,8 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun openPlace(search: String, key: String) {
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
+        // The guide needs a real Explore navigation control, not the optional first-run hero wrapper.
+        page.locator("#navigation-explore").waitFor()
         if (java.net.URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }

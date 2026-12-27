@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -22,12 +23,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.OfflineReadCache
 
 internal enum class FlightCsvFormat(val label: String, val slug: String, val header: String) {
     OPEN_FLIGHTS("OpenFlights", "openflights",
@@ -87,23 +92,37 @@ internal fun FlightCsvExportAction(
     flights: List<SavedFlightOption>,
     availability: FlightHistoryAvailability,
     strings: UiStrings,
+    readCache: OfflineReadCache,
+    canExport: () -> Boolean,
 ) {
+    val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
+    val authorized = !privateFrame.denied && availability.hasKnownTotal && canExport()
     var open by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val position = remember { BringIntoViewRequester() }
-    Column(Modifier.fillMaxWidth().bringIntoViewRequester(position), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.fillMaxWidth().bringIntoViewRequester(position).testTag("flight-export-disclosure-group")
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.large)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         TextButton(
             onClick = {
                 focus.clearFocus(force = true)
                 open = !open
             },
-            enabled = open || availability.hasKnownTotal,
+            enabled = open || authorized,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-            contentPadding = PaddingValues(start = 0.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            modifier = Modifier.heightIn(min = 48.dp).testTag("open-flight-export")
+            contentPadding = PaddingValues(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("open-flight-export").semantics {
+                stateDescription = strings.text(if (open) "experience.expanded" else "experience.collapsed")
+            }
         ) {
-            Text(strings.text(if (open) UiTextAviation.FLIGHTD_CLOSE else "flight.export.action"),
-                style = MaterialTheme.typography.labelMedium)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(strings.text("flight.export.action"), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                TripChevron(open)
+            }
         }
         if (open) {
             LaunchedEffect(Unit) {
@@ -118,7 +137,7 @@ internal fun FlightCsvExportAction(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(strings.text("flight.export.title"), style = MaterialTheme.typography.titleSmall)
-                if (!availability.hasKnownTotal) {
+                if (!authorized) {
                     Text(strings.text("flight.list.partial"))
                 } else if (counts.values.all { it == 0 }) {
                     Text(strings.text("flight.export.empty"))
@@ -128,12 +147,16 @@ internal fun FlightCsvExportAction(
                         Column(itemModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             OutlinedButton(
                                 onClick = {
+                                    if (!canExport()) {
+                                        open = false
+                                        return@OutlinedButton
+                                    }
                                     val saved = runCatching {
                                         save("tripventory-${format.slug}.csv", "text/csv", format.render(flights).encodeToByteArray(), false)
                                     }.getOrDefault(false)
                                     failed = !saved
                                 },
-                                enabled = count > 0,
+                                enabled = authorized && count > 0,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("flight-export-${format.slug}")
                             ) { Text("${format.label} · ${flightHistoryCountText(strings, count)}") }
                             Text(
