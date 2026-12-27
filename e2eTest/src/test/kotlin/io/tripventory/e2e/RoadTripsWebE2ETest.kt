@@ -315,6 +315,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val saved = page.locator("[id^='road-trip-item-']").filter(
             com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris → Frankfurt"))
         assertThat(saved).containsText("★ France")
+        captureResponsiveEvidence("first-road-visit-wide", "first-road-visit-phone",
+            saved.locator("[id^='road-trip-first-time-']"), phoneBottomInset = 88.0, phoneFrame = saved)
         val originalViewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
         saved.scrollComposeInMainList()

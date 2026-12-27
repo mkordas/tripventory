@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["first-landing-wide", "desktop"],
+    ["first-landing-phone", "mobile"],
+    ["first-road-visit-wide", "desktop"],
+    ["first-road-visit-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/RoadTripCountries.kt",
+    "backend/src/**/CountryCatalogService.kt",
+    "scripts/screenshot-views/first-recorded-visit.json"
+  ]
+}

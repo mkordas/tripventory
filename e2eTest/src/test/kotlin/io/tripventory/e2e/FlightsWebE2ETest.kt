@@ -47,6 +47,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(historicalRow).containsText("★ Germany")
         assertThat(historicalRow).not().containsText("00:00")
         assertThat(page.locator("#flight-first-time-$historical")).containsText("★ Germany")
+        captureResponsiveEvidence("first-landing-wide", "first-landing-phone",
+            page.locator("#flight-first-time-$historical"), phoneBottomInset = 88.0, phoneFrame = historicalRow)
     }
 
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
