@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1123": {
-      "owner": "dot-C-0138-elevation-evidence",
-      "expectedHead": "82597215f3853289e0fe629a295385ae8033cee4",
-      "baseHead": "4ac215a434c15812a4de9215dd8b53bbb2dd62f3",
-      "leaseUntil": "2026-12-27T00:44:39.978Z"
-    }
-  }
+  "leases": {}
 }
