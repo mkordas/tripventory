@@ -7,6 +7,7 @@ import os
 import re
 from pathlib import Path
 import subprocess
+import sys
 import shutil
 import tempfile
 import unittest
@@ -294,11 +295,71 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_CLAIM_MODEL="grok-4.7",
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="high").returncode)
 
+    def test_quota_fallback_and_grok_only_queue(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            fixture.write_text(
+                "### TV-98765 - Visual\n**PLANNED** · Med · S · P0 · Depends: none\n"
+                "- **Run:** ui · Why: visual acceptance.\n\n"
+                "### TV-98766 - Code\n**PLANNED** · Med · S · P1 · Depends: none\n"
+                "- **Run:** code · Why: pinned changes.\n\n"
+                "### TV-98767 - Ops\n**PLANNED** · Med · S · P2 · Depends: none\n"
+                "- **Run:** ops · Why: scripts.\n", encoding="utf-8")
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td, TRIPVENTORY_CAPS="none",
+                       TRIPVENTORY_MODELS="grok-4.7,glm-5.3",
+                       TRIPVENTORY_CLAIM_AGENT="grok-build")
+            dispatch = ["bash", str(SCRIPTS / "backlog-item.sh")]
+            plan = [sys.executable, str(SCRIPTS / "next-packet.py"), "--next", "med"]
+
+            def run(args, expected=0):
+                result = subprocess.run(args, env=env, capture_output=True, text=True, timeout=30)
+                self.assertEqual(expected, result.returncode, result.stderr)
+                return result.stdout.strip()
+
+            slot = dispatch + ["--run-model", "TV-98766"]
+            self.assertEqual("glm-5.3 high", run(slot))
+            env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "glm-5.3"
+            self.assertEqual("grok-4.7 medium", run(slot))
+            env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "glm-5.3,grok-4.7"
+            run(plan, 1)
+            env.update(TRIPVENTORY_CLAIM_MODEL="grok-4.7", TRIPVENTORY_CLAIM_REASONING_EFFORT="medium")
+            claim = dispatch + ["--claim-metadata", "TV-98766", "--direct"]
+            run(claim, 4)
+            del env["TRIPVENTORY_UNAVAILABLE_MODELS"], env["TRIPVENTORY_MODELS"]
+            self.assertTrue(run(plan).startswith("### TV-98766 -"))
+            self.assertIn("- model: `grok-4.7`", run(claim))
+            fixture.write_text(fixture.read_text().replace("### TV-98766 - Code\n**PLANNED**",
+                                                          "### TV-98766 - Code\n**IMPLEMENTED**"))
+            self.assertTrue(run(plan).startswith("### TV-98767 -"))
+            env.update(TRIPVENTORY_CAPS="vision,render", TRIPVENTORY_MODELS="claude-opus-5-5")
+            self.assertEqual("claude-opus-5-5 high", run(dispatch + ["--run-model", "TV-98765"]))
+
+    def test_native_effort_is_scoped_to_the_current_executor(self):
+        for model, expected in (("claude-sonnet-5-6", "high"), ("composer-2.5", "fixed"),
+                                ("grok-4.7", None), ("gpt-6-luna", None)):
+            env = dict(CLAUDECODE="1", CLAUDE_EFFORT="high", TRIPVENTORY_CLAIM_MODEL=model)
+            packet.direct_runtime(env)
+            self.assertEqual(model, env["TRIPVENTORY_MODELS"])
+            self.assertEqual(expected, env.get("TRIPVENTORY_FIXED_EFFORT"))
+        pool = dict(TRIPVENTORY_MODELS="grok-4.7,glm-5.3", TRIPVENTORY_CLAIM_MODEL="grok-4.7")
+        packet.direct_runtime(pool)
+        self.assertEqual("grok-4.7,glm-5.3", pool["TRIPVENTORY_MODELS"])
+
     def test_medium_routes_agree_on_selection_and_direct_claim(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "backlog.md"
             for tier, profile, model, caps, allowed in (
                 ("low", "code-low", "grok-4.7", "none", True),
+                ("low", "verify", "grok-4.7", "web", True),
+                ("low", "ui-lite", "grok-4.7", "render", False),
+                ("low", "ui-lite", "grok-4.7", "vision,render", True),
+                ("med", "source-research", "grok-4.7", "web-research", True),
+                ("med", "research", "grok-4.7", "web", True),
+                ("high", "research", "grok-4.7", "web", False),
+                ("high", "source-research", "gpt-6-luna", "web-research", False),
+                ("med", "secure", "grok-4.7", "none", False),
+                ("med", "art", "claude-sonnet-5.6", "vision,render", True),
                 ("low", "ui-lite", "claude-opus-5-6", "vision,render", False),
                 ("med", "ui-lite", "claude-opus-5-6", "vision,render", True),
                 ("med", "ui", "claude-opus-5-6", "render", False),
@@ -329,7 +390,8 @@ class PacketTest(unittest.TestCase):
                             self.assertIn("Claude Opus 5.6 · high", result.stdout)
                             self.assertNotIn("fallback after claim only: Claude Opus 5.6", result.stdout)
                         if allowed and args[0] == "--claim-metadata":
-                            self.assertIn(f"- model: `{model}`", result.stdout)
+                            canonical = "claude-sonnet" if model == "claude-sonnet-5.6" else model
+                            self.assertIn(f"- model: `{canonical}`", result.stdout)
 
     def test_read_only_plan_with_unknown_effort_never_grants_claim(self):
         with tempfile.TemporaryDirectory() as td:

@@ -56,6 +56,7 @@ bash "$root/scripts/test-check-changed.sh"
 bash "$root/scripts/test-wait-ci.sh"
 (cd "$root" && python3 -m unittest discover -s scripts/tests -p 'test_earth_raster*.py')
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_next_runtime.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_coordinate_research.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py

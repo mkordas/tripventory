@@ -198,6 +198,25 @@ def safe_claim_transport(args):
     return result.returncode
 
 
+def direct_runtime(env):
+    """Use this turn's executor when no launcher supplied a model pool."""
+    if "TRIPVENTORY_MODELS" in env:
+        return
+    model = env.get("TRIPVENTORY_CLAIM_MODEL")
+    if not model or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,127}", model):
+        return
+    env["TRIPVENTORY_MODELS"] = model
+    effort = env.get("TRIPVENTORY_CLAIM_REASONING_EFFORT")
+    if env.get("CLAUDECODE") == "1" and model.lower().startswith("claude"):
+        native = env.get("CLAUDE_EFFORT")
+        if native in {"low", "medium", "high", "xhigh", "max"}:
+            effort = native
+    if model == "composer-2.5":
+        effort = "fixed"
+    if effort and effort != "unknown":
+        env["TRIPVENTORY_FIXED_EFFORT"] = effort
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -217,6 +236,7 @@ def main():
         parser.error("expected a TV-N ticket")
     env = os.environ.copy()
     if args.next:
+        direct_runtime(env)
         if not env.get("TRIPVENTORY_MODELS"):
             print("Declare TRIPVENTORY_MODELS with the actual Claim ID(s) before automatic selection; "
                   "use --ticket for read-only inspection.", file=sys.stderr)
