@@ -1,0 +1,24 @@
+{
+  "pr": 1131,
+  "head": "ec698c0c8361fce7d472183ba32568df1c6d322c",
+  "revision": "ec698c0c8361fce7d472183ba32568df1c6d322c",
+  "spec": "marginalia-shelf-wide, marginalia-shelf-phone, marginalia-share-wide, marginalia-share-story-phone, personal-records-elevation-wide, personal-records-elevation-phone",
+  "views": [
+    "marginalia-shelf-wide",
+    "marginalia-shelf-phone",
+    "marginalia-share-wide",
+    "marginalia-share-story-phone",
+    "personal-records-elevation-wide",
+    "personal-records-elevation-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "marginalia-shelf-wide": "desktop",
+    "marginalia-shelf-phone": "mobile",
+    "marginalia-share-wide": "desktop",
+    "marginalia-share-story-phone": "mobile",
+    "personal-records-elevation-wide": "desktop",
+    "personal-records-elevation-phone": "mobile"
+  },
+  "key": "5b5d1db2f4ef3cb9"
+}
