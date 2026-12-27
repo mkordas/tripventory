@@ -15,6 +15,26 @@
     [
       "trip-exchange-review-phone",
       "mobile"
+    ],
+    [
+      "trip-exchange-confirm-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-legacy-arrival-required-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-legacy-arrival-selected-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-legacy-arrival-required-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-legacy-arrival-selected-phone",
+      "mobile"
     ]
   ],
   "paths": [

@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.options.FilePayload
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -13,7 +14,8 @@ import java.nio.file.Path
 
 /**
  * Real end-to-end coverage for Past Trips → Travel files (`TripExchangeCard`) without mocking
- * `/api/v1/stories/exchange/preview`. Never commits the previewed fixture, so account history stays clean.
+ * `/api/v1/stories/exchange/preview`. The isolated account is reset by WebE2ESupport; the
+ * round-trip scenario commits only the repository fixture and verifies replay.
  */
 class TripExchangeWebE2ETest : WebE2ESupport() {
 
@@ -27,7 +29,20 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
 
         val orderEdges = uploadItalyAndVerifyReview(mobile = true)
         captureEvidence("trip-exchange-review-phone", stable = true)
-        assertAbovePhoneDock(orderEdges, "Italy partial order edges")
+        assertAbovePhoneDock(orderEdges, "Italy grouped travel sequence")
+        val confirm = page.locator("#exchange-confirm")
+        confirm.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
+        assertThat(confirm).isEnabled()
+        assertAbovePhoneDock(confirm, "Import confirmation")
+        for (city in listOf("Florence", "Rome")) {
+            val row = page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText(city))
+            assertAbovePhoneDock(row, "Reviewed visit $city")
+        }
+        captureEvidence("trip-exchange-confirm-phone", stable = true)
+        assertAbovePhoneDock(confirm, "Import confirmation after capture")
+        for (city in listOf("Florence", "Rome")) {
+            assertAbovePhoneDock(page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText(city)), "Reviewed visit $city after capture")
+        }
     }
 
     @Test
@@ -38,6 +53,254 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
 
         uploadItalyAndVerifyReview(mobile = false)
         captureEvidence("trip-exchange-review-wide", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `travel files commit reopen export and replay the same partial order`() = withFailureArtifact {
+        openExportGpxAndVerifyWarning(mobile = false)
+        val relations = uploadItalyAndVerifyReview(mobile = false)
+        val siena = page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText("Siena"))
+        siena.clickComposeInMainList()
+        assertThat(relations).not().containsText("Siena")
+        assertThat(relations).containsText("Florence")
+        assertThat(relations).containsText("Rome")
+        siena.clickComposeInMainList()
+        assertThat(relations).containsText("Siena")
+
+        fun commit(): com.microsoft.playwright.Response {
+            val confirm = page.locator("#exchange-confirm")
+            assertThat(confirm).isEnabled()
+            return page.waitForResponse({ resp ->
+                resp.request().method() == "POST" && URI.create(resp.url()).path == "/api/v1/stories/commit"
+            }) { confirm.clickComposeInMainList() }
+        }
+        fun successfulCommit(): com.google.gson.JsonObject {
+            val response = commit()
+            assertTrue(response.ok(), "Commit failed: ${response.status()} ${response.text()}")
+            return JsonParser.parseString(response.text()).asJsonObject
+        }
+        fun assertOneSavedJourney(id: String) {
+            val card = page.locator("#saved-journey-$id")
+            card.waitFor()
+            assertThat(page.locator("[id^='saved-journey-']")
+                .filter(Locator.FilterOptions().setHasText("Wakacje we Włoszech"))).hasCount(1)
+        }
+        val saved = successfulCommit()
+        assertEquals(false,saved.get("replayed")?.asBoolean ?: false)
+        val journeyId = saved.getAsJsonArray("createdJourneyIds").single().asString
+        assertEquals(3,saved.getAsJsonArray("createdVisitIds").size())
+        page.reload()
+        assertOneSavedJourney(journeyId)
+        page.locator("#saved-journey-$journeyId").clickComposeInMainList()
+        assertThat(page.locator("#journey-detail-screen")).isVisible()
+
+        page.navigate("$webBaseUrl/#/trips")
+        val exportChip = page.locator("#exchange-export")
+        page.locator("#exchange-toggle").waitFor()
+        if (!exportChip.isVisible) page.locator("#exchange-toggle").clickComposeInMainList()
+        exportChip.clickComposeInMainList()
+        page.locator("#exchange-format-tvx").clickComposeInMainList()
+        val exported = page.waitForDownload { page.locator("#exchange-download").clickComposeInMainList() }
+        assertEquals("past-trips.tvx.json",exported.suggestedFilename())
+        val trips = JsonParser.parseString(Files.readString(exported.path())).asJsonObject.getAsJsonArray("journeys")
+        val italy = trips.map { it.asJsonObject }.single { it.get("title").asString == "Wakacje we Włoszech" }
+        assertItalyExport(italy)
+
+        uploadItalyAndVerifyReview(mobile = false)
+        val replay = successfulCommit()
+        assertEquals(true,replay.get("replayed").asBoolean)
+        assertEquals(journeyId,replay.getAsJsonArray("createdJourneyIds").single().asString)
+        page.reload()
+        assertOneSavedJourney(journeyId)
+
+        page.locator("#exchange-toggle").clickComposeInMainList()
+        uploadItalyAndVerifyReview(mobile = false)
+        siena.clickComposeInMainList()
+        val beforeConflict = consoleErrors.size
+        val conflict = commit()
+        assertEquals(409,conflict.status(),"Changed selections must not reuse an existing receipt")
+        assertThat(page.getByText("This file was already imported with a different selection. Review your history before importing another file.")).isVisible()
+        // Consume only the browser's one expected console diagnostic for this verified 409.
+        val expectedConflict = consoleErrors.indices.firstOrNull { index ->
+            index >= beforeConflict && consoleErrors[index] in setOf(
+                "Failed to load resource: the server responded with a status of 409 (Conflict)",
+                "Failed to load resource: the server responded with a status of 409 ()"
+            )
+        }
+        expectedConflict?.let { consoleErrors.removeAt(it) }
+        page.reload()
+        assertOneSavedJourney(journeyId)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `legacy vendor flight requires explicit arrival day and remains independent`() = withFailureArtifact {
+        val (key, expectedAirport) = prepareLegacyArrival(mobile = false)
+        val confirmation = page.locator("#exchange-confirm")
+        page.locator("#exchange-passenger-confirmation").clickComposeInMainList()
+        assertThat(confirmation).isDisabled()
+        val arrivalReview = page.locator("#exchange-arrival-date-review-$key")
+        arrivalReview.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("trip-exchange-legacy-arrival-required-wide", stable = true)
+        assertThat(confirmation).isDisabled()
+        val flightToggle = page.locator("#exchange-flight-$key")
+        flightToggle.clickComposeInMainList()
+        assertThat(confirmation).isDisabled()
+        assertThat(page.locator("#exchange-arrival-date-review-$key")).hasCount(0)
+        flightToggle.clickComposeInMainList()
+        page.locator("#exchange-passenger-confirmation").clickComposeInMainList()
+        assertThat(confirmation).isDisabled()
+        page.locator("#exchange-flight-arrival-$key-2020-05-01").clickComposeInMainList()
+        assertThat(confirmation).isEnabled()
+        page.locator("#exchange-flight-arrival-$key-2020-05-02").clickComposeInMainList()
+        assertThat(confirmation).isEnabled()
+        arrivalReview.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("trip-exchange-legacy-arrival-selected-wide", stable = true)
+        assertThat(confirmation).isEnabled()
+        val committed = page.waitForResponse({ resp ->
+            resp.request().method() == "POST" && URI.create(resp.url()).path == "/api/v1/stories/commit"
+        }) { confirmation.clickComposeInMainList() }
+        assertTrue(committed.ok(), "Legacy commit failed: ${committed.status()} ${committed.text()}")
+        val request = JsonParser.parseString(requireNotNull(committed.request().postData())).asJsonObject
+        assertTrue(request.get("journeys")?.asJsonArray?.size().let { it == null || it == 0 })
+        val committedFlight = request.getAsJsonArray("standaloneFlights").single().asJsonObject
+        assertEquals("2020-05-02",committedFlight.get("arrivalDate").asString)
+        assertEquals(expectedAirport,committedFlight.get("destinationAirportId").asString)
+        assertTrue(committedFlight.get("arrivalTime").let { it == null || it.isJsonNull })
+        val result = JsonParser.parseString(committed.text()).asJsonObject
+        assertEquals(1,result.getAsJsonArray("createdFlightIds").size())
+        assertTrue(result.get("createdJourneyIds")?.asJsonArray?.size().let { it == null || it == 0 })
+
+        page.locator("#exchange-export").clickComposeInMainList()
+        page.locator("#exchange-format-tvx").clickComposeInMainList()
+        val exported = page.waitForDownload { page.locator("#exchange-download").clickComposeInMainList() }
+        val standalone = JsonParser.parseString(Files.readString(exported.path())).asJsonObject
+            .getAsJsonArray("journeys").map { it.asJsonObject }.single { trip ->
+                trip.getAsJsonArray("flights").any { it.asJsonObject.get("flightNumber")?.asString == "LH1363" }
+            }
+        assertTrue(standalone.get("standalone").asBoolean)
+        val persisted = standalone.getAsJsonArray("flights").single().asJsonObject
+        assertEquals("2020-05-01",persisted.get("departureDate").asString)
+        assertEquals("2020-05-02",persisted.get("arrivalDate").asString)
+        assertTrue(persisted.get("arrivalTime").let { it == null || it.isJsonNull })
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `legacy vendor arrival review is actionable above the phone dock`() = withFailureArtifact {
+        val (key, _) = prepareLegacyArrival(mobile = true)
+        val confirmation = page.locator("#exchange-confirm")
+        val passenger = page.locator("#exchange-passenger-confirmation")
+        val arrivalReview = page.locator("#exchange-arrival-date-review-$key")
+        val nextDay = page.locator("#exchange-flight-arrival-$key-2020-05-02")
+        passenger.scrollComposeInMainList(browserBottomInset = 156.0)
+        passenger.clickComposeInMainList()
+        assertThat(confirmation).isDisabled()
+        arrivalReview.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
+        assertAbovePhoneDock(arrivalReview, "Missing arrival date review")
+        captureEvidence("trip-exchange-legacy-arrival-required-phone", stable = true)
+        assertAbovePhoneDock(arrivalReview, "Missing arrival date review after capture")
+        assertThat(confirmation).isDisabled()
+        nextDay.scrollComposeInMainList(browserBottomInset = 156.0)
+        nextDay.clickComposeInMainList()
+        assertThat(confirmation).isEnabled()
+        confirmation.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
+        assertAbovePhoneDock(confirmation, "Import confirmation after explicit arrival selection")
+        assertAbovePhoneDock(nextDay, "Selected arrival date")
+        captureEvidence("trip-exchange-legacy-arrival-selected-phone", stable = true)
+        assertAbovePhoneDock(confirmation, "Import confirmation after capture")
+        assertAbovePhoneDock(nextDay, "Selected arrival date after capture")
+        assertThat(confirmation).isEnabled()
+    }
+
+    private fun prepareLegacyArrival(mobile: Boolean): Pair<String, String> {
+        page.navigate("$webBaseUrl/#/trips")
+        val toggle = page.locator("#exchange-toggle")
+        if (mobile) toggle.scrollComposeInMainList(browserBottomInset = 156.0)
+        toggle.clickComposeInMainList()
+        val pick = page.locator("#exchange-pick")
+        if (mobile) pick.scrollComposeInMainList(browserBottomInset = 156.0)
+        val picker = page.waitForFileChooser { pick.clickComposeInMainList() }
+        val csv = "Date,From,To,Flight_Number\r\n2020-05-01,KRK,FRA,LH1363\r\n"
+        val response = page.waitForResponse({ resp ->
+            resp.request().method() == "POST" && URI.create(resp.url()).path == "/api/v1/stories/exchange/preview"
+        }) { picker.setFiles(FilePayload("LegacyFlight.csv","text/csv",csv.toByteArray())) }
+        assertTrue(response.ok(), "Legacy preview failed: ${response.status()} ${response.text()}")
+        val journey = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("journeys").single().asJsonObject
+        assertTrue(journey.get("clientKey").asString.startsWith("standalone-"))
+        val flight = journey.getAsJsonArray("flights").single().asJsonObject
+        val key = flight.get("clientKey").asString
+        assertTrue(flight.get("arrivalDate").let { it == null || it.isJsonNull })
+        assertTrue(flight.get("destinationAirportId").let { it == null || it.isJsonNull })
+        val facts = flight.getAsJsonObject("portableFlight")
+        assertTrue(facts.get("arrivalDateNeedsReview").asBoolean)
+        val options = facts.getAsJsonArray("arrivalDateOptions").map { it.asJsonObject }
+        assertEquals(listOf("2020-05-01","2020-05-02","2020-05-03"),options.map { it.get("date").asString })
+        val selected = options.single { it.get("date").asString == "2020-05-02" }
+        val expectedAirport = selected.get("airportId").asString
+        return key to expectedAirport
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `track endpoint requires opting in and choosing a canonical place`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/trips")
+        page.locator("#exchange-toggle").clickComposeInMainList()
+        val picker = page.waitForFileChooser { page.locator("#exchange-pick").clickComposeInMainList() }
+        val gpx = """<gpx version="1.1" creator="fixture" xmlns="http://www.topografix.com/GPX/1/1">
+            <trk><trkseg><trkpt lat="41.9" lon="12.5"><time>2024-03-01T00:30:00Z</time></trkpt></trkseg></trk></gpx>"""
+        val response = page.waitForResponse({ resp ->
+            resp.request().method() == "POST" && URI.create(resp.url()).path == "/api/v1/stories/exchange/preview"
+        }) { picker.setFiles(FilePayload("ObservedTrack.gpx","application/gpx+xml",gpx.toByteArray())) }
+        assertTrue(response.ok(), "Track preview failed: ${response.status()} ${response.text()}")
+        val endpoint = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("journeys")
+            .single().asJsonObject.getAsJsonArray("visits").single().asJsonObject
+        val key = endpoint.get("clientKey").asString
+        assertEquals(false, endpoint.get("included").asBoolean)
+        assertTrue(endpoint.get("needsResolution").asBoolean)
+        assertTrue(endpoint.get("geoEntityId").let { it == null || it.isJsonNull })
+        assertEquals("TRACK_ENDPOINT_CANDIDATE",endpoint.get("provenanceNote").asString)
+        val candidate = endpoint.getAsJsonArray("candidates").firstOrNull()
+            ?: error("The fixture endpoint must offer a nearby canonical place")
+        val candidateId = candidate.asJsonObject.get("geoEntityId").asString
+        val confirm = page.locator("#exchange-confirm")
+        val choose = page.locator("#exchange-visit-candidate-$key-$candidateId")
+        assertThat(page.getByText("Track endpoint, not a confirmed visit. Select it only if you visited.")).isVisible()
+        assertThat(confirm).isDisabled()
+        assertThat(choose).hasCount(0)
+        page.locator("#exchange-visit-$key").clickComposeInMainList()
+        assertThat(confirm).isDisabled()
+        choose.clickComposeInMainList()
+        assertThat(confirm).isEnabled()
+        // The coordinate was selected explicitly, but the test never commits it as a visit.
+    }
+
+    private fun assertItalyExport(italy: com.google.gson.JsonObject) {
+        assertEquals("PARTIAL",italy.get("orderMode").asString)
+        val places = italy.getAsJsonArray("visits").map { it.asJsonObject }
+        val legs = italy.getAsJsonArray("legs").map { it.asJsonObject }
+        val visitKeys = places.map { it.get("id").asString }.toSet()
+        assertEquals(3,visitKeys.size)
+        fun assertUnknownYear(time: com.google.gson.JsonObject, month: Int) {
+            assertEquals(month,time.get("month").asInt)
+            assertEquals("--${month.toString().padStart(2,'0')}",time.get("rawExpression").asString)
+            assertTrue(time.get("startsOn").let { it == null || it.isJsonNull })
+            assertTrue(time.get("endsOn").let { it == null || it.isJsonNull })
+        }
+        places.forEach { assertUnknownYear(it.getAsJsonObject("time"),8) }
+        val outbound = legs.single { it.get("direction").asString == "OUTBOUND" }
+        val back = legs.single { it.get("direction").asString == "RETURN" }
+        assertUnknownYear(outbound.getAsJsonObject("time"),7)
+        assertUnknownYear(back.getAsJsonObject("time"),9)
+        val expected = visitKeys.map { outbound.get("id").asString to it }.toSet() +
+            visitKeys.map { it to back.get("id").asString }.toSet()
+        val links = italy.getAsJsonArray("orderEdges")
+        assertEquals(6,links.size())
+        assertEquals(expected,links.map { edge ->
+            edge.asJsonObject.get("before").asString to edge.asJsonObject.get("after").asString
+        }.toSet())
     }
 
     private fun openExportGpxAndVerifyWarning(mobile: Boolean): Locator {
@@ -90,6 +353,17 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         val journey = preview.getAsJsonArray("journeys").single().asJsonObject
         assertEquals(6, journey.getAsJsonArray("orderEdges").size(), "Italy fixture must preserve all 6 precedence links")
 
+        val orderSummary = page.locator("#exchange-order-summary")
+        orderSummary.waitFor()
+        assertThat(orderSummary).containsText("Bus")
+        assertThat(orderSummary).containsText("Car")
+        assertThat(orderSummary).containsText("Siena")
+        assertThat(orderSummary).containsText("Florence")
+        assertThat(orderSummary).containsText("Rome")
+        assertThat(orderSummary).containsText("in any order")
+        val relationToggle = page.locator("#exchange-order-relations-toggle")
+        if (mobile) relationToggle.scrollComposeInMainList(browserBottomInset = 156.0)
+        relationToggle.clickComposeInMainList()
         val orderEdges = page.locator("#exchange-order-edges")
         orderEdges.waitFor()
         assertThat(orderEdges).containsText("Bus")
@@ -98,14 +372,20 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         assertThat(orderEdges).containsText("Florence")
         assertThat(orderEdges).containsText("Rome")
         assertThat(orderEdges).containsText("→")
-        assertThat(page.locator("#exchange-confirm")).isVisible()
+        assertEquals(6, orderEdges.innerText().count { it == '→' }, "Every known relation must remain individually inspectable")
+        // Six actual edges are individually available; no order is assumed between the visits.
+        if (mobile) relationToggle.scrollComposeInMainList(browserBottomInset = 156.0)
+        relationToggle.clickComposeInMainList()
+        assertThat(orderEdges).hasCount(0)
+        assertThat(page.locator("#exchange-confirm")).isEnabled()
+        val orderCard = page.locator("#exchange-order-card")
         if (mobile) {
-            orderEdges.scrollComposeInMainList(browserBottomInset = 156.0)
-            assertAbovePhoneDock(orderEdges, "Italy partial order edges")
+            orderCard.scrollComposeInMainList(browserBottomInset = 156.0)
+            assertAbovePhoneDock(orderCard, "Italy grouped travel sequence")
         } else {
-            orderEdges.scrollComposeIntoView()
+            orderCard.scrollComposeIntoView()
         }
-        return orderEdges
+        return orderSummary
     }
 
     private fun assertAbovePhoneDock(target: Locator, label: String) {

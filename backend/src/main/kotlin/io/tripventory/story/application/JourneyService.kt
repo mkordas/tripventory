@@ -18,6 +18,7 @@ import io.tripventory.shared.domain.story.OrderValidationResult
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDateSemantics
 import io.tripventory.visits.domain.VisitSource
 import org.springframework.jdbc.core.JdbcTemplate
@@ -346,6 +347,15 @@ class JourneyService(
         if (current.rowVersion != request.rowVersion) {
             throw ConflictException("This journey was changed elsewhere. Reload it and try again.")
         }
+
+        // Validate only newly supplied timing; editing another field must not rewrite older records.
+        fun validateTime(time: StoryTimeDto) {
+            VisitDateRange.normalize(VisitDatePrecision.valueOf(time.precision.uppercase()),
+                time.startsOn?.let(LocalDate::parse), time.endsOn?.let(LocalDate::parse))
+            VisitDateSemantics.valueOf(time.semantics.uppercase())
+        }
+        request.time?.let(::validateTime)
+        request.legs?.forEach { leg -> leg.time?.let(::validateTime) }
 
         // Remove requested members first (soft-deleting only created_by_journey activities).
         if (request.removeMemberIds.isNotEmpty()) {

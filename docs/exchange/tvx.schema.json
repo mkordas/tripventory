@@ -2,71 +2,528 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Tripventory travel exchange 1.0",
   "type": "object",
-  "required": ["format", "schemaVersion", "journeys"],
+  "required": [
+    "format",
+    "schemaVersion",
+    "journeys"
+  ],
   "properties": {
-    "format": {"const": "tripventory"},
-    "schemaVersion": {"const": "1.0"},
-    "journeys": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"$ref": "#/$defs/journey"}}
+    "format": {
+      "const": "tripventory"
+    },
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "journeys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/journey"
+      }
+    }
   },
   "$defs": {
-    "key": {"type": "string", "minLength": 1},
+    "key": {
+      "type": "string",
+      "minLength": 1
+    },
     "time": {
       "type": "object",
       "properties": {
-        "value": {"type":"string", "pattern":"^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?|--(0[1-9]|1[0-2]))$"},
-        "month": {"type":"integer","minimum":1,"maximum":12},
-        "year": {"type":"integer","minimum":1,"maximum":9999},
-        "startsOn": {"type":"string","format":"date"},
-        "endsOn": {"type":"string","format":"date"},
-        "precision": {"enum":["UNKNOWN","EXACT_DAY","DATE_RANGE","MONTH","MONTH_RANGE","YEAR","YEAR_RANGE","SEASON","DECADE","APPROXIMATE","OPEN_ENDED"]},
-        "semantics": {"enum":["POINT","DURATION","WINDOW","UNSPECIFIED"]},
-        "approximate": {"type":"boolean"}
+        "value": {
+          "type": "string",
+          "pattern": "^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?|--(0[1-9]|1[0-2]))$"
+        },
+        "month": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
+        },
+        "startsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "endsOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "precision": {
+          "enum": [
+            "UNKNOWN",
+            "EXACT_DAY",
+            "DATE_RANGE",
+            "MONTH",
+            "MONTH_RANGE",
+            "YEAR",
+            "YEAR_RANGE",
+            "SEASON",
+            "DECADE",
+            "APPROXIMATE",
+            "OPEN_ENDED"
+          ]
+        },
+        "semantics": {
+          "enum": [
+            "POINT",
+            "DURATION",
+            "WINDOW",
+            "UNSPECIFIED"
+          ]
+        },
+        "approximate": {
+          "type": "boolean"
+        }
       }
     },
     "visit": {
-      "type":"object","required":["id","place"],
-      "properties":{
-        "id":{"$ref":"#/$defs/key"},
-        "time":{"$ref":"#/$defs/time"},
-        "orderRank":{"type":"integer"},
-        "place":{
-          "type":"object",
-          "anyOf":[{"required":["name"]},{"required":["geometry"]}],
-          "properties":{
-            "name":{"$ref":"#/$defs/key"},
-            "type":{"enum":["CITY","ATTRACTION","TERRITORIAL_UNIT"]},
-            "countryCode":{"type":"string","pattern":"^[A-Z]{2}$"},
-            "geometry":{
-              "type":"object","required":["type","coordinates"],
-              "properties":{
-                "type":{"const":"Point"},
-                "coordinates":{"type":"array","minItems":2,"maxItems":2,"prefixItems":[
-                  {"type":"number","minimum":-180,"maximum":180},{"type":"number","minimum":-90,"maximum":90}
-                ]}
+      "type": "object",
+      "required": [
+        "id",
+        "place"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "orderRank": {
+          "type": "integer"
+        },
+        "place": {
+          "type": "object",
+          "anyOf": [
+            {
+              "required": [
+                "name"
+              ]
+            },
+            {
+              "required": [
+                "geometry"
+              ]
+            }
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/key"
+            },
+            "type": {
+              "enum": [
+                "CITY",
+                "ATTRACTION",
+                "TERRITORIAL_UNIT"
+              ]
+            },
+            "countryCode": {
+              "type": "string",
+              "pattern": "^[A-Z]{2,3}$"
+            },
+            "geometry": {
+              "type": "object",
+              "required": [
+                "type",
+                "coordinates"
+              ],
+              "properties": {
+                "type": {
+                  "const": "Point"
+                },
+                "coordinates": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    }
+                  ]
+                }
+              }
+            },
+            "externalIds": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 3,
+              "additionalProperties": false,
+              "properties": {
+                "geonames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "unesco_whc": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "wikidata": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              }
+            },
+            "geoEntityId": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "countrySideCodes": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:[A-Z]{2,3}|MAP:[A-Z0-9_-]{1,80})$"
+          }
+        },
+        "countrySideIds": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "countrySideCodes",
+          "countrySideIds"
+        ]
+      }
+    },
+    "event": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "clientKey"
+          ]
+        },
+        {
+          "required": [
+            "id"
+          ]
+        }
+      ],
+      "properties": {
+        "clientKey": {
+          "$ref": "#/$defs/key"
+        },
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/key"
+        },
+        "title": {
+          "$ref": "#/$defs/key"
+        },
+        "standalone": {
+          "type": "boolean"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "orderMode": {
+          "enum": [
+            "UNORDERED",
+            "PARTIAL",
+            "ORDERED"
+          ]
+        },
+        "visits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/visit"
+          }
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        },
+        "flights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flight"
+          }
+        },
+        "orderEdges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "before",
+              "after"
+            ],
+            "properties": {
+              "before": {
+                "$ref": "#/$defs/key"
+              },
+              "after": {
+                "$ref": "#/$defs/key"
               }
             }
           }
         }
       }
     },
-    "event":{
-      "type":"object","anyOf":[{"required":["clientKey"]},{"required":["id"]}],
-      "properties":{"clientKey":{"$ref":"#/$defs/key"},"id":{"$ref":"#/$defs/key"},"time":{"$ref":"#/$defs/time"}}
+    "airportCode": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]{2,16}$"
     },
-    "journey":{
-      "type":"object","required":["id","title"],
-      "properties":{
-        "id":{"$ref":"#/$defs/key"},"title":{"$ref":"#/$defs/key"},
-        "standalone":{"type":"boolean"},
-        "time":{"$ref":"#/$defs/time"},
-        "orderMode":{"enum":["UNORDERED","PARTIAL","ORDERED"]},
-        "visits":{"type":"array","items":{"$ref":"#/$defs/visit"}},
-        "legs":{"type":"array","items":{"$ref":"#/$defs/event"}},
-        "flights":{"type":"array","items":{"allOf":[{"$ref":"#/$defs/event"},{"required":["originIata","destinationIata","departureDate"]}]}},
-        "orderEdges":{"type":"array","items":{
-          "type":"object","required":["before","after"],
-          "properties":{"before":{"$ref":"#/$defs/key"},"after":{"$ref":"#/$defs/key"}}
-        }}
+    "moment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "localDateTime",
+        "timeZoneId",
+        "utcOffset",
+        "instant"
+      ],
+      "properties": {
+        "localDateTime": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+        },
+        "timeZoneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "utcOffset": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "instant": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "portableFlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheduledDeparture": {
+          "$ref": "#/$defs/moment"
+        },
+        "scheduledArrival": {
+          "$ref": "#/$defs/moment"
+        },
+        "actualDeparture": {
+          "$ref": "#/$defs/moment"
+        },
+        "actualArrival": {
+          "$ref": "#/$defs/moment"
+        },
+        "actualDestinationCode": {
+          "$ref": "#/$defs/airportCode"
+        },
+        "departureSpanStart": {
+          "type": "string",
+          "format": "date"
+        },
+        "departureSpanEnd": {
+          "type": "string",
+          "format": "date"
+        },
+        "marketingCarrierCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2,8}$"
+        },
+        "operatingCarrierCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{2,8}$"
+        }
+      }
+    },
+    "flight": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/event"
+        },
+        {
+          "if": {
+            "required": [
+              "portableFlight"
+            ]
+          },
+          "then": {
+            "required": [
+              "timePrecision",
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "COMPLETED",
+                  "DIVERTED"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "portableFlight",
+              "timePrecision"
+            ],
+            "properties": {
+              "timePrecision": {
+                "const": "EXACT_INSTANT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "arrivalDate",
+              "departureTime",
+              "arrivalTime"
+            ],
+            "properties": {
+              "portableFlight": {
+                "required": [
+                  "scheduledDeparture",
+                  "scheduledArrival"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "portableFlight",
+              "timePrecision"
+            ],
+            "properties": {
+              "timePrecision": {
+                "enum": [
+                  "MONTH",
+                  "YEAR"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "portableFlight": {
+                "required": [
+                  "departureSpanStart",
+                  "departureSpanEnd"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "scheduledDeparture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "scheduledArrival"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "actualDeparture"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "actualArrival"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "originIata",
+        "destinationIata",
+        "departureDate"
+      ],
+      "properties": {
+        "originIata": {
+          "$ref": "#/$defs/airportCode"
+        },
+        "destinationIata": {
+          "$ref": "#/$defs/airportCode"
+        },
+        "departureDate": {
+          "type": "string"
+        },
+        "arrivalDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "departureTime": {
+          "type": "string"
+        },
+        "arrivalTime": {
+          "type": "string"
+        },
+        "flightNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "timePrecision": {
+          "enum": [
+            "EXACT_INSTANT",
+            "DATE_ONLY",
+            "MONTH",
+            "YEAR"
+          ]
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "PLANNED",
+            "DIVERTED"
+          ]
+        },
+        "portableFlight": {
+          "$ref": "#/$defs/portableFlight"
+        }
       }
     }
   }

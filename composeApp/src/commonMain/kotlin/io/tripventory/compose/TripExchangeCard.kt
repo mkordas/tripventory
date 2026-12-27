@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.story.*
@@ -35,44 +36,324 @@ private val exchangeFormats = linkedMapOf(
     "openflights" to "OpenFlights", "flightmemory" to "FlightMemory", "ics" to "iCalendar"
 )
 
-internal fun ExchangePreview.selectedJourneys(): List<StoryJourneyDraftDto> = journeys.mapNotNull { j ->
+internal fun ExchangePreview.selectedJourneys(): List<StoryJourneyDraftDto> = journeys.filter { it.included }.mapNotNull { j ->
     val visits = j.visits.filter { it.included }
-    if (visits.isEmpty() && j.flights.isEmpty() && j.legs.isEmpty()) return@mapNotNull null
-    val excluded = j.visits.filterNot { it.included }.map { it.clientKey }.toSet()
-    j.copy(visits = visits.map { it.copy(candidates = emptyList()) },
-        orderEdges = j.orderEdges.filterNot { it.beforeKey in excluded || it.afterKey in excluded })
+    val flights = j.flights.filter { it.included }
+    if (visits.isEmpty() && flights.isEmpty() && j.legs.isEmpty()) return@mapNotNull null
+    val all = j.visits.map { it.clientKey } + j.flights.map { it.clientKey } + j.legs.map { it.clientKey }
+    val retained = (visits.map { it.clientKey } + flights.map { it.clientKey } + j.legs.map { it.clientKey }).toSet()
+    j.copy(
+        visits = visits.map { it.copy(candidates = emptyList()) },
+        flights = flights.map { it.copy(originOptions = emptyList(), destinationOptions = emptyList(),
+            portableFlight = it.portableFlight?.copy(actualDestinationOptions = emptyList(), arrivalDateOptions = emptyList())) },
+        orderEdges = projectExchangeOrder(all, retained, j.orderEdges)
+    )
+}
+
+/** Preserve known precedence across removed intermediate occurrences, never array order. */
+internal fun projectExchangeOrder(
+    all: List<String>,
+    retained: Set<String>,
+    edges: List<StoryOrderEdgeDto>,
+): List<StoryOrderEdgeDto> {
+    val nodes = all.toSet()
+    require(nodes.size == all.size && retained.all { it in nodes })
+    require(edges.size <= 10_000 && edges.all { it.beforeKey in nodes && it.afterKey in nodes })
+    require(io.tripventory.shared.domain.story.OrderGraph.validate(all, edges.map {
+        io.tripventory.shared.domain.story.OrderEdge(it.beforeKey, it.afterKey)
+    }) is io.tripventory.shared.domain.story.OrderValidationResult.Valid)
+    val outgoing = edges.groupBy { it.beforeKey }
+    val projected = edges.filter { it.beforeKey in retained && it.afterKey in retained }.toMutableSet()
+    for (before in all.filter { it in retained }) {
+        val removedSuccessors = outgoing[before].orEmpty().filter { it.afterKey !in retained }
+        if (removedSuccessors.isEmpty()) continue
+        // Avoid adding redundant shortcuts already supported by retained direct edges.
+        val known = mutableSetOf<String>()
+        val directQueue = ArrayDeque<String>()
+        outgoing[before].orEmpty().filter { it.afterKey in retained }.forEach { directQueue.addLast(it.afterKey) }
+        while (directQueue.isNotEmpty()) {
+            val current = directQueue.removeFirst()
+            if (!known.add(current)) continue
+            outgoing[current].orEmpty().filter { it.afterKey in retained }.forEach { directQueue.addLast(it.afterKey) }
+        }
+        val removedSeen = mutableSetOf<String>()
+        val queue = ArrayDeque<String>()
+        removedSuccessors.forEach { queue.addLast(it.afterKey) }
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            if (!removedSeen.add(current)) continue
+            outgoing[current].orEmpty().forEach { next ->
+                if (next.afterKey in retained) {
+                    if (next.afterKey !in known) projected.add(StoryOrderEdgeDto(before, next.afterKey))
+                    require(projected.size <= 10_000) { "Selected ordering exceeds 10,000 relations" }
+                } else queue.addLast(next.afterKey)
+            }
+        }
+    }
+    return projected.toList()
+}
+
+internal fun StoryVisitDraftDto.selectExchangeCandidate(place: StoryCandidatePlaceDto): StoryVisitDraftDto {
+    val changed = geoEntityId != place.geoEntityId
+    // A selected physical side cannot be transferred to a different canonical place.
+    require(!changed || (countrySideIds.isEmpty() && countrySideCodes.isEmpty()))
+    return copy(
+        geoEntityId = place.geoEntityId,
+        entityType = place.entityType,
+        displayName = place.displayName,
+        countryCode = place.countryCode,
+        countryName = place.countryName,
+        flagEmoji = place.flagEmoji,
+        isVisibleCity = place.isVisibleCity,
+        artSlug = place.artSlug,
+        needsResolution = false,
+        countrySideIds = if (changed) emptyList() else countrySideIds,
+        countrySideCodes = if (changed) emptyList() else countrySideCodes,
+        alreadyInHistory = !changed && alreadyInHistory,
+        possibleDuplicateOfVisitId = possibleDuplicateOfVisitId.takeUnless { changed },
+        mappedFromCityId = mappedFromCityId.takeUnless { changed },
+        mappedFromCityName = mappedFromCityName.takeUnless { changed },
+        justTheTown = !changed && justTheTown,
+    )
+}
+
+internal fun StoryFlightDraftDto.exchangeEndpointUnresolved(): Boolean =
+    originAirportId == null || destinationAirportId == null ||
+        (portableFlight?.let {
+            (it.actualDestinationCode != null && it.actualDestinationAirportId == null) ||
+                (it.arrivalDateNeedsReview && arrivalDate == null)
+        } == true)
+
+/** Arrival-day choices contain the date-specific airport identity; never reuse an old date's selection. */
+internal fun StoryFlightDraftDto.selectExchangeArrivalDate(option: StoryFlightArrivalDateOptionDto): StoryFlightDraftDto {
+    val facts = requireNotNull(portableFlight)
+    require(facts.arrivalDateNeedsReview && option in facts.arrivalDateOptions)
+    if (arrivalDate == option.date) return this
+    return copy(
+        arrivalDate = option.date,
+        destinationIata = option.sourceDestinationCode,
+        destinationAirportId = option.airportId,
+        destinationOptions = option.airportOptions,
+        destinationLabel = null,
+        possibleDuplicateOfFlightId = null,
+    )
+}
+
+private fun exchangeOrderNames(journey: StoryJourneyDraftDto, strings: UiStrings): Map<String, String> = buildMap {
+    journey.visits.filter { it.included }.forEach { v ->
+        put(v.clientKey, v.displayName ?: v.rawMention)
+    }
+    journey.legs.forEach { leg ->
+        val mode = localizedTravelMode(strings, TravelMode.fromStoryApi(leg.travelMode))
+        val direction = when (leg.direction.uppercase()) {
+            "OUTBOUND" -> strings.text(UiTextStory.LEG_OUTBOUND)
+            "RETURN" -> strings.text(UiTextStory.LEG_RETURN)
+            "INTERNAL" -> strings.text(UiTextStory.LEG_ONWARD)
+            else -> null
+        }
+        val period = leg.time?.let { formatStoryPeriod(it, strings) }?.takeIf { it.isNotBlank() }
+        val from = leg.originLabel?.takeIf { it.isNotBlank() }
+            ?: journey.originLabel?.takeIf { leg.direction == "OUTBOUND" && it.isNotBlank() }
+        val to = leg.destinationLabel?.takeIf { it.isNotBlank() }
+            ?: journey.returnLabel?.takeIf { leg.direction == "RETURN" && it.isNotBlank() }
+        val endpoints = when {
+            from != null && to != null -> "$from → $to"
+            from != null -> strings.text(UiTextStory.HERO_FROM, from)
+            to != null -> strings.text(UiTextStory.LEG_TO, to)
+            else -> null
+        }
+        put(leg.clientKey, listOfNotNull(mode, direction, period, endpoints).joinToString(" · "))
+    }
+    journey.flights.forEach { flight ->
+        val route = if (!flight.originIata.isNullOrBlank() && !flight.destinationIata.isNullOrBlank()) {
+            "${flight.originIata} → ${flight.destinationIata}"
+        } else {
+            flight.flightNumber?.takeIf { it.isNotBlank() } ?: flight.clientKey
+        }
+        put(flight.clientKey, listOfNotNull(route, flight.flightNumber?.takeIf { it.isNotBlank() && it != route }).joinToString(" · "))
+    }
 }
 
 internal fun exchangeOrderEdgeLabels(journey: StoryJourneyDraftDto, strings: UiStrings): List<String> {
     if (journey.orderMode != "PARTIAL") return emptyList()
-    val named = buildMap {
-        journey.visits.filter { it.included }.forEach { v ->
-            put(v.clientKey, v.displayName ?: v.rawMention)
-        }
-        journey.legs.forEach { leg ->
-            val mode = localizedTravelMode(strings, TravelMode.fromStoryApi(leg.travelMode))
-            val direction = when (leg.direction.uppercase()) {
-                "OUTBOUND" -> strings.text(UiTextStory.LEG_OUTBOUND)
-                "RETURN" -> strings.text(UiTextStory.LEG_RETURN)
-                "INTERNAL" -> strings.text(UiTextStory.LEG_ONWARD)
-                else -> null
-            }
-            val period = leg.time?.let { formatStoryPeriod(it, strings) }?.takeIf { it.isNotBlank() }
-            put(leg.clientKey, listOfNotNull(mode, direction, period).joinToString(" · "))
-        }
-        journey.flights.forEach { flight ->
-            val route = if (!flight.originIata.isNullOrBlank() && !flight.destinationIata.isNullOrBlank()) {
-                "${flight.originIata} → ${flight.destinationIata}"
-            } else {
-                flight.flightNumber?.takeIf { it.isNotBlank() } ?: flight.clientKey
-            }
-            put(flight.clientKey, listOfNotNull(route, flight.flightNumber?.takeIf { it.isNotBlank() && it != route }).joinToString(" · "))
-        }
-    }
+    val named = exchangeOrderNames(journey, strings)
     return journey.orderEdges.mapNotNull { edge ->
         val before = named[edge.beforeKey] ?: return@mapNotNull null
         val after = named[edge.afterKey] ?: return@mapNotNull null
         "$before → $after"
+    }
+}
+
+internal data class ExchangeOrderedVisitGroup(
+    val before: StoryLegDraftDto,
+    val after: StoryLegDraftDto,
+    val beforeLabel: String,
+    val afterLabel: String,
+    val names: List<String>,
+    val commonPeriod: String?,
+)
+
+/** Group only a complete two-anchor fan: every retained visit lies between the same two legs. */
+internal fun exchangeOrderGroup(journey: StoryJourneyDraftDto, strings: UiStrings): ExchangeOrderedVisitGroup? {
+    if (journey.orderMode != "PARTIAL" || journey.flights.isNotEmpty() || journey.legs.size != 2) return null
+    if (journey.legs.any { it.originInferred || it.destinationInferred || it.originEditableGuess ||
+            it.originSource in setOf("INFERRED_BASE", "SAVED_BASE") }) return null
+    val visits = journey.visits.filter { it.included }
+    if (visits.size < 2) return null
+    val ids = visits.map { it.clientKey }.toSet()
+    if (ids.size != visits.size) return null
+    val edges = journey.orderEdges.toSet()
+    val before = journey.legs.singleOrNull { leg ->
+        ids.all { StoryOrderEdgeDto(leg.clientKey, it) in edges }
+    } ?: return null
+    val after = journey.legs.singleOrNull { leg ->
+        ids.all { StoryOrderEdgeDto(it, leg.clientKey) in edges }
+    } ?: return null
+    if (before.clientKey == after.clientKey) return null
+    val exact = ids.map { StoryOrderEdgeDto(before.clientKey, it) }.toSet() +
+        ids.map { StoryOrderEdgeDto(it, after.clientKey) }.toSet()
+    if (edges != exact) return null
+    val names = exchangeOrderNames(journey, strings)
+    return ExchangeOrderedVisitGroup(
+        before, after, names.getValue(before.clientKey), names.getValue(after.clientKey),
+        visits.map { names.getValue(it.clientKey) }.sortedBy { it.lowercase() },
+        visits.map { formatStoryPeriod(it.time, strings) }.distinct().singleOrNull()?.takeIf { it.isNotBlank() }
+    )
+}
+
+@Composable
+private fun ExchangeOrderReview(group: ExchangeOrderedVisitGroup?, relations: List<String>, journeyKey: String) {
+    if (relations.isEmpty()) return
+    val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    var expanded by remember(journeyKey) { mutableStateOf(false) }
+    if (group == null) {
+        Text(strings.text("exchange.sequence_title"), style = type.labelLarge)
+        Text(relations.joinToString("\n"), style = type.bodyMedium, modifier = Modifier.testTag("exchange-order-edges"))
+        return
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("exchange-order-card"),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(strings.text("exchange.sequence_title"), style = type.labelLarge, fontWeight = FontWeight.SemiBold)
+            Column(
+                Modifier.fillMaxWidth().testTag("exchange-order-summary").semantics(mergeDescendants = true),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TravelModeBadge(TravelMode.fromStoryApi(group.before.travelMode), size = 28)
+                    Text(strings.text("exchange.before_visits", group.beforeLabel), style = type.bodyMedium)
+                }
+                Surface(shape = RoundedCornerShape(10.dp), color = colors.primaryContainer.copy(alpha = .46f)) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
+                        Text(listOfNotNull(group.commonPeriod, strings.text("exchange.visits_any_order", group.names.size)).joinToString(" · "),
+                            style = type.labelMedium, fontWeight = FontWeight.SemiBold)
+                        Text(group.names.joinToString(" · "), style = type.bodyMedium)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TravelModeBadge(TravelMode.fromStoryApi(group.after.travelMode), size = 28)
+                    Text(strings.text("exchange.after_visits", group.afterLabel), style = type.bodyMedium)
+                }
+            }
+            TextButton(
+                onClick = { expanded = !expanded },
+                modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp).testTag("exchange-order-relations-toggle")
+            ) {
+                Text(if (expanded) strings.text("exchange.hide_relations") else strings.text("exchange.show_relations", relations.size))
+            }
+            if (expanded) Text(relations.joinToString("\n"), style = type.bodySmall,
+                modifier = Modifier.fillMaxWidth().testTag("exchange-order-edges"))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExchangeArrivalDateReview(
+    flight: StoryFlightDraftDto,
+    busy: Boolean,
+    onUpdate: (StoryFlightDraftDto) -> Unit,
+) {
+    val facts = flight.portableFlight ?: return
+    if (!facts.arrivalDateNeedsReview) return
+    val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = colors.primary,
+        selectedLabelColor = colors.onPrimary
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("exchange-arrival-date-review-${flight.clientKey}"),
+        shape = RoundedCornerShape(14.dp),
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(strings.text("exchange.arrival_date_review"), style = type.bodyMedium)
+            if (facts.arrivalDateOptions.isEmpty()) {
+                Text(strings.text("exchange.arrival_date_unavailable"), style = type.bodySmall, color = colors.error)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                facts.arrivalDateOptions.forEach { option ->
+                    val label = formatStoryPeriod(StoryTimeDto("EXACT_DAY", "POINT", option.date, option.date), strings)
+                    FilterChip(
+                        selected = flight.arrivalDate == option.date,
+                        enabled = !busy,
+                        colors = chipColors,
+                        onClick = { onUpdate(flight.selectExchangeArrivalDate(option)) },
+                        label = { Text(label.ifBlank { option.date }) },
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .testTag("exchange-flight-arrival-${flight.clientKey}-${option.date}"),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExchangePortableFlightFacts(
+    flight: StoryFlightDraftDto,
+    busy: Boolean,
+    onUpdate: (StoryFlightDraftDto) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    val chipColors = FilterChipDefaults.filterChipColors(selectedContainerColor = colors.primary, selectedLabelColor = colors.onPrimary)
+    flight.portableFlight?.let { facts ->
+        fun momentLabel(moment: StoryPortableFlightMomentDto) =
+            "${moment.localDateTime.replace('T', ' ')} · ${moment.utcOffset}"
+        val scheduled = listOfNotNull(
+            facts.scheduledDeparture?.let { "${strings.text("flight.detail_departure")} ${momentLabel(it)}" },
+            facts.scheduledArrival?.let { "${strings.text("flight.detail_arrival")} ${momentLabel(it)}" }
+        )
+        val actual = listOfNotNull(
+            facts.actualDeparture?.let { "${strings.text("flight.detail_departure")} ${momentLabel(it)}" },
+            facts.actualArrival?.let { "${strings.text("flight.detail_arrival")} ${momentLabel(it)}" }
+        )
+        if (scheduled.isNotEmpty()) Text("${strings.text("flight.detail_scheduled")}: ${scheduled.joinToString(" · ")}", style = type.bodySmall)
+        if (actual.isNotEmpty()) Text("${strings.text("flight.detail_actual")}: ${actual.joinToString(" · ")}", style = type.bodySmall)
+        if (flight.status == "DIVERTED") Text(facts.actualDestinationCode?.let {
+            strings.text("flight.timeline.diverted_to", it)
+        } ?: strings.text("exchange.actual_destination_unknown"), style = type.bodySmall)
+        if (facts.actualDestinationOptions.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            facts.actualDestinationOptions.forEach { option ->
+                FilterChip(colors = chipColors, selected = facts.actualDestinationAirportId == option.id, enabled = !busy,
+                    label = { Text("${option.code} · ${option.name}") },
+                    modifier = Modifier.testTag("exchange-flight-actual-${option.code}"),
+                    onClick = { onUpdate(flight.copy(portableFlight = facts.copy(actualDestinationAirportId = option.id,
+                        actualDestinationCode = option.code), possibleDuplicateOfFlightId = null)) })
+            }
+        }
     }
 }
 
@@ -179,7 +460,12 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
             try {
                 runCatchingCancellable { block() }.onFailure {
                     error = true
-                    message = if (exporting) "export_error" else if (preview == null) "read_error" else "save_error"
+                    message = when {
+                        exporting -> "export_error"
+                        preview == null -> "read_error"
+                        it is ApiCallException && it.statusCode == 409 -> "selection_conflict"
+                        else -> "save_error"
+                    }
                 }
             } finally { busy = false }
         }
@@ -264,10 +550,11 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         }
                     }
                 } else {
-                    val selected = remember(review) { review.selectedJourneys() }
+                    val projection = remember(review) { runCatching { review.selectedJourneys() } }
+                    val selected = projection.getOrDefault(emptyList())
                     val unresolved = selected.sumOf { j ->
                         j.visits.count { it.needsResolution || it.geoEntityId == null } +
-                            j.flights.count { it.originAirportId == null || it.destinationAirportId == null }
+                            j.flights.count { it.exchangeEndpointUnresolved() }
                     }
                     val flights = selected.sumOf { it.flights.size }
                     Text(strings.text("exchange.summary",selected.size,selected.sumOf { it.visits.size },flights),
@@ -280,18 +567,17 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                     }
                     Text(j.title,style = type.titleLarge)
                     Text(strings.text(when (j.orderMode) {
-                        "ORDERED" -> UiTextStory.EDITOR_ORDER_ORDERED
-                        "PARTIAL" -> UiTextStory.EDITOR_ORDER_PARTIAL
-                        else -> UiTextStory.EDITOR_ORDER_UNKNOWN
+                        "ORDERED" -> "exchange.order_recorded"
+                        "PARTIAL" -> "exchange.order_some"
+                        else -> "exchange.order_unknown"
                     }),style = type.labelLarge,color = colors.onSurfaceVariant)
                     val journeyPeriod = formatStoryPeriod(j.time,strings)
                     if (journeyPeriod.isNotEmpty()) Text(journeyPeriod,style = type.bodyMedium)
-                    MultimodalTransportStages(j.legs,j.originLabel,j.returnLabel)
-                    val relations = exchangeOrderEdgeLabels(j, strings)
-                    if (relations.isNotEmpty()) {
-                        Text(strings.text(UiTextStory.PARTIAL_KNOWN_SEQUENCE),style = type.labelLarge)
-                        Text(relations.joinToString("\n"),style = type.bodyMedium, modifier = Modifier.testTag("exchange-order-edges"))
-                    }
+                    val selectedJourney = selected.firstOrNull { it.clientKey == j.clientKey }
+                    val group = selectedJourney?.let { exchangeOrderGroup(it, strings) }
+                    if (group == null) MultimodalTransportStages(j.legs,j.originLabel,j.returnLabel)
+                    val relations = selectedJourney?.let { exchangeOrderEdgeLabels(it, strings) }.orEmpty()
+                    ExchangeOrderReview(group, relations, review.operationId + j.clientKey)
                     j.visits.forEach { v ->
                         fun update(next: StoryVisitDraftDto) {
                             preview = review.copy(journeys = review.journeys.mapIndexed { idx, current ->
@@ -302,7 +588,7 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth().toggleable(
+                            modifier = Modifier.fillMaxWidth().testTag("exchange-visit-${v.clientKey}").toggleable(
                                 value = v.included,
                                 enabled = !busy,
                                 role = Role.Checkbox,
@@ -312,23 +598,32 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                             Checkbox(checked = v.included,onCheckedChange = null,enabled = !busy)
                             Column(Modifier.weight(1f)) {
                                 Text(v.displayName ?: v.rawMention,style = type.titleSmall)
+                                if (v.provenanceNote == "TRACK_ENDPOINT_CANDIDATE") {
+                                    Text(strings.text("exchange.track_endpoint_candidate"), style = type.bodySmall,
+                                        color = colors.onSurfaceVariant)
+                                }
                                 val period = formatStoryPeriod(v.time,strings)
                                 if (period.isNotBlank()) Text(period,style = type.bodySmall,color = colors.onSurfaceVariant)
                             }
                         }
+                        if (v.included && (v.countrySideIds.isNotEmpty() || v.countrySideCodes.isNotEmpty()) && v.candidates.any { it.geoEntityId != v.geoEntityId }) {
+                            Text(strings.text("exchange.sided_place_locked"), style = type.bodySmall, color = colors.onSurfaceVariant)
+                        }
                         if (v.included && v.candidates.isNotEmpty() && (v.candidates.size > 1 || v.needsResolution)) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 v.candidates.forEach { place ->
-                                    FilterChip(colors = chipColors, selected = v.geoEntityId == place.geoEntityId,enabled = !busy,
+                                    FilterChip(colors = chipColors, selected = v.geoEntityId == place.geoEntityId,
+                                        enabled = !busy && ((v.countrySideIds.isEmpty() && v.countrySideCodes.isEmpty()) || v.geoEntityId == place.geoEntityId),
                                         label = { Text(listOfNotNull(place.displayName,place.countryCode).joinToString(" · ")) },
-                                        onClick = { update(v.copy(geoEntityId = place.geoEntityId,entityType = place.entityType,
-                                            displayName = place.displayName,needsResolution = false)) })
+                                        modifier = Modifier.testTag("exchange-visit-candidate-${v.clientKey}-${place.geoEntityId}"),
+                                        onClick = { update(v.selectExchangeCandidate(place)) })
                                 }
                             }
                         }
                     }
                     j.flights.forEachIndexed { flightIdx, f ->
                         fun updateFlight(next: StoryFlightDraftDto) {
+                            if (next.included != f.included) passenger = false
                             preview = review.copy(journeys = review.journeys.mapIndexed { idx, current ->
                                 if (idx != page) current else j.copy(flights = j.flights.mapIndexed { i, it -> if (i == flightIdx) next else it })
                             })
@@ -338,14 +633,40 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                             "MONTH" -> 7
                             else -> 10
                         })
-                        Text("${f.originIata} → ${f.destinationIata}   ${f.flightNumber.orEmpty()}   $period")
+                        HorizontalDivider()
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth().testTag("exchange-flight-${f.clientKey}").toggleable(
+                                value = f.included,
+                                enabled = !busy,
+                                role = Role.Checkbox,
+                                onValueChange = { updateFlight(f.copy(included = it)) }
+                            ).padding(vertical = 8.dp)
+                        ) {
+                            Checkbox(checked = f.included, onCheckedChange = null, enabled = !busy)
+                            Column(Modifier.weight(1f)) {
+                                Text("${f.originIata} → ${f.destinationIata}   ${f.flightNumber.orEmpty()}   $period")
+                                Text(strings.text(when (f.status) {
+                                    "COMPLETED" -> "status.completed"
+                                    "DIVERTED" -> "status.diverted"
+                                    "CANCELLED" -> "status.cancelled"
+                                    "PLANNED" -> "status.planned"
+                                    else -> "status.unconfirmed"
+                                }), style = type.labelMedium, color = colors.onSurfaceVariant)
+                            }
+                        }
+                        if (!f.included) return@forEachIndexed
+                        ExchangeArrivalDateReview(f, busy, onUpdate = { updateFlight(it) })
+                        ExchangePortableFlightFacts(f, busy, onUpdate = { updateFlight(it) })
                         if (f.originOptions.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 f.originOptions.forEach { option ->
                                     FilterChip(colors = chipColors, selected = f.originAirportId == option.id, enabled = !busy,
                                         label = { Text("${option.code} · ${option.name}") },
                                         modifier = Modifier.testTag("exchange-flight-origin-${option.code}"),
-                                        onClick = { updateFlight(f.copy(originAirportId = option.id)) })
+                                        onClick = { updateFlight(f.copy(originAirportId = option.id, originIata = option.code,
+                                            originLabel = option.name, possibleDuplicateOfFlightId = null)) })
                                 }
                             }
                         }
@@ -355,7 +676,8 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                                     FilterChip(colors = chipColors, selected = f.destinationAirportId == option.id, enabled = !busy,
                                         label = { Text("${option.code} · ${option.name}") },
                                         modifier = Modifier.testTag("exchange-flight-dest-${option.code}"),
-                                        onClick = { updateFlight(f.copy(destinationAirportId = option.id)) })
+                                        onClick = { updateFlight(f.copy(destinationAirportId = option.id, destinationIata = option.code,
+                                            destinationLabel = option.name, possibleDuplicateOfFlightId = null)) })
                                 }
                             }
                         }
@@ -363,7 +685,7 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                     if (flights > 0) Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxWidth().toggleable(
+                        modifier = Modifier.fillMaxWidth().testTag("exchange-passenger-confirmation").toggleable(
                             value = passenger,
                             enabled = !busy,
                             role = Role.Checkbox,
@@ -374,7 +696,8 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         Text(strings.text("exchange.passenger"))
                     }
                     if (unresolved > 0) Text(strings.text("exchange.resolve",unresolved),color = colors.error)
-                    Button(enabled = !busy && selected.isNotEmpty() && unresolved == 0 && (flights == 0 || passenger),
+                    if (projection.isFailure) Text(strings.text("exchange.order_selection_too_complex"), color = colors.error)
+                    Button(enabled = !busy && projection.isSuccess && selected.isNotEmpty() && unresolved == 0 && (flights == 0 || passenger),
                         modifier = Modifier.fillMaxWidth().testTag("exchange-confirm"),onClick = {
                             runAction {
                                 val (independent,grouped) = selected.partition { it.clientKey.startsWith("standalone-") }

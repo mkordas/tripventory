@@ -25,14 +25,17 @@ internal fun JsonObject.rows(key: String) = get(key)?.jsonArray?.map { it.jsonOb
 internal fun date(value: String?): StoryTimeDto {
     val raw = value?.trim()?.takeIf { it.isNotEmpty() } ?: return StoryTimeDto()
     val (start, end, precision) = when {
-        raw.startsWith("--") -> {
-            require(raw.length == 4 && raw.drop(2).toInt() in 1..12)
+        raw.matches(Regex("--(0[1-9]|1[0-2])")) ->
             return StoryTimeDto(semantics = "WINDOW", rawExpression = raw)
-        }
-        raw.length == 4 -> Triple(LocalDate.of(raw.toInt(), 1, 1), LocalDate.of(raw.toInt(), 12, 31), "YEAR")
-        raw.length == 7 -> YearMonth.parse(raw).run { Triple(atDay(1), atEndOfMonth(), "MONTH") }
-        else -> LocalDate.parse(raw.take(10)).let { Triple(it, it, "EXACT_DAY") }
+        raw.matches(Regex("[0-9]{4}")) ->
+            Triple(LocalDate.of(raw.toInt(), 1, 1), LocalDate.of(raw.toInt(), 12, 31), "YEAR")
+        raw.matches(Regex("[0-9]{4}-(0[1-9]|1[0-2])")) ->
+            YearMonth.parse(raw).run { Triple(atDay(1), atEndOfMonth(), "MONTH") }
+        raw.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) ->
+            LocalDate.parse(raw).let { Triple(it, it, "EXACT_DAY") }
+        else -> throw IllegalArgumentException("Invalid travel date")
     }
+    require(start.year in 1..9999 && end.year in 1..9999)
     val semantics = VisitEpisode.defaultSemantics(VisitDatePrecision.valueOf(precision)).name
     return StoryTimeDto(precision, semantics, start.toString(), end.toString())
 }
@@ -47,15 +50,28 @@ internal fun StoryTimeDto.label() = when (precision) {
 
 private fun JsonObject.time(): StoryTimeDto {
     val t = obj("time")
-    val approx = t["approximate"]?.takeUnless { it is JsonNull }?.let {
+    t["approximate"]?.takeUnless { it is JsonNull }?.let {
         requireNotNull(t.bool("approximate")) { "approximate must be a JSON boolean" }
     }
-    val value = t.str("value") ?: t.str("month")?.let {
-        (t.str("year") ?: "-") + "-" + it.padStart(2, '0')
+    val rawValue = t.str("value")
+    val monthValue = t.str("month")?.let { (t.str("year") ?: "-") + "-" + it.padStart(2, '0') }
+    require(rawValue == null || monthValue == null || rawValue == monthValue) {
+        "Contradictory time values"
     }
-    val normalized = value ?: t.str("year")?.takeIf { "startsOn" !in t }
-    return if (normalized == null) json.decodeFromJsonElement<StoryTimeDto>(t)
-        else date(normalized).copy(semantics = t.str("semantics") ?: if (value != null && value.startsWith("--")) "WINDOW" else date(normalized).semantics, approximate = approx ?: false)
+    val normalized = rawValue ?: monthValue ?: t.str("year")?.takeIf { "startsOn" !in t }
+    val typed = json.decodeFromJsonElement<StoryTimeDto>(t)
+    if (normalized == null) return typed
+    val date = date(normalized)
+    require("precision" !in t || typed.precision == date.precision)
+    require("startsOn" !in t || typed.startsOn == date.startsOn)
+    require("endsOn" !in t || typed.endsOn == date.endsOn)
+    return typed.copy(
+        precision = date.precision,
+        semantics = t.str("semantics") ?: date.semantics,
+        startsOn = date.startsOn,
+        endsOn = date.endsOn,
+        rawExpression = typed.rawExpression ?: date.rawExpression,
+    )
 }
 
 internal fun journey(title: String, visits: List<StoryVisitDraftDto> = emptyList(),
@@ -116,7 +132,8 @@ internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,E
                             v.orderRank?.let { put("orderRank", it) }
                             v.notes?.let { put("notes", it) }
                             v.groupLabel?.let { put("groupLabel", it) }
-                            put("countrySideIds", json.encodeToJsonElement(v.countrySideIds))
+                            if (v.countrySideCodes.isNotEmpty()) put("countrySideCodes", json.encodeToJsonElement(v.countrySideCodes))
+                            else put("countrySideIds", json.encodeToJsonElement(v.countrySideIds))
                         }
                     }
                 }
@@ -129,7 +146,15 @@ internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,E
                 }
                 putJsonArray("flights") {
                     j.flights.forEach {
-                        add(json.encodeToJsonElement(it.copy(originAirportId = null, destinationAirportId = null)).jsonObject.event())
+                        val fields = json.encodeToJsonElement(it.copy(
+                            originAirportId = null, destinationAirportId = null,
+                            originOptions = emptyList(), destinationOptions = emptyList(),
+                            portableFlight = it.portableFlight?.takeUnless { facts -> facts.legacyScheduledOnly }?.copy(actualDestinationAirportId = null,
+                                actualDestinationOptions = emptyList(), legacyScheduledOnly = false,
+                                arrivalDateNeedsReview = false, arrivalDateOptions = emptyList())
+                        )).jsonObject.event()
+                        add(JsonObject(fields + ("timePrecision" to JsonPrimitive(it.timePrecision)) +
+                            ("status" to JsonPrimitive(it.status))))
                     }
                 }
                 putJsonArray("orderEdges") {
@@ -139,6 +164,19 @@ internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,E
         }
     }
 }.toString()
+
+internal fun validatePortableFlightFields(facts: JsonObject) {
+    require(facts.keys.all { it in setOf("scheduledDeparture","scheduledArrival","actualDeparture","actualArrival",
+        "actualDestinationCode","departureSpanStart","departureSpanEnd","marketingCarrierCode","operatingCarrierCode") })
+    for (field in listOf("scheduledDeparture","scheduledArrival","actualDeparture","actualArrival")) {
+        facts[field]?.let { require(it.jsonObject.keys == setOf("localDateTime","timeZoneId","utcOffset","instant")) }
+    }
+}
+
+internal fun legacyPortableFlightFacts(status: String, precision: String, arrivalDate: String?): StoryPortableFlightFactsDto? =
+    if (status == "COMPLETED") StoryPortableFlightFactsDto(
+        legacyScheduledOnly = true, arrivalDateNeedsReview = precision == "DATE_ONLY" && arrivalDate == null
+    ) else null
 
 private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDraftDto> {
     require(root.str("format") == "tripventory" && root.str("schemaVersion") == "1.0")
@@ -151,13 +189,18 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
             val p = v.obj("place")
             val xy = p.obj("geometry")["coordinates"]?.jsonArray
             if (xy != null) require(xy.size == 2 && p.obj("geometry").str("type") == "Point")
+            require(!("externalIds" in p && "geoEntityId" in p)) { "Conflicting explicit place identifiers" }
             val external = p.obj("externalIds").mapValues { it.value.jsonPrimitive.content }
-            val localId = if (external.isEmpty()) p.str("geoEntityId") else lookup(external)
+            val localId = if (external.isEmpty()) p.str("geoEntityId") else requireNotNull(lookup(external)) {
+                "Explicit external place identity cannot be resolved in this catalogue"
+            }
+            require(!("countrySideIds" in v && "countrySideCodes" in v)) { "Conflicting country side identity formats" }
             visit(v.getValue("id").jsonPrimitive.content, p.str("name"), country = p.str("countryCode"),
                 lat = xy?.get(1)?.jsonPrimitive?.double, lon = xy?.get(0)?.jsonPrimitive?.double).copy(
                 time = v.time(), geoEntityId = localId, entityType = p.str("type"),
                 groupLabel = v.str("groupLabel"), notes = v.str("notes"), orderRank = v.str("orderRank")?.toInt(),
-                countrySideIds = v["countrySideIds"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty())
+                countrySideIds = v["countrySideIds"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
+                countrySideCodes = v["countrySideCodes"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty())
         }
         val rawLegs = j.rows("legs")
         val rawFlights = j.rows("flights")
@@ -172,8 +215,15 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
         }
         val flights = rawFlights.map { f ->
             val key = requireNotNull(f.str("id") ?: f.str("clientKey"))
-            json.decodeFromJsonElement<StoryFlightDraftDto>(JsonObject(f + ("clientKey" to JsonPrimitive(key))))
-                .copy(originAirportId = null, destinationAirportId = null, included = true)
+            f["portableFlight"]?.let { validatePortableFlightFields(it.jsonObject) }
+            val decoded = json.decodeFromJsonElement<StoryFlightDraftDto>(JsonObject(f + ("clientKey" to JsonPrimitive(key))))
+            val portable = decoded.portableFlight?.also {
+                require(!it.legacyScheduledOnly) { "Portable facts must not claim legacy inference" }
+            }?.copy(actualDestinationAirportId = null, actualDestinationOptions = emptyList())
+                ?: legacyPortableFlightFacts(decoded.status, decoded.timePrecision, decoded.arrivalDate)
+            decoded.copy(originAirportId = null, destinationAirportId = null,
+                originOptions = emptyList(), destinationOptions = emptyList(),
+                portableFlight = portable, included = true)
         }
         requireNotNull(j.str("id"))
         val standalone = j["standalone"]?.takeUnless { it is JsonNull }?.let {
@@ -222,7 +272,7 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
                     lookup
                 )
                 "visits.csv" in files -> readTables(
-                    files.filterKeys { it in tableNames }.mapValues { it.value.decodeToString(throwOnInvalidSequence = true) }
+                    files.filterKeys { it in tableNames }.mapValues { it.value.decodeToString(throwOnInvalidSequence = true) }, lookup
                 )
                 else -> files.filter { (file, data) ->
                     val fileExt = file.substringAfterLast('.').lowercase()
@@ -231,7 +281,7 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
                 }.flatMap { (file, data) -> readExchange(file, data, lookup) }
             }
         }
-        "csv" -> readTables(mapOf("visits.csv" to raw))
+        "csv" -> readTables(mapOf("visits.csv" to raw), lookup)
         "ics" -> readCalendar(raw)
         "gpx", "xml", "kml", "tcx" -> readXml(bytes)
         "json", "geojson" -> {
@@ -254,9 +304,10 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
         if (j.orderMode == "ORDERED" && j.visits.size > 1) {
             require(ranks.distinct().size == j.visits.size)
         }
-        j.visits.forEach { v ->
-            VisitDateRange.normalize(VisitDatePrecision.valueOf(v.time.precision),
-                v.time.startsOn?.let(LocalDate::parse),v.time.endsOn?.let(LocalDate::parse))
+        (listOf(j.time) + j.visits.map { it.time } + j.legs.mapNotNull { it.time }).forEach { time ->
+            VisitDateRange.normalize(VisitDatePrecision.valueOf(time.precision),
+                time.startsOn?.let(LocalDate::parse), time.endsOn?.let(LocalDate::parse))
+            io.tripventory.visits.domain.VisitDateSemantics.valueOf(time.semantics)
         }
         val rankEdges = if (j.orderMode == "ORDERED") j.visits.sortedBy { it.orderRank }.zipWithNext { a,b ->
             StoryOrderEdgeDto(a.clientKey,b.clientKey)
