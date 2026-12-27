@@ -1,8 +1,9 @@
 package io.tripventory.compose
 
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
-import io.tripventory.compose.explore.toAppRoute
+import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.NavigationRailItem
@@ -180,6 +181,7 @@ internal fun AppRouteHost(
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
+    val airportHistoryAccess = remember(accountNamespace, readCache) { AirportHistoryAccess() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
         mutableStateOf<FocusRequester?>(null)
@@ -208,16 +210,11 @@ internal fun AppRouteHost(
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
-    val openEvidenceTarget: (io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit = { target, context ->
-        val destination = target.toAppRoute()
-        if (destination != null) {
-            evidenceReturnMemory.recordNavigation(destination, context)
-            navigate(destination)
-        }
-    }
+    val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
@@ -283,7 +280,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -510,7 +507,11 @@ internal fun AppRouteHost(
                         ActivityTrashPage(
                             api = activeTravelDataApi, strings = strings,
                             onBack = { navigate(AppRoute.Overview) },
-                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onRestored = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterTrashRestore())
+                            }
                         )
                     }
                 }
@@ -566,6 +567,12 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (!isFirstRunOverview) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) }, historyAccess = airportHistoryAccess,
+                    )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
@@ -617,10 +624,7 @@ internal fun AppRouteHost(
                 }
                 if (route == AppRoute.FlightImport) {
                     item {
-                        TextButton(
-                            onClick = { navigate(AppRoute.Flights) },
-                            modifier = Modifier.testTag("flight-import-back")
-                        ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
+                        io.tripventory.compose.imports.FlightImportBack(strings) { navigate(AppRoute.Flights) }
                     }
                     item {
                         io.tripventory.compose.imports.FlightImportHubScreen(

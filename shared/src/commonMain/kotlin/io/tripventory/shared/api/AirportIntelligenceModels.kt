@@ -41,7 +41,10 @@ data class AirportProfileDto(
     val weather: AirportWeatherDto? = null,
     val flightBoard: AirportFlightBoardDto? = null,
     val passengerStatistics: AirportPassengerStatisticsDto? = null,
-    val enplanements: AirportEnplanementsDto? = null
+    val enplanements: AirportEnplanementsDto? = null,
+    /** TV-1215: optional runway strips; null on older responses. Corrupt rows are dropped, never fatal. */
+    @Serializable(with = AirportRunwayListSerializer::class)
+    val runways: List<AirportRunwayDto>? = null
 )
 
 @Serializable
