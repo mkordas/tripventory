@@ -205,8 +205,13 @@ fi
 # route, never its name, to choose the agent and live-search preflight.
 is_research_route() { [[ "${local_route-}" == research ]]; }
 is_google_model() { [[ "$1" == (gemini-helium|gemini-4-neon|gemini-4-hydrogen) ]]; }
+rating_wave_ticket() { [[ "${1-}" =~ '^TV-12(7[1-9]|8[0-7])$' ]]; }
 allowed_model() {
   [[ "$2" != gemini-4-carbon ]] || return 1
+  if rating_wave_ticket "${3-}"; then
+    [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$2" == gpt-6.3-astra ]]
+    return
+  fi
   if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra ]]; then
     [[ "$2" == "$(model_for "$1")" ]] || return 1
     [[ "$1" != low || "$visual_enabled" == 1 ]]
@@ -223,6 +228,10 @@ allowed_model() {
        ( "$1" == med && "$2" == gemini-helium ) ) ) ]]
 }
 allowed_policy_effort() {
+  if rating_wave_ticket "${3-}"; then
+    [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$2" == medium ]]
+    return
+  fi
   if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra ]]; then return 0; fi
   case "$1:$2" in low:medium|low:high|med:low|med:medium|high:high) return 0 ;; *) return 1 ;; esac
 }
@@ -237,10 +246,10 @@ run_for() {
   local out model effort
   out="$(bash scripts/backlog-item.sh --run-model "$2")" || return 1
   read -r model effort <<< "$out"
-  allowed_model "$1" "$model" || return 1
+  allowed_model "$1" "$model" "$2" || return 1
   [[ "$effort" == (low|medium|high|xhigh) ]] || return 1
   if [[ "$cmd" == next && "$model" == glm-5.3 && "$effort" != "$TRIPVENTORY_FIXED_EFFORT" ]]; then return 1; fi
-  allowed_policy_effort "$1" "$effort" || return 1
+  allowed_policy_effort "$1" "$effort" "$2" || return 1
   if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" != astra && "$cmd" == next && "$1" == high &&
         ( "$model" != gemini-4-neon || "$effort" != xhigh ) ]]; then return 1; fi
   print -r -- "$model $effort"
@@ -287,6 +296,11 @@ if valid_tier "$tier"; then
     esac
   fi
   export TRIPVENTORY_MODELS="$(model_for "$tier")"
+  # Only the shared scoped selector can pick Astra 6.3 for HIGH. Ordinary
+  # HIGH retains Astra 6 High and non-Astra clients retain their prior policy.
+  if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" == high ]]; then
+    export TRIPVENTORY_MODELS="gpt-6-astra,gpt-6.3-astra"
+  fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   if [[ "${TRIPVENTORY_LOCAL_MODEL_POLICY-}" == astra && "$tier" != low ]]; then
     # Native Astra uses known-URL web and CI visual evidence, not the unverified
@@ -942,13 +956,20 @@ if [[ "$cmd" == /resume ]]; then
     ticket="$(<"$selection/ticket")"
     [[ "$ticket" =~ '^TV-[0-9]+$' ]] || die 'nieprawidłowy zapisany ticket.'
   fi
+  resume_branch="$(git branch --show-current)"
+  if [[ "$resume_branch" =~ '^(tv-[0-9]+)-' ]]; then
+    branch_ticket="${match[1]:u}"
+    [[ -z "${ticket-}" || "$ticket" == "$branch_ticket" ]] ||
+      die 'zapisany ticket nie odpowiada gałęzi; zachowaj claim/worktree.'
+    ticket="$branch_ticket"
+  fi
 fi
 local_model="${run%% *}"
 local_effort="${run##* }"
 [[ "$local_model" != gemini-4-carbon ]] || die 'Carbon wycofany; zachowaj istniejący claim i uzgodnij dalszy sposób pracy; nie zmieniam modelu.'
-allowed_model "$tier" "$local_model" ||
+allowed_model "$tier" "$local_model" "${ticket-}" ||
   die 'zapisany model nie należy do obecnej polityki tego launchera; zachowaj claim/worktree i uzgodnij zmianę właściciela, nie zmieniam modelu.'
-allowed_policy_effort "$tier" "$local_effort" ||
+allowed_policy_effort "$tier" "$local_effort" "${ticket-}" ||
   die 'zapisany wysiłek nie należy do obecnej polityki tego launchera; zachowaj claim/worktree, nie zmieniam wysiłku.'
 if [[ "$cmd" == /resume ]]; then
   if [[ -f "$selection/route" && -O "$selection/route" && ! -L "$selection/route" ]]; then
@@ -958,6 +979,9 @@ if [[ "$cmd" == /resume ]]; then
   else local_route=base; fi
 fi
 [[ "$local_route" == (base|visual|research) ]] || die 'nieprawidłowa przypięta ścieżka.'
+if rating_wave_ticket "${ticket-}" && [[ "$local_route" != research ]]; then
+  die 'rating follow-up requires the recorded verified research route; zachowaj claim/worktree, nie zmieniam ścieżki.'
+fi
 if [[ "$local_route" == research ]]; then
   if is_google_model "$local_model"; then
     (( research_enabled )) || die 'research wymaga autoryzacji Exa i modelu Google.'
