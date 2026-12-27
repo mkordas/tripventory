@@ -271,6 +271,34 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                 page.mouse().click(t.x + t.width / 2, t.y + t.height / 2)
             }
 
+            fun assertStoryboardWorkspace(reopened: Boolean) {
+                val viewport = requireNotNull(page.viewportSize())
+                val pane = page.locator("#editorial-authoring-scroll")
+                val authoringTags = listOf("editorial-scene-0", "editorial-scene-1", "editorial-earlier",
+                    "editorial-later", "editorial-remove") + (4..8).map { "editorial-duration-$it" } +
+                    if (reopened) listOf("editorial-revision-status", "editorial-undo") else emptyList()
+                val playerTags = listOf("motion-preview", "motion-play", "motion-scrub", "motion-details-toggle")
+                fun whole(tag: String, insideAuthoring: Boolean): Boolean {
+                    val bounds = page.locator("#$tag").boundingBox() ?: return false
+                    val container = pane.boundingBox() ?: return false
+                    val top = if (insideAuthoring) maxOf(0.0, container.y) else 0.0
+                    val bottom = if (insideAuthoring) minOf(viewport.height.toDouble(), container.y + container.height)
+                        else viewport.height.toDouble()
+                    val left = if (insideAuthoring) maxOf(0.0, container.x) else 0.0
+                    val right = if (insideAuthoring) minOf(viewport.width.toDouble(), container.x + container.width)
+                        else viewport.width.toDouble()
+                    return bounds.x >= left - 1.0 && bounds.x + bounds.width <= right + 1.0 &&
+                        bounds.y >= top - 1.0 && bounds.y + bounds.height <= bottom + 1.0
+                }
+                page.waitForCondition {
+                    authoringTags.all { whole(it, true) } && playerTags.all { whole(it, false) }
+                }
+                val canvas = requireNotNull(page.locator("#motion-preview").boundingBox())
+                assertTrue(canvas.height >= 330.0, "Compact preview must remain useful for reviewing the actual script")
+                assertTrue(kotlin.math.abs(canvas.width / canvas.height - 9.0 / 16.0) < 0.015,
+                    "Compact preview must keep the actual story aspect ratio")
+            }
+
             // Fixture 1: Benelux — load public facts and verify live vector preview + provenance
             clickAuthoring("editorial-load-facts")
             page.locator("#motion-v2-player").waitFor()
@@ -296,6 +324,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             clickAuthoring("editorial-duration-6")
             assertThat(page.locator("#editorial-scene-1")).containsText("6 s")
             revealAuthoring("editorial-scene-0")
+            assertStoryboardWorkspace(reopened = false)
             captureEvidence("editorial-motion-storyboard-wide", stable = true)
             clickAuthoring("editorial-duration-4")
             clickAuthoring("editorial-earlier")
@@ -386,10 +415,14 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#editorial-scene-1")).containsText("Daocheng Yading")
             assertThat(page.locator("#editorial-scene-1")).containsText("6 s")
             revealAuthoring("editorial-scene-0")
+            assertStoryboardWorkspace(reopened = true)
             captureEvidence("editorial-motion-reopened-storyboard-wide", stable = true)
 
             // Undo is an immutable historical read plus fresh rights, not a server-side rollback.
             val factsBeforeUndo = factReads
+            // A shorter, still-supported desktop uses the same real scroll and Undo control.
+            page.setViewportSize(1280, 800)
+            assertThat(page.locator("#editorial-studio")).isVisible()
             clickAuthoring("editorial-undo")
             assertThat(page.locator("#editorial-scene-0")).containsText("Daocheng Yading")
             assertThat(page.locator("#editorial-scene-1")).containsText("El Alto")
@@ -397,6 +430,7 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             assertEquals(listOf(1), historicalReads)
             assertEquals(factsBeforeUndo + 1, factReads)
             assertEquals(2, savedRevision)
+            page.setViewportSize(1440, 1000)
             clickAuthoring("editorial-save")
             assertThat(page.locator("#editorial-revision-status")).containsText("v3")
             assertThat(page.locator("#editorial-revision-status")).containsText("Unapproved")

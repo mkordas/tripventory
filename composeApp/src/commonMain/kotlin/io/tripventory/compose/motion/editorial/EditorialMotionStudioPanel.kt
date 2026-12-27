@@ -162,6 +162,15 @@ internal fun EditorialMotionStudioPanel(
     val direction = LocalLayoutDirection.current
     val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
     val authoringHeight = (windowHeight - 230.dp).coerceIn(280.dp, 760.dp)
+    val authoringScroll = rememberScrollState()
+    // Once facts are loaded, the workspace starts with the actual editable scenes.
+    // Switching to another project reveals its storyboard without changing the saved revision.
+    val storyboardFirst = controller.hasCurrentFacts && !controller.customScriptMode
+    LaunchedEffect(controller, storyboardFirst, controller.activeRevision?.projectId) {
+        if (storyboardFirst) authoringScroll.scrollTo(0)
+    }
+    // Leave room for the controls below the aspect-ratio-preserving preview on desktop.
+    val previewHeight = (windowHeight - 470.dp).coerceIn(180.dp, 420.dp)
     val fonts = collectorFontFamily()
     val filmStrings = remember(controller.scriptLocale) { UiStrings(UiLanguages.fromTag(controller.scriptLocale)) }
     val env = remember(filmStrings, measurer, density, direction, fonts) {
@@ -176,6 +185,27 @@ internal fun EditorialMotionStudioPanel(
     }
     val preview = remember(controller.scriptJson, controller.resolvedSnapshot, env) {
         EditorialMotionPreviewBuilder.prepare(controller.scriptJson, controller.resolvedSnapshot, env)
+    }
+
+    @Composable
+    fun RevisionControls() {
+        controller.activeRevision?.let { rev ->
+            if (controller.conflict) {
+                Text(strings.text(UiTextMotion.EDITORIAL_CONFLICT), color = MaterialTheme.colorScheme.error)
+            } else if (controller.showingStaleRevision || !controller.hasUnsavedChanges) {
+                EditorialRevisionStatusBanner(rev)
+                if (rev.revision > 1 && !controller.hasUnsavedChanges) {
+                    OutlinedButton(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            scope.launch { controller.undoRevision() }
+                        },
+                        enabled = controller.canEdit,
+                        modifier = Modifier.testTag("editorial-undo"),
+                    ) { Text(strings.text(UiTextMotion.EDITORIAL_UNDO, rev.revision - 1)) }
+                }
+            }
+        }
     }
 
     Column(
@@ -268,9 +298,17 @@ internal fun EditorialMotionStudioPanel(
             verticalAlignment = Alignment.Top,
         ) {
             Column(
-                modifier = Modifier.weight(1.15f).heightIn(max = authoringHeight).verticalScroll(rememberScrollState()).testTag("editorial-authoring-scroll"),
+                modifier = Modifier.weight(1.15f).heightIn(max = authoringHeight).verticalScroll(authoringScroll).testTag("editorial-authoring-scroll"),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                // The ready storyboard is the work surface; project/source setup stays available below.
+                if (storyboardFirst) {
+                    WrappedFilterCard(Modifier.testTag("editorial-storyboard-card")) {
+                        RevisionControls()
+                        Storyboard(controller)
+                    }
+                }
+
                 // 1. Saved editorial projects
                 WrappedFilterCard(Modifier.testTag("editorial-projects-card")) {
                     WrappedFilterGroup(
@@ -433,7 +471,7 @@ internal fun EditorialMotionStudioPanel(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (!controller.customScriptMode) {
-                        Storyboard(controller)
+                        if (!storyboardFirst) Storyboard(controller)
                         StoryCopy(controller.headline, 120, UiTextMotion.EDITORIAL_HEADLINE, "headline", controller.canEdit, controller::updateHeadline)
                         StoryCopy(controller.subtitle, 140, UiTextMotion.EDITORIAL_SUBHEADING, "subtitle", controller.canEdit, controller::updateSubtitle)
                         StoryCopy(controller.closing, 120, UiTextMotion.EDITORIAL_CLOSING, "closing", controller.canEdit, controller::updateClosing)
@@ -495,23 +533,7 @@ internal fun EditorialMotionStudioPanel(
                         }
                     }
 
-                    controller.activeRevision?.let { rev ->
-                        if (controller.conflict) {
-                            Text(strings.text(UiTextMotion.EDITORIAL_CONFLICT), color = MaterialTheme.colorScheme.error)
-                        } else if (controller.showingStaleRevision || !controller.hasUnsavedChanges) {
-                            EditorialRevisionStatusBanner(rev)
-                            if (rev.revision > 1 && !controller.hasUnsavedChanges) {
-                                OutlinedButton(
-                                    onClick = {
-                                        focus.clearFocus(force = true)
-                                        scope.launch { controller.undoRevision() }
-                                    },
-                                    enabled = controller.canEdit,
-                                    modifier = Modifier.testTag("editorial-undo"),
-                                ) { Text(strings.text(UiTextMotion.EDITORIAL_UNDO, rev.revision - 1)) }
-                            }
-                        }
-                    }
+                    if (!storyboardFirst) RevisionControls()
                 }
 
                 // 4. Source & rights provenance + explicit owner approval
@@ -611,6 +633,7 @@ internal fun EditorialMotionStudioPanel(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
                                 showNoExportNote = false,
+                                previewHeightLimit = previewHeight,
                             )
                         }
                         is EditorialPreviewPreparation.NeedsFacts -> {
