@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.uuid.Uuid
 
 internal fun PrivateMemoryContentDto.memoryPick(): WhenPick {
@@ -204,10 +203,11 @@ private fun MemoryEditor(entry: PrivateMemoryDto, cancel: () -> Unit, save: (Sav
     var unlock by remember { mutableStateOf(entry.unlockOn.orEmpty()) }
     val today = rememberToday()
     val content = pick.memoryContent(text, list, today)
+    val deviceZone = remember { platformTimeZoneId() }
     val zone = when (unlock) {
         "" -> null
         entry.unlockOn -> entry.unlockZone
-        else -> TimeZone.currentSystemDefault().id
+        else -> deviceZone
     }
     val valid = zone == null || unlock == entry.unlockOn || unlock > today.toString()
     OutlinedTextField(text, { if (it.length <= 16384) text = it }, Modifier.fillMaxWidth().testTag("memory-note"),
@@ -216,7 +216,7 @@ private fun MemoryEditor(entry: PrivateMemoryDto, cancel: () -> Unit, save: (Sav
         label = { Text(s.text(UiTextWorld.MEMORY_LIST)) }, singleLine = true)
     StepWhenField(pick, { pick = it }, s.text(UiTextWorld.MEMORY_DATE), "memory-date")
     StepDateField(unlock, { unlock = it }, s.text(UiTextWorld.MEMORY_UNLOCK), "memory-unlock", allowFuture = true)
-    Text(s.text(UiTextWorld.MEMORY_HINT, zone ?: TimeZone.currentSystemDefault().id),
+    Text(s.text(UiTextWorld.MEMORY_HINT, (zone ?: deviceZone).replace('_', ' ')),
         color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
     Row {
         Button({ save(SavePrivateMemoryDto(entry.version, content, unlock.ifEmpty { null }, zone)) },

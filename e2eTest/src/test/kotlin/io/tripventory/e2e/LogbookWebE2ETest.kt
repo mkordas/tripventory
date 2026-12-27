@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
@@ -42,6 +44,50 @@ class LogbookWebE2ETest : WebE2ESupport() {
         request("DELETE", "memory-confirm")
         assertThat(page.locator("#memory-new")).isVisible()
         assertThat(note).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a future capsule uses the browser time zone and stays sealed on the server`() = withFailureArtifact {
+        val path = "/api/v1/account/memories"
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val zone = page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone") as String
+        val day = LocalDate.now(ZoneId.of(zone)).plusDays(2)
+        page.waitForResponse({ it.request().method() == "GET" && it.url().endsWith(path) }) {
+            page.locator("#memory-toggle").clickComposeInMainList()
+        }
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Sealed synthetic note", "memory-note", inMainList = true)
+        val hint = page.getByText("Choose a future day. The note opens at the start of that day in the ${zone.replace('_', ' ')} time zone. No notification will be sent.")
+        hint.scrollComposeInMainList()
+        assertThat(hint).isVisible()
+        page.selectDate("memory-unlock", day.toString(), openFromMainList = true)
+        val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().contains("$path/") }) {
+            page.locator("#memory-save").clickComposeInMainList()
+        }
+        assertEquals(200, response.status())
+        val sent = JsonParser.parseString(response.request().postData()).asJsonObject
+        assertEquals(zone, sent.get("unlockZone").asString)
+        assertEquals(day.toString(), sent.get("unlockOn").asString)
+        val saved = JsonParser.parseString(response.text()).asJsonObject
+        assertTrue(saved.get("locked").asBoolean)
+        assertEquals(zone, saved.get("unlockZone").asString)
+        assertEquals(day.toString(), saved.get("unlockOn").asString)
+        assertEquals(day.atStartOfDay(ZoneId.of(zone)).toInstant(), java.time.Instant.parse(saved.get("unlockAt").asString))
+        assertTrue(!saved.has("content") || saved.get("content").isJsonNull, "Sealed response must not expose its text")
+        val id = saved.get("id").asString
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertThat(page.locator("#memory-text")).hasCount(0)
+        val reread = page.waitForResponse({ it.request().method() == "GET" && it.url().endsWith(path) }) {
+            page.locator("#memory-refresh").clickComposeInMainList()
+        }
+        assertEquals(200, reread.status())
+        val current = JsonParser.parseString(reread.text()).asJsonObject.getAsJsonArray("entries")
+            .map { it.asJsonObject }.single { it.get("id").asString == id }
+        assertTrue(current.get("locked").asBoolean)
+        assertEquals(zone, current.get("unlockZone").asString)
+        assertTrue(!current.has("content") || current.get("content").isJsonNull)
+        assertThat(page.locator("#memory-text")).hasCount(0)
     }
 
     @Test
@@ -159,8 +205,13 @@ class LogbookWebE2ETest : WebE2ESupport() {
         captureEvidence("logbook-selection-pl-phone", stable = true)
         create.tapComposeInMainList()
         assertThat(page.locator("#wrapped-counter")).isVisible()
+        // The collector preview is present before its complete-history projection settles.
+        // Keep the exact Polish screenshot tied to the settled state, not a loading banner.
+        assertThat(page.getByText("Wczytywanie pełnej historii…", Page.GetByTextOptions().setExact(true))).hasCount(0)
+        assertThat(page.getByText("Karty atlasu wymagają pełnej historii wizyt i marzeń.", Page.GetByTextOptions().setExact(true))).hasCount(0)
+        assertThat(page.locator("#wrapped-atlas-retry")).hasCount(0)
         page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 90.0)
-        captureEvidence("logbook-journey-phone")
+        captureEvidence("logbook-journey-phone", stable = true)
     }
 
     @Test
