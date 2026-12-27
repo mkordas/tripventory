@@ -1,0 +1,23 @@
+{
+  "pr": 1068,
+  "head": "91badafff338dd71d25303c0b50cecaa004854e2",
+  "revision": "91badafff338dd71d25303c0b50cecaa004854e2",
+  "spec": "auto",
+  "views": [
+    "dark-only-overview-wide",
+    "dark-only-overview-phone",
+    "overview-empty-phone",
+    "overview-collected-emblem-wide-dark"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelAnalyticsParameters.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TravelDataApi.kt"
+  ],
+  "viewports": {
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-collected-emblem-wide-dark": "desktop"
+  },
+  "key": "f849529f48ba1742"
+}
