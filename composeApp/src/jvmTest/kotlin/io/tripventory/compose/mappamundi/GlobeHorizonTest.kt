@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -142,6 +143,7 @@ class GlobeHorizonTest {
 
     @Test
     fun roofAndComplementStrokeHaveNoArtificialInteriorConnector() {
+        @OptIn(InternalComposeUiApi::class)
         registerSkikoComposeImplementation()
         // Known synthetic contours: a triangle and a full limb. The preceding
         // test proves real geographic clipping emits such separate contours.
