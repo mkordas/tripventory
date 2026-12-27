@@ -194,12 +194,15 @@ fun RoadTripPanel(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
-    var trips by remember(accountNamespace) {
+    val tripsKey = OfflineReadCache.KEY_ROAD_TRIPS
+    val tripsFrame = privateHistoryFrame(readCache, listOf(tripsKey))
+    var trips by remember(accountNamespace, readCache, tripsFrame.key) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
     // Server list load outcome: a failure is never shown as an empty list (TV-403).
-    var tripsLoaded by remember(accountNamespace) { mutableStateOf(false) }
-    var tripsLoadError by remember(accountNamespace) { mutableStateOf<UserFacingError?>(null) }
+    var tripsLoaded by remember(accountNamespace, readCache, tripsFrame.key) { mutableStateOf(tripsFrame.denied) }
+    var tripsLoadError by remember(accountNamespace, readCache, tripsFrame.key) { mutableStateOf<UserFacingError?>(
+        if (tripsFrame.denied) userFacingError(ApiCallException(403, ""), strings.text(UiText.LOAD_TRIPS_FAILED)) else null) }
     // The past-trip form and the GPS recording each have their own transport mode, so both can be used at the same time.
     var title by remember { mutableStateOf("") }
     var travelMode by remember { mutableStateOf(TravelMode.CAR) }
@@ -297,10 +300,19 @@ fun RoadTripPanel(
 
     suspend fun refresh() {
         queuedTrips = QueuedPastTrips.list(offlineOutbox.pending())
-        runCatching { api.list() }
+        if (OfflineMode.disconnected.value) {
+            tripsLoaded = true
+            if (trips.isEmpty()) tripsLoadError = UserFacingError(strings.text(UiText.LOAD_TRIPS_FAILED))
+            return
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val generation = readCache.beginPrivateRead(tripsKey)
+        fun current() = readCache.currentPrivateRead(tripsKey, generation) &&
+            stamp.currentFor(readCache.privateReadRevocations.value, tripsKey)
+        cancellableRunCatching { api.list() }
             .onSuccess { loaded ->
+                if (!current() || !readCache.grantRoadTrips(generation, loaded) || !current()) return@onSuccess
                 trips = loaded; tripsLoaded = true; tripsLoadError = null
-                readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), loaded)
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
                 activeRecordingId = active?.id
                 active?.let { recordMode = TravelMode.fromApi(it.travelMode) }
@@ -308,7 +320,15 @@ fun RoadTripPanel(
                 val serverLastSequence = active?.lastSequenceNo ?: -1L
                 sampleSequence = maxOf(serverLastSequence, queuedLastSequence ?: -1L) + 1L
             }
-            .onFailure { tripsLoaded = true; if (trips.isEmpty()) tripsLoadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED)) }
+            .onFailure {
+                if (!current()) return@onFailure
+                if (isAuthoritativeDenial(it)) {
+                    trips = emptyList()
+                    readCache.resolvePrivateRead(tripsKey, generation, false, listOf(tripsKey))
+                }
+                tripsLoaded = true
+                if (trips.isEmpty()) tripsLoadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED))
+            }
     }
 
     fun searchStops(query: String) {

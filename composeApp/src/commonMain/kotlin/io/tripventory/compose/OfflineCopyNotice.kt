@@ -54,9 +54,12 @@ internal class OfflineCopyStatus {
 }
 
 internal val LocalOfflineCopyStatus = compositionLocalOf<OfflineCopyStatus?> { null }
+internal val LocalAccountReadCache = compositionLocalOf<Pair<String, OfflineReadCache>?> { null }
 
 @Composable
 internal fun rememberOfflineReadCache(accountNamespace: String): OfflineReadCache {
+    val shared = LocalAccountReadCache.current
+    if (shared != null && shared.first == accountNamespace) return shared.second
     val status = LocalOfflineCopyStatus.current
     return remember(accountNamespace, status) {
         OfflineReadCache(namespace = accountNamespace, onSave = status?.let { it::record })

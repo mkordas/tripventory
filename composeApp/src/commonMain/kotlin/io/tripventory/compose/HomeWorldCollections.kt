@@ -26,7 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.SightCatalogItemDto
@@ -49,7 +52,8 @@ import kotlinx.serialization.builtins.ListSerializer
 internal data class OverviewSightsState(
     val sights: List<SightCatalogItemDto>? = null,
     val loadError: Boolean = false,
-    val retry: () -> Unit = {}
+    val retry: () -> Unit = {},
+    val sourceProjection: PrivateHistoryProjection<List<SightCatalogItemDto>>? = null,
 )
 
 @Composable
@@ -62,32 +66,50 @@ internal fun rememberOverviewSights(
     enabled: Boolean = true
 ): OverviewSightsState {
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
-    var authorizationRejected by remember(accountNamespace, readCache) { mutableStateOf(false) }
-    var sights by remember(accountNamespace, readCache, languageTag) {
-        mutableStateOf(if (authorizationRejected) null else readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, serializer))
+    val key = OfflineReadCache.KEY_TOP_SIGHTS
+    val frame = privateHistoryFrame(readCache, listOf(key))
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var projection by remember(accountNamespace, readCache, languageTag) {
+        mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) }
+            ?.let { PrivateHistoryProjection(readCache, readCache.privateReadRevocations.value, it) })
     }
     var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
     var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
 
-    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled) {
+    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected) {
         if (!enabled) return@LaunchedEffect
         loadError = false
-        val result = cancellableRunCatching { api.listTopSights() }
-        result.onSuccess {
-            val sorted = it.sortedBy(SightCatalogItemDto::rank)
-            authorizationRejected = false
-            sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, serializer, sorted)
+        if (disconnected) {
+            if (projection?.visible(readCache, listOf(key)) == null) projection = null
+            loadError = projection == null
+            return@LaunchedEffect
         }
-        val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
-        if (status == 401 || status == 403) {
-            authorizationRejected = true
-            sights = null
-            runCatching { readCache.remove(OfflineReadCache.KEY_TOP_SIGHTS) }
+        val epoch = readCache.privateReadRevocations.value.accountEpoch
+        // Share the denial recovery protocol with the other record sources. A fresh grant
+        // is not published until a denied older offline copy has been replaced durably.
+        val fallback = projection?.takeIf { it.visible(readCache, listOf(key)) != null }
+        val result = readRecordPrivateSource(readCache, key, serializer, fallback?.value,
+            expectedAccountEpoch = epoch, grantFresh = readCache::grantTopSights) { api.listTopSights().sortedBy(SightCatalogItemDto::rank) }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (epoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
+        val value = result.value
+        val stamp = result.freshRevocation
+        // Only a normal read failure may return the same previously authorized
+        // fallback. A superseded attempt or failed durable grant returns null:
+        // clear the old count and show Retry, even if its old stamp still matches.
+        projection = when {
+            value != null && stamp != null -> PrivateHistoryProjection(readCache, stamp, value)
+                .takeIf { it.visible(readCache, listOf(key)) != null }
+            value != null && value === fallback?.value -> fallback
+                ?.takeIf { it.visible(readCache, listOf(key)) != null }
+            else -> null
         }
-        loadError = result.isFailure && sights == null
+        loadError = projection == null
     }
-    return OverviewSightsState(sights, loadError, retry = { retryTick++ })
+    val visible = projection?.takeIf { !frame.denied && it.visible(readCache, listOf(key)) != null }
+    return OverviewSightsState(visible?.value, loadError || frame.denied || (projection != null && visible == null),
+        retry = { retryTick++ }, sourceProjection = visible)
+
 }
 
 /** A single action in the map card, not a second dashboard section. */
@@ -95,6 +117,7 @@ internal fun rememberOverviewSights(
 @Composable
 internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsidePeriod: Boolean) {
     val strings = LocalUiStrings.current
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     val sights = state.sights
     val focus = LocalFocusManager.current
     var expanded by remember { mutableStateOf(false) }
@@ -108,12 +131,12 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
+                strings.text(if (disconnected) UiText.STATE_NO_COPY else UiTextWorld.HOME_COLLECTIONS_ERROR),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
+            if (!disconnected) TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
         }
     } else if (sights != null) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -129,11 +152,15 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
                 val title: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
-                        androidx.compose.material3.LinearProgressIndicator(
-                            progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
-                            drawStopIndicator = {},
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        // The button already announces the localized collected/total count.
+                        // Keep the decorative graphic without a duplicate raw fractional value.
+                        Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
+                                drawStopIndicator = {},
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         if (lifetimeOutsidePeriod) {
                             Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)

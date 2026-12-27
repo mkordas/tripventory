@@ -122,6 +122,50 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `unvisited airport ranking hides denied visits until an explicit fresh retry`() = withFailureArtifact {
+        installRankingFixture()
+        val timelineRoute = "**/api/v1/visits/timeline"
+        var rejectedUrl: String? = null
+        var rejectedReads = 0
+        page.route(timelineRoute) { route ->
+            if (route.request().method() == "GET") {
+                rejectedUrl = route.request().url()
+                expectedForbiddenResourceUrls += requireNotNull(rejectedUrl)
+                rejectedReads++
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        val actualUrl = checkNotNull(rejectedUrl)
+        assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        page.unroute(timelineRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == actualUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "the explicit retry must read the real authorized timeline")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         installRankingFixture()
@@ -619,8 +663,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         val rows = page.locator("[id^='overview-rarest-find-']")
-        val first = rows.first()
+        // The first currently attached DOM row could be the second or third
+        // trophy when the canvas has retained a scroll position across resize.
+        val first = page.locator("#overview-rarest-find-${expectedIds.first()}")
         val band = page.locator("#overview-band-rarity-vault")
+        val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
         fun revealShelf() {
             list.waitFor()
@@ -631,7 +678,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
-                return row.y >= viewport.y && row.y + row.height <= bottom &&
+                return row.height >= 87.0 && row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
@@ -640,9 +687,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 return shelfInViewport()
             }
             for (step in 1..35) {
+                if (shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
-                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, 800.0)
+                val middle = viewport.y + viewport.height / 2.0
+                val row = if (first.count() > 0) first.boundingBox() else null
+                val section = if (band.count() > 0) band.boundingBox() else null
+                val after = if (nextBand.count() > 0) nextBand.boundingBox() else null
+                // Compose reports only the visible piece of a clipped semantic
+                // node. A short first trophy at the upper edge is ABOVE us.
+                // If it is no longer composed, the next real band is a
+                // similarly reliable sign that we have overshot.
+                val delta = when {
+                    row != null && row.height < 87.0 && row.y <= viewport.y + 1.0 -> -viewport.height * 0.35
+                    row != null -> {
+                        val target = section?.takeIf { it.height > 0.0 && it.height <= viewport.height } ?: row
+                        (target.y + target.height / 2.0 - middle).coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
+                    }
+                    section != null && section.y > middle -> viewport.height * 0.35
+                    after != null && after.y < viewport.y + viewport.height && after.y + after.height > viewport.y -> -viewport.height * 0.45
+                    section != null -> -viewport.height * 0.35
+                    else -> viewport.height * 0.55
+                }
+                page.mouse().move(viewport.x + 8.0, middle)
+                page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -746,6 +813,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1365", "KRK", "FRA", "2019-06-03", "2019-06-03", timePrecision = "DATE_ONLY")
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#personal-records-data-settled").waitFor()
+        val average = page.locator("#overview-stat-average")
+        average.scrollComposeIntoView()
+        assertThat(average).containsText("Timed flights: 1h 40m avg.")
+        assertThat(average).containsText("Flights without times: 2")
+        val airTime = page.locator("#overview-stats-air-time")
+        airTime.scrollComposeIntoView()
+        assertThat(airTime).containsText("At least 1h 40m")
+        assertThat(airTime).containsText("Flights without times: 2")
+        val rarestPlace = page.locator("#record-rarest-place")
+        rarestPlace.scrollComposeIntoView()
+        val badge = rarestPlace.locator("[id^=rarity-badge-]")
+        assertThat(badge).hasCount(1)
+        // The real catalogue tier may change; its accessible name must still match its visual-tier identity.
+        val tier = requireNotNull(badge.getAttribute("id")).removePrefix("rarity-badge-")
+        assertTrue(tier in setOf("common","uncommon","rare","epic","legendary","mythic"))
+        val tierLabel = tier.replaceFirstChar { it.uppercase() }
+        assertThat(badge).hasAccessibleName(tierLabel)
+        assertThat(rarestPlace.getByText(tierLabel, Locator.GetByTextOptions().setExact(true))).hasCount(0)
         val month = page.locator("#record-busiest-month")
         val year = page.locator("#record-busiest-year")
         month.scrollComposeIntoView()
@@ -1010,7 +1095,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
         dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }

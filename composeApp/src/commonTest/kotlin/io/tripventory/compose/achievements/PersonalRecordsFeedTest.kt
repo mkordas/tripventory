@@ -22,12 +22,238 @@ import io.tripventory.shared.domain.records.RecordDistanceBasis
 import io.tripventory.shared.domain.records.PersonalRecords
 import io.tripventory.shared.domain.records.RecordEntry
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.builtins.ListSerializer
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.compose.autovisit.MapSettings
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PersonalRecordsFeedTest {
+    @Test
+    fun `record projection is account-bound and only hides revoked dependencies`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "records-account-a")
+        val other = OfflineReadCache(MapSettings(), "records-account-b")
+        val initial = cache.privateReadRevocations.value
+        val record = RecordEntry("private")
+        val data = PersonalRecords(
+            airportExtremes = mapOf(Extreme.NORTH to record), placeExtremes = mapOf(Extreme.NORTH to record),
+            observedElevations = mapOf(Extreme.HIGHEST to record), rarestCountry = record, rarestAirport = record,
+            rarestPlace = record, rarestAircraft = record, longestFlight = record, shortestFlight = record,
+            mostFlownRoute = record, mostFlownAircraft = record, mostFlownTail = record, mostFlownAirline = record,
+            busiestMonth = record, busiestYear = record, longestTrip = record,
+        )
+        val projected = PersonalRecordProjection(cache, initial, emptyMap(), data, flightHistoryKnown = true)
+        fun visible() = projected.visible(cache, cache.privateReadDenials.value, cache.privateReadRevocations.value)
+        assertEquals(data, visible())
+        assertNull(projected.visible(other, other.privateReadDenials.value, other.privateReadRevocations.value))
+        val flights = OfflineReadCache.KEY_FLIGHTS
+        assertTrue(cache.resolvePrivateRead(flights, cache.beginPrivateRead(flights), false, listOf(flights)))
+        assertNull(visible()?.longestFlight)
+        assertTrue(visible()?.airportExtremes.orEmpty().isEmpty())
+        assertEquals(record, visible()?.longestTrip)
+        assertEquals(record, visible()?.rarestPlace)
+        val granted = cache.beginPrivateRead(flights)
+        assertFalse(cache.resolvePrivateRead(flights, granted, true, listOf(flights)))
+        assertTrue(cache.privateReadDenied(flights))
+        assertTrue(cache.grantTimedFlightHistory(granted, emptyList()))
+        assertFalse(cache.privateReadDenied(flights))
+        assertNull(visible()?.longestFlight, "rapid regrant never resurrects the earlier retained projection")
+        val timeline = OfflineReadCache.KEY_VISIT_TIMELINE
+        assertTrue(cache.resolvePrivateRead(timeline, cache.beginPrivateRead(timeline), false, listOf(timeline)))
+        assertTrue(visible()?.placeExtremes.orEmpty().isEmpty())
+        assertTrue(visible()?.observedElevations.orEmpty().isEmpty())
+        assertEquals(record, visible()?.longestTrip)
+        cache.clearAll()
+        assertNull(visible(), "same cache instance after erasure cannot expose an older result")
+    }
+
+    @Test
+    fun `missing flight lane is not an empty all-time history`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "records-known-history")
+        val departure = FlightTimeDto("2024-06-01T08:00", "UTC", "+00:00", "2024-06-01T08:00:00Z")
+        val arrival = FlightTimeDto("2024-06-01T10:00", "UTC", "+00:00", "2024-06-01T10:00:00Z")
+        val timed = FlightActivityDto("timed", "COMPLETED",
+            FlightCandidateDto("MANUAL", "c", "LH1", "LH", null, "KRK", "FRA",
+                departure, arrival, null, "MANUAL"), "2024-06-01")
+        val historical = DateOnlyFlightDto("historical", originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2024-06-02", carrierCode = "LH")
+        val timedSerializer = ListSerializer(FlightActivityDto.serializer())
+        val dateOnlySerializer = ListSerializer(DateOnlyFlightDto.serializer())
+        fun visible(): PersonalRecords? {
+            val history = readRecordFlightHistory(cache)
+            val stamp = cache.privateReadRevocations.value
+            val records = buildPersonalRecords(emptyList(), emptySet(), history.timed.orEmpty(), emptyList(), null,
+                emptyList(), emptyList(), emptyList(), dateOnlyFlights = history.dateOnly.orEmpty())
+            return PersonalRecordProjection(cache, stamp, emptyMap(), records, flightHistoryKnown = history.complete)
+                .visible(cache, cache.privateReadDenials.value, cache.privateReadRevocations.value)
+        }
+
+        cache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(timed))
+        assertFalse(readRecordFlightHistory(cache).complete)
+        assertNull(visible()?.mostFlownRoute)
+        assertNull(visible()?.busiestMonth)
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, dateOnlySerializer, emptyList())
+        assertTrue(readRecordFlightHistory(cache).complete)
+        assertEquals(1.0, visible()?.mostFlownRoute?.value)
+        assertEquals(1.0, visible()?.busiestYear?.value)
+
+        cache.remove(OfflineReadCache.KEY_FLIGHTS)
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, dateOnlySerializer, listOf(historical))
+        assertFalse(readRecordFlightHistory(cache).complete)
+        assertNull(visible()?.mostFlownAirline)
+        cache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, emptyList())
+        assertTrue(readRecordFlightHistory(cache).complete)
+        assertEquals(1.0, visible()?.mostFlownAirline?.value)
+        cache.save(OfflineReadCache.KEY_FLIGHTS, timedSerializer, listOf(timed))
+        assertEquals(2.0, visible()?.mostFlownRoute?.value)
+        assertEquals(2.0, visible()?.busiestMonth?.value)
+    }
+
+    @Test
+    fun `legacy-only denial recovery refreshes identical local record sources`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "records-legacy-refresh")
+        val timed = ListSerializer(FlightActivityDto.serializer())
+        val dates = ListSerializer(DateOnlyFlightDto.serializer())
+        cache.save(OfflineReadCache.KEY_FLIGHTS, timed, emptyList())
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, dates, emptyList())
+        val stamp = cache.privateReadRevocations.value
+        setBriefingHistoryDenied(cache, true)
+        val rows = emptyList<FlightActivityDto>()
+        val pending = recordFlightRefreshKey(rows, historyKnown = true, pairAllowed = false)
+        assertFalse(readRecordFlightHistory(cache).complete)
+        setBriefingHistoryDenied(cache, false)
+        assertEquals(stamp, cache.privateReadRevocations.value)
+        assertTrue(readRecordFlightHistory(cache).complete)
+        assertFalse(pending == recordFlightRefreshKey(rows, historyKnown = true, pairAllowed = true))
+    }
+
+    @Test
+    fun `fleet and lifetime records require the fresh flight pair and never revive old aircraft`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "records-flight-pair")
+        val timedCodec = ListSerializer(FlightActivityDto.serializer())
+        val dateCodec = ListSerializer(DateOnlyFlightDto.serializer())
+        val dep = FlightTimeDto("2024-06-01T08:00", "UTC", "+00:00", "2024-06-01T08:00:00Z")
+        val arr = FlightTimeDto("2024-06-01T10:00", "UTC", "+00:00", "2024-06-01T10:00:00Z")
+        val timed = FlightActivityDto("same", "COMPLETED",
+            FlightCandidateDto("MANUAL", "c", "LH1", "LH", null, "KRK", "FRA", dep, arr, "A320", "MANUAL"),
+            "2024-06-01", actualAircraftRegistration = "D-OLD", rowVersion = 1)
+        val historical = DateOnlyFlightDto("same", status = "CANCELLED", originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2024-06-01", rowVersion = 2)
+        val record = RecordEntry("private airport")
+        val data = io.tripventory.shared.domain.records.PersonalRecordsCalculator.compute(
+            emptyList(), emptyList(), emptyList(), emptyList(),
+        ).copy(airportExtremes = mapOf(Extreme.NORTH to record), longestFlight = record, longestTrip = record)
+        fun projection(records: PersonalRecords = data) = PersonalRecordProjection(cache, cache.privateReadRevocations.value,
+            emptyMap(), records, flightHistoryKnown = readRecordFlightHistory(cache).complete)
+        fun visible(p: PersonalRecordProjection) = p.visible(cache, cache.privateReadDenials.value, cache.privateReadRevocations.value)
+        cache.save(OfflineReadCache.KEY_FLIGHTS, timedCodec, listOf(timed))
+        assertNull(fleetFlightFacts(readRecordFlightHistory(cache)), "Missing historical lane cannot prove fleet")
+        cache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, dateCodec, emptyList())
+        assertEquals(listOf(io.tripventory.shared.flight.FlownAircraft("A320", "D-OLD")), fleetFlightFacts(readRecordFlightHistory(cache)))
+        val old = projection()
+        assertEquals(record, visible(old)?.longestFlight)
+        val pair = OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+        assertTrue(cache.resolvePrivateRead(pair, cache.beginPrivateRead(pair), false, listOf(OfflineReadCache.KEY_FLIGHT_BRIEFINGS)))
+        assertNull(fleetFlightFacts(readRecordFlightHistory(cache)))
+        assertNull(visible(old)?.longestFlight)
+        assertTrue(visible(old)?.airportExtremes.orEmpty().isEmpty())
+        assertEquals(record, visible(old)?.longestTrip)
+        val airport = AirportSnapshotEntryDto("airport", "KRK", name = "Krakow", lifecycleStatus = "ACTIVE",
+            annualPassengers = 100_000, rarityTier = "RARE")
+        val positiveOnly = buildOverviewAirportProjection(listOf(airport), setOf(airport.geoEntityId),
+            historyKnown = true, recordsAuthorized = false)
+        assertEquals(1, positiveOnly.sets.single().done)
+        assertNull(positiveOnly.rarest)
+        assertTrue(positiveOnly.recordVisited.isEmpty())
+        val pairAttempt = cache.beginPrivateRead(pair)
+        val timedAttempt = cache.beginPrivateRead(OfflineReadCache.KEY_FLIGHTS)
+        val dateAttempt = cache.beginPrivateRead(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+        val newFlight = timed.copy(id = "fresh", flight = timed.flight.copy(aircraftTypeCode = "A321"), actualAircraftRegistration = "D-NEW")
+        val freshTimed = listOf(timed, newFlight)
+        assertTrue(cache.grantTimedFlightHistory(timedAttempt, freshTimed))
+        assertTrue(cache.grantDateOnlyFlightHistory(dateAttempt, listOf(historical)))
+        assertNull(fleetFlightFacts(readRecordFlightHistory(cache)), "Direct grants do not authorize the pair")
+        assertNull(visible(old)?.longestFlight)
+        assertTrue(cache.grantFlightBriefingHistory(pairAttempt, timedAttempt, dateAttempt, freshTimed, listOf(historical)))
+        assertEquals(listOf(io.tripventory.shared.flight.FlownAircraft("A321", "D-NEW")),
+            fleetFlightFacts(readRecordFlightHistory(cache)), "Newer cancellation removes previous timed aircraft")
+        assertEquals(emptyList<io.tripventory.shared.flight.FlownAircraft>(), fleetFlightFacts(RecordFlightHistory(listOf(timed), listOf(historical.copy(status = "COMPLETED")))),
+            "A newer historical correction cannot borrow old timed aircraft metadata")
+        assertEquals(listOf(io.tripventory.shared.flight.FlownAircraft("A320", "D-OLD")),
+            fleetFlightFacts(RecordFlightHistory(listOf(timed.copy(rowVersion = 3)), listOf(historical))))
+        assertNull(visible(old)?.longestFlight, "Pair regrant never resurrects the old projection")
+        assertTrue(visible(old)?.airportExtremes.orEmpty().isEmpty())
+        assertNull(positiveOnly.rarest, "No retained winner computed under denial can reappear when the marker clears")
+        assertTrue(positiveOnly.recordVisited.isEmpty())
+        assertEquals(airport, buildOverviewAirportProjection(listOf(airport), setOf(airport.geoEntityId),
+            historyKnown = true, recordsAuthorized = true).rarest)
+        val freshHistory = readRecordFlightHistory(cache)
+        val freshData = buildPersonalRecords(emptyList(), emptySet(), freshHistory.timed.orEmpty(), emptyList(), null,
+            emptyList(), emptyList(), emptyList(), dateOnlyFlights = freshHistory.dateOnly.orEmpty())
+        assertEquals("A321", visible(projection(freshData))?.mostFlownAircraft?.label)
+        assertNull(visible(projection(freshData))?.longestFlight)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `overlapping denied record source cannot be republished by a stale success`() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "record-race-account")
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val serializer = String.serializer()
+        cache.save(key, serializer, "old visit data")
+        val old = CompletableDeferred<String>()
+        val pending = async { readRecordPrivateSource(cache, key, serializer, "old visit data") { old.await() } }
+        runCurrent()
+        val denied = readRecordPrivateSource(cache, key, serializer, "old visit data") {
+            throw ApiCallException(403, "denied")
+        }
+        assertNull(denied.value)
+        assertTrue(cache.privateReadDenied(key))
+        old.complete("stale success")
+        assertNull(pending.await().value)
+        assertNull(cache.load(key, serializer))
+        val restored = readRecordPrivateSource(cache, key, serializer, null) { "fresh authorized data" }
+        assertEquals("fresh authorized data", restored.value)
+        assertFalse(cache.privateReadDenied(key))
+        assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
+        assertEquals("fresh authorized data", cache.load(key, serializer))
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `late record read after account reset cannot repopulate old or new account`() = runTest {
+        val storage = MapSettings()
+        val oldCache = OfflineReadCache(storage, "record-old-account")
+        val newCache = OfflineReadCache(storage, "record-new-account")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = String.serializer()
+        val oldReply = CompletableDeferred<String>()
+        val initialEpoch = oldCache.privateReadRevocations.value.accountEpoch
+        val old = async { readRecordPrivateSource(oldCache, key, serializer, null) { oldReply.await() } }
+        runCurrent()
+        oldCache.clearAll()
+        assertEquals("new account visit", readRecordPrivateSource(newCache, key, serializer, null) { "new account visit" }.value)
+        oldReply.complete("old account visit")
+        assertNull(old.await().value)
+        var subsequentRead = false
+        val blocked = readRecordPrivateSource(oldCache, key, serializer, null, expectedAccountEpoch = initialEpoch) {
+            subsequentRead = true
+            "old loader's next source"
+        }
+        assertNull(blocked.value)
+        assertFalse(subsequentRead)
+        assertNull(oldCache.load(key, serializer))
+        assertEquals("new account visit", newCache.load(key, serializer))
+    }
+
     @Test
     fun `Overview balances records across complete rows`() {
         assertEquals(listOf(4, 4, 4, 4), overviewRowSizes(16, 5))
@@ -299,7 +525,11 @@ class PersonalRecordsFeedTest {
         val rarest = tiles.single { it.tag == "rarest-country" }
         assertEquals("Rarest country", rarest.label)
         assertEquals("France", rarest.value)
-        assertEquals("Rarest so far: Common", rarest.note)
+        assertNull(rarest.note)
+        assertEquals(RarityTier.COMMON,rarest.rarity)
+        assertEquals(RarityTier.COMMON,rarest.asStatTile(null).rarity)
+        assertNull(rarest.asStatTile(null).caption)
+        assertEquals("All time",rarest.asStatTile("All time").caption)
     }
 
     @Test

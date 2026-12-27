@@ -5,9 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -55,17 +56,46 @@ import io.tripventory.shared.domain.records.RecordFlight
 import io.tripventory.shared.domain.records.RecordSite
 import io.tripventory.shared.domain.records.RecordTrip
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.datetime.LocalDate
 import io.tripventory.shared.domain.wrapped.WrappedSpan
-import kotlinx.coroutines.ensureActive
-import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToLong
 
 internal data class RecordAirports(
     val entries: List<AirportSnapshotEntryDto> = emptyList(),
     val visited: Set<String> = emptySet(),
 )
+
+/** A known empty lane is evidence; a missing lane is not an all-time history. */
+internal data class RecordFlightHistory(
+    val timed: List<FlightActivityDto>?,
+    val dateOnly: List<DateOnlyFlightDto>?,
+) {
+    val complete: Boolean get() = timed != null && dateOnly != null
+}
+
+// These lifetime records combine the two history lanes. Their pair authorization is
+// independent of either lane's direct read and may remain denied during partial recovery.
+internal val recordFlightScopes = privateFlightProjectionKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+internal val recordAirportScopes = privateAirportHistoryKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+
+internal fun readRecordFlightHistory(cache: OfflineReadCache): RecordFlightHistory {
+    if (briefingHistoryWasDenied(cache)) return RecordFlightHistory(null, null)
+    val stamp = cache.privateReadRevocations.value
+    val history = RecordFlightHistory(
+        cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())),
+        cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())),
+    )
+    return history.takeIf {
+        !briefingHistoryWasDenied(cache) && recordFlightScopes.all { key ->
+            stamp.currentFor(cache.privateReadRevocations.value, key)
+        }
+    } ?: RecordFlightHistory(null, null)
+}
 
 private data class RecordHistory(
     val flights: List<FlightActivityDto>,
@@ -74,6 +104,9 @@ private data class RecordHistory(
     val timeline: List<VisitTimelineEntryDto>,
     val trips: List<RoadTripDto>,
     val observed: AchievementElevationExtremaDto?,
+    val initial: PrivateReadRevocations,
+    val freshScopes: Map<String, PrivateReadRevocations>,
+    val flightHistoryKnown: Boolean,
 )
 
 /**
@@ -87,8 +120,9 @@ internal fun OverviewStatsWithRecords(
     existing: Set<String>,
     lifetime: Boolean,
     airports: RecordAirports,
-    countries: CountryProgressDto?,
-    sights: List<SightCatalogItemDto>,
+    airportStamp: PrivateReadRevocations?,
+    countries: PrivateHistoryProjection<CountryProgressDto>?,
+    sights: PrivateHistoryProjection<List<SightCatalogItemDto>>?,
     readCache: OfflineReadCache,
     accountNamespace: String,
     aircraftTypeApi: AircraftTypeApi?,
@@ -98,66 +132,184 @@ internal fun OverviewStatsWithRecords(
     roadTripApi: RoadTripApi? = null,
     onOpenEntity: ((AppRoute.EntityCard) -> Unit)? = null,
 ) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val observedDenials by readCache.privateReadDenials.collectAsState()
+    val observedRevocations by readCache.privateReadRevocations.collectAsState()
+    val flightFrame = privateHistoryFrame(readCache, recordFlightScopes)
     var history by remember(readCache, accountNamespace) { mutableStateOf<RecordHistory?>(null) }
     var loadedOnce by remember(readCache, accountNamespace) { mutableStateOf(false) }
     var refreshComplete by remember(readCache, accountNamespace) { mutableStateOf(false) }
-    LaunchedEffect(readCache, accountNamespace, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey) {
+    LaunchedEffect(readCache, accountNamespace, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey,
+        disconnected, flightFrame.key, flightFrame.denied) {
         refreshComplete = false
-        val flown = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-        val dateOnly = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
-        var timeline = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
-        var trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
-        // Null is "unavailable" (never shown as 0 m); an extrema DTO with both sides null is a known-empty answer.
-        var observed = readCache.load(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
-
-        history = RecordHistory(flown, dateOnly, emptyList(), timeline, trips, observed)
-
-        val types = cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
-        if (travelDataApi != null) {
-            cancellableRunCatching { travelDataApi.listVisitTimeline() }.onSuccess {
-                timeline = it
-                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
-            }
+        val initial = readCache.privateReadRevocations.value
+        val freshScopes = mutableMapOf<String, PrivateReadRevocations>()
+        fun <T> cached(key: String, serializer: KSerializer<T>): T? =
+            readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) }
+        suspend fun <T : Any> refresh(key: String, serializer: KSerializer<T>, fallback: T?,
+            discardOnFailure: Boolean = false, grantFresh: (suspend (Long, T) -> Boolean)? = null, fetch: suspend () -> T?): T? {
+            val result = readRecordPrivateSource(readCache, key, serializer, fallback, discardOnFailure, initial.accountEpoch, grantFresh, fetch)
+            result.freshRevocation?.let { freshScopes[key] = it }
+            return result.value
         }
+        val flightHistory = readRecordFlightHistory(readCache)
+        val flown = flightHistory.timed.orEmpty()
+        val dateOnly = flightHistory.dateOnly.orEmpty()
+        var timeline = cached(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())).orEmpty()
+        var trips = cached(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty()
+        var observed = cached(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer())
+        fun snapshot(types: List<AircraftTypeDto>) = RecordHistory(flown, dateOnly, types, timeline, trips,
+            observed, initial, freshScopes.toMap(), flightHistory.complete)
+        history = snapshot(emptyList())
+        if (disconnected) {
+            refreshComplete = true
+            return@LaunchedEffect
+        }
+        val types = if (OfflineMode.disconnected.value) emptyList() else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
-            val fresh = cancellableRunCatching { travelDataApi.attractionElevationExtrema() }.getOrNull()
-            if (fresh != null) {
-                observed = fresh
-                readCache.save(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer(), fresh)
-            } else if (loadedOnce) {
-                // The data changed (confirm/undo bumps the refresh key) and cannot be re-read: drop the copy instead of showing a stale feat.
-                observed = null
-                readCache.remove(OfflineReadCache.KEY_OBSERVED_ELEVATIONS)
+            timeline = refresh(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), timeline,
+                grantFresh = readCache::grantVisitTimeline) {
+                travelDataApi.listVisitTimeline()
+            }.orEmpty()
+            observed = refresh(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer(),
+                observed.takeUnless { loadedOnce }, discardOnFailure = loadedOnce,
+                grantFresh = readCache::grantObservedElevations) {
+                travelDataApi.attractionElevationExtrema()
             }
         }
         if (roadTripApi != null) {
-            cancellableRunCatching { roadTripApi.list() }.onSuccess {
-                trips = it
-                readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), it)
-            }
+            trips = refresh(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), trips,
+                grantFresh = readCache::grantRoadTrips) {
+                roadTripApi.list()
+            }.orEmpty()
         }
-        coroutineContext.ensureActive()
-        history = RecordHistory(flown, dateOnly, types, timeline, trips, observed)
+        currentCoroutineContext().ensureActive()
+        if (initial.accountEpoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
+        history = snapshot(types)
         loadedOnce = true
         refreshComplete = true
     }
-    // Reuse the atlas projections. Catalogue hydration and country edits only recompute local records.
-    val records = remember(history, airports, countries, sights, strings) {
+    // Reuse independently stamped atlas sources without letting their fresh grant reauthorize another source.
+    val denials = readCache.privateReadDenials.value.let { if (it == observedDenials) observedDenials else it }
+    val revocations = readCache.privateReadRevocations.value.let { if (it == observedRevocations) observedRevocations else it }
+    val countryData = countries?.visible(readCache, listOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS))
+    val sightData = sights?.visible(readCache, listOf(OfflineReadCache.KEY_TOP_SIGHTS)).orEmpty()
+    val validAirportStamp = airportStamp?.takeUnless { briefingHistoryWasDenied(readCache) }?.takeIf { stamp ->
+        recordAirportScopes.all { key -> key !in denials && stamp.currentFor(revocations, key) }
+    }
+    val projection = remember(history, airports, validAirportStamp, countryData, countries?.stamp, sightData, sights?.stamp, strings) {
         history?.let { data ->
-            buildPersonalRecords(airports.entries, airports.visited, data.flights, data.types, countries, sights,
-                data.timeline, data.trips, { roadTripDisplayName(it, strings) }, data.observed, data.dateOnlyFlights)
+            val stamps = data.freshScopes.toMutableMap()
+            if (countryData != null) countries?.stamp?.let { stamps[OfflineReadCache.KEY_COUNTRIES_PROGRESS] = it }
+            if (sightData.isNotEmpty()) sights?.stamp?.let { stamps[OfflineReadCache.KEY_TOP_SIGHTS] = it }
+            PersonalRecordProjection(readCache, data.initial, stamps,
+                buildPersonalRecords(airports.entries, airports.visited.takeIf { validAirportStamp != null }.orEmpty(),
+                    data.flights, data.types, countryData, sightData, data.timeline, data.trips,
+                    { roadTripDisplayName(it, strings) }, data.observed, data.dateOnlyFlights),
+                flightHistoryKnown = data.flightHistoryKnown, airportInitial = validAirportStamp ?: data.initial)
         }
     }
+    val records = projection?.visible(readCache, denials, revocations)
     val extras = remember(records, strings, existing) {
         records?.let { additionalRecords(recordTiles(it, strings), existing) }.orEmpty()
     }
+    // The target may be public, but an obsolete private record must not remain actionable after a denial.
+    val openCurrentRecord: ((AppRoute.EntityCard) -> Unit)? = onOpenEntity?.let { navigate -> { route: AppRoute.EntityCard ->
+        val visible = projection?.visible(readCache, readCache.privateReadDenials.value, readCache.privateReadRevocations.value)
+        if (visible != null && recordTiles(visible, strings).any { AppRoutes.flightRecordSource(it.sourceId) == route }) navigate(route)
+        Unit
+    } }
     val period = if (lifetime) null else strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME)
     Column(Modifier.fillMaxWidth().testTag("personal-records")) {
         OverviewStatTiles(
-            tiles, extras, period, onOpenEntity,
+            tiles, extras, period, openCurrentRecord,
             Modifier.testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
         )
     }
+}
+
+/**
+ * A record can combine independent private sources. Only its own freshly authorized source
+ * may advance that component's revocation stamp; refreshing a timeline does not reauthorize
+ * previously computed airport or observed-elevation records.
+ */
+internal data class PersonalRecordProjection(
+    val cache: OfflineReadCache,
+    val initial: PrivateReadRevocations,
+    val freshScopes: Map<String, PrivateReadRevocations>,
+    val records: PersonalRecords,
+    val flightHistoryKnown: Boolean,
+    val airportInitial: PrivateReadRevocations = initial,
+) {
+    fun visible(owner: OfflineReadCache, denied: Set<String>, current: PrivateReadRevocations): PersonalRecords? {
+        if (cache !== owner || initial.accountEpoch != current.accountEpoch) return null
+        fun allowed(keys: List<String>, refreshed: Set<String> = emptySet()) = keys.all { key ->
+            val stamp = if (key in refreshed) freshScopes[key] ?: initial else initial
+            key !in denied && stamp.currentFor(current, key)
+        }
+        val pairAllowed = !briefingHistoryWasDenied(cache)
+        val airport = pairAllowed && recordAirportScopes.all { key -> key !in denied && airportInitial.currentFor(current, key) }
+        val flight = flightHistoryKnown && pairAllowed && allowed(recordFlightScopes)
+        val country = allowed(listOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS), setOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS))
+        val place = allowed(listOf(OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_VISIT_TIMELINE),
+            setOf(OfflineReadCache.KEY_TOP_SIGHTS, OfflineReadCache.KEY_VISIT_TIMELINE))
+        val observed = allowed(listOf(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_VISIT_TIMELINE),
+            setOf(OfflineReadCache.KEY_OBSERVED_ELEVATIONS))
+        val trip = allowed(listOf(OfflineReadCache.KEY_ROAD_TRIPS), setOf(OfflineReadCache.KEY_ROAD_TRIPS))
+        return records.copy(
+            airportExtremes = records.airportExtremes.takeIf { airport }.orEmpty(),
+            rarestAirport = records.rarestAirport.takeIf { airport },
+            placeExtremes = records.placeExtremes.takeIf { place }.orEmpty(),
+            rarestPlace = records.rarestPlace.takeIf { place },
+            observedElevations = records.observedElevations.takeIf { observed }.orEmpty(),
+            rarestCountry = records.rarestCountry.takeIf { country },
+            rarestAircraft = records.rarestAircraft.takeIf { flight },
+            longestFlight = records.longestFlight.takeIf { flight },
+            shortestFlight = records.shortestFlight.takeIf { flight },
+            mostFlownRoute = records.mostFlownRoute.takeIf { flight },
+            mostFlownAircraft = records.mostFlownAircraft.takeIf { flight },
+            mostFlownTail = records.mostFlownTail.takeIf { flight },
+            mostFlownAirline = records.mostFlownAirline.takeIf { flight },
+            busiestMonth = records.busiestMonth.takeIf { flight },
+            busiestYear = records.busiestYear.takeIf { flight },
+            longestTrip = records.longestTrip.takeIf { trip },
+        )
+    }
+}
+
+internal data class RecordSourceRead<T>(val value: T?, val freshRevocation: PrivateReadRevocations? = null)
+
+internal suspend fun <T : Any> readRecordPrivateSource(
+    cache: OfflineReadCache, key: String, serializer: KSerializer<T>, fallback: T?,
+    discardOnFailure: Boolean = false, expectedAccountEpoch: Long = cache.privateReadRevocations.value.accountEpoch,
+    grantFresh: (suspend (Long, T) -> Boolean)? = null,
+    fetch: suspend () -> T?,
+): RecordSourceRead<T> {
+    currentCoroutineContext().ensureActive()
+    if (cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
+    if (OfflineMode.disconnected.value) return RecordSourceRead(fallback.takeUnless { cache.privateReadDenied(key) })
+    val attempt = cache.beginPrivateRead(key)
+    val result = cancellableRunCatching { fetch() }
+    currentCoroutineContext().ensureActive()
+    if (!cache.currentPrivateRead(key, attempt) || cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
+    val fresh = result.getOrNull()
+    if (fresh != null) {
+        val granted = grantFresh?.invoke(attempt, fresh) ?: cache.resolvePrivateRead(key, attempt, true, listOf(key))
+        if (!granted) return RecordSourceRead(null)
+        currentCoroutineContext().ensureActive()
+        if (!cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key)) return RecordSourceRead(null)
+        val authorized = cache.privateReadRevocations.value
+        if (grantFresh == null) cache.save(key, serializer, fresh)
+        if (!cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key) ||
+            !authorized.currentFor(cache.privateReadRevocations.value, key)) return RecordSourceRead(null)
+        return RecordSourceRead(fresh, authorized)
+    }
+    if (isAuthoritativeDenial(result.exceptionOrNull())) {
+        cache.resolvePrivateRead(key, attempt, false, listOf(key))
+        return RecordSourceRead(null)
+    }
+    if (discardOnFailure) cache.remove(key)
+    return RecordSourceRead(fallback.takeUnless { cache.privateReadDenied(key) })
 }
 
 /** Pure assembly of all personal-record inputs from airports, flights, visited places, countries, and completed trips (TV-280). */
@@ -349,6 +501,7 @@ internal fun additionalRecords(tiles: List<RecordTileData>, existing: Set<String
 internal data class RecordTileData(
     val tag: String, val label: String, val value: String, val note: String? = null,
     val sourceId: String? = null,
+    val rarity: RarityTier? = null,
 )
 
 @Composable
@@ -450,11 +603,8 @@ internal fun recordTiles(r: PersonalRecords, s: UiStrings): List<RecordTileData>
     observed()
     fun addRarest(tag: String, labelKey: String, e: RecordEntry?) {
         if (e == null) return
-        val note = when (e.tier) {
-            RarityTier.COMMON -> s.text(UiTextAviation.RECORDS_RAREST_SO_FAR, s.text(RarityTier.COMMON.labelKey()))
-            else -> e.tier?.let { t -> s.text(t.labelKey()) }
-        }
-        add(RecordTileData(tag, s.text(labelKey), e.label, note, e.sourceId))
+        // A faceted accessible badge conveys the tier without visible rarity labels.
+        add(RecordTileData(tag, s.text(labelKey), e.label, sourceId = e.sourceId, rarity = e.tier))
     }
     addRarest("rarest-country", UiTextAviation.RECORDS_RAREST_COUNTRY, r.rarestCountry)
     addRarest("rarest-airport", UiTextAviation.RECORDS_RAREST_AIRPORT, r.rarestAirport)

@@ -50,6 +50,7 @@ import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.airports.displayRarity
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.StatisticsCoverage
 import io.tripventory.shared.domain.StatisticsCoverageState
 import kotlin.math.roundToLong
@@ -57,7 +58,7 @@ import kotlin.math.roundToLong
 private const val EARTH_CIRCUMFERENCE_KM = 40_075.0
 private const val MOON_DISTANCE_KM = 384_400.0
 
-internal class StatTileSpec(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val value: String, val caption: String?, val tag: String, val accent: Color)
+internal class StatTileSpec(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val value: String, val caption: String?, val tag: String, val accent: Color, val rarity: RarityTier? = null)
 
 /** The "world explored" banner: share of the world, countries visited of all counted, and a progress bar. */
 @Composable
@@ -212,7 +213,7 @@ internal fun RecordTileData.asStatTile(period: String?): StatTileSpec = with(Sta
         else -> StatIcons.EmojiEvents to gold
     }
     val caption = listOfNotNull(note, period).joinToString(" · ").ifBlank { null }
-    StatTileSpec(icon, label, value, caption, "record-$tag", accent)
+    StatTileSpec(icon, label, value, caption, "record-$tag", rarity?.accent() ?: accent, rarity)
 }
 
 internal fun rarestAirportCaption(strings: UiStrings, isVaulted: Boolean, lifetime: Boolean): String? =
@@ -287,6 +288,7 @@ private fun statTiles(
             rarestAirportCaption(strings, rarity.isVaulted, lifetime),
             "overview-stat-rarest-airport",
             rarity.tier?.accent() ?: gold,
+            rarity = rarity.tier,
         )
     }
     stats.topAirport?.let { tiles += StatTileSpec(StatIcons.Favorite, strings.text(UiTextWorld.OVERVIEW_STAT_TOP_AIRPORT), it.label, strings.text(UiTextWorld.OVERVIEW_STAT_TIMES, strings.integer(it.count.toLong())), "overview-stat-top-airport", gold) }
@@ -301,7 +303,7 @@ private fun statTiles(
         tiles += StatTileSpec(
             StatIcons.Diamond, strings.text(UiTextWorld.OVERVIEW_STAT_RAREST), (rarest.flagEmoji ?: "") + " " + rarest.name,
             rarest.annualVisitors?.let { strings.text(UiTextWorld.OVERVIEW_RAREST_LEISURE_ESTIMATE, strings.integer(it)) },
-            "overview-stat-rarest", tier?.accent() ?: gold
+            "overview-stat-rarest", tier?.accent() ?: gold, rarity = tier?.tier
         )
     }
     tiles
@@ -334,7 +336,8 @@ internal fun StatTile(
                 if (linked) androidx.compose.material3.Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
                     Modifier.align(Alignment.CenterEnd).size(16.dp), tint = foregroundAccent)
                 Box(Modifier.size(30.dp).clip(CircleShape).background(spec.accent.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                    androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = foregroundAccent, modifier = Modifier.size(18.dp))
+                    if (spec.rarity != null) RarityBadge(spec.rarity)
+                    else androidx.compose.material3.Icon(spec.icon, contentDescription = null, tint = foregroundAccent, modifier = Modifier.size(18.dp))
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -373,9 +376,24 @@ internal fun honestEarthCircuitsValue(strings: UiStrings, circuits: Double, cove
         strings.text(UiTextWorld.OVERVIEW_STAT_TIMES_VALUE, strings.decimal(displayed, 2)))
 }
 
-internal fun averageAirTimeCaption(strings: UiStrings, minutes: Long, flights: Int, coverage: StatisticsCoverage): String? =
-    if (flights == 0 || coverage.state == StatisticsCoverageState.UNKNOWN) null
-    else honestStatisticValue(strings, coverage, airTime(strings, minutes / flights))
+internal fun averageAirTimeCaption(strings: UiStrings, minutes: Long, flights: Int, coverage: StatisticsCoverage): String? {
+    if (flights <= 0 || minutes < 0) return null
+    return when (coverage.state) {
+        StatisticsCoverageState.UNKNOWN -> null
+        StatisticsCoverageState.COMPLETE -> {
+            // Older responses use COMPLETE's zero-count sentinel.
+            if (coverage.knownInputs != 0 && coverage.knownInputs != flights) null
+            else airTime(strings, minutes / flights)
+        }
+        StatisticsCoverageState.PARTIAL -> {
+            // The total stays a lower bound elsewhere. This average describes only flights
+            // with both times, not an invented zero-minute duration for untimed records.
+            val known = coverage.knownInputs
+            if (known <= 0 || known.toLong() + coverage.missingInputs.toLong() != flights.toLong()) null
+            else strings.text(UiTextWorld.OVERVIEW_STAT_AVERAGE_TIMED, airTime(strings, minutes / known))
+        }
+    }
+}
 
 internal fun statisticMissingCaption(
     strings: UiStrings,

@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,29 +25,53 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AircraftTypeDto
-import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.flight.AircraftTypeInfo
 import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlownAircraft
 import io.tripventory.shared.flight.PersonalFleet
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
-private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActivityDto> =
-    readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+/** Null means history is incomplete; a known empty historical lane is valid evidence.
+ * Newer date-only versions supersede obsolete timed aircraft/tail evidence. */
+internal fun fleetFlightFacts(history: RecordFlightHistory): List<FlownAircraft>? {
+    if (!history.complete) return null
+    val historicalVersions = history.dateOnly.orEmpty().groupBy { it.id }
+        .mapValues { (_, rows) -> rows.maxOf { it.rowVersion } }
+    return history.timed.orEmpty().groupBy { it.id }.values.mapNotNull { rows ->
+        val version = rows.maxOf { it.rowVersion }
+        val current = rows.filter { it.rowVersion == version }.distinct().singleOrNull() ?: return@mapNotNull null
+        if ((historicalVersions[current.id]?.let { it > current.rowVersion } == true) ||
+            current.status !in setOf("COMPLETED", "DIVERTED")) return@mapNotNull null
+        FlownAircraft(current.flight.aircraftTypeCode, current.actualAircraftRegistration)
+    }
+}
 
 /** Personal Aircraft Fleet: one collector card per aircraft type flown, glowing in its rarity tier, with the tails flown more than once. */
 @Composable
 internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, strings: UiStrings, refreshKey: Any? = null) {
-    var fleet by remember { mutableStateOf<List<FleetEntry>?>(null) }
-    LaunchedEffect(readCache, aircraftTypeApi, refreshKey) {
-        val flown = cachedFlights(readCache).filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
-            .map { FlownAircraft(it.flight.aircraftTypeCode, it.actualAircraftRegistration) }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val privateFrame = privateHistoryFrame(readCache, recordFlightScopes)
+    var fleet by remember(readCache) { mutableStateOf<PrivateHistoryProjection<List<FleetEntry>>?>(null) }
+    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected, privateFrame.key, privateFrame.denied) {
+        if (privateFrame.denied || briefingHistoryWasDenied(readCache)) {
+            fleet = null
+            return@LaunchedEffect
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val flown = fleetFlightFacts(readRecordFlightHistory(readCache)) ?: run {
+            fleet = null // Missing history is not proof of an empty fleet.
+            return@LaunchedEffect
+        }
         // Without the catalogue (offline, first run) the types still show, just without a tier.
-        val types = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
-        fleet = PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() })
+        val types = if (disconnected) emptyList()
+            else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        currentCoroutineContext().ensureActive()
+        val next = PrivateHistoryProjection(readCache, stamp, PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() }))
+        if (!briefingHistoryWasDenied(readCache) && next.visible(readCache, recordFlightScopes) != null) fleet = next
     }
-    val list = fleet ?: return
+    val list = fleet?.takeUnless { briefingHistoryWasDenied(readCache) }?.visible(readCache, recordFlightScopes) ?: return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("personal-fleet"),
         shape = RoundedCornerShape(16.dp),

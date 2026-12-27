@@ -180,7 +180,9 @@ class OverviewStatsIntegrationTest {
 
         visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 2, 3),
             LocalDate.of(2021, 2, 3), UUID.randomUUID()))
-        assertEquals(2, stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.visits)
+        val germanyLifetime = stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }
+        assertEquals(1, germanyLifetime.visits, "Undated evidence cannot establish a second independent stay")
+        assertTrue(germanyLifetime.visitsAtLeast)
         assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
         assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
 
