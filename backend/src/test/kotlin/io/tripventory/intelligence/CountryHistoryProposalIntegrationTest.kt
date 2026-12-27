@@ -3,6 +3,11 @@ package io.tripventory.intelligence
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
 import io.tripventory.common.NotFoundException
+import io.tripventory.intelligence.application.CountryMemoryCommand
+import io.tripventory.intelligence.application.MemoryDate
+import io.tripventory.intelligence.application.ReviewedMemory
+import io.tripventory.sync.application.SyncMutationCommand
+import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.intelligence.application.CountryHistoryEntry
 import io.tripventory.intelligence.application.CountryHistoryStagingService
 import io.tripventory.intelligence.application.CountryHistoryStatus
@@ -34,6 +39,8 @@ class CountryHistoryProposalIntegrationTest {
     @Autowired private lateinit var service: CountryHistoryStagingService
     @Autowired private lateinit var proposals: ProposalVerificationService
 
+    @Autowired private lateinit var sync: SyncMutationService
+
     private val user = UUID.randomUUID()
     private val other = UUID.randomUUID()
 
@@ -46,10 +53,35 @@ class CountryHistoryProposalIntegrationTest {
     @AfterEach
     fun cleanUp() {
         for (id in listOf(user, other)) {
+            jdbc.update("DELETE FROM sync_mutation WHERE user_id = ?", id)
             jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", id)
             jdbc.update("DELETE FROM activity WHERE user_id = ?", id)
             jdbc.update("DELETE FROM app_user WHERE id = ?", id)
         }
+    }
+
+    @Test
+    fun `offline confirmation retries once and respects opt in and stale review`() {
+        val date = MemoryDate(VisitDatePrecision.UNKNOWN)
+        val local = ReviewedMemory(mapKey = "POL", date = date)
+        val command = SyncMutationCommand(UUID.randomUUID(), "COUNTRY_MEMORY",
+            countryMemory = CountryMemoryCommand("CONFIRM", listOf(local)))
+        assertFailsWith<ConflictException> { sync.apply(other, command) }
+        sync.apply(other, SyncMutationCommand(UUID.randomUUID(), "COUNTRY_MANUAL_MARKING", manualMarking = true))
+        assertEquals(sync.apply(other, command), sync.apply(other, command))
+        assertEquals(1, count("visit_episode", other))
+        val row = service.stage(user, listOf(CountryHistoryEntry("Poland"))).single()
+        val remote = ReviewedMemory(row.proposal!!.id, row.country!!.id, date = date)
+        val year = MemoryDate(VisitDatePrecision.YEAR, LocalDate.parse("2019-01-01"), LocalDate.parse("2019-12-31"))
+        sync.apply(user, command.copy(clientMutationId = UUID.randomUUID(),
+            countryMemory = CountryMemoryCommand("EDIT", listOf(remote), year)))
+        assertFailsWith<ConflictException> {
+            sync.apply(user, command.copy(countryMemory = CountryMemoryCommand("CONFIRM", listOf(remote))))
+        }
+        assertEquals(0, count("visit_episode", user))
+        sync.apply(user, command.copy(clientMutationId = UUID.randomUUID(),
+            countryMemory = CountryMemoryCommand("DISMISS", listOf(remote.copy(date = year)))))
+        assertEquals(0, service.listPending(user).size)
     }
 
     @Test
