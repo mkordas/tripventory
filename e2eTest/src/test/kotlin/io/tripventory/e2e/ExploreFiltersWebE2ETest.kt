@@ -294,11 +294,15 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMissingWorldIconsOnMap() {
-        // Independent Collections loads can move both map buttons after a locator is attached.
-        // Settle the two catalogue cards and the asynchronously inserted shelf before one real click.
+        // The user entering Collections through its tab opens the hub at the top.
+        // The separate One Away scenario exercises the legacy external-hash anchor.
+        page.navigate("$webBaseUrl/#/explore")
+        assertThat(page.locator("#explore-map-screen")).isVisible()
+        val collectionsTab = page.locator("#explore-tab-collections")
         val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            page.navigate("$webBaseUrl/#/explore/collections")
+            collectionsTab.clickComposeInMainList(minimumStableMillis = 350L)
         }
+        page.waitForCondition { page.url().endsWith("#/explore/collections") }
         assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
         val shelf = page.locator("#explore-last-members")
         if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
@@ -312,18 +316,16 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        // The direct link auto-scrolls to the legacy Collections heading below these cards.
-        // Finish that anchor movement before scrolling back to the intended World Icons action.
+        // The normal tab does not schedule an unrelated deep-link scroll. Frame the exact
+        // World Icons button after all the independent loads and its actual shelf state settle.
         val mobileNav = page.locator("#main-bottom-navigation")
         val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null
         val bottomInset = navTop?.let { requireNotNull(page.viewportSize()).height - it + 8.0 } ?: 0.0
-        waitForCollectionsAnchor(navTop)
-        val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-        page.mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2.0)
-        page.mouse().wheel(0.0, -viewport.height)
-        icons.locator("#explore-set-map-unesco-sights").clickComposeInMainList(
-            browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        val action = icons.locator("#explore-set-map-unesco-sights")
         val missing = icons.locator("#explore-set-map-unesco-sights-missing")
+        assertThat(missing).hasCount(0)
+        assertThat(page.locator("#world-set-unesco-heritage #explore-set-map-unesco-heritage-missing")).hasCount(0)
+        action.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(missing).isVisible()
         assertThat(page.locator("#world-set-unesco-heritage #explore-set-map-unesco-heritage-missing")).hasCount(0)
         missing.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
