@@ -43,7 +43,9 @@ internal data class MailboxState(
     val pagesAttempted: Int = 0,
     val nextRun: Long = 0,
     val lastComplete: Long? = null,
-    val expires: Long
+    val expires: Long,
+    /** Version of the separate attachment opt-in. Null or outdated means attachments stay closed. */
+    val attachments: Int? = null
 )
 
 internal class MailPermit(
@@ -51,7 +53,8 @@ internal class MailPermit(
     val lease: UUID, val deadline: Long
 )
 
-internal class MailRecord(val id: String, val extraction: MailExtraction)
+/** [more] holds further legs of the same message. Each becomes its own review item. */
+internal class MailRecord(val id: String, val extraction: MailExtraction, val more: List<MailNotice> = emptyList())
 
 /** All operations except provider I/O run inside a short owner-locked transaction. */
 internal interface MailboxTransaction {
@@ -62,6 +65,10 @@ internal interface MailboxTransaction {
     fun record(record: MailRecord)
     fun review(): List<MailReview>
     fun dismiss(id: UUID): Boolean
+    /** Attachments that were found but not read, without identifying any message. */
+    fun unreadDocuments(): Int
+    /** Erases unreviewed attachment results. Dismissed items keep only their replay barrier. */
+    fun eraseDocuments()
     fun purge()
 }
 

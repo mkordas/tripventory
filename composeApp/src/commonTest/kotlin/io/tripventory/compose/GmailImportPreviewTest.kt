@@ -93,4 +93,53 @@ class GmailImportPreviewTest {
             }
         }
     }
+
+    private val attached = active.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+    private val legs = listOf(SampleNotice.ATTACHED_OUTBOUND, SampleNotice.ATTACHED_RETURN)
+
+    @Test
+    fun attachmentsStayClosedUntilTheirOwnOptIn() {
+        assertTrue(active.inbox.none { it.attachment })
+        for (state in listOf(GmailImportPreview(), consent, paused, active)) {
+            assertFalse(state.attachments)
+            assertSame(state, state.act(PreviewAction.ATTACHMENTS_ALLOW))
+            assertSame(state, state.act(PreviewAction.ATTACHMENTS_STOP))
+        }
+        val declined = active.act(PreviewAction.ATTACHMENTS).act(PreviewAction.CANCEL)
+        assertFalse(declined.attachments || declined.unread)
+        assertEquals(active.inbox, declined.inbox)
+        val waiting = paused.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+        assertTrue(waiting.attachments && waiting.inbox.isEmpty() && !waiting.running && !waiting.unread)
+        assertEquals(SampleNotice.entries.toList(), waiting.act(PreviewAction.START).inbox)
+        assertEquals(active.inbox + legs, attached.inbox)
+        assertTrue(attached.unread)
+    }
+
+    @Test
+    fun eachAttachedLegNeedsItsOwnPassengerConfirmation() {
+        val first = attached.review(legs[0])
+        assertSame(first, first.act(PreviewAction.PLAN))
+        val one = first.act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+        assertEquals(listOf(legs[0]), one.plans)
+        assertTrue(legs[1] in one.inbox)
+        val second = one.review(legs[1])
+        assertFalse(second.passenger || second.canPlan)
+        assertEquals(legs, second.act(PreviewAction.PASSENGER).act(PreviewAction.PLAN).plans)
+    }
+
+    @Test
+    fun stoppingAttachmentsErasesOnlyUnreviewedOnesAndNeverReplaysThem() {
+        val planned = attached.review(legs[0]).act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+        val stopped = planned.act(PreviewAction.ATTACHMENTS_STOP)
+        assertFalse(stopped.attachments || stopped.unread)
+        assertTrue(stopped.running)
+        assertEquals(active.inbox, stopped.inbox)
+        assertEquals(listOf(legs[0]), stopped.plans)
+        val again = stopped.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+            .act(PreviewAction.PAUSE).act(PreviewAction.START)
+        assertTrue(again.attachments)
+        assertFalse(again.unread)
+        assertEquals(active.inbox, again.inbox)
+        assertFalse(attached.act(PreviewAction.DISCONNECT).act(PreviewAction.ERASE).attachments)
+    }
 }

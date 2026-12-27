@@ -26,6 +26,67 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         )
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneAttachmentPreview() = withFailureArtifact {
+        attachments(
+            { captureEvidence("gmail-attachments-consent-phone", stable = true) },
+            { captureEvidence("gmail-attachments-inbox-phone", stable = true) },
+            { captureEvidence("gmail-attachments-review-phone", stable = true) },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideAttachmentPreview() = withFailureArtifact {
+        attachments(
+            { captureEvidence("gmail-attachments-consent-wide", stable = true) },
+            { captureEvidence("gmail-attachments-inbox-wide", stable = true) },
+            { captureEvidence("gmail-attachments-review-wide", stable = true) },
+        )
+    }
+
+    private fun attachments(consent: () -> Unit, inbox: () -> Unit, review: () -> Unit) {
+        page.navigate("$webBaseUrl/#/settings/privacy")
+        click("open")
+        click("allow")
+        click("start")
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        assertThat(control("active")).containsText("Daily sync")
+        assertThat(control("attachments-off")).containsText("Off")
+        // The first sync scrolls the panel into view. Let that settle before the next action.
+        frame("attachments-open", "attachments-off")
+        click("attachments-open")
+        assertThat(control("attachments-scope")).containsText("PDF and calendar")
+        frame("attachments-deny", "attachments-scope", "attachments-allow")
+        consent()
+        click("attachments-deny")
+        assertThat(control("attachments-off")).isVisible()
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        frame("attachments-open", "attachments-off")
+        click("attachments-open")
+        click("attachments-allow")
+        assertThat(control("attachments-unread")).containsText("couldn’t be read")
+        frame("attachments-stop", "row-attached_outbound", "row-attached_return", "attachments-on", "attachments-unread")
+        inbox()
+        click("row-attached_return")
+        assertThat(control("source")).containsText("From an attachment")
+        assertThat(control("plan")).isDisabled()
+        click("passenger")
+        frame("cancel", "selected", "source", "passenger", "plan")
+        review()
+        click("plan")
+        assertThat(control("planned")).containsText("ZZ 312")
+        assertThat(control("row-attached_return")).hasCount(0)
+        assertThat(control("row-attached_outbound")).isVisible()
+        click("attachments-stop")
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        assertThat(control("attachments-unread")).hasCount(0)
+        assertThat(control("active")).isVisible()
+        assertThat(control("row-booking")).isVisible()
+    }
+
     private fun control(tag: String) = page.locator("#gmail-$tag")
 
     private fun click(tag: String) {

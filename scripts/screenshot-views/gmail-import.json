@@ -1,5 +1,11 @@
 {
   "checkpoints": [
+    ["gmail-attachments-consent-phone", "mobile"],
+    ["gmail-attachments-consent-wide", "desktop"],
+    ["gmail-attachments-inbox-phone", "mobile"],
+    ["gmail-attachments-inbox-wide", "desktop"],
+    ["gmail-attachments-review-phone", "mobile"],
+    ["gmail-attachments-review-wide", "desktop"],
     ["gmail-consent-phone", "mobile"],
     ["gmail-consent-wide", "desktop"],
     ["gmail-inbox-phone", "mobile"],

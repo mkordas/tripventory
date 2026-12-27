@@ -3,7 +3,7 @@ package io.tripventory.imports.application.mailbox
 import java.time.Clock
 import java.util.UUID
 
-internal enum class MailMethod { PROFILE, SEARCH, HISTORY, METADATA, BODY }
+internal enum class MailMethod { PROFILE, SEARCH, HISTORY, METADATA, BODY, ATTACHMENT }
 
 /** One shared scheduler per project. Only opaque references wait in this queue.
  * The fake driver supplies method costs and refills. Live quota settings are a release gate.

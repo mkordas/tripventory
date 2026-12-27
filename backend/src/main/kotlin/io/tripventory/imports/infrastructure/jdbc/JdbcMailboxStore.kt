@@ -118,7 +118,14 @@ internal class JdbcMailboxStore(
         }
 
         override fun record(record: MailRecord) {
-            val notice = record.extraction.notice
+            insert(record.id, record.extraction.outcome, record.extraction.notice)
+            // Provider message IDs never contain NUL, so derived leg IDs cannot collide with a message.
+            val legs = record.more.withIndex().associate { (index, notice) -> "${record.id}\u0000${index + 1}" to notice }
+            val seen = seen(legs.keys)
+            for ((id, notice) in legs) if (id !in seen) insert(id, record.extraction.outcome, notice)
+        }
+
+        private fun insert(message: String, outcome: MailOutcome, notice: MailNotice?) {
             val key = keys.current
             val id = UUID.randomUUID()
             val booking = notice?.reference
@@ -128,11 +135,11 @@ internal class JdbcMailboxStore(
                    (id, connection_id, key_version, message_digest, booking_digest, segment_digest,
                     event_order, ambiguous, kind, outcome, suggestion, recorded_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                id, connection, key.version, key.message(connection, record.id),
+                id, connection, key.version, key.message(connection, message),
                 booking?.let { key.booking(connection, it) },
                 booking?.let { ref -> notice.segment?.let { key.segment(connection, ref, it) } },
                 notice?.order, notice?.let { it.group || !it.suggestion.authenticated } ?: false,
-                suggestion?.kind?.name, record.extraction.outcome.name,
+                suggestion?.kind?.name, outcome.name,
                 suggestion?.let { keys.seal(owner, id, it) }, now
             )
         }
@@ -188,6 +195,20 @@ internal class JdbcMailboxStore(
                 MailReview(id, Instant.ofEpochSecond(rs.getLong(2)), keys.open(owner, id, rs.getBytes(3), MailSuggestion::class.java))
             }, connection
         )
+
+        override fun unreadDocuments(): Int = jdbc.queryForObject(
+            """SELECT count(*) FROM mailbox_receipt
+               WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%' AND outcome <> 'DOCUMENT_PROPOSED'""",
+            Int::class.java, connection
+        ) ?: 0
+
+        override fun eraseDocuments() {
+            jdbc.update(
+                """DELETE FROM mailbox_receipt WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'
+                   AND (suggestion IS NOT NULL OR outcome <> 'DOCUMENT_PROPOSED')""",
+                connection
+            )
+        }
 
         override fun dismiss(id: UUID): Boolean = jdbc.update(
             "UPDATE mailbox_receipt SET suggestion = NULL WHERE connection_id = ? AND id = ? AND suggestion IS NOT NULL",

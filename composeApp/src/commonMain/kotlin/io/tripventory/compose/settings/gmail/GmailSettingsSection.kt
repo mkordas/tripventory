@@ -104,11 +104,7 @@ internal fun GmailPreviewCard(
                         PreviewStep.ERASED -> Status(uiText(GmailText.ERASED), "erased")
                         else -> Unit
                     }
-                    OutlinedButton(
-                        { act(PreviewAction.OPEN) },
-                        modifier = actionBounds("open"),
-                        shape = MaterialTheme.shapes.medium,
-                    ) { ActionLabel(GmailText.OPEN) }
+                    Outlined(GmailText.OPEN, "open") { act(PreviewAction.OPEN) }
                 }
                 PreviewStep.CONSENT -> {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -121,6 +117,7 @@ internal fun GmailPreviewCard(
                 }
                 PreviewStep.ACCOUNT -> Account(state, act, review)
                 PreviewStep.REVIEW -> Review(state, act)
+                PreviewStep.ATTACHMENTS -> AttachmentConsent(act)
                 PreviewStep.ERASE -> {
                     Status(uiText(GmailText.DISCONNECT), "confirm")
                     Detail(uiText(GmailText.PURGE))
@@ -146,17 +143,15 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
         Detail(uiText(GmailText.NEVER))
     }
     if (state.running) {
-        OutlinedButton(
-            { act(PreviewAction.PAUSE) },
-            modifier = actionBounds("pause"),
-            shape = MaterialTheme.shapes.medium,
-        ) { ActionLabel(GmailText.PAUSE) }
+        Outlined(GmailText.PAUSE, "pause") { act(PreviewAction.PAUSE) }
     } else {
         Primary(GmailText.START, "start") { act(PreviewAction.START) }
     }
     if (state.scanned) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        state.planned?.let { Status(uiText(GmailText.PLANNED, it.flight), "planned") }
+        if (state.plans.isNotEmpty()) {
+            Status(uiText(GmailText.PLANNED, state.plans.joinToString { it.flight }), "planned")
+        }
         if (state.inbox.isEmpty()) {
             Detail(uiText(GmailText.EMPTY))
         } else {
@@ -178,6 +173,7 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
                                 style = MaterialTheme.typography.labelLarge,
                             )
                             Detail("${notice.flight} · ${strings.date(notice.departure)}")
+                            if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_SOURCE))
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                     }
@@ -185,12 +181,15 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
             }
         }
     }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    AttachmentAccess(state, act)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Secondary(GmailText.DISCONNECT, "disconnect") { act(PreviewAction.DISCONNECT) }
     Secondary(GmailText.CLOSE, "close") { act(PreviewAction.CLOSE) }
 }
 
 private fun SampleNotice.label() = when (this) {
-    SampleNotice.BOOKING -> GmailText.BOOKING
+    SampleNotice.BOOKING, SampleNotice.ATTACHED_OUTBOUND, SampleNotice.ATTACHED_RETURN -> GmailText.BOOKING
     SampleNotice.POSSIBLE_MATCH -> GmailText.MATCH
     SampleNotice.REBOOKING -> GmailText.CHANGE
     SampleNotice.CANCELLATION -> GmailText.CANCELLATION
@@ -201,9 +200,13 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
     val notice = requireNotNull(state.selected)
     Status(uiText(notice.label()), "selected")
     // Unverified sample codes have no canonical airport identity or detail destination.
-    Text("WAW → LIS", Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
-    Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
-    if (notice == SampleNotice.BOOKING) {
+    Text(notice.route, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
+        if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_SOURCE), Modifier.testTag("gmail-source"))
+    }
+    if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_LEGS))
+    if (notice.plannable) {
         Detail(uiText(GmailText.PLAN_NOTE))
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("gmail-passenger")
@@ -225,7 +228,7 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
 }
 
 @Composable
-private fun Status(text: String, tag: String) {
+internal fun Status(text: String, tag: String) {
     Text(
         text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
@@ -233,7 +236,7 @@ private fun Status(text: String, tag: String) {
 }
 
 @Composable
-private fun Detail(text: String, modifier: Modifier = Modifier) {
+internal fun Detail(text: String, modifier: Modifier = Modifier) {
     Text(
         text, modifier = modifier.fillMaxWidth(),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -250,14 +253,21 @@ private fun ActionLabel(label: String) {
 }
 
 @Composable
-private fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
+internal fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
     Button(click, modifier = actionBounds(tag), enabled = enabled, shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }
 }
 
 @Composable
-private fun Secondary(label: String, tag: String, click: () -> Unit) {
+internal fun Outlined(label: String, tag: String, click: () -> Unit) {
+    OutlinedButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
+        ActionLabel(label)
+    }
+}
+
+@Composable
+internal fun Secondary(label: String, tag: String, click: () -> Unit) {
     TextButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }

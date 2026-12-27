@@ -30,6 +30,8 @@ class GmailImportLayoutJvmTest {
     fun narrowSettingsColumnWrapsAtDoubleTextSize() {
         val consent = GmailImportPreview().act(PreviewAction.OPEN)
         val account = consent.act(PreviewAction.ALLOW).act(PreviewAction.START)
+        val files = account.act(PreviewAction.ATTACHMENTS)
+        val attached = files.act(PreviewAction.ATTACHMENTS_ALLOW)
         val density = Density(1f, 2f)
         registerSkikoComposeImplementation()
         try {
@@ -37,6 +39,7 @@ class GmailImportLayoutJvmTest {
                 val strings = UiStrings(UiLanguages.fromTag(code))
                 for (state in listOf(
                     consent, account, account.review(SampleNotice.BOOKING), account.act(PreviewAction.DISCONNECT),
+                    files, attached, attached.review(SampleNotice.ATTACHED_RETURN),
                 )) {
                     // The surrounding Settings pane scrolls vertically, with 16 dp margins on a 360 dp phone.
                     val scene = ImageComposeScene(width = 328, height = 720, density = density) {
