@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1140": {
-      "owner": "dot-b1403-regional-web",
-      "expectedHead": "012b65f97106e453ca09f412655106286b4bce1f",
-      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
-      "leaseUntil": "2026-12-27T13:11:08.825Z"
-    }
-  }
+  "leases": {}
 }
