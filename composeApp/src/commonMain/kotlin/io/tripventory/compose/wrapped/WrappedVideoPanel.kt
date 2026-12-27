@@ -291,7 +291,8 @@ internal fun WrappedVideoPanel(
         val widePreviewWidth = if (expandedPreview) minOf(520.dp, maxWidth * 0.5f) else minOf(420.dp, wideHeight * mobileRatio, maxWidth * 0.42f)
         // Keep a complete portrait frame and transport together on ordinary phone viewports.
         // On very small windows, preserve a useful minimum and allow the page to scroll.
-        val reservedHeight = if (expandedPreview) 254.dp else 292.dp
+        // The player under the frame is 112 dp high, and iOS keeps up to 96 dp of the window for its own bars.
+        val reservedHeight = if (expandedPreview) 314.dp else 352.dp
         val mobileHeight = if (windowHeight > 0.dp) (windowHeight - reservedHeight).coerceAtLeast(160.dp) else 400.dp
         val mobilePreviewWidth = minOf(if (expandedPreview) 340.dp else 306.dp, mobileHeight * mobileRatio, maxWidth)
         @Composable

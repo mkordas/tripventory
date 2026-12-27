@@ -235,7 +235,7 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val wide = maxWidth >= 760.dp
         // The picture and its controls stay on one screen together.
-        val room = if (windowHeight > 0.dp) (windowHeight - if (wide) 360.dp else 300.dp).coerceAtLeast(if (wide) 480.dp else 300.dp) else 540.dp
+        val room = if (windowHeight > 0.dp) (windowHeight - if (wide) 360.dp else 352.dp).coerceAtLeast(if (wide) 480.dp else 300.dp) else 540.dp
         val width = minOf(if (wide) 420.dp else 340.dp, room * 9f / 16f, if (wide) maxWidth * 0.42f else maxWidth)
 
         @Composable
