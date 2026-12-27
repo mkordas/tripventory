@@ -20,6 +20,15 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(unknown, [])
         self.assertEqual(screens.select("auto", ["backend/src/main/Foo.kt"]), ([], []))
 
+    def test_unvisited_airport_ranking_requires_its_actual_views(self):
+        names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/UnvisitedAirportsPanel.kt"])
+        ranking = [n for n, _ in screens.VIEWS["overview-unvisited-airports"]]
+        self.assertEqual(names, ranking + [n for n, _ in screens.VIEWS["airport-card"]])
+        self.assertFalse(unknown)
+        root = path.parents[1] / "e2eTest/src/test/kotlin/io/tripventory/e2e"
+        owners = screens.scenario_owners(root)
+        self.assertEqual(len(set(owners[name] for name in ranking)), 3)
+
     def test_atlas_country_card_paths_have_real_feature_evidence(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryDefinitionSection.kt"])
         self.assertEqual(names, [n for n, _ in screens.VIEWS["overview-country-card"]])

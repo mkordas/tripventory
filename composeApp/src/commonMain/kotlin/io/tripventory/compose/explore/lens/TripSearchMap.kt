@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextWorld
@@ -82,6 +83,7 @@ internal fun TripMap(
     selected: String?,
     index: ExploreIndex,
     snapshot: ExploreStoreSnapshot,
+    mapHeight: Dp = 192.dp,
     select: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -108,7 +110,7 @@ internal fun TripMap(
         else if (frame.isNotEmpty()) camera.fit(GeoBounds.fromPoints(frame))
         framed = true
     }
-    Box(Modifier.fillMaxWidth().height(192.dp).clip(MaterialTheme.shapes.medium).testTag("next-trip-map")) {
+    Box(Modifier.fillMaxWidth().height(mapHeight).clip(MaterialTheme.shapes.medium).testTag("next-trip-map")) {
         ExploreMap(
             camera, nodes, selected,
             { node ->

@@ -186,6 +186,11 @@ private fun Account(
         Primary(GmailText.START, "start") { act(PreviewAction.START) }
     }
     if (state.scanned) {
+        // Keep a running or finished historical search in view, before its
+        // suggestions. The initial daily inbox still comes first.
+        if (state.search != null) {
+            HistoricalSearchSection(state, act, olderSearch)
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         state.planned.forEach { Status(uiText(GmailText.PLANNED, it.flight), "planned-${it.name.lowercase()}") }
         if (state.inbox.isEmpty()) {
@@ -215,16 +220,21 @@ private fun Account(
                 }
             }
         }
-        if (state.canSearch || state.search != null) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Column(olderSearch.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OlderSearch(state, act)
-            }
+        if (state.search == null && state.canSearch) {
+            HistoricalSearchSection(state, act, olderSearch)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Secondary(GmailText.DISCONNECT, "disconnect") { act(PreviewAction.DISCONNECT) }
     Secondary(GmailText.CLOSE, "close") { act(PreviewAction.CLOSE) }
+}
+
+@Composable
+private fun HistoricalSearchSection(state: GmailImportPreview, act: (PreviewAction) -> Unit, modifier: Modifier) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OlderSearch(state, act)
+    }
 }
 
 private fun SampleNotice.label() = when (this) {

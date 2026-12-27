@@ -13,6 +13,10 @@ import androidx.compose.ui.unit.sp
 
 /** Confirmed outcomes and exceptional achievements, independent of interaction and rarity colors. */
 internal object TripventorySemanticColors {
+    // Travel highlights describe the experience independently of rarity or safety ratings.
+    val hub = Color(0xFF5EEAD4)
+    val challengingApproach = Color(0xFFFB923C)
+    val polar = Color(0xFF7CC0FF)
     val success = Color(0xFF48B591)
     val onSuccess = Color(0xFF101522)
     val successContainer = Color(0xFF19382F)

@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
@@ -71,6 +72,15 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         }
     }
 
+    // Frame both adjacent controls in the actual Settings pane, then verify their
+    // physical order (not a source/DOM order assumption).
+    private fun assertBefore(earlier: String, later: String) {
+        frame(later, earlier)
+        val first = requireNotNull(control(earlier).boundingBox())
+        val second = requireNotNull(control(later).boundingBox())
+        assertTrue(first.y + first.height <= second.y, "$earlier must appear above $later without overlap")
+    }
+
     private fun olderSearch(
         consent: () -> Unit, progress: () -> Unit, gap: () -> Unit, review: () -> Unit,
     ) = withoutProviderAccess {
@@ -91,22 +101,26 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         frame("cancel", "period", "period-year", "period-five_years", "period-all", "search")
         consent()
         click("search")
-        assertThat(control("search-status")).containsText("Past 5 years · Searching")
+        assertThat(control("search-status")).containsText("Sample search · Past 5 years · Searching")
         assertThat(control("range-waiting")).containsText("March 10, 2022 – September 11, 2026")
         frame("remove-search", "search-status", "range-checked", "range-waiting", "pause-search")
         progress()
+        assertBefore("remove-search", "row-booking")
         assertThat(control("remove-search")).containsText("Cancel search")
         click("pause-search")
-        assertThat(control("search-status")).containsText("paused")
+        assertThat(control("search-status")).containsText("Sample search · Past 5 years · Search paused")
         assertThat(control("active")).containsText("Daily sync")
         click("resume-search")
         click("finish-search")
-        assertThat(control("search-status")).containsText("Finished with a gap")
+        assertThat(control("search-status")).containsText("Sample search · Past 5 years · Finished with a gap")
         assertThat(control("range-gap")).containsText("July 14, 2026 – August 12, 2026")
         frame("remove-search", "search-status", "range-gap", "search-note", "resume-search")
         gap()
+        assertBefore("remove-search", "row-booking")
+        assertBefore("row-older_past", "disconnect")
+        assertBefore("disconnect", "close")
         click("resume-search")
-        assertThat(control("search-status")).containsText("Search finished")
+        assertThat(control("search-status")).containsText("Sample search · Past 5 years · Search finished")
         assertThat(control("range-gap")).hasCount(0)
         click("row-older_past")
         assertThat(control("past")).containsText("doesn’t show whether you flew")
@@ -146,6 +160,7 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         assertThat(control("last")).containsText("latest check failed")
         frame("row-cancellation", "active", "last", "pause", "row-booking", "row-possible_match")
         inbox()
+        assertBefore("row-cancellation", "older")
         click("pause")
         assertThat(control("paused")).isVisible()
         click("row-booking")

@@ -42,7 +42,9 @@ class GmailImportLayoutJvmTest {
                 val strings = UiStrings(UiLanguages.fromTag(code))
                 for (state in listOf(
                     consent, account, account.review(SampleNotice.BOOKING), account.act(PreviewAction.DISCONNECT),
-                    choice, search, search.act(PreviewAction.FINISH_SEARCH), search.act(PreviewAction.REMOVE_SEARCH),
+                    choice, search, search.act(PreviewAction.PAUSE_SEARCH),
+                    search.act(PreviewAction.FINISH_SEARCH), search.act(PreviewAction.FINISH_SEARCH).act(PreviewAction.RESUME_SEARCH),
+                    search.act(PreviewAction.REMOVE_SEARCH),
                     search.review(SampleNotice.OLDER_PAST),
                 )) {
                     // The surrounding Settings pane scrolls vertically, with 16 dp margins on a 360 dp phone.

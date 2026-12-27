@@ -572,9 +572,8 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     fun `captures empty entry, recording fallback, travel context, and real AI unavailable state on phone`() = withFailureArtifact {
         // 1. Empty account first-atlas Entry screen.
         page.navigate("$webBaseUrl/#/overview")
-        val entry = page.locator("#first-atlas-entry")
-        entry.waitFor()
-        assertThat(entry).isVisible()
+        waitForFirstAtlasControls()
+        assertThat(page.locator("#first-atlas-skip")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(0)
         assertThat(page.locator("#first-atlas-story-voice")).isVisible()
         assertThat(page.locator("#first-atlas-story-text")).isVisible()
