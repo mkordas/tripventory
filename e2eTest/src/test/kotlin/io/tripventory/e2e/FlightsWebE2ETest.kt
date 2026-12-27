@@ -2247,7 +2247,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.navigate("$webBaseUrl/#/flights")
             page.openAirportTools()
             val unvisited = page.locator("#unvisited-airports")
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
             page.fillCompose("Search airports", "EPKK")
             val profile = page.waitForResponse(
                 { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") },
@@ -2295,7 +2295,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.locator("#airport-search-clear").clickComposeInMainList()
             assertThat(page.locator("#airport-search")).isVisible()
             assertThat(header).hasCount(0)
-            assertThat(unvisited).isVisible()
+            assertThat(unvisited).hasCount(0)
         }
     }
 

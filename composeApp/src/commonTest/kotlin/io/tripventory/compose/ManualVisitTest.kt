@@ -28,6 +28,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.test.assertSame
 
 class ManualVisitTest {
     private val request = CreateVisitRequestDto("city", "YEAR", "2025-01-01", "2025-12-31", "group")
@@ -87,13 +88,17 @@ class ManualVisitTest {
             attempts += it.clientMutationId
             if (attempts.size == 1) MutationSendResult.RetryableFailure("offline") else MutationSendResult.Applied
         }
+        val disconnected = MutableStateFlow(true)
         backgroundScope.launch {
-            retryManualVisits(pending) {
+            retryPendingOfflineWork(pending, disconnected) {
                 engine.syncOnce()
                 pending.value = reopened.pending()
             }
         }
-        delay(16_000)
+        delay(20_000)
+        assertTrue(attempts.isEmpty(), "Known offline must not start a transport")
+        disconnected.value = false
+        delay(46_000)
         assertEquals(listOf(queued.clientMutationId, queued.clientMutationId), attempts)
         assertTrue(outbox.pending().isEmpty())
     }
@@ -190,12 +195,12 @@ class ManualVisitTest {
         val pending = MutableStateFlow(outbox.pending())
         var calls = 0
         backgroundScope.launch {
-            retryManualVisits(pending) {
+            retryPendingOfflineWork(pending, MutableStateFlow(false)) {
                 if (++calls == 1) error("temporary storage failure")
                 pending.value = emptyList()
             }
         }
-        delay(16_000)
+        delay(46_000)
         assertEquals(2, calls)
         assertTrue(pending.value.isEmpty())
     }
@@ -250,12 +255,49 @@ class ManualVisitTest {
     }
 
     @Test
-    fun offlineFallbackExcludesDecodeAndUnsupportedErrors() {
-        assertTrue(isOfflineFallbackError(Exception("offline")))
-        assertTrue(isOfflineFallbackError(ApiCallException(503, "unavailable")))
-        assertFalse(isOfflineFallbackError(ApiCallException(422, "invalid")))
-        assertFalse(isOfflineFallbackError(kotlinx.serialization.SerializationException("bad payload")))
-        assertFalse(isOfflineFallbackError(UnsupportedOperationException("unsupported")))
+    fun manualReadNormalizesOnlyExactPlainFetchErrorAndPreservesCause() = runTest {
+        val underlying = IllegalStateException("synthetic transport cause")
+        val exact = Error("Fail to fetch", underlying)
+        val failure = checkNotNull(readManualVisitCatching<Unit> { throw exact }.exceptionOrNull())
+        assertTrue(isOfflineFallbackError(failure))
+        assertSame(exact, failure.cause)
+        assertSame(underlying, failure.cause?.cause)
+        assertFalse(isOfflineFallbackError(exact), "Unnormalized errors are never accepted outside the read boundary")
+        assertEquals(io.tripventory.compose.explore.ManualCityEquivalent.None,
+            io.tripventory.compose.explore.cityLookupFailure(failure as Exception, allowOfflineCity = true))
+
+        for (error in listOf(
+            Error("Fail to fetch"),
+            Error("different failure", underlying),
+            object : Error("Fail to fetch", underlying) {},
+            AssertionError("Fail to fetch"),
+        )) {
+            assertSame(error, assertFailsWith<Error> { readManualVisitCatching<Unit> { throw error } })
+        }
+        val cancellation = CancellationException("account changed")
+        assertSame(cancellation, assertFailsWith<CancellationException> {
+            readManualVisitCatching<Unit> { throw cancellation }
+        })
+        val wrongType = IllegalStateException("Fail to fetch", underlying)
+        val wrongResult = readManualVisitCatching<Unit> { throw wrongType }
+        assertSame(wrongType, wrongResult.exceptionOrNull())
+        assertFalse(isOfflineFallbackError(wrongType))
+    }
+
+    @Test
+    fun offlineFallbackOnlyAdmitsTypedTransientReadFailures() {
+        assertTrue(isOfflineFallbackError(kotlinx.io.IOException("offline")))
+        for (status in listOf(408, 429, 500, 503)) {
+            assertTrue(isOfflineFallbackError(ApiCallException(status, "transient")))
+        }
+        for (status in listOf(400, 401, 403, 404, 409, 422)) {
+            assertFalse(isOfflineFallbackError(ApiCallException(status, "definitive")))
+        }
+        for (error in listOf(Exception("unclassified"), IllegalArgumentException("invalid"),
+            IllegalStateException("wrong state"), kotlinx.serialization.SerializationException("bad payload"),
+            UnsupportedOperationException("unsupported"))) {
+            assertFalse(isOfflineFallbackError(error))
+        }
     }
 
     @Test

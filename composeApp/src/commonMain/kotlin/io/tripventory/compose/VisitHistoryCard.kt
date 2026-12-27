@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -53,7 +54,6 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -108,6 +108,7 @@ private fun VisitHistoryCardContent(
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
+    val disconnected by OfflineMode.disconnected.collectAsState()
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<PlaceDto>()) }
     var selected by remember { mutableStateOf<PlaceDto?>(null) }
@@ -120,21 +121,20 @@ private fun VisitHistoryCardContent(
     val equivalentChoice = rememberManualCityEquivalentChoice(
         api, accountNamespace, selected?.geoEntityId, selected?.entityType?.takeUnless { localSearch }, visitDates,
     )
+    val countryFrame = privateHistoryFrame(readCache, listOf(OfflineReadCache.KEY_COUNTRIES_PROGRESS))
     val directSightId = selected?.takeIf { it.entityType == "ATTRACTION" }?.geoEntityId
-    var directSides by remember(accountNamespace, directSightId, localSearch) { mutableStateOf<List<EntityRefDto>?>(null) }
-    var checkingSides by remember(accountNamespace, directSightId, localSearch) { mutableStateOf(directSightId != null) }
+    var directSides by remember(accountNamespace, readCache, directSightId, localSearch, countryFrame.key, disconnected) { mutableStateOf<List<EntityRefDto>?>(null) }
+    var checkingSides by remember(accountNamespace, readCache, directSightId, localSearch, countryFrame.key, disconnected) { mutableStateOf(directSightId != null) }
     var retrySides by remember(accountNamespace, directSightId) { mutableStateOf(0) }
-    LaunchedEffect(api, accountNamespace, directSightId, localSearch, placeCatalogue, retrySides) {
+    LaunchedEffect(api, accountNamespace, readCache, directSightId, localSearch, placeCatalogue, retrySides, countryFrame.key, disconnected) {
         val id = directSightId ?: return@LaunchedEffect
         checkingSides = true
         directSides = null
-        val response = if (!localSearch || retrySides > 0) cancellableRunCatching { api.entityDetail(id) } else null
-        val detail = response?.getOrNull()?.takeIf { it.id == id && it.entityType == "ATTRACTION" }
+        val response = if (!OfflineMode.disconnected.value && (!localSearch || retrySides > 0)) readManualVisitCatching { api.entityDetail(id) } else null
+        val detail = response?.getOrNull()?.takeIf { it.id == id && it.entityType == "ATTRACTION" && it.lifecycleStatus == "ACTIVE" }
         val sides = when {
             detail != null -> detail.countrySides
-            response == null || response.exceptionOrNull()?.let {
-                isRetryableForOffline(it) && it !is kotlinx.serialization.SerializationException && it !is UnsupportedOperationException
-            } == true -> {
+            response == null || response.exceptionOrNull()?.let(::isOfflineFallbackError) == true -> {
                 val entry = placeCatalogue?.findById(id)
                 val countries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
                 offlineManualCountrySides(entry, countries)
@@ -158,8 +158,10 @@ private fun VisitHistoryCardContent(
     var showAdvanced by remember { mutableStateOf(false) }
     var operationId by remember { mutableStateOf(offlineOutbox.newClientMutationId()) }
     var submittedRequest by remember { mutableStateOf<CreateVisitRequestDto?>(null) }
-    val initialTimeline = remember(accountNamespace, readCache) {
-        if (readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED, Boolean.serializer()) == true) return@remember null
+    val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+    val timelineFrame = privateHistoryFrame(readCache, listOf(timelineKey))
+    val initialTimeline = remember(accountNamespace, readCache, timelineFrame.key) {
+        if (timelineFrame.denied) return@remember null
         val cachedTimeline = readCache.load(
             OfflineReadCache.KEY_VISIT_TIMELINE,
             ListSerializer(VisitTimelineEntryDto.serializer())
@@ -196,17 +198,17 @@ private fun VisitHistoryCardContent(
             migratedVisits.takeIf { it.isNotEmpty() }
         }
     }
-    var timeline by remember(accountNamespace) { mutableStateOf(initialTimeline.orEmpty()) }
-    var timelineKnown by remember(accountNamespace) { mutableStateOf(initialTimeline != null) }
-    var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
-    var timelineOffline by remember(accountNamespace) { mutableStateOf(false) }
+    var timeline by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline.orEmpty()) }
+    var timelineKnown by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline != null) }
+    var timelineFailed by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(timelineFrame.denied) }
+    var timelineOffline by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(false) }
     var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
     var message by remember { mutableStateOf<String?>(null) }
     var messageError by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
-    var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
+    var editing by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf<VisitTimelineEntryDto?>(null) }
+    var justDeleted by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
     LaunchedEffect(strings.language.code) { message = null; messageError = false }
     LaunchedEffect(message, messageError, busy) {
         if (message != null && !messageError && !busy) {
@@ -220,29 +222,41 @@ private fun VisitHistoryCardContent(
         val generation = ++timelineGeneration
         timelineFailed = false
         timelineOffline = false
-        cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
-            currentCoroutineContext().ensureActive()
-            if (generation == timelineGeneration) {
-                readCache.remove(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED)
-                timeline = it
-                timelineKnown = true
-                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+        if (OfflineMode.disconnected.value) {
+            timelineFailed = readCache.privateReadDenied(timelineKey)
+            timelineOffline = !timelineFailed
+            return
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(timelineKey)
+        val result = readManualVisitCatching { api.listVisitTimeline() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        fun current() = generation == timelineGeneration &&
+            stamp.accountEpoch == readCache.privateReadRevocations.value.accountEpoch &&
+            readCache.currentPrivateRead(timelineKey, attempt)
+        if (!current()) return
+        val fresh = result.getOrNull()
+        if (fresh != null) {
+            if (!readCache.grantVisitTimeline(attempt, fresh)) { if (current()) timelineFailed = true; return }
+            if (!current() || readCache.privateReadDenied(timelineKey)) return
+            timeline = fresh
+            timelineKnown = true
+        } else {
+            if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                timeline = emptyList()
+                timelineKnown = false
+                editing = null
+                justDeleted = emptyList()
+                readCache.resolvePrivateRead(timelineKey, attempt, false, listOf(timelineKey, OfflineReadCache.KEY_VISITS))
             }
-        }.onFailure { error ->
-            currentCoroutineContext().ensureActive()
-            if (generation == timelineGeneration) {
-                if (error is ApiCallException && error.statusCode in setOf(401, 403)) {
-                    timeline = emptyList(); timelineKnown = false; editing = null; justDeleted = emptyList()
-                    readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE_DENIED, Boolean.serializer(), true)
-                    readCache.remove(OfflineReadCache.KEY_VISIT_TIMELINE)
-                    readCache.remove(OfflineReadCache.KEY_VISITS)
-                }
-                timelineOffline = isRetryableForOffline(error)
+            if (current()) {
+                timelineOffline = !readCache.privateReadDenied(timelineKey) &&
+                    result.exceptionOrNull()?.let(::isOfflineFallbackError) == true
                 timelineFailed = !timelineOffline
             }
         }
     }
-    LaunchedEffect(api, active, pendingVisits) { if (active) refreshTimeline() }
+    LaunchedEffect(api, active, pendingVisits, readCache, disconnected) { if (active) refreshTimeline() }
     val searchFocus = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
     LaunchedEffect(requestFocus, busy) {
@@ -277,15 +291,15 @@ private fun VisitHistoryCardContent(
                     if (value.trim().length >= 2) searchJob = scope.launch {
                         val trimmed = value.trim()
                         delay(200)
-                        val response = cancellableRunCatching { api.searchPlaces(trimmed) }
-                        val local = response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
-                        val results = response.getOrNull() ?: if (local) {
+                        val response = if (!OfflineMode.disconnected.value) readManualVisitCatching { api.searchPlaces(trimmed) } else null
+                        val local = response == null || response.exceptionOrNull()?.let(::isOfflineFallbackError) == true
+                        val results = response?.getOrNull() ?: if (local) {
                             placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed).orEmpty()
                         } else emptyList()
                         if (generation == searchGeneration && selected == null) {
                             localSearch = local
                             places = results.filter { allowsManualVisit(it.entityType) }
-                            messageError = response.isFailure && !local
+                            messageError = response?.isFailure == true && !local
                             message = when {
                                 messageError -> strings.text(UiText.GENERIC_ERROR)
                                 places.isNotEmpty() -> null
@@ -378,7 +392,7 @@ private fun VisitHistoryCardContent(
                             busy = true; message = null; messageError = false
                             scope.launch {
                                 try {
-                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch, operationId = submissionId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })
+                                    val result = saveManualVisit(request, offlineOutbox, queueOnly = localSearch || OfflineMode.disconnected.value, operationId = submissionId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })
                                     messageError = result is ManualVisitResult.Rejected || result == ManualVisitResult.StorageFailed
                                     message = strings.text(when (result) {
                                         is ManualVisitResult.Saved -> if (result.visit.source == "DERIVED_PROPAGATION")
@@ -434,7 +448,7 @@ private fun VisitHistoryCardContent(
                 Text(strings.text(UiText.STATE_OFFLINE), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (timelineFailed) {
                 Text(strings.text(UiText.LOAD_VISITS_FAILED), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                TextButton(onClick = { focusManager.clearFocus(force = true); scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+                if (!disconnected) TextButton(onClick = { focusManager.clearFocus(force = true); scope.launch { refreshTimeline() } }) { Text(strings.text(UiText.STATE_RETRY)) }
             } else if (!timelineKnown) {
                 Text(strings.text(UiText.STATE_LOADING), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -114,31 +114,32 @@ internal fun StampAlbumScreen(
         }
     }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
     }
 
-    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
             if (exploreStore.snapshot.value.serverRevision == null) {
                 exploreStore.loadCached(expectedCatalogueEdition = edition)
             }
             storeInitialized = true
-            exploreStore.refresh(expectedCatalogueEdition = edition)
+            if (!disconnected) exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
 
-    LaunchedEffect(active, exploreSnapshot.historyRevision) {
-        if (active && exploreSnapshot.historyRevision != null) {
+    LaunchedEffect(active, exploreSnapshot.historyRevision, disconnected) {
+        if (active && !disconnected && exploreSnapshot.historyRevision != null) {
             exploreStore.ensureFullHistory()
         }
     }
 
-    LaunchedEffect(api, accountNamespace, active) {
-        if (active) {
+    LaunchedEffect(api, accountNamespace, active, disconnected) {
+        if (active && !disconnected) {
             privacySettings = cancellableRunCatching { api.getPrivacySettings() }.getOrNull()
         }
     }

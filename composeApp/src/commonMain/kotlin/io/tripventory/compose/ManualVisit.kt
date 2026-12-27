@@ -9,23 +9,38 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.isAutomaticVisitMutation
-import io.tripventory.shared.offline.MutationStream
-import io.tripventory.shared.offline.streamOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 
 internal fun allowsManualVisit(type: String) = type == "CITY" || type == "ATTRACTION" || type == "TERRITORIAL_UNIT"
 
+// Ktor's Wasm commonFetch wraps a rejected browser fetch in this exact plain Error.
+// Keep the original error/cause, and do not classify arbitrary programming errors by message.
+private class ManualVisitReadTransportFailure(cause: Error) : Exception("Fail to fetch", cause)
+
+internal suspend fun <T> readManualVisitTransport(block: suspend () -> T): T = try {
+    block()
+} catch (error: Error) {
+    if (error::class != Error::class || error.message != "Fail to fetch" || error.cause == null) throw error
+    throw ManualVisitReadTransportFailure(error)
+}
+
+/** The manual READ boundary catches ordinary exceptions, not unrelated fatal errors or cancellation. */
+internal suspend fun <T> readManualVisitCatching(block: suspend () -> T): Result<T> = try {
+    Result.success(readManualVisitTransport(block))
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (error: Exception) {
+    Result.failure(error)
+}
+
 internal fun isOfflineFallbackError(error: Throwable): Boolean =
-    isRetryableForOffline(error) &&
-        error !is kotlinx.serialization.SerializationException &&
-        error !is UnsupportedOperationException
+    error is ManualVisitReadTransportFailure || isRetryableForOfflineRead(error)
 
 /**
  * Snapshot parentCountryIds are the same sovereign, dependent or de facto
@@ -73,6 +88,7 @@ internal suspend fun saveManualVisit(
         .getOrElse { return ManualVisitResult.Queued }
     if (!claimed) return ManualVisitResult.Queued
     try {
+        currentCoroutineContext().ensureActive()
         val exactRequest = Json.decodeFromString<VisitCreateOfflinePayload>(operation.payloadJson).visit
         val receipt = create(exactRequest, operation.clientMutationId)
         // If a server reply is lost or local acknowledgement fails, the same immutable intent remains for replay.
@@ -98,28 +114,3 @@ internal suspend fun saveManualVisit(
 
 internal fun PendingMutation.isPendingManualVisit() =
     mutationType == "VISIT_CREATE" && state == MutationState.PENDING && !isAutomaticVisitMutation(this)
-
-private fun List<PendingMutation>.hasSendableVisit(): Boolean {
-    for (mutation in this) {
-        if (mutation.isPendingManualVisit()) return true
-        if (mutation.state == MutationState.CONFLICT && streamOf(mutation) == MutationStream.TIMELINE) return false
-    }
-    return false
-}
-
-internal suspend fun retryManualVisits(
-    pending: StateFlow<List<PendingMutation>>,
-    sync: suspend () -> Unit,
-) {
-    while (true) {
-        pending.first { it.hasSendableVisit() }
-        var pause = 5_000L
-        while (true) {
-            delay(pause)
-            if (!pending.value.hasSendableVisit()) break
-            // A transient storage or refresh failure must not permanently stop this worker.
-            cancellableRunCatching { sync() }
-            pause = (pause * 2).coerceAtMost(60_000L)
-        }
-    }
-}

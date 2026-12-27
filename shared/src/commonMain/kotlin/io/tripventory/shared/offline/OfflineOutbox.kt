@@ -8,6 +8,8 @@ import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -469,8 +471,11 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 blocked += stream
                 continue
             }
+            // Cancellation of a prior account must never start another transport call.
+            currentCoroutineContext().ensureActive()
             if (!outbox.tryBeginSend(current)) { blocked += stream; continue }
             try {
+                currentCoroutineContext().ensureActive()
                 when (val result = transport.send(current)) {
                     MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
                     MutationSendResult.AppliedNewActualManualFlight -> {

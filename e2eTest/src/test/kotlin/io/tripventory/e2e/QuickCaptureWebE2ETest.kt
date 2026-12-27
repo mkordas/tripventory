@@ -326,38 +326,24 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             },
         )
         kotlin.test.assertTrue(snapshot.ok() || snapshot.status() == 304)
-        val searchPattern = java.util.regex.Pattern.compile(".*/api/v1/places\\?.*")
-        var abortedUrl: String? = null
-        var observedFailure = 0
-        var observedConsole = 0
-        val expectedConsole = "Failed to load resource: net::ERR_FAILED"
-        page.onRequestFailed { request ->
-            val detail = "GET ${request.url()}: net::ERR_FAILED"
-            if (observedFailure == 0 && request.method() == "GET" && request.url() == abortedUrl &&
-                request.failure() == "net::ERR_FAILED" && failedApiRequests.lastOrNull() == detail) {
-                failedApiRequests.removeAt(failedApiRequests.lastIndex)
-                observedFailure++
+        var auditingOffline = true
+        val offlineRequests = mutableListOf<String>()
+        val sentVisitIds = mutableListOf<String>()
+        page.onRequest { request ->
+            val path = request.url().substringBefore('?')
+            if (auditingOffline && request.method() == "GET" &&
+                (path.endsWith("/api/v1/places") || path.contains("/api/v1/entities/") ||
+                    path.endsWith("/api/v1/visits/timeline"))) offlineRequests += path
+            if (request.method() == "POST" && path.endsWith("/api/v1/sync/mutations") &&
+                request.postData().orEmpty().contains("VISIT_CREATE")) {
+                if (auditingOffline) offlineRequests += path
+                sentVisitIds += com.google.gson.JsonParser.parseString(request.postData()).asJsonObject.get("clientMutationId").asString
             }
         }
-        page.onConsoleMessage { message ->
-            val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
-            if (observedConsole == 0 && source == abortedUrl && message.type() == "error" &&
-                message.text() == expectedConsole && consoleErrors.lastOrNull() == expectedConsole) {
-                consoleErrors.removeAt(consoleErrors.lastIndex)
-                observedConsole++
-            }
-        }
-        page.route(searchPattern) { route ->
-            val request = route.request()
-            val query = java.net.URI.create(request.url()).rawQuery.orEmpty().split('&').toSet()
-            if (request.method() == "GET" && query == setOf("query=Matterhorn", "limit=20")) {
-                check(abortedUrl == null) { "Unexpected repeated Matterhorn search" }
-                abortedUrl = request.url()
-                route.abort()
-            } else route.resume()
-        }
+        context.setOffline(true)
         try {
             page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
+            assertThat(page.locator("#offline-mode")).isVisible()
             typeQuickCheckIn("Matterhorn")
             val result = page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first()
             result.waitFor()
@@ -372,23 +358,28 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             val sideId = checkNotNull(italy.getAttribute("id")).removePrefix("checkin-side-")
             italy.clickComposeInMainList(minimumStableMillis = 350L)
             assertThat(save).isEnabled()
+            save.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(page.locator("#visit-pending")).isVisible()
+            kotlin.test.assertTrue(offlineRequests.isEmpty(), "Known offline must not issue visit reads/writes: $offlineRequests")
+            kotlin.test.assertTrue(sentVisitIds.isEmpty())
             val synced = page.waitForResponse(
                 { response ->
                     val request = response.request()
                     request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
                         request.postData().orEmpty().contains("VISIT_CREATE") && request.postData().orEmpty().contains(placeId)
                 },
-                { save.clickComposeInMainList(minimumStableMillis = 350L) },
+                { auditingOffline = false; context.setOffline(false) },
             )
             kotlin.test.assertTrue(synced.ok(), synced.text())
-            val visit = com.google.gson.JsonParser.parseString(synced.request().postData()).asJsonObject.getAsJsonObject("visit")
+            val command = com.google.gson.JsonParser.parseString(synced.request().postData()).asJsonObject
+            val visit = command.getAsJsonObject("visit")
+            assertThat(page.locator("#visit-pending")).hasCount(0)
+            kotlin.test.assertEquals(listOf(command.get("clientMutationId").asString), sentVisitIds)
             kotlin.test.assertEquals(placeId, visit.get("geoEntityId").asString)
             kotlin.test.assertEquals(listOf(sideId), visit.getAsJsonArray("countryGeoEntityIds").map { it.asString })
-            // Only the exact deliberately aborted GET may be absent from teardown diagnostics.
-            page.waitForCondition { observedFailure == 1 && observedConsole == 1 }
-            kotlin.test.assertNotNull(abortedUrl)
         } finally {
-            page.unroute(searchPattern)
+            auditingOffline = false
+            context.setOffline(false)
         }
     }
 

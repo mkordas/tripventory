@@ -502,7 +502,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `a saved city trip retains localized route labels after refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
+        page.locator("#navigation-road_trips").waitFor()
         if (URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
@@ -700,6 +700,42 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#next-trip-scale")).isVisible()
         val bounds = checkNotNull(area.boundingBox())
         check(bounds.y >= 0 && bounds.y + bounds.height <= checkNotNull(page.viewportSize()).height - 112.0)
+        val tripDialog = page.locator("#next-trip-dialog")
+        val trackMap = page.locator("#next-trip-map")
+        val empty = page.locator("#next-trip-empty")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(empty).hasText("No places in this area.")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("[id^='next-trip-place-']")).hasCount(0)
+        var stableGeometry: List<Double>? = null
+        var stableSince = 0L
+        page.waitForCondition {
+            val panel = tripDialog.boundingBox()
+            val mapBounds = trackMap.boundingBox()
+            val caption = empty.boundingBox()
+            if (panel == null || mapBounds == null || caption == null) {
+                stableGeometry = null
+                return@waitForCondition false
+            }
+            val bottom = panel.y + panel.height
+            val viewport = requireNotNull(page.viewportSize())
+            val right = panel.x + panel.width
+            val fits = mapBounds.height >= panel.height * 0.60 &&
+                panel.y >= 0 && bottom <= viewport.height &&
+                mapBounds.x >= panel.x - 1 && mapBounds.x + mapBounds.width <= right + 1 &&
+                caption.x >= panel.x - 1 && caption.x + caption.width <= right + 1 &&
+                mapBounds.y >= panel.y && caption.y >= mapBounds.y + mapBounds.height &&
+                caption.y + caption.height <= bottom && bottom - (caption.y + caption.height) <= panel.height * 0.16
+            if (!fits) {
+                stableGeometry = null
+                return@waitForCondition false
+            }
+            val geometry = listOf(panel, mapBounds, caption).flatMap { listOf(it.x, it.y, it.width, it.height) }
+            val now = System.nanoTime()
+            if (stableGeometry?.zip(geometry)?.all { (before, after) -> kotlin.math.abs(before - after) <= 1 } != true) {
+                stableGeometry = geometry
+                stableSince = now
+            }
+            now - stableSince >= 350_000_000L
+        }
         captureEvidence("next-trip-track-phone")
         page.locator("#next-trip-close").clickCompose(requireWholeBounds = true)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).hasCount(0)

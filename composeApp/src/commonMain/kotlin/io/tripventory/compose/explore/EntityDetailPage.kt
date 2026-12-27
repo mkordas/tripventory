@@ -65,6 +65,13 @@ import io.tripventory.compose.newUuid
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
+import io.tripventory.compose.AirportCollectorSources
+import io.tripventory.compose.OfflineAirportPassport
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isRetryableForOfflineRead
+import io.tripventory.compose.entityReadScope
+import io.tripventory.compose.privateAirportHistoryKeys
+import io.tripventory.compose.rememberAirportPassport
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
@@ -86,6 +93,7 @@ import io.tripventory.shared.api.visitGuide
 import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -122,6 +130,7 @@ internal fun EntityDetailPage(
     exploreStore: ExploreStateStore? = null,
     refreshOfflineQueue: suspend () -> Unit = {},
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
+    airportCollector: AirportCollectorSources? = null,
     compactDetail: Boolean = false,
     focusBackOnArrival: Boolean = false,
     focusChecklist: Boolean = false,
@@ -186,29 +195,63 @@ internal fun EntityDetailPage(
             visitsPosition.bringIntoView()
         }
     }
-    LaunchedEffect(exploreStore, entityId) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(exploreStore, entityId, disconnected) {
         val store = exploreStore ?: return@LaunchedEffect
         store.refreshPersonalPreferences()
         if (store.snapshot.value.serverRevision == null) store.loadCached()
-        store.refresh()
+        if (!disconnected) store.refresh()
     }
-
-    LaunchedEffect(entityId, reload) {
+    val readCache = airportCollector?.readCache
+    val privateScope = entityReadScope(entityId)
+    val denied = readCache?.privateReadDenials?.collectAsState()?.value.orEmpty()
+    val blocked = privateScope in denied
+    var allowLocal by remember(entityId, accountNamespace) { mutableStateOf(false) }
+    fun clearPrivateState() {
+        entity = null; experienceGuide = null; editing = null; deleted = null
+        sheetOpen = false; notice = null; saveFailed = null
+    }
+    LaunchedEffect(entityId, reload, disconnected, accountNamespace, readCache) {
+        if (disconnected) {
+            allowLocal = !blocked
+            loadFailed = true
+            return@LaunchedEffect
+        }
         loadFailed = false
+        allowLocal = false
+        val attempt = readCache?.beginPrivateRead(privateScope)
         try {
             val loaded = api.entityDetail(entityId)
-            check(loaded == null || loaded.id == entityId) { "Unexpected entity detail identity" }
-            entity = loaded; missing = loaded == null
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (loaded?.id != entityId) {
+                clearPrivateState()
+                missing = loaded == null
+                loadFailed = loaded != null
+                return@LaunchedEffect
+            }
+            if (attempt != null && readCache?.resolvePrivateRead(privateScope, attempt, true, privateAirportHistoryKeys) != true) return@LaunchedEffect
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            entity = loaded; missing = false
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (failure: Throwable) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (attempt != null && readCache?.currentPrivateRead(privateScope, attempt) != true) return@LaunchedEffect
+            val denied = io.tripventory.compose.isAuthoritativeDenial(failure)
+            val retryable = isRetryableForOfflineRead(failure)
+            allowLocal = retryable && readCache?.privateReadDenied(privateScope) != true
+            if (!allowLocal) {
+                clearPrivateState()
+                missing = (failure as? ApiCallException)?.statusCode == 404
+                if (denied && attempt != null) readCache?.resolvePrivateRead(privateScope, attempt, false, privateAirportHistoryKeys)
+            }
             loadFailed = true
         }
     }
-    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus) {
+    LaunchedEffect(entityId, reload, strings.language.code, entity?.entityType, entity?.lifecycleStatus, disconnected) {
         experienceGuide = null
         val loaded = entity
-        if (loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
+        if (!disconnected && loaded?.entityType == "ATTRACTION" && loaded.lifecycleStatus == "ACTIVE") {
             experienceGuide = cancellableRunCatching {
                 api.experienceGuide(entityId, strings.language.code)
             }.getOrNull()
@@ -247,17 +290,26 @@ internal fun EntityDetailPage(
                 }
             }
         }
-        val card = entity
+        val card = entity.takeUnless { blocked }
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
-            loadFailed && card == null -> {
+            (loadFailed || blocked) && card == null -> {
+                val airport = rememberAirportPassport(entityId.takeIf { allowLocal && !blocked }, airportCollector)
+                if (airport.loading) {
+                    LoadingState()
+                    return@Column
+                }
+                if (airport.data != null) {
+                    OfflineAirportPassport(airport.data)
+                    if (!disconnected) TextButton(onClick = { reload++ }) { Text(strings.text(UiTextEntity.RETRY)) }
+                    return@Column
+                }
                 // Static catalogue copy only: do not infer personal visit state offline.
                 cachedPlace?.let { cached ->
                     val meta = cached.explore
                     val description = meta?.resolveDescription(strings.language.code, supportsAttribution = true)
+                    Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name, style = MaterialTheme.typography.titleLarge)
                     if (description != null && description.text.isNotBlank()) {
-                        Text(meta?.localizedNames?.get(strings.language.code) ?: cached.name,
-                            style = MaterialTheme.typography.titleLarge)
                         AttributedCatalogueTextView(
                             content = description,
                             textStyle = MaterialTheme.typography.bodyMedium,
@@ -266,7 +318,11 @@ internal fun EntityDetailPage(
                         )
                     }
                 }
-                RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+                if (disconnected) {
+                    if (cachedPlace == null) Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    RetryState(error = UserFacingError(strings.text(UiTextEntity.LOAD_FAILED)), onRetry = { reload++ })
+                }
             }
             card == null -> LoadingState()
             else -> {
@@ -591,7 +647,7 @@ internal fun EntityDetailPage(
                                                         countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() })
                                                     if (submittedRequest != null && submittedRequest != request) operationId = offlineOutbox.newClientMutationId()
                                                     submittedRequest = request
-                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, operationId = operationId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })) {
+                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, queueOnly = OfflineMode.disconnected.value, operationId = operationId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })) {
                                                         is ManualVisitResult.Saved -> result.visit
                                                         is ManualVisitResult.Rejected -> throw result.error
                                                         ManualVisitResult.StorageFailed -> {

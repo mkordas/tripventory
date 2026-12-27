@@ -260,15 +260,23 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         ).clickCompose()
         page.getByText("Visit saved").waitFor()
 
-        page.locator("#navigation-overview").clickCompose()
+        val refreshedSights = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/sights/top-1000") },
+        ) { page.locator("#navigation-overview").clickCompose() }
+        assertTrue(refreshedSights.ok(), "Overview must refresh the collected sights")
+        val collected = com.google.gson.JsonParser.parseString(refreshedSights.text()).asJsonArray
+            .map { it.asJsonObject }.filter { it.get("visited").asBoolean }
+        assertEquals(listOf("Colosseum"), collected.map { it.get("name").asString })
         page.getByText("Top Sights Collection").waitFor()
         page.locator("#home-sights-browse-all").waitFor()
         val progress = page.request().get("$backendBaseUrl/api/v1/sights/top-1000/progress", fixtureRequestOptions())
         assertTrue(progress.ok(), progress.text())
         val total = page.evaluate("raw => JSON.parse(raw).totalCount", progress.text()) as Number
         assertTrue(total.toInt() > 0)
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#home-sights-browse-all"))
-            .containsText("1 / ${total.toInt()} visited")
+        // The progress text belongs to the merged, clickable collection row's accessible name.
+        val collection = page.locator("#home-sights-browse-all")
+        assertThat(collection).isVisible()
+        assertThat(collection).hasAccessibleName(Pattern.compile("^Top Sights Collection\\s+1 / ${total.toInt()} visited$"))
         page.locator("#home-sights-browse-all").clickCompose()
         page.getByText("Curated Top Sights").waitFor()
         page.getByText("Colosseum").first().waitFor()
