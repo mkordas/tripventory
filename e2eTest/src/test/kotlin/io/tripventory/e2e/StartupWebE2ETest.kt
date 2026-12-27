@@ -3,11 +3,14 @@ package io.tripventory.e2e
 import com.microsoft.playwright.ConsoleMessage
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.google.gson.JsonParser
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.function.Consumer
+import java.util.regex.Pattern
 
 @Tag("smoke")
 class StartupWebE2ETest : WebE2ESupport() {
@@ -17,11 +20,38 @@ class StartupWebE2ETest : WebE2ESupport() {
     @Tag("hidpi")
     @Tag("touch")
     fun `GPU loss rebuilds visible responsive content without navigation`() = withFailureArtifact {
-        page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
-        waitForFirstAtlasControls()
+        // GPU reconstruction must preserve an ordinary, populated route; onboarding
+        // is independently exercised by the two startup tests below.
+        val seeded = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
+        }
+        check(summary.ok()) { "Expected real dashboard summary before GPU loss" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        val flightCount = page.locator("#overview-stats-flights")
+        requireOverviewFlightCount(flightCount)
+        assertThat(page.locator("#navigation-flights")).isVisible()
         page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
+        requireVisibleFrame("Initial populated Overview")
         val originalUrl = page.url()
         val canvas = page.locator("#tripventory-app canvas").first()
+        // @Tag("hidpi") selects a real 3x browser context. Prove the initial
+        // physical canvas, rather than accepting any DPR that happens to recover.
+        check(canvas.evaluate(
+            """c => {
+                const densityProperty = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+                const canDownscale = densityProperty ? densityProperty.configurable : Object.isExtensible(window);
+                const metrics = {dpr: devicePixelRatio, cssWidth: c.clientWidth, cssHeight: c.clientHeight,
+                    width: c.width, height: c.height, expectedRecoveredDpr: canDownscale ? 2 : 3};
+                window.__originalCanvasMetrics = metrics;
+                return metrics.dpr === 3 && metrics.cssWidth > 0 && metrics.cssHeight > 0 &&
+                    metrics.width === metrics.cssWidth * metrics.dpr &&
+                    metrics.height === metrics.cssHeight * metrics.dpr;
+            }"""
+        ) == true) { "Initial HiDPI canvas must match the configured 3x viewport" }
         val priorErrors = consoleErrors.size
         val lossDiagnostics = mutableListOf<ForcedGpuLossDiagnostics.Entry>()
         val bundleUrl = webBaseUrl.trimEnd('/') + "/composeApp.js"
@@ -52,11 +82,30 @@ class StartupWebE2ETest : WebE2ESupport() {
         } finally {
             page.offConsoleMessage(listener)
         }
-        check(canvas.evaluate(
-            """c => window.__originalDocument === document && window.__originalCanvas && !window.__originalCanvas.isConnected &&
-                c !== window.__originalCanvas && !c.getContext('webgl2').isContextLost() &&
-                c.width === c.clientWidth * 2 && devicePixelRatio === 2"""
-        ) == true)
+        // The production recovery deliberately lowers DPR from 3 to 2 when the browser
+        // permits redefining that property; only a non-overridable browser retains native 3.
+        // Verify the policy selected before loss, physical backing and unchanged CSS viewport.
+        val recovered = JsonParser.parseString(canvas.evaluate(
+            """c => {
+                const before = window.__originalCanvasMetrics;
+                const after = {dpr: devicePixelRatio, cssWidth: c.clientWidth, cssHeight: c.clientHeight,
+                    width: c.width, height: c.height};
+                const context = c.getContext('webgl2');
+                const sameDocument = window.__originalDocument === document;
+                const replaced = Boolean(window.__originalCanvas) && !window.__originalCanvas.isConnected &&
+                    c !== window.__originalCanvas && c.isConnected;
+                const healthy = Boolean(context) && !context.isContextLost();
+                const trustedLoss = window.__observedRealLoss === true;
+                const ok = sameDocument && replaced && healthy && trustedLoss && Boolean(before) &&
+                    before.dpr === 3 && after.dpr === before.expectedRecoveredDpr &&
+                    after.cssWidth > 0 && after.cssHeight > 0 &&
+                    after.cssWidth === before.cssWidth && after.cssHeight === before.cssHeight &&
+                    after.width === after.cssWidth * after.dpr &&
+                    after.height === after.cssHeight * after.dpr;
+                return JSON.stringify({ok, sameDocument, replaced, healthy, trustedLoss, before, after});
+            }"""
+        ) as String).asJsonObject
+        check(recovered.get("ok").asBoolean) { "Recovered canvas violates the density/rebuild contract: $recovered" }
         // Chromium can emit complete Skia shader dumps only while the context is deliberately lost.
         // Keep all pre-loss, unrelated and post-recovery console errors subject to the normal assertions.
         val observedLossErrors = lossDiagnostics.map { it.text }
@@ -66,17 +115,166 @@ class StartupWebE2ETest : WebE2ESupport() {
         }
         repeat(observedLossErrors.size) { consoleErrors.removeAt(priorErrors) }
         check(page.url() == originalUrl) { "GPU recovery changed the current route" }
-        // The recovered first-run controls must be real, visible and usable before leaving the route.
-        dismissFirstAtlasForEmptyAccount()
+        // The recovered route must still expose the real seeded travel data and
+        // paint visible content, not merely publish semantic nodes on a blank canvas.
+        requireOverviewFlightCount(flightCount)
+        requireVisibleFrame("Recovered populated Overview")
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
-        page.locator("#flight-history-header").waitFor()
-        // The semantic tree alone still navigates on a blank WebKit surface.
+        page.waitForReadyFlightHistory()
+        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
+        val flight = page.locator("#flight-item-$flightId")
+        flight.scrollComposeInMainList(browserBottomInset = 88.0)
+        assertThat(flight).containsText("LH1363")
+        requireVisibleFrame("Recovered flight history")
+    }
+
+    private fun requireOverviewFlightCount(flightCount: com.microsoft.playwright.Locator) {
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(15).toNanos()
+        var step = 0
+        var lastBounds = "unavailable"
+        // Sample and settle inside one browser evaluation: a locator RPC for each
+        // frame can itself take seconds on a busy GPU runner. This does not change
+        // the physical wheel, the required real frames, or the shared 15s budget.
+        fun settle(beforeWheel: com.google.gson.JsonObject? = null): com.google.gson.JsonObject {
+            val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
+            check(remainingMs > 0.0) { "Overview geometry did not settle: $lastBounds" }
+            // Playwright's Java object-map bridge does not preserve a null map
+            // value on every engine. Pass one non-null serialized envelope instead.
+            val requestJson = com.google.gson.JsonObject().apply {
+                add("before", beforeWheel ?: com.google.gson.JsonNull.INSTANCE)
+                addProperty("budgetMs", remainingMs)
+            }.toString()
+            val result = JsonParser.parseString(page.evaluate(
+                """requestJson => new Promise(resolve => {
+                    if (typeof requestJson !== 'string') throw new Error('Invalid Overview geometry request');
+                    const request = JSON.parse(requestJson);
+                    if (!request || typeof request !== 'object' || Array.isArray(request) ||
+                        !Object.prototype.hasOwnProperty.call(request, 'before') ||
+                        !Number.isFinite(request.budgetMs) || request.budgetMs <= 0)
+                        throw new Error('Invalid Overview geometry envelope');
+                    const before = request.before, budgetMs = request.budgetMs;
+                    const rectangle = value => Array.isArray(value) && value.length === 4 && value.every(Number.isFinite);
+                    const optionalRectangle = value => value === null || rectangle(value);
+                    if (before !== null && (!before || typeof before !== 'object' ||
+                        !rectangle(before.pane) || !optionalRectangle(before.tile) ||
+                        !Array.isArray(before.anchors) || before.anchors.length !== 3 ||
+                        !before.anchors.every(optionalRectangle) ||
+                        !Array.isArray(before.viewport) || before.viewport.length !== 2 ||
+                        !before.viewport.every(Number.isFinite)))
+                        throw new Error('Invalid Overview geometry baseline');
+                    const began = performance.now(), end = began + budgetMs;
+                    let current = null, stableReference = null, stableSince = began;
+                    let moved = before === null, stableFrames = 0, finished = false, frame = 0;
+                    const rect = node => {
+                        const r = node.getBoundingClientRect();
+                        return [r.x, r.y, r.width, r.height];
+                    };
+                    const sample = () => {
+                        // Same pinned Compose shadow host as the actual semantic locators.
+                        // Rediscover the current root so a detached lazy node cannot count.
+                        const app = document.getElementById('tripventory-app');
+                        const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                        // Include the bootstrap's light-DOM app fallback. A Set prevents
+                        // re-counting a root, while simultaneous distinct panes fail closed.
+                        const roots = [...new Set([app, ...hosts.map(h =>
+                            h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                        const panes = roots.flatMap(root => Array.from(root.querySelectorAll('#main-scroll-list')));
+                        if (panes.length !== 1 || !panes[0].isConnected) return null;
+                        const pane = panes[0], root = pane.getRootNode();
+                        const box = id => {
+                            const nodes = root.querySelectorAll('#' + id);
+                            return nodes.length === 1 && nodes[0].isConnected ? rect(nodes[0]) : null;
+                        };
+                        return {pane: rect(pane), tile: box('overview-stats-flights'),
+                            anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
+                            viewport: [innerWidth, innerHeight]};
+                    };
+                    const flat = value => Array.isArray(value) ? value.flat(Infinity) : [value];
+                    const equal = (a, b) => a.length === b.length && a.every((x, i) =>
+                        x === null || b[i] === null ? x === b[i] : Math.abs(x - b[i]) < 1);
+                    const sameScroll = (a, b) => equal([...flat(a.tile), ...flat(a.anchors)],
+                        [...flat(b.tile), ...flat(b.anchors)]);
+                    const sameGeometry = (a, b) => sameScroll(a, b) &&
+                        equal([...a.pane, ...a.viewport], [...b.pane, ...b.viewport]);
+                    let timer;
+                    const finish = settled => {
+                        if (finished) return;
+                        finished = true;
+                        clearTimeout(timer);
+                        cancelAnimationFrame(frame);
+                        resolve(JSON.stringify({settled, state: current}));
+                    };
+                    const observe = now => {
+                        if (finished) return;
+                        if (now >= end) { finish(false); return; }
+                        const next = sample();
+                        if (next === null) {
+                            stableReference = null;
+                            stableFrames = 0;
+                        } else {
+                            if (before !== null && !sameScroll(before, next)) moved = true;
+                            if (stableReference === null || !sameGeometry(stableReference, next)) {
+                                stableReference = next;
+                                stableSince = now;
+                                stableFrames = 0;
+                            } else stableFrames++;
+                            current = next;
+                            if (stableFrames >= 3 && now - stableSince >= 350 &&
+                                (moved || now - began >= 700)) { finish(true); return; }
+                        }
+                        frame = requestAnimationFrame(observe);
+                    };
+                    // Also terminate when a real frame temporarily cannot be scheduled.
+                    timer = setTimeout(() => finish(false), budgetMs);
+                    observe(began);
+                })""",
+                requestJson,
+            ) as String).asJsonObject
+            check(result.get("settled").asBoolean && System.nanoTime() < deadline) {
+                "Overview geometry did not settle: ${result.get("state")}"
+            }
+            return result.getAsJsonObject("state")
+        }
+        var state = settle()
+        // StatTile has 84dp content + 20dp padding (1 CSS px rounding tolerance).
+        // Each decision uses one settled, atomic sample of the actual list and tile.
+        while (System.nanoTime() < deadline && step < 20) {
+            val pane = state.getAsJsonArray("pane").map { it.asDouble }
+            val box = state.get("tile").takeIf { it.isJsonArray }?.asJsonArray?.map { it.asDouble }
+            val viewport = state.getAsJsonArray("viewport").map { it.asDouble }
+            val top = maxOf(0.0, pane[1] + 8.0)
+            val bottom = minOf(pane[1] + pane[3] - 8.0, viewport[1] - 88.0)
+            check(pane[2] > 0 && bottom > top) { "Overview pane is not usable: $state" }
+            lastBounds = state.toString()
+            if (box != null && box[2] > 0 && box[3] >= 103.0 &&
+                box[0] >= maxOf(0.0, pane[0]) && box[0] + box[2] <= minOf(viewport[0], pane[0] + pane[2]) &&
+                box[1] >= top && box[1] + box[3] <= bottom
+            ) {
+                assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
+                return
+            }
+            val limit = (bottom - top) * 0.45
+            val delta = if (box == null) limit else
+                (box[1] + box[3] / 2.0 - (top + bottom) / 2.0).coerceIn(-limit, limit)
+            val gutter = if (step++ % 2 == 0) pane[0] + 12.0 else pane[0] + pane[2] - 12.0
+            page.mouse().move(gutter, (top + bottom) / 2.0)
+            page.mouse().wheel(0.0, delta)
+            state = settle(state)
+        }
+        error("The actual flight-count tile never became fully visible: $lastBounds")
+    }
+
+    private fun requireVisibleFrame(label: String) {
+        // Exclude the debug overlay at the bottom. A semantic tree alone is not
+        // evidence of actual painted content on a recovered WebKit surface.
         val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream())
         val colors = mutableSetOf<Int>()
         for (y in frame.height / 10 until frame.height * 8 / 10 step 5) {
             for (x in 0 until frame.width step 5) colors.add(frame.getRGB(x, y))
         }
-        check(colors.size > 16) { "Recovered flight history is blank" }
+        check(colors.size > 16) { "$label is blank" }
     }
 
     @Test
