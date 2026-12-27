@@ -24,6 +24,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isAuthoritativeDenial
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiText
@@ -58,10 +63,22 @@ internal class ExploreActionSession(
         private set
     var failed by mutableStateOf(false)
         private set
+    var quickVisitOffline by mutableStateOf(false)
+        private set
+    var savedAwaitingRefresh by mutableStateOf(false)
+        private set
     private var retryAction: (suspend () -> Unit)? = null
+    val canRetry: Boolean get() = retryAction != null
     val snapshot = store.snapshot
 
-    fun launch(block: suspend () -> Unit) { scope.launch { block() } }
+    private val sessionEpoch = snapshot.value.accessEpoch()
+    fun launch(block: suspend () -> Unit) {
+        val epoch = snapshot.value.accessEpoch()
+        if (epoch == null || epoch != sessionEpoch) return
+        scope.launch {
+            if (snapshot.value.accessEpoch() == epoch) block()
+        }
+    }
 
     fun model(snapshot: ExploreStoreSnapshot, placeId: String): PlaceActionModel {
         val conflicts = wantConflictRefs(snapshot.conflicts, placeId)
@@ -78,10 +95,91 @@ internal class ExploreActionSession(
         if (!busy && !selecting) onBeen(placeId)
     }
 
-    suspend fun quickVisit(placeId: String, save: suspend () -> Unit) = runChange {
-        val current = snapshot.value
-        require(current.serverRevision != null && !current.editionMismatch)
-        if (!selecting && !current.state.project(placeId).isBeen) save()
+    fun quickVisitUnavailableOffline() {
+        if (busy) return
+        failed = true
+        quickVisitOffline = true
+        savedAwaitingRefresh = false
+        retryAction = null
+    }
+
+    suspend fun quickVisit(
+        placeId: String,
+        api: TravelDataApi?,
+        onReconciled: () -> Unit = {},
+        save: suspend () -> QuickVisitResult,
+    ) {
+        if (busy) return
+        if (OfflineMode.disconnected.value) { quickVisitUnavailableOffline(); return }
+        busy = true
+        failed = false
+        quickVisitOffline = false
+        savedAwaitingRefresh = false
+        retryAction = null
+        var acknowledged = false
+        val connection = OfflineMode.connectionEpoch
+        try {
+            val scoped = requireNotNull(api)
+            fun checkCurrent() {
+                if (!scoped.isExploreQuickVisitCurrent()) throw CancellationException("Explore visit owner changed")
+            }
+            checkCurrent()
+            val current = snapshot.value
+            require(current.serverRevision != null && !current.editionMismatch)
+            if (selecting) return
+            val result = if (current.state.project(placeId).isBeen) QuickVisitResult.ALREADY_VISITED else save()
+            if (result == QuickVisitResult.CHOICE_REQUIRED) return
+            acknowledged = result == QuickVisitResult.SAVED
+            checkCurrent()
+            refreshQuickVisit(scoped, onReconciled)
+        } catch (cancelled: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            if (OfflineMode.disconnected.value || connection != OfflineMode.connectionEpoch) {
+                failed = true
+                quickVisitOffline = OfflineMode.disconnected.value && !acknowledged
+                savedAwaitingRefresh = acknowledged
+            } else throw cancelled
+        } catch (error: Exception) {
+            failed = true
+            savedAwaitingRefresh = acknowledged
+            // A refused action or obsolete session must not retain an executable retry.
+            if (api != null && api.isExploreQuickVisitCurrent() && !isAuthoritativeDenial(error)) {
+                retryAction = if (acknowledged) ({ retryQuickVisitRefresh(api, onReconciled) })
+                    else ({ quickVisit(placeId, api, onReconciled, save) })
+            }
+        } finally {
+            busy = false
+        }
+    }
+
+    private suspend fun refreshQuickVisit(api: TravelDataApi, onReconciled: () -> Unit) {
+        val refreshed = store.refreshAfterQuickVisit(api)
+        if (!api.isExploreQuickVisitCurrent()) throw CancellationException("Explore visit owner changed")
+        check(refreshed.serverRevision != null && refreshed.lastError == null && !refreshed.editionMismatch &&
+            refreshed.freshness != ExploreFreshness.AUTHORIZATION_DENIED) { "Explore refresh unavailable" }
+        onReconciled()
+        afterChange()
+    }
+
+    private suspend fun retryQuickVisitRefresh(api: TravelDataApi, onReconciled: () -> Unit) {
+        if (busy) return
+        if (!api.isExploreQuickVisitCurrent()) { failed = true; retryAction = null; return }
+        busy = true
+        failed = false
+        retryAction = null
+        try {
+            refreshQuickVisit(api, onReconciled)
+            savedAwaitingRefresh = false
+        } catch (cancelled: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            if (OfflineMode.disconnected.value) failed = true else throw cancelled
+        } catch (error: Exception) {
+            failed = true
+            if (api.isExploreQuickVisitCurrent() && !isAuthoritativeDenial(error))
+                retryAction = { retryQuickVisitRefresh(api, onReconciled) }
+        } finally {
+            busy = false
+        }
     }
 
     fun toggle(placeId: String) {
@@ -157,40 +255,51 @@ internal class ExploreActionSession(
     }
 
     suspend fun retryFailure() {
-        retryAction?.let { runChange(it) }
+        retryAction?.invoke()
     }
 
     private suspend fun runChange(block: suspend () -> Unit) {
         if (busy) return
         busy = true
         failed = false
+        quickVisitOffline = false
+        savedAwaitingRefresh = false
         retryAction = null
+        val epoch = store.snapshot.value.accessEpoch()
+        fun current() = epoch != null && epoch == sessionEpoch && store.snapshot.value.accessEpoch() == epoch
+        fun retire() { failed = true; retryAction = null }
         try {
+            if (!current()) { retire(); return }
             try {
                 block()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 failed = true
-                retryAction = block
+                if (!current()) { retire(); return }
+                retryAction = { if (current()) runChange(block) else retire() }
+                // Failed or rejected actions must not trigger unrelated pending sends.
+                // Any already-durable part remains owned by the normal outbox driver.
+                return
             }
-            // Even a partially successful batch must be synced and reflected in the queue.
+            if (!current()) { retire(); return }
             try {
-                store.syncAndRefresh()
+                store.syncAndRefresh(stillAllowed = ::current)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 failed = true
-                if (retryAction == null) retryAction = {}
+                if (retryAction == null) retryAction = { if (current()) runChange {} else retire() }
             }
+            if (!current()) { retire(); return }
             try {
                 afterChange()
-                pruneRejectedUndo()
+                if (current()) pruneRejectedUndo() else retire()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 failed = true
-                if (retryAction == null) retryAction = {}
+                if (retryAction == null) retryAction = { if (current()) runChange {} else retire() }
             }
         } finally {
             busy = false
@@ -210,8 +319,13 @@ internal class ExploreActionSession(
 internal fun ExploreActionError(session: ExploreActionSession) {
     if (!session.failed) return
     val strings = LocalUiStrings.current
-    Text(strings.text(UiText.GENERIC_ERROR), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("explore-action-error"))
-    TextButton(onClick = { session.launch { session.retryFailure() } }, enabled = !session.busy) {
+    val key = when {
+        session.savedAwaitingRefresh -> UiTextWorld.EXPLORE_VISIT_REFRESH_FAILED
+        session.quickVisitOffline -> UiTextWorld.EXPLORE_VISIT_OFFLINE
+        else -> UiText.GENERIC_ERROR
+    }
+    Text(strings.text(key), color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("explore-action-error"))
+    if (session.canRetry) TextButton(onClick = { session.launch { session.retryFailure() } }, enabled = !session.busy) {
         Text(strings.text(UiText.STATE_RETRY))
     }
 }

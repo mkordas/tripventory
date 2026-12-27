@@ -83,7 +83,9 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
     private fun show(tag: String) {
         val target = page.locator("#$tag")
         val viewport = requireNotNull(page.viewportSize())
-        val inset = if (viewport.width < 600) 152.0 else 12.0
+        // FlightImport is now a focused fullscreen destination, without phone navigation.
+        if (viewport.width < 600) assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        val inset = 12.0
         target.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 250)
         val box = requireNotNull(target.boundingBox())
         assertTrue(box.height > 0 && box.y >= 0 && box.y + box.height <= viewport.height - inset)
@@ -96,6 +98,8 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
     private fun reviewCsv(review: () -> Unit, result: () -> Unit) {
         val base = "**/api/v1/imports/flights/csv"
         var writes = 0
+        var reloads = 0
+        var coldRestore: Route? = null
         var restored = false
         fun batch(cursor: Int? = null): String {
             val state = if (restored) "COMMITTED" else "READY"
@@ -120,7 +124,11 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
             writes++
             it.json("""{"status":408,"title":"Request Timeout"}""", 408)
         }
-        page.route("$base/TEST-csv") { restored = true; it.json(batch()) }
+        page.route("$base/TEST-csv") {
+            reloads++
+            if (reloads == 1) it.json("""{"status":408,"title":"Request Timeout"}""", 408)
+            else coldRestore = it
+        }
         choose("\uFEFFflight_number,origin_iata,destination_iata\r\nSYNTH,WAW,LHR")
         page.locator("#flight-csv-page-next").clickComposeInMainList()
         page.locator("#flight-csv-skip-52").waitFor()
@@ -132,8 +140,39 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         show("flight-csv-skip-52")
         review()
         page.locator("#flight-csv-commit").clickComposeInMainList()
+        page.locator("#flight-csv-retry").waitFor()
+        for (tag in listOf("flight-csv-new", "flight-csv-commit", "flight-import-pick-file", "flight-import-tab-ics")) {
+            assertThat(page.locator("#$tag")).isDisabled()
+        }
         page.locator("#flight-csv-reload").clickComposeInMainList()
+        page.waitForCondition { reloads == 1 }
+        page.locator("#flight-csv-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        assertThat(page.locator("#flight-csv-new")).isDisabled()
+        assertEquals(1, writes)
+        // Recreate the screen from the durable marker, not from stale in-memory state.
+        page.reload()
+        page.waitForCondition { coldRestore != null }
+        assertThat(page.locator("#flight-import-pick-file")).isDisabled()
+        assertThat(page.locator("#flight-import-tab-ics")).isDisabled()
+        assertThat(page.locator("#flight-csv-commit")).hasCount(0)
+        restored = true
+        requireNotNull(coldRestore).json(batch())
+        assertEquals(2, reloads)
         assertThat(page.locator("#import-outcome")).containsText("Timed, awaiting confirmation: 1")
+        // A cold reload restores the batch, not the previously open UI page.
+        // Row 52 is on the second 50-row page; open it with the real paging control.
+        assertThat(page.locator("#flight-csv-page-previous")).isDisabled()
+        assertThat(page.locator("#import-flight-52")).hasCount(0)
+        val recoveredPage = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                response.url().contains("/api/v1/imports/flights/csv/TEST-csv/rows?") &&
+                response.url().contains("cursor=51")
+        }) {
+            page.locator("#flight-csv-page-next").clickComposeInMainList()
+        }
+        assertTrue(recoveredPage.ok(), "The recovered batch's second page must load")
+        assertThat(page.locator("#flight-csv-page-range")).hasText("51 / 51")
         show("import-flight-52")
         assertThat(page.locator("#flight-csv-commit")).hasCount(0)
         assertEquals(1, writes)
@@ -149,7 +188,21 @@ class FlightImportPagerWebE2ETest : WebE2ESupport() {
         page.route("$base/TEST-ics/rows?*") { it.json(body) }
         choose("\uFEFFBEGIN:VCALENDAR\r\nSUMMARY:SYNTH\r\nEND:VCALENDAR")
         show("flight-ics-passenger-confirm")
-        assertThat(page.locator("#flight-ics-commit")).isDisabled()
+        val commit = page.locator("#flight-ics-commit")
+        assertThat(commit).isDisabled()
+        if (requireNotNull(page.viewportSize()).width >= 600) {
+            // Frame the actual disabled action together with the identity controls on desktop.
+            // Merely finding the disabled button below the viewport is not visual evidence.
+            show("flight-ics-commit")
+            val framed = page.locator("#flight-ics-passenger-name,#flight-ics-passenger-confirm,#flight-ics-commit")
+                .evaluateAll("""els => els.length === 3 && els.every(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 &&
+                        r.right <= window.innerWidth && r.bottom <= window.innerHeight - 12;
+                })""") as Boolean
+            assertTrue(framed, "Desktop passenger identification and disabled import must share the visible viewport")
+            assertThat(commit).isDisabled()
+        }
         capture()
     }
 }

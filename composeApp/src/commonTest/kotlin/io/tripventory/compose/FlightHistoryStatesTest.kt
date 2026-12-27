@@ -5,10 +5,20 @@ import io.tripventory.compose.imports.canCommitImport
 import io.tripventory.compose.imports.canCommitCurrentImport
 import io.tripventory.compose.imports.IcsCommitAttempt
 import io.tripventory.compose.imports.IcsPassengerApproval
+import io.tripventory.compose.imports.ImportCommitRecovery
+import io.tripventory.compose.imports.ImportSourceKind
+import io.tripventory.compose.autovisit.MapSettings
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.api.CsvImportPreviewDto
 import io.tripventory.shared.api.CsvImportRowDto
 import io.tripventory.shared.api.IcsCommitRequestDto
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.SettingsCacheStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,6 +54,60 @@ class FlightHistoryStatesTest {
         requiresPassengerConfirmation = true,
         passengerConfirmed = true,
     )
+
+    @Test
+    fun `ambiguous import recovery survives recreation and only its account and batch can settle it`() = runTest {
+        val settings = MapSettings()
+        val accountA = OfflineReadCache(settings, "account-a")
+        val accountB = OfflineReadCache(settings, "account-b")
+        val ready = preview().copy(status = "PREVIEWED")
+        val first = ImportCommitRecovery(accountA)
+        assertTrue(first.begin(ImportSourceKind.ICS, ready.batchId))
+        val restored = ImportCommitRecovery(accountA)
+        val other = ImportCommitRecovery(accountB)
+        assertEquals(ImportCommitRecovery.Pending(ImportSourceKind.ICS, ready.batchId), restored.pending)
+        assertEquals(null, other.pending)
+        assertFalse(restored.begin(ImportSourceKind.CSV, "another-batch"))
+        assertFalse(restored.finish(ImportSourceKind.CSV, ready.batchId, ready))
+        assertFalse(restored.finish(ImportSourceKind.ICS, ready.batchId, ready.copy(batchId = "other")))
+        assertFalse(restored.finish(ImportSourceKind.ICS, ready.batchId, ready.copy(status = "UNKNOWN")))
+        assertTrue(restored.finish(ImportSourceKind.ICS, ready.batchId, ready.copy(status = "COMMITTED")))
+        assertEquals(null, ImportCommitRecovery(accountA).pending)
+        assertTrue(other.begin(ImportSourceKind.CSV, "other-account"))
+        assertEquals(null, ImportCommitRecovery(accountA).pending)
+    }
+
+    @Test
+    fun `account switch while durable marker is suspended cannot send the old commit`() = runTest {
+        val settings = MapSettings()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage by SettingsCacheStorage(settings) {
+            override suspend fun awaitPersistence() = withContext(NonCancellable) {
+                entered.complete(Unit)
+                release.await()
+            }
+        }
+        val oldAccount = ImportCommitRecovery(OfflineReadCache(storage, "account-a"))
+        var posts = 0
+        val oldCall = launch {
+            oldAccount.execute(ImportSourceKind.ICS, "batch-1") {
+                posts++
+                preview().copy(status = "COMMITTED")
+            }
+        }
+        entered.await()
+        oldCall.cancel()
+        val newAccount = ImportCommitRecovery(OfflineReadCache(settings, "account-b"))
+        assertEquals(null, newAccount.pending)
+        release.complete(Unit)
+        oldCall.join()
+        assertTrue(oldCall.isCancelled)
+        assertEquals(0, posts)
+        assertEquals(null, newAccount.pending)
+        assertEquals(null, ImportCommitRecovery(OfflineReadCache(settings, "account-b")).pending)
+        assertEquals(ImportCommitRecovery.Pending(ImportSourceKind.ICS, "batch-1"), oldAccount.pending)
+    }
 
     @Test
     fun `ics commit retry is rejected for stale batch revoked confirmation or edited passenger`() {

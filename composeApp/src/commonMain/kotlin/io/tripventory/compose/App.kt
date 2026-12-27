@@ -104,6 +104,12 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -167,12 +173,29 @@ fun App(
     val uiStrings = remember(displayLanguage.code, loadedLocaleVersion) { UiStrings(displayLanguage) }
     // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before session restore, catalogue loads and the sign-in gate, so it never touches account data.
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
+    // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
+    var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
-            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
+            val route = AppRoutes.parse(platformRouteHash())
+            val parsed = route as? AppRoute.SharedSnapshot
             if (parsed != publicShare) publicShare = parsed
+            val live = route as? AppRoute.LiveOdyssey
+            if (live != publicLive) publicLive = live
         }
+    }
+    publicLive?.let { live ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    val source = remember { io.tripventory.compose.live.KtorLiveOdysseySource(platformApiBaseUrl()) }
+                    DisposableEffect(source) { onDispose { source.close() } }
+                    io.tripventory.compose.live.LiveOdysseyPage(token = live.token, source = source)
+                }
+            }
+        }
+        return
     }
     publicShare?.let { share ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -440,11 +463,15 @@ fun App(
             }
         }
     }
+    val tripSyncRevision = remember(offlineOutbox) { kotlinx.coroutines.flow.MutableStateFlow(0L) }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
-        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
+        KtorOfflineMutationTransport.create(tokenProvider, expectedAccount = accountNamespace, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             readCache.invalidateRegionalCollection()
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
+            if (mutation.mutationType == io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE) {
+                tripSyncRevision.value++
+            }
         }
     }
     val offlineSync = remember(offlineOutbox, offlineTransport) { OfflineSyncEngine(offlineOutbox, offlineTransport) }
@@ -467,7 +494,27 @@ fun App(
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
-    LaunchedEffect(controller) { controller.start() }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val unreachable by OfflineMode.unreachable.collectAsState()
+    var controllerStarted by remember(controller) { mutableStateOf(false) }
+    LaunchedEffect(controller) {
+        controller.start(
+            offline = OfflineMode.disconnected.value,
+            onStarted = { controllerStarted = true },
+        )
+    }
+    LaunchedEffect(controller, activeRoadTripApi, disconnected) {
+        if (!disconnected) {
+            tripSyncRevision.collect {
+                refreshOfflineRoadTrips(readCache, offlineCopyStatus) { activeRoadTripApi.list() }
+            }
+        }
+    }
+    LaunchedEffect(controller, disconnected) {
+        if (!disconnected) {
+            retryOfflineTrips(offlineOutbox, controller::refreshPendingMutations) { controller.performOfflineSync() }
+        }
+    }
     val state by controller.state.collectAsState()
     val flightHistoryAvailability by controller.flightHistoryAvailability.collectAsState()
     val briefingAccessAllowed by controller.briefingAccessAllowed.collectAsState()
@@ -478,6 +525,16 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    LaunchedEffect(controller, offlineOutbox) {
+        offlineOutbox.changes.collect { controller.refreshPendingMutations() }
+    }
+    // Pending edits retry once connectivity returns, without cancelling a send because its own
+    // acknowledgement changed the queue. Historical road-trip drafts have their existing dedicated driver.
+    LaunchedEffect(controller) {
+        retryPendingOfflineWork(controller.pendingMutations, OfflineMode.disconnected) {
+            controller.performOfflineSync()
+        }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState
@@ -488,7 +545,6 @@ fun App(
     var capturePending by remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     val captureFocusState = remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     var captureFocus by captureFocusState
-    var captureCheckInSearch by remember(accountNamespace) { mutableStateOf(false) }
     val captureCheckInEntityState = remember(accountNamespace) { mutableStateOf<String?>(null) }
     var captureCheckInEntity by captureCheckInEntityState
     val showFlightEditorState = remember(accountNamespace) { mutableStateOf(false) }
@@ -500,7 +556,6 @@ fun App(
         showFlightTools = false
         capturePending = null
         captureFocus = null
-        captureCheckInSearch = false
         captureCheckInEntity = null
     }
     val roadTripToEditState = remember { mutableStateOf<String?>(null) }
@@ -510,16 +565,18 @@ fun App(
     var roadTripPrefill by roadTripPrefillState
     val logbookMemory = remember(accountNamespace) { io.tripventory.compose.timeline.LogbookMemoryNavigation() }
     val selectedDestination = route.destination()
+    val showingOverview = route.showsOverviewAtlas()
+    val isCountryMemories = route.isCountryMemoriesRoute()
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = showingOverview
     )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
         languageTag = activeLanguageTag,
-        enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
-        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload)
+        enabled = showingOverview && overviewPrefs.showRarityVaultPreview,
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload, disconnected)
     )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val scrollDestination = if (route is AppRoute.Settings) {
@@ -527,22 +584,50 @@ fun App(
     } else {
         selectedDestination
     }
-    val destinationScroll = androidx.compose.runtime.saveable.rememberSaveable(scrollDestination, saver = LazyListState.Saver) { LazyListState() }
+    val destinationScroll = remember(accountNamespace, scrollDestination) { LazyListState() }
     val overviewScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    val countryMemoriesScroll = remember(accountNamespace, route.takeIf { isCountryMemories }) { LazyListState() }
     val flightHistoryScroll = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, saver = LazyListState.Saver) { LazyListState() }
+    // Retain the list anchor across detail navigation, but never across accounts.
+    val journeysScroll = remember(accountNamespace) { LazyListState() }
+    val visitsScroll = remember(accountNamespace) { LazyListState() }
+    val albumHubScroll = remember(accountNamespace) { LazyListState() }
+    val albumOrigin = when (val current = route) {
+        is AppRoute.StampAlbum -> current
+        is AppRoute.EntityCard -> current.album
+        is AppRoute.Settings -> when (val origin = settingsOriginRoute) {
+            is AppRoute.StampAlbum -> origin
+            is AppRoute.EntityCard -> origin.album
+            else -> null
+        }
+        else -> null
+    }
+    val albumPageScroll = remember(accountNamespace, albumOrigin?.kind, albumOrigin?.code) { LazyListState() }
+    val albumDetailScroll = remember(accountNamespace, (route as? AppRoute.EntityCard)?.entityId) { LazyListState() }
+    val tripDetailScroll = remember(accountNamespace, route.takeIf { it is AppRoute.RoadTripDetail || it is AppRoute.JourneyDetail }) { LazyListState() }
+    fun retainedList(current: AppRoute): Boolean = current == AppRoute.RoadTrips ||
+        current is AppRoute.Explore && current.section == "visits" || current is AppRoute.StampAlbum
     val mainListState = when {
         route == AppRoute.Flights -> flightHistoryScroll
         route == AppRoute.Logbook -> logbookMemory.logbookScroll
-        route == AppRoute.Overview -> overviewScroll
+        isCountryMemories -> countryMemoriesScroll
+        showingOverview -> overviewScroll
+        route == AppRoute.RoadTrips -> journeysScroll
+        route is AppRoute.RoadTripDetail || route is AppRoute.JourneyDetail -> tripDetailScroll
+        route is AppRoute.Explore && selectedDestination == AppDestination.ROAD_TRIPS -> visitsScroll
+        route is AppRoute.StampAlbum -> if (albumOrigin?.code == null) albumHubScroll else albumPageScroll
+        albumOrigin != null && route is AppRoute.EntityCard -> albumDetailScroll
         else -> destinationScroll
     }
+    val latestMainListState by rememberUpdatedState(mainListState)
     fun navigateInternal(target: AppRoute, explicitFeature: Boolean) {
         clearCapture()
         if (route !is AppRoute.Settings && target is AppRoute.Settings) {
             settingsOriginRoute = route
         }
-        if (route.destination() == target.destination() && route != target &&
-            (route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
+        if (!retainedList(route) && !retainedList(target) && route.destination() == target.destination() && route != target &&
+            (target.destination() == AppDestination.ROAD_TRIPS ||
+                route is AppRoute.EntityCard || target is AppRoute.EntityCard ||
                 ((route is AppRoute.Explore || route is AppRoute.StampAlbum) &&
                     (target is AppRoute.Explore || target is AppRoute.StampAlbum)))
         ) {
@@ -562,7 +647,6 @@ fun App(
         navigate(target.route)
         capturePending = target
         showFlightEditor = target == QuickCaptureTarget.FLIGHT
-        captureCheckInSearch = target == QuickCaptureTarget.CHECK_IN
     }
     // Resolve the destination's scroll state after navigation, never the list captured by the old click handler.
     LaunchedEffect(route, capturePending) {
@@ -586,10 +670,10 @@ fun App(
                 if (route !is AppRoute.Settings && current is AppRoute.Settings) {
                     settingsOriginRoute = route
                 }
-                if (route.destination() == current.destination() &&
+                if (!retainedList(route) && !retainedList(current) && route.destination() == current.destination() &&
                     (route is AppRoute.EntityCard || current is AppRoute.EntityCard)
                 ) {
-                    mainListState.requestScrollToItem(0)
+                    latestMainListState.requestScrollToItem(0)
                 }
                 logbookMemory.navigating(route, current)
                 if (current !is AppRoute.EntityCard) setBrowseMemory.leaveEntityCards()
@@ -638,15 +722,25 @@ fun App(
 
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
-            (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            route is AppRoute.EntityCard || (showingOverview && state.savedFlights.isNotEmpty()) ||
+            (selectedDestination == AppDestination.EXPLORE && state.savedFlights.any { it.status == "PLANNED" }) ||
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
-    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW
-    LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue) {
-        if (needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
+    // Legacy widget links still load the catalogue when opening inside Overview.
+    val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW || route is AppRoute.Explore
+    LaunchedEffect(placeCatalogue, accountNamespace, needsPlaceCatalogue, disconnected) {
+        if (!disconnected && needsPlaceCatalogue && (!previewScoped || !placeCatalogue.isAvailable())) placeCatalogue.refreshInBackground()
     }
 
-    LaunchedEffect(selectedDestination, controller) { controller.loadForDestination(selectedDestination) }
+    LaunchedEffect(selectedDestination, controller, disconnected, controllerStarted) {
+        if (!controllerStarted) return@LaunchedEffect
+        if (disconnected) {
+            controller.markDisconnected()
+        } else {
+            controller.resumeWhenOnline()
+            controller.loadForDestination(selectedDestination)
+        }
+    }
 
     AutoVisitSessionEffects(autoVisit, route) {
         exploreStore.syncAndRefresh(refreshUnloaded = false)
@@ -654,7 +748,7 @@ fun App(
     }
 
     val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
-    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit) {
+    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit, LocalOffline provides (disconnected || unreachable)) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController,
@@ -707,7 +801,6 @@ fun App(
         onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,
-        captureCheckInSearch = captureCheckInSearch,
         captureCheckInEntityState = captureCheckInEntityState,
         captureFocusState = captureFocusState,
         countryPrefsVersionState = countryPrefsVersionState,
@@ -730,5 +823,35 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
+}
+
+/** Connectivity and queue changes interrupt idle waiting, never the active shared sync send. */
+internal suspend fun retryPendingOfflineWork(
+    pending: StateFlow<List<io.tripventory.shared.offline.PendingMutation>>,
+    disconnected: StateFlow<Boolean>,
+    sync: suspend () -> Unit,
+) {
+    fun hasPendingWork(rows: List<io.tripventory.shared.offline.PendingMutation>): Boolean {
+        val blocked = mutableSetOf<io.tripventory.shared.offline.MutationStream>()
+        for (row in rows) {
+            val stream = io.tripventory.shared.offline.streamOf(row)
+            if (row.state == io.tripventory.shared.offline.MutationState.CONFLICT) blocked += stream
+            if (row.state == io.tripventory.shared.offline.MutationState.PENDING && stream !in blocked &&
+                row.mutationType != io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE) return true
+        }
+        return false
+    }
+    var delayMillis = 15_000L
+    val readiness = combine(pending, disconnected) { queue, offline -> queue to offline }
+    while (true) {
+        val queue = readiness.first { (rows, offline) -> !offline && hasPendingWork(rows) }.first
+        if (withTimeoutOrNull(delayMillis) { readiness.first { (rows, offline) -> offline || rows != queue } } != null) {
+            delayMillis = 15_000L
+            continue
+        }
+        if (disconnected.value || pending.value != queue) continue
+        cancellableRunCatching { sync() }
+        delayMillis = if (pending.value != queue) 15_000L else (delayMillis * 2).coerceAtMost(120_000L)
     }
 }

@@ -1,8 +1,10 @@
 package io.tripventory.privacy
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.common.ConflictException
 import io.tripventory.privacy.application.SharingCircleService
 import io.tripventory.privacy.domain.CircleConsentRecord
+import io.tripventory.privacy.domain.CircleLinkRecord
 import io.tripventory.privacy.domain.SharingCircleRecord
 import io.tripventory.privacy.infrastructure.jdbc.SharingCircleRepository
 import io.tripventory.shared.api.PrivacyVisibilityDto
@@ -53,6 +55,7 @@ class SharingCircleServiceUnitTest {
             return true
         }
         override fun revokeAllLinks(userId: UUID, revokedAt: Instant) = Unit
+        override fun openLinks(userId: UUID, now: Instant) = emptyList<CircleLinkRecord>()
         override fun revokeConsents(userId: UUID, revokedAt: Instant, circleId: UUID?, kind: LiveConsentKind?): Int {
             val owned = circles.filter { it.userId == userId }.map { it.id }.toSet()
             val matching = consents.values.filter {
@@ -157,6 +160,30 @@ class SharingCircleServiceUnitTest {
         clock.current = days(13)
         service.grantConsent(user, id, LiveConsentKind.FLIGHTS, null)
         assertFalse(visible(days(12)), "revoked in between")
+    }
+
+    @Test
+    fun `expiry edit changes only the exact active set atomically and never revives a grant`() {
+        val id = circle()
+        val places = service.grantConsent(user, id, LiveConsentKind.PLACES, days(1).toString())
+        val flights = service.grantConsent(user, id, LiveConsentKind.FLIGHTS, days(3).toString())
+        val snapshot = listOf(places, flights)
+        service.updateActiveExpiry(user, id, days(2).toString(), snapshot)
+        val changed = service.circles(user).circles.single().consents
+        assertTrue(changed.all { it.expiresAt == days(2).toString() })
+        assertEquals(snapshot.map { it.id }.toSet(), changed.map { it.id }.toSet())
+        assertThrows(ConflictException::class.java) { service.updateActiveExpiry(user, id, days(4).toString(), snapshot) }
+        assertEquals(changed, service.circles(user).circles.single().consents)
+        service.revokeConsent(user, id, LiveConsentKind.PLACES)
+        assertThrows(ConflictException::class.java) { service.updateActiveExpiry(user, id, days(4).toString(), changed) }
+        assertEquals(listOf(LiveConsentKind.FLIGHTS), service.circles(user).circles.single().consents.map { it.kind })
+        assertEquals(days(2).toString(), service.circles(user).circles.single().consents.single().expiresAt)
+        clock.current = days(2)
+        assertThrows(ConflictException::class.java) { service.updateActiveExpiry(user, id, days(4).toString(), changed) }
+        assertTrue(service.consentedKinds(user).isEmpty())
+        val replacement = service.grantConsent(user, id, LiveConsentKind.FLIGHTS, days(4).toString())
+        assertThrows(ConflictException::class.java) { service.updateActiveExpiry(user, id, days(5).toString(), changed) }
+        assertEquals(listOf(replacement), service.circles(user).circles.single().consents)
     }
 
     @Test

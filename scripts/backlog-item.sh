@@ -80,6 +80,10 @@ if [ "${1:-}" = "--recover-closed" ]; then
 fi
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
+  # The pinned launcher consumes only the verified number on stdout.
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    exec 3>&1 1>&2
+  fi
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
@@ -217,6 +221,9 @@ $metadata" --jq .html_url)"; then
   printf 'Draft created for %s: %s\n' "$tid" "$url"
   echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
   printf 'Publish the implementation: git push origin HEAD:refs/heads/%s\n' "$branch"
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    printf '%s\n' "$number" >&3
+  fi
   exit 0
 fi
 
@@ -362,6 +369,8 @@ def claim_label(key, raw):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,127}", raw):
         return None
     value = re.sub(r"[ _]+", "-", raw.strip().lower())
+    if key == "model" and re.fullmatch(r"claude-sonnet-5[.-][56]", value) and "claude-sonnet" in (models or {}):
+        return "claude-sonnet"
     return CLAIM_ALIASES[key].get(value, value)
 
 def table_rows(guide, name, width):
@@ -484,19 +493,45 @@ ASTRA_MED = {
 LOCAL_ASTRA_HIGH = {"code", "ops", "ui-lite", "ui", "research", "source-research", "art"}
 
 
+# Owner decision for the explicitly enumerated follow-up wave; not a new
+# global rating floor, and not an exception to status/ownership or capability checks.
+def rating_wave(it):
+    return re.fullmatch(r"TV-12(?:7[1-9]|8[0-7])", it["id"]) is not None
+
+
+def rating_wave_run(model, effort):
+    return model == "gpt-6.3-astra" and effort == "medium"
+
+
 def astra_rating_medium(it, model_id, effort):
-    return (it["tier"] == "med"
-            and model_id == "gpt-6.3-astra" and effort == "medium")
+    return ((it["tier"] == "med" or rating_wave(it)) and rating_wave_run(model_id, effort))
 
 
 def model_slots(it):
     # Escalation order. A per-ticket Model: override replaces the profile's primary for that ticket only.
     p = (profiles or {}).get(it["profile"])
+    if rating_wave(it):
+        # Both MED and HIGH follow-up tickets use this exact fresh-claim slot.
+        model = (models or {}).get("gpt-6.3-astra")
+        return [("primary", model, "medium")] if p and model and "medium" in model["efforts"] else []
     slots = list(p["slots"]) if p else []
     if it.get("override"):
         override_model, override_effort = it["override"]
         slots = [("override", override_model, override_effort)] + [
             s for s in slots if s[0] != "primary" and (s[0] == "fallback" or s[1]["id"] != override_model["id"])]
+    if p and it["tier"] == "high":
+        # Both current Opus releases can start HIGH work, including profiles
+        # where Opus was previously reserved for escalation.
+        for opus in ("claude-opus-5-6", "claude-opus-5-5"):
+            if opus not in models:
+                continue
+            for index, (role, model, effort) in enumerate(slots):
+                if model["id"] == opus:
+                    slots[index] = ("economical" if role == "fallback" else role, model,
+                                    effort if effort_at_least(effort, "high") else "high")
+                    break
+            else:
+                slots.append(("economical", models[opus], "high"))
     model_id, effort = None, None
     if it["tier"] == "med" and it["profile"] in ASTRA_MED:
         model_id, effort = "gpt-6.3-astra", ASTRA_MED[it["profile"]]
@@ -559,6 +594,8 @@ LOW_FRESH_MAX_EFFORT = {
 
 
 def low_model_effort_ok(model_id, effort, it):
+    if model_id == "claude-sonnet" and it["profile"] == "code-low":
+        return effort == "medium"
     ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
     if model_id == "gemini-helium" and it["profile"] not in HELIUM_RESEARCH_PROFILES:
         ceiling = "high"
@@ -566,12 +603,14 @@ def low_model_effort_ok(model_id, effort, it):
 
 
 def fresh_model_allowed(it, model_id):
+    if rating_wave(it) and model_id != "gpt-6.3-astra":
+        return False
     if model_id in RETIRED_MODELS:
         return False
     if model_id == "glm-5.3" and set(effective_needs(it)) & GLM_FORBIDDEN_NEEDS:
         return False
-    # Helium may gather facts for a stronger reviewer, but must not own HIGH work.
-    if it["tier"] == "high" and model_id == "gemini-helium":
+    # Keep bounded fact gathering separate from HIGH work.
+    if it["tier"] == "high" and model_id in {"gemini-helium", "gpt-6-luna"}:
         return False
     return True
 
@@ -585,12 +624,15 @@ def fresh_model_slots(it):
 def effective_needs(it):
     p = (profiles or {}).get(it["profile"])
     return sorted(set(it["needs"]) | (p["requires"] if p else set()) |
-                  ({"web-research", "vision"} if place_rating(it) else set()))
+                  ({"web-research", "vision"} if place_rating(it) else set()) |
+                  ({"web-research"} if rating_wave(it) else set()))
 
 def parse_run(it):
     it["profile"], it["needs"], it["model"], it["why"], it["run_errors"] = "", [], "", "", []
     it["override"] = None
     if not it["run_lines"]:
+        if rating_wave(it):
+            it["run_errors"].append("rating follow-up requires its approved Run: profile")
         if place_rating_lane(it):
             it["run_errors"].append("editorial place rating requires place-rating profile")
         return
@@ -600,6 +642,11 @@ def parse_run(it):
     it["profile"] = parts[0].lower()
     if place_rating_lane(it) and it["profile"] != "place-rating":
         it["run_errors"].append("editorial place rating requires place-rating profile")
+    if rating_wave(it):
+        expected_profile = "source-research" if it["id"] == "TV-1286" else "place-rating"
+        expected_tier = "high" if it["id"] in {"TV-1285", "TV-1287"} else "med"
+        if it["profile"] != expected_profile or it["tier"] != expected_tier:
+            it["run_errors"].append("rating follow-up requires its approved profile and tier")
     if it["profile"] == "place-rating" and it["tier"] == "low":
         it["run_errors"].append("place-rating requires MED or HIGH tier")
     if it["profile"] == "secure-pinned" and it["tier"] != "med":
@@ -646,6 +693,8 @@ def parse_run(it):
             it["why"] = value
         else:
             it["run_errors"].append(f"unknown Run: clause {key or part}")
+    if rating_wave(it) and it["override"] and not rating_wave_run(it["override"][0]["id"], it["override"][1]):
+        it["run_errors"].append("rating follow-up requires GPT-6.3 Astra Medium")
     if place_rating(it) and it["override"]:
         model_id, effort = it["override"][0]["id"], it["override"][1]
         astra_medium = astra_rating_medium(it, model_id, effort)
@@ -708,10 +757,15 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
-route_base = os.environ.get("TRIPVENTORY_ROUTE_BASE_MODEL")
-route_visual = os.environ.get("TRIPVENTORY_ROUTE_VISUAL_MODEL")
-route_light = os.environ.get("TRIPVENTORY_ROUTE_LIGHT_MODEL")
-route_research = os.environ.get("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
+
+def configured_model(key):
+    raw = os.environ.get(key)
+    return None if raw is None else claim_label("model", raw) or ""
+
+route_base = configured_model("TRIPVENTORY_ROUTE_BASE_MODEL")
+route_visual = configured_model("TRIPVENTORY_ROUTE_VISUAL_MODEL")
+route_light = configured_model("TRIPVENTORY_ROUTE_LIGHT_MODEL")
+route_research = configured_model("TRIPVENTORY_ROUTE_RESEARCH_MODEL")
 raw_base_caps = os.environ.get("TRIPVENTORY_ROUTE_BASE_CAPS")
 route_enabled = any(v is not None for v in (route_base, route_visual, route_light, route_research, raw_base_caps))
 base_caps = parse_caps(raw_base_caps) if route_enabled else agent_caps
@@ -803,7 +857,7 @@ def caps_for(it):
     return slot_caps(*routed_slot(it))
 
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
-fixed_effort_model = os.environ.get("TRIPVENTORY_FIXED_EFFORT_MODEL")
+fixed_effort_model = configured_model("TRIPVENTORY_FIXED_EFFORT_MODEL")
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
@@ -815,6 +869,8 @@ if fixed_effort_model is not None and (fixed_effort is None or not agent_models 
     sys.exit(2)
 
 def local_policy_slot_ok(it, model_id, effort):
+    if rating_wave(it):
+        return rating_wave_run(model_id, effort)
     if local_model_policy != "astra":
         return True
     expected = {"low": "gemini-helium", "med": "gpt-6.3-astra", "high": "gpt-6-astra"}
@@ -861,6 +917,8 @@ def agent_slot(it):
     return None
 
 def model_ok(it):
+    if rating_wave(it):
+        return agent_slot(it) is not None
     return agent_models is None or agent_slot(it) is not None
 
 def native_exa_proof_ok(it, model, effort):
@@ -897,6 +955,9 @@ def native_exa_proof_ok(it, model, effort):
                       and isinstance(e.get("place_slug"), str)
                       and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["place_slug"])
                       and bounds[0] <= e["place_slug"][0] <= bounds[1]}
+        else:
+            batch = verifier["attraction_batch"](it["lanes"], ticket=it["id"])
+            sample = verifier["attraction_sample"](batch, root)
         return verifier["valid_cached_evidence"](evidence, distinct_hosts=airport_work,
               sample=sample, max_age_days=None)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
@@ -905,6 +966,11 @@ def native_exa_proof_ok(it, model, effort):
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if rating_wave(it):
+        if not rating_wave_run(claim_model, claim_effort):
+            return "owner-approved rating follow-up requires exactly GPT-6.3 Astra Medium"
+        if not profile_ok(it):
+            return "invalid or unavailable rating follow-up Run: profile"
     if (local_model_policy == "astra" and it["tier"] != "low"
             and "web-research" in effective_needs(it)
             and not native_exa_proof_ok(it, claim_model, claim_effort)):
@@ -981,7 +1047,9 @@ def run_expansion(it):
     if it.get("override") and it["override"][0]["id"] == "gemini-helium":
         model, effort = it["override"]
         primary = f"{model['name']} {helium_effort_floor(it, model['id'], effort)}"
-    if it["tier"] == "low":
+    if rating_wave(it):
+        text = f"*(Run: {it['profile']} → GPT-6.3 Astra · medium; owner-approved exact slot, no fallback"
+    elif it["tier"] == "low":
         allowed = [f"{m['name']} · {effort}" for _, m, effort in fresh_model_slots(it)]
         text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no approved LOW model; re-tier or adjust the profile")
         if p:
@@ -1304,6 +1372,7 @@ def dispatchable_items(tier=""):
             if lanes_available(it["lanes"], busy_lanes)
             and profile_ok(it) and caps_ok(it) and model_ok(it)
             and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
+            and it["id"] not in set(filter(None, os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(",")))
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
 
@@ -1363,7 +1432,7 @@ def explain_tier(tier, output=sys.stderr, compact=False):
             reasons.append("verification only (see --verification)")
         if tid in unreviewed:
             reasons.append("review prior acceptance before dispatch; missing PR, head or remaining scope")
-        if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET"):
+        if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET") or tid in os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(","):
             reasons.append("local owner lock unavailable in this invocation")
         if tid in claimed_ids:
             reasons.append("already claimed: " + ticket_ref(tid))
@@ -1716,7 +1785,11 @@ elif cmd == "--run-model":
         sys.stderr.write("Usage: TRIPVENTORY_MODELS=<claim id>,... backlog-item.sh --run-model TV-xxx\n")
         sys.exit(2)
     slot = agent_slot(by_id[tid])
-    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None or ((route_enabled or local_model_policy == "astra" or (slot[1]["id"] == "gpt-6.3-astra" and agent_caps is not None)) and not caps_ok(by_id[tid])):
+    if (rating_wave(by_id[tid]) or agent_caps is not None or route_enabled or local_model_policy == "astra") and not caps_ok(by_id[tid]):
+        missing = sorted(set(effective_needs(by_id[tid])) - (caps_for(by_id[tid]) or set()))
+        sys.stderr.write(f"{tid}: unavailable capabilities: {', '.join(missing) or 'local route policy'}.\n")
+        sys.exit(4)
+    if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")

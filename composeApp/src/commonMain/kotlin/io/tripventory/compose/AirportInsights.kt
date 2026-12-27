@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,9 +24,42 @@ import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+
+internal val privateFlightProjectionKeys = listOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+
+/** A previously computed private projection cannot survive revocation or account replacement. */
+internal data class PrivateHistoryProjection<T>(
+    val owner: OfflineReadCache,
+    val stamp: PrivateReadRevocations,
+    val value: T,
+) {
+    fun visible(cache: OfflineReadCache, scopes: List<String>): T? {
+        val latest = cache.privateReadRevocations.value
+        return value.takeIf {
+            owner === cache && scopes.all { scope ->
+                !cache.privateReadDenied(scope) && stamp.currentFor(latest, scope)
+            }
+        }
+    }
+}
+
+internal data class PrivateHistoryFrame(val denied: Boolean, val key: List<Any?>)
+
+@Composable
+internal fun privateHistoryFrame(cache: OfflineReadCache, scopes: List<String>): PrivateHistoryFrame {
+    val observedDenials by cache.privateReadDenials.collectAsState()
+    val observedRevocations by cache.privateReadRevocations.collectAsState()
+    val currentDenials = cache.privateReadDenials.value.let { if (it == observedDenials) observedDenials else it }
+    val current = cache.privateReadRevocations.value.let { if (it == observedRevocations) observedRevocations else it }
+    return PrivateHistoryFrame(scopes.any { it in currentDenials },
+        listOf(current.accountEpoch, scopes.map { current.scopes[it] }))
+}
 
 /**
  * Every flight of the user as route lines, from cached flights, flights queued offline and the on-device airport copy.
@@ -44,10 +78,16 @@ internal fun rememberFlightRouteMap(
 ): FlightRouteMap? {
     val revision by catalogue.revision.collectAsState()
     // Reuse the catalogue and parsed log while scrubbing. A catalogue refresh can finish after first paint.
-    var build by remember(catalogue, readCache, outbox) {
-        mutableStateOf<((Int?, Int?) -> FlightRouteMap)?>(null)
+    val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
+    var projection by remember(catalogue, readCache, outbox) {
+        mutableStateOf<PrivateHistoryProjection<(Int?, Int?) -> FlightRouteMap>?>(null)
     }
-    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey) {
+    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey, privateFrame.key, privateFrame.denied) {
+        if (privateFrame.denied || privateFlightProjectionKeys.any(readCache::privateReadDenied)) {
+            projection = null
+            return@LaunchedEffect
+        }
+        val stamp = readCache.privateReadRevocations.value
         // One entry per IATA code; an active airport wins over a closed one that used the same code.
         val byIata = catalogue.all()
             .filter { it.iataCode.isNotBlank() }
@@ -85,14 +125,21 @@ internal fun rememberFlightRouteMap(
             }
         val airspace = RouteAirspace.load()
         val inputs = synced + dateOnly + queued
-        build = { single, through ->
-            FlightRouteMapBuilder.build(inputs, airspace = airspace, labelOf = { labels[it] }, year = single, throughYear = through) { coordinates[it] }
+        currentCoroutineContext().ensureActive()
+        val built: (Int?, Int?) -> FlightRouteMap = { single, through ->
+            FlightRouteMapBuilder.build(
+                inputs, airspace = airspace, labelOf = { labels[it] }, year = single,
+                throughYear = through, airspaceUnavailable = airspace == null
+            ) { coordinates[it] }
         }
+        val next = PrivateHistoryProjection(readCache, stamp, built)
+        if (next.visible(readCache, privateFlightProjectionKeys) != null) projection = next
     }
+    val build = projection?.visible(readCache, privateFlightProjectionKeys)
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
 }
 
-/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
+/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview). */
 @Composable
 internal fun AirportInsights(
     catalogue: AirportOfflineCatalogue,
@@ -102,17 +149,21 @@ internal fun AirportInsights(
     refreshKey: Any? = null,
     aircraftTypeApi: AircraftTypeApi? = null
 ) {
-    val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
-    var showRoutes by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick = { showRoutes = !showRoutes }) {
-            Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
+    val privateFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
+    if (privateFrame.denied) return
+    // A rapid deny/regrant may be coalesced by Compose. The revision key still
+    // retires every remembered private shelf before rebuilding from its cache.
+    key(readCache, privateFrame.key) {
+        val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
+        var showRoutes by remember { mutableStateOf(false) }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = { showRoutes = !showRoutes }) {
+                Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
+            }
+            if (showRoutes) FlightRouteMapPanel(routeMap)
+            RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
+            AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
+            PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
         }
-        if (showRoutes) FlightRouteMapPanel(routeMap)
-        ConnectionRiskCard(catalogue, readCache, strings, refreshKey)
-        RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
-        AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
-        PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
-        UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
     }
 }

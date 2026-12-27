@@ -1,6 +1,9 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.regex.Pattern
@@ -11,12 +14,93 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `fresh account overview renders its stats without travel`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
+        val dashboard = Pattern.compile("/api/v1/dashboard/summary(?:\\?.*)?$")
+        val held = mutableListOf<Route>()
+        var hold = true
+        page.route(dashboard) { route ->
+            if (hold && route.request().method() == "GET") held += route else route.resume()
+        }
+        try {
+            page.navigate("$webBaseUrl/#/overview")
+            page.waitForCondition { held.isNotEmpty() }
+            page.locator("#main-scroll-list").waitFor()
+            val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            page.mouse().move(list.x + 12.0, list.y + list.height / 2)
+            page.waitForCondition {
+                if (page.locator("#dashboard-loading").isVisible()) true
+                else {
+                    page.mouse().wheel(0.0, list.height / 3)
+                    false
+                }
+            }
+            assertThat(page.locator("#dashboard-loading")).isVisible()
+            assertThat(page.locator("#first-atlas-entry")).hasCount(0)
+            assertThat(page.locator("#overview-sets")).hasCount(0)
+            assertThat(page.locator("#overview-countries")).hasCount(0)
+            hold = false
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && dashboard.matcher(it.url()).find() },
+                { held.toList().forEach { it.resume() }; held.clear() },
+            )
+            assertTrue(response.ok(), "The real empty dashboard response must succeed")
+            assertThat(page.locator("#first-atlas-entry")).isVisible()
+            assertThat(page.locator("#overview-sets")).hasCount(0)
+            assertThat(page.locator("#overview-countries")).hasCount(0)
+            // The loading panel may have required scrolling. Restore the actual welcome header
+            // before capturing the untouched first atlas (no injected dismissal/preferences).
+            val welcomeHeader = page.locator("#first-atlas-header")
+            page.waitForCondition {
+                val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+                val header = welcomeHeader.boundingBox()
+                if (header != null && header.y >= viewport.y &&
+                    header.y + header.height <= viewport.y + viewport.height) true
+                else {
+                    page.mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2)
+                    page.mouse().wheel(0.0, -viewport.height / 3)
+                    false
+                }
+            }
+            captureEvidence("overview-first-atlas-phone")
+        } finally {
+            hold = false
+            held.forEach { runCatching { it.resume() } }
+            page.unroute(dashboard)
+        }
         dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasText(Pattern.compile("^0\\s*Flights flown$"))
         flights.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("overview-empty-phone")
+        // The normal heading must return when the first-run hero is dismissed. Use the
+        // shadow-aware locator union so an unmounted lazy header never blocks scrolling.
+        val headerAndList = page.locator("#global-header, #main-scroll-list")
+        val list = page.locator("#main-scroll-list")
+        page.waitForCondition {
+            val visible = headerAndList.evaluateAll(
+                """nodes => {
+                    const headers = nodes.filter(node => node.id === "global-header");
+                    const lists = nodes.filter(node => node.id === "main-scroll-list");
+                    if (headers.length !== 1 || lists.length !== 1) return false;
+                    const header = headers[0].getBoundingClientRect();
+                    const list = lists[0].getBoundingClientRect();
+                    return header.width > 0 && header.height > 0 &&
+                        header.top >= list.top && header.bottom <= list.bottom;
+                }""",
+            ) as Boolean
+            if (visible) true
+            else {
+                val viewport = checkNotNull(list.boundingBox())
+                page.mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2)
+                page.mouse().wheel(0.0, -viewport.height / 3)
+                false
+            }
+        }
+        assertThat(page.locator("#first-atlas-entry")).hasCount(0)
+        assertThat(page.getByText("Collect the world.", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        page.openOverviewDetails()
+        assertThat(page.locator("#explore-omni-search")).isVisible()
+        page.openOverviewDetails(countries = true)
+        assertThat(page.locator("#explore-section-countries")).isVisible()
     }
 }

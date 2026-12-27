@@ -19,6 +19,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
@@ -128,6 +129,10 @@ interface TravelDataApi {
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
+    suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
+        timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
+    suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
@@ -206,6 +211,8 @@ interface TravelDataApi {
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
+    suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String? = null): VisitEpisodeDto =
+        throw UnsupportedOperationException("Idempotent visit capture not configured")
     suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto
     suspend fun deleteVisit(visitId: String)
     suspend fun restoreActivity(activityId: String)
@@ -275,6 +282,34 @@ interface TravelDataApi {
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
     suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
         io.tripventory.shared.api.SharingCirclesResponseDto()
+    /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
+    fun forSharingAccount(accountNamespace: String): TravelDataApi = this
+    /** One explicit first-visit action: bind original login and private read generation. */
+    fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
+    fun isExploreQuickVisitCurrent(): Boolean = false
+    /** Bind owner-only Explore reads, including reauthorization of a denied cached state. */
+    fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
+    fun isExploreStateReadCurrent(): Boolean = false
+    /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
+    suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun deleteSharingCircle(circleId: String): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun grantCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        expiresAt: String?,
+    ): io.tripventory.shared.api.CircleConsentDto =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
+        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeCircleConsent(circleId: String, kind: io.tripventory.shared.livemoments.LiveConsentKind): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeLiveLink(linkId: String): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
+    suspend fun revokeAllSharing(): Unit =
+        throw UnsupportedOperationException("Live sharing management not configured")
     /** Live "I'm here now" capture (`POST /api/v1/live/here-now`, TV-1060). */
     suspend fun recordHereNow(request: io.tripventory.shared.api.HereNowRequestDto): io.tripventory.shared.api.HereNowResponseDto =
         throw UnsupportedOperationException("Live check-in not configured")
@@ -295,8 +330,35 @@ class KtorTravelDataApi(
     private val http: HttpClient,
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
-    private val languageTag: String = "en"
+    private val languageTag: String = "en",
+    private val sharingExpectedAccount: String? = null,
+    private val quickVisitNamespace: String? = null,
+    private val quickVisitLogin: GoogleLoginGeneration? = null,
+    private val quickVisitAllowed: (() -> Boolean)? = null,
+    private val quickVisitWriteAllowed: Boolean = false,
+    private val exploreConnectionEpoch: Long? = null,
 ) : TravelDataApi {
+
+    override fun forSharingAccount(accountNamespace: String): TravelDataApi =
+        KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, accountNamespace)
+
+    override fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? =
+        bindExploreScope(accountNamespace, allowed, write = true)
+
+    override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? =
+        bindExploreScope(accountNamespace, allowed, write = false)
+
+    private fun bindExploreScope(accountNamespace: String, allowed: () -> Boolean, write: Boolean): TravelDataApi? {
+        if (quickVisitNamespace != null) return null
+        val binding = captureExploreRequestBinding(accessTokens, baseUrl, accountNamespace, allowed) ?: return null
+        return KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, sharingExpectedAccount,
+            accountNamespace, binding.login, allowed, write, binding.connectionEpoch).takeIf { it.isExploreStateReadCurrent() }
+    }
+
+    override fun isExploreQuickVisitCurrent(): Boolean = quickVisitWriteAllowed && isExploreStateReadCurrent()
+
+    override fun isExploreStateReadCurrent(): Boolean = exploreRequestBindingCurrent(accessTokens, baseUrl,
+        quickVisitNamespace, quickVisitLogin, quickVisitAllowed, exploreConnectionEpoch)
 
     override suspend fun countriesProgress(): CountryProgressDto = call { token ->
         http.get("$baseUrl/api/v1/countries") { auth(token) }.body()
@@ -352,6 +414,26 @@ class KtorTravelDataApi(
             through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
+    }
+
+    override suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        compare: Boolean, timeZoneId: String?): io.tripventory.shared.api.TravelAnalyticsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("compare", compare)
+            timeZoneId?.let { parameter("timeZone", it) }
+        }.body()
+    }
+
+    override suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String, cursor: String?, limit: Int): io.tripventory.shared.api.TravelAnalyticsItemsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("kind", kind); parameter("status", status)
+            cursor?.let { parameter("cursor", it) }; parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->
@@ -553,13 +635,18 @@ class KtorTravelDataApi(
     override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         return call { token ->
+            // The token provider can suspend after the caller last checked connectivity.
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
             http.get("$baseUrl/api/v1/places/city-equivalents") {
                 auth(token); parameter("cityIds", cityIds.joinToString(","))
             }.body()
         }
     }
 
-    override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
+    override suspend fun entityDetail(entityId: String): EntityDetailDto? = quickVisitCall { token ->
+        require(quickVisitNamespace == null || quickVisitWriteAllowed)
+        // Do not turn a known disconnect after token acquisition into a remote read.
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         try {
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
@@ -624,8 +711,32 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/visits/timeline") { auth(token) }.body()
     }
 
-    override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
+    override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = quickVisitCall { token ->
+        require(quickVisitNamespace == null || (quickVisitWriteAllowed && request.firstVisitOnly)) { "Explore quick visit must remain first-visit-only" }
         http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?): VisitEpisodeDto = call { token ->
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val authProvider = accessTokens as? GoogleAuthProvider
+        if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+            throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+        }
+        try {
+            // Access-token acquisition can suspend after the durable sender checked connectivity.
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+            http.post("$baseUrl/api/v1/visits") {
+                auth(token)
+                parameter("clientMutationId", clientMutationId)
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }.body<VisitEpisodeDto>()
+        } finally {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+                throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+            }
+        }
     }
 
     override suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto = call { token ->
@@ -738,7 +849,7 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun exploreState(knownRevision: String?): ExploreStateFetch = call { token ->
+    override suspend fun exploreState(knownRevision: String?): ExploreStateFetch = quickVisitCall { token ->
         try {
             val response = http.get("$baseUrl/api/v1/explore/state") {
                 auth(token)
@@ -751,7 +862,7 @@ class KtorTravelDataApi(
         }
     }
 
-    override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): ExploreHistoryDto = call { token ->
+    override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): ExploreHistoryDto = quickVisitCall { token ->
         http.get("$baseUrl/api/v1/explore/state/history") {
             auth(token)
             parameter("revision", revision)
@@ -760,7 +871,7 @@ class KtorTravelDataApi(
         }.body()
     }
 
-    override suspend fun explorePlaceHistory(placeId: String, revision: String, offset: Int, limit: Int): ExploreHistoryDto = call { token ->
+    override suspend fun explorePlaceHistory(placeId: String, revision: String, offset: Int, limit: Int): ExploreHistoryDto = quickVisitCall { token ->
         http.get("$baseUrl/api/v1/explore/state/history") {
             auth(token)
             parameter("revision", revision)
@@ -905,8 +1016,58 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = call { token ->
+    override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = sharingCall { token ->
         http.get("$baseUrl/api/v1/sharing/circles") { auth(token) }.body()
+    }
+
+    override suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto = sharingCall { token ->
+        http.post("$baseUrl/api/v1/sharing/circles") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.CreateSharingCircleRequestDto(name))
+        }.body()
+    }
+
+    override suspend fun deleteSharingCircle(circleId: String) = sharingCall { token ->
+        http.delete("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun grantCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        expiresAt: String?,
+    ): io.tripventory.shared.api.CircleConsentDto = sharingCall { token ->
+        http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.GrantCircleConsentRequestDto(expiresAt))
+        }.body()
+    }
+
+    override suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
+        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>) = sharingCall { token ->
+        http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consent-expiry") {
+            auth(token); contentType(ContentType.Application.Json)
+            setBody(io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto(expiresAt, expectedActive))
+        }
+        Unit
+    }
+
+    override suspend fun revokeCircleConsent(
+        circleId: String,
+        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+    ) = sharingCall { token ->
+        http.delete("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun revokeLiveLink(linkId: String) = sharingCall { token ->
+        http.delete("$baseUrl/api/v1/sharing/links/${linkId.encodeURLPathPart()}") { auth(token) }
+        Unit
+    }
+
+    override suspend fun revokeAllSharing() = sharingCall { token ->
+        http.post("$baseUrl/api/v1/sharing/revoke-all") { auth(token) }
+        Unit
     }
 
     override suspend fun recordHereNow(
@@ -957,8 +1118,22 @@ class KtorTravelDataApi(
         header(HttpHeaders.AcceptLanguage, preferredLanguage)
     }
 
-    private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(accessTokens, block)
+    /** A Settings coroutine may outlive its account while a token refresh is suspended. */
+    private suspend fun <T> sharingCall(block: suspend (token: String?) -> T): T {
+        val expected = sharingExpectedAccount ?: return call(block = block)
+        return scopedTravelRequest(accessTokens, { checkSharingAccount(accessTokens, baseUrl, expected) }, "Sharing account unavailable",
+            { tokens, request -> call(tokens, request) }, block)
+    }
+
+    // Only the detail, first-visit POST and resulting same-owner Explore refresh use this scope.
+    private suspend fun <T> quickVisitCall(block: suspend (token: String?) -> T): T {
+        if (quickVisitNamespace == null) return call(block = block)
+        return scopedTravelRequest(accessTokens, { checkExploreAccount(::isExploreStateReadCurrent) }, "Explore visit login unavailable",
+            { tokens, request -> call(tokens, request) }, block)
+    }
+
+    private suspend fun <T> call(tokens: AccessTokenProvider? = accessTokens, block: suspend (token: String?) -> T): T = try {
+        withAccessTokenRetry(tokens, block)
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
@@ -971,6 +1146,7 @@ class KtorTravelDataApi(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorTravelDataApi(client, platformApiBaseUrl(), accessTokens, languageTag)

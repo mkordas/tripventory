@@ -107,42 +107,45 @@ internal fun AtlasLedger(
     sharedStore: ExploreStateStore? = null,
     onOpenEntity: (String) -> Unit,
     onOpenMapAtYear: (Int?) -> Unit,
+    onOpenVisits: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val uiState by viewModel.uiState.collectAsState()
+    val rawUiState by viewModel.uiState.collectAsState()
 
     val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
         sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
+    val uiState = remember(rawUiState, exploreSnapshot) { rawUiState.withVisibleExploreSnapshot(exploreSnapshot) }
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
     LaunchedEffect(exploreSnapshot, storeInitialized) {
-        if (storeInitialized) {
+        if (storeInitialized || exploreSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
             viewModel.updateExploreSnapshot(exploreSnapshot)
         }
     }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
     }
 
-    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
             if (exploreStore.snapshot.value.serverRevision == null) {
                 exploreStore.loadCached(expectedCatalogueEdition = edition)
             }
             storeInitialized = true
-            exploreStore.refresh(expectedCatalogueEdition = edition)
+            if (!disconnected) exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
 
-    LaunchedEffect(active, exploreSnapshot.historyRevision) {
-        if (active && exploreSnapshot.historyRevision != null) {
+    LaunchedEffect(active, exploreSnapshot.historyRevision, disconnected) {
+        if (active && !disconnected && exploreSnapshot.historyRevision != null) {
             exploreStore.ensureFullHistory()
         }
     }
@@ -215,9 +218,13 @@ internal fun AtlasLedger(
 
         when {
             uiState.catalogue == null && uiState.catalogueLoading -> LoadingState(tag = "explore-ledger-loading")
-            uiState.catalogue == null && uiState.catalogueError != null -> RetryState(
+            uiState.catalogue == null && (uiState.catalogueError != null || uiState.catalogueOffline) -> RetryState(
                 error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
                 onRetry = retryCatalogue,
+            )
+            uiState.stateSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED -> RetryState(
+                error = UserFacingError(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE)),
+                onRetry = { scope.launch { exploreStore.refresh() } },
             )
             !uiState.stateKnown -> LoadingState(tag = "explore-ledger-loading")
             else -> BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -227,12 +234,12 @@ internal fun AtlasLedger(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     LedgerHeaderCard(
-                        catalogueEdition = uiState.catalogue?.version,
                         eraYears = eraYears,
                         selectedYear = effectiveSelectedYear,
                         uncertainBeenCount = ledger.uncertainBeenPlaceIds.size,
                         uncertainFulfilledCount = ledger.uncertainFulfilledDreamEpisodeIds.size,
                         onYearChange = viewModel::setTimeMachineYear,
+                        onOpenVisits = onOpenVisits,
                         onOpenMap = {
                             focusManager.clearFocus(force = true)
                             onOpenMapAtYear(effectiveSelectedYear)
@@ -357,13 +364,13 @@ internal fun AtlasLedger(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LedgerHeaderCard(
-    catalogueEdition: String?,
     eraYears: List<Int>,
     selectedYear: Int?,
     uncertainBeenCount: Int,
     uncertainFulfilledCount: Int,
     onYearChange: (Int?) -> Unit,
     onOpenMap: () -> Unit,
+    onOpenVisits: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     Surface(
@@ -377,7 +384,7 @@ private fun LedgerHeaderCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val wideHeader = maxWidth >= 520.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val wideHeader = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val titleBlock: @Composable (Modifier) -> Unit = { m ->
                     Column(modifier = m, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -385,37 +392,35 @@ private fun LedgerHeaderCard(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            catalogueEdition?.let { edition ->
-                                Text(
-                                    text = strings.text(UiTextWorld.EXPLORE_LEDGER_EDITION, edition),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Text(
-                                text = strings.text(UiTextWorld.EXPLORE_LEDGER_RETROSPECTIVE),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        Text(
+                            text = strings.text(UiTextWorld.EXPLORE_LEDGER_RETROSPECTIVE),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 val openButton: @Composable () -> Unit = {
-                    FilledTonalButton(
-                        onClick = onOpenMap,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("explore-ledger-open-map"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.DateRange,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(strings.text(UiTextWorld.EXPLORE_LEDGER_OPEN_MAP))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilledTonalButton(
+                            onClick = onOpenMap,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-ledger-open-map"),
+                        ) {
+                            Icon(
+                                imageVector = io.tripventory.compose.TripventoryIcons.Public,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.text(UiTextWorld.EXPLORE_LEDGER_OPEN_MAP))
+                        }
+                        TextButton(
+                            onClick = onOpenVisits,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("overview-progress-visits"),
+                        ) {
+                            Icon(Icons.Filled.DateRange, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.text(UiTextWorld.VISIT_HISTORY))
+                        }
                     }
                 }
                 if (wideHeader) {

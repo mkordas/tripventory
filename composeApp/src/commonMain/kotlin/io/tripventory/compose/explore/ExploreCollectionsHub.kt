@@ -10,7 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +56,9 @@ import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
 import io.tripventory.compose.searchPlaceDtos
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.LastMemberDto
@@ -64,17 +72,18 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
 
 /**
- * Existing Collections & Country Log hub (`#/explore/collections` and `#/explore/countries`),
+ * Overview discovery widgets with legacy deep links,
  * preserving World Collections, Personal Collections, Rarity browse, Airport contacts, and Countries.
  */
 @Composable
-internal fun ExploreCollectionsHub(
+internal fun OverviewDiscovery(
     api: TravelDataApi,
     airportCatalogue: AirportOfflineCatalogue,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
@@ -86,6 +95,7 @@ internal fun ExploreCollectionsHub(
     /** Legacy route segment: `countries` / `collections` scroll the matching section into view. */
     focusSegment: String?,
     onOpenVisits: () -> Unit,
+    onCountryMemories: () -> Unit,
     onOpenRoadTrips: (() -> Unit)?,
     onOpenFlights: (() -> Unit)?,
     onOpenFlight: ((String) -> Unit)?,
@@ -105,14 +115,23 @@ internal fun ExploreCollectionsHub(
     val countriesInView = remember { BringIntoViewRequester() }
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
+    var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+        mutableStateOf(focusSegment == "collections" || restoringEvidence)
+    }
+    var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+        mutableStateOf(focusSegment == "countries")
+    }
+    val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
-    LaunchedEffect(focusSegment, active) {
+    LaunchedEffect(focusSegment, active, showSets, showCountries) {
         if (!active || restoringEvidence) return@LaunchedEffect
-        delay(300) // let the sections below compose before scrolling to them
-        when (focusSegment) {
-            "countries" -> countriesInView.bringIntoView()
-            "collections" -> collectionsInView.bringIntoView()
-        }
+        val shouldScrollCountries = focusSegment == "countries" && showCountries
+        val shouldScrollCollections = focusSegment == "collections" && showSets
+        if (!shouldScrollCountries && !shouldScrollCollections) return@LaunchedEffect
+        androidx.compose.runtime.withFrameNanos { }
+        androidx.compose.runtime.withFrameNanos { }
+        if (shouldScrollCountries) countriesInView.bringIntoView()
+        else collectionsInView.bringIntoView()
     }
 
     var query by remember(accountNamespace) { mutableStateOf("") }
@@ -124,7 +143,9 @@ internal fun ExploreCollectionsHub(
     var countryProgress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }
-    var sights by remember(accountNamespace) {
+    val sightsKey = OfflineReadCache.KEY_TOP_SIGHTS
+    val sightsFrame = privateHistoryFrame(readCache, listOf(sightsKey))
+    var sights by remember(accountNamespace, readCache, sightsFrame.key) {
         mutableStateOf(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
@@ -137,7 +158,7 @@ internal fun ExploreCollectionsHub(
         )
     }
     val unescoSights = unescoCache?.items.orEmpty()
-    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(true) }
+    var unescoLoading by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoFresh by remember(accountNamespace, unescoLanguage) { mutableStateOf(false) }
     var unescoError by remember(accountNamespace, unescoLanguage) { mutableStateOf<Throwable?>(null) }
     var airports by remember(accountNamespace) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
@@ -156,8 +177,8 @@ internal fun ExploreCollectionsHub(
         mutableStateOf(exploreStore.experienceFitConstraints().admissionCurrency)
     }
     val exploreSnapshot by exploreStore.snapshot.collectAsState()
-    LaunchedEffect(exploreStore, active, setsReload, countryPrefsVersion) {
-        if (active) {
+    LaunchedEffect(exploreStore, active, detailsOpen, setsReload, countryPrefsVersion) {
+        if (active && detailsOpen) {
             personalInterests = exploreStore.experienceInterests()
             preferredCurrency = exploreStore.experienceFitConstraints().admissionCurrency
             exploreStore.loadCached()
@@ -165,8 +186,8 @@ internal fun ExploreCollectionsHub(
         }
     }
 
-    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, setsReload) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(api, airportCatalogue, accountNamespace, countryPrefsVersion, active, detailsOpen, setsReload) {
+        if (!active || !detailsOpen) return@LaunchedEffect
         setsSettled = false
         setsError = null
         val loadedAirports = runCatching { airportCatalogue.all() }.getOrDefault(emptyList())
@@ -177,11 +198,25 @@ internal fun ExploreCollectionsHub(
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
         }.onFailure { setsError = it }
-        cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
-            val sorted = list.sortedBy(SightCatalogItemDto::rank)
-            sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
-        }.onFailure { setsError = it }
+        if (!OfflineMode.disconnected.value) {
+            val attempt = readCache.beginPrivateRead(sightsKey)
+            val stamp = readCache.privateReadRevocations.value
+            val result = cancellableRunCatching { api.listTopSights() }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            fun current() = readCache.currentPrivateRead(sightsKey, attempt) &&
+                stamp.currentFor(readCache.privateReadRevocations.value, sightsKey)
+            if (current()) {
+                result.getOrNull()?.let { list ->
+                    val sorted = list.sortedBy(SightCatalogItemDto::rank)
+                    if (readCache.grantTopSights(attempt, sorted) && current()) sights = sorted
+                }
+                if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    sights = emptyList()
+                    readCache.resolvePrivateRead(sightsKey, attempt, false, listOf(sightsKey))
+                }
+                result.exceptionOrNull()?.let { setsError = it }
+            }
+        }
         setsSettled = true
     }
 
@@ -191,8 +226,8 @@ internal fun ExploreCollectionsHub(
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
-    LaunchedEffect(api, accountNamespace, unescoLanguage, active, setsReload) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(api, accountNamespace, unescoLanguage, active, detailsOpen, setsReload) {
+        if (!active || !detailsOpen) return@LaunchedEffect
         unescoLoading = true
         unescoFresh = false
         unescoError = null
@@ -208,8 +243,8 @@ internal fun ExploreCollectionsHub(
         unescoLoading = false
     }
 
-    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active) {
-        if (!active) return@LaunchedEffect
+    LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {
+        if (!active || !showSets) return@LaunchedEffect
         val trimmed = query.trim()
         remotePlaces = emptyList()
         if (trimmed.length < OmniSearchEngine.MIN_QUERY_LENGTH || selectedUnescoKinds.isNotEmpty()) {
@@ -314,7 +349,13 @@ internal fun ExploreCollectionsHub(
             return
         }
         when (item.category) {
-            OmniSearchCategory.COUNTRIES -> scope.launch { countriesInView.bringIntoView() }
+            OmniSearchCategory.COUNTRIES -> {
+                showCountries = true
+                scope.launch {
+                    androidx.compose.runtime.withFrameNanos { }
+                    countriesInView.bringIntoView()
+                }
+            }
             OmniSearchCategory.CITIES, OmniSearchCategory.UNESCO_NATURE -> onOpenVisits()
             OmniSearchCategory.AIRPORTS -> onOpenFlights?.invoke()
             OmniSearchCategory.ALL -> Unit
@@ -328,14 +369,14 @@ internal fun ExploreCollectionsHub(
     // Collection scores must also hydrate after direct navigation to a cold catalogue.
     // The existing serialized on-demand loader reuses an available snapshot and
     // publishes only verified replacements, without depending on the Map tab.
-    LaunchedEffect(accountNamespace, placeCatalogue, active) {
-        if (active && placeCatalogue != null) {
+    LaunchedEffect(accountNamespace, placeCatalogue, active, detailsOpen) {
+        if (active && detailsOpen && placeCatalogue != null) {
             withTimeoutOrNull(8_000L) { placeCatalogue.ensureAvailable() }
         }
     }
     val scoreSnapshotUpdates = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
-    LaunchedEffect(accountNamespace, placeCatalogue, active, scoreSnapshotUpdates) {
-        if (active) cancellableRunCatching {
+    LaunchedEffect(accountNamespace, placeCatalogue, active, detailsOpen, scoreSnapshotUpdates) {
+        if (active && detailsOpen) cancellableRunCatching {
             collectionSightScores(placeCatalogue?.all().orEmpty())
         }.onSuccess { collectionScores = it }
     }
@@ -433,244 +474,290 @@ internal fun ExploreCollectionsHub(
         modifier = Modifier.fillMaxWidth().testTag("explore-hub"),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        if (active) {
-            OmniSearchBar(
-                query = query,
-                onQueryChange = { query = it },
-                selectedCategory = selectedCategory,
-                onCategorySelected = {
-                    selectedCategory = it
-                    if (it != OmniSearchCategory.UNESCO_NATURE) selectedUnescoKinds = emptySet()
-                },
-                results = searchResults,
-                searching = searchingRemote,
-                onResultClick = ::handleResultClick,
-                unescoCounts = unescoCounts,
-                selectedUnescoKinds = selectedUnescoKinds,
-                onUnescoKindsSelected = { selectedUnescoKinds = it },
-                remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
-                onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY },
-            )
+        val countryNames = remember(sights, unescoSights) {
+            (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
         }
+        LastMemberShelf(
+            rows = lastMembers,
+            onOpen = onOpenEntity,
+            countryNames = countryNames,
+            onShowOnMap = onShowHuntOnMap,
+        )
+        if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
 
-        if (query.trim().length < OmniSearchEngine.MIN_QUERY_LENGTH && selectedRarities.isEmpty() && selectedUnescoKinds.isEmpty()) {
-            val countryNames = remember(sights, unescoSights) {
-                (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
-            }
-            LastMemberShelf(
-                rows = lastMembers,
-                onOpen = onOpenEntity,
-                countryNames = countryNames,
-                onShowOnMap = onShowHuntOnMap,
-            )
-            if (active && onOpenEntity != null) ExperienceWowCalendar(api, accountNamespace, allSights, collectionScores, onOpenEntity)
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.testTag("explore-world-collections-title"),
-            )
-
-            val setsFailure = setsError
-            val setsOffline = setsFailure != null && setsFailure !is ApiCallException
-            val setsUserError = remember(setsFailure, strings) {
-                setsFailure?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
-            }
-            val setsState = resolveScreenState(
-                count = worldSetEntries.size.takeIf { setsSettled || it > 0 },
-                loading = !setsSettled,
-                error = setsUserError.takeUnless { setsOffline },
-                offline = setsOffline,
-            )
-            when (setsState) {
-                ScreenStateKind.CONTENT -> {
-                    if (setsOffline) OfflineOrStaleNotice(offline = true, lastUpdated = null)
-                    else setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
-                }
-                ScreenStateKind.LOADING -> LoadingState(tag = "explore-sets-loading")
-                ScreenStateKind.ERROR -> setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
-                ScreenStateKind.OFFLINE -> {
-                    OfflineOrStaleNotice(offline = true, lastUpdated = null)
-                    EmptyState(unknown = true)
-                    setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
-                }
-                ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
-                    EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
+        OverviewDisclosureButton(
+            label = strings.text(UiTextWorld.OVERVIEW_PLACES_AND_SETS),
+            expanded = showSets,
+            tag = "overview-sets",
+            onClick = { focusManager.clearFocus(force = true); showSets = !showSets },
+        )
+        if (showSets) {
+            if (active) {
+                OmniSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    selectedCategory = selectedCategory,
+                    onCategorySelected = {
+                        selectedCategory = it
+                        if (it != OmniSearchCategory.UNESCO_NATURE) selectedUnescoKinds = emptySet()
+                    },
+                    results = searchResults,
+                    searching = searchingRemote,
+                    onResultClick = ::handleResultClick,
+                    unescoCounts = unescoCounts,
+                    selectedUnescoKinds = selectedUnescoKinds,
+                    onUnescoKindsSelected = { selectedUnescoKinds = it },
+                    remainingUnescoResults = (matchingUnescoCount - unescoLimit).coerceAtLeast(0),
+                    onShowMoreUnesco = { unescoLimit += OmniSearchEngine.MAX_LOCAL_PER_CATEGORY },
+                )
             }
 
-            if (!unescoFresh) {
-                val lastUpdated = unescoCache?.fetchedAt?.substringBefore('T')
-                if (unescoCache != null && lastUpdated != null) {
-                    OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
-                }
-                if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
-                unescoError?.let { error ->
-                    RetryState(
-                        error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
-                        onRetry = { setsReload++ },
-                        modifier = Modifier.testTag("explore-unesco-retry"),
-                    )
-                }
-            }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = strings.text(UiTextWorld.EXPLORE_WORLD_SETS_TITLE),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag("explore-world-collections-title"),
+                )
 
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val columns = if (maxWidth >= 640.dp) 2 else 1
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
-                    featured.forEach { (summary, action) ->
-                        key(summary.id) {
-                            val code = featuredSetCode(summary.id)
-                            WorldSetCard(
-                                summary = summary,
-                                collectionId = code?.let { systemIds[it] },
-                                onAction = action,
-                                onOpenMember = onOpenEntity,
-                                countriesByName = countriesByName,
-                                onBrowseSystemSet = code?.let { setCode -> { filter -> onBrowseSystemSet(setCode, filter) } },
-                                onBrowseUnesco = if (summary.id == "unesco-heritage") {
-                                    { kind ->
-                                        focusManager.clearFocus(force = true)
-                                        onBrowseUnesco(kind)
-                                    }
-                                } else null,
-                                personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
-                                preferredCurrency = if (summary.id == "unesco-sights") preferredCurrency else null,
-                                onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
-                                    personalInterests = toggleExperienceInterest(personalInterests, preset, null, exploreStore)
-                                } else null,
-                                api = api,
-                                evidenceReloadKey = setsReload + countryPrefsVersion,
-                                evidenceReturnMemory = evidenceReturnMemory,
-                                onOpenEvidenceTarget = onOpenEvidenceTarget,
-                                returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
-                            )
-                        }
+                val setsFailure = setsError
+                val setsOffline = setsFailure != null && setsFailure !is ApiCallException
+                val setsUserError = remember(setsFailure, strings) {
+                    setsFailure?.let { userFacingError(it, strings.text(UiText.GENERIC_ERROR)) }
+                }
+                val setsState = resolveScreenState(
+                    count = worldSetEntries.size.takeIf { setsSettled || it > 0 },
+                    loading = !setsSettled,
+                    error = setsUserError.takeUnless { setsOffline },
+                    offline = setsOffline,
+                )
+                when (setsState) {
+                    ScreenStateKind.CONTENT -> {
+                        if (setsOffline) OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                        else setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
                     }
-                    worldSetEntries.filterNot { it in featured }.chunked(columns).forEach { pair ->
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            pair.forEach { (summary, action) ->
-                                key(summary.id) {
-                                    WorldSetCard(
-                                        summary = summary,
-                                        onAction = action,
-                                        onOpenMember = onOpenEntity,
-                                        countriesByName = countriesByName,
-                                        modifier = Modifier.weight(1f),
-                                        api = api,
-                                        evidenceReloadKey = setsReload + countryPrefsVersion,
-                                        evidenceReturnMemory = evidenceReturnMemory,
-                                        onOpenEvidenceTarget = onOpenEvidenceTarget,
-                                        returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
-                                    )
+                    ScreenStateKind.LOADING -> LoadingState(tag = "explore-sets-loading")
+                    ScreenStateKind.ERROR -> setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                    ScreenStateKind.OFFLINE -> {
+                        OfflineOrStaleNotice(offline = true, lastUpdated = null)
+                        EmptyState(unknown = true)
+                        setsUserError?.let { RetryState(error = it, onRetry = { setsReload++ }) }
+                    }
+                    ScreenStateKind.EMPTY, ScreenStateKind.UNKNOWN ->
+                        EmptyState(unknown = setsState == ScreenStateKind.UNKNOWN)
+                }
+
+                if (!unescoFresh) {
+                    val lastUpdated = unescoCache?.fetchedAt?.substringBefore('T')
+                    if (unescoCache != null && lastUpdated != null) {
+                        OfflineOrStaleNotice(offline = unescoError != null && unescoError !is ApiCallException, lastUpdated = lastUpdated)
+                    }
+                    if (unescoLoading && unescoCache == null) LoadingState(tag = "explore-unesco-loading")
+                    unescoError?.let { error ->
+                        RetryState(
+                            error = userFacingError(error, strings.text(UiTextWorld.EXPLORE_SET_UNESCO_TITLE) + ": " + strings.text(UiText.GENERIC_ERROR)),
+                            onRetry = { setsReload++ },
+                            modifier = Modifier.testTag("explore-unesco-retry"),
+                        )
+                    }
+                }
+
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val columns = if (maxWidth >= 640.dp) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val featured = worldSetEntries.filter { it.first.id == "unesco-heritage" || it.first.id == "unesco-sights" }
+                        featured.forEach { (summary, action) ->
+                            key(summary.id) {
+                                val code = featuredSetCode(summary.id)
+                                WorldSetCard(
+                                    summary = summary,
+                                    collectionId = code?.let { systemIds[it] },
+                                    onAction = action,
+                                    onOpenMember = onOpenEntity,
+                                    countriesByName = countriesByName,
+                                    onBrowseSystemSet = code?.let { setCode -> { filter -> onBrowseSystemSet(setCode, filter) } },
+                                    onBrowseUnesco = if (summary.id == "unesco-heritage") {
+                                        { kind ->
+                                            focusManager.clearFocus(force = true)
+                                            onBrowseUnesco(kind)
+                                        }
+                                    } else null,
+                                    personalInterests = if (summary.id == "unesco-sights") personalInterests else emptySet(),
+                                    preferredCurrency = if (summary.id == "unesco-sights") preferredCurrency else null,
+                                    onTogglePersonalInterest = if (summary.id == "unesco-sights") { preset ->
+                                        personalInterests = toggleExperienceInterest(personalInterests, preset, null, exploreStore)
+                                    } else null,
+                                    api = api,
+                                    evidenceReloadKey = setsReload + countryPrefsVersion,
+                                    evidenceReturnMemory = evidenceReturnMemory,
+                                    onOpenEvidenceTarget = onOpenEvidenceTarget,
+                                    returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
+                                )
+                            }
+                        }
+                        worldSetEntries.filterNot { it in featured }.chunked(columns).forEach { pair ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                pair.forEach { (summary, action) ->
+                                    key(summary.id) {
+                                        WorldSetCard(
+                                            summary = summary,
+                                            onAction = action,
+                                            onOpenMember = onOpenEntity,
+                                            countriesByName = countriesByName,
+                                            modifier = Modifier.weight(1f),
+                                            api = api,
+                                            evidenceReloadKey = setsReload + countryPrefsVersion,
+                                            evidenceReturnMemory = evidenceReturnMemory,
+                                            onOpenEvidenceTarget = onOpenEvidenceTarget,
+                                            returnRoute = io.tripventory.shared.domain.AppRoute.Explore("collections"),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_RARITY_TITLE),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selectedRarities.isNotEmpty()) {
+                        TextButton(
+                            onClick = { selectedRarities = emptySet() },
+                            modifier = Modifier.testTag("explore-rarity-clear"),
+                        ) {
+                            Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+                RarityFilterBar(
+                    tallies = rarityTallies,
+                    selected = selectedRarities,
+                    onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
+                    testTagPrefix = "explore-rarity-filter",
                 )
                 if (selectedRarities.isNotEmpty()) {
-                    TextButton(
-                        onClick = { selectedRarities = emptySet() },
-                        modifier = Modifier.testTag("explore-rarity-clear"),
-                    ) {
-                        Text(strings.text(UiTextWorld.EXPLORE_RARITY_CLEAR), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp).testTag("explore-rarity-results-count"),
+                    )
+                    if (rarityBrowseItems.isNotEmpty()) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            OmniSearchResultList(rarityBrowseItems, ::handleResultClick)
+                        }
                     }
                 }
             }
-            RarityFilterBar(
-                tallies = rarityTallies,
-                selected = selectedRarities,
-                onToggle = { tier -> selectedRarities = selectedRarities.toggled(tier) },
-                testTagPrefix = "explore-rarity-filter",
+
+            ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
+            CollectionsCard(
+                api = api,
+                accountNamespace = accountNamespace,
+                active = active,
+                placeCatalogue = placeCatalogue,
+                onOpenEntity = onOpenEntity,
+                showHeading = false,
+                countriesByName = countriesByName,
+                sightScores = collectionScores,
+                canBrowseSystemSet = canBrowseSystemSet,
+                onBrowseSystemSet = onBrowseSystemSet,
+                onSystemCollections = { systemIds = it },
+                representedSystemCodes = buildSet {
+                    if (sights.isNotEmpty()) add("WORLD_ICONS_250")
+                    if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
+                },
+                evidenceReturnMemory = evidenceReturnMemory,
+                onOpenEvidenceTarget = onOpenEvidenceTarget,
             )
-            if (selectedRarities.isNotEmpty()) {
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_RARITY_RESULTS, rarityBrowseItems.size),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp).testTag("explore-rarity-results-count"),
-                )
-                if (rarityBrowseItems.isNotEmpty()) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        OmniSearchResultList(rarityBrowseItems, ::handleResultClick)
-                    }
-                }
-            }
+
         }
-
-        ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
-        CollectionsCard(
-            api = api,
-            accountNamespace = accountNamespace,
-            active = active,
-            placeCatalogue = placeCatalogue,
-            onOpenEntity = onOpenEntity,
-            showHeading = false,
-            countriesByName = countriesByName,
-            sightScores = collectionScores,
-            canBrowseSystemSet = canBrowseSystemSet,
-            onBrowseSystemSet = onBrowseSystemSet,
-            onSystemCollections = { systemIds = it },
-            representedSystemCodes = buildSet {
-                if (sights.isNotEmpty()) add("WORLD_ICONS_250")
-                if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
-            },
-            evidenceReturnMemory = evidenceReturnMemory,
-            onOpenEvidenceTarget = onOpenEvidenceTarget,
+        OverviewDisclosureButton(
+            label = strings.text(UiTextWorld.OVERVIEW_COUNTRY_LOG_DISCLOSURE),
+            expanded = showCountries,
+            tag = "overview-countries",
+            onClick = { focusManager.clearFocus(force = true); showCountries = !showCountries },
         )
+        if (showCountries) {
+            ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    focusManager.clearFocus(force = true)
+                    onCountryMemories()
+                },
+                modifier = Modifier.fillMaxWidth().testTag("country-memories-open")
+            ) { Text(strings.text(io.tripventory.compose.UiTextCountryHistory.TAB)) }
+            var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
+            var airportMarkedKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
+            AirportContactsShelf(
+                api = api,
+                accountNamespace = accountNamespace,
+                active = active,
+                countryPrefsVersion = countryPrefsVersion,
+                countries = countryProgress?.countries.orEmpty(),
+                layerOn = airportLayerOn,
+                onLayerChange = { airportLayerOn = it },
+                onMarkedKeys = { airportMarkedKeys = it },
+                onOpenFlight = onOpenFlight,
+            )
+            WorldCountriesCard(
+                api = api,
+                offlineOutbox = offlineOutbox,
+                accountNamespace = accountNamespace,
+                countryPrefsVersion = countryPrefsVersion,
+                onOpenRoadTrips = onOpenRoadTrips,
+                onOpenFlights = onOpenFlights,
+                onOpenFlight = onOpenFlight,
+                active = active,
+                airportContactKeys = airportMarkedKeys,
+            ) { refreshOfflineQueue() }
+        }
+    }
+}
 
-        ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
-        var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
-        var airportMarkedKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
-        AirportContactsShelf(
-            api = api,
-            accountNamespace = accountNamespace,
-            active = active,
-            countryPrefsVersion = countryPrefsVersion,
-            countries = countryProgress?.countries.orEmpty(),
-            layerOn = airportLayerOn,
-            onLayerChange = { airportLayerOn = it },
-            onMarkedKeys = { airportMarkedKeys = it },
-            onOpenFlight = onOpenFlight,
-        )
-        WorldCountriesCard(
-            api = api,
-            offlineOutbox = offlineOutbox,
-            accountNamespace = accountNamespace,
-            countryPrefsVersion = countryPrefsVersion,
-            onOpenRoadTrips = onOpenRoadTrips,
-            onOpenFlights = onOpenFlights,
-            onOpenFlight = onOpenFlight,
-            active = active,
-            airportContactKeys = airportMarkedKeys,
-        ) { refreshOfflineQueue() }
+@Composable
+private fun OverviewDisclosureButton(
+    label: String,
+    expanded: Boolean,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Icon(
+                imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+            )
+        }
     }
 }
 

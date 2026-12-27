@@ -29,11 +29,14 @@ internal fun reloadsAfterSync(summary: SyncSummary): List<AppLoad> =
 /** After adding, correcting, cancelling or removing a flight. */
 internal fun reloadsAfterFlightChange(): List<AppLoad> = FLIGHT_CHANGE_RELOADS
 
+/** After restoring a soft-deleted activity from Trash (may be a flight or visit). */
+internal fun reloadsAfterTrashRestore(): List<AppLoad> = FLIGHT_CHANGE_RELOADS
+
 /**
  * What opening [destination] loads. These are independent, so callers run them side by side;
  * the other screens fetch their own data (commit 52ba2cb: no duplicate Overview requests).
  */
 internal fun loadsOnOpen(destination: AppDestination): List<AppLoad> = when (destination) {
     AppDestination.OVERVIEW -> listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS)
-    AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE, AppDestination.ACHIEVEMENTS -> emptyList()
+    AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE, AppDestination.ALBUM, AppDestination.ACHIEVEMENTS -> emptyList()
 }

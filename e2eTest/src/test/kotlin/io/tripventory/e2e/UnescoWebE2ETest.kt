@@ -2,6 +2,8 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
+import com.microsoft.playwright.options.WaitForSelectorState
 import java.net.http.HttpResponse
 import java.util.regex.Pattern
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -90,7 +92,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         )
         assertThat(dreams.getByText("Dreams fulfilled")).isVisible()
         val wanted = row(Regex("^Matterhorn .* Want(?: |$)"))
-        val visited = row(Regex("^Taj Mahal .* Inked(?: |$)"))
+        val visited = row(Regex("^Taj Mahal .* Visited(?: |$)"))
         assertThat(wanted).isVisible()
         assertThat(visited).isVisible()
         assertThat(row(Regex("^Taj Mahal .* Want(?: |$)"))).hasCount(0)
@@ -270,20 +272,67 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
-        assertThat(capture).hasCount(1)
-        assertThat(capture).hasText("Add")
-        val captureBounds = requireNotNull(capture.boundingBox())
-        assertTrue(captureBounds.height >= 48.0 && captureBounds.width <= 128.0,
-            "The phone header should expose a compact, single-line add action")
-        if (evidenceRequested("collections-explore-header-phone")) {
-            capture.scrollComposeIntoView(bottomInset = 112.0)
-            captureEvidence("collections-explore-header-phone")
+        val mainList = page.locator("#main-scroll-list")
+        // Playwright CSS locators pierce Compose's open shadow roots; document.querySelectorAll
+        // alone cannot observe these controls even while they are visibly rendered. Inspect the
+        // union in one synchronous browser turn, without waiting for an absent lazy target.
+        fun fullyVisibleInList(selector: String): Boolean =
+            page.locator("$selector, #main-scroll-list").evaluateAll(
+                """nodes => {
+                    const lists = nodes.filter(node => node.id === "main-scroll-list");
+                    const targets = nodes.filter(node => node.id !== "main-scroll-list");
+                    if (targets.length !== 1 || lists.length !== 1) return false;
+                    const bounds = targets[0].getBoundingClientRect();
+                    const viewport = lists[0].getBoundingClientRect();
+                    return bounds.width > 0 && bounds.height > 0 &&
+                        bounds.top >= viewport.top && bounds.bottom <= viewport.bottom &&
+                        bounds.left >= viewport.left && bounds.right <= viewport.right;
+                }""",
+            ) as Boolean
+        fun revealInList(selector: String, direction: Double) {
+            repeat(35) {
+                if (fullyVisibleInList(selector)) return
+                val viewport = checkNotNull(mainList.boundingBox())
+                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+                page.mouse().wheel(0.0, direction * viewport.height * 0.55)
+                try {
+                    page.waitForCondition(
+                        { fullyVisibleInList(selector) }, Page.WaitForConditionOptions().setTimeout(1000.0),
+                    )
+                    return
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // The target may not be mounted yet. Continue the bounded physical scroll.
+                }
+            }
+            assertTrue(fullyVisibleInList(selector), "Target must be reachable inside the real Overview list")
         }
+        revealInList("#global-quick-capture", -1.0)
+        capture.scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 47.0)
+        assertThat(capture).hasCount(1)
+        assertThat(capture).hasAttribute("aria-label", "Add to your history")
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        val captureBounds = requireNotNull(capture.boundingBox())
+        assertTrue(captureBounds.height in 47.0..49.0 && captureBounds.width in 47.0..49.0,
+            "The phone Overview header should expose a compact 48dp add action")
+        assertThat(page.locator("#first-atlas-entry")).isVisible()
+        assertThat(page.getByText("Collect the world.", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(page.locator("#navigation-options")).isVisible()
+        assertThat(page.locator("#unvisited-airports")).hasCount(0)
+        if (evidenceRequested("collections-explore-header-phone")) captureEvidence("collections-explore-header-phone")
+        val routeBeforeCapture = page.url()
+        capture.clickComposeInMainList(minimumStableMillis = 350L)
+        val sheet = page.locator("#quick-capture-sheet")
+        sheet.waitFor()
+        sheet.locator("#quick-capture-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        sheet.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(routeBeforeCapture, page.url())
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.waitFor()
+        revealInList("#collection-select-WORLD_NATIONAL_PARKS", 1.0)
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
+        assertTrue(!fullyVisibleInList("#collection-select-WORLD_UNESCO"),
+            "An absent lazy target must immediately report no visible geometry")
         // The global viewport can still accept a mirrored target above the scrolled list after reload.
         parks.clickComposeInMainList()
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
@@ -294,7 +343,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#collection-place-search")).hasCount(0)
         assertThat(page.locator("#collection-edit-members")).hasCount(0)
         assertThat(page.locator("[id^=collection-remove-]")).hasCount(0)
-        rows.nth(2).scrollComposeIntoView(bottomInset = 112.0)
+        val forest = rows.filter(Locator.FilterOptions().setHasText("Białowieża Forest")).first()
+        forest.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        val forestBounds = requireNotNull(forest.boundingBox())
+        val viewport = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        val navigation = requireNotNull(page.locator("#navigation-explore").boundingBox())
+        assertTrue(forestBounds.y >= viewport.y && forestBounds.y + forestBounds.height <= navigation.y)
+        assertTrue(forestBounds.x >= viewport.x && forestBounds.x + forestBounds.width <= viewport.x + viewport.width)
         captureEvidence("collections-members-phone")
         // Exercise the pager before resizing. A control can be within the browser viewport
         // but clipped by the Compose main list while the responsive layout is settling.
@@ -721,11 +776,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val counter = page.locator("#explore-counter-line")
-        // Inked state alone is not authoritative: supplemental editorial places may still arrive.
+        // Visited state alone is not authoritative: supplemental editorial places may still arrive.
         // Wait for the actual rendered count with both catalogue sources and personal state ready.
         // The count and ordered IDs below must remain equal across both real layer toggles.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
-        assertThat(counter).containsText("Inked ")
+        assertThat(counter).containsText("Visited ")
         val before = counter.textContent()
         // A virtualized LazyColumn may mount a different number of prefetch rows.
         // Check a fixed visible prefix with the actual Compose accessibility root;

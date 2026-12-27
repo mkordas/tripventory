@@ -1,7 +1,6 @@
 package io.tripventory.compose.explore.album
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +61,22 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.launch
 
+/** Session-only navigation state, owned by the account-scoped route host. */
+internal class AlbumNavigationMemory {
+    var browseKind by mutableStateOf(AlbumScopeKind.SET)
+    var countrySearch by mutableStateOf("")
+    private var lastScope: AlbumScope? = null
+    private var lastPage = AlbumPageNavigationState()
+
+    fun pageFor(scope: AlbumScope): AlbumPageNavigationState {
+        if (scope != lastScope) {
+            lastScope = scope
+            lastPage = AlbumPageNavigationState()
+        }
+        return lastPage
+    }
+}
+
 /**
  * Stamp Album destination (`TV-828`, `#/explore/album/...`):
  * - Hub mode (`albumKind == null || albumCode == null`): global deduplicated totals,
@@ -85,6 +97,7 @@ internal fun StampAlbumScreen(
     albumKind: String? = null,
     albumCode: String? = null,
     sharedStore: ExploreStateStore? = null,
+    navigationMemory: AlbumNavigationMemory = remember(accountNamespace) { AlbumNavigationMemory() },
     onAlbumRouteChanged: (String?, String?) -> Unit,
     onOpenEntity: (String) -> Unit,
     onOpenMapWithFilter: (AlbumScope, SetMemberFilter) -> Unit,
@@ -114,35 +127,41 @@ internal fun StampAlbumScreen(
         }
     }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
     }
 
-    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
             if (exploreStore.snapshot.value.serverRevision == null) {
                 exploreStore.loadCached(expectedCatalogueEdition = edition)
             }
             storeInitialized = true
-            exploreStore.refresh(expectedCatalogueEdition = edition)
+            if (!disconnected) exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
 
-    LaunchedEffect(active, exploreSnapshot.historyRevision) {
-        if (active && exploreSnapshot.historyRevision != null) {
+    LaunchedEffect(active, exploreSnapshot.historyRevision, disconnected) {
+        if (active && !disconnected && exploreSnapshot.historyRevision != null) {
             exploreStore.ensureFullHistory()
         }
     }
 
-    LaunchedEffect(api, accountNamespace, active) {
-        if (active) {
+    LaunchedEffect(api, accountNamespace, active, disconnected) {
+        if (active && !disconnected) {
             privacySettings = cancellableRunCatching { api.getPrivacySettings() }.getOrNull()
         }
     }
 
+    if (exploreSnapshot.freshness == io.tripventory.compose.explore.ExploreFreshness.AUTHORIZATION_DENIED) {
+        RetryState(error = UserFacingError(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE)),
+            onRetry = { coroutineScope.launch { exploreStore.refresh() } }, modifier = modifier)
+        return
+    }
     val catalogue = uiState.catalogue
     if (catalogue == null) {
         if (uiState.catalogueLoading) {
@@ -168,22 +187,22 @@ internal fun StampAlbumScreen(
             catalogue = catalogue,
             snapshot = exploreSnapshot,
             scope = AlbumScope(activeKind, activeCode),
-            api = api,
+            navigationState = navigationMemory.pageFor(AlbumScope(activeKind, activeCode)),
             privacySettings = privacySettings,
             onBack = { onAlbumRouteChanged(activeKind.routeSegment, null) },
             onOpenEntity = onOpenEntity,
             onOpenMapWithFilter = onOpenMapWithFilter,
-            onOpenAlbumSet = { setCode -> onAlbumRouteChanged(AlbumScopeKind.SET.routeSegment, setCode) },
             onOpenPrivacySettings = onOpenPrivacySettings,
             modifier = modifier,
         )
         return
     }
 
-    var browseKind by remember(accountNamespace, activeKind) {
-        mutableStateOf(activeKind ?: AlbumScopeKind.SET)
+    var browseKind by navigationMemory::browseKind
+    var countrySearch by navigationMemory::countrySearch
+    LaunchedEffect(activeKind) {
+        if (activeKind != null) browseKind = activeKind
     }
-    var countrySearch by remember(accountNamespace) { mutableStateOf("") }
 
     val globalTotals = remember(catalogue, exploreSnapshot.state) {
         StampAlbumEngine.globalTotals(catalogue, exploreSnapshot.state)
@@ -226,7 +245,7 @@ internal fun StampAlbumScreen(
 
     Column(
         modifier = modifier.fillMaxWidth().testTag("stamp-album-hub"),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // Hero banner with deduplicated totals + catalogue edition
         Surface(
@@ -236,48 +255,29 @@ internal fun StampAlbumScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = strings.text(UiTextWorld.EXPLORE_ALBUM_TITLE),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        text = strings.text(UiTextWorld.EXPLORE_ALBUM_SUBTITLE),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
                     )
                     AlbumEditionInfo(catalogue.version, "stamp-album-hub-edition")
                 }
-                Text(
-                    text = strings.text(UiTextWorld.EXPLORE_ALBUM_SUBTITLE),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Text(
                     text = "${strings.text(UiTextWorld.EXPLORE_ALBUM_INKED_OF, strings.integer(globalTotals.been.toLong()), strings.integer(globalTotals.total.toLong()))} · ${albumProgressLabel(globalTotals.been, globalTotals.total)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.testTag("stamp-album-global-totals"),
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                ) {
-                    if (globalFraction > 0f) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(globalFraction)
-                                .height(8.dp)
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(if (globalTotals.total > 0 && globalTotals.been == globalTotals.total) AlbumGold else MaterialTheme.colorScheme.primary),
-                        )
-                    }
-                }
+                AlbumProgressTrack(globalFraction, globalTotals.total > 0 && globalTotals.been == globalTotals.total)
                 if (hasTransboundary) {
                     Text(
                         text = strings.text(UiTextWorld.EXPLORE_ALBUM_TRANSBOUNDARY_NOTE),
@@ -345,22 +345,15 @@ internal fun StampAlbumScreen(
             }
         }
 
-        // Dimension switcher: Sets / Continents / Countries
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        AlbumTabs(Modifier.fillMaxWidth()) {
             listOf(
                 AlbumScopeKind.SET to UiTextWorld.EXPLORE_ALBUM_SCOPE_SET,
                 AlbumScopeKind.CONTINENT to UiTextWorld.EXPLORE_ALBUM_SCOPE_CONTINENT,
                 AlbumScopeKind.COUNTRY to UiTextWorld.EXPLORE_ALBUM_SCOPE_COUNTRY,
             ).forEach { (kind, labelKey) ->
-                FilterChip(
-                    selected = browseKind == kind,
-                    onClick = { browseKind = kind },
-                    label = { Text(strings.text(labelKey)) },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("stamp-album-browse-${kind.routeSegment}"),
-                )
+                AlbumTab(strings.text(labelKey), browseKind == kind, "stamp-album-browse-${kind.routeSegment}") {
+                    browseKind = kind
+                }
             }
         }
 
@@ -501,23 +494,7 @@ private fun AlbumSummaryCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            ) {
-                if (summary.fraction > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(summary.fraction)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(if (summary.isComplete) AlbumGold else MaterialTheme.colorScheme.primary),
-                    )
-                }
-            }
+            AlbumProgressTrack(summary.fraction, summary.isComplete)
         }
     }
 }

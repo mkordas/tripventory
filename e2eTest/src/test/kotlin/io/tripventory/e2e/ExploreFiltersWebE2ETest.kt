@@ -137,36 +137,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Match the actual viewport continuously before issuing one pointer click.
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
-        // A direct Collections hash intentionally brings the legacy section heading
-        // into view (normal tab entry opens the hub at the top). Wait for that real
-        // anchor to settle before any wheel input; otherwise its delayed bringIntoView
-        // can undo the user's scroll and move the click onto a different card.
-        val anchor = page.locator("#explore-section-collections")
-        val header = page.locator("#global-header")
-        var priorAnchorY: Double? = null
-        var stableAnchorSince = 0L
-        page.waitForCondition {
-            val viewport = mapList.boundingBox()
-            val bounds = if (anchor.count() == 1) anchor.boundingBox() else null
-            val headerBounds = if (header.count() == 1) header.boundingBox() else null
-            val bottom = viewport?.let { minOf(it.y + it.height, nav.y) }
-            // The legacy section label must actually be on screen, not just mounted
-            // in the accessibility tree. The top header must be out of view.
-            if (viewport == null || bounds == null || bottom == null || bounds.height <= 0.0 ||
-                bounds.y < viewport.y - 1.0 || bounds.y + bounds.height > bottom + 1.0 ||
-                (headerBounds != null && headerBounds.y + headerBounds.height > viewport.y + 1.0)
-            ) {
-                priorAnchorY = null
-                stableAnchorSince = 0L
-                false
-            } else {
-                if (priorAnchorY == null || kotlin.math.abs(requireNotNull(priorAnchorY) - bounds.y) >= 1.0) {
-                    priorAnchorY = bounds.y
-                    stableAnchorSince = System.nanoTime()
-                }
-                System.nanoTime() - stableAnchorSince >= 350_000_000L
-            }
-        }
+        waitForCollectionsAnchor(nav.y)
         // One Away lives above the legacy anchor. A real user scroll is needed;
         // the bounded helper checks the resulting canvas position before clicking.
         val collectionsViewport = checkNotNull(mapList.boundingBox())
@@ -296,12 +267,50 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(searchClear).hasCount(0)
     }
 
-    private fun openMissingWorldIconsOnMap() {
-        // Independent Collections loads can move both map buttons after a locator is attached.
-        // Settle the two catalogue cards and the asynchronously inserted shelf before one real click.
-        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            page.navigate("$webBaseUrl/#/explore/collections")
+    private fun waitForCollectionsAnchor(mobileNavTop: Double?) {
+        val list = page.locator("#main-scroll-list")
+        // A direct Collections hash intentionally brings the legacy section heading
+        // into view (normal tab entry opens the hub at the top). Wait for that real
+        // anchor to settle before any wheel input; otherwise its delayed bringIntoView
+        // can undo the user's scroll and move the click onto a different card.
+        val anchor = page.locator("#explore-section-collections")
+        val header = page.locator("#global-header")
+        var priorAnchorY: Double? = null
+        var stableAnchorSince = 0L
+        page.waitForCondition {
+            val viewport = list.boundingBox()
+            val bounds = if (anchor.count() == 1) anchor.boundingBox() else null
+            val headerBounds = if (header.count() == 1) header.boundingBox() else null
+            val bottom = viewport?.let { minOf(it.y + it.height, mobileNavTop ?: Double.POSITIVE_INFINITY) }
+            // The legacy section label must actually be on screen, not just mounted
+            // in the accessibility tree. On a phone the top header must be out of view.
+            if (viewport == null || bounds == null || bottom == null || bounds.height <= 0.0 ||
+                bounds.y < viewport.y - 1.0 || bounds.y + bounds.height > bottom + 1.0 ||
+                (mobileNavTop != null && headerBounds != null && headerBounds.y + headerBounds.height > viewport.y + 1.0)
+            ) {
+                priorAnchorY = null
+                stableAnchorSince = 0L
+                false
+            } else {
+                if (priorAnchorY == null || kotlin.math.abs(requireNotNull(priorAnchorY) - bounds.y) >= 1.0) {
+                    priorAnchorY = bounds.y
+                    stableAnchorSince = System.nanoTime()
+                }
+                System.nanoTime() - stableAnchorSince >= 350_000_000L
+            }
         }
+    }
+
+    private fun openMissingWorldIconsOnMap() {
+        // The user entering Collections through its tab opens the hub at the top.
+        // The separate One Away scenario exercises the legacy external-hash anchor.
+        page.navigate("$webBaseUrl/#/explore")
+        assertThat(page.locator("#explore-map-screen")).isVisible()
+        val collectionsTab = page.locator("#explore-tab-collections")
+        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
+            collectionsTab.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        page.waitForCondition { page.url().endsWith("#/explore/collections") }
         assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
         val shelf = page.locator("#explore-last-members")
         if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
@@ -315,10 +324,19 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        icons.locator("#explore-set-map-unesco-sights").clickComposeInMainList()
+        // The normal tab does not schedule an unrelated deep-link scroll. Frame the exact
+        // World Icons button after all the independent loads and its actual shelf state settle.
+        val mobileNav = page.locator("#main-bottom-navigation")
+        val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null
+        val bottomInset = navTop?.let { requireNotNull(page.viewportSize()).height - it + 8.0 } ?: 0.0
+        val action = icons.locator("#explore-set-map-unesco-sights")
         val missing = icons.locator("#explore-set-map-unesco-sights-missing")
+        assertThat(missing).hasCount(0)
+        assertThat(page.locator("#world-set-unesco-heritage #explore-set-map-unesco-heritage-missing")).hasCount(0)
+        action.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(missing).isVisible()
-        missing.clickComposeInMainList()
+        assertThat(page.locator("#world-set-unesco-heritage #explore-set-map-unesco-heritage-missing")).hasCount(0)
+        missing.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore") }
     }
 

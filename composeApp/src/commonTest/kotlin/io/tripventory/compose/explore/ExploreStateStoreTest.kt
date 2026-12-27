@@ -40,6 +40,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.WantMutationEnvelope
 import io.ktor.http.content.TextContent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -53,7 +54,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private class MapSettingsFake : Settings {
+internal class MapSettingsFake : Settings {
     private val map = linkedMapOf<String, Any>()
     override val keys: Set<String> get() = map.keys.toSet()
     override val size: Int get() = map.size
@@ -80,7 +81,7 @@ private class MapSettingsFake : Settings {
     override fun getBooleanOrNull(key: String): Boolean? = map[key] as? Boolean
 }
 
-private class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCacheStorage {
+internal class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCacheStorage {
     var discardOnPersistence = false
     override suspend fun awaitPersistence() {
         if (discardOnPersistence) map.clear()
@@ -94,10 +95,16 @@ private class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCach
     override fun remove(key: String) { map.remove(key) }
 }
 
-private class FakeExploreApi(
+internal class FakeExploreApi(
     var handler: suspend (String?) -> ExploreStateFetch = { ExploreStateFetch.NotModified },
 ) : TravelDataApi {
     val seenRevisions = mutableListOf<String?>()
+    override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi {
+        val source = this
+        return object : TravelDataApi by source {
+            override fun isExploreStateReadCurrent() = allowed()
+        }
+    }
     override suspend fun exploreState(knownRevision: String?): ExploreStateFetch {
         seenRevisions += knownRevision
         return handler(knownRevision)
@@ -137,6 +144,7 @@ class ExploreStateStoreTest {
         var detail = place
         val writes = mutableListOf<CreateVisitRequestDto>()
         val api = object : TravelDataApi by FakeExploreApi() {
+            override fun isExploreQuickVisitCurrent() = true
             override suspend fun entityDetail(entityId: String) = detail
             override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto {
                 writes += request
@@ -429,6 +437,72 @@ class ExploreStateStoreTest {
     }
 
     @Test
+    fun `browser fetch Error preserves cached Explore state and a later read recovers`() = runTest {
+        val storage = TestCacheStorage()
+        val account = "acct-fetch-error"
+        val api = FakeExploreApi {
+            ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-1", emptyList()))
+        }
+        val store = ExploreStateStore(account, api, OfflineReadCache(storage, account), OfflineOutbox(MapSettingsFake(), account))
+        assertEquals(ExploreFreshness.FRESH, store.refresh("ed-1").freshness)
+
+        // Ktor Wasm's commonFetch resumes with Error("Fail to fetch", JsError(...)).
+        api.handler = { throw Error("Fail to fetch") }
+        val offline = store.refresh("ed-1")
+        assertEquals(ExploreFreshness.STALE_OFFLINE, offline.freshness)
+        assertEquals("rev-1", offline.serverRevision)
+        assertEquals("Fail to fetch", offline.lastError)
+
+        for (unexpected in listOf(Error("unexpected engine error"), AssertionError("Fail to fetch"))) {
+            api.handler = { throw unexpected }
+            assertTrue(assertFailsWith<Error> { store.refresh("ed-1") } === unexpected)
+        }
+
+        val cancelled = kotlinx.coroutines.CancellationException("route left")
+        api.handler = { throw cancelled }
+        assertTrue(assertFailsWith<kotlinx.coroutines.CancellationException> { store.refresh("ed-1") } === cancelled)
+
+        api.handler = { ExploreStateFetch.NotModified }
+        assertEquals(ExploreFreshness.FRESH, store.refresh("ed-1").freshness)
+        assertEquals("rev-1", store.snapshot.value.serverRevision)
+        assertEquals(null, store.snapshot.value.lastError)
+    }
+
+    @Test
+    fun `browser fetch Error ends history loading and permits an explicit retry`() = runTest {
+        val account = "acct-history-fetch-error"
+        val stateApi = FakeExploreApi {
+            ExploreStateFetch.Updated(ExploreStateDto("ed-1", "rev-1", emptyList()))
+        }
+        var shouldFail = true
+        val api = object : TravelDataApi by stateApi {
+            override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi {
+                val source = this
+                return object : TravelDataApi by source {
+                    override fun isExploreStateReadCurrent() = allowed()
+                }
+            }
+            override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): io.tripventory.shared.api.ExploreHistoryDto {
+                if (shouldFail) throw Error("Fail to fetch")
+                return io.tripventory.shared.api.ExploreHistoryDto("ed-1", revision, emptyList(), null)
+            }
+        }
+        val store = ExploreStateStore(account, api, OfflineReadCache(TestCacheStorage(), account), OfflineOutbox(MapSettingsFake(), account))
+        assertEquals("rev-1", store.refresh("ed-1").historyRevision)
+
+        val failed = store.ensureFullHistory()
+        assertFalse(failed.historyLoading)
+        assertFalse(failed.historyLoaded)
+        assertEquals("Fail to fetch", failed.historyError)
+
+        shouldFail = false
+        val restored = store.ensureFullHistory(forceRetry = true)
+        assertFalse(restored.historyLoading)
+        assertTrue(restored.historyLoaded)
+        assertEquals(null, restored.historyError)
+    }
+
+    @Test
     fun `offline failure, edition mismatch, and quota exceeded surface explicit stale labels`() = runTest {
         val storage = TestCacheStorage()
         val settings = MapSettingsFake()
@@ -503,9 +577,9 @@ class ExploreStateStoreTest {
             expectSuccess = true
             install(ContentNegotiation) { json(json) }
         }
-        val transport = KtorOfflineMutationTransport(http, "https://api.test") { mutation, body ->
+        val transport = KtorOfflineMutationTransport(http, "https://api.test", onMutationApplied = { mutation, body ->
             ExploreStateStore.onWantMutationApplied(outbox, mutation, body)
-        }
+        })
         val syncEngine = OfflineSyncEngine(outbox, transport)
         val api = FakeExploreApi {
             ExploreStateFetch.Updated(

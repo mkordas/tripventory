@@ -61,10 +61,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import kotlin.math.roundToInt
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.lens.AroundMeLensChip
 import io.tripventory.compose.explore.lens.AroundMeResults
 import io.tripventory.compose.explore.lens.AroundMeSession
@@ -84,6 +84,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -125,22 +126,35 @@ internal fun ExploreMapScreen(
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val uiState by viewModel.uiState.collectAsState()
+    val rawUiState by viewModel.uiState.collectAsState()
+    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
+        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    val observedExploreSnapshot by exploreStore.snapshot.collectAsState()
+    val exploreSnapshot = exploreStore.snapshot.value.let { if (it == observedExploreSnapshot) observedExploreSnapshot else it }
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val countryFrame = io.tripventory.compose.privateHistoryFrame(readCache, exploreCountryProjectionKeys)
+    var countryProjection by remember(viewModel, readCache, accountNamespace) {
+        mutableStateOf<io.tripventory.compose.PrivateHistoryProjection<CountryProgressDto>?>(null)
+    }
+    val visibleCountryProgress = if (countryFrame.denied) null
+        else countryProjection?.visible(readCache, exploreCountryProjectionKeys)
+    val uiState = remember(rawUiState, visibleCountryProgress, exploreSnapshot) {
+        rawUiState.withVisibleExploreSnapshot(exploreSnapshot).withCountryProjection(visibleCountryProgress)
+    }
     val editorial by viewModel.editorial.collectAsState()
     // The basic catalogue is useful immediately, but the count is final only after the
     // validated edition, editorial additions and personal progress have all arrived.
     val countSourcesReady = uiState.catalogueFresh && editorial.loaded && !editorial.loading &&
         !editorial.failed && uiState.stateKnown && !uiState.statusFilterPending && !uiState.stateSnapshot.editionMismatch
-    LaunchedEffect(active, api) { if (active) viewModel.loadEditorialSights(api) }
+    LaunchedEffect(active, api, disconnected) {
+        if (active && !disconnected) viewModel.loadEditorialSights(api)
+    }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
-    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
-        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
-    }
-    val exploreSnapshot by exploreStore.snapshot.collectAsState()
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
     LaunchedEffect(exploreSnapshot, storeInitialized) {
-        if (storeInitialized) {
+        if (storeInitialized || exploreSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
             viewModel.updateExploreSnapshot(exploreSnapshot)
         }
     }
@@ -148,7 +162,7 @@ internal fun ExploreMapScreen(
     var filterBarVisible by remember(viewModel) { mutableStateOf(false) }
     val filterToggleFocus = remember { FocusRequester() }
 
-    LaunchedEffect(placeCatalogue, strings.language.code, active) {
+    LaunchedEffect(placeCatalogue, strings.language.code, active, disconnected) {
         if (active) {
             viewModel.loadCatalogue(placeCatalogue, strings.language.code)
         }
@@ -168,27 +182,38 @@ internal fun ExploreMapScreen(
         }
     }
 
-    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version) {
+    LaunchedEffect(exploreStore, active, countryPrefsVersion, uiState.catalogue?.version, disconnected) {
         if (active) {
             val edition = uiState.catalogue?.version
             if (exploreStore.snapshot.value.serverRevision == null) exploreStore.loadCached(expectedCatalogueEdition = edition)
             storeInitialized = true
-            exploreStore.refresh(expectedCatalogueEdition = edition)
+            if (!disconnected) exploreStore.refresh(expectedCatalogueEdition = edition)
         }
     }
-    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision) {
-        if (active && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
+    LaunchedEffect(active, uiState.timeMachineActive, exploreSnapshot.historyRevision, disconnected) {
+        if (active && !disconnected && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
     var visitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, visitRevision) {
+    // Other account surfaces can revalidate this scope. Rehydrate only the stamped local copy
+    // on a revocation/grant transition; do not start a new network read or retry a denial here.
+    LaunchedEffect(readCache, viewModel, accountNamespace, active, countryPrefsVersion, strings.language.code,
+        countryFrame.key, countryFrame.denied) {
         if (!active) return@LaunchedEffect
-        val cachedCountries = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-        viewModel.updateCountryProgress(cachedCountries)
-        cancellableRunCatching { api.countriesProgress() }.onSuccess { progress ->
-            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
-            viewModel.updateCountryProgress(progress)
+        if (countryFrame.denied || readCache.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS)) {
+            countryProjection = null
+        } else if (countryProjection?.visible(readCache, exploreCountryProjectionKeys) == null) {
+            cachedExploreCountryProjection(readCache)?.let { countryProjection = it }
         }
+    }
+
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected, visitRevision) {
+        if (!active) return@LaunchedEffect
+        if (disconnected || OfflineMode.disconnected.value) return@LaunchedEffect
+        val fresh = refreshExploreCountryProjection(readCache) { api.countriesProgress() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (fresh?.visible(readCache, exploreCountryProjectionKeys) != null) countryProjection = fresh
+        else if (countryProjection?.visible(readCache, exploreCountryProjectionKeys) == null) countryProjection = null
     }
 
     val openEntity: (String) -> Unit = { id ->
@@ -196,17 +221,24 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
-    val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
+    val actionSession = remember(exploreStore, scope, exploreSnapshot.accessEpoch()) { ExploreActionSession(exploreStore, scope) }
     val refreshVisits: () -> Unit = {
         visitRevision++
         onVisitsChanged()
     }
-    actionSession.onBeen = { id ->
+    actionSession.onBeen = visit@{ id ->
+        if (OfflineMode.disconnected.value) { actionSession.quickVisitUnavailableOffline(); return@visit }
+        // Bind before the coroutine starts; a later login cannot inherit this click or its retry.
+        val stamp = readCache.privateReadRevocations.value
+        val keys = listOf(OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_EXPLORE_STATE)
+        val scopedApi = api.forExploreQuickVisit(accountNamespace) {
+            val current = readCache.privateReadRevocations.value
+            keys.all { stamp.currentFor(current, it) && !readCache.privateReadDenied(it) }
+        }
         actionSession.launch {
-            actionSession.quickVisit(id) {
-                if (!viewModel.uiState.value.timeMachineActive) {
-                    markFirstExploreVisit(api, id, onCheckIn) { refreshVisits() }
-                }
+            actionSession.quickVisit(id, scopedApi, onReconciled = refreshVisits) {
+                if (viewModel.uiState.value.timeMachineActive) QuickVisitResult.CHOICE_REQUIRED
+                else markFirstExploreVisit(requireNotNull(scopedApi), id, onCheckIn) { }
             }
         }
     }
@@ -279,6 +311,7 @@ internal fun ExploreMapScreen(
     val mapSearchLabel = strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_LABEL)
     var sortMenuExpanded by remember(viewModel) { mutableStateOf(false) }
     var shareDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
+    var nextTripDialogOpen by remember(accountNamespace) { mutableStateOf(false) }
     var lastAppliedAreaLink by remember(accountNamespace) { mutableStateOf<ExploreAreaLink?>(null) }
     // The editor owns text and selection. Replaying a model echo can overwrite newer IME
     // input and apply an obsolete selection to the replacement text on Web.
@@ -354,7 +387,7 @@ internal fun ExploreMapScreen(
                         state = queryState,
                         label = mapSearchLabel,
                         testTag = "explore-omni-search",
-                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
+                        webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -491,6 +524,7 @@ internal fun ExploreMapScreen(
             airportLayerVisible = uiState.airportLayerVisible,
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
+        io.tripventory.compose.explore.lens.NextTripChip(onDialogVisibilityChanged = { nextTripDialogOpen = it })
         ExploreChip(
             selected = uiState.dreamMapActive,
             onClick = toggleDreamMap,
@@ -544,6 +578,15 @@ internal fun ExploreMapScreen(
         },
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        if (uiState.stateSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
+            Row(Modifier.fillMaxWidth().testTag("explore-access-retry"), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE), modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { scope.launch { exploreStore.refresh() } }, enabled = !disconnected) {
+                    Text(strings.text(UiText.STATE_RETRY))
+                }
+            }
+        }
         val window = flightWindow
         if (window != null && active) {
             WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
@@ -553,7 +596,8 @@ internal fun ExploreMapScreen(
             }, openEntity, { flightWindow = null })
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
-            val wideToolbar = if (onOpenCandidatePreview == null) 1560.dp else 1800.dp
+            val wideToolbar = (if (onOpenCandidatePreview == null) 1560.dp else 1800.dp) +
+                if (io.tripventory.compose.explore.lens.LocalTripSources.current?.planned?.isNotEmpty() == true) 180.dp else 0.dp
             val phoneChrome = maxWidth < 840.dp
             // A narrow toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
@@ -722,7 +766,7 @@ internal fun ExploreMapScreen(
                         if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
                             CanonicalScoreTools(
                                 uiState = uiState, accountNamespace = accountNamespace,
-                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen,
+                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
                                 onMinimum = viewModel::setMinimumScore,
                                 onTop = viewModel::setTopScoreCount,
                                 onShortcut = viewModel::applyScoreShortcut,

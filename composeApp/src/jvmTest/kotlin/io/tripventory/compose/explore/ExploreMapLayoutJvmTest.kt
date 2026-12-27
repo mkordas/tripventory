@@ -339,8 +339,6 @@ class ExploreMapLayoutJvmTest {
         val polish = UiStrings(UiLanguages.fromTag("pl"))
         val client = HttpClient(MockEngine { respond("", HttpStatusCode.ServiceUnavailable) })
         val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl")
-        val readCache = OfflineReadCache(storage = LayoutStorage(), namespace = "pl-layout")
-        val outbox = OfflineOutbox(settings = LayoutSettings(), namespace = "pl-layout")
         val previewDir = System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")
             ?.takeIf { it.isNotBlank() }
             ?.let { File(it).apply { mkdirs() } }
@@ -356,7 +354,9 @@ class ExploreMapLayoutJvmTest {
                 val sync = PlaceCatalogSync({ PlaceSnapshotFetch.NotModified }, store)
                 val catalogue = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
 
-                val vm = ExploreViewModel("pl-layout-$name")
+                val readCache = OfflineReadCache(storage = LayoutStorage(), namespace = "local")
+                val outbox = OfflineOutbox(settings = LayoutSettings(), namespace = "local")
+                val vm = ExploreViewModel("local")
                 val pane = when {
                     width >= 1064 -> IntSize(524, if (dense) 480 else 612)
                     width >= 864 -> IntSize(520, 718)
@@ -369,7 +369,7 @@ class ExploreMapLayoutJvmTest {
                 vm.loadCatalogue(catalogue, "pl")
                 vm.updateExploreSnapshot(
                     ExploreStoreSnapshot(
-                        accountNamespace = "pl-layout-$name",
+                        accountNamespace = "local",
                         state = if (wanted) {
                             val id = snapshot.places.first().geoEntityId
                             ExploreState(wantEpisodesByPlace = mapOf(id to listOf(
@@ -421,7 +421,7 @@ class ExploreMapLayoutJvmTest {
                                         placeCatalogue = catalogue,
                                         readCache = readCache,
                                         offlineOutbox = outbox,
-                                        accountNamespace = "pl-layout-$name",
+                                        accountNamespace = "local",
                                         countryPrefsVersion = 0,
                                         active = true,
                                         onOpenEntity = {},

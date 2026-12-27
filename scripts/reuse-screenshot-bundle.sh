@@ -7,7 +7,7 @@ repo="$GITHUB_REPOSITORY"
 verify_bundle() {
   python3 "$(dirname "$0")/pr-screenshots.py" verify-merge-bundle \
     --repo "$repo" --pr "$PR" --head "$HEAD_SHA" --run "$BUNDLE_RUN" --revision "$REVISION" \
-    --dir "$RUNNER_TEMP/pr-screenshots" --digest "$PLAN_DIGEST"
+    --dir "${SCREENSHOT_PLAN_DIR:-$RUNNER_TEMP/pr-screenshots}" --digest "$PLAN_DIGEST"
 }
 verify_bundle
 root="$(mktemp -d "$RUNNER_TEMP/screenshot-bundle.XXXXXX")"
@@ -27,5 +27,5 @@ mapfile -t jars < <(find "$backend" -maxdepth 1 -name 'backend-*.jar' ! -name '*
   exit 1
 }
 verify_bundle
-printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$web" >> "$GITHUB_ENV"
+printf 'TRIPVENTORY_BACKEND_JAR=%s\nTRIPVENTORY_WEB_DIST_DIR=%s\n' "${jars[0]}" "$web" >> "${SCREENSHOT_BUNDLE_ENV:-$GITHUB_ENV}"
 echo "Reusing exact merge bundle from run $BUNDLE_RUN."

@@ -26,6 +26,7 @@ sealed interface AppRoute {
         val fromFlightRecords: Boolean = false,
         val focusChecklist: Boolean = false,
         val focusVisitId: String? = null,
+        val album: StampAlbum? = null,
     ) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
@@ -43,6 +44,8 @@ sealed interface AppRoute {
     data class Settings(val group: String? = null) : AppRoute
     /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
     data class SharedSnapshot(val token: String) : AppRoute
+    /** Public Live Odyssey page for a link holder (`#/live/<token>`, TV-1053); needs no sign-in. The fragment never reaches a server. */
+    data class LiveOdyssey(val token: String) : AppRoute
     /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
     data class CountryProfile(val countryKey: String, val section: String? = null) : AppRoute
 }
@@ -54,7 +57,7 @@ sealed interface AppRoute {
  */
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
-    val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
+    val EXPLORE_SECTIONS = setOf("countries", "country-memories", "visits", "collections", "ledger")
     val ALBUM_KINDS = setOf("country", "continent", "set")
     val COUNTRY_SECTIONS = listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
@@ -83,6 +86,7 @@ object AppRoutes {
             }
         }
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
+            route.album != null -> "?album=" + toHash(route.album).removePrefix("#/explore/album/")
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
             route.focusChecklist -> "?focus=checklist"
@@ -97,6 +101,7 @@ object AppRoutes {
         is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
+        is AppRoute.LiveOdyssey -> "#/live/${route.token}"
         is AppRoute.CountryProfile -> buildString {
             append("#/country/")
             val normalizedKey = normalizeCountryRouteKey(route.countryKey) ?: route.countryKey
@@ -124,6 +129,15 @@ object AppRoutes {
             return trimmed.uppercase()
         }
         return null
+    }
+
+    private fun parseAlbumOrigin(query: String): AppRoute.StampAlbum? {
+        val parts = query.split('&').firstOrNull { it.startsWith("album=") }
+            ?.substringAfter('=')?.split('/') ?: return null
+        if (parts.size != 2) return null
+        val kind = parts[0].lowercase().takeIf { it in ALBUM_KINDS } ?: return null
+        val code = parts[1].uppercase().takeIf(::isSafeAlbumCode) ?: return null
+        return AppRoute.StampAlbum(kind, code)
     }
 
     fun parse(hash: String): AppRoute {
@@ -167,9 +181,10 @@ object AppRoutes {
                         fromFlightRecords = root == null && "from=flight-records" in params,
                         focusChecklist = focusChecklist,
                         focusVisitId = focusVisitId,
+                        album = parseAlbumOrigin(query),
                     )
                 }
-                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
+                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second, album = parseAlbumOrigin(query))
                 else {
                     val section = second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS }
                     val areaLink = if (section == null && (second == null || second.equals("map", ignoreCase = true)) && query.isNotEmpty()) {
@@ -204,6 +219,7 @@ object AppRoutes {
             "journeys" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::JourneyDetail) ?: AppRoute.RoadTrips
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
+            "live" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::LiveOdyssey) ?: DEFAULT
             else -> DEFAULT
         }
     }

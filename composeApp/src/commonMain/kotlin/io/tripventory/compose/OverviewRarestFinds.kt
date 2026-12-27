@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +53,7 @@ import io.tripventory.shared.api.RarestFindKind
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
 
 @Serializable
@@ -74,32 +76,37 @@ internal fun rememberRarestFinds(
     enabled: Boolean,
     refreshKey: Any?
 ): RarestFindsState {
-    var authorizationRejected by remember(accountNamespace, readCache) { mutableStateOf(false) }
+    val key = OfflineReadCache.KEY_RAREST_FINDS
+    val denied by readCache.privateReadDenials.collectAsState()
+    val disconnected by OfflineMode.disconnected.collectAsState()
     var state by remember(api, accountNamespace, languageTag, readCache) { mutableStateOf(RarestFindsState()) }
-    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey) {
+    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected) {
         if (!enabled) return@LaunchedEffect
-        // A failed authorization invalidates this session's cached data, even if the storage
-        // removal is deferred. Do not re-read it after a retry in the same session.
-        val cached = (state.cached ?: if (!authorizationRejected) readCache.load(
-            OfflineReadCache.KEY_RAREST_FINDS, RarestFindsCache.serializer()
-        ) else null)?.takeIf { it.language == languageTag }
+        val cached = if (readCache.privateReadDenied(key)) null else
+            (state.cached ?: readCache.load(key, RarestFindsCache.serializer()))?.takeIf { it.language == languageTag }
+        if (disconnected) {
+            state = RarestFindsState(cached = cached, loading = false, failed = cached == null)
+            return@LaunchedEffect
+        }
         state = RarestFindsState(cached = cached, loading = true)
+        val attempt = readCache.beginPrivateRead(key)
         val response = cancellableRunCatching { api.rarestFinds() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
         val fresh = response.getOrNull()
         if (fresh != null) {
+            if (!readCache.resolvePrivateRead(key, attempt, true, listOf(key))) return@LaunchedEffect
             val next = RarestFindsCache(languageTag, Clock.System.now().toString(), fresh)
-            readCache.save(OfflineReadCache.KEY_RAREST_FINDS, RarestFindsCache.serializer(), next)
+            readCache.save(key, RarestFindsCache.serializer(), next)
             state = RarestFindsState(cached = next, fresh = true, loading = false)
         } else {
-            // Authentication failures must not expose a previous response as a valid current collection.
-            val status = (response.exceptionOrNull() as? ApiCallException)?.statusCode
-            val rejected = status == 401 || status == 403
-            if (rejected) authorizationRejected = true
-            state = RarestFindsState(cached = cached.takeUnless { rejected }, loading = false, failed = true)
-            if (rejected) runCatching { readCache.remove(OfflineReadCache.KEY_RAREST_FINDS) }
+            val rejected = isAuthoritativeDenial(response.exceptionOrNull())
+            state = RarestFindsState(cached = cached.takeUnless { rejected || readCache.privateReadDenied(key) },
+                loading = false, failed = true)
+            if (rejected && readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
         }
     }
-    return state
+    return if (key in denied) RarestFindsState(loading = false, failed = true) else state
 }
 
 @Composable
@@ -110,6 +117,7 @@ internal fun OverviewRarestFindsBand(
     onOpen: (String) -> Unit
 ) {
     val strings = LocalUiStrings.current
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     val focus = LocalFocusManager.current
     val finds = state.cached?.result?.items.orEmpty()
     // A verified empty collection is not a reason to take up space. An unknown result is not a verified empty collection.
@@ -160,10 +168,13 @@ internal fun OverviewRarestFindsBand(
         } else if (state.loading) {
             LoadingState(tag = "overview-rarest-finds-loading")
         } else {
-            Text(strings.text(UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                strings.text(if (disconnected) UiText.STATE_NO_COPY else UiTextWorld.OVERVIEW_RARITY_VAULT_UNAVAILABLE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        if (state.failed) {
+        if (state.failed && !disconnected) {
             TextButton(onClick = { focus.clearFocus(force = true); onRetry() },
                 modifier = Modifier.testTag("overview-rarest-finds-retry")) {
                 Text(strings.text(UiTextEntity.RETRY))
@@ -254,7 +265,14 @@ private fun RarestFindText(find: RarestFindDto) {
         if (heritageKind != null) UnescoKindLabel(heritageKind)
         else if (find.isUnesco) Text("UNESCO", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RarityBadge(find.tier)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            RarityBadge(find.tier)
+            if (find.kind == RarestFindKind.AIRPORT) {
+                airportCountryLabel(find)?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
         if (find.airportExplanation.isEstimatedRarityExplanation()) AirportEstimateLabel()
         if (find.vaulted) GoldenCrest()
         rarityEvidence(find, strings).forEach {
@@ -263,14 +281,14 @@ private fun RarestFindText(find: RarestFindDto) {
     }
 }
 
+internal fun airportCountryLabel(find: RarestFindDto): String? =
+    find.airportCountryName?.trim()?.takeIf { it.isNotEmpty() }
+
 /** Localized evidence from the very facts used by the server's canonical rarity evaluator. */
 internal fun rarityEvidence(find: RarestFindDto, strings: UiStrings): List<String> = buildList {
     when (find.kind) {
         RarestFindKind.COUNTRY -> find.annualVolume?.let { add(strings.visitorsLine(it)) }
-        RarestFindKind.AIRPORT -> {
-            if (!find.vaulted) find.annualVolume?.let { add(strings.passengersLine(it, find.volumeYear)) }
-            find.airportExplanation?.let { add(strings.text(UiTextAviation.AIRPORT_RARITY_EXPLAIN_PREFIX + it)) }
-        }
+        RarestFindKind.AIRPORT -> Unit
         RarestFindKind.SIGHT -> {
             find.annualVolume?.let { count ->
                 add(strings.text(UiTextWorld.OVERVIEW_RAREST_FINDS_SIGHT_VISITORS, strings.integer(count), find.visitorSource.orEmpty()))

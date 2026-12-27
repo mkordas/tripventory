@@ -1,14 +1,14 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.cancellableRunCatching
 import kotlinx.coroutines.withTimeoutOrNull
-import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.map.AtlasTerritoryOptions
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.shared.api.EditorialSightDto
-import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.explore.Counts
 import io.tripventory.shared.explore.ExploreAreaLink
 import io.tripventory.shared.explore.ExploreCatalogue
@@ -146,6 +146,20 @@ internal data class ExploreUiState(
             query.filter.excludeHighCrowdRisk
 }
 
+/** Mask retained status-derived geometry until the current stamped projection reaches the view model. */
+internal fun ExploreUiState.withVisibleExploreSnapshot(visible: ExploreStoreSnapshot): ExploreUiState {
+    val old = stateSnapshot.privateReadStamp
+    val current = visible.privateReadStamp
+    val changed = old != null && (current == null || !old.currentFor(current, OfflineReadCache.KEY_EXPLORE_STATE))
+    if (stateSnapshot == visible || (!changed && visible.freshness != ExploreFreshness.AUTHORIZATION_DENIED)) return this
+    return copy(
+        stateSnapshot = ExploreStoreSnapshot(accountNamespace = visible.accountNamespace,
+            freshness = ExploreFreshness.AUTHORIZATION_DENIED, lastError = visible.lastError),
+        displayedIds = emptyList(), nodes = emptyList(), overlapCluster = null, selectedPlaceId = null,
+        viewportResult = ExploreResult(emptyList(), Counts(0, 0, 0)), historicalProjection = null,
+    )
+}
+
 /**
  * Single state owner for Explore (`TV-808`): holds map [camera], [ExploreQuery], selection,
  * validated [ExploreCatalogue], and synchronized [ExploreResult] / [MapNode] projections.
@@ -164,6 +178,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
     val uiState: StateFlow<ExploreUiState> = _uiState.asStateFlow()
 
     private var refreshAttempted: Boolean = false
+    private var catalogueConfirmationGeneration: Long = 0
     private var loadedLocale: String? = null
     private var hasUserCameraPosition: Boolean = false
     private var lastOverviewWidthDp: Float = 0f
@@ -249,16 +264,18 @@ internal class ExploreViewModel(val accountNamespace: String) {
         placeCatalogue: PlaceOfflineCatalogue?,
         locale: String,
         forceRefresh: Boolean = false,
+        canRefresh: () -> Boolean = { !OfflineMode.disconnected.value },
     ) {
-        if (placeCatalogue == null || (forceRefresh && catalogueMutex.isLocked)) {
-            if (placeCatalogue == null) {
-                _uiState.value = _uiState.value.copy(
-                    catalogueLoading = false,
-                    catalogueOffline = false,
-                )
-            }
+        if (placeCatalogue == null) {
+            _uiState.value = _uiState.value.copy(
+                catalogueLoading = false,
+                catalogueOffline = false,
+            )
             return
         }
+        // Coalesce a duplicate forced refresh only after the current holder actually
+        // confirms an edition. A cancelled holder must not consume a reconnect retry.
+        val generationBeforeLock = catalogueConfirmationGeneration
         catalogueMutex.withLock {
             val previous = _uiState.value.catalogue
             val localeChanged = loadedLocale != null && loadedLocale != locale
@@ -283,7 +300,16 @@ internal class ExploreViewModel(val accountNamespace: String) {
                 updateState { copy(catalogueLoading = true, catalogueOffline = false, catalogueError = null) }
             }
 
-            if (!forceRefresh && !localeChanged && refreshAttempted && (_uiState.value.catalogue != null)) {
+            // Read the validated local edition even on a cold offline mount, but never start a
+            // snapshot request while disconnected. Reconnect may retry the current edition.
+            if (!canRefresh()) {
+                refreshAttempted = false
+                updateState { copy(catalogueLoading = false, catalogueFresh = false,
+                    catalogueOffline = true, catalogueError = null) }
+                return
+            }
+            val confirmedWhileWaiting = catalogueConfirmationGeneration != generationBeforeLock
+            if ((!forceRefresh || confirmedWhileWaiting) && !localeChanged && refreshAttempted && (_uiState.value.catalogue != null)) {
                 return
             }
 
@@ -296,6 +322,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         if (validated != null) {
                             val confirmed = validated.version == outcome.version
                             refreshAttempted = confirmed
+                            if (confirmed) catalogueConfirmationGeneration++
                             loadedLocale = locale
                             val display = displayCatalogue(validated)
                             val today = Clock.System.now().toString().substringBefore('T')
@@ -332,6 +359,7 @@ internal class ExploreViewModel(val accountNamespace: String) {
                         if (current != null) {
                             val display = displayCatalogue(current)
                             refreshAttempted = confirmed
+                            if (confirmed) catalogueConfirmationGeneration++
                             loadedLocale = locale
                             val today = Clock.System.now().toString().substringBefore('T')
                             updateState {
@@ -419,26 +447,6 @@ internal class ExploreViewModel(val accountNamespace: String) {
     }
 
     /** Updates visited countries and territory overlay rules for the `ATLAS` basemap. */
-    fun updateCountryProgress(progress: CountryProgressDto?) {
-        if (progress == null) return
-        val selection = CountryCategorySelection.fromProgress(progress)
-        val visited = progress.countries
-            .filter { it.visited && selection.isCounted(it) }
-            .mapNotNullTo(HashSet()) { it.mapKey.takeIf(String::isNotBlank) }
-        val options = AtlasTerritoryOptions(
-            includeUkConstituents = selection.includeUkConstituents,
-            isoExpandedGroups = selection.isoExpandedGroups,
-            includeDisputedOverlays = selection.includeDisputedOverlays,
-        )
-        _uiState.value = _uiState.value.copy(
-            visitedCountryKeys = visited,
-            countryNamesByIso3 = progress.countries.mapNotNull { country ->
-                country.isoAlpha3?.let { it.uppercase() to country.name }
-            }.toMap(),
-            territoryOptions = options,
-        )
-    }
-
     /**
      * Initializes the viewport when the map measures for the first time or resizes while
      * still at overview zoom, preserving any user pan/zoom across detail navigation.
