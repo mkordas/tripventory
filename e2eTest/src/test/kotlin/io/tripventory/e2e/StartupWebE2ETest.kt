@@ -3,11 +3,14 @@ package io.tripventory.e2e
 import com.microsoft.playwright.ConsoleMessage
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.google.gson.JsonParser
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.util.function.Consumer
+import java.util.regex.Pattern
 
 @Tag("smoke")
 class StartupWebE2ETest : WebE2ESupport() {
@@ -17,9 +20,23 @@ class StartupWebE2ETest : WebE2ESupport() {
     @Tag("hidpi")
     @Tag("touch")
     fun `GPU loss rebuilds visible responsive content without navigation`() = withFailureArtifact {
-        page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
-        waitForFirstAtlasControls()
+        // GPU reconstruction must preserve an ordinary, populated route; onboarding
+        // is independently exercised by the two startup tests below.
+        val seeded = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val flightId = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
+        }
+        check(summary.ok()) { "Expected real dashboard summary before GPU loss" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        val flightCount = page.locator("#overview-stats-flights")
+        flightCount.scrollComposeInMainList(browserBottomInset = 88.0)
+        assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#navigation-flights")).isVisible()
         page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
+        requireVisibleFrame("Initial populated Overview")
         val originalUrl = page.url()
         val canvas = page.locator("#tripventory-app canvas").first()
         val priorErrors = consoleErrors.size
@@ -66,17 +83,29 @@ class StartupWebE2ETest : WebE2ESupport() {
         }
         repeat(observedLossErrors.size) { consoleErrors.removeAt(priorErrors) }
         check(page.url() == originalUrl) { "GPU recovery changed the current route" }
-        // The recovered first-run controls must be real, visible and usable before leaving the route.
-        dismissFirstAtlasForEmptyAccount()
+        // The recovered route must still expose the real seeded travel data and
+        // paint visible content, not merely publish semantic nodes on a blank canvas.
+        flightCount.scrollComposeInMainList(browserBottomInset = 88.0)
+        assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        requireVisibleFrame("Recovered populated Overview")
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
-        page.locator("#flight-history-header").waitFor()
-        // The semantic tree alone still navigates on a blank WebKit surface.
+        page.waitForReadyFlightHistory()
+        assertThat(page.locator("#flight-history-total")).hasText("1 flight")
+        val flight = page.locator("#flight-item-$flightId")
+        flight.scrollComposeInMainList(browserBottomInset = 88.0)
+        assertThat(flight).containsText("LH1363")
+        requireVisibleFrame("Recovered flight history")
+    }
+
+    private fun requireVisibleFrame(label: String) {
+        // Exclude the debug overlay at the bottom. A semantic tree alone is not
+        // evidence of actual painted content on a recovered WebKit surface.
         val frame = javax.imageio.ImageIO.read(page.screenshot().inputStream())
         val colors = mutableSetOf<Int>()
         for (y in frame.height / 10 until frame.height * 8 / 10 step 5) {
             for (x in 0 until frame.width step 5) colors.add(frame.getRGB(x, y))
         }
-        check(colors.size > 16) { "Recovered flight history is blank" }
+        check(colors.size > 16) { "$label is blank" }
     }
 
     @Test
