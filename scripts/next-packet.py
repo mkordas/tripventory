@@ -225,11 +225,13 @@ def direct_runtime(env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--next", choices=("low", "med", "high"))
+    source.add_argument("--next", choices=("low", "med", "medium", "high"))
     source.add_argument("--ticket", metavar="TV-N")
     source.add_argument("--validate-claim-origin", action="store_true", help=argparse.SUPPRESS)
     source.add_argument("--safe-claim-transport", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.next == "medium":
+        args.next = "med"
     if args.validate_claim_origin:
         if canonical_origin(ROOT) and canonical_origin(ROOT, push=True):
             return 0

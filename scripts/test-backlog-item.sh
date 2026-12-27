@@ -758,12 +758,8 @@ dispatch --claimable TV-982
 if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; exit 1; else [[ "$?" == 2 ]]; fi
 # Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
-# Unprofiled MED work also rejects Opus, including the native display label.
-if TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982; then
-  exit 1
-else
-  [[ "$?" == 4 ]]
-fi
+TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982 >/dev/null 2>"$tmp/cost"
+grep -q COST_WARNING "$tmp/cost"
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' \
@@ -771,7 +767,7 @@ for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' \
   for mode in '' --direct; do
     metadata="$(TRIPVENTORY_CLAIM_AGENT=gemini TRIPVENTORY_CLAIM_MODEL="${label%%:*}" dispatch --claim-metadata TV-982 $mode 2>"$tmp/err")"
     [[ "$metadata" == *'- model: `'"${label##*:}"'`'* && "$metadata" == *'- agent: `gemini-cli`'* ]]
-    [[ ! -s "$tmp/err" ]]
+    if [[ "$label" == gpt-6.3-astra:* ]]; then grep -q COST_WARNING "$tmp/err"; else [[ ! -s "$tmp/err" ]]; fi
   done
 done
 # Malformed capability declarations stop every command, and a claim before any Git work.
@@ -1016,7 +1012,8 @@ EOT
   [[ "$(dispatch --run-route TV-987)" == visual ]]
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-986 --direct >/dev/null
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-986 --direct >/dev/null 2>&1; then echo 'explicit Medium override weakened Helium development'; exit 1; fi
-  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-971 --direct >/dev/null 2>&1; then echo 'LOW research exceeded original ceiling'; exit 1; fi
+  if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-971 --direct >/dev/null 2>"$tmp/cost"; then exit 1; fi
+  grep -q "claim effort differs" "$tmp/cost"
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-981 --direct >/dev/null
   for dev in TV-977 TV-981; do
     if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$dev" --direct >/dev/null 2>&1; then echo "Helium development accepted Medium: $dev"; exit 1; fi
@@ -1059,14 +1056,9 @@ EOT
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
-  # A high security effort cannot override the MED tier. Verify the same
-  # profile and native Opus alias on a HIGH fixture as a positive control.
-  if dispatch --run-model TV-975 >/dev/null 2>&1; then exit 1; else [[ "$?" == 4 ]]; fi
-  if TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >/dev/null 2>&1; then
-    exit 1
-  else
-    [[ "$?" == 4 ]]
-  fi
+  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
+  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >/dev/null 2>"$tmp/cost"
+  grep -q COST_WARNING "$tmp/cost"
   printf '### TV-975 - Security research\n**PLANNED** · High · S · P0 · Depends: none\n- **Run:** secure · Needs: web-research · Why: unresolved security.\n' >"$tmp/high-security.md"
   export BACKLOG_FILE="$tmp/high-security.md"
   [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
@@ -1163,9 +1155,8 @@ EOT
     done
     [[ "$(dispatch --run-model TV-818)" == 'claude-sonnet medium' ]]
     dispatch --claim-metadata TV-818 --direct >/dev/null
-    if TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-818 --direct >/dev/null 2>&1; then
-      echo 'Sonnet High exceeded LOW ceiling'; exit 1
-    fi
+    TRIPVENTORY_FIXED_EFFORT=high TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-818 --direct >/dev/null 2>"$tmp/cost"
+    grep -q COST_WARNING "$tmp/cost"
   )
   export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,render,web
   # Direct cloud has no Mac marker: same bounded eligibility, actual effort never promoted.
@@ -1451,8 +1442,8 @@ EOT
   if dispatch --doctor >"$tmp/rating-doctor" 2>&1; then echo 'rating bypass accepted'; exit 1; fi
   grep -Fq 'TV-964: editorial place rating requires place-rating profile' "$tmp/rating-doctor"
   printf '\n### TV-965 - Overpowered LOW override\n**PLANNED** · Low · XS · Depends: none\n- **Run:** mech · Model: Gemini 4 Neon medium · Why: too expensive.\n' >>"$BACKLOG_FILE"
-  if dispatch --doctor >"$tmp/low-override-doctor" 2>&1; then echo 'expensive LOW override accepted'; exit 1; fi
-  grep -Fq 'TV-965: LOW Model: override exceeds the approved economical model/effort ceiling' "$tmp/low-override-doctor"
+  dispatch --doctor >"$tmp/low-override-doctor" 2>&1 || [[ "$?" == 2 ]]
+  ! grep -q '^TV-965:' "$tmp/low-override-doctor" || exit 1
 )
 # A text-only model can never be recommended for vision work: in a profile, as a slot, or by override.
 for bad in '- **Run:** code · Needs: vision · Why: x.' '- **Run:** ui · Model: Model A high · Why: x.' \
@@ -1488,7 +1479,7 @@ gate() {
 for GATE_MODE in '' --direct; do
   GATE_TICKET=TV-981
   gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_AGENT=codex
-  gate 4 'forbidden for this tier' TRIPVENTORY_CLAIM_MODEL=claude-opus-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_MODEL=claude-opus-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 4 'not recommended for a fresh claim' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen
   gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gpt-6-luna TRIPVENTORY_CLAIM_REASONING_EFFORT=low
@@ -1511,13 +1502,13 @@ for GATE_MODE in '' --direct; do
     TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CAPS=vision TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-  gate 4 'not recommended for a fresh claim' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  gate 0 'COST_WARNING' TRIPVENTORY_CAPS=vision,render TRIPVENTORY_CLAIM_MODEL=claude-sonnet-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
   # Legacy MED tickets without Run: keep explicit claims with unknown provenance.
   GATE_TICKET=TV-982
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
-# Real guide: Opus is HIGH only, regardless of effort. Haiku stays LOW only.
+# Opus warns below HIGH. Haiku stays LOW only.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/tier-efforts.md"
   printf '### TV-9902 - Med UI Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Bounded Medium work.\n' >"$BACKLOG_FILE"
@@ -1533,7 +1524,7 @@ done
   done
   for GATE_MODE in '' --direct; do
     GATE_TICKET=TV-9902
-    gate 4 'forbidden for this tier' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+    gate 0 'COST_WARNING' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     GATE_TICKET=TV-9903
     gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
@@ -1552,7 +1543,7 @@ done
     gate 0 '' TRIPVENTORY_MODELS=claude-haiku-5-5 \
       TRIPVENTORY_CLAIM_MODEL=claude-haiku-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
     for GATE_TICKET in TV-9920 TV-9922 TV-9924; do
-      gate 4 'forbidden for this tier' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+      gate 0 'COST_WARNING' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
         TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     done
     for GATE_TICKET in TV-9921 TV-9923 TV-9925; do
@@ -1569,21 +1560,21 @@ done
   MODEL_GUIDE_FILE="$tmp/opus-low-guide.md" gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 \
     TRIPVENTORY_CAPS=web-research,vision,render TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
 )
-# Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
+# Unprofiled LOW still requires known provenance.
 printf '\n### TV-989 - Legacy LOW\n**PLANNED** · Low · XS · P1 · Depends: none\n' >>"$BACKLOG_FILE"
 GATE_MODE=--direct GATE_TICKET=TV-989
 gate 4 'explicit LOW claims require' TRIPVENTORY_CLAIM_AGENT=codex
-gate 4 'explicit LOW claims require' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+gate 0 'COST_WARNING' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
 gate 0 '' TRIPVENTORY_CLAIM_MODEL=glm-5.3 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-# A LOW ticket cannot claim premium models merely because its profile lists them.
+# A premium-only profile is still runnable.
 cp "$BACKLOG_FILE" "$tmp/pre-low-premium.md"
 cat >>"$BACKLOG_FILE" <<'EOT'
-### TV-989 - Premium-only LOW
+### TV-9890 - Premium-only LOW
 **PLANNED** · Low · XS · P1 · Depends: none · Lanes: research/high
 - **Run:** research · Why: no affordable LOW slot in the fixture.
 EOT
-expect_rejected 2 --doctor
-grep -Fq 'TV-989: LOW requires an approved economical fresh-claim model/effort' "$tmp/err"
+sed "/^| research | /s/Model A · high | Model C · high/Model C · high | Model A · high/" "$tmp/guide.md" >"$tmp/premium-guide.md"
+MODEL_GUIDE_FILE="$tmp/premium-guide.md" dispatch --doctor >/dev/null
 cp "$tmp/pre-low-premium.md" "$BACKLOG_FILE"
 # The real guide is complete: every profile model is known, compatible and claimable.
 MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$root/docs/implementation/NEXT_BACKLOG.md" \

@@ -610,9 +610,8 @@ def helium_effort_floor(it, model_id, floor):
     return minimum if effort_at_least(minimum, floor) else floor
 
 
-# LOW fresh claims use bounded economical models only. Premium fallbacks stay
-# in the guide for escalation of already-claimed work, never initial dispatch.
-LOW_FRESH_MAX_EFFORT = {
+# LOW cost preferences affect ranking and warnings only.
+LOW_ECONOMICAL_MAX_EFFORT = {
     "glm-5.3": "medium", "gemini-helium": "medium", "gemini-4-hydrogen": "medium",
     "claude-haiku-5-5": "high", "claude-haiku-4-5": "high",
     "gpt-6-luna": "high", "muse-ember-1.1": "high", "gemini-3.8-flash": "high",
@@ -620,12 +619,12 @@ LOW_FRESH_MAX_EFFORT = {
 }
 
 
-def low_model_effort_ok(model_id, effort, it):
+def economical_low(model_id, effort, it):
     if model_id == "grok-4.7":
         return it["profile"] in {"mech", "code-low", "verify", "ui-lite"} and effort == "medium"
     if model_id == "claude-sonnet" and it["profile"] in {"mech", "code-low", "verify", "ui-lite"}:
         return effort in {"low", "medium"}
-    ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
+    ceiling = LOW_ECONOMICAL_MAX_EFFORT.get(model_id)
     if model_id == "gemini-helium" and it["profile"] not in HELIUM_RESEARCH_PROFILES:
         ceiling = "high"
     return ceiling is not None and effort_at_least(ceiling, effort)
@@ -635,12 +634,24 @@ CLAUDE_OPUS = {"claude-opus-5-6", "claude-opus-5-5"}
 CLAUDE_HAIKU = {"claude-haiku-5-5", "claude-haiku-4-5"}
 
 
+def excess_cost(it, mid, effort):
+    if it["tier"] == "low":
+        return not economical_low(mid, effort, it)
+    return it["tier"] == "med" and mid in CLAUDE_OPUS | {
+        "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra", "claude-fable-5-2", "gemini-4-argon", "muse-wonder-1.0"
+    }
+
+
+def warn_cost(it, mid, effort):
+    if excess_cost(it, mid, effort):
+        print(f"COST_WARNING {it['id']} ({it['tier'].upper()}): {mid} {effort} exceeds the economical "
+              "recommendation. A cheaper model may suffice. Continuing.", file=sys.stderr)
+
+
 def fresh_model_allowed(it, model_id):
     if rating_wave(it) and model_id != "gpt-6.3-astra":
         return False
     if model_id in RETIRED_MODELS:
-        return False
-    if model_id.startswith("claude-opus-") and it["tier"] != "high":
         return False
     # Claude Haiku is an economical model for LOW work only.
     if model_id in CLAUDE_HAIKU and it["tier"] != "low":
@@ -653,13 +664,18 @@ def fresh_model_allowed(it, model_id):
     return True
 
 
-def fresh_model_slots(it):
+def fresh_model_slots(it, *, for_agent=False):
     slots = []
-    for role, model, effort in model_slots(it):
+    candidates = model_slots(it)
+    if (it["tier"] in {"low", "med"} and it["profile"] in ASTRA_MED.keys() | {"art", "verify"}
+            and not it.get("override") and not place_rating(it) and not rating_wave(it)):
+        listed = {model["id"] for _, model, _ in candidates}
+        for mid in ("claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra"):
+            if mid in (models or {}) and mid not in listed and "medium" in models[mid]["efforts"]:
+                candidates.append(("premium", models[mid], "medium"))
+    for role, model, effort in candidates:
         mid = model["id"]
         if not fresh_model_allowed(it, mid):
-            continue
-        if it["tier"] == "low" and not low_model_effort_ok(mid, effort, it):
             continue
         # Keep specialist escalation slots protected. Ordinary work may use
         # a capable fallback after the preferred options are exhausted.
@@ -675,7 +691,13 @@ def fresh_model_slots(it):
     # HIGH art direction. Preserve explicit overrides and stable table order.
     if it["tier"] == "high" and it["profile"] in {"ui", "art", "design"}:
         slots.sort(key=lambda slot: slot[0] != "override" and slot[1]["id"] not in CLAUDE_OPUS)
-    return sorted(slots, key=lambda slot: slot[0] == "fallback")
+
+    def preference(slot):
+        role, model, floor = slot
+        actual = fixed_effort_for(model["id"], it, floor) if for_agent else None
+        return (role != "override" and excess_cost(it, model["id"], actual or floor), role == "fallback")
+
+    return sorted(slots, key=preference)
 
 
 def effective_needs(it):
@@ -766,9 +788,6 @@ def parse_run(it):
             it["run_errors"].append("security override requires an approved model at its profile effort floor")
     if it["override"] and not fresh_model_allowed(it, it["override"][0]["id"]):
         it["run_errors"].append("Model: override is forbidden for this tier or effective Needs")
-    if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
-            it["override"][0]["id"], it["override"][1], it):
-        it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
     # Every recommended model must be able to do the work: a text-only model never gets vision work.
@@ -1020,7 +1039,7 @@ def caps_ok(it):
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
     # Check each executor separately even if the client exposes pooled capabilities.
-    for role, model, effort in fresh_model_slots(it):
+    for role, model, effort in fresh_model_slots(it, for_agent=True):
         if model["id"] in unavailable:
             continue
         if any(not model.get(need) for need in set(effective_needs(it)) & set(MODEL_NEEDS)):
@@ -1031,10 +1050,11 @@ def agent_slot(it):
             if not local_policy_slot_ok(it, model["id"], chosen_effort or effort):
                 continue
             if chosen_effort is not None:
-                if (chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort)
-                        or (it["tier"] == "low" and not low_model_effort_ok(model["id"], chosen_effort, it))):
+                if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
                     continue
-                return role, model, chosen_effort
+                effort = chosen_effort
+            if role == "economical" and excess_cost(it, model["id"], effort):
+                role = "premium"
             return role, model, effort
     return None
 
@@ -1145,8 +1165,8 @@ def claim_gate(it, claim_model, claim_effort):
             return "Helium development claims require at least high effort"
         if place_rating_lane(it):
             return "editorial place rating requires place-rating profile"
-        if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
-            return "explicit LOW claims require a known approved economical model and effort"
+        if it["tier"] == "low" and claim_effort not in (models or {}).get(claim_model, {}).get("efforts", ()):
+            return "explicit LOW claims require a known model and supported effort"
         return None
     if not profile_ok(it):
         return "invalid or unavailable Run: profile"
@@ -1180,8 +1200,6 @@ def claim_gate(it, claim_model, claim_effort):
         if not route_enabled and not local_model_policy and "fixed" not in (claim_effort, slot_floor):
             problem += ". " + effort_request(it, claim_model, claim_effort, slot_floor)
         return problem
-    if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
-        return "LOW claim exceeds the approved economical model/effort ceiling"
     return None
 
 def profile_ok(it):
@@ -1716,7 +1734,7 @@ def doctor():
             errors.append(f'{it["id"]}: {problem}')
         if it["status"] == "PLANNED" and it["tier"] == "low":
             if it["profile"] and not it["run_errors"] and not fresh_model_slots(it):
-                errors.append(f'{it["id"]}: LOW requires an approved economical fresh-claim model/effort; re-tier or choose a bounded LOW profile')
+                errors.append(f'{it["id"]}: LOW requires an eligible fresh-claim model/effort; re-tier or choose a bounded LOW profile')
             glm_efforts = [effort for role, model, effort in model_slots(it)
                            if role != "fallback" and model["id"] == "glm-5.3"]
             if glm_efforts and all(EFFORT_RANK.get(effort, 99) > EFFORT_RANK["medium"] for effort in glm_efforts):
@@ -1909,6 +1927,7 @@ elif cmd == "--claim-metadata":
         # Same exit as an unavailable ticket: this agent must not claim it, and nothing was written.
         sys.stderr.write(f"{tid}: {problem}; claim refused.\n")
         sys.exit(4)
+    warn_cost(by_id[tid], metadata["model"], metadata["reasoning_effort"])
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
@@ -1967,6 +1986,7 @@ elif cmd == "--run-model":
             sys.exit(4)
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
+    warn_cost(by_id[tid], slot[1]["id"], slot[2])
     print(f"{slot[1]['id']} {slot[2]}")
 elif cmd == "--check-env":
     pass  # Module-level parsing already rejected a malformed TRIPVENTORY_CAPS or TRIPVENTORY_MODELS.
@@ -1982,7 +2002,10 @@ elif cmd == "--next":
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         explain_tier(tier, compact=True)
         sys.exit(1)
-    print_item(min(rdy, key=priority_key))
+    selected = min(rdy, key=priority_key)
+    if agent_models and (slot := agent_slot(selected)):
+        warn_cost(selected, slot[1]["id"], slot[2])
+    print_item(selected)
 elif cmd == "--explain-tier":
     require_profile_guide()
     explain_tier(args[1] if len(args) > 1 else "med", output=sys.stdout)

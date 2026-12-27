@@ -263,20 +263,26 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_CLAIM_MODEL="gemini-helium",
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="medium",
                                     TRIPVENTORY_FIXED_EFFORT="medium").returncode)
-            # Previously recommended premium/large models no longer fresh-claim LOW,
-            # even if they can run at a low or medium reasoning effort.
+            pool = run(["--run-model", "TV-98766"], TRIPVENTORY_MODELS="glm-5.3,gpt-6-luna",
+                       TRIPVENTORY_FIXED_EFFORT="high")
+            self.assertEqual("gpt-6-luna high", pool.stdout.strip(), pool.stderr)
+            self.assertNotIn("COST_WARNING", pool.stderr)
+            # Cost warnings must leave both selection and metadata machine-readable.
             for model, effort in (("grok-4.7", "high"), ("grok-4.6", "medium"), ("grok-4.5", "medium"),
-                                  ("gpt-6.1-sol", "low"), ("gpt-6.2-astra", "high")):
+                                  ("gpt-6.1-sol", "low"), ("claude-opus-5-6", "medium"),
+                                  ("claude-opus-5-6", "high"), ("gpt-6.3-astra", "medium")):
                 with self.subTest(premium_low=model):
                     selected = run(["--next", "low"], TRIPVENTORY_MODELS=model, TRIPVENTORY_CAPS="none",
                                    TRIPVENTORY_FIXED_EFFORT=effort)
-                    self.assertEqual(1, selected.returncode, selected.stderr)
-                    self.assertEqual("", selected.stdout)
-                    self.assertIn("no compatible routed model/effort", selected.stderr)
+                    self.assertEqual(0, selected.returncode, selected.stderr)
+                    self.assertIn("COST_WARNING TV-98766 (LOW)", selected.stderr)
+                    self.assertNotIn("COST_WARNING", selected.stdout)
                     metadata = run(["--claim-metadata", "TV-98766", "--direct"],
                                    TRIPVENTORY_MODELS=model, TRIPVENTORY_CLAIM_MODEL=model,
                                    TRIPVENTORY_CLAIM_REASONING_EFFORT=effort, TRIPVENTORY_FIXED_EFFORT=effort)
-                    self.assertEqual(4, metadata.returncode, metadata.stderr)
+                    self.assertEqual(0, metadata.returncode, metadata.stderr)
+                    self.assertIn("COST_WARNING", metadata.stderr)
+                    self.assertNotIn("COST_WARNING", metadata.stdout)
             self.assertEqual(1, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
                                     TRIPVENTORY_CAPS="none", TRIPVENTORY_FIXED_EFFORT="medium").returncode)
             self.assertEqual(0, run(["--next", "high"], TRIPVENTORY_MODELS="grok-4.7",
@@ -310,7 +316,7 @@ class PacketTest(unittest.TestCase):
                        TRIPVENTORY_MODELS="grok-4.7,glm-5.3",
                        TRIPVENTORY_CLAIM_AGENT="grok-build")
             dispatch = ["bash", str(SCRIPTS / "backlog-item.sh")]
-            plan = [sys.executable, str(SCRIPTS / "next-packet.py"), "--next", "med"]
+            plan = [sys.executable, str(SCRIPTS / "next-packet.py"), "--next", "medium"]
 
             def run(args, expected=0):
                 result = subprocess.run(args, env=env, capture_output=True, text=True, timeout=30)
@@ -333,13 +339,13 @@ class PacketTest(unittest.TestCase):
                                                           "### TV-98766 - Code\n**IMPLEMENTED**"))
             self.assertTrue(run(plan).startswith("### TV-98767 -"))
             env.update(TRIPVENTORY_CAPS="vision,render", TRIPVENTORY_MODELS="claude-opus-5-5")
-            run(dispatch + ["--run-model", "TV-98765"], 4)
-            self.assertNotIn("Claude Opus", run(dispatch + ["TV-98765"]))
-            for model in ("claude-opus-5-5", "claude-opus-5-6"):
+            for model, effort in (("claude-opus-5-5", "high"), ("claude-opus-5-6", "medium"),
+                                  ("claude-opus-5-6", "high"), ("gpt-6.3-astra", "medium")):
                 env.update(TRIPVENTORY_MODELS=model, TRIPVENTORY_CLAIM_MODEL=model,
-                           TRIPVENTORY_CLAIM_REASONING_EFFORT="high", TRIPVENTORY_FIXED_EFFORT="high")
-                run(plan, 1)
-                run(dispatch + ["--claim-metadata", "TV-98765", "--direct"], 4)
+                           TRIPVENTORY_CLAIM_REASONING_EFFORT=effort, TRIPVENTORY_FIXED_EFFORT=effort)
+                self.assertEqual(f"{model} {effort}", run(dispatch + ["--run-model", "TV-98765"]))
+                self.assertTrue(run(plan).startswith("### TV-98765 -"))
+                self.assertIn(f"`{model}`", run(dispatch + ["--claim-metadata", "TV-98765", "--direct"]))
             env.update(TRIPVENTORY_MODELS="claude-opus-5-6,grok-4.7", TRIPVENTORY_FIXED_EFFORT="medium")
             self.assertEqual("grok-4.7 medium", run(dispatch + ["--run-model", "TV-98765"]))
 
@@ -452,12 +458,12 @@ class PacketTest(unittest.TestCase):
                 ("high", "source-research", "gpt-6-luna", "web-research", False),
                 ("med", "secure", "grok-4.7", "none", False),
                 ("med", "art", "claude-sonnet-5.6", "vision,render", True),
-                ("low", "ui-lite", "claude-opus-5-6", "vision,render", False),
-                ("med", "ui-lite", "claude-opus-5-6", "vision,render", False),
+                ("low", "ui-lite", "claude-opus-5-6", "vision,render", True),
+                ("med", "ui-lite", "claude-opus-5-6", "vision,render", True),
                 ("med", "ui", "claude-opus-5-6", "render", False),
-                ("med", "ui", "claude-opus-5-6", "vision,render", False),
-                ("med", "code", "claude-opus-5-6", "none", False),
-                ("med", "ops", "claude-opus-5-6", "none", False),
+                ("med", "ui", "claude-opus-5-6", "vision,render", True),
+                ("med", "code", "claude-opus-5-6", "none", True),
+                ("med", "ops", "claude-opus-5-6", "none", True),
                 ("med", "secure", "claude-opus-5-6", "none", False),
                 ("high", "arch", "claude-opus-5-6", "none", False),
                 ("high", "arch", "gpt-6.3-astra", "none", True),
