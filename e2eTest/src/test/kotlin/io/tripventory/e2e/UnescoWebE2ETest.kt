@@ -273,26 +273,39 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         val capture = page.locator("#global-quick-capture")
         val mainList = page.locator("#main-scroll-list")
-        fun revealInList(target: Locator, direction: Double) {
-            fun fullyVisible(): Boolean {
-                if (target.count() != 1) return false
-                val bounds = target.boundingBox() ?: return false
-                val viewport = mainList.boundingBox() ?: return false
-                return bounds.y >= viewport.y && bounds.y + bounds.height <= viewport.y + viewport.height &&
-                    bounds.x >= viewport.x && bounds.x + bounds.width <= viewport.x + viewport.width
-            }
+        // Observe both lazy-list and target in one browser turn. A count followed by
+        // boundingBox can race Compose unmounting the header during the deep-link anchor,
+        // causing Playwright's default 30-second locator wait to block the wheel loop.
+        fun fullyVisibleInList(selector: String): Boolean = page.evaluate(
+            """selector => {
+                const targets = document.querySelectorAll(selector);
+                const lists = document.querySelectorAll("#main-scroll-list");
+                if (targets.length !== 1 || lists.length !== 1) return false;
+                const bounds = targets[0].getBoundingClientRect();
+                const viewport = lists[0].getBoundingClientRect();
+                return bounds.width > 0 && bounds.height > 0 &&
+                    bounds.top >= viewport.top && bounds.bottom <= viewport.bottom &&
+                    bounds.left >= viewport.left && bounds.right <= viewport.right;
+            }""", selector,
+        ) as Boolean
+        fun revealInList(selector: String, direction: Double) {
             repeat(35) {
-                if (fullyVisible()) return
+                if (fullyVisibleInList(selector)) return
                 val viewport = checkNotNull(mainList.boundingBox())
                 page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
                 page.mouse().wheel(0.0, direction * viewport.height * 0.55)
-                if (runCatching {
-                        page.waitForCondition({ fullyVisible() }, Page.WaitForConditionOptions().setTimeout(1000.0))
-                    }.isSuccess) return
+                try {
+                    page.waitForCondition(
+                        { fullyVisibleInList(selector) }, Page.WaitForConditionOptions().setTimeout(1000.0),
+                    )
+                    return
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // The target may not be mounted yet. Continue the bounded physical scroll.
+                }
             }
-            assertTrue(fullyVisible(), "Target must be reachable inside the real Overview list")
+            assertTrue(fullyVisibleInList(selector), "Target must be reachable inside the real Overview list")
         }
-        revealInList(capture, -1.0)
+        revealInList("#global-quick-capture", -1.0)
         capture.scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 47.0)
         assertThat(capture).hasCount(1)
         assertThat(capture).hasAttribute("aria-label", "Add to your history")
@@ -310,9 +323,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertEquals(routeBeforeCapture, page.url())
 
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        revealInList(parks, 1.0)
+        revealInList("#collection-select-WORLD_NATIONAL_PARKS", 1.0)
         assertThat(page.locator("#collection-select-WORLD_UNESCO")).hasCount(0)
         assertThat(page.locator("#collection-select-WORLD_ICONS_250")).hasCount(0)
+        assertTrue(!fullyVisibleInList("#collection-select-WORLD_UNESCO"),
+            "An absent lazy target must immediately report no visible geometry")
         // The global viewport can still accept a mirrored target above the scrolled list after reload.
         parks.clickComposeInMainList()
         assertThat(page.locator("#collection-picker")).containsText("National Parks")
