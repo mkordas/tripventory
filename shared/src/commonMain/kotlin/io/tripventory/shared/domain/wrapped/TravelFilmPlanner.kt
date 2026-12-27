@@ -38,12 +38,14 @@ object TravelFilmPlanner {
         val places = Places(airports, countries, airspace)
         val records = ArrayList<Record>()
         var undated = 0
+        val undatedCodes = HashSet<String>()
         val flights = LinkedHashMap<String, Record>()
-        fun flight(id: String, order: Order?, originCode: String, destinationCode: String?, operator: String?, flownOn: LocalDate? = order?.from) {
-            if (order == null) { undated++; return }
+        fun flight(id: String, order: Order?, originCode: String, destinationCode: String?, operator: String?, flownOn: LocalDate? = order?.from,
+                   minutes: Long? = null) {
+            if (order == null) { undated++; undatedCodes += listOfNotNull(originCode, destinationCode); return }
             val old = flights[id]
             if (old == null || id.isBlank()) {
-                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until)), emptyList())
+                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until, minutes)), emptyList())
                 if (id.isBlank()) records += record else flights[id] = record
                 return
             }
@@ -60,7 +62,7 @@ object TravelFilmPlanner {
             val actual = item.actualDeparture?.instantUtc?.let(::instant) ?: instant(departure.instantUtc)
             flight(item.id, day?.let { Order(actual ?: start(it), it, it, timed = actual != null, item.createdAt, item.id) },
                 item.flight.originIata, item.actualDestinationIata ?: item.flight.destinationIata.takeIf { item.status != "DIVERTED" },
-                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day)
+                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day, minutes(item))
         }
         for (item in dateOnly.orEmpty()) if (item.status == "COMPLETED" || item.status == "DIVERTED") {
             val from = day(item.departureDate ?: item.departureSpanStart)
@@ -73,15 +75,29 @@ object TravelFilmPlanner {
             val order = ferryOrder(trip)
             if (order == null) undated++ else records += Record(order, emptyList(), ferryLegs(trip, places))
         }
+        val flown = HashMap<Int, List<TravelFilmFlight>>()
         val films = records.groupBy { it.order.from.year }.filterKeys { it in 1900..2100 }.mapValues { (year, group) ->
             val sorted = group.sortedWith(compareBy({ it.order.at }, { !it.order.timed }, { it.order.createdAt }, { it.order.id }))
-            TravelFilmData(year, sorted.flatMap { r -> r.legs + r.codes.map { places.flightLeg(it) } }, approximate(sorted.map { it.order }))
+            val inYear = ArrayList<TravelFilmFlight>()
+            val legs = sorted.flatMap { r ->
+                r.legs + r.codes.map { ends ->
+                    val leg = places.flightLeg(ends)
+                    val (from, until) = r.order.from to r.order.until
+                    val month = from.month.ordinal + 1
+                    inYear += TravelFilmFlight(leg, ends.from, ends.to, month.takeIf { from.month == until.month && from.year == until.year },
+                        from.day.takeIf { from == until }, ends.minutes)
+                    leg
+                }
+            }
+            flown[year] = inYear
+            TravelFilmData(year, legs, approximate(sorted.map { it.order }))
         }
-        return TravelFilmHistory(films, undated, flightsAvailable = timed != null && dateOnly != null, ferriesAvailable = trips != null, routesAvailable = airspace != null)
+        return TravelFilmHistory(films, undated, flightsAvailable = timed != null && dateOnly != null, ferriesAvailable = trips != null, routesAvailable = airspace != null,
+            highlights = TravelFilmHighlights.plan(films, flown, undatedCodes))
     }
 
     private data class Order(val at: Instant, val from: LocalDate, val until: LocalDate, val timed: Boolean, val createdAt: String, val id: String)
-    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?)
+    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?, val minutes: Long? = null)
     private data class Record(val order: Order, val codes: List<Ends>, val legs: List<TravelFilmLeg>)
 
     /** Dates alone order a year as long as no other journey can fall into the same span. */
@@ -91,6 +107,17 @@ object TravelFilmPlanner {
             for ((j, b) in orders.withIndex()) if (i != j && a.from <= b.until && b.from <= a.until) return true
         }
         return false
+    }
+
+    /** Gate to gate from two recorded or two scheduled times; a diverted flight has no scheduled time at its real destination. */
+    private fun minutes(item: FlightActivityDto): Long? {
+        fun between(from: String?, to: String?): Long? {
+            val start = from?.let(::instant) ?: return null
+            val end = to?.let(::instant) ?: return null
+            return (end - start).inWholeMinutes.takeIf { it > 0 }
+        }
+        return between(item.actualDeparture?.instantUtc, item.actualArrival?.instantUtc)
+            ?: if (item.status == "DIVERTED") null else between(item.flight.scheduledDeparture.instantUtc, item.flight.scheduledArrival.instantUtc)
     }
 
     private fun day(text: String?): LocalDate? = text?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }

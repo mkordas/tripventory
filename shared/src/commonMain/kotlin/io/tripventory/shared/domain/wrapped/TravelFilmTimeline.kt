@@ -23,6 +23,11 @@ data class TravelFilmTiming(
     val finaleMicros: Long = 2_500_000,
     /** Below this a label is a flicker, so in a very full year the film names only as many places as can be read. */
     val labelReadableMicros: Long = 400_000,
+    /** How long the origin stays named on a leg that takes many seconds. */
+    val originMaxMicros: Long = Long.MAX_VALUE,
+    /** The whole film. Journeys are told faster to stay below the maximum, and at most [MAX_STRETCH] times slower to reach the minimum. */
+    val minTotalMicros: Long = 0,
+    val maxTotalMicros: Long = TravelFilmTimeline.MAX_MICROS,
 ) {
     /** The journey part [scale] times as long. Title, zoom-out and finale keep their length. */
     fun scaled(scale: Double): TravelFilmTiming {
@@ -35,6 +40,26 @@ data class TravelFilmTiming(
     fun legMicros(distanceKm: Double?): Long =
         if (distanceKm == null || !distanceKm.isFinite()) minLegMicros
         else (distanceKm / kmPerSecond * 1_000_000).coerceIn(minLegMicros.toDouble(), maxLegMicros.toDouble()).toLong()
+
+    companion object {
+        const val MAX_STRETCH = 1.9
+
+        /** The usual pace of a film. A highlight is shorter than a year, but gives each flight and its last picture more time. */
+        fun of(film: TravelFilmData): TravelFilmTiming {
+            val short = TravelFilmTiming(titleMicros = 1_700_000, finaleMicros = 3_400_000, minTotalMicros = 9_000_000, maxTotalMicros = 18_000_000)
+            // The camera stands still over these, so it never has to fly to the next leg.
+            val still = short.copy(repositionMicros = 0, minLegMicros = 450_000, maxLegMicros = 750_000, gapMicros = 100_000, maxTotalMicros = 15_000_000)
+            return when (film.highlight?.kind) {
+                null -> TravelFilmTiming()
+                TravelFilmHighlightKind.PEAK_MONTH -> short
+                TravelFilmHighlightKind.LONGEST_FLIGHT -> short.copy(kmPerSecond = 1_800.0, minLegMicros = 4_200_000, maxLegMicros = 5_600_000,
+                    originMaxMicros = 1_500_000, zoomOutMicros = 1_400_000, minTotalMicros = 0)
+                TravelFilmHighlightKind.NEW_PLACES -> short.copy(gapMicros = 160_000, repositionMicros = 600_000, maxTotalMicros = 22_000_000)
+                TravelFilmHighlightKind.TOP_AIRPORT, TravelFilmHighlightKind.TOP_ROUTE -> still
+                TravelFilmHighlightKind.DISTANCE -> still.copy(minLegMicros = 260_000, maxLegMicros = 600_000, gapMicros = 60_000, maxTotalMicros = 14_000_000)
+            }
+        }
+    }
 }
 
 /** One leg on the film axis. [startMicros] until [endMicros] is the drawn journey; the label window may outlive it. */
@@ -61,12 +86,17 @@ data class TravelFilmCountrySpan(val point: TravelFilmPoint, val startMicros: Lo
  * The film axis, at most [MAX_MICROS] long. A year with more journeys than fit at the usual pace is told faster, evenly for every
  * leg; no leg is merged or left out. The picture depends only on the moment, so the preview and the exported file agree.
  */
-class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming = TravelFilmTiming()) {
-    /** 1.0 at the usual pace, less when the journeys had to be told faster to stay within the limit. */
+class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming = TravelFilmTiming.of(film)) {
+    /** 1.0 at the usual pace, less when the journeys had to be told faster to stay within the limit, more in a very short highlight. */
     val pace: Double
     val timing: TravelFilmTiming
     val beats: List<TravelFilmBeat>
     val countries: List<TravelFilmCountrySpan>
+
+    private val newCodes: Set<String>? = film.highlight?.takeIf { it.kind == TravelFilmHighlightKind.NEW_PLACES }?.places?.mapNotNullTo(HashSet()) { it.code }
+
+    /** A film about new places names only those; the other end of such a flight is on the globe, but without its name. */
+    fun names(point: TravelFilmPoint): Boolean = newCodes == null || point.code in newCodes
 
     /** First moment at which only the globe is on screen. */
     val globeMicros: Long = usualTiming.titleMicros + usualTiming.toGlobeMicros
@@ -82,7 +112,12 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
             usualTiming.legMicros(leg.distanceKm) + if (previous == null) 0L
                 else usualTiming.gapMicros + if (continues(previous.to, leg.from, usualTiming)) 0L else usualTiming.repositionMicros
         }
-        pace = if (still + journeys <= MAX_MICROS) 1.0 else (MAX_MICROS - still).toDouble() / journeys
+        pace = when {
+            still + journeys > usualTiming.maxTotalMicros -> (usualTiming.maxTotalMicros - still).toDouble() / journeys
+            journeys > 0 && still + journeys < usualTiming.minTotalMicros ->
+                ((usualTiming.minTotalMicros - still).toDouble() / journeys).coerceAtMost(TravelFilmTiming.MAX_STRETCH)
+            else -> 1.0
+        }
         timing = if (pace == 1.0) usualTiming else usualTiming.scaled(pace)
         data class Slot(val start: Long, val end: Long, val repositioned: Boolean)
         val slots = ArrayList<Slot>(film.legs.size)
@@ -102,7 +137,8 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
             }
             val until = minOf(from + timing.labelMaxMicros, next ?: Long.MAX_VALUE)
             val origin = if (i == 0) slot.start else if (slot.repositioned) slot.start - timing.originLeadMicros else null
-            TravelFilmBeat(i, leg, slot.start, slot.end, slot.repositioned, from, until, origin?.let { it to from - timing.labelClearMicros })
+            TravelFilmBeat(i, leg, slot.start, slot.end, slot.repositioned, from, until,
+                origin?.let { it to minOf(from - timing.labelClearMicros, if (timing.originMaxMicros == Long.MAX_VALUE) Long.MAX_VALUE else it + timing.originMaxMicros) })
         }
         beats = readable(all)
         journeyEndMicros = beats.lastOrNull()?.endMicros ?: globeMicros
@@ -169,10 +205,9 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
         travelFilmGreatCircleKm(from, to)?.let { it <= timing.continuityKm } ?: false
 
     private fun countrySpans(): List<TravelFilmCountrySpan> {
-        fun TravelFilmPoint.identity() = countryKey ?: country
         val spans = ArrayList<TravelFilmCountrySpan>()
         val first = beats.firstOrNull() ?: return spans
-        if (first.leg.from.identity() != null) {
+        if (first.leg.from.countryIdentity != null && names(first.leg.from)) {
             spans += TravelFilmCountrySpan(first.leg.from, globeMicros, first.labelStartMicros)
         }
         val named = beats.filter { it.named }
@@ -180,9 +215,9 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
             val next = named.getOrNull(i + 1)
             val end = next?.labelStartMicros ?: beat.labelEndMicros
             val target = beat.leg.to
-            if (target.identity() == null) continue
+            if (target.countryIdentity == null || !names(target)) continue
             val last = spans.lastOrNull()
-            if (last != null && last.endMicros == beat.labelStartMicros && last.point.identity() == target.identity()) {
+            if (last != null && last.endMicros == beat.labelStartMicros && last.point.countryIdentity == target.countryIdentity) {
                 spans[spans.lastIndex] = last.copy(endMicros = end)
             } else spans += TravelFilmCountrySpan(target, beat.labelStartMicros, end)
         }

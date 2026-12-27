@@ -22,6 +22,8 @@ data class TravelFilmPoint(
     val flagAssetKey: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    /** Airport code; only the highlight films carry it. */
+    val code: String? = null,
 ) {
     val coordinate: GeoCoordinate? get() = GeoCoordinate.fromNullable(latitude, longitude)
 
@@ -65,7 +67,22 @@ data class TravelFilmData(
     val legs: List<TravelFilmLeg>,
     /** True when some records only carry a date, month or year, so their place among the others is a stable guess. */
     val approximateOrder: Boolean = false,
+    /** Null for the film of the whole year. Otherwise [legs] are only the flights that this highlight is about. */
+    val highlight: TravelFilmHighlight? = null,
 ) {
+    /** Name of the saved file and of the video, without an extension. Codes are letters and digits only, see [TravelFilmFile]. */
+    val slug: String get() {
+        val codes = highlight?.places.orEmpty().mapNotNull { it.code?.lowercase() }
+        return when (highlight?.kind) {
+            null -> "travel-film-$year"
+            TravelFilmHighlightKind.PEAK_MONTH -> "peak-month-$year-${highlight.month.toString().padStart(2, '0')}"
+            TravelFilmHighlightKind.LONGEST_FLIGHT -> (listOf("longest-flight") + legs.first().let { listOfNotNull(it.from.code, it.to.code) }.map { it.lowercase() } + year).joinToString("-")
+            TravelFilmHighlightKind.NEW_PLACES -> "new-places-$year"
+            TravelFilmHighlightKind.TOP_AIRPORT -> (listOf("top-airport") + codes + year).joinToString("-")
+            TravelFilmHighlightKind.TOP_ROUTE -> (listOf("top-route") + codes + year).joinToString("-")
+            TravelFilmHighlightKind.DISTANCE -> "distance-$year"
+        }
+    }
     val incompleteLegs: Int get() = legs.count { it.incomplete }
     val estimatedCrossings: Boolean get() = legs.any { it.kind == TravelFilmKind.FERRY && it.hasRoute && it.track.size < 2 }
 }
@@ -78,6 +95,8 @@ data class TravelFilmHistory(
     val ferriesAvailable: Boolean = true,
     /** False when the offline airspace model is missing. Flights must not fall back to lines across closed airspace. */
     val routesAvailable: Boolean = true,
+    /** Films about one part of a year, already chosen and in selector order. */
+    val highlights: Map<Int, List<TravelFilmData>> = emptyMap(),
 )
 
 /** Totals for the finale. Air and sea distances stay separate, and an airport never counts as a visited city or country. */
@@ -156,16 +175,38 @@ data class TravelFilmFile(
             require(file.film.year in 1900..2100)
             require(file.film.legs.size in 1..MAX_LEGS)
             require(file.output.fps == 30 || file.output.fps == 60)
+            file.film.highlight?.let { validate(it, file.film.legs.size) }
             for (leg in file.film.legs) {
-                for (point in listOf(leg.from, leg.to)) {
-                    require((point.latitude == null) == (point.longitude == null))
-                    require(point.latitude == null || point.coordinate != null)
-                    require(listOf(point.name, point.country, point.countryKey, point.flagEmoji, point.flagAssetKey)
-                        .all { it == null || (it.isNotBlank() && it.length <= MAX_TEXT) })
-                }
+                validate(leg.from)
+                validate(leg.to)
                 require(leg.distanceKm == null || (leg.distanceKm.isFinite() && leg.distanceKm in 0.0..200_000.0))
                 require(leg.track.size <= MAX_TRACK_POINTS)
                 leg.track.forEach { GeoCoordinate(it.latitude, it.longitude) }
+            }
+        }
+
+        private fun validate(point: TravelFilmPoint) {
+            require((point.latitude == null) == (point.longitude == null))
+            require(point.latitude == null || point.coordinate != null)
+            require(listOf(point.name, point.country, point.countryKey, point.flagEmoji, point.flagAssetKey)
+                .all { it == null || (it.isNotBlank() && it.length <= MAX_TEXT) })
+            // The code becomes part of a file name.
+            require(point.code == null || point.code.filmCode() == point.code)
+        }
+
+        private fun validate(highlight: TravelFilmHighlight, legs: Int) {
+            require(highlight.month == null || highlight.month in 1..12)
+            require(highlight.day == null || (highlight.month != null && highlight.day in 1..31))
+            require(highlight.places.size <= legs * 2)
+            require((highlight.newCountries?.size ?: 0) <= highlight.places.size)
+            (highlight.places + highlight.newCountries.orEmpty()).forEach(::validate)
+            when (highlight.kind) {
+                TravelFilmHighlightKind.PEAK_MONTH -> require(highlight.month != null)
+                TravelFilmHighlightKind.LONGEST_FLIGHT -> require(legs == 1)
+                TravelFilmHighlightKind.NEW_PLACES -> require(highlight.places.isNotEmpty())
+                TravelFilmHighlightKind.TOP_AIRPORT -> require(highlight.places.size == 1 && highlight.places.all { it.code != null && it.coordinate != null })
+                TravelFilmHighlightKind.TOP_ROUTE -> require(highlight.places.size == 2 && highlight.places.all { it.code != null && it.coordinate != null })
+                TravelFilmHighlightKind.DISTANCE -> Unit
             }
         }
     }

@@ -32,13 +32,31 @@ The Travel film in Wrapped Studio shows every completed or diverted flight and e
 - **Profiles:** `MotionOutputProfile.travelFilm`, 1080 × 1920 or 2160 × 3840 at 30 or 60 fps. Each variant samples the same continuous axis, so 30 fps is not a decimated 60 fps file. The native 4K/60 script profiles and their hashes are unchanged.
 - **Motion blur:** a 180° shutter, worked out from one sharp globe picture and the camera's movement (`CameraMotionBlur`). It covers the globe and routes; the vehicle and text stay sharp. It exists only in the MP4 and can be switched off.
 - **Words in the picture:** places, countries, distances and totals only. Missing data, partial totals and the meaning of the lines are explained beside the player, never in the preview picture or the MP4.
-- **File flow:** the Studio offers "Save film file" to every signed-in person on every device (OD-65); other local exports stay with the owner on a desktop. Making the MP4 still needs a computer with this exporter. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no dates, flight numbers, notes or record identifiers. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
+- **File flow:** the Studio offers "Save film file" to every signed-in person on every device (OD-65); other local exports stay with the owner on a desktop. Making the MP4 still needs a computer with this exporter. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no flight numbers, notes or record identifiers, and the film of the whole year has no dates. A highlight file holds only the flights of its story, their airport codes and the month or day that its last picture shows. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
 
   ```
   ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"
   ```
 
   The encoder is an FFmpeg program that the person installed. Tripventory ships none, so TV-514 (built-in encoder) and TV-547 (codec clearance) stay open, and there is no one-click MP4 in the app. Cancelling or failing removes the unfinished file. The finished MP4 belongs to the person: the app does not manage or expire it.
+
+### Highlights
+
+A row above the player offers further films of the same year. The film of the whole year stays first and is unchanged. A highlight is the same `TravelFilmData` with fewer legs and a `TravelFilmHighlight`, so it has the same axis, camera, painter, preview, file and exporter. `TravelFilmHighlights` holds every rule; a highlight that would be misleading is not offered.
+
+| Highlight | Offered when | Choice between equals |
+|---|---|---|
+| Peak month | flights in two or more months, and undated ones cannot change the result | distance, time in the air, earlier month |
+| Longest flight | two or more different distances, and the route can be drawn; flights without a known distance cannot be compared | longer duration, earlier date |
+| New places | an earlier recorded year has flights | none |
+| Top airport | four or more flights and two or more connections | airport code |
+| Top route | three or more flights, both directions together | distance, then airport codes |
+| Distance | three or more flights, every distance known, at least a tenth of the way around the Earth | none |
+
+- "New" means first seen in the recorded flights. An airport never makes a country visited, so the picture says "countries new to your flights".
+- There is no film about flight time: the app knows gate times, not time in the air.
+- Captions are chosen by a stable seed, so preview and file agree. The stories are written in Polish and English; other languages show them in English.
+- Files are named after the story, for example `tripventory-longest-flight-jfk-hkg-2026-1080p30.mp4`.
 
 ## Release gate
 

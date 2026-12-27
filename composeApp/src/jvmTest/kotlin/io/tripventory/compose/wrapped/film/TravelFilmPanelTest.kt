@@ -29,6 +29,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.motion.LocalMotionAppInForeground
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
+import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import org.jetbrains.skia.EncodedImageFormat
@@ -133,6 +134,59 @@ class TravelFilmPanelTest {
         }
     }
 
+    private fun Panel.isSelected(tag: String) = until(tag).config.getOrNull(SemanticsProperties.Selected) == true || until(tag).children.any { it.config.getOrNull(SemanticsProperties.Selected) == true }
+
+    @Test
+    fun aHighlightReplacesTheFilmAndKeepsTheChoices() {
+        var saved: Pair<String, TravelFilmFile>? = null
+        val history = TravelFilmFixture.history
+        panel(1280, 1200, history, save = { name, bytes -> saved = name to assertNotNull(TravelFilmFile.decode(bytes.decodeToString())); true }) {
+            assertTrue(isSelected("travel-film-highlight-year"), "The film of the whole year stays the first one.")
+            assertNull(find("travel-film-pause"))
+            assertNull(find("travel-film-highlight-distance"), "One flight has no distance, so there is no total to tell.")
+            for (chip in listOf("travel-film-4k", "travel-film-30", "travel-film-safe-zone", "travel-film-save-file")) click(chip)
+            until("travel-film-export-result")
+            click("travel-film-highlight-longest_flight")
+            until("travel-film-pause")
+            assertNull(find("travel-film-export-result"), "The message belonged to the previous film.")
+            assertTrue(isSelected("travel-film-highlight-longest_flight") && isSelected("travel-film-safe-zone"))
+            assertTrue(assertNotNull(texts("travel-film-summary")).startsWith("Loty: 1 · "), texts("travel-film-summary"))
+            val spoken = until("travel-film-preview").config.getOrNull(SemanticsProperties.ContentDescription)!!.joinToString()
+            assertTrue("Najdłuższy skok roku" in spoken && "12 970 km" in spoken.replace('\u00a0', ' ').replace('\u202f', ' '), spoken)
+            click("travel-film-save-file")
+            assertEquals("tripventory-longest-flight-jfk-hkg-2026.json", saved?.first)
+            assertEquals(history.highlights.getValue(2026).first { it.highlight?.kind == TravelFilmHighlightKind.LONGEST_FLIGHT }, saved?.second?.film)
+            assertEquals(TravelFilmOutput(ultraHd = true, fps = 30), saved?.second?.output)
+            // Hurried choices: only the last one counts.
+            for (kind in listOf("new_places", "peak_month", "longest_flight", "peak_month")) {
+                assertNotNull(until("travel-film-highlight-$kind").config.getOrNull(SemanticsActions.OnClick)).action!!.invoke()
+            }
+            frames(5)
+            click("travel-film-save-file")
+            assertEquals("tripventory-peak-month-2026-11.json", saved?.first)
+            click("travel-film-highlight-year")
+            click("travel-film-save-file")
+            assertEquals(TravelFilmFixture.year, saved?.second?.film)
+            save("highlights-wide")
+        }
+    }
+
+    @Test
+    fun reducedMotionDoesNotStartAHighlight() = panel(360, 2400, TravelFilmFixture.history) {
+        click("travel-film-reduced")
+        click("travel-film-highlight-longest_flight")
+        frames(10)
+        assertNull(find("travel-film-pause"))
+        assertTrue(isSelected("travel-film-reduced"))
+        save("highlights-phone")
+    }
+
+    @Test
+    fun aYearWithoutHighlightsHasNoSelector() {
+        panel(360, 2400) { until("travel-film-preview"); assertNull(find("travel-film-highlights")) }
+        panel(360, 2400, TravelFilmFixture.history.copy(highlights = emptyMap())) { until("travel-film-preview"); assertNull(find("travel-film-highlights")) }
+    }
+
     @Test
     fun missingDataIsExplainedInsteadOfDrawn() {
         panel(360, 640, year = null) { assertEquals("Wybierz rok, aby zobaczyć wszystkie loty i promy na globie.", texts("travel-film-empty")) }
@@ -146,10 +200,13 @@ class TravelFilmPanelTest {
 
     @Test
     fun largeTextFitsANarrowPhone() {
-        for (locale in listOf("de", "pl")) panel(360, 4200, scale = 2f, locale = locale, save = { _, _ -> true }) {
+        for (locale in listOf("de", "pl")) for (highlight in listOf(null, "new_places")) panel(360, 5200, if (highlight == null) history else TravelFilmFixture.history, scale = 2f, locale = locale) {
+            highlight?.let { click("travel-film-highlight-$it") }
             click("travel-film-about")
             frames(3)
-            save("large-$locale")
+            save("large-$locale-${highlight ?: "year"}")
+            // The row of stories scrolls sideways, so its last names start outside the screen.
+            fun SemanticsNode.inSelector(): Boolean = config.getOrNull(SemanticsProperties.TestTag) == "travel-film-highlights" || parent?.inSelector() == true
             for (node in nodes()) {
                 val layouts = mutableListOf<TextLayoutResult>()
                 node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
@@ -158,7 +215,7 @@ class TravelFilmPanelTest {
                     val clipped = layout.didOverflowHeight || (0 until layout.lineCount).any { layout.getLineRight(it) > layout.size.width + 1 }
                     assertTrue(!clipped, "$locale: ${layout.layoutInput.text}")
                 }
-                assertTrue(node.boundsInRoot.right <= 360.5f, "$locale: ${node.config} leaves the screen")
+                assertTrue(node.inSelector() || node.boundsInRoot.right <= 360.5f, "$locale: ${node.config} leaves the screen")
             }
         }
     }

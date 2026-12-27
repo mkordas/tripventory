@@ -1,5 +1,6 @@
 package io.tripventory.compose.wrapped.film
 
+import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.countNounForm
@@ -25,6 +26,13 @@ internal class TravelFilmWords(private val strings: UiStrings) {
     fun text(key: String, vararg args: Any?): String = strings.text(key, *args)
     /** The noun that belongs to [n]. */
     fun count(key: String, n: Int): String = text(key + countNounForm(locale, n.toLong()))
+    /** The stories of the highlights are written in Polish and English only. Every other language tells them in English, months included, instead of mixing two languages. */
+    private val narrator: UiStrings = if (locale == "pl" || locale == "en") strings else UiStrings(UiLanguages.fromTag("en"))
+    fun story(key: String, vararg args: Any?): String = narrator.text(key, *args)
+    fun storyCount(key: String, n: Int): String = story(key + countNounForm(narrator.language.code, n.toLong()))
+    fun month(month: Int): String = narrator.monthName(month)
+    fun date(isoDate: String): String = narrator.date(isoDate)
+    fun decimal(value: Double): String = strings.decimal(value)
     /** Why a leg has no line, or null when it has one. */
     fun noRoute(leg: TravelFilmLeg): String? = when {
         leg.hasRoute -> null
@@ -139,6 +147,23 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         val fade = minOf(gap / 2, 120_000f)
         return if (since < gap - fade) here?.copy(alpha = (1 - since / fade).coerceIn(0f, 1f)) else there?.copy(alpha = ((since - (gap - fade)) / fade).coerceIn(0f, 1f))
     }
+
+    private val kmBefore = DoubleArray(film.legs.size + 1).also { sum -> film.legs.forEachIndexed { i, leg -> sum[i + 1] = sum[i] + (leg.distanceKm ?: 0.0) } }
+
+    /** Kilometres travelled up to [micros]. */
+    fun kmAt(micros: Long): Double {
+        val beat = timeline.beatAt(micros) ?: return 0.0
+        return kmBefore[beat.index] + (film.legs[beat.index].distanceKm ?: 0.0) * TravelFilmCamera.progress(beat, micros)
+    }
+
+    /** Flight on which each new airport was first touched, and whether the flight started there. */
+    private val arrivals: List<Pair<Int, Boolean>> = film.highlight?.places.orEmpty().map { place ->
+        val i = film.legs.indexOfFirst { it.from.code == place.code || it.to.code == place.code }
+        i to (i >= 0 && film.legs[i].from.code == place.code)
+    }
+
+    /** New airports reached up to [micros]. */
+    fun newPlacesAt(micros: Long): Int = arrivals.count { (i, origin) -> timeline.beats.getOrNull(i)?.let { micros >= if (origin) it.startMicros else it.endMicros } == true }
 
     /** Spoken and visible description of a leg; the film itself is a picture. */
     fun describe(beat: TravelFilmBeat, words: TravelFilmWords): String {

@@ -3,6 +3,10 @@ package io.tripventory.compose.wrapped.film
 import io.tripventory.compose.RouteAirspace
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.wrapped.TravelFilmData
+import io.tripventory.shared.domain.wrapped.TravelFilmFlight
+import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
+import io.tripventory.shared.domain.wrapped.TravelFilmHighlights
+import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
@@ -70,4 +74,26 @@ internal object TravelFilmFixture {
         flight(HKG, HND), flight(HND, WAW), flight(WAW, TBS), flight(TBS, DOH), flight(DOH, FRA), flight(FRA, KRK), recordedFerry, flight(KRK, TravelFilmPoint("ZZZ")), flight(LHR, GRU),
         flight(GRU, LHR), flight(LHR, KRK),
     ), approximateOrder = true)
+
+    private val codes by lazy { listOf("KRK" to KRK, "FRA" to FRA, "FNC" to FNC, "LHR" to LHR, "LAX" to LAX, "HNL" to HNL, "AKL" to AKL, "ZQN" to ZQN, "SYD" to SYD, "SFO" to SFO,
+        "JFK" to JFK, "HKG" to HKG, "DOH" to DOH, "DXB" to DXB, "GRU" to GRU, "WAW" to WAW, "HND" to HND, "TBS" to TBS).associate { (code, place) -> place to code } }
+
+    private fun flown(legs: List<TravelFilmLeg>, month: (Int) -> Int) = legs.filter { it.kind == TravelFilmKind.FLIGHT }.mapIndexed { i, leg ->
+        TravelFilmFlight(leg, codes[leg.from] ?: leg.from.name, codes[leg.to] ?: leg.to.name, month(i), 1 + i % 28)
+    }
+
+    /** The same year with its highlights, after a small year before it. The total distance does not qualify: one flight has none. */
+    val history: TravelFilmHistory by lazy {
+        val before = listOf(flight(KRK, FRA), flight(FRA, KRK), flight(KRK, WAW))
+        val films = mapOf(2025 to TravelFilmData(2025, before), 2026 to year)
+        TravelFilmHistory(films, undated = 2, highlights = TravelFilmHighlights.plan(films, mapOf(2025 to flown(before) { 5 }, 2026 to flown(year.legs) { if (it < 9) 1 + it / 5 else 11 })))
+    }
+
+    /** One film of every kind. */
+    val highlights: Map<TravelFilmHighlightKind, TravelFilmData> by lazy {
+        val legs = year.legs.filter { !it.incomplete && it.kind == TravelFilmKind.FLIGHT } + List(5) { if (it % 2 == 0) flight(KRK, WAW) else flight(WAW, KRK) }
+        val films = mapOf(2025 to TravelFilmData(2025, listOf(flight(KRK, FRA))), 2026 to TravelFilmData(2026, legs))
+        TravelFilmHighlights.plan(films, mapOf(2025 to flown(films.getValue(2025).legs) { 5 }, 2026 to flown(legs) { if (it < 9) 1 + it / 5 else 11 }))
+            .getValue(2026).associateBy { checkNotNull(it.highlight).kind }
+    }
 }

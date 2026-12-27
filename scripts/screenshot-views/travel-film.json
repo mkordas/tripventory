@@ -1,7 +1,9 @@
 {
   "checkpoints": [
     ["travel-film-wide", "desktop"],
-    ["travel-film-phone", "mobile"]
+    ["travel-film-phone", "mobile"],
+    ["travel-film-highlight-wide", "desktop"],
+    ["travel-film-highlight-phone", "mobile"]
   ],
   "paths": [
     "composeApp/src/**/wrapped/film/**",

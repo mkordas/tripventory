@@ -7,7 +7,9 @@ import io.tripventory.compose.motion.rgbaToRgb
 import io.tripventory.compose.wrapped.film.TravelFilmFixture
 import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
+import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.File
 import java.io.IOException
@@ -62,6 +64,13 @@ class TravelFilmHostTest {
         assertEquals("tripventory-travel-film-2026-1080p30-2.mp4", again.file.name)
         assertEquals(saved.manifestHash, again.manifestHash)
         assertEquals(2, out.list()!!.size)
+    }
+
+    @Test fun aHighlightIsNamedAfterItsStory() {
+        val highlight = TravelFilmFixture.highlights.getValue(TravelFilmHighlightKind.LONGEST_FLIGHT)
+        val saved = assertIs<MotionHostResult.Saved>(host(Recorder()).export(TravelFilmFile.encode("en", highlight, TravelFilmOutput(fps = 30)), out, true))
+        assertEquals("tripventory-longest-flight-jfk-hkg-2026-1080p30.mp4", saved.file.name)
+        assertEquals(TravelFilmTimeline(highlight).frames(30), saved.frames)
     }
 
     @Test fun cancelledAndFailedExportsLeaveNothingBehind() {

@@ -59,6 +59,7 @@ internal class TravelFilmFrameSource(
         TerritoryNames.allFor(language)
         TerritoryNames.allFor(UiLanguages.fromTag("en"))
         words.text("travelFilm.title")
+        words.story("travelFilm.title")
         script = TravelFilmScript(file.film)
         imagery = checkNotNull(runBlocking { GlobeImagery.load() }) { "The satellite pictures could not be read" }
         check(rings.isNotEmpty()) { "The globe could not be read" }
